@@ -42,7 +42,7 @@ nav a:hover{color:var(--ink)}
   <div class="in bar">
     <a class="logo" href="#top">Karlo<b>_</b>design</a>
     <nav>
-      <a href="#prod">Production</a><a href="#lab">Media Lab</a><a href="#ws">Workshop</a>
+      <a href="#prod">Production</a><a href="medialab.html" data-ml>Media Lab</a><a href="#ws">Workshop</a>
       <a href="#schedule" data-i18n="sch"></a>
     </nav>
     <div class="langs" id="langs">
@@ -75,7 +75,7 @@ nav a:hover{color:var(--ink)}
       <p data-i18n="hero_d"></p>
       <div class="chips">
         <a class="chip p" href="#prod">Production</a>
-        <a class="chip l" href="#lab">Media Lab</a>
+        <a class="chip l" href="medialab.html" data-ml>Media Lab</a>
         <a class="chip w" href="#ws">Workshop</a>
       </div>
       <a class="btn go" href="#join" data-i18n="join"></a>
@@ -134,6 +134,15 @@ nav a:hover{color:var(--ink)}
 #lab .pic{order:-1}
 #ws{background:var(--mus);color:var(--ink)}
 #ws .btn{background:var(--ink);color:#fff}
+#lab h2,#lab .pic{cursor:pointer}
+#lab h2{transition:color .25s,text-shadow .25s}
+#lab h2:hover{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:6px}
+#lab h2:focus-visible,#lab .pic:focus-visible{outline:3px solid #fff;outline-offset:6px;border-radius:8px}
+#lab.go h2{color:var(--laser);text-shadow:0 0 6px rgba(255,90,44,.9),0 0 22px rgba(255,90,44,.6);text-decoration:none}
+#lab .fl{opacity:0}
+#lab.go .fl{animation:camflash .7s ease-out forwards}
+#lab.go .fl2{animation:camflash .7s .05s ease-out forwards}
+@keyframes camflash{0%{opacity:0}10%{opacity:1}100%{opacity:.15}}
 @media(max-width:760px){.band .in{grid-template-columns:minmax(0,1fr)}#lab .pic{order:0}.band .pic{max-width:420px;width:100%;margin:0 auto}}
 </style>
 
@@ -169,8 +178,9 @@ nav a:hover{color:var(--ink)}
 
 <section class="band" id="lab">
   <div class="in">
-    <div class="pic">
+    <div class="pic" data-ml role="link" tabindex="0" aria-label="Karlo Media Lab">
       <svg viewBox="0 0 360 260" role="img" aria-label="Camera and clapperboard">
+        <defs><radialGradient id="flg"><stop offset="0" stop-color="#fff"/><stop offset=".3" stop-color="#fff" stop-opacity=".95"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>
         <circle cx="180" cy="130" r="118" fill="#3d57de"/>
         <g transform="translate(40 150) rotate(-10)">
           <rect x="0" y="22" width="120" height="80" rx="8" fill="#1d1a17"/>
@@ -186,10 +196,12 @@ nav a:hover{color:var(--ink)}
         <circle cx="216" cy="121" r="7" fill="#fff" opacity=".8"/>
         <circle cx="282" cy="98" r="7" fill="#ff5a2c"/>
         <text x="258" y="166" font-family="Unbounded,sans-serif" font-weight="800" font-size="13" fill="#ff5a2c">REC</text>
+        <circle class="fl2" cx="225" cy="130" r="140" fill="url(#flg)"/>
+        <g class="fl" fill="#fff"><circle cx="225" cy="130" r="30"/><path d="M225 40l9 72 72 18-72 9-9 72-9-72-72-9 72-18z"/></g>
       </svg>
     </div>
     <div>
-      <h2>Karlo Media Lab</h2>
+      <h2 data-ml role="link" tabindex="0">Karlo Media Lab</h2>
       <p class="lead" data-i18n="lab_d"></p>
       <ul data-list="lab_l"></ul>
       <button class="btn" data-book="Karlo Media Lab" data-i18n="book"></button>
@@ -398,6 +410,30 @@ footer b{color:#fff;font-family:Unbounded}
   }
   mq.addEventListener ? mq.addEventListener("change", () => { stop(); t0 = 0; mq.matches ? showStatic() : start(); }) : 0;
   if(mq.matches) showStatic(); else start();
+})();
+</script>
+<script>
+/* Media Lab: camera flash + red title, then go to medialab.html */
+(() => {
+  const lab = document.getElementById("lab"), URL_ML = "medialab.html";
+  let busy = false;
+  const reduce = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function go(){
+    if(busy) return; busy = true;
+    if(reduce()){ location.href = URL_ML; return; }
+    const r = lab.getBoundingClientRect(), inView = r.top < innerHeight * .6 && r.bottom > innerHeight * .4;
+    let wait = 0;
+    if(!inView){ lab.scrollIntoView({behavior:"smooth", block:"center"}); wait = 600; }
+    setTimeout(() => { lab.classList.add("go"); setTimeout(() => { location.href = URL_ML; }, 700); }, wait);
+  }
+  document.querySelectorAll("[data-ml]").forEach(el => {
+    el.addEventListener("click", e => {
+      if(e.metaKey || e.ctrlKey || e.shiftKey || e.button === 1) return;
+      e.preventDefault(); go();
+    });
+    if(el.tagName !== "A") el.addEventListener("keydown", e => { if(e.key === "Enter" || e.key === " "){ e.preventDefault(); go(); } });
+  });
+  addEventListener("pageshow", () => { busy = false; lab.classList.remove("go"); });
 })();
 </script>
 <script>
