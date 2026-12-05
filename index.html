@@ -81,29 +81,36 @@ nav a:hover{color:var(--ink)}
       <a class="btn go" href="#join" data-i18n="join"></a>
     </div>
     <div class="art">
-      <svg viewBox="0 0 420 330" role="img" aria-label="Laser engraving Karlo on wood">
+      <svg viewBox="0 0 420 330" role="img" aria-label="Laser engraving Karlo_design on wood" id="laserArt">
         <defs>
           <linearGradient id="wd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e3ad73"/><stop offset="1" stop-color="#bb7b3f"/></linearGradient>
           <linearGradient id="bm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff5a2c" stop-opacity=".2"/><stop offset="1" stop-color="#ff5a2c"/></linearGradient>
           <radialGradient id="gl"><stop offset="0" stop-color="#fff4c2"/><stop offset=".35" stop-color="#ffb347"/><stop offset="1" stop-color="#ff5a2c" stop-opacity="0"/></radialGradient>
+          <clipPath id="burnClip"><rect id="burnRect" x="56" y="200" width="320" height="90"/></clipPath>
+          <clipPath id="hotClip"><rect id="hotRect" x="0" y="200" width="0" height="90"/></clipPath>
         </defs>
         <circle cx="210" cy="175" r="150" fill="#f6e3cf"/>
         <rect x="30" y="34" width="360" height="14" rx="7" fill="#2b2724"/>
-        <rect x="244" y="26" width="64" height="30" rx="8" fill="#3a3531"/>
-        <rect x="254" y="54" width="44" height="58" rx="10" fill="#1d1a17"/>
-        <rect x="260" y="62" width="32" height="6" rx="3" fill="#ff5a2c"/>
-        <path d="M266 112h20l-6 16h-8z" fill="#1d1a17"/>
-        <polygon class="beam" points="273,128 279,128 279,236 273,236" fill="url(#bm)"/>
         <rect x="52" y="200" width="320" height="100" rx="14" fill="#8a5a2b"/>
         <rect x="52" y="192" width="320" height="100" rx="14" fill="url(#wd)"/>
         <path d="M70 214c60 6 120-6 190 0s90 4 96 2M70 272c50-5 110 5 170 0s100-4 116-2" stroke="#a9692f" stroke-width="2" fill="none" opacity=".5"/>
-        <text x="80" y="262" font-family="Unbounded,sans-serif" font-weight="800" font-size="46" fill="#5a3415" opacity=".85">Karl</text>
-        <circle cx="276" cy="238" r="26" fill="url(#gl)"/>
-        <circle cx="276" cy="238" r="5" fill="#fff"/>
-        <g stroke="#ffb347" stroke-width="3" stroke-linecap="round">
-          <path d="M276 210v-8M300 224l7-5M302 246l8 3M252 222l-7-5"/>
+        <g id="burnText">
+          <text x="72" y="252" textLength="276" lengthAdjust="spacingAndGlyphs" font-family="Unbounded,sans-serif" font-weight="800" font-size="30" fill="#5a3415" opacity=".85" clip-path="url(#burnClip)">Karlo_design</text>
+          <text x="72" y="252" textLength="276" lengthAdjust="spacingAndGlyphs" font-family="Unbounded,sans-serif" font-weight="800" font-size="30" fill="#ff7a2c" clip-path="url(#hotClip)">Karlo_design</text>
         </g>
-        <g fill="#9a8e82" opacity=".5"><circle cx="300" cy="196" r="5"/><circle cx="312" cy="178" r="7"/><circle cx="296" cy="160" r="9"/></g>
+        <g id="smoke" fill="#9a8e82"></g>
+        <g id="laserHead">
+          <rect x="244" y="26" width="64" height="30" rx="8" fill="#3a3531"/>
+          <rect x="254" y="54" width="44" height="58" rx="10" fill="#1d1a17"/>
+          <rect x="260" y="62" width="32" height="6" rx="3" fill="#ff5a2c"/>
+          <path d="M266 112h20l-6 16h-8z" fill="#1d1a17"/>
+          <g id="laserOn">
+            <polygon class="beam" points="273,128 279,128 279,240 273,240" fill="url(#bm)"/>
+            <circle id="laserGlow" cx="276" cy="240" r="22" fill="url(#gl)"/>
+            <circle cx="276" cy="240" r="4" fill="#fff"/>
+          </g>
+        </g>
+        <g id="sparks" stroke-linecap="round"></g>
       </svg>
     </div>
   </div>
@@ -293,6 +300,106 @@ footer b{color:#fff;font-family:Unbounded}
 </section>
 <footer><div class="in"><b>Karlo_design</b> · Tampere · © <span id="yr"></span></div></footer>
 
+<script>
+/* Hero: laser head engraves "Karlo_design" on the board, loops; static when reduced motion */
+(() => {
+  const svg = document.getElementById("laserArt");
+  if(!svg) return;
+  const NS = "http://www.w3.org/2000/svg";
+  const head = document.getElementById("laserHead"), on = document.getElementById("laserOn"),
+        glow = document.getElementById("laserGlow"), text = document.getElementById("burnText"),
+        burn = document.getElementById("burnRect"), hot = document.getElementById("hotRect"),
+        sparkG = document.getElementById("sparks"), smokeG = document.getElementById("smoke");
+  const HEAD0 = 276, X0 = 66, X1 = 352, BEAM_Y = 240;      // head origin, text span, beam tip
+  const BURN = 5200, HOLD = 2000, FADE = 700, BACK = 900;  // ms
+  const CYCLE = BURN + HOLD + FADE + BACK;
+  const ease = t => t < .5 ? 2*t*t : 1 - Math.pow(-2*t + 2, 2) / 2;
+  const mq = matchMedia("(prefers-reduced-motion: reduce)");
+  let raf = 0, t0 = 0, last = 0, visible = true, sparks = [], smoke = [], smokeAcc = 0;
+
+  function place(x, burnTo, hotOn){
+    head.setAttribute("transform", "translate(" + (x - HEAD0) + " 0)");
+    burn.setAttribute("width", Math.max(0, burnTo - 56));
+    hot.setAttribute("x", burnTo - 18);
+    hot.setAttribute("width", hotOn ? 18 : 0);
+  }
+  function clearFx(){ sparks.forEach(p => p.el.remove()); smoke.forEach(p => p.el.remove()); sparks = []; smoke = []; }
+  function showStatic(){
+    cancelAnimationFrame(raf); raf = 0; clearFx();
+    place(X1 + 8, 400, false); on.style.display = "none"; text.style.opacity = 1;
+  }
+  function spawnSpark(x){
+    const el = document.createElementNS(NS, "line");
+    el.setAttribute("stroke", Math.random() < .5 ? "#ffb347" : "#ffe08a");
+    el.setAttribute("stroke-width", 1.5 + Math.random() * 1.5);
+    sparkG.appendChild(el);
+    const a = -Math.PI/2 + (Math.random() - .5) * 2.6, v = 60 + Math.random() * 110;
+    sparks.push({el, x, y: BEAM_Y, vx: Math.cos(a)*v, vy: Math.sin(a)*v, life: 0, max: .25 + Math.random()*.35});
+  }
+  function spawnSmoke(x){
+    const el = document.createElementNS(NS, "circle");
+    smokeG.appendChild(el);
+    smoke.push({el, x: x + (Math.random()-.5)*4, y: BEAM_Y - 4, vx: 6 + Math.random()*8, vy: -(18 + Math.random()*12), r: 2 + Math.random()*2, life: 0, max: 1.4 + Math.random()*.8});
+  }
+  function stepFx(dt, x, burning){
+    if(burning){
+      const n = Math.random() < .7 ? 2 : 1;
+      for(let i = 0; i < n; i++) spawnSpark(x);
+      smokeAcc += dt;
+      while(smokeAcc > .09){ smokeAcc -= .09; spawnSmoke(x); }
+    }
+    sparks = sparks.filter(p => {
+      p.life += dt; if(p.life > p.max){ p.el.remove(); return false; }
+      p.vy += 420 * dt; p.x += p.vx * dt; p.y += p.vy * dt;
+      p.el.setAttribute("x1", p.x); p.el.setAttribute("y1", p.y);
+      p.el.setAttribute("x2", p.x - p.vx * .025); p.el.setAttribute("y2", p.y - p.vy * .025);
+      p.el.setAttribute("opacity", 1 - p.life / p.max);
+      return true;
+    });
+    smoke = smoke.filter(p => {
+      p.life += dt; if(p.life > p.max){ p.el.remove(); return false; }
+      const k = p.life / p.max;
+      p.x += p.vx * dt; p.y += p.vy * dt;
+      p.el.setAttribute("cx", p.x); p.el.setAttribute("cy", p.y);
+      p.el.setAttribute("r", p.r + k * 9);
+      p.el.setAttribute("opacity", .32 * (1 - k) * Math.min(1, p.life * 6));
+      return true;
+    });
+  }
+  function frame(now){
+    raf = requestAnimationFrame(frame);
+    const dt = Math.min(.05, (now - (last || now)) / 1000); last = now;
+    const t = (now - t0) % CYCLE;
+    let x, burnTo, burning = false, opacity = 1;
+    if(t < BURN){
+      x = X0 + (X1 - X0) * ease(t / BURN); burnTo = x; burning = true;
+    } else if(t < BURN + HOLD){
+      x = X1; burnTo = 400;
+    } else if(t < BURN + HOLD + FADE){
+      x = X1; burnTo = 400; opacity = 1 - (t - BURN - HOLD) / FADE;
+    } else {
+      x = X1 + (X0 - X1) * ease((t - BURN - HOLD - FADE) / BACK); burnTo = 56; opacity = 0;
+    }
+    if(t < BURN || opacity === 0) text.style.opacity = 1; else text.style.opacity = opacity;
+    on.style.display = burning ? "" : "none";
+    if(burning) glow.setAttribute("r", 18 + Math.random() * 8);
+    place(x, burnTo, burning);
+    stepFx(dt, x, burning);
+  }
+  function start(){
+    if(mq.matches){ showStatic(); return; }
+    if(raf || !visible) return;
+    last = 0; if(!t0) t0 = performance.now();
+    raf = requestAnimationFrame(frame);
+  }
+  function stop(){ cancelAnimationFrame(raf); raf = 0; }
+  if("IntersectionObserver" in window){
+    new IntersectionObserver(es => { visible = es[0].isIntersecting; visible ? start() : stop(); }).observe(svg);
+  }
+  mq.addEventListener ? mq.addEventListener("change", () => { stop(); t0 = 0; mq.matches ? showStatic() : start(); }) : 0;
+  if(mq.matches) showStatic(); else start();
+})();
+</script>
 <script>
 {
 const CAL_ID = "0f0f31adc5e864fcb9923b02bdfb8ce67e323be019e98346bc946d827a4d1aee@group.calendar.google.com";
