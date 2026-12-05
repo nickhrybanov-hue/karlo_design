@@ -4,172 +4,403 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Karlo_design — Tampere</title>
-<meta name="description" content="Karlo_design: мастер-классы, лазерная гравировка и резка в Тампере.">
+<meta name="description" content="Karlo_design — творческая мастерская в Тампере: Production, Media Lab, Workshop.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
-  :root{
-    --bg:#faf7f2; --ink:#1f1b16; --muted:#6b6258; --wood:#b5793d; --wood-dark:#8a5a2b;
-    --card:#ffffff; --line:#e8e0d4; --radius:16px;
-  }
-  *{box-sizing:border-box;margin:0;padding:0}
-  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55}
-  a{color:inherit}
-  .wrap{max-width:960px;margin:0 auto;padding:0 20px}
-
-  header{position:sticky;top:0;background:rgba(250,247,242,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);z-index:10}
-  .bar{display:flex;align-items:center;justify-content:space-between;height:60px;gap:12px}
-  .logo{font-weight:800;font-size:20px;letter-spacing:.3px;text-decoration:none}
-  .logo span{color:var(--wood)}
-  .langs{display:flex;gap:4px}
-  .langs button{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:6px 9px;font-size:13px;font-weight:600;cursor:pointer;color:var(--muted)}
-  .langs button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
-
-  .hero{padding:64px 0 48px}
-  .hero h1{font-size:clamp(34px,7vw,56px);line-height:1.1;font-weight:800}
-  .hero h1 span{color:var(--wood)}
-  .hero p{font-size:clamp(17px,2.6vw,20px);color:var(--muted);margin:16px 0 28px;max-width:620px}
-  .btns{display:flex;flex-wrap:wrap;gap:12px}
-  .btn{display:inline-block;padding:14px 22px;border-radius:12px;font-weight:700;text-decoration:none;font-size:16px}
-  .btn.main{background:var(--wood);color:#fff}
-  .btn.main:hover{background:var(--wood-dark)}
-  .btn.alt{border:2px solid var(--ink)}
-
-  section{padding:40px 0}
-  h2{font-size:clamp(26px,4.5vw,34px);margin-bottom:20px}
-  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:24px}
-  .card .ico{font-size:30px;margin-bottom:10px}
-  .card h3{font-size:19px;margin-bottom:6px}
-  .card p{color:var(--muted)}
-
-  .cal{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
-  .cal iframe{width:100%;height:520px;border:0;display:block}
-  .cal .empty{padding:32px 24px;color:var(--muted);font-size:17px}
-
-  .contacts .card{display:flex;flex-direction:column;gap:4px}
-  .contacts .label{font-size:14px;color:var(--muted)}
-  .contacts .val{font-size:19px;font-weight:700;text-decoration:none}
-
-  footer{padding:32px 0 48px;color:var(--muted);font-size:14px;border-top:1px solid var(--line);margin-top:24px}
+/* VOICE: тёплая, живая мастерская. IDEA: фанерная бирка, выжженная лазером.
+   PICTURE: лазер гравирует «Karlo» на доске. COLOUR: дерево, лазерный оранжевый, синий, горчица.
+   TYPE: Unbounded + Manrope. LAYOUT: шапка, герой, три цветные полосы, расписание, запись. */
+:root{color-scheme:light;--bg:#fbf7f1;--ink:#1d1a17;--muted:#6b6258;--wood:#c98b4e;--laser:#ff5a2c;--blue:#2c45c9;--mus:#f3b83a;--line:#e9dfd2}
+*{box-sizing:border-box;min-width:0;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 Manrope,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Unbounded,system-ui,sans-serif;line-height:1.08;text-wrap:balance}
+a{color:inherit}
+.in{max-width:1180px;margin:0 auto;padding:0 max(4vw,16px)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:999px;font-weight:800;text-decoration:none;border:0;cursor:pointer;font-size:16px;font-family:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 
+<style>
+header{position:sticky;top:0;z-index:20;background:rgba(251,247,241,.9);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.bar{display:flex;align-items:center;gap:14px;height:62px}
+.logo{font-family:Unbounded;font-weight:800;font-size:19px;text-decoration:none;white-space:nowrap}
+.logo b{color:var(--laser)}
+nav{display:flex;gap:18px;margin-left:auto}
+nav a{text-decoration:none;font-weight:600;font-size:15px;color:var(--muted)}
+nav a:hover{color:var(--ink)}
+.langs{display:flex;gap:3px;background:#efe7db;border-radius:999px;padding:3px}
+.langs button{border:0;background:none;border-radius:999px;padding:6px 9px;font:800 12px Manrope;color:var(--muted);cursor:pointer;min-height:32px}
+.langs button.on{background:var(--ink);color:#fff}
+@media(max-width:860px){nav{display:none}.langs{margin-left:auto}}
+</style>
 <header>
-  <div class="wrap bar">
-    <a class="logo" href="#">Karlo<span>_</span>design</a>
+  <div class="in bar">
+    <a class="logo" href="#top">Karlo<b>_</b>design</a>
+    <nav>
+      <a href="#prod">Production</a><a href="#lab">Media Lab</a><a href="#ws">Workshop</a>
+      <a href="#schedule" data-i18n="sch"></a>
+    </nav>
     <div class="langs" id="langs">
-      <button data-lang="ru">RU</button>
-      <button data-lang="fi">FI</button>
-      <button data-lang="uk">UA</button>
-      <button data-lang="en">EN</button>
+      <button data-lang="ru">RU</button><button data-lang="fi">FI</button><button data-lang="uk">UA</button><button data-lang="en">EN</button>
     </div>
   </div>
 </header>
 
-<main class="wrap">
-  <div class="hero">
-    <h1>Karlo<span>_</span>design</h1>
-    <p data-i18n="tagline"></p>
-    <div class="btns">
-      <a class="btn main" href="tel:+358405832066" data-i18n="book"></a>
-      <a class="btn alt" href="https://www.instagram.com/karlo_design/" target="_blank" rel="noopener">Instagram</a>
+<style>
+.hero{padding:clamp(32px,6vw,80px) 0 clamp(28px,4vw,56px)}
+.hero .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:32px;align-items:center}
+.hero h1{font-size:clamp(36px,6.4vw,68px);font-weight:800}
+.hero h1 b{color:var(--laser)}
+.hero .t{font-family:Unbounded;font-weight:600;font-size:clamp(18px,2.4vw,24px);margin:14px 0 10px}
+.hero p{color:var(--muted);font-size:17px;max-width:480px}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin:24px 0}
+.chip{display:flex;align-items:center;gap:8px;padding:10px 16px;border-radius:999px;text-decoration:none;font-weight:800;font-size:15px;color:#fff}
+.chip.p{background:var(--ink)}.chip.l{background:var(--blue)}.chip.w{background:var(--mus);color:var(--ink)}
+.btn.go{background:var(--laser);color:#fff;box-shadow:0 8px 24px -8px var(--laser)}
+.art svg{width:100%;height:auto;display:block}
+.beam{animation:flick 1.6s ease-in-out infinite}
+@keyframes flick{50%{opacity:.55}}
+@media(max-width:760px){.hero .in{grid-template-columns:minmax(0,1fr)}.art{order:-1;max-width:460px;margin:0 auto;width:100%}}
+</style>
+<section class="hero" id="top">
+  <div class="in">
+    <div>
+      <h1>Karlo<b>_</b>design</h1>
+      <div class="t" data-i18n="hero_t"></div>
+      <p data-i18n="hero_d"></p>
+      <div class="chips">
+        <a class="chip p" href="#prod">Production</a>
+        <a class="chip l" href="#lab">Media Lab</a>
+        <a class="chip w" href="#ws">Workshop</a>
+      </div>
+      <a class="btn go" href="#join" data-i18n="join"></a>
+    </div>
+    <div class="art">
+      <svg viewBox="0 0 420 330" role="img" aria-label="Laser engraving Karlo on wood">
+        <defs>
+          <linearGradient id="wd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e3ad73"/><stop offset="1" stop-color="#bb7b3f"/></linearGradient>
+          <linearGradient id="bm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff5a2c" stop-opacity=".2"/><stop offset="1" stop-color="#ff5a2c"/></linearGradient>
+          <radialGradient id="gl"><stop offset="0" stop-color="#fff4c2"/><stop offset=".35" stop-color="#ffb347"/><stop offset="1" stop-color="#ff5a2c" stop-opacity="0"/></radialGradient>
+        </defs>
+        <circle cx="210" cy="175" r="150" fill="#f6e3cf"/>
+        <rect x="30" y="34" width="360" height="14" rx="7" fill="#2b2724"/>
+        <rect x="244" y="26" width="64" height="30" rx="8" fill="#3a3531"/>
+        <rect x="254" y="54" width="44" height="58" rx="10" fill="#1d1a17"/>
+        <rect x="260" y="62" width="32" height="6" rx="3" fill="#ff5a2c"/>
+        <path d="M266 112h20l-6 16h-8z" fill="#1d1a17"/>
+        <polygon class="beam" points="273,128 279,128 279,236 273,236" fill="url(#bm)"/>
+        <rect x="52" y="200" width="320" height="100" rx="14" fill="#8a5a2b"/>
+        <rect x="52" y="192" width="320" height="100" rx="14" fill="url(#wd)"/>
+        <path d="M70 214c60 6 120-6 190 0s90 4 96 2M70 272c50-5 110 5 170 0s100-4 116-2" stroke="#a9692f" stroke-width="2" fill="none" opacity=".5"/>
+        <text x="80" y="262" font-family="Unbounded,sans-serif" font-weight="800" font-size="46" fill="#5a3415" opacity=".85">Karl</text>
+        <circle cx="276" cy="238" r="26" fill="url(#gl)"/>
+        <circle cx="276" cy="238" r="5" fill="#fff"/>
+        <g stroke="#ffb347" stroke-width="3" stroke-linecap="round">
+          <path d="M276 210v-8M300 224l7-5M302 246l8 3M252 222l-7-5"/>
+        </g>
+        <g fill="#9a8e82" opacity=".5"><circle cx="300" cy="196" r="5"/><circle cx="312" cy="178" r="7"/><circle cx="296" cy="160" r="9"/></g>
+      </svg>
     </div>
   </div>
+</section>
 
-  <section id="services">
-    <h2 data-i18n="services_title"></h2>
-    <div class="grid">
-      <div class="card"><div class="ico">🛠️</div><h3 data-i18n="mk"></h3><p data-i18n="mk_d"></p></div>
-      <div class="card"><div class="ico">✍️</div><h3 data-i18n="engr"></h3><p data-i18n="engr_d"></p></div>
-      <div class="card"><div class="ico">📐</div><h3 data-i18n="cut"></h3><p data-i18n="cut_d"></p></div>
+<style>
+.band{padding:clamp(40px,6vw,80px) 0}
+.band .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:center}
+.band h2{font-size:clamp(30px,4.6vw,48px);font-weight:800}
+.band .lead{font-size:17px;margin:14px 0 18px;max-width:520px;opacity:.88}
+.band ul{list-style:none;display:grid;gap:10px;margin-bottom:26px}
+.band li{display:flex;gap:10px;align-items:center;font-weight:600}
+.band li::before{content:"";width:10px;height:10px;border-radius:3px;background:currentColor;opacity:.55;flex:none;transform:rotate(45deg)}
+.band .pic svg{width:100%;height:auto;display:block}
+.slog{font-family:Unbounded;font-weight:600;font-size:clamp(17px,2.2vw,21px);margin-top:10px}
+#prod{background:var(--ink);color:#fbf7f1}
+#prod h2 span{color:var(--laser)}
+#prod .btn{background:var(--laser);color:#fff}
+#lab{background:var(--blue);color:#fff}
+#lab .btn{background:#fff;color:var(--blue)}
+#lab .pic{order:-1}
+#ws{background:var(--mus);color:var(--ink)}
+#ws .btn{background:var(--ink);color:#fff}
+@media(max-width:760px){.band .in{grid-template-columns:minmax(0,1fr)}#lab .pic{order:0}.band .pic{max-width:420px;width:100%;margin:0 auto}}
+</style>
+
+<section class="band" id="prod">
+  <div class="in">
+    <div>
+      <h2>Karlo <span>Production</span></h2>
+      <p class="lead" data-i18n="prod_d"></p>
+      <ul data-list="prod_l"></ul>
+      <button class="btn" data-book="Karlo Production" data-i18n="prod_b"></button>
     </div>
-  </section>
+    <div class="pic">
+      <svg viewBox="0 0 360 260" role="img" aria-label="Plywood with laser-cut shapes">
+        <rect x="40" y="50" width="220" height="170" rx="10" fill="#8a5a2b"/>
+        <rect x="34" y="42" width="220" height="170" rx="10" fill="#d9a066"/>
+        <path d="M100 100c-14-18-40-4-30 16l30 28 30-28c10-20-16-34-30-16z" fill="#4a2c12"/>
+        <polygon points="190,78 199,100 222,100 204,114 211,137 190,123 169,137 176,114 158,100 181,100" fill="#4a2c12"/>
+        <circle cx="96" cy="180" r="18" fill="#4a2c12"/>
+        <rect x="150" y="162" width="70" height="30" rx="6" fill="#4a2c12"/>
+        <g transform="translate(262 150) rotate(18)">
+          <path d="M0 0c-14-18-40-4-30 16l30 28 30-28c10-20-16-34-30-16z" fill="#e3ad73" stroke="#8a5a2b" stroke-width="3"/>
+        </g>
+        <g transform="translate(300 62) rotate(-14)">
+          <polygon points="0,-30 9,-8 32,-8 14,6 21,29 0,15 -21,29 -14,6 -32,-8 -9,-8" fill="#e3ad73" stroke="#8a5a2b" stroke-width="3"/>
+        </g>
+        <circle cx="300" cy="228" r="18" fill="#e3ad73" stroke="#8a5a2b" stroke-width="3"/>
+        <path d="M290 228h20M300 218v20" stroke="#8a5a2b" stroke-width="2"/>
+        <circle cx="222" cy="100" r="6" fill="#ff5a2c"/><circle cx="222" cy="100" r="14" fill="#ff5a2c" opacity=".25"/>
+      </svg>
+    </div>
+  </div>
+</section>
 
-  <section id="schedule">
-    <h2 data-i18n="schedule_title"></h2>
+<section class="band" id="lab">
+  <div class="in">
+    <div class="pic">
+      <svg viewBox="0 0 360 260" role="img" aria-label="Camera and clapperboard">
+        <circle cx="180" cy="130" r="118" fill="#3d57de"/>
+        <g transform="translate(40 150) rotate(-10)">
+          <rect x="0" y="22" width="120" height="80" rx="8" fill="#1d1a17"/>
+          <rect x="0" y="0" width="120" height="24" rx="4" fill="#fff"/>
+          <path d="M14 0l14 24M44 0l14 24M74 0l14 24M104 0l14 24" stroke="#1d1a17" stroke-width="10"/>
+          <rect x="14" y="44" width="70" height="6" rx="3" fill="#fff" opacity=".7"/>
+          <rect x="14" y="62" width="50" height="6" rx="3" fill="#fff" opacity=".4"/>
+        </g>
+        <rect x="150" y="80" width="150" height="100" rx="18" fill="#fff"/>
+        <rect x="174" y="64" width="50" height="22" rx="6" fill="#fff"/>
+        <circle cx="225" cy="130" r="38" fill="#1d1a17"/>
+        <circle cx="225" cy="130" r="24" fill="#2c45c9"/>
+        <circle cx="216" cy="121" r="7" fill="#fff" opacity=".8"/>
+        <circle cx="282" cy="98" r="7" fill="#ff5a2c"/>
+        <text x="258" y="166" font-family="Unbounded,sans-serif" font-weight="800" font-size="13" fill="#ff5a2c">REC</text>
+      </svg>
+    </div>
+    <div>
+      <h2>Karlo Media Lab</h2>
+      <p class="lead" data-i18n="lab_d"></p>
+      <ul data-list="lab_l"></ul>
+      <button class="btn" data-book="Karlo Media Lab" data-i18n="book"></button>
+      <p class="slog" data-i18n="lab_s"></p>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="ws">
+  <div class="in">
+    <div>
+      <h2>Karlo Workshop</h2>
+      <p class="lead" data-i18n="ws_d"></p>
+      <ul data-list="ws_l"></ul>
+      <button class="btn" data-book="Karlo Workshop" data-i18n="book"></button>
+    </div>
+    <div class="pic">
+      <svg viewBox="0 0 360 260" role="img" aria-label="Workbench with tools">
+        <circle cx="180" cy="120" r="110" fill="#f7cb63"/>
+        <rect x="40" y="160" width="280" height="22" rx="6" fill="#8a5a2b"/>
+        <rect x="60" y="182" width="16" height="64" rx="4" fill="#6e4520"/>
+        <rect x="284" y="182" width="16" height="64" rx="4" fill="#6e4520"/>
+        <rect x="80" y="104" width="110" height="56" rx="8" fill="#d9a066"/>
+        <path d="M92 120h86M92 136h70" stroke="#a9692f" stroke-width="3" stroke-linecap="round" opacity=".6"/>
+        <g transform="translate(240 120) rotate(-30)">
+          <rect x="-6" y="-10" width="12" height="90" rx="5" fill="#c98b4e"/>
+          <rect x="-28" y="-26" width="56" height="22" rx="5" fill="#1d1a17"/>
+        </g>
+        <g transform="translate(200 150) rotate(-8)">
+          <rect x="0" y="0" width="92" height="10" rx="3" fill="#2c45c9"/>
+          <path d="M92 0l14 5-14 5z" fill="#f3d3a8"/><path d="M102 3.5l4 1.5-4 1.5z" fill="#1d1a17"/>
+        </g>
+        <circle cx="120" cy="80" r="14" fill="#ff5a2c"/>
+        <path d="M120 72v16M112 80h16" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<style>
+.plain{padding:clamp(40px,6vw,80px) 0}
+.plain h2{font-size:clamp(28px,4vw,42px);font-weight:800}
+.plain .sub{color:var(--muted);margin:10px 0 22px;font-size:17px}
+.cal{background:#fff;border:1px solid var(--line);border-radius:20px;overflow:hidden}
+.cal iframe{display:block;width:100%;height:560px;border:0}
+.open{display:inline-block;margin-top:12px;font-weight:700;color:var(--blue)}
+</style>
+<section class="plain" id="schedule">
+  <div class="in">
+    <h2 data-i18n="sch"></h2>
+    <p class="sub" data-i18n="sch_d"></p>
     <div class="cal" id="cal"></div>
-  </section>
+    <a class="open" id="calLink" target="_blank" rel="noopener" data-i18n="open_cal"></a>
+  </div>
+</section>
 
-  <section id="contacts" class="contacts">
-    <h2 data-i18n="contacts_title"></h2>
-    <div class="grid">
-      <div class="card">
-        <span class="label" data-i18n="phone_label"></span>
-        <a class="val" href="tel:+358405832066">+358 40 583 2066</a>
+<style>
+#join{background:#fff;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.form{display:grid;gap:14px;max-width:560px}
+.form label{display:grid;gap:6px;font-weight:700;font-size:15px}
+.form input,.form select,.form textarea{font:16px Manrope;padding:12px 14px;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);min-height:48px;width:100%}
+.form input:focus,.form select:focus,.form textarea:focus{outline:none;border-color:var(--laser)}
+.form textarea{min-height:96px;resize:vertical}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:4px}
+.btn.wa{background:#1faa53;color:#fff}.btn.sms{background:var(--ink);color:#fff}
+.call{color:var(--muted);margin-top:6px}
+.call a{font-weight:800;color:var(--ink);white-space:nowrap}
+.err{color:#c0321a;font-weight:700;min-height:1.4em}
+</style>
+<section class="plain" id="join">
+  <div class="in">
+    <h2 data-i18n="form_t"></h2>
+    <p class="sub" data-i18n="form_d"></p>
+    <form class="form" id="f" novalidate>
+      <label><span data-i18n="f_name"></span><input id="fn" autocomplete="name"></label>
+      <label><span data-i18n="f_phone"></span><input id="fp" type="tel" autocomplete="tel"></label>
+      <label><span data-i18n="f_dir"></span>
+        <select id="fd"><option>Karlo Workshop</option><option>Karlo Media Lab</option><option>Karlo Production</option></select>
+      </label>
+      <label><span data-i18n="f_msg"></span><textarea id="fm"></textarea></label>
+      <div class="err" id="err"></div>
+      <div class="acts">
+        <button class="btn wa" type="button" id="sendWa" data-i18n="wa"></button>
+        <button class="btn sms" type="button" id="sendSms" data-i18n="sms"></button>
       </div>
-      <div class="card">
-        <span class="label">Instagram</span>
-        <a class="val" href="https://www.instagram.com/karlo_design/" target="_blank" rel="noopener">@karlo_design</a>
-      </div>
-      <div class="card">
-        <span class="label" data-i18n="address_label"></span>
-        <a class="val" href="https://maps.google.com/?q=Keskustori+4,+Tampere" target="_blank" rel="noopener">Keskustori 4, Tampere</a>
-      </div>
+      <p class="call"><span data-i18n="or_call"></span> <a href="tel:+358405832066">+358 40 583 2066</a></p>
+    </form>
+  </div>
+</section>
+
+<style>
+.ct{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.ct div{background:#fff;border:1px solid var(--line);border-radius:18px;padding:20px;display:grid;gap:4px}
+.ct span{font-size:14px;color:var(--muted)}
+.ct a{font-weight:800;font-size:18px;text-decoration:none}
+footer{background:var(--ink);color:#bdb3a7;padding:28px 0;font-size:14px}
+footer b{color:#fff;font-family:Unbounded}
+</style>
+<section class="plain" id="contacts">
+  <div class="in">
+    <h2 data-i18n="contacts"></h2>
+    <div class="ct" style="margin-top:22px">
+      <div><span data-i18n="phone_l"></span><a href="tel:+358405832066">+358 40 583 2066</a></div>
+      <div><span>Instagram</span><a href="https://www.instagram.com/karlo_design/" target="_blank" rel="noopener">@karlo_design</a></div>
+      <div><span data-i18n="addr_l"></span><a href="https://maps.google.com/?q=Keskustori+4,+Tampere" target="_blank" rel="noopener">Keskustori 4, Tampere</a></div>
     </div>
-  </section>
-</main>
-
-<footer>
-  <div class="wrap">© <span id="year"></span> Karlo_design · Tampere</div>
-</footer>
+  </div>
+</section>
+<footer><div class="in"><b>Karlo_design</b> · Tampere · © <span id="yr"></span></div></footer>
 
 <script>
-  // === НАСТРОЙКА: сюда вставить ID Google Календаря (например "abc123@group.calendar.google.com") ===
-  const CALENDAR_ID = "";
+{
+const CAL_ID = "0f0f31adc5e864fcb9923b02bdfb8ce67e323be019e98346bc946d827a4d1aee@group.calendar.google.com";
+const PHONE = "358405832066";
 
-  const T = {
-    ru:{tagline:"Мастерская в Тампере: мастер-классы, лазерная гравировка и резка.",
-        book:"Записаться", services_title:"Что мы делаем",
-        mk:"Мастер-классы", mk_d:"Творим руками вместе: дерево, гравировка, свои проекты.",
-        engr:"Лазерная гравировка", engr_d:"Надписи, логотипы и рисунки на ваших изделиях.",
-        cut:"Лазерная резка", cut_d:"Детали, коробки, вывески и декор по вашим размерам.",
-        schedule_title:"Расписание", schedule_empty:"Расписание скоро появится здесь. Следите за новостями в Instagram.",
-        contacts_title:"Контакты", phone_label:"Запись по телефону (Маргарита)", address_label:"Адрес"},
-    fi:{tagline:"Työpaja Tampereella: kurssit, laserkaiverrus ja laserleikkaus.",
-        book:"Varaa paikka", services_title:"Mitä teemme",
-        mk:"Kurssit", mk_d:"Tehdään yhdessä käsin: puuta, kaiverrusta ja omia projekteja.",
-        engr:"Laserkaiverrus", engr_d:"Tekstit, logot ja kuvat tuotteisiisi.",
-        cut:"Laserleikkaus", cut_d:"Osat, laatikot, kyltit ja koristeet mittojesi mukaan.",
-        schedule_title:"Aikataulu", schedule_empty:"Aikataulu ilmestyy tänne pian. Seuraa meitä Instagramissa.",
-        contacts_title:"Yhteystiedot", phone_label:"Ajanvaraus puhelimitse (Margarita)", address_label:"Osoite"},
-    uk:{tagline:"Майстерня в Тампере: майстер-класи, лазерне гравіювання та різання.",
-        book:"Записатися", services_title:"Що ми робимо",
-        mk:"Майстер-класи", mk_d:"Творимо руками разом: дерево, гравіювання, власні проєкти.",
-        engr:"Лазерне гравіювання", engr_d:"Написи, логотипи та малюнки на ваших виробах.",
-        cut:"Лазерне різання", cut_d:"Деталі, коробки, вивіски та декор за вашими розмірами.",
-        schedule_title:"Розклад", schedule_empty:"Розклад незабаром з'явиться тут. Слідкуйте за новинами в Instagram.",
-        contacts_title:"Контакти", phone_label:"Запис за телефоном (Маргарита)", address_label:"Адреса"},
-    en:{tagline:"A workshop in Tampere: master classes, laser engraving and cutting.",
-        book:"Book a place", services_title:"What we do",
-        mk:"Master classes", mk_d:"Making things by hand together: wood, engraving, your own projects.",
-        engr:"Laser engraving", engr_d:"Text, logos and pictures on your items.",
-        cut:"Laser cutting", cut_d:"Parts, boxes, signs and decor made to your size.",
-        schedule_title:"Schedule", schedule_empty:"The schedule will appear here soon. Follow us on Instagram.",
-        contacts_title:"Contacts", phone_label:"Booking by phone (Margarita)", address_label:"Address"}
-  };
+const T = {
+ru:{sch:"Расписание",join:"Записаться",hero_t:"Творческая мастерская в Тампере",
+ hero_d:"Делаем изделия на лазере, снимаем видео с детьми и проводим мастер-классы.",
+ prod_d:"Изделия на заказ: лазерная гравировка и резка по дереву и другим материалам.",
+ prod_l:["Лазерная гравировка","Лазерная резка","Вывески и таблички","Подарки с надписью"],prod_b:"Заказать",
+ lab_d:"Видеостудия для детей: придумываем истории, снимаем и монтируем свои ролики.",
+ lab_l:["Сценарий и идея","Съёмка на камеру и телефон","Монтаж и звук"],lab_s:"Придумывай. Создавай. Снимай.",
+ ws_d:"Мастер-классы: работаем руками и уносим домой свою вещь.",
+ ws_l:["Работа с деревом","Гравировка своего рисунка","Своя вещь с собой домой"],book:"Записаться",
+ sch_d:"Ближайшие занятия. Расписание обновляется автоматически.",open_cal:"Открыть календарь отдельно",
+ form_t:"Запись",form_d:"Заполните и отправьте — Маргарита ответит и подтвердит время.",
+ f_name:"Ваше имя",f_phone:"Телефон",f_dir:"Направление",f_msg:"Комментарий (дата, возраст ребёнка, пожелания)",
+ wa:"Отправить в WhatsApp",sms:"Отправить SMS",or_call:"Или позвоните:",err:"Напишите, пожалуйста, имя и телефон.",
+ contacts:"Контакты",phone_l:"Маргарита, запись",addr_l:"Адрес",
+ m:["Здравствуйте! Хочу записаться.","Имя","Телефон","Направление","Комментарий"]},
+fi:{sch:"Aikataulu",join:"Ilmoittaudu",hero_t:"Luova työpaja Tampereella",
+ hero_d:"Teemme tuotteita laserilla, kuvaamme videoita lasten kanssa ja järjestämme kursseja.",
+ prod_d:"Tilaustyöt: laserkaiverrus ja -leikkaus puuhun ja muihin materiaaleihin.",
+ prod_l:["Laserkaiverrus","Laserleikkaus","Kyltit","Lahjat tekstillä"],prod_b:"Tilaa",
+ lab_d:"Videostudio lapsille: keksimme tarinoita, kuvaamme ja editoimme omia videoita.",
+ lab_l:["Käsikirjoitus ja idea","Kuvaus kameralla ja puhelimella","Editointi ja ääni"],lab_s:"Keksi. Luo. Kuvaa.",
+ ws_d:"Kurssit: tehdään käsin ja viedään oma esine kotiin.",
+ ws_l:["Puutyöt","Oman kuvan kaiverrus","Oma esine mukaan kotiin"],book:"Ilmoittaudu",
+ sch_d:"Tulevat tapahtumat. Aikataulu päivittyy automaattisesti.",open_cal:"Avaa kalenteri erikseen",
+ form_t:"Ilmoittautuminen",form_d:"Täytä ja lähetä – Margarita vastaa ja vahvistaa ajan.",
+ f_name:"Nimesi",f_phone:"Puhelin",f_dir:"Ohjelma",f_msg:"Lisätiedot (päivä, lapsen ikä, toiveet)",
+ wa:"Lähetä WhatsAppissa",sms:"Lähetä tekstiviesti",or_call:"Tai soita:",err:"Kirjoita nimi ja puhelinnumero.",
+ contacts:"Yhteystiedot",phone_l:"Margarita, ilmoittautumiset",addr_l:"Osoite",
+ m:["Hei! Haluan ilmoittautua.","Nimi","Puhelin","Ohjelma","Lisätiedot"]},
+uk:{sch:"Розклад",join:"Записатися",hero_t:"Творча майстерня в Тампере",
+ hero_d:"Робимо вироби на лазері, знімаємо відео з дітьми та проводимо майстер-класи.",
+ prod_d:"Вироби на замовлення: лазерне гравіювання та різання по дереву й інших матеріалах.",
+ prod_l:["Лазерне гравіювання","Лазерне різання","Вивіски й таблички","Подарунки з написом"],prod_b:"Замовити",
+ lab_d:"Відеостудія для дітей: вигадуємо історії, знімаємо й монтуємо власні ролики.",
+ lab_l:["Сценарій та ідея","Зйомка на камеру й телефон","Монтаж і звук"],lab_s:"Вигадуй. Створюй. Знімай.",
+ ws_d:"Майстер-класи: працюємо руками й забираємо додому свою річ.",
+ ws_l:["Робота з деревом","Гравіювання свого малюнка","Своя річ із собою додому"],book:"Записатися",
+ sch_d:"Найближчі заняття. Розклад оновлюється автоматично.",open_cal:"Відкрити календар окремо",
+ form_t:"Запис",form_d:"Заповніть і надішліть — Маргарита відповість і підтвердить час.",
+ f_name:"Ваше ім'я",f_phone:"Телефон",f_dir:"Напрям",f_msg:"Коментар (дата, вік дитини, побажання)",
+ wa:"Надіслати у WhatsApp",sms:"Надіслати SMS",or_call:"Або зателефонуйте:",err:"Напишіть, будь ласка, ім'я та телефон.",
+ contacts:"Контакти",phone_l:"Маргарита, запис",addr_l:"Адреса",
+ m:["Вітаю! Хочу записатися.","Ім'я","Телефон","Напрям","Коментар"]},
+en:{sch:"Schedule",join:"Sign up",hero_t:"A creative workshop in Tampere",
+ hero_d:"We make things with a laser, shoot videos with kids and run master classes.",
+ prod_d:"Custom work: laser engraving and cutting on wood and other materials.",
+ prod_l:["Laser engraving","Laser cutting","Signs and plates","Personalised gifts"],prod_b:"Order",
+ lab_d:"A video studio for kids: we invent stories, film and edit our own videos.",
+ lab_l:["Script and idea","Filming on camera and phone","Editing and sound"],lab_s:"Imagine. Create. Shoot.",
+ ws_d:"Master classes: work with your hands and take your own piece home.",
+ ws_l:["Woodwork","Engrave your own drawing","Take your piece home"],book:"Sign up",
+ sch_d:"Upcoming sessions. The schedule updates automatically.",open_cal:"Open the calendar separately",
+ form_t:"Sign up",form_d:"Fill in and send — Margarita will reply and confirm the time.",
+ f_name:"Your name",f_phone:"Phone",f_dir:"Programme",f_msg:"Comment (date, child's age, wishes)",
+ wa:"Send via WhatsApp",sms:"Send SMS",or_call:"Or call:",err:"Please enter your name and phone.",
+ contacts:"Contacts",phone_l:"Margarita, bookings",addr_l:"Address",
+ m:["Hello! I'd like to sign up.","Name","Phone","Programme","Comment"]}
+};
+let L = "ru";
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
-  function setLang(l){
-    if(!T[l]) l="ru";
-    document.documentElement.lang = l;
-    document.querySelectorAll("[data-i18n]").forEach(el=>{ el.textContent = T[l][el.dataset.i18n]; });
-    document.querySelectorAll("#langs button").forEach(b=>b.classList.toggle("on", b.dataset.lang===l));
-    const cal = document.getElementById("cal");
-    if(CALENDAR_ID){
-      const src = "https://calendar.google.com/calendar/embed?src="+encodeURIComponent(CALENDAR_ID)+
-                  "&ctz=Europe%2FHelsinki&mode=AGENDA&showTitle=0&showPrint=0&showTabs=1&hl="+l;
-      cal.innerHTML = '<iframe src="'+src+'" loading="lazy"></iframe>';
-    } else {
-      cal.innerHTML = '<div class="empty">'+T[l].schedule_empty+'</div>';
-    }
-    try{ localStorage.setItem("lang", l); }catch(e){}
-  }
+function setLang(l){
+  if(!T[l]) l = "ru";
+  L = l;
+  document.documentElement.lang = l;
+  document.querySelectorAll("[data-i18n]").forEach(el => { el.textContent = T[l][el.dataset.i18n]; });
+  document.querySelectorAll("[data-list]").forEach(el => { el.innerHTML = T[l][el.dataset.list].map(x => "<li>"+esc(x)+"</li>").join(""); });
+  document.querySelectorAll("#langs button").forEach(b => b.classList.toggle("on", b.dataset.lang === l));
+  const url = "https://calendar.google.com/calendar/embed?src=" + encodeURIComponent(CAL_ID) +
+    "&ctz=Europe%2FHelsinki&mode=AGENDA&showTitle=0&showPrint=0&showCalendars=0&hl=" + l;
+  document.getElementById("cal").innerHTML = '<iframe src="'+url+'" loading="lazy" title="Karlo Schedule"></iframe>';
+  document.getElementById("calLink").href = url;
+  try{ localStorage.setItem("lang", l); }catch(e){}
+}
 
-  document.querySelectorAll("#langs button").forEach(b=>b.addEventListener("click",()=>setLang(b.dataset.lang)));
-  document.getElementById("year").textContent = new Date().getFullYear();
+document.querySelectorAll("#langs button").forEach(b => b.addEventListener("click", () => setLang(b.dataset.lang)));
+document.querySelectorAll("[data-book]").forEach(b => b.addEventListener("click", () => {
+  document.getElementById("fd").value = b.dataset.book;
+  document.getElementById("join").scrollIntoView({behavior:"smooth"});
+  setTimeout(() => document.getElementById("fn").focus({preventScroll:true}), 500);
+}));
 
-  let start = "ru";
-  try{ start = localStorage.getItem("lang") || (navigator.language||"ru").slice(0,2); }catch(e){}
-  setLang(start);
+function message(){
+  const n = document.getElementById("fn").value.trim();
+  const p = document.getElementById("fp").value.trim();
+  const err = document.getElementById("err");
+  if(!n || !p){ err.textContent = T[L].err; return null; }
+  err.textContent = "";
+  const m = T[L].m, c = document.getElementById("fm").value.trim();
+  return m[0]+"\n"+m[1]+": "+n+"\n"+m[2]+": "+p+"\n"+m[3]+": "+document.getElementById("fd").value+(c ? "\n"+m[4]+": "+c : "");
+}
+document.getElementById("sendWa").addEventListener("click", () => {
+  const t = message(); if(t) location.href = "https://wa.me/"+PHONE+"?text="+encodeURIComponent(t);
+});
+document.getElementById("sendSms").addEventListener("click", () => {
+  const t = message(); if(t) location.href = "sms:+"+PHONE+"?&body="+encodeURIComponent(t);
+});
+
+document.getElementById("yr").textContent = new Date().getFullYear();
+let start = "ru";
+try{ start = localStorage.getItem("lang") || (navigator.language || "ru").slice(0,2); }catch(e){}
+setLang(start);
+}
 </script>
 </body>
 </html>
