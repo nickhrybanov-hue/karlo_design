@@ -1102,3 +1102,18 @@ body.bx-editor.bx-edhidden .bx-edshow{display:inline-flex!important;position:abs
 @media(prefers-reduced-motion:reduce){.ob{animation:none}}
 @media(max-width:999px){.orbit{max-width:520px;margin:6px auto 0}.hero .tag{margin-top:22px}}
 @media(max-width:420px){.ob{padding:11px 14px 11px 13px;gap:9px}.ob-ar{width:26px;height:26px}.ob1{top:6%}.ob3{left:2%;bottom:5%}}
+
+/* ---------- home: the line under the title in calligraphy, in gold ---------- */
+.hero .orn{display:flex;align-items:center;gap:12px;margin-top:34px;max-width:360px}
+.hero .orn i{flex:1;height:1px;background:linear-gradient(90deg,transparent,rgba(214,167,74,.8))}
+.hero .orn i:last-child{background:linear-gradient(90deg,rgba(214,167,74,.8),transparent)}
+.hero .orn b{width:7px;height:7px;transform:rotate(45deg);border:1px solid var(--gold);box-shadow:0 0 10px rgba(214,167,74,.6)}
+.hero .tag.script{margin-top:14px;font:400 clamp(36px,4.4vw,64px)/1.12 "Great Vibes","Cormorant Garamond",cursive;letter-spacing:.005em;padding:.06em .2em .14em 0;
+  background:linear-gradient(100deg,#9c7330 0%,#e9c47a 22%,#fff1cf 38%,#d6a74a 55%,#b48638 72%,#f3d998 90%,#c99a45 100%);background-size:220% 100%;
+  -webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;
+  filter:drop-shadow(0 0 18px rgba(214,167,74,.22));animation:goldSheen 9s ease-in-out infinite}
+.hero .tag.script.vis{animation:penWrite 2.4s cubic-bezier(.6,.1,.2,1) .2s both,goldSheen 9s ease-in-out 2.6s infinite}
+@keyframes goldSheen{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+@keyframes penWrite{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 -5% -10% 0)}}
+@media(prefers-reduced-motion:reduce){.hero .tag.script,.hero .tag.script.vis{animation:none}}
+@media(max-width:999px){.hero .tag.script{font-size:clamp(28px,8.3vw,52px)}.hero .orn{margin-top:26px;max-width:240px}}
