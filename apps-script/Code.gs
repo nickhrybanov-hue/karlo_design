@@ -7,7 +7,11 @@
  *  - пишет строку в Google Таблицу «Karlo заказы»;
  *  - сохраняет SVG (для лазера) и PNG (превью) в папку Google Drive «Karlo заказы»;
  *  - шлёт владельцу скрипта письмо с данными заказа, PNG и SVG во вложении;
- *  - шлёт клиенту короткое подтверждение с номером заказа.
+ *  - брелок: считает сумму (2 € за штуку), ставит статус «Ожидает оплаты» и шлёт клиенту инструкцию
+ *    по оплате через MobilePay (номер заказа — в сообщении к переводу);
+ *  - когда вы в таблице меняете статус на «Оплачен», вам приходит полный заказ с пометкой
+ *    «ОПЛАЧЕН» (PNG и SVG во вложении), а клиенту — письмо «оплата получена»;
+ *  - коробочка: цена пока по договорённости, статус «Новый», письмо как раньше.
  *
  * Установка: см. README.md → «Заказы брелков: Google Apps Script».
  * Перед первой публикацией один раз запустите функцию setup() — она создаст папку и таблицу
@@ -20,18 +24,60 @@ var ORDER_PREFIX = 'K-';
 var SHOP_NAME = 'Karlo_design';
 var SHOP_PHONE = '+358 40 583 2066';
 var MOBILEPAY = '+358 41 577 8406';
+var PRICE_KEYCHAIN = 2; // € за один брелок
+
+var ST_WAIT = 'Ожидает оплаты';
+var ST_PAID = 'Оплачен';
+var STATUSES = [ST_WAIT, ST_PAID, 'Новый', 'В работе', 'Отправлен', 'Отменён'];
 
 var HEADERS = ['Дата', 'Номер', 'Имя', 'Телефон', 'E-mail', 'Улица', 'Индекс', 'Город', 'Страна',
   'Количество', 'Форма', 'Шрифт', 'Дерево', 'Строка 1', 'Строка 2', 'Размер, мм', 'Комментарий',
-  'Язык', 'SVG', 'PNG', 'Статус'];
+  'Язык', 'SVG', 'PNG', 'Статус', 'Сумма, €', 'Оплачен (дата)'];
+var COL_STATUS = 21, COL_SUM = 22, COL_PAIDAT = 23;
 
 /** Запустите один раз вручную из редактора: создаёт папку и таблицу, выдаёт разрешения. */
 function setup() {
   var folder = getFolder_();
   var sheet = getSheet_();
+  installTrigger_(sheet.getParent());
   Logger.log('Папка: ' + folder.getUrl());
   Logger.log('Таблица: ' + sheet.getParent().getUrl());
   Logger.log('Письма о заказах будут приходить на: ' + ownerEmail_());
+  Logger.log('Готово. Меняйте статус в столбце «Статус» на «' + ST_PAID + '», когда увидите перевод в MobilePay.');
+}
+
+/** Следит за таблицей: статус «Оплачен» → письмо вам (полный заказ) и клиенту. Ставится в setup(). */
+function installTrigger_(ss) {
+  var has = ScriptApp.getProjectTriggers().some(function (t) { return t.getHandlerFunction() === 'onStatusEdit'; });
+  if (!has) ScriptApp.newTrigger('onStatusEdit').forSpreadsheet(ss).onEdit().create();
+}
+
+function onStatusEdit(e) {
+  if (!e || !e.range) return;
+  var sh = e.range.getSheet();
+  if (sh.getIndex() !== 1 || e.range.getColumn() > COL_STATUS || e.range.getLastColumn() < COL_STATUS) return;
+  for (var r = e.range.getRow(); r <= e.range.getLastRow(); r++) {
+    if (r < 2) continue;
+    var row = sh.getRange(r, 1, 1, HEADERS.length).getValues()[0];
+    if (String(row[COL_STATUS - 1]).trim() !== ST_PAID || row[COL_PAIDAT - 1]) continue;
+    sh.getRange(r, COL_PAIDAT).setValue(new Date());
+    var o = rowOrder_(row);
+    try { mailOwnerPaid_(o); } catch (err) { Logger.log('Письмо «оплачен» не ушло: ' + err); }
+    try { mailClientPaid_(o); } catch (err) { Logger.log('Письмо клиенту не ушло: ' + err); }
+  }
+}
+
+function rowOrder_(row) {
+  var k = ['date', 'num', 'name', 'phone', 'email', 'street', 'zip', 'city', 'country', 'qty', 'shape_name',
+    'font_name', 'wood_name', 'line1', 'line2', 'size_mm', 'comment', 'lang', 'svgUrl', 'pngUrl', 'status', 'sum'];
+  var o = {};
+  k.forEach(function (n, i) { o[n] = row[i] === undefined ? '' : String(row[i]); });
+  return o;
+}
+
+function fileFromUrl_(url) {
+  var m = /[-\w]{25,}/.exec(url || '');
+  try { return m ? DriveApp.getFileById(m[0]) : null; } catch (e) { return null; }
 }
 
 /** Открыв адрес веб-приложения в браузере, вы увидите {"ok":true,...} — значит, всё работает. */
@@ -49,6 +95,9 @@ function doPost(e) {
     var problem = validate_(d);
     if (problem) return json_({ok: false, error: problem});
 
+    var isBox = d.shape === 'box';
+    var amount = isBox ? '' : PRICE_KEYCHAIN * (Number(d.qty) || 1);
+    var status = isBox ? 'Новый' : ST_WAIT;
     var num = nextNumber_();
     var folder = getFolder_();
 
@@ -59,13 +108,15 @@ function doPost(e) {
     getSheet_().appendRow([
       new Date(), num, t_(d.name), t_(d.phone), t_(d.email), t_(d.street), t_(d.zip), t_(d.city), t_(d.country),
       Number(d.qty) || 1, t_(d.shape_name || d.shape), t_(d.font_name || d.font), t_(d.wood_name || d.wood),
-      t_(d.line1), t_(d.line2), t_(d.size_mm), t_(d.comment), t_(d.lang), svgFile.getUrl(), pngFile.getUrl(), 'Новый'
+      t_(d.line1), t_(d.line2), t_(d.size_mm), t_(d.comment), t_(d.lang), svgFile.getUrl(), pngFile.getUrl(), status,
+      amount, ''
     ]);
 
-    mailOwner_(d, num, pngBlob, svgFile.getBlob(), svgFile.getUrl(), pngFile.getUrl());
-    try { mailClient_(d, num, pngBlob); } catch (err) { Logger.log('Письмо клиенту не ушло: ' + err); }
+    if (isBox) mailOwner_(d, num, pngBlob, svgFile.getBlob(), svgFile.getUrl(), pngFile.getUrl());
+    else mailOwnerWaiting_(d, num, amount);
+    try { mailClient_(d, num, pngBlob, amount); } catch (err) { Logger.log('Письмо клиенту не ушло: ' + err); }
 
-    return json_({ok: true, order: num});
+    return json_({ok: true, order: num, amount: amount});
   } catch (err) {
     Logger.log(err && err.stack || err);
     return json_({ok: false, error: 'server'});
@@ -127,10 +178,12 @@ function getSheet_() {
     props.setProperty('sheetId', ss.getId());
   }
   var sh = ss.getSheets()[0];
-  if (sh.getLastRow() === 0) {
-    sh.appendRow(HEADERS);
-    sh.setFrozenRows(1);
-    sh.getRange(1, 1, 1, HEADERS.length).setFontWeight('bold');
+  if (sh.getLastRow() === 0) sh.setFrozenRows(1);
+  if (sh.getRange(1, COL_PAIDAT).getValue() !== HEADERS[COL_PAIDAT - 1]) {
+    // новая или старая таблица: заголовки, новые столбцы и выпадающий список статусов
+    sh.getRange(1, 1, 1, HEADERS.length).setValues([HEADERS]).setFontWeight('bold');
+    sh.getRange(2, COL_STATUS, sh.getMaxRows() - 1, 1).setDataValidation(
+      SpreadsheetApp.newDataValidation().requireValueInList(STATUSES, true).setAllowInvalid(true).build());
   }
   return sh;
 }
@@ -184,26 +237,85 @@ function mailOwner_(d, num, pngBlob, svgBlob, svgUrl, pngUrl) {
   MailApp.sendEmail(mail);
 }
 
+/** Брелок создан, но ещё не оплачен: короткое уведомление, чтобы узнать перевод по номеру. */
+function mailOwnerWaiting_(d, num, amount) {
+  var html = '<div style="font-family:Arial,sans-serif;font-size:14px;color:#222">' +
+    '<h2 style="margin:0 0 8px">' + esc_(num) + ' — ожидает оплаты ' + esc_(amount) + ' €</h2>' +
+    '<p>' + esc_(d.name) + ' · ' + esc_(d.phone) + ' · брелок × ' + esc_(d.qty) + ' · «' +
+    esc_([d.line1, d.line2].filter(String).join(' / ')) + '»</p>' +
+    '<p>Когда в MobilePay придёт перевод с сообщением <b>' + esc_(num) + '</b>, поставьте в таблице статус ' +
+    '«' + ST_PAID + '» — и вам придёт полный заказ с файлами для лазера.</p></div>';
+  MailApp.sendEmail({to: ownerEmail_(), subject: '⏳ ' + num + ' — ожидает оплаты ' + amount + ' € — ' + d.name,
+    htmlBody: html, name: SHOP_NAME + ' заказы'});
+}
+
+/** Статус «Оплачен»: полный заказ с PNG и SVG. */
+function mailOwnerPaid_(o) {
+  var rows = [
+    ['Статус', 'ОПЛАЧЕН ' + (o.sum ? o.sum + ' €' : '')], ['Имя', o.name], ['Телефон', o.phone], ['E-mail', o.email],
+    ['Адрес', [o.street, o.zip + ' ' + o.city, o.country].join(', ')], ['Количество', o.qty], ['Форма', o.shape_name],
+    ['Шрифт', o.font_name], ['Дерево', o.wood_name], ['Надпись', [o.line1, o.line2].filter(String).join(' / ')],
+    ['Размер', o.size_mm + ' мм'], ['Комментарий', o.comment || '—']
+  ];
+  var png = fileFromUrl_(o.pngUrl), svg = fileFromUrl_(o.svgUrl);
+  var html = '<div style="font-family:Arial,sans-serif;font-size:14px;color:#222">' +
+    '<h2 style="margin:0 0 12px;color:#1a7f37">✅ Заказ ' + esc_(o.num) + ' оплачен</h2>' +
+    '<table cellpadding="6" style="border-collapse:collapse">' + rows.map(function (r) {
+      return '<tr><td style="color:#777;border-bottom:1px solid #eee">' + esc_(r[0]) + '</td>' +
+             '<td style="border-bottom:1px solid #eee"><b>' + esc_(r[1]) + '</b></td></tr>';
+    }).join('') + '</table>' + (png ? '<p><img src="cid:preview" width="300" alt="Превью"></p>' : '') +
+    '<p>Файлы в Drive: <a href="' + o.svgUrl + '">SVG для лазера</a> · <a href="' + o.pngUrl + '">PNG-превью</a></p></div>';
+  var mail = {to: ownerEmail_(), subject: '✅ ОПЛАЧЕН ' + o.num + ' — ' + o.name, htmlBody: html, name: SHOP_NAME + ' заказы',
+    attachments: []};
+  if (png) { mail.inlineImages = {preview: png.getBlob().setName('preview.png')}; mail.attachments.push(png.getBlob()); }
+  if (svg) mail.attachments.push(svg.getBlob());
+  if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(o.email)) mail.replyTo = o.email;
+  MailApp.sendEmail(mail);
+}
+
+var PAID_TEXT = {
+  ru: {s: 'Оплата заказа {n} получена', b: 'Спасибо! Мы получили оплату заказа {n} и начинаем изготовление. Сообщим, когда отправим.'},
+  uk: {s: 'Оплату замовлення {n} отримано', b: 'Дякуємо! Ми отримали оплату замовлення {n} і починаємо виготовлення. Повідомимо, коли відправимо.'},
+  fi: {s: 'Tilauksen {n} maksu vastaanotettu', b: 'Kiitos! Olemme vastaanottaneet tilauksen {n} maksun ja aloitamme valmistuksen. Ilmoitamme, kun lähetämme sen.'},
+  en: {s: 'Payment for order {n} received', b: 'Thank you! We have received the payment for order {n} and are starting production. We will let you know when it ships.'}
+};
+
+function mailClientPaid_(o) {
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(o.email)) return;
+  var L = PAID_TEXT[o.lang] || PAID_TEXT.en;
+  var f = function (s) { return s.replace('{n}', o.num); };
+  MailApp.sendEmail({to: o.email, subject: f(L.s) + ' — ' + SHOP_NAME, name: SHOP_NAME, replyTo: ownerEmail_(),
+    htmlBody: '<div style="font-family:Arial,sans-serif;font-size:15px;color:#222;line-height:1.5"><p><b>' + esc_(f(L.b)) +
+      '</b></p><p style="color:#777">' + SHOP_NAME + ' · Keskustori 4, Tampere · ' + SHOP_PHONE + '</p></div>'});
+}
+
 var CLIENT_TEXT = {
   ru: {s: 'Ваш заказ {n} принят', h: 'Спасибо за заказ!', n: 'Номер вашего заказа: {n}.',
        b: 'Мы свяжемся с вами и подтвердим заказ. Оплата — через MobilePay на номер {m}.',
-       q: 'Вопросы: WhatsApp / телефон {p}.'},
+       q: 'Вопросы: WhatsApp / телефон {p}.',
+       pay: 'Осталось оплатить {a} € через MobilePay на номер {m}. В сообщении к переводу укажите номер заказа {n}. Как только оплата поступит, мы пришлём письмо и начнём изготовление.'},
   uk: {s: 'Ваше замовлення {n} прийнято', h: 'Дякуємо за замовлення!', n: 'Номер вашого замовлення: {n}.',
        b: 'Ми зв’яжемося з вами й підтвердимо замовлення. Оплата — через MobilePay на номер {m}.',
-       q: 'Питання: WhatsApp / телефон {p}.'},
+       q: 'Питання: WhatsApp / телефон {p}.',
+       pay: 'Залишилось оплатити {a} € через MobilePay на номер {m}. У повідомленні до переказу вкажіть номер замовлення {n}. Щойно оплата надійде, ми надішлемо лист і почнемо виготовлення.'},
   fi: {s: 'Tilauksesi {n} on vastaanotettu', h: 'Kiitos tilauksestasi!', n: 'Tilausnumerosi: {n}.',
        b: 'Otamme sinuun yhteyttä ja vahvistamme tilauksen. Maksu MobilePaylla numeroon {m}.',
-       q: 'Kysyttävää: WhatsApp / puhelin {p}.'},
+       q: 'Kysyttävää: WhatsApp / puhelin {p}.',
+       pay: 'Maksa vielä {a} € MobilePaylla numeroon {m}. Kirjoita viestiin tilausnumero {n}. Kun maksu on saapunut, lähetämme sähköpostin ja aloitamme valmistuksen.'},
   en: {s: 'Your order {n} has been received', h: 'Thank you for your order!', n: 'Your order number: {n}.',
        b: 'We will contact you and confirm the order. Payment via MobilePay to {m}.',
-       q: 'Questions: WhatsApp / phone {p}.'}
+       q: 'Questions: WhatsApp / phone {p}.',
+       pay: 'Please pay {a} € via MobilePay to {m}. Write the order number {n} in the payment message. As soon as the payment arrives, we will e-mail you and start production.'}
 };
 
-function mailClient_(d, num, pngBlob) {
+function mailClient_(d, num, pngBlob, amount) {
   var L = CLIENT_TEXT[d.lang] || CLIENT_TEXT.en;
-  var f = function (s) { return s.replace('{n}', num).replace('{p}', SHOP_PHONE).replace('{m}', MOBILEPAY); };
+  var f = function (s) {
+    return s.replace(/\{n\}/g, num).replace('{p}', SHOP_PHONE).replace('{m}', MOBILEPAY).replace('{a}', amount);
+  };
+  var body = amount ? '<p><b>' + esc_(f(L.pay)) + '</b></p>' : '<p>' + esc_(f(L.b)) + '</p>';
   var html = '<div style="font-family:Arial,sans-serif;font-size:15px;color:#222;line-height:1.5">' +
-    '<p><b>' + esc_(L.h) + '</b></p><p>' + esc_(f(L.n)) + '</p><p>' + esc_(f(L.b)) + '</p>' +
+    '<p><b>' + esc_(L.h) + '</b></p><p>' + esc_(f(L.n)) + '</p>' + body +
     '<p><img src="cid:preview" width="240" alt=""></p>' +
     '<p style="color:#777">' + esc_(f(L.q)) + '<br>' + SHOP_NAME + ' · Keskustori 4, Tampere</p></div>';
   MailApp.sendEmail({

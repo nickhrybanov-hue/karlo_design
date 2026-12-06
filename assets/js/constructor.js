@@ -8,6 +8,7 @@
 const ORDER_ENDPOINT = "https://script.google.com/macros/s/AKfycbxRxy6rg3FuSNiE-lkOuybJczjOaHNdUdxenjx7NTnuYr3cEXYwpQUIsiIVgT-pBc8/exec";
 
 const PHONE = "358405832066";
+const PRICE = 2; /* € per keychain */
 const MAX_CHARS = 14;
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
@@ -22,11 +23,12 @@ en:{sh_star:"Star",sh_bone:"Bone",sh_bear:"Teddy bear",sh_ginger:"Gingerbread",s
  b_font:"Font",f_hand:"Handwritten",f_bold:"Bold sans",f_serif:"Classic serif",f_round:"Rounded",
  b_wood:"Wood",w_birch:"Light birch",w_walnut:"Dark walnut",
  size:"Size",loading:"Loading fonts…",stage_alt:"Live preview of your keychain",
- o_k:"Order",o_t:"Order your <em>keychain</em>",o_d:"Leave your contacts and delivery address. We will confirm the order before payment.",
+ o_k:"Order",o_t:"Order your <em>keychain</em>",o_d:"Leave your contacts and delivery address, then pay via MobilePay. As soon as the payment arrives, the order goes into production.",
  s_sum:"Your design",o_name:"Name",o_phone:"Phone",o_email:"E-mail",o_street:"Street and house number",o_zip:"Postal code",o_city:"City",o_country:"Country",o_qty:"Quantity",o_msg:"Comment",
  country_def:"Finland",o_privacy:"Your data is used only to fulfil and deliver the order.",o_consent:"I agree to the processing of my data for this order.",
- o_pay:"Payment via MobilePay to +358 41 577 8406, after we confirm your order.",o_send:"Send order",o_sending:"Sending…",
- o_thanks:"Thank you! We will contact you and confirm the order. Payment via MobilePay to +358 41 577 8406.",o_num:"Order number",o_again:"Design another one",
+ o_pay:"Price: 2 € per keychain. Payment via MobilePay right after you place the order.",o_send:"Continue to payment",o_sending:"Sending…",
+ o_thanks:"The order is created — one step left: payment.",o_num:"Order number",o_again:"Design another one",
+ o_price:"Price",o_each:"2 € / pc",o_total:"Total",p_amt:"Amount",p_to:"MobilePay to",p_msg:"Message with the payment",p_s1:"Open MobilePay on your phone.",p_s2:"Send the amount to the number below.",p_s3:"Write the order number in the message — that is how we find your payment.",p_after:"As soon as the payment arrives, we mark the order as paid and send you an e-mail. Then we start making it.",p_copy:"Copy",p_copied:"Copied",
  e_text:"Please write the text for the keychain.",e_req:"Please fill in all fields marked above.",e_email:"Please check your e-mail address.",
  e_consent:"Please confirm consent to data processing.",e_net:"Could not send the order. Please try again or write to us on WhatsApp: +358 40 583 2066.",
  e_off:"Online ordering is being set up. Please send us your design on WhatsApp: +358 40 583 2066.",wa_send:"Send via WhatsApp",
@@ -39,11 +41,12 @@ fi:{sh_star:"Tähti",sh_bone:"Luu",sh_bear:"Nalle",sh_ginger:"Piparkakku",sh_tre
  b_font:"Fontti",f_hand:"Käsinkirjoitettu",f_bold:"Lihava groteski",f_serif:"Klassinen antiikva",f_round:"Pyöristetty",
  b_wood:"Puu",w_birch:"Vaalea koivu",w_walnut:"Tumma pähkinä",
  size:"Koko",loading:"Ladataan fontteja…",stage_alt:"Avaimenperäsi esikatselu",
- o_k:"Tilaus",o_t:"Tilaa oma <em>avaimenperä</em>",o_d:"Jätä yhteystietosi ja toimitusosoitteesi. Vahvistamme tilauksen ennen maksua.",
+ o_k:"Tilaus",o_t:"Tilaa oma <em>avaimenperä</em>",o_d:"Jätä yhteystietosi ja toimitusosoitteesi ja maksa MobilePaylla. Kun maksu on saapunut, tilaus menee valmistukseen.",
  s_sum:"Mallisi",o_name:"Nimi",o_phone:"Puhelin",o_email:"Sähköposti",o_street:"Katuosoite",o_zip:"Postinumero",o_city:"Kaupunki",o_country:"Maa",o_qty:"Määrä",o_msg:"Kommentti",
  country_def:"Suomi",o_privacy:"Tietoja käytetään vain tilauksen toteuttamiseen ja toimitukseen.",o_consent:"Hyväksyn tietojeni käsittelyn tätä tilausta varten.",
- o_pay:"Maksu MobilePaylla numeroon +358 41 577 8406, kun olemme vahvistaneet tilauksen.",o_send:"Lähetä tilaus",o_sending:"Lähetetään…",
- o_thanks:"Kiitos! Otamme sinuun yhteyttä ja vahvistamme tilauksen. Maksu MobilePaylla numeroon +358 41 577 8406.",o_num:"Tilausnumero",o_again:"Suunnittele toinen",
+ o_pay:"Hinta: 2 € / avaimenperä. Maksu MobilePaylla heti tilauksen jälkeen.",o_send:"Siirry maksamaan",o_sending:"Lähetetään…",
+ o_thanks:"Tilaus on luotu — enää maksu puuttuu.",o_num:"Tilausnumero",o_again:"Suunnittele toinen",
+ o_price:"Hinta",o_each:"2 € / kpl",o_total:"Yhteensä",p_amt:"Summa",p_to:"MobilePay numeroon",p_msg:"Viesti maksuun",p_s1:"Avaa MobilePay puhelimessasi.",p_s2:"Lähetä summa alla olevaan numeroon.",p_s3:"Kirjoita tilausnumero viestiin — niin tunnistamme maksusi.",p_after:"Kun maksu on saapunut, merkitsemme tilauksen maksetuksi ja lähetämme sinulle sähköpostin. Sitten aloitamme valmistuksen.",p_copy:"Kopioi",p_copied:"Kopioitu",
  e_text:"Kirjoita avaimenperän teksti.",e_req:"Täytä kaikki yllä olevat kentät.",e_email:"Tarkista sähköpostiosoite.",
  e_consent:"Vahvista suostumus tietojen käsittelyyn.",e_net:"Tilauksen lähetys epäonnistui. Yritä uudelleen tai kirjoita meille WhatsAppissa: +358 40 583 2066.",
  e_off:"Verkkotilaus otetaan pian käyttöön. Lähetä mallisi meille WhatsAppissa: +358 40 583 2066.",wa_send:"Lähetä WhatsAppissa",
@@ -56,11 +59,12 @@ ru:{sh_star:"Звезда",sh_bone:"Косточка",sh_bear:"Мишка",sh_gi
  b_font:"Шрифт",f_hand:"Рукописный",f_bold:"Жирный гротеск",f_serif:"Классический с засечками",f_round:"Округлый",
  b_wood:"Дерево",w_birch:"Светлая берёза",w_walnut:"Тёмный орех",
  size:"Размер",loading:"Загружаем шрифты…",stage_alt:"Живое превью вашего брелка",
- o_k:"Заказ",o_t:"Заказать <em>брелок</em>",o_d:"Оставьте контакты и адрес доставки. Перед оплатой мы подтвердим заказ.",
+ o_k:"Заказ",o_t:"Заказать <em>брелок</em>",o_d:"Оставьте контакты и адрес доставки, затем оплатите через MobilePay. Как только оплата поступит, заказ уходит в работу.",
  s_sum:"Ваш дизайн",o_name:"Имя",o_phone:"Телефон",o_email:"E-mail",o_street:"Улица и дом",o_zip:"Индекс",o_city:"Город",o_country:"Страна",o_qty:"Количество",o_msg:"Комментарий",
  country_def:"Финляндия",o_privacy:"Данные используются только для выполнения заказа и доставки.",o_consent:"Я согласен(на) на обработку моих данных для выполнения заказа.",
- o_pay:"Оплата через MobilePay на номер +358 41 577 8406 — после того как мы подтвердим заказ.",o_send:"Отправить заказ",o_sending:"Отправляем…",
- o_thanks:"Спасибо! Мы свяжемся с вами и подтвердим заказ. Оплата — через MobilePay на номер +358 41 577 8406.",o_num:"Номер заказа",o_again:"Создать ещё один",
+ o_pay:"Цена: 2 € за брелок. Оплата через MobilePay сразу после оформления заказа.",o_send:"Перейти к оплате",o_sending:"Отправляем…",
+ o_thanks:"Заказ создан — остался один шаг: оплата.",o_num:"Номер заказа",o_again:"Создать ещё один",
+ o_price:"Цена",o_each:"2 € / шт.",o_total:"Итого",p_amt:"Сумма",p_to:"MobilePay на номер",p_msg:"Сообщение к переводу",p_s1:"Откройте MobilePay в телефоне.",p_s2:"Переведите сумму на номер ниже.",p_s3:"В сообщении к переводу укажите номер заказа — по нему мы найдём вашу оплату.",p_after:"Как только оплата поступит, мы отметим заказ как оплаченный и пришлём вам письмо. После этого начинаем изготовление.",p_copy:"Копировать",p_copied:"Скопировано",
  e_text:"Напишите надпись для брелка.",e_req:"Заполните все поля выше.",e_email:"Проверьте адрес e-mail.",
  e_consent:"Подтвердите согласие на обработку данных.",e_net:"Не удалось отправить заказ. Попробуйте ещё раз или напишите нам в WhatsApp: +358 40 583 2066.",
  e_off:"Онлайн-заказ скоро заработает. Пока пришлите ваш дизайн нам в WhatsApp: +358 40 583 2066.",wa_send:"Отправить в WhatsApp",
@@ -73,11 +77,12 @@ uk:{sh_star:"Зірка",sh_bone:"Кісточка",sh_bear:"Ведмедик",s
  b_font:"Шрифт",f_hand:"Рукописний",f_bold:"Жирний гротеск",f_serif:"Класичний із засічками",f_round:"Заокруглений",
  b_wood:"Дерево",w_birch:"Світла береза",w_walnut:"Темний горіх",
  size:"Розмір",loading:"Завантажуємо шрифти…",stage_alt:"Живий перегляд вашого брелока",
- o_k:"Замовлення",o_t:"Замовити <em>брелок</em>",o_d:"Залиште контакти й адресу доставки. Перед оплатою ми підтвердимо замовлення.",
+ o_k:"Замовлення",o_t:"Замовити <em>брелок</em>",o_d:"Залиште контакти й адресу доставки, потім оплатіть через MobilePay. Щойно оплата надійде, замовлення йде в роботу.",
  s_sum:"Ваш дизайн",o_name:"Ім’я",o_phone:"Телефон",o_email:"E-mail",o_street:"Вулиця і будинок",o_zip:"Індекс",o_city:"Місто",o_country:"Країна",o_qty:"Кількість",o_msg:"Коментар",
  country_def:"Фінляндія",o_privacy:"Дані використовуються лише для виконання замовлення та доставки.",o_consent:"Я погоджуюсь на обробку моїх даних для виконання замовлення.",
- o_pay:"Оплата через MobilePay на номер +358 41 577 8406 — після того як ми підтвердимо замовлення.",o_send:"Надіслати замовлення",o_sending:"Надсилаємо…",
- o_thanks:"Дякуємо! Ми зв’яжемося з вами й підтвердимо замовлення. Оплата — через MobilePay на номер +358 41 577 8406.",o_num:"Номер замовлення",o_again:"Створити ще один",
+ o_pay:"Ціна: 2 € за брелок. Оплата через MobilePay одразу після оформлення замовлення.",o_send:"Перейти до оплати",o_sending:"Надсилаємо…",
+ o_thanks:"Замовлення створено — залишився один крок: оплата.",o_num:"Номер замовлення",o_again:"Створити ще один",
+ o_price:"Ціна",o_each:"2 € / шт.",o_total:"Разом",p_amt:"Сума",p_to:"MobilePay на номер",p_msg:"Повідомлення до переказу",p_s1:"Відкрийте MobilePay у телефоні.",p_s2:"Перекажіть суму на номер нижче.",p_s3:"У повідомленні до переказу вкажіть номер замовлення — за ним ми знайдемо вашу оплату.",p_after:"Щойно оплата надійде, ми позначимо замовлення як оплачене й надішлемо вам лист. Після цього починаємо виготовлення.",p_copy:"Копіювати",p_copied:"Скопійовано",
  e_text:"Напишіть напис для брелока.",e_req:"Заповніть усі поля вище.",e_email:"Перевірте адресу e-mail.",
  e_consent:"Підтвердьте згоду на обробку даних.",e_net:"Не вдалося надіслати замовлення. Спробуйте ще раз або напишіть нам у WhatsApp: +358 40 583 2066.",
  e_off:"Онлайн-замовлення незабаром запрацює. Поки що надішліть ваш дизайн нам у WhatsApp: +358 40 583 2066.",wa_send:"Надіслати у WhatsApp",
@@ -407,7 +412,7 @@ form.addEventListener("submit", async e => {
     const r = await fetch(ORDER_ENDPOINT, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body:JSON.stringify(payload)});
     const j = await r.json();
     if(!j.ok) throw new Error(j.error || "error");
-    done(j.order || "");
+    done(j.order || "", j.amount);
   }catch(ex){
     fail(KD.esc(KD.t("e_net")) + ` <a class="lnk" href="${waLink()}" target="_blank" rel="noopener">${KD.esc(KD.t("wa_send"))} →</a>`);
   }finally{
@@ -415,18 +420,33 @@ form.addEventListener("submit", async e => {
   }
 });
 
-function done(num){
+const qtyOf = () => Math.max(1, Math.min(500, parseInt(form.elements.qty.value, 10) || 1));
+const eur = n => (Number.isInteger(n) ? n : n.toFixed(2)) + " €";
+function total(){ $("#kcTotal").textContent = eur(PRICE * qtyOf()); }
+form.elements.qty.addEventListener("input", total);
+
+function done(num, amount){
   $("#kcNum").textContent = num;
   $("#kcNumRow").hidden = !num;
+  $("#kcPayBox").hidden = !num;
+  $("#kcRef").textContent = num;
+  $("#kcAmt").textContent = eur(amount || PRICE * qtyOf());
   form.hidden = true; $("#kcDone").hidden = false;
   $("#kcDone").scrollIntoView({behavior:KD.reduce.matches ? "auto" : "smooth", block:"center"});
 }
 $("#kcAgain").addEventListener("click", () => {
-  form.reset(); countryTouched = false; form.elements.country.value = KD.t("country_def");
+  form.reset(); countryTouched = false; form.elements.country.value = KD.t("country_def"); total();
   form.hidden = false; $("#kcDone").hidden = true;
   $("#build").scrollIntoView({behavior:KD.reduce.matches ? "auto" : "smooth"});
 });
 form.elements.country.addEventListener("input", () => { countryTouched = true; });
+$$(".kc-copy").forEach(b => b.addEventListener("click", async () => {
+  const txt = $("#" + b.dataset.copy).textContent.trim();
+  try{ await navigator.clipboard.writeText(txt); }
+  catch(_){ const r = document.createRange(); r.selectNodeContents($("#" + b.dataset.copy)); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); document.execCommand("copy"); }
+  b.textContent = KD.t("p_copied"); b.classList.add("on");
+  setTimeout(() => { b.textContent = KD.t("p_copy"); b.classList.remove("on"); }, 1600);
+}));
 
 /* ---------- wire up ---------- */
 buildOptions();
