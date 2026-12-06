@@ -23,7 +23,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="preload" href="assets/fonts/geologica.ttf" as="fetch" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="assets/css/site.css?v=pnl1">
+<link rel="stylesheet" href="assets/css/site.css?v=ed1">
 <script>document.documentElement.classList.add("js")</script>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"WebPage","name":"Karlo_design box builder","url":"https://nickhrybanov-hue.github.io/karlo_design/box.html",
@@ -100,10 +100,14 @@
         <button type="button" data-view="3d" aria-pressed="true" data-i18n="v_3d">3D</button><button type="button" data-view="in" aria-pressed="false" data-i18n="v_in" data-for="lid">Inside</button><button type="button" data-view="plan" aria-pressed="false" data-i18n="v_plan">Cutting plan</button>
       </div>
       <span class="kc-size"><span data-i18n="size">Size</span> <b id="bxSize"></b></span>
+      <button type="button" class="bx-edopen" id="bxEdit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span data-i18n="ed_open">Editor</span></button>
+      <button type="button" class="bx-edshow" data-i18n-attr="aria-label:ed_show" aria-label="Show panel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+      <div class="bx-rotate" aria-hidden="true"><svg viewBox="0 0 48 48"><rect x="15" y="6" width="18" height="32" rx="3"/><path d="M8 30a16 16 0 0 0 16 12M40 18A16 16 0 0 0 24 6"/><path d="M5 26l3 4 4-3M43 22l-3-4-4 3"/></svg><span data-i18n="ed_rot">Turn the phone</span></div>
       <span class="kc-load" id="bxLoad" data-i18n="loading">Loading…</span>
     </div>
     <div class="kc-ctrl bx-ctrl">
-      <nav class="bx-tabs" role="tablist" aria-label="Builder"><button type="button" role="tab" data-pane="shape" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/></svg><span data-i18n="tb_shape"></span></button><button type="button" role="tab" data-pane="size" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 16L16 3l5 5L8 21z"/><path d="M7 12l2 2M10 9l2 2M13 6l2 2"/></svg><span data-i18n="tb_size"></span></button><button type="button" role="tab" data-pane="mat" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4l9 4.5-9 4.5-9-4.5z"/><path d="M3 12.5l9 4.5 9-4.5M3 16.5l9 4.5 9-4.5"/></svg><span data-i18n="tb_mat"></span></button><button type="button" role="tab" data-pane="in" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="1.5"/><path d="M10 3.5v17M10 12h10.5"/></svg><span data-i18n="tb_in"></span></button><button type="button" role="tab" data-pane="pat" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="2.6"/><path d="M12 3.5c2 2.6 2 4.6 0 6M12 20.5c-2-2.6-2-4.6 0-6M3.5 12c2.6-2 4.6-2 6 0M20.5 12c-2.6 2-4.6 2-6 0"/></svg><span data-i18n="tb_pat"></span></button><button type="button" role="tab" data-pane="text" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6V4h14v2M12 4v16M9 20h6"/></svg><span data-i18n="tb_text"></span></button><i class="bx-tabline" aria-hidden="true"></i></nav>
+      <div class="bx-edbar"><button type="button" class="bx-edhide" data-i18n-attr="aria-label:ed_hide" aria-label="Hide"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button><span data-i18n="ed_t">Editor</span><button type="button" class="bx-edexit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg><span data-i18n="ed_done">Done</span></button></div>
+      <nav class="bx-tabs" role="tablist" aria-label="Builder"><button type="button" role="tab" data-pane="shape" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/></svg><span data-i18n="tb_shape"></span></button><button type="button" role="tab" data-pane="size" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 16L16 3l5 5L8 21z"/><path d="M7 12l2 2M10 9l2 2M13 6l2 2"/></svg><span data-i18n="tb_size"></span></button><button type="button" role="tab" data-pane="mat" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4l9 4.5-9 4.5-9-4.5z"/><path d="M3 12.5l9 4.5 9-4.5M3 16.5l9 4.5 9-4.5"/></svg><span data-i18n="tb_mat"></span></button><button type="button" role="tab" data-pane="in" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="1.5"/><path d="M10 3.5v17M10 12h10.5"/></svg><span data-i18n="tb_in"></span></button><button type="button" role="tab" data-pane="handle" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17h18"/><path d="M6 17v-3a6 4 0 0 1 12 0v3M9 17v-2a3 2 0 0 1 6 0v2"/></svg><span data-i18n="tb_handle"></span></button><button type="button" role="tab" data-pane="pat" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="2.6"/><path d="M12 3.5c2 2.6 2 4.6 0 6M12 20.5c-2-2.6-2-4.6 0-6M3.5 12c2.6-2 4.6-2 6 0M20.5 12c-2.6 2-4.6 2-6 0"/></svg><span data-i18n="tb_pat"></span></button><button type="button" role="tab" data-pane="text" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6V4h14v2M12 4v16M9 20h6"/></svg><span data-i18n="tb_text"></span></button><i class="bx-tabline" aria-hidden="true"></i></nav>
       <div class="bx-panes" id="bxPanes">
       <section class="bx-pane" data-pane="shape" role="tabpanel">
       <fieldset class="kc-f">
@@ -114,7 +118,7 @@
         <legend data-i18n="b_form">Shape</legend>
         <div class="kc-opts kc-2" id="bxForms"></div>
       </fieldset>
-        <div class="bx-step"><button type="button" class="bx-prev" data-go="-1"><span data-i18n="tb_prev"></span></button><span class="bx-dots">1 / 6</span><button type="button" class="bx-next" data-go="1"><span data-i18n="tb_next"></span></button></div>
+        <div class="bx-step"><button type="button" class="bx-prev" data-go="-1"><span data-i18n="tb_prev"></span></button><span class="bx-dots"></span><button type="button" class="bx-next" data-go="1"><span data-i18n="tb_next"></span></button></div>
       </section>
       <section class="bx-pane" data-pane="size" role="tabpanel">
       <fieldset class="kc-f form">
@@ -129,7 +133,7 @@
         <p class="note tip" data-i18n="s_note"></p>
         <p class="note"><span class="bx-in"><span id="bxInnerL" data-i18n="inner">Inside</span>: <b id="bxInner"></b></span> <span class="bx-minh" id="bxMinH"></span></p>
       </fieldset>
-        <div class="bx-step"><button type="button" class="bx-prev" data-go="-1"><span data-i18n="tb_prev"></span></button><span class="bx-dots">2 / 6</span><button type="button" class="bx-next" data-go="1"><span data-i18n="tb_next"></span></button></div>
+        <div class="bx-step"><button type="button" class="bx-prev" data-go="-1"><span data-i18n="tb_prev"></span></button><span class="bx-dots"></span><button type="button" class="bx-next" data-go="1"><span data-i18n="tb_next"></span></button></div>
       </section>
       <section class="bx-pane" data-pane="mat" role="tabpanel">
       <fieldset class="kc-f">
@@ -141,7 +145,7 @@
         <legend data-i18n="b_wood">Wood</legend>
         <div class="kc-opts kc-2" id="bxWoods"></div>
       </fieldset>
-        <div class="bx-step"><button type="button" class="bx-prev" data-go="-1"><span data-i18n="tb_prev"></span></button><span class="bx-dots">3 / 6</span><button type="button" class="bx-next" data-go="1"><span data-i18n="tb_next"></span></button></div>
+        <div class="bx-step"><button type="button" class="bx-prev" data-go="-1"><span data-i18n="tb_prev"></span></button><span class="bx-dots"></span><button type="button" class="bx-next" data-go="1"><span data-i18n="tb_next"></span></button></div>
       </section>
       <section class="bx-pane" data-pane="in" role="tabpanel">
       <fieldset class="kc-f" data-for="chest" hidden>
@@ -161,14 +165,22 @@
         <div class="bx-cmp" hidden><small data-i18n="cmp_d"></small><div class="bx-cmpi" id="bxCd"></div></div>
         <p class="note tip" data-i18n="dv_hint"></p>
       </fieldset>
-        <div class="bx-step"><button type="button" class="bx-prev" data-go="-1"><span data-i18n="tb_prev"></span></button><span class="bx-dots">4 / 6</span><button type="button" class="bx-next" data-go="1"><span data-i18n="tb_next"></span></button></div>
+        <div class="bx-step"><button type="button" class="bx-prev" data-go="-1"><span data-i18n="tb_prev"></span></button><span class="bx-dots"></span><button type="button" class="bx-next" data-go="1"><span data-i18n="tb_next"></span></button></div>
+      </section>
+      <section class="bx-pane" data-pane="handle" role="tabpanel">
+      <fieldset class="kc-f">
+        <legend data-i18n="b_handle">Handle</legend>
+        <div class="kc-opts bx-hdls" id="bxHandles"></div>
+        <p class="note tip" data-i18n="h_note"></p>
+      </fieldset>
+        <div class="bx-step"><button type="button" class="bx-prev" data-go="-1"><span data-i18n="tb_prev"></span></button><span class="bx-dots"></span><button type="button" class="bx-next" data-go="1"><span data-i18n="tb_next"></span></button></div>
       </section>
       <section class="bx-pane" data-pane="pat" role="tabpanel">
       <fieldset class="kc-f">
         <legend data-i18n="b_pat" id="bxPatL">Lid pattern</legend>
         <div class="kc-opts" id="bxPats"></div>
       </fieldset>
-        <div class="bx-step"><button type="button" class="bx-prev" data-go="-1"><span data-i18n="tb_prev"></span></button><span class="bx-dots">5 / 6</span><button type="button" class="bx-next" data-go="1"><span data-i18n="tb_next"></span></button></div>
+        <div class="bx-step"><button type="button" class="bx-prev" data-go="-1"><span data-i18n="tb_prev"></span></button><span class="bx-dots"></span><button type="button" class="bx-next" data-go="1"><span data-i18n="tb_next"></span></button></div>
       </section>
       <section class="bx-pane" data-pane="text" role="tabpanel">
       <fieldset class="kc-f form">
@@ -179,13 +191,14 @@
       </fieldset>
       <fieldset class="kc-f">
         <legend data-i18n="b_pos">Where to engrave</legend>
-        <div class="kc-opts kc-2" id="bxPos"></div>
+        <div class="kc-opts bx-poss" id="bxPos"></div>
+        <div class="bx-nv" id="bxNv"></div>
       </fieldset>
       <fieldset class="kc-f">
         <legend data-i18n="b_font">Font</legend>
         <div class="kc-opts kc-2" id="bxFonts"></div>
       </fieldset>
-        <div class="bx-step"><button type="button" class="bx-prev" data-go="-1"><span data-i18n="tb_prev"></span></button><span class="bx-dots">6 / 6</span><button type="button" class="bx-next" data-go="1"><span data-i18n="n_order"></span></button></div>
+        <div class="bx-step"><button type="button" class="bx-prev" data-go="-1"><span data-i18n="tb_prev"></span></button><span class="bx-dots"></span><button type="button" class="bx-next" data-go="1"><span data-i18n="n_order"></span></button></div>
       </section>
       </div>
       <a class="btn pri magnetic" href="#order"><span data-i18n="n_order">Order</span><span class="ar"></span></a>
@@ -277,10 +290,10 @@
   </div>
 </footer>
 
-<script src="assets/js/site.js?v=pnl1" defer></script>
+<script src="assets/js/site.js?v=ed1" defer></script>
 <script src="assets/js/vendor/opentype.min.js" defer></script>
-<script src="assets/js/box-instr.js?v=pnl1" defer></script>
-<script src="assets/js/box.js?v=pnl1" defer></script>
-<script type="module" src="assets/js/box3d.js?v=pnl1"></script>
+<script src="assets/js/box-instr.js?v=ed1" defer></script>
+<script src="assets/js/box.js?v=ed1" defer></script>
+<script type="module" src="assets/js/box3d.js?v=ed1"></script>
 </body>
 </html>
