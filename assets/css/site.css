@@ -1168,3 +1168,4 @@ body.bx-editor.bx-edhidden .bx-edshow{display:inline-flex!important;position:abs
 .st-end{margin-top:34px;font:400 italic clamp(22px,2.2vw,30px)/1.3 var(--fd);color:#efe4cf}
 .st-end em{color:var(--gold)}
 @media(prefers-reduced-motion:reduce){.gframe,.gframe::before,.st-star svg{animation:none}}
+.ws-gal-sec .ws-gal{margin-top:0}
