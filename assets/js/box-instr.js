@@ -1,0 +1,117 @@
+/* Karlo_design — texts of the printed assembly guide for the box builder (box.html).
+   box.js builds the guide for the exact box the client designed; it goes to the workshop with the order
+   and is printed into the parcel when the client assembles the kit himself. */
+window.BX_INS = {
+ru:{
+ title:"Инструкция по сборке", order:"Заказ", made:"Сделано в Karlo_design · Тампере", parts:"Детали в наборе", pcs:"шт.",
+ tips_t:"Перед сборкой", tips:[
+  "Клей не нужен. Шипы и пазы вырезаны с натягом — детали садятся туго и держатся сами.",
+  "Вставляйте шип в паз ровно, без перекоса. Дожимайте пальцами или лёгкими постукиваниями деревянным бруском через ткань.",
+  "Если какая-то деталь идёт слишком туго, пройдитесь по шипу мелкой наждачной бумагой (P240) один-два раза. Не режьте и не стачивайте сильно.",
+  "Тёмные края — это след лазера, так и должно быть. Сажу можно стереть чуть влажной салфеткой.",
+  "Гравировка всегда на лицевой стороне, она смотрит наружу."],
+ steps_t:"Сборка шаг за шагом", step:"Шаг", done_t:"Готово!",
+ done:"Откройте и закройте крышку несколько раз — она должна поворачиваться свободно. Спасибо, что собираете вместе с нами!",
+ done_ch:"Выдвиньте и задвиньте каждый ящик — они должны скользить свободно. Спасибо, что собираете вместе с нами!",
+ n:{bottom:"Дно", lid:"Крышка", front:"Передняя стенка", back:"Задняя стенка", side:"Боковина", dv:"Перегородка вдоль (спереди назад)", dh:"Перегородка поперёк (слева направо)",
+    top:"Верх", shelf:"Полка", rail:"Направляющая", dfront:"Ящик: передняя стенка", dback:"Ящик: задняя стенка", dbottom:"Ящик: дно", dside:"Ящик: боковина"},
+ s:{
+  div:"Перегородки. Сначала соедините перегородки крест-накрест: прорезь сверху у продольной ({dv}) входит в прорезь снизу у поперечной ({dh}). Затем вставьте их язычки в прорези дна {bottom}.",
+  div1:"Перегородки. Вставьте язычки перегородок в прорези дна {bottom} и дожмите до упора.",
+  fb:"Передняя {front} и задняя {back} стенки. Вставьте их шипы в пазы по длинным краям дна {bottom}. Гравировка передней стенки — наружу.",
+  sl:"Первая боковина {side}. Наденьте её слева, чтобы шипы дна, передней и задней стенок вошли в её пазы. Круглое отверстие — сзади, вверху.",
+  lid:"Крышка {lid}. Вставьте квадратный язычок крышки в круглое отверстие левой боковины. Узор и надпись — сверху.",
+  sr:"Вторая боковина {side}. Поверните её отверстием назад и вверх, заведите в него второй язычок крышки и наденьте боковину на шипы. Дожмите все стороны.",
+  rail:"Направляющие {rail}. Вставьте их язычки в прорези дна {bottom} и полок {shelf} — по две на каждый ящик.",
+  rail0:"Направляющие {rail}. Вставьте их язычки в прорези дна {bottom} — по две на ящик.",
+  case:"Корпус. Положите одну боковину {side} внутренней стороной вверх. Вставьте в её пазы дно {bottom}, полки {shelf} и заднюю стенку {back}.",
+  case0:"Корпус. Положите одну боковину {side} внутренней стороной вверх. Вставьте в её пазы дно {bottom} и заднюю стенку {back}.",
+  top:"Верх {top} и вторая боковина {side}. Наденьте верх с узором наружу, затем вторую боковину так, чтобы все шипы вошли в пазы. Дожмите.",
+  dr:"Ящики. Каждый ящик: дно {dbottom}, передняя {dfront}, задняя {dback} и две боковины {dside}. Сначала стенки на дно, потом боковины. Передняя стенка с полукруглой выемкой — вперёд.",
+  drin:"Вставьте ящики в корпус на направляющие и задвиньте до упора. Ящик с гравировкой — наверх."}
+},
+en:{
+ title:"Assembly guide", order:"Order", made:"Made by Karlo_design · Tampere", parts:"Parts in the kit", pcs:"pcs",
+ tips_t:"Before you start", tips:[
+  "No glue needed. The joints are cut with a tight fit — the parts press together and hold by themselves.",
+  "Push each tab into its slot straight, not at an angle. Press with your fingers or tap gently with a wooden block through a cloth.",
+  "If a part is too tight, rub the tab once or twice with fine sandpaper (P240). Do not cut or sand off much.",
+  "Dark edges are a normal trace of the laser. Wipe the soot off with a slightly damp cloth.",
+  "The engraving always faces outwards."],
+ steps_t:"Step by step", step:"Step", done_t:"Done!",
+ done:"Open and close the lid a few times — it should turn freely. Thank you for building it with us!",
+ done_ch:"Pull out and push in every drawer — they should slide freely. Thank you for building it with us!",
+ n:{bottom:"Bottom", lid:"Lid", front:"Front wall", back:"Back wall", side:"Side wall", dv:"Divider, front to back", dh:"Divider, left to right",
+    top:"Top", shelf:"Shelf", rail:"Rail", dfront:"Drawer front", dback:"Drawer back", dbottom:"Drawer bottom", dside:"Drawer side"},
+ s:{
+  div:"Dividers. First slot the dividers into each other crosswise: the slot from the top of the front-to-back divider ({dv}) goes into the slot from the bottom of the left-to-right one ({dh}). Then push their tabs into the slots of the bottom {bottom}.",
+  div1:"Dividers. Push the tabs of the dividers into the slots of the bottom {bottom} all the way.",
+  fb:"Front {front} and back {back} walls. Push their fingers into the long edges of the bottom {bottom}. The engraving on the front wall faces out.",
+  sl:"First side wall {side}. Press it on from the left so the fingers of the bottom, front and back go into it. The round hole is at the back, at the top.",
+  lid:"Lid {lid}. Put the square tongue of the lid into the round hole of the left side. Pattern and text on top.",
+  sr:"Second side wall {side}. Turn it with the hole to the back and top, guide the other tongue of the lid into the hole and press the side onto the fingers. Press all sides home.",
+  rail:"Rails {rail}. Push their tabs into the slots of the bottom {bottom} and the shelves {shelf} — two for each drawer.",
+  rail0:"Rails {rail}. Push their tabs into the slots of the bottom {bottom} — two for each drawer.",
+  case:"Frame. Lay one side wall {side} inside up. Push the bottom {bottom}, the shelves {shelf} and the back {back} into its slots.",
+  case0:"Frame. Lay one side wall {side} inside up. Push the bottom {bottom} and the back {back} into its slots.",
+  top:"Top {top} and the second side wall {side}. Put the top on with the pattern outside, then the second side so all fingers go in. Press home.",
+  dr:"Drawers. Each drawer: bottom {dbottom}, front {dfront}, back {dback} and two sides {dside}. Walls onto the bottom first, then the sides. The front with the round finger pull goes to the front.",
+  drin:"Slide the drawers into the frame on the rails, all the way in. The engraved drawer goes on top."}
+},
+fi:{
+ title:"Kokoamisohje", order:"Tilaus", made:"Valmistaja Karlo_design · Tampere", parts:"Sarjan osat", pcs:"kpl",
+ tips_t:"Ennen kokoamista", tips:[
+  "Liimaa ei tarvita. Liitokset on leikattu tiukoiksi — osat puristuvat yhteen ja pysyvät itsestään.",
+  "Työnnä tappi uraan suoraan, ei vinosti. Paina sormin tai napauta kevyesti puupalalla kankaan läpi.",
+  "Jos osa on liian tiukka, hio tappia kerran tai kaksi hienolla hiomapaperilla (P240). Älä leikkaa äläkä hio paljon.",
+  "Tummat reunat ovat laserin normaali jälki. Noen voi pyyhkiä kostealla liinalla.",
+  "Kaiverrus on aina ulkopinnalla."],
+ steps_t:"Vaihe vaiheelta", step:"Vaihe", done_t:"Valmis!",
+ done:"Avaa ja sulje kansi muutaman kerran — sen pitää kääntyä vapaasti. Kiitos, että kokosit sen kanssamme!",
+ done_ch:"Vedä jokainen laatikko ulos ja työnnä takaisin — niiden pitää liukua vapaasti. Kiitos, että kokosit sen kanssamme!",
+ n:{bottom:"Pohja", lid:"Kansi", front:"Etuseinä", back:"Takaseinä", side:"Sivuseinä", dv:"Väliseinä, edestä taakse", dh:"Väliseinä, vasemmalta oikealle",
+    top:"Kansilevy", shelf:"Hylly", rail:"Kisko", dfront:"Laatikon etuseinä", dback:"Laatikon takaseinä", dbottom:"Laatikon pohja", dside:"Laatikon sivu"},
+ s:{
+  div:"Väliseinät. Liitä väliseinät ensin ristiin: edestä taakse kulkevan ({dv}) yläura menee vasemmalta oikealle kulkevan ({dh}) alauraan. Työnnä sitten niiden kielekkeet pohjan {bottom} uriin.",
+  div1:"Väliseinät. Työnnä väliseinien kielekkeet pohjan {bottom} uriin pohjaan asti.",
+  fb:"Etu- {front} ja takaseinä {back}. Työnnä niiden tapit pohjan {bottom} pitkiin reunoihin. Etuseinän kaiverrus ulospäin.",
+  sl:"Ensimmäinen sivuseinä {side}. Paina se vasemmalta niin, että pohjan, etu- ja takaseinän tapit menevät sen uriin. Pyöreä reikä on takana ylhäällä.",
+  lid:"Kansi {lid}. Pane kannen neliökieleke vasemman sivun pyöreään reikään. Kuvio ja teksti ylöspäin.",
+  sr:"Toinen sivuseinä {side}. Käännä reikä taakse ja ylös, ohjaa kannen toinen kieleke reikään ja paina sivu tappeihin. Paina kaikki sivut kiinni.",
+  rail:"Kiskot {rail}. Työnnä niiden kielekkeet pohjan {bottom} ja hyllyjen {shelf} uriin — kaksi jokaiselle laatikolle.",
+  rail0:"Kiskot {rail}. Työnnä niiden kielekkeet pohjan {bottom} uriin — kaksi jokaiselle laatikolle.",
+  case:"Runko. Aseta yksi sivuseinä {side} sisäpuoli ylöspäin. Työnnä pohja {bottom}, hyllyt {shelf} ja takaseinä {back} sen uriin.",
+  case0:"Runko. Aseta yksi sivuseinä {side} sisäpuoli ylöspäin. Työnnä pohja {bottom} ja takaseinä {back} sen uriin.",
+  top:"Kansilevy {top} ja toinen sivuseinä {side}. Pane kansilevy kuvio ulospäin, sitten toinen sivu niin, että kaikki tapit menevät uriin. Paina kiinni.",
+  dr:"Laatikot. Jokainen laatikko: pohja {dbottom}, etuseinä {dfront}, takaseinä {dback} ja kaksi sivua {dside}. Ensin seinät pohjaan, sitten sivut. Pyöreällä otteella varustettu etuseinä eteen.",
+  drin:"Liu'uta laatikot runkoon kiskojen päälle pohjaan asti. Kaiverrettu laatikko ylimmäksi."}
+},
+uk:{
+ title:"Інструкція зі складання", order:"Замовлення", made:"Зроблено в Karlo_design · Тампере", parts:"Деталі в наборі", pcs:"шт.",
+ tips_t:"Перед складанням", tips:[
+  "Клей не потрібен. Шипи й пази вирізані з натягом — деталі сідають туго й тримаються самі.",
+  "Вставляйте шип у паз рівно, без перекосу. Дотискайте пальцями або легкими постукуваннями дерев'яним брусочком через тканину.",
+  "Якщо деталь іде надто туго, пройдіться по шипу дрібним наждачним папером (P240) один-два рази. Не ріжте й не стачуйте сильно.",
+  "Темні краї — це слід лазера, так і має бути. Сажу можна стерти трохи вологою серветкою.",
+  "Гравіювання завжди на лицьовому боці, назовні."],
+ steps_t:"Складання крок за кроком", step:"Крок", done_t:"Готово!",
+ done:"Відкрийте й закрийте кришку кілька разів — вона має повертатися вільно. Дякуємо, що складаєте разом із нами!",
+ done_ch:"Висуньте й засуньте кожну шухляду — вони мають ковзати вільно. Дякуємо, що складаєте разом із нами!",
+ n:{bottom:"Дно", lid:"Кришка", front:"Передня стінка", back:"Задня стінка", side:"Бокова стінка", dv:"Перегородка вздовж (спереду назад)", dh:"Перегородка впоперек (зліва направо)",
+    top:"Верх", shelf:"Полиця", rail:"Напрямна", dfront:"Шухляда: передня стінка", dback:"Шухляда: задня стінка", dbottom:"Шухляда: дно", dside:"Шухляда: бокова стінка"},
+ s:{
+  div:"Перегородки. Спершу з'єднайте перегородки навхрест: проріз зверху в поздовжньої ({dv}) входить у проріз знизу в поперечної ({dh}). Потім вставте їхні язички в прорізи дна {bottom}.",
+  div1:"Перегородки. Вставте язички перегородок у прорізи дна {bottom} до упору.",
+  fb:"Передня {front} і задня {back} стінки. Вставте їхні шипи в пази по довгих краях дна {bottom}. Гравіювання передньої стінки — назовні.",
+  sl:"Перша бокова стінка {side}. Надіньте її зліва, щоб шипи дна, передньої й задньої стінок увійшли в її пази. Круглий отвір — ззаду, вгорі.",
+  lid:"Кришка {lid}. Вставте квадратний язичок кришки в круглий отвір лівої стінки. Візерунок і напис — зверху.",
+  sr:"Друга бокова стінка {side}. Поверніть її отвором назад і вгору, заведіть у нього другий язичок кришки й надіньте стінку на шипи. Дотисніть усі боки.",
+  rail:"Напрямні {rail}. Вставте їхні язички в прорізи дна {bottom} і полиць {shelf} — по дві на кожну шухляду.",
+  rail0:"Напрямні {rail}. Вставте їхні язички в прорізи дна {bottom} — по дві на шухляду.",
+  case:"Корпус. Покладіть одну бокову стінку {side} внутрішнім боком догори. Вставте в її пази дно {bottom}, полиці {shelf} і задню стінку {back}.",
+  case0:"Корпус. Покладіть одну бокову стінку {side} внутрішнім боком догори. Вставте в її пази дно {bottom} і задню стінку {back}.",
+  top:"Верх {top} і друга бокова стінка {side}. Надіньте верх візерунком назовні, потім другу стінку так, щоб усі шипи увійшли в пази. Дотисніть.",
+  dr:"Шухляди. Кожна шухляда: дно {dbottom}, передня {dfront}, задня {dback} і дві бокові {dside}. Спершу стінки на дно, потім бокові. Передня стінка з напівкруглим вирізом — уперед.",
+  drin:"Вставте шухляди в корпус на напрямні й засуньте до упору. Шухляда з гравіюванням — нагору."}
+}
+};

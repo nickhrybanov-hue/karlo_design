@@ -778,3 +778,15 @@ fieldset[hidden],.note[hidden]{display:none}
 .bx3-rot[hidden],.bx3-tog[hidden]{display:none}
 @media(max-width:959px){.bx3-tog span{display:none}.bx3-tog{padding:9px}.bx3-rot{bottom:12px;right:14px}}
 @media(prefers-reduced-motion:reduce){.bx3-hint,.bx3-hint i{animation:none}}
+/* box order: assemble yourself / assembled */
+.bx-asm{border:1px solid rgba(217,164,65,.45);border-radius:16px;padding:16px 16px 14px;margin:0 0 6px;background:linear-gradient(180deg,rgba(217,164,65,.08),rgba(217,164,65,.02));transition:border-color .3s,box-shadow .3s}
+.bx-asm legend{padding:0 8px;margin-left:-4px;font:600 11px/1 var(--fb);letter-spacing:.2em;text-transform:uppercase;color:var(--gold)}
+.bx-asm.need{border-color:#e2735a;box-shadow:0 0 0 3px rgba(226,115,90,.18)}
+.bx-asmos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.bx-asmo .box{align-items:flex-start;text-align:left;justify-content:flex-start;gap:6px;padding:14px 14px 13px}
+.bx-asmo .box b{font:600 15px/1.2 var(--fb);color:var(--ww);letter-spacing:.02em;text-transform:none}
+.bx-asmo .box small{font-size:12.5px;line-height:1.45;color:var(--mut);letter-spacing:0;text-transform:none}
+.bx-asmo svg{width:34px;height:34px}
+.bx-instr{margin-top:12px;background:none;border:0;padding:0;cursor:pointer;font:600 13px/1.3 var(--fb);color:var(--gold);text-decoration:underline;text-underline-offset:3px}
+.bx-instr[hidden]{display:none}
+@media(max-width:520px){.bx-asmos{grid-template-columns:1fr}}

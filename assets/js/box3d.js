@@ -110,7 +110,7 @@ function slab(parent, ctx, pt, O, U, V, N, face){
   const mesh = new THREE.Mesh(geometry(pt, cache, t), face && face.outer === "top" ? [inner, mats.edge, cap] : [cap, mats.edge, inner]);
   mesh.matrixAutoUpdate = false;
   mesh.matrix.set(U[0], V[0], N[0], O[0], U[1], V[1], N[1], O[1], U[2], V[2], N[2], O[2], 0, 0, 0, 1);
-  mesh.castShadow = mesh.receiveShadow = true;
+  mesh.castShadow = mesh.receiveShadow = true; mesh.userData.tag = TAG;
   parent.add(mesh);
   return mesh;
 }
@@ -122,6 +122,7 @@ function own(ctx){
 }
 const glowMats = g => { const out = []; g.traverse(o => { if(o.isMesh) (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => { if(!out.includes(m)) out.push(m); }); }); return out; };
 
+let TAG = "";
 function build(M, img, wood){
   if(root){ scene.remove(root); }
   disposables.splice(0).forEach(d => d.dispose());
@@ -134,15 +135,15 @@ function build(M, img, wood){
   lid = null; drawers = [];
   if(p.type === "chest"){
     const {W, D, H, Wd, Dd, Hd, c, hr} = p;
-    slab(root, ctx, parts.top, [0, D, H - t], X, nY, Z, face(parts.top, [[eng.top.pat, "evenodd"], [eng.top.text]], "top"));
-    slab(root, ctx, parts.bottom, [0, D, 0], X, nY, Z, face(parts.bottom, [[eng.bottom.text]], "bottom"));
-    slab(root, ctx, parts.back, [0, D - t, H], X, nZ, Y);
-    slab(root, ctx, parts.side, [0, 0, H], Y, nZ, X); slab(root, ctx, parts.side, [W - t, 0, H], Y, nZ, X);
-    parts.shelves.forEach(s => slab(root, ctx, s, [0, 0, s.z - t], X, Y, Z));
-    parts.rails.forEach(r => slab(root, ctx, r, [r.x - t / 2, 2, r.z + hr], Y, nZ, X));
+    TAG = "top"; slab(root, ctx, parts.top, [0, D, H - t], X, nY, Z, face(parts.top, [[eng.top.pat, "evenodd"], [eng.top.text]], "top"));
+    TAG = "bottom"; slab(root, ctx, parts.bottom, [0, D, 0], X, nY, Z, face(parts.bottom, [[eng.bottom.text]], "bottom"));
+    TAG = "back"; slab(root, ctx, parts.back, [0, D - t, H], X, nZ, Y);
+    TAG = "sideL"; slab(root, ctx, parts.side, [0, 0, H], Y, nZ, X); TAG = "sideR"; slab(root, ctx, parts.side, [W - t, 0, H], Y, nZ, X);
+    TAG = "shelf"; parts.shelves.forEach(s => slab(root, ctx, s, [0, 0, s.z - t], X, Y, Z));
+    TAG = "rail"; parts.rails.forEach(r => slab(root, ctx, r, [r.x - t / 2, 2, r.z + hr], Y, nZ, X));
     const top = parts.drawers.length - 1, Xl = t + c;
     parts.drawers.forEach((d, i) => {
-      const g = new THREE.Group(), o = own(ctx), z = d.z;
+      const g = new THREE.Group(), o = own(ctx), z = d.z; TAG = "drawer";
       slab(g, o, d.front, [Xl, 0, z + Hd], X, nZ, Y, i === top ? face(d.front, [[eng.front.text]], "bottom") : null);
       slab(g, o, d.back, [Xl, Dd - t, z + Hd], X, nZ, Y);
       slab(g, o, d.side, [Xl, 0, z + Hd], Y, nZ, X); slab(g, o, d.side, [Xl + Wd - t, 0, z + Hd], Y, nZ, X);
@@ -156,14 +157,14 @@ function build(M, img, wood){
     drawerState = drawers.map(g => g.userData.st);
   }else{
     const {W, D, H, Hf, Hb, Dl, c, m, ya, za, hd} = p, cl = .2;
-    slab(root, ctx, parts.bottom, [0, 0, 0], X, Y, Z, face(parts.bottom, [[eng.bottom.text]], "bottom"));
-    slab(root, ctx, parts.front, [0, 0, Hf], X, nZ, Y, face(parts.front, [[eng.front.text]], "bottom"));
-    slab(root, ctx, parts.back, [0, D - t, Hb], X, nZ, Y);
-    slab(root, ctx, parts.side, [0, 0, H], Y, nZ, X); slab(root, ctx, parts.side, [W - t, 0, H], Y, nZ, X);
-    parts.divs.forEach(d => d.dir === "v"
+    TAG = "bottom"; slab(root, ctx, parts.bottom, [0, 0, 0], X, Y, Z, face(parts.bottom, [[eng.bottom.text]], "bottom"));
+    TAG = "front"; slab(root, ctx, parts.front, [0, 0, Hf], X, nZ, Y, face(parts.front, [[eng.front.text]], "bottom"));
+    TAG = "back"; slab(root, ctx, parts.back, [0, D - t, Hb], X, nZ, Y);
+    TAG = "sideL"; slab(root, ctx, parts.side, [0, 0, H], Y, nZ, X); TAG = "sideR"; slab(root, ctx, parts.side, [W - t, 0, H], Y, nZ, X);
+    parts.divs.forEach(d => (TAG = "d" + d.dir) === "dv"
       ? slab(root, ctx, d, [t + d.at - t / 2, t + cl, t + hd], Y, nZ, X)
       : slab(root, ctx, d, [t + cl, t + d.at - t / 2, t + hd], X, nZ, Y));
-    lid = new THREE.Group(); lid.position.set(0, ya, za);     /* the hinge axis */
+    TAG = "lid"; lid = new THREE.Group(); lid.position.set(0, ya, za);     /* the hinge axis */
     slab(lid, own(ctx), parts.lid, [c, Dl - ya, H - m - t - za], X, nY, Z, face(parts.lid, [[eng.lid.pat, "evenodd"], [eng.lid.text]], "top"));
     lid.userData = {act:"lid", mats:glowMats(lid), at:[W / 2, (Dl - ya) / 2 - Dl / 2, -t / 2]};
     lid.rotation.x = -lidT * LID_MAX;
@@ -299,6 +300,43 @@ window.BX3D = {
     build(M, img, wood); model = M;
     if(typeChanged || key !== sizeKey){ resize(); frame(M.p, !typeChanged && touched); }
     sizeKey = key; label(); needs = true;
+  },
+  /* pictures for the printed assembly guide: steps = [{show:[tags], hi:[tags], lid:0..1, dr:0..1, th:angle}] */
+  snap(M, img, wood, steps){
+    const keepM = model, w0 = stage.clientWidth, h0 = stage.clientHeight, keepPos = camera.position.clone(), keepT = controls.target.clone(), keepNF = [camera.near, camera.far];
+    build(M, img, wood);
+    const W = 960, H = 680; renderer.setSize(W, H, false); camera.aspect = W / H;
+    const keepLid = lidT, keepDr = drawers.map(g => g.position.y);
+    if(lid) lid.rotation.x = -LID_MAX; drawers.forEach(g => { g.position.y = -g.userData.max; });
+    root.updateMatrixWorld(true);
+    const sph = new THREE.Box3().setFromObject(root).getBoundingSphere(new THREE.Sphere());
+    const vf = THREE.MathUtils.degToRad(camera.fov) / 2, dist = sph.radius / Math.sin(vf) * .98;
+    camera.near = dist / 50; camera.far = dist * 10; camera.updateProjectionMatrix();
+    const bg = scene.background; scene.background = new THREE.Color(0xf6f1e8);
+    const hiMat = new Map(), hi = m => { if(!hiMat.has(m)){ const c = m.clone(); c.emissive = new THREE.Color(.95, .6, .15); c.emissiveIntensity = .38; hiMat.set(m, c); } return hiMat.get(m); };
+    const meshes = []; root.traverse(o => { if(o.isMesh) meshes.push([o, o.material]); });
+    const out = steps.map(st => {
+      meshes.forEach(([o, m]) => { o.visible = st.show.includes(o.userData.tag); o.material = (st.hi || []).includes(o.userData.tag) ? m.map(hi) : m; });
+      if(lid) lid.rotation.x = -(st.lid || 0) * LID_MAX;
+      drawers.forEach(g => { g.position.y = -(st.dr || 0) * g.userData.max; });
+      const th = st.th === undefined ? .62 : st.th, ph = .98, bx = new THREE.Box3();
+      root.updateMatrixWorld(true);
+      meshes.forEach(([o]) => { if(o.visible){ o.geometry.computeBoundingBox(); bx.union(o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld)); } });
+      const c = bx.isEmpty() ? sph.center : bx.getCenter(new THREE.Vector3());
+      camera.position.copy(c).addScaledVector(new THREE.Vector3(Math.sin(ph) * Math.sin(th), Math.cos(ph), Math.sin(ph) * Math.cos(th)), dist);
+      camera.lookAt(c);
+      renderer.render(scene, camera);
+      return cv.toDataURL("image/jpeg", .86);
+    });
+    hiMat.forEach(m => m.dispose());
+    meshes.forEach(([o, m]) => { o.visible = true; o.material = m; });
+    scene.background = bg;
+    if(lid) lid.rotation.x = -keepLid * LID_MAX; drawers.forEach((g, i) => { g.position.y = keepDr[i]; });
+    renderer.setSize(w0, h0, false); camera.aspect = w0 / h0;
+    camera.position.copy(keepPos); controls.target.copy(keepT); [camera.near, camera.far] = keepNF; camera.lookAt(keepT); camera.updateProjectionMatrix();
+    if(keepM) model = keepM;
+    needs = true;
+    return out;
   },
   active(on){
     active = on; cv.hidden = !on; hint.hidden = !on || tapped; rot.hidden = !on; tog.hidden = !on;

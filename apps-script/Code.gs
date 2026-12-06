@@ -106,6 +106,13 @@ function doPost(e) {
     var svgFile = folder.createFile(Utilities.newBlob(d.svg, 'image/svg+xml', num + '.svg'));
     var pngBlob = Utilities.newBlob(Utilities.base64Decode(d.png.split(',')[1]), 'image/png', num + '.png');
     var pngFile = folder.createFile(pngBlob);
+    // коробочка: DXF для xTool и, если клиент собирает сам, инструкция по сборке (HTML — открыть и напечатать)
+    var extra = [];
+    if (isBox && typeof d.dxf === 'string' && d.dxf.indexOf('ENTITIES') > 0 && d.dxf.length < 6000000)
+      extra.push(folder.createFile(Utilities.newBlob(d.dxf, 'application/dxf', num + '.dxf')));
+    if (isBox && typeof d.instr === 'string' && d.instr.indexOf('<html') >= 0 && d.instr.length < 12000000)
+      extra.push(folder.createFile(Utilities.newBlob(d.instr.replace('{{NUM}}', num).replace('{{PNG}}', d.png),
+        'text/html', num + '-инструкция.html')));
 
     getSheet_().appendRow([
       new Date(), num, t_(d.name), t_(d.phone), t_(d.email), t_(d.street), t_(d.zip), t_(d.city), t_(d.country),
@@ -114,7 +121,7 @@ function doPost(e) {
       amount, ''
     ]);
 
-    if (isBox) mailOwner_(d, num, pngBlob, svgFile.getBlob(), svgFile.getUrl(), pngFile.getUrl());
+    if (isBox) mailOwner_(d, num, pngBlob, svgFile.getBlob(), svgFile.getUrl(), pngFile.getUrl(), extra);
     else mailOwnerWaiting_(d, num, amount);
     try { mailClient_(d, num, pngBlob, amount); } catch (err) { Logger.log('Письмо клиенту не ушло: ' + err); }
 
@@ -283,7 +290,8 @@ function json_(o) {
   return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
 }
 
-function mailOwner_(d, num, pngBlob, svgBlob, svgUrl, pngUrl) {
+function mailOwner_(d, num, pngBlob, svgBlob, svgUrl, pngUrl, extra) {
+  extra = extra || [];
   var rows = [
     ['Имя', d.name], ['Телефон', d.phone], ['E-mail', d.email],
     ['Адрес', [d.street, d.zip + ' ' + d.city, d.country].join(', ')],
@@ -291,7 +299,9 @@ function mailOwner_(d, num, pngBlob, svgBlob, svgUrl, pngUrl) {
     ['Дерево', d.wood_name || d.wood], ['Надпись', [d.line1, d.line2].filter(String).join(' / ')],
     ['Размер', d.size_mm + ' мм'], ['Комментарий', d.comment || '—'], ['Язык сайта', d.lang]
   ];
-  if (d.box) rows.splice(10, 0, ['Фанера', d.box.special ? 'СПЕЦЗАКАЗ (больше 280 × 280 мм) — цену рассчитать'
+  if (d.box) rows.splice(0, 0, ['Сборка', d.box.assembly === 'kit' ? '🧩 НАБОР ДЕТАЛЕЙ — клиент собирает сам. Вложить напечатанную инструкцию!'
+    : d.box.assembly === 'ready' ? '📦 В СБОРЕ — собрать и проверить перед отправкой' : '—']);
+  if (d.box) rows.splice(11, 0, ['Фанера', d.box.special ? 'СПЕЦЗАКАЗ (больше 280 × 280 мм) — цену рассчитать'
     : (d.box.sheets + ' лист(а) 300 × 300 мм → материал +' + d.box.material_eur + ' €')]);
   var html = '<div style="font-family:Arial,sans-serif;font-size:14px;color:#222">' +
     '<h2 style="margin:0 0 12px">Новый заказ ' + esc_(num) + '</h2>' +
@@ -301,7 +311,10 @@ function mailOwner_(d, num, pngBlob, svgBlob, svgUrl, pngUrl) {
              '<td style="border-bottom:1px solid #eee"><b>' + esc_(r[1]) + '</b></td></tr>';
     }).join('') + '</table>' +
     '<p><img src="cid:preview" width="300" alt="Превью"></p>' +
-    '<p>Файлы в Drive: <a href="' + svgUrl + '">SVG для лазера</a> · <a href="' + pngUrl + '">PNG-превью</a></p>' +
+    '<p>Файлы в Drive: <a href="' + svgUrl + '">SVG для лазера</a> · <a href="' + pngUrl + '">PNG-превью</a>' +
+    extra.map(function (f) { return ' · <a href="' + f.getUrl() + '">' + esc_(f.getName()) + '</a>'; }).join('') + '</p>' +
+    (extra.length ? '<p style="color:#777">DXF: слой CUT — рез, слой ENGRAVE — гравировка (контуры, в xTool Creative Space поставить «заливку»). ' +
+      'Линии реза уже смещены на половину пропила (пропил 0,12 мм), детали садятся туго без клея.</p>' : '') +
     '<p style="color:#777">SVG: красная линия 0.1 мм — рез, синяя заливка — гравировка. Размер в мм, реальный.</p></div>';
   var mail = {
     to: ownerEmail_(),
@@ -309,7 +322,7 @@ function mailOwner_(d, num, pngBlob, svgBlob, svgUrl, pngUrl) {
     htmlBody: html,
     name: SHOP_NAME + ' заказы',
     inlineImages: {preview: pngBlob.copyBlob().setName('preview.png')},
-    attachments: [pngBlob, svgBlob.setName(num + '.svg')]
+    attachments: [pngBlob, svgBlob.setName(num + '.svg')].concat(extra.map(function (f) { return f.getBlob(); }))
   };
   if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(d.email))) mail.replyTo = d.email;
   MailApp.sendEmail(mail);

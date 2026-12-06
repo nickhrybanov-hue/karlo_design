@@ -15,7 +15,7 @@ const $ = (s, r = document) => r.querySelector(s);
 
 /* ---------- texts ---------- */
 const T = {
-en:{g_lid:"Tap the lid",g_dr:"Tap a drawer",g_rot:"Drag to turn",g_open:"Open",g_close:"Close",b_type:"Type",ty_lid:"Hinged lid",ty_chest:"With drawers",b_dr:"Drawers",dr2:"2 drawers",dr3:"3 drawers",dr_note:"The drawers pull out to the front and slide on thin 3 mm rails. Everything goes together with tight finger joints and slots — no glue or screws needed.",min_h:"For {n} drawers the height starts at {h} mm.",b_div:"Dividers",dv_v:"Vertical",dv_vs:"front to back",dv_h:"Horizontal",dv_hs:"left to right",dv_hint:"Drag the dividers with your finger in the «Inside» view, or type the size of each compartment.",cmp_w:"Compartments across, mm",cmp_d:"Compartments front to back, mm",v_in:"Inside",in_front:"front",dv_none:"Add dividers to plan the inside",pos_tb:"Top, bottom",pos_tc:"Top, centre",pos_dr:"Top drawer",b_pat_top:"Pattern on top",inner_dr:"Inside a drawer",chest:"Chest of drawers",ord_ch:"Chest",kick:"Karlo Production · Box builder",h1:"Create your own <em>box</em>",
+en:{as_t:"How should we send it?",as_kit:"I'll assemble it",as_kit_d:"A kit of laser-cut parts with a printed guide. Goes together without glue — the joints are tight.",as_ready:"Assembled",as_ready_d:"We assemble and check it, and send you the finished box.",as_view:"See the assembly guide",e_asm:"Please choose: a kit to assemble yourself or assembled.",as_kit_s:"kit of parts, client assembles (+ guide)",as_ready_s:"assembled",g_lid:"Tap the lid",g_dr:"Tap a drawer",g_rot:"Drag to turn",g_open:"Open",g_close:"Close",b_type:"Type",ty_lid:"Hinged lid",ty_chest:"With drawers",b_dr:"Drawers",dr2:"2 drawers",dr3:"3 drawers",dr_note:"The drawers pull out to the front and slide on thin 3 mm rails. Everything goes together with tight finger joints and slots — no glue or screws needed.",min_h:"For {n} drawers the height starts at {h} mm.",b_div:"Dividers",dv_v:"Vertical",dv_vs:"front to back",dv_h:"Horizontal",dv_hs:"left to right",dv_hint:"Drag the dividers with your finger in the «Inside» view, or type the size of each compartment.",cmp_w:"Compartments across, mm",cmp_d:"Compartments front to back, mm",v_in:"Inside",in_front:"front",dv_none:"Add dividers to plan the inside",pos_tb:"Top, bottom",pos_tc:"Top, centre",pos_dr:"Top drawer",b_pat_top:"Pattern on top",inner_dr:"Inside a drawer",chest:"Chest of drawers",ord_ch:"Chest",kick:"Karlo Production · Box builder",h1:"Create your own <em>box</em>",
  lead:"Choose a box with a hinged lid or a chest with drawers, set the size, dividers and a pattern, add your words. We cut and engrave it with a laser in Tampere and send it to you.",
  n_build:"Builder",n_order:"Order",
  b_form:"Shape",f_sq:"Square",f_rect:"Rectangular",
@@ -40,7 +40,7 @@ en:{g_lid:"Tap the lid",g_dr:"Tap a drawer",g_rot:"Drag to turn",g_open:"Open",g
  e_req:"Please fill in all fields marked above.",e_email:"Please check your e-mail address.",
  e_consent:"Please confirm consent to data processing.",e_net:"Could not send the order. Please try again or write to us on WhatsApp: +358 40 583 2066.",
  wa_send:"Send via WhatsApp",wa_msg:"Hello! I would like to order a box.",ord_l1:"Box",box:"Box",no_text:"no text"},
-fi:{g_lid:"Napauta kantta",g_dr:"Napauta laatikkoa",g_rot:"Pyöritä vetämällä",g_open:"Avaa",g_close:"Sulje",b_type:"Tyyppi",ty_lid:"Saranakansi",ty_chest:"Laatikoilla",b_dr:"Laatikot",dr2:"2 laatikkoa",dr3:"3 laatikkoa",dr_note:"Laatikot vedetään eteenpäin ja ne liukuvat ohuilla 3 mm kiskoilla. Kaikki kootaan tiukoilla sormiliitoksilla ja urilla — ei liimaa eikä ruuveja.",min_h:"{n} laatikolle korkeus on vähintään {h} mm.",b_div:"Väliseinät",dv_v:"Pystysuuntaiset",dv_vs:"edestä taakse",dv_h:"Vaakasuuntaiset",dv_hs:"vasemmalta oikealle",dv_hint:"Siirrä väliseiniä sormella «Sisältä»-näkymässä tai kirjoita lokeroiden koot.",cmp_w:"Lokerot leveyssuunnassa, mm",cmp_d:"Lokerot syvyyssuunnassa, mm",v_in:"Sisältä",in_front:"edessä",dv_none:"Lisää väliseiniä suunnitellaksesi sisätilan",pos_tb:"Kansi, alhaalla",pos_tc:"Kansi, keskellä",pos_dr:"Ylin laatikko",b_pat_top:"Kuvio päällä",inner_dr:"Laatikon sisämitat",chest:"Laatikosto",ord_ch:"Laatikosto",kick:"Karlo Production · Rasian suunnittelu",h1:"Suunnittele oma <em>rasia</em>",
+fi:{as_t:"Miten lähetämme?",as_kit:"Kokoan itse",as_kit_d:"Sarja valmiiksi leikattuja osia ja painettu ohje. Kootaan ilman liimaa — liitokset ovat tiukat.",as_ready:"Koottuna",as_ready_d:"Kokoamme ja tarkistamme sen ja lähetämme valmiin rasian.",as_view:"Katso kokoamisohje",e_asm:"Valitse: kokoatko itse vai koottuna.",as_kit_s:"osasarja, asiakas kokoaa (+ ohje)",as_ready_s:"koottuna",g_lid:"Napauta kantta",g_dr:"Napauta laatikkoa",g_rot:"Pyöritä vetämällä",g_open:"Avaa",g_close:"Sulje",b_type:"Tyyppi",ty_lid:"Saranakansi",ty_chest:"Laatikoilla",b_dr:"Laatikot",dr2:"2 laatikkoa",dr3:"3 laatikkoa",dr_note:"Laatikot vedetään eteenpäin ja ne liukuvat ohuilla 3 mm kiskoilla. Kaikki kootaan tiukoilla sormiliitoksilla ja urilla — ei liimaa eikä ruuveja.",min_h:"{n} laatikolle korkeus on vähintään {h} mm.",b_div:"Väliseinät",dv_v:"Pystysuuntaiset",dv_vs:"edestä taakse",dv_h:"Vaakasuuntaiset",dv_hs:"vasemmalta oikealle",dv_hint:"Siirrä väliseiniä sormella «Sisältä»-näkymässä tai kirjoita lokeroiden koot.",cmp_w:"Lokerot leveyssuunnassa, mm",cmp_d:"Lokerot syvyyssuunnassa, mm",v_in:"Sisältä",in_front:"edessä",dv_none:"Lisää väliseiniä suunnitellaksesi sisätilan",pos_tb:"Kansi, alhaalla",pos_tc:"Kansi, keskellä",pos_dr:"Ylin laatikko",b_pat_top:"Kuvio päällä",inner_dr:"Laatikon sisämitat",chest:"Laatikosto",ord_ch:"Laatikosto",kick:"Karlo Production · Rasian suunnittelu",h1:"Suunnittele oma <em>rasia</em>",
  lead:"Valitse saranakantinen rasia tai laatikosto, aseta koko, väliseinät ja kuvio ja lisää omat sanasi. Leikkaamme ja kaiverramme sen laserilla Tampereella ja lähetämme sen sinulle.",
  n_build:"Suunnittelu",n_order:"Tilaus",
  b_form:"Muoto",f_sq:"Neliö",f_rect:"Suorakulmio",
@@ -65,7 +65,7 @@ fi:{g_lid:"Napauta kantta",g_dr:"Napauta laatikkoa",g_rot:"Pyöritä vetämäll�
  e_req:"Täytä kaikki yllä olevat kentät.",e_email:"Tarkista sähköpostiosoite.",
  e_consent:"Vahvista suostumus tietojen käsittelyyn.",e_net:"Tilauksen lähetys epäonnistui. Yritä uudelleen tai kirjoita meille WhatsAppissa: +358 40 583 2066.",
  wa_send:"Lähetä WhatsAppissa",wa_msg:"Hei! Haluaisin tilata rasian.",ord_l1:"Rasia",box:"Rasia",no_text:"ei tekstiä"},
-ru:{g_lid:"Нажми на меня",g_dr:"Нажми на ящик",g_rot:"Крути пальцем",g_open:"Открыть",g_close:"Закрыть",b_type:"Тип",ty_lid:"С откидной крышкой",ty_chest:"С выдвижными ящиками",b_dr:"Ящики",dr2:"2 ящика",dr3:"3 ящика",dr_note:"Ящики выдвигаются вперёд и скользят по тонким направляющим 3 мм. Всё собирается на шипах и пазах с тугой посадкой — без клея и шурупов.",min_h:"Для {n} ящиков высота — от {h} мм.",b_div:"Перегородки",dv_v:"Вертикальные",dv_vs:"спереди назад",dv_h:"Горизонтальные",dv_hs:"слева направо",dv_hint:"Двигайте перегородки пальцем на схеме «Внутри» или впишите размер каждого отсека.",cmp_w:"Отсеки по ширине, мм",cmp_d:"Отсеки по глубине, мм",v_in:"Внутри",in_front:"перед",dv_none:"Добавьте перегородки, чтобы спланировать отсеки",pos_tb:"Верх, снизу",pos_tc:"Верх, по центру",pos_dr:"Верхний ящик",b_pat_top:"Узор сверху",inner_dr:"Ящик внутри",chest:"Шкатулка с ящиками",ord_ch:"Шкатулка",kick:"Karlo Production · Конструктор коробочек",h1:"Создай свою <em>коробочку</em>",
+ru:{as_t:"Как прислать?",as_kit:"Соберу сам",as_kit_d:"Набор готовых вырезанных деталей и печатная инструкция. Собирается без клея — детали садятся туго.",as_ready:"В сборе",as_ready_d:"Соберём и проверим сами, пришлём готовую коробочку.",as_view:"Посмотреть инструкцию по сборке",e_asm:"Выберите: соберёте сами или прислать в сборе.",as_kit_s:"набор деталей, соберёт сам (+ инструкция)",as_ready_s:"в сборе",g_lid:"Нажми на меня",g_dr:"Нажми на ящик",g_rot:"Крути пальцем",g_open:"Открыть",g_close:"Закрыть",b_type:"Тип",ty_lid:"С откидной крышкой",ty_chest:"С выдвижными ящиками",b_dr:"Ящики",dr2:"2 ящика",dr3:"3 ящика",dr_note:"Ящики выдвигаются вперёд и скользят по тонким направляющим 3 мм. Всё собирается на шипах и пазах с тугой посадкой — без клея и шурупов.",min_h:"Для {n} ящиков высота — от {h} мм.",b_div:"Перегородки",dv_v:"Вертикальные",dv_vs:"спереди назад",dv_h:"Горизонтальные",dv_hs:"слева направо",dv_hint:"Двигайте перегородки пальцем на схеме «Внутри» или впишите размер каждого отсека.",cmp_w:"Отсеки по ширине, мм",cmp_d:"Отсеки по глубине, мм",v_in:"Внутри",in_front:"перед",dv_none:"Добавьте перегородки, чтобы спланировать отсеки",pos_tb:"Верх, снизу",pos_tc:"Верх, по центру",pos_dr:"Верхний ящик",b_pat_top:"Узор сверху",inner_dr:"Ящик внутри",chest:"Шкатулка с ящиками",ord_ch:"Шкатулка",kick:"Karlo Production · Конструктор коробочек",h1:"Создай свою <em>коробочку</em>",
  lead:"Выберите коробочку с крышкой на петлях или шкатулку с ящиками, задайте размер, перегородки и узор, добавьте свои слова. Мы вырежем и выгравируем всё лазером в Тампере и отправим вам.",
  n_build:"Конструктор",n_order:"Заказ",
  b_form:"Форма",f_sq:"Квадратная",f_rect:"Прямоугольная",
@@ -90,7 +90,7 @@ ru:{g_lid:"Нажми на меня",g_dr:"Нажми на ящик",g_rot:"Кр
  e_req:"Заполните все поля выше.",e_email:"Проверьте адрес e-mail.",
  e_consent:"Подтвердите согласие на обработку данных.",e_net:"Не удалось отправить заказ. Попробуйте ещё раз или напишите нам в WhatsApp: +358 40 583 2066.",
  wa_send:"Отправить в WhatsApp",wa_msg:"Здравствуйте! Хочу заказать коробочку.",ord_l1:"Коробочка",box:"Коробочка",no_text:"без надписи"},
-uk:{g_lid:"Натисни на мене",g_dr:"Натисни на шухляду",g_rot:"Крути пальцем",g_open:"Відкрити",g_close:"Закрити",b_type:"Тип",ty_lid:"З відкидною кришкою",ty_chest:"З висувними шухлядами",b_dr:"Шухляди",dr2:"2 шухляди",dr3:"3 шухляди",dr_note:"Шухляди висуваються вперед і ковзають тонкими напрямними 3 мм. Усе збирається на шипах і пазах із тугою посадкою — без клею й шурупів.",min_h:"Для {n} шухляд висота — від {h} мм.",b_div:"Перегородки",dv_v:"Вертикальні",dv_vs:"спереду назад",dv_h:"Горизонтальні",dv_hs:"зліва направо",dv_hint:"Пересувайте перегородки пальцем на схемі «Усередині» або впишіть розмір кожного відсіку.",cmp_w:"Відсіки по ширині, мм",cmp_d:"Відсіки по глибині, мм",v_in:"Усередині",in_front:"перед",dv_none:"Додайте перегородки, щоб спланувати відсіки",pos_tb:"Верх, знизу",pos_tc:"Верх, по центру",pos_dr:"Верхня шухляда",b_pat_top:"Візерунок зверху",inner_dr:"Шухляда всередині",chest:"Скринька з шухлядами",ord_ch:"Скринька",kick:"Karlo Production · Конструктор скриньок",h1:"Створи свою <em>скриньку</em>",
+uk:{as_t:"Як надіслати?",as_kit:"Зберу сам",as_kit_d:"Набір готових вирізаних деталей і друкована інструкція. Складається без клею — деталі сідають туго.",as_ready:"У зборі",as_ready_d:"Складемо й перевіримо самі, надішлемо готову скриньку.",as_view:"Переглянути інструкцію зі складання",e_asm:"Оберіть: зберете самі чи надіслати в зборі.",as_kit_s:"набір деталей, складе сам (+ інструкція)",as_ready_s:"у зборі",g_lid:"Натисни на мене",g_dr:"Натисни на шухляду",g_rot:"Крути пальцем",g_open:"Відкрити",g_close:"Закрити",b_type:"Тип",ty_lid:"З відкидною кришкою",ty_chest:"З висувними шухлядами",b_dr:"Шухляди",dr2:"2 шухляди",dr3:"3 шухляди",dr_note:"Шухляди висуваються вперед і ковзають тонкими напрямними 3 мм. Усе збирається на шипах і пазах із тугою посадкою — без клею й шурупів.",min_h:"Для {n} шухляд висота — від {h} мм.",b_div:"Перегородки",dv_v:"Вертикальні",dv_vs:"спереду назад",dv_h:"Горизонтальні",dv_hs:"зліва направо",dv_hint:"Пересувайте перегородки пальцем на схемі «Усередині» або впишіть розмір кожного відсіку.",cmp_w:"Відсіки по ширині, мм",cmp_d:"Відсіки по глибині, мм",v_in:"Усередині",in_front:"перед",dv_none:"Додайте перегородки, щоб спланувати відсіки",pos_tb:"Верх, знизу",pos_tc:"Верх, по центру",pos_dr:"Верхня шухляда",b_pat_top:"Візерунок зверху",inner_dr:"Шухляда всередині",chest:"Скринька з шухлядами",ord_ch:"Скринька",kick:"Karlo Production · Конструктор скриньок",h1:"Створи свою <em>скриньку</em>",
  lead:"Оберіть скриньку з кришкою на петлях або з шухлядами, задайте розмір, перегородки й візерунок, додайте свої слова. Ми виріжемо й вигравіюємо все лазером у Тампере та надішлемо вам.",
  n_build:"Конструктор",n_order:"Замовлення",
  b_form:"Форма",f_sq:"Квадратна",f_rect:"Прямокутна",
@@ -330,7 +330,9 @@ function lidArt(key, A){
 }
 
 /* ---------- box geometry ---------- */
-const KERF = .1;                                /* laser beam width: cut lines are moved out by half of it so joints sit tight */
+/* xTool S1 20 W: spot 0.08 × 0.06 mm; the cut in 3 mm plywood is wider than the spot (beam cone, burn). 0.12 mm is the
+   workshop's measured value: every cut line is moved out by half of it, so tabs and slots keep their size and press in tight. */
+const KERF = .12;
 const MINC = 10;                                /* smallest compartment between dividers, mm */
 function params(){
   const t = S.t, c = .25, W = S.W, D = S.D, H = S.H;
@@ -1006,7 +1008,9 @@ function describe(lang){
     s += ` · ${t("b_div").toLowerCase()}: ` + [part("dv", "dv_v"), part("dh", "dv_h")].filter(Boolean).join(", ");
   }
   const pk = chest ? {lidb:"pos_tb", lidc:"pos_tc", front:"pos_dr", bottom:"pos_bottom"}[S.pos] : "pos_" + S.pos;
-  return s + (S.text.trim() ? ` · «${S.text.trim()}» (${t(pk)}, ${t("f_" + S.font)})` : ` · ${t("no_text")}`);
+  s += S.text.trim() ? ` · «${S.text.trim()}» (${t(pk)}, ${t("f_" + S.font)})` : ` · ${t("no_text")}`;
+  const asm = form && form.elements.asm.value;
+  return s + (asm ? ` · ${t(asm === "kit" ? "as_kit_s" : "as_ready_s")}` : "");
 }
 function summary(){
   const el = $("#bxSum"); if(!el) return;
@@ -1020,6 +1024,116 @@ function pngData(){
   const tmp = document.createElement("canvas"); tmp.width = 1200; tmp.height = 1000;
   render(tmp, current.M, current.img); x.drawImage(tmp, 0, 0);
   return c.toDataURL("image/png");
+}
+
+/* ---------- DXF for the laser (xTool S1): the same layout as the SVG, mm, layers CUT (red) and ENGRAVE (blue) ---------- */
+/* outlines of an SVG path with absolute M / L / Q / C / Z (polyD and opentype give only these) */
+function pathPolys(d){
+  const tk = d.match(/[MLQCZ]|-?\d*\.?\d+(?:e[-+]?\d+)?/gi) || [], out = [];
+  let i = 0, cur = null, x = 0, y = 0;
+  const n = () => +tk[i++];
+  while(i < tk.length){
+    const c = tk[i++].toUpperCase();
+    if(c === "M"){ x = n(); y = n(); cur = [[x, y]]; out.push(cur); }
+    else if(c === "L"){ x = n(); y = n(); cur.push([x, y]); }
+    else if(c === "Q"){ const x1 = n(), y1 = n(), x2 = n(), y2 = n();
+      for(let k = 1; k <= 8; k++){ const s = k / 8, r = 1 - s; cur.push([r * r * x + 2 * r * s * x1 + s * s * x2, r * r * y + 2 * r * s * y1 + s * s * y2]); } x = x2; y = y2; }
+    else if(c === "C"){ const x1 = n(), y1 = n(), x2 = n(), y2 = n(), x3 = n(), y3 = n();
+      for(let k = 1; k <= 10; k++){ const s = k / 10, r = 1 - s;
+        cur.push([r * r * r * x + 3 * r * r * s * x1 + 3 * r * s * s * x2 + s * s * s * x3, r * r * r * y + 3 * r * r * s * y1 + 3 * r * s * s * y2 + s * s * s * y3]); } x = x3; y = y3; }
+  }
+  return out.filter(p => p.length > 2);
+}
+function laserDXF(M){
+  const L = layout(M), out = ["0", "SECTION", "2", "HEADER", "9", "$ACADVER", "1", "AC1009", "9", "$INSUNITS", "70", "4", "0", "ENDSEC",
+    "0", "SECTION", "2", "TABLES", "0", "TABLE", "2", "LAYER", "70", "2",
+    "0", "LAYER", "2", "CUT", "70", "0", "62", "1", "6", "CONTINUOUS",
+    "0", "LAYER", "2", "ENGRAVE", "70", "0", "62", "5", "6", "CONTINUOUS", "0", "ENDTAB", "0", "ENDSEC",
+    "0", "SECTION", "2", "ENTITIES"];
+  const num = v => (Math.round(v * 1000) / 1000).toString();
+  const poly = (pts, layer, tf) => {
+    out.push("0", "POLYLINE", "8", layer, "66", "1", "70", "1", "10", "0", "20", "0", "30", "0");
+    pts.forEach(p => { const [X, Y] = tf(p); out.push("0", "VERTEX", "8", layer, "10", num(X), "20", num(L.h - Y), "30", "0"); });
+    out.push("0", "SEQEND", "8", layer);
+  };
+  L.items.forEach(it => {
+    const pt = it.pt, kf = KERF / 2;
+    const tf = it.rot ? ([x, y]) => [it.x + pt.h - y, it.y + x] : ([x, y]) => [it.x + x, it.y + y];
+    const e = it.eng || {};
+    [e.pat, e.text].forEach(d => { if(d) pathPolys(d).forEach(p => poly(p, "ENGRAVE", tf)); });
+    poly(offsetPoly(pt.pts, kf), "CUT", tf);
+    const holes = (pt.holes || []).slice(); if(pt.hole) holes.push(circ(pt.hole[0], pt.hole[1], pt.hole[2], 72));
+    holes.forEach(h => poly(offsetPoly(h, -kf), "CUT", tf));
+  });
+  out.push("0", "ENDSEC", "0", "EOF");
+  return out.join("\n") + "\n";
+}
+
+/* ---------- printed assembly guide for a kit: parts list, tips, steps with pictures of the client's own box ---------- */
+const partKey = name => {
+  const m = /^(drawer\d+-)?(.+?)(-left|-right|\d+)?$/.exec(name), base = m[2];
+  if(m[1]) return {front:"dfront", back:"dback", bottom:"dbottom", side:"dside"}[base];
+  return {"divider-v":"dv", "divider-h":"dh"}[base] || base;
+};
+function instrHTML(M, lang){
+  const I = window.BX_INS[lang] || window.BX_INS.en, p = M.p, chest = p.type === "chest";
+  /* the parts, grouped; numbers in the order they are listed */
+  const groups = [];
+  M.list.forEach(it => { const k = partKey(it.name); let g = groups.find(x => x.k === k); if(!g){ g = {k, it, n:0}; groups.push(g); } g.n++; });
+  const ORDER = chest ? ["top", "bottom", "back", "side", "shelf", "rail", "dfront", "dback", "dbottom", "dside"] : ["bottom", "front", "back", "side", "lid", "dv", "dh"];
+  groups.sort((a, b) => ORDER.indexOf(a.k) - ORDER.indexOf(b.k));
+  const no = {}; groups.forEach((g, i) => { no[g.k] = i + 1; });
+  const esc = KD.esc, badge = k => no[k] ? `<b class="nb">${no[k]}</b>` : "";
+  const fill = s => esc(s).replace(/\{(\w+)\}/g, (_, k) => badge(k));
+  const thumb = it => { const pt = it.pt, m = Math.max(pt.w, pt.h) * .04;
+    return `<svg viewBox="${-m} ${-m} ${f2(pt.w + 2 * m)} ${f2(pt.h + 2 * m)}">` + partSVG(Object.assign({}, it, {x:0, y:0, rot:0}), {sw:f2(Math.max(pt.w, pt.h) / 160)}) + `</svg>`; };
+  /* the steps and what each picture shows */
+  const all = chest ? ["top", "bottom", "back", "sideL", "sideR", "shelf", "rail", "drawer"] : ["bottom", "front", "back", "sideL", "sideR", "dv", "dh", "lid"];
+  let steps;
+  if(chest){
+    const sh = parts => parts;
+    steps = [
+      {txt:p.n > 1 ? "rail" : "rail0", show:["bottom", "shelf", "rail"], hi:["rail"]},
+      {txt:p.n > 1 ? "case" : "case0", show:["sideL", "bottom", "shelf", "rail", "back"], hi:["sideL", "back"], th:-.62},
+      {txt:"top", show:sh(["sideL", "bottom", "shelf", "rail", "back", "top", "sideR"]), hi:["top", "sideR"]},
+      {txt:"dr", show:all, hi:["drawer"], dr:1},
+      {txt:"drin", show:all, hi:[], dr:.35}
+    ];
+  }else{
+    const dv = p.xs.length, dh = p.ys.length, divs = (dv ? ["dv"] : []).concat(dh ? ["dh"] : []);
+    steps = [];
+    if(divs.length) steps.push({txt:dv && dh ? "div" : "div1", show:["bottom"].concat(divs), hi:divs});
+    steps.push({txt:"fb", show:["bottom", "front", "back"].concat(divs), hi:["front", "back"]},
+      {txt:"sl", show:["bottom", "front", "back", "sideL"].concat(divs), hi:["sideL"], th:-.62},
+      {txt:"lid", show:["bottom", "front", "back", "sideL", "lid"].concat(divs), hi:["lid"], lid:.6, th:-.62},
+      {txt:"sr", show:all, hi:["sideR"], lid:.6},
+      {txt:"", show:all, hi:[], lid:1});
+  }
+  let pics = [];
+  try{ if(window.BX3D && BX3D.snap) pics = BX3D.snap(M, current.img, S.wood, steps); }catch(e){ pics = []; }
+  const last = chest ? null : steps.pop(), lastPic = chest ? pics[pics.length - 1] : pics.pop();
+  const css = `@page{size:A4;margin:14mm}*{box-sizing:border-box}body{font:14px/1.5 Georgia,"Times New Roman",serif;color:#2a1d12;margin:0 auto;max-width:190mm;padding:16px}
+h1{font:700 30px/1.1 Georgia,serif;margin:4px 0 6px}h2{font:700 18px/1.2 Georgia,serif;margin:26px 0 10px;padding-bottom:6px;border-bottom:2px solid #d9a441}
+.k{font:600 11px/1 Arial,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#a0742c}.sub{color:#6b5b4a;margin:0}
+.top{display:grid;grid-template-columns:1fr 46%;gap:18px;align-items:center}.top img{width:100%;border-radius:8px;display:block}
+.parts{display:grid;grid-template-columns:repeat(auto-fill,minmax(40mm,1fr));gap:10px}.part{border:1px solid #e3d6c2;border-radius:8px;padding:8px;break-inside:avoid}
+.part svg{width:100%;height:28mm;display:block}.part p{margin:6px 0 0;font:12px/1.35 Arial,sans-serif}.part small{color:#7a6a58}
+.nb{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#d9a441;color:#1a120b;font:700 11px/1 Arial,sans-serif;vertical-align:1px}
+ul{margin:0;padding-left:20px}li{margin:4px 0}
+.step{display:grid;grid-template-columns:44% 1fr;gap:16px;align-items:center;margin:0 0 14px;break-inside:avoid}.step img{width:100%;border-radius:8px;border:1px solid #eadfcd;display:block}
+.step h3{font:700 13px/1 Arial,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#a0742c;margin:0 0 8px}.step p{margin:0}
+.end{background:#f6efe2;border-radius:10px;padding:14px 16px;break-inside:avoid}.end img{width:60%;display:block;margin:0 auto 10px;border-radius:8px}
+.foot{margin-top:22px;color:#8a7a66;font:12px Arial,sans-serif;text-align:center}
+@media print{body{padding:0}}`;
+  return `<!DOCTYPE html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(I.title)} — Karlo_design</title><style>${css}</style></head><body>
+<div class="top"><div><div class="k">Karlo_design</div><h1>${esc(I.title)}</h1><p class="sub">${esc(describe(lang))}</p><p class="sub">${esc(I.order)}: <b>{{NUM}}</b></p></div><img src="{{PNG}}" alt=""></div>
+<h2>${esc(I.parts)}</h2><div class="parts">` +
+  groups.map(g => `<div class="part">${thumb(g.it)}<p>${badge(g.k)} <b>${esc(I.n[g.k] || g.k)}</b> × ${g.n}<br><small>${f2(g.it.pt.w)} × ${f2(g.it.pt.h)} mm</small></p></div>`).join("") + `</div>
+<h2>${esc(I.tips_t)}</h2><ul>${I.tips.map(t => `<li>${esc(t)}</li>`).join("")}</ul>
+<h2>${esc(I.steps_t)}</h2>` +
+  steps.map((s, i) => `<div class="step">${pics[i] ? `<img src="${pics[i]}" alt="">` : "<div></div>"}<div><h3>${esc(I.step)} ${i + 1}</h3><p>${fill(I.s[s.txt])}</p></div></div>`).join("") +
+  `<div class="end">${!chest && lastPic ? `<img src="${lastPic}" alt="">` : ""}<h3 style="margin:0 0 6px">${esc(I.done_t)}</h3><p style="margin:0">${esc(chest ? I.done_ch : I.done)}</p></div>
+<p class="foot">${esc(I.made)}</p></body></html>`;
 }
 
 /* size inputs */
@@ -1061,6 +1175,8 @@ form.addEventListener("submit", async e => {
     if(!val(n)){ fail(KD.t("e_req"), form.elements[n]); return; }
   }
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val("email"))){ fail(KD.t("e_email"), form.elements.email); return; }
+  const asm = form.elements.asm.value;
+  if(!asm){ fail(KD.t("e_asm")); $(".bx-asm").classList.add("need"); $(".bx-asm").scrollIntoView({behavior:"smooth", block:"center"}); return; }
   if(!form.elements.consent.checked){ fail(KD.t("e_consent"), form.elements.consent); return; }
   if(!current) return;
   if(val("website")){ done(""); return; }
@@ -1079,8 +1195,8 @@ form.addEventListener("submit", async e => {
     box:{type:S.type, w:S.W, d:S.D, h:H, ply:S.t, pattern:S.pat, text:S.text.trim(), position:S.pos,
          sheets:layout(current.M).sheets ? layout(current.M).n : 0, special:!layout(current.M).sheets,
          material_eur:layout(current.M).sheets ? layout(current.M).n * SHEET_EUR : null,
-         drawers:chest ? S.drawers : 0, compartments_w:chest ? [] : comps("dv"), compartments_d:chest ? [] : comps("dh")},
-    svg:laserSVG(current.M), png:pngData(), lang:KD.lang, page:location.href, website:""
+         drawers:chest ? S.drawers : 0, assembly:asm, compartments_w:chest ? [] : comps("dv"), compartments_d:chest ? [] : comps("dh")},
+    svg:laserSVG(current.M), dxf:laserDXF(current.M), instr:asm === "kit" ? instrHTML(current.M, KD.lang) : "", png:pngData(), lang:KD.lang, page:location.href, website:""
   };
   try{
     const r = await fetch(ORDER_ENDPOINT, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body:JSON.stringify(payload)});
@@ -1093,13 +1209,24 @@ form.addEventListener("submit", async e => {
     btn.disabled = false; label.textContent = KD.t("o_send");
   }
 });
+/* «I'll assemble it» / «Assembled»; the guide can be looked at right away */
+form.addEventListener("change", e => {
+  if(e.target.name !== "asm") return;
+  $(".bx-asm").classList.remove("need"); $("#bxInstr").hidden = e.target.value !== "kit"; summary();
+});
+$("#bxInstr").addEventListener("click", () => {
+  if(!current) return;
+  const w = window.open("", "_blank"); if(!w) return;
+  const html = instrHTML(current.M, KD.lang).replace("{{NUM}}", "—").replace("{{PNG}}", pngData());
+  w.document.open(); w.document.write(html); w.document.close();
+});
 function done(num){
   $("#kcNum").textContent = num; $("#kcNumRow").hidden = !num;
   form.hidden = true; $("#kcDone").hidden = false;
   $("#kcDone").scrollIntoView({behavior:KD.reduce.matches ? "auto" : "smooth", block:"center"});
 }
 $("#kcAgain").addEventListener("click", () => {
-  form.reset(); countryTouched = false; form.elements.country.value = KD.t("country_def");
+  form.reset(); countryTouched = false; form.elements.country.value = KD.t("country_def"); $("#bxInstr").hidden = true; summary();
   form.hidden = false; $("#kcDone").hidden = true;
   $("#build").scrollIntoView({behavior:KD.reduce.matches ? "auto" : "smooth"});
 });

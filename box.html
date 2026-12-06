@@ -23,7 +23,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="preload" href="assets/fonts/geologica.ttf" as="fetch" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="assets/css/site.css?v=b3d1">
+<link rel="stylesheet" href="assets/css/site.css?v=asm1">
 <script>document.documentElement.classList.add("js")</script>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"WebPage","name":"Karlo_design box builder","url":"https://nickhrybanov-hue.github.io/karlo_design/box.html",
@@ -182,6 +182,14 @@
     </div>
     <div>
       <form class="form rv d1" id="kcForm" novalidate>
+        <fieldset class="bx-asm">
+          <legend data-i18n="as_t"></legend>
+          <div class="bx-asmos">
+            <label class="kc-opt bx-asmo"><input type="radio" name="asm" value="kit"><span class="box"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M4 30h18v8H4zM26 30h18v8H26zM8 18h32v8H8zM14 6h20v8H14z"/></svg><b data-i18n="as_kit"></b><small data-i18n="as_kit_d"></small></span></label>
+            <label class="kc-opt bx-asmo"><input type="radio" name="asm" value="ready"><span class="box"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 18h36v24H6zM6 18l6-10h36l-6 10M42 42l6-8V8"/></svg><b data-i18n="as_ready"></b><small data-i18n="as_ready_d"></small></span></label>
+          </div>
+          <button type="button" class="lnk bx-instr" id="bxInstr" hidden data-i18n="as_view"></button>
+        </fieldset>
         <label><span data-i18n="o_name"></span><input name="name" autocomplete="name" required></label>
         <div class="kc-row">
           <label><span data-i18n="o_phone"></span><input name="phone" type="tel" autocomplete="tel" inputmode="tel" required></label>
@@ -247,9 +255,10 @@
   </div>
 </footer>
 
-<script src="assets/js/site.js?v=b3d1" defer></script>
+<script src="assets/js/site.js?v=asm1" defer></script>
 <script src="assets/js/vendor/opentype.min.js" defer></script>
-<script src="assets/js/box.js?v=b3d1" defer></script>
-<script type="module" src="assets/js/box3d.js?v=b3d1"></script>
+<script src="assets/js/box-instr.js?v=asm1" defer></script>
+<script src="assets/js/box.js?v=asm1" defer></script>
+<script type="module" src="assets/js/box3d.js?v=asm1"></script>
 </body>
 </html>
