@@ -23,6 +23,10 @@ const VIDEOS = [
   { type: "instagram", id: "DgC292BsO9J", insta: "https://www.instagram.com/reel/DgC292BsO9J/",
     title: { en: "Karlo Media Lab", fi: "Karlo Media Lab", ru: "Karlo Media Lab", uk: "Karlo Media Lab" },
     desc:  { en: "A reel from Karlo Media Lab on our Instagram.", fi: "Karlo Media Labin video Instagramissamme.",
+             ru: "Ролик Karlo Media Lab из нашего Instagram.", uk: "Ролик Karlo Media Lab з нашого Instagram." } },
+  { type: "instagram", id: "DgSRqUusVTe", insta: "https://www.instagram.com/reel/DgSRqUusVTe/",
+    title: { en: "Karlo Media Lab", fi: "Karlo Media Lab", ru: "Karlo Media Lab", uk: "Karlo Media Lab" },
+    desc:  { en: "A reel from Karlo Media Lab on our Instagram.", fi: "Karlo Media Labin video Instagramissamme.",
              ru: "Ролик Karlo Media Lab из нашего Instagram.", uk: "Ролик Karlo Media Lab з нашого Instagram." } }
 ];
 
