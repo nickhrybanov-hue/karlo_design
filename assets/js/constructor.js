@@ -14,10 +14,10 @@ const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
 
 /* ---------- texts ---------- */
 const T = {
-en:{kick:"Karlo Production · Keychain builder",h1:"Create your own <em>keychain</em>",
+en:{sh_star:"Star",sh_bone:"Bone",sh_bear:"Teddy bear",sh_ginger:"Gingerbread",sh_tree:"Christmas tree",kick:"Karlo Production · Keychain builder",h1:"Create your own <em>keychain</em>",
  lead:"Choose a shape, write your text and pick a font. We engrave it with a laser on real wood in Tampere and send it to you.",
  n_build:"Builder",n_order:"Order",b_go:"Start designing",
- b_shape:"Shape",sh_circle:"Circle",sh_rect:"Rounded rectangle",sh_heart:"Heart",sh_shield:"Shield",sh_house:"House",
+ b_shape:"Shape",sh_circle:"Circle",sh_rect:"Rectangle",sh_heart:"Heart",sh_shield:"Shield",sh_house:"House",
  b_text:"Text",line1:"Line 1",line2:"Line 2 (optional)",b_hint:"Up to 14 characters per line. The text shrinks automatically to fit.",
  b_font:"Font",f_hand:"Handwritten",f_bold:"Bold sans",f_serif:"Classic serif",f_round:"Rounded",
  b_wood:"Wood",w_birch:"Light birch",w_walnut:"Dark walnut",
@@ -31,10 +31,10 @@ en:{kick:"Karlo Production · Keychain builder",h1:"Create your own <em>keychain
  e_consent:"Please confirm consent to data processing.",e_net:"Could not send the order. Please try again or write to us on WhatsApp: +358 40 583 2066.",
  e_off:"Online ordering is being set up. Please send us your design on WhatsApp: +358 40 583 2066.",wa_send:"Send via WhatsApp",
  wa_msg:"Hello! I would like to order a keychain."},
-fi:{kick:"Karlo Production · Avaimenperän suunnittelu",h1:"Suunnittele oma <em>avaimenperä</em>",
+fi:{sh_star:"Tähti",sh_bone:"Luu",sh_bear:"Nalle",sh_ginger:"Piparkakku",sh_tree:"Kuusi",kick:"Karlo Production · Avaimenperän suunnittelu",h1:"Suunnittele oma <em>avaimenperä</em>",
  lead:"Valitse muoto, kirjoita teksti ja valitse fontti. Kaiverramme sen laserilla aitoon puuhun Tampereella ja lähetämme sen sinulle.",
  n_build:"Suunnittelu",n_order:"Tilaus",b_go:"Aloita suunnittelu",
- b_shape:"Muoto",sh_circle:"Ympyrä",sh_rect:"Pyöristetty suorakulmio",sh_heart:"Sydän",sh_shield:"Kilpi",sh_house:"Talo",
+ b_shape:"Muoto",sh_circle:"Ympyrä",sh_rect:"Suorakulmio",sh_heart:"Sydän",sh_shield:"Kilpi",sh_house:"Talo",
  b_text:"Teksti",line1:"Rivi 1",line2:"Rivi 2 (valinnainen)",b_hint:"Enintään 14 merkkiä riville. Teksti pienenee automaattisesti mahtuakseen.",
  b_font:"Fontti",f_hand:"Käsinkirjoitettu",f_bold:"Lihava groteski",f_serif:"Klassinen antiikva",f_round:"Pyöristetty",
  b_wood:"Puu",w_birch:"Vaalea koivu",w_walnut:"Tumma pähkinä",
@@ -48,10 +48,10 @@ fi:{kick:"Karlo Production · Avaimenperän suunnittelu",h1:"Suunnittele oma <em
  e_consent:"Vahvista suostumus tietojen käsittelyyn.",e_net:"Tilauksen lähetys epäonnistui. Yritä uudelleen tai kirjoita meille WhatsAppissa: +358 40 583 2066.",
  e_off:"Verkkotilaus otetaan pian käyttöön. Lähetä mallisi meille WhatsAppissa: +358 40 583 2066.",wa_send:"Lähetä WhatsAppissa",
  wa_msg:"Hei! Haluaisin tilata avaimenperän."},
-ru:{kick:"Karlo Production · Конструктор брелков",h1:"Создай свой <em>брелок</em>",
+ru:{sh_star:"Звезда",sh_bone:"Косточка",sh_bear:"Мишка",sh_ginger:"Человечек",sh_tree:"Ёлочка",kick:"Karlo Production · Конструктор брелков",h1:"Создай свой <em>брелок</em>",
  lead:"Выберите форму, напишите надпись и подберите шрифт. Мы выжжем её лазером на настоящем дереве в Тампере и отправим вам.",
  n_build:"Конструктор",n_order:"Заказ",b_go:"Начать",
- b_shape:"Форма",sh_circle:"Круг",sh_rect:"Скруглённый прямоугольник",sh_heart:"Сердце",sh_shield:"Щит",sh_house:"Домик",
+ b_shape:"Форма",sh_circle:"Круг",sh_rect:"Прямоугольник",sh_heart:"Сердце",sh_shield:"Щит",sh_house:"Домик",
  b_text:"Надпись",line1:"Строка 1",line2:"Строка 2 (необязательно)",b_hint:"До 14 символов в строке. Текст сам уменьшается, чтобы поместиться.",
  b_font:"Шрифт",f_hand:"Рукописный",f_bold:"Жирный гротеск",f_serif:"Классический с засечками",f_round:"Округлый",
  b_wood:"Дерево",w_birch:"Светлая берёза",w_walnut:"Тёмный орех",
@@ -65,10 +65,10 @@ ru:{kick:"Karlo Production · Конструктор брелков",h1:"Соз�
  e_consent:"Подтвердите согласие на обработку данных.",e_net:"Не удалось отправить заказ. Попробуйте ещё раз или напишите нам в WhatsApp: +358 40 583 2066.",
  e_off:"Онлайн-заказ скоро заработает. Пока пришлите ваш дизайн нам в WhatsApp: +358 40 583 2066.",wa_send:"Отправить в WhatsApp",
  wa_msg:"Здравствуйте! Хочу заказать брелок."},
-uk:{kick:"Karlo Production · Конструктор брелоків",h1:"Створи свій <em>брелок</em>",
+uk:{sh_star:"Зірка",sh_bone:"Кісточка",sh_bear:"Ведмедик",sh_ginger:"Чоловічок",sh_tree:"Ялинка",kick:"Karlo Production · Конструктор брелоків",h1:"Створи свій <em>брелок</em>",
  lead:"Оберіть форму, напишіть напис і доберіть шрифт. Ми випалимо його лазером на справжньому дереві в Тампере й надішлемо вам.",
  n_build:"Конструктор",n_order:"Замовлення",b_go:"Почати",
- b_shape:"Форма",sh_circle:"Коло",sh_rect:"Заокруглений прямокутник",sh_heart:"Серце",sh_shield:"Щит",sh_house:"Будиночок",
+ b_shape:"Форма",sh_circle:"Коло",sh_rect:"Прямокутник",sh_heart:"Серце",sh_shield:"Щит",sh_house:"Будиночок",
  b_text:"Напис",line1:"Рядок 1",line2:"Рядок 2 (необов’язково)",b_hint:"До 14 символів у рядку. Текст сам зменшується, щоб поміститися.",
  b_font:"Шрифт",f_hand:"Рукописний",f_bold:"Жирний гротеск",f_serif:"Класичний із засічками",f_round:"Заокруглений",
  b_wood:"Дерево",w_birch:"Світла береза",w_walnut:"Темний горіх",
@@ -89,16 +89,67 @@ const f2 = n => +n.toFixed(3);
 const circlePath = (cx, cy, r) => `M${f2(cx - r)} ${f2(cy)}A${r} ${r} 0 1 0 ${f2(cx + r)} ${f2(cy)}A${r} ${r} 0 1 0 ${f2(cx - r)} ${f2(cy)}Z`;
 const rrect = (w, h, r) => `M${r} 0H${w - r}A${r} ${r} 0 0 1 ${w} ${r}V${h - r}A${r} ${r} 0 0 1 ${w - r} ${h}H${r}A${r} ${r} 0 0 1 0 ${h - r}V${r}A${r} ${r} 0 0 1 ${r} 0Z`;
 function roundPoly(pts, r){
+  pts = pts.filter((p, i, a) => { const q = a[(i + a.length - 1) % a.length]; return Math.hypot(p[0] - q[0], p[1] - q[1]) > .05; });
   const n = pts.length, P = [];
   for(let i = 0; i < n; i++){
     const p0 = pts[(i + n - 1) % n], p1 = pts[i], p2 = pts[(i + 1) % n];
     const u = (a, b) => { const dx = a[0] - b[0], dy = a[1] - b[1], l = Math.hypot(dx, dy); return [dx / l, dy / l]; };
     const a = u(p0, p1), b = u(p2, p1);
-    P.push({a:[p1[0] + a[0] * r, p1[1] + a[1] * r], c:p1, b:[p1[0] + b[0] * r, p1[1] + b[1] * r]});
+    const rr = Math.min(r, .45 * Math.hypot(p0[0] - p1[0], p0[1] - p1[1]), .45 * Math.hypot(p2[0] - p1[0], p2[1] - p1[1]));
+    P.push({a:[p1[0] + a[0] * rr, p1[1] + a[1] * rr], c:p1, b:[p1[0] + b[0] * rr, p1[1] + b[1] * rr]});
   }
   let d = `M${f2(P[0].a[0])} ${f2(P[0].a[1])}`;
   P.forEach((q, i) => { if(i) d += `L${f2(q.a[0])} ${f2(q.a[1])}`; d += `Q${f2(q.c[0])} ${f2(q.c[1])} ${f2(q.b[0])} ${f2(q.b[1])}`; });
   return d + "Z";
+}
+/* points along a circle, clockwise on screen (angles in degrees, 0 = right, 90 = down) */
+function arcPts(cx, cy, r, a0, a1, step = 12){
+  const n = Math.max(2, Math.ceil(Math.abs(a1 - a0) / step)), out = [];
+  for(let i = 0; i <= n; i++){ const t = (a0 + (a1 - a0) * i / n) * Math.PI / 180; out.push([cx + r * Math.cos(t), cy + r * Math.sin(t)]); }
+  return out;
+}
+/* clockwise SVG arc from the current point `from` to `to` on circle c,r */
+function arcCW(c, r, from, to){
+  let d = Math.atan2(to[1] - c[1], to[0] - c[0]) - Math.atan2(from[1] - c[1], from[0] - c[0]);
+  while(d <= 0) d += 2 * Math.PI;
+  return `A${r} ${r} 0 ${d > Math.PI ? 1 : 0} 1 ${f2(to[0])} ${f2(to[1])}`;
+}
+function circleX(c1, r1, c2, r2){            /* the two intersection points of two circles */
+  const dx = c2[0] - c1[0], dy = c2[1] - c1[1], d = Math.hypot(dx, dy);
+  const a = (r1 * r1 - r2 * r2 + d * d) / (2 * d), h = Math.sqrt(r1 * r1 - a * a);
+  const mx = c1[0] + a * dx / d, my = c1[1] + a * dy / d;
+  return [[mx + h * dy / d, my - h * dx / d], [mx - h * dy / d, my + h * dx / d]];
+}
+function starPath(){
+  const cx = 23.8, cy = 25, R = 26, r = 13.5, pts = [];
+  for(let i = 0; i < 10; i++){ const t = (-90 + i * 36) * Math.PI / 180, q = i % 2 ? r : R; pts.push([cx + q * Math.cos(t), cy + q * Math.sin(t)]); }
+  return roundPoly(pts, 2.2);
+}
+function bonePath(){
+  const r = 6.5, L1 = [6.5, 6.5], L2 = [6.5, 17.5], R1 = [43.5, 6.5], R2 = [43.5, 17.5], top = 5.5, bot = 18.5;
+  const dx = Math.sqrt(r * r - (top - L1[1]) ** 2);
+  const a = [L1[0] + dx, top], b = [R1[0] - dx, top], c = [R2[0] - dx, bot], d = [L2[0] + dx, bot];
+  const rx = [R1[0] + Math.sqrt(r * r - 5.5 * 5.5), 12], lx = [L1[0] - Math.sqrt(r * r - 5.5 * 5.5), 12];
+  return `M${f2(a[0])} ${f2(a[1])}L${f2(b[0])} ${f2(b[1])}${arcCW(R1, r, b, rx)}${arcCW(R2, r, rx, c)}L${f2(d[0])} ${f2(d[1])}${arcCW(L2, r, d, lx)}${arcCW(L1, r, lx, a)}Z`;
+}
+function bearPath(){
+  const F = [23, 25], rf = 19.5, E1 = [7.5, 7.5], E2 = [38.5, 7.5], re = 7.5;
+  const [p, q] = circleX(F, rf, E1, re), i1 = p[0] > q[0] ? p : q, o1 = p[0] > q[0] ? q : p;
+  const [s1, s2] = circleX(F, rf, E2, re), i2 = s1[0] < s2[0] ? s1 : s2, o2 = s1[0] < s2[0] ? s2 : s1;
+  return `M${f2(i1[0])} ${f2(i1[1])}${arcCW(F, rf, i1, i2)}${arcCW(E2, re, i2, o2)}${arcCW(F, rf, o2, o1)}${arcCW(E1, re, o1, i1)}Z`;
+}
+function gingerPath(){
+  const pts = [].concat(
+    arcPts(25, 9.5, 8.5, 122, 418),
+    [[30.5, 19.5], [42, 19.5]], arcPts(42, 24.5, 5, -90, 90),
+    [[35.5, 29.5], [35.5, 34]], arcPts(38.7, 44.6, 3.9, -50, 130),
+    [[29, 40.2], [25, 37.2], [21, 40.2]], arcPts(11.3, 44.6, 3.9, 50, 230), [[14.5, 34]], [[14.5, 29.5], [8, 29.5]],
+    arcPts(8, 24.5, 5, 90, 270), [[19.5, 19.5]]).map(p => [p[0] - 3, p[1] - 1]);
+  return roundPoly(pts, 1.2);
+}
+function treePath(){
+  return roundPoly([[25, 0], [36.5, 14], [31.5, 14], [42, 27.5], [36, 27.5], [47, 41.5], [29.5, 41.5], [29.5, 48.5], [20.5, 48.5],
+                    [20.5, 41.5], [3, 41.5], [14, 27.5], [8, 27.5], [18.5, 14], [13.5, 14]].map(p => [p[0] - 3, p[1]]), 1.6);
 }
 function heartPath(){
   const r = 13.5, c1 = [13.5, 13.5], c2 = [36.5, 13.5], tip = [25, 47];
@@ -124,7 +175,12 @@ const SHAPES = {
   rect:  {w:50, h:34, d:rrect(50, 34, 7), hole:[25, 6.5, 2.5], box:[25, 21, 42, 15], max:11},
   heart: {w:50, h:47, d:heartPath(), hole:[25, 11.5, 2.5], box:[25, 24.5, 27, 10.5], max:9},
   shield:{w:44, h:50, d:"M4 0H40Q44 0 44 4V22C44 36 34 44 22 50C10 44 0 36 0 22V4Q0 0 4 0Z", hole:[22, 7, 2.5], box:[22, 24.5, 33, 17], max:10},
-  house: {w:44, h:50, d:roundPoly([[22, 0], [44, 16], [44, 50], [0, 50], [0, 16]], 3), hole:[22, 9, 2.5], box:[22, 33, 36, 20], max:11}
+  house: {w:44, h:50, d:roundPoly([[22, 0], [44, 16], [44, 50], [0, 50], [0, 16]], 3), hole:[22, 9, 2.5], box:[22, 33, 36, 20], max:11},
+  star:  {w:47.7, h:45.4, d:starPath(), hole:[23.8, 11.5, 2.5], box:[23.8, 24.5, 23, 11], max:9},
+  bone:  {w:50, h:24, d:bonePath(), hole:[6.5, 6.5, 2.5], box:[26, 12, 27, 9], max:8},
+  bear:  {w:46, h:45, d:bearPath(), hole:[23, 9.5, 2.5], box:[23, 28, 28, 14], max:10},
+  ginger:{w:44, h:47.5, d:gingerPath(), hole:[22, 8.5, 2.5], box:[22, 25.5, 19, 10], max:7},
+  tree:  {w:44, h:48.5, d:treePath(), hole:[22, 8.5, 2.5], box:[22, 35, 22, 8.5], max:7}
 };
 const SHAPE_KEYS = Object.keys(SHAPES);
 const FONTS = {
