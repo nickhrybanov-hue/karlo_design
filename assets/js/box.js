@@ -29,7 +29,7 @@ en:{kick:"Karlo Production · Box builder",h1:"Create your own <em>box</em>",
  b_font:"Font",f_hand:"Handwritten",f_bold:"Bold sans",f_serif:"Classic serif",f_round:"Rounded",
  v_3d:"3D",v_plan:"Cutting plan",size:"Size",loading:"Loading…",stage_alt:"Live preview of your box",
  letters:"Letter height",small:"The text is very small — make it shorter or the box bigger.",
- hinge:"The lid turns on two pins that sit in round holes in the side walls — no metal hinges.",
+ hinge:"Hinges without metal: the back corners of the lid have 5 mm tongues, as long as the plywood is thick. They turn in round holes in the side walls.",
  bot_note:"The text on the bottom is shown on the cutting plan.",
  o_k:"Order",o_t:"Order your <em>box</em>",o_d:"Leave your contacts and delivery address. We will confirm the order before payment.",
  s_sum:"Your design",o_name:"Name",o_phone:"Phone",o_email:"E-mail",o_street:"Street and house number",o_zip:"Postal code",o_city:"City",o_country:"Country",o_qty:"Quantity",o_msg:"Comment",
@@ -53,7 +53,7 @@ fi:{kick:"Karlo Production · Rasian suunnittelu",h1:"Suunnittele oma <em>rasia<
  b_font:"Fontti",f_hand:"Käsinkirjoitettu",f_bold:"Lihava groteski",f_serif:"Klassinen antiikva",f_round:"Pyöristetty",
  v_3d:"3D",v_plan:"Leikkuukuva",size:"Koko",loading:"Ladataan…",stage_alt:"Rasiasi esikatselu",
  letters:"Kirjainten korkeus",small:"Teksti on hyvin pientä — lyhennä sitä tai suurenna rasiaa.",
- hinge:"Kansi kääntyy kahden tapin varassa, jotka ovat sivuseinien pyöreissä rei'issä — ei metallisaranoita.",
+ hinge:"Saranat ilman metallia: kannen takakulmissa on 5 mm kielekkeet, vanerin paksuuden mittaiset. Ne kääntyvät sivuseinien pyöreissä rei'issä.",
  bot_note:"Pohjan teksti näkyy leikkuukuvassa.",
  o_k:"Tilaus",o_t:"Tilaa oma <em>rasia</em>",o_d:"Jätä yhteystietosi ja toimitusosoitteesi. Vahvistamme tilauksen ennen maksua.",
  s_sum:"Mallisi",o_name:"Nimi",o_phone:"Puhelin",o_email:"Sähköposti",o_street:"Katuosoite",o_zip:"Postinumero",o_city:"Kaupunki",o_country:"Maa",o_qty:"Määrä",o_msg:"Kommentti",
@@ -77,7 +77,7 @@ ru:{kick:"Karlo Production · Конструктор коробочек",h1:"С�
  b_font:"Шрифт",f_hand:"Рукописный",f_bold:"Жирный гротеск",f_serif:"Классический с засечками",f_round:"Округлый",
  v_3d:"3D",v_plan:"Раскрой",size:"Размер",loading:"Загружаем…",stage_alt:"Живое превью вашей коробочки",
  letters:"Высота букв",small:"Надпись получается очень мелкой — сократите её или увеличьте коробку.",
- hinge:"Крышка поворачивается на двух шипах, которые входят в круглые отверстия боковых стенок, — без металлических петель.",
+ hinge:"Петли без металла: на задних углах крышки — язычки шириной 5 мм, которые выступают на толщину фанеры. Они вращаются в круглых отверстиях боковых стенок.",
  bot_note:"Надпись на дне видна на раскрое.",
  o_k:"Заказ",o_t:"Заказать <em>коробочку</em>",o_d:"Оставьте контакты и адрес доставки. Перед оплатой мы подтвердим заказ.",
  s_sum:"Ваш дизайн",o_name:"Имя",o_phone:"Телефон",o_email:"E-mail",o_street:"Улица и дом",o_zip:"Индекс",o_city:"Город",o_country:"Страна",o_qty:"Количество",o_msg:"Комментарий",
@@ -101,7 +101,7 @@ uk:{kick:"Karlo Production · Конструктор скриньок",h1:"Ст�
  b_font:"Шрифт",f_hand:"Рукописний",f_bold:"Жирний гротеск",f_serif:"Класичний із засічками",f_round:"Заокруглений",
  v_3d:"3D",v_plan:"Розкрій",size:"Розмір",loading:"Завантажуємо…",stage_alt:"Живий перегляд вашої скриньки",
  letters:"Висота літер",small:"Напис виходить дуже дрібним — скоротіть його або збільште скриньку.",
- hinge:"Кришка повертається на двох шипах, що входять у круглі отвори бокових стінок, — без металевих петель.",
+ hinge:"Петлі без металу: на задніх кутах кришки — язички завширшки 5 мм, що виступають на товщину фанери. Вони обертаються в круглих отворах бокових стінок.",
  bot_note:"Напис на дні видно на розкрої.",
  o_k:"Замовлення",o_t:"Замовити <em>скриньку</em>",o_d:"Залиште контакти й адресу доставки. Перед оплатою ми підтвердимо замовлення.",
  s_sum:"Ваш дизайн",o_name:"Ім’я",o_phone:"Телефон",o_email:"E-mail",o_street:"Вулиця і будинок",o_zip:"Індекс",o_city:"Місто",o_country:"Країна",o_qty:"Кількість",o_msg:"Коментар",
@@ -301,6 +301,7 @@ const FULL = {
     return {polys, inner:{x0:x0 + r + g, y0:y0 + r + g, x1:x1 - r - g, y1:y1 - r - g}};
   }
 };
+const TONGUE = 5;                              /* hinge tongue width, mm */
 const PATTERNS = ["none", "frame", "frame2", "arch", "lace", "deco", "sun", "swirl", "flower", "laurel", "snow", "hearts", "geo"];
 
 /* patterns + text areas for a lid area A */
@@ -327,14 +328,15 @@ function lidArt(key, A){
 /* ---------- box geometry ---------- */
 function params(){
   const t = S.t, c = .25, W = S.W, D = S.D, H = S.H;
-  const rh = .75 * t + .15, br = 2;            /* hinge hole radius; wood left behind and above the hole */
+  const wp = TONGUE, gap = .2, br = 2;         /* hinge tongue width, play in the hole, wood left behind and above the hole */
+  const rh = Math.hypot(wp / 2, t / 2) + gap;  /* hole = circle the tongue's t × wp section draws when it turns */
   const m = rh + br - t / 2;                   /* the lid sits this much below the top of the side walls */
   const za = H - m - t / 2, ya = D - (rh + br); /* hinge axis: height and distance from the front */
-  const Wl = W - 2 * c, Dl = D - c, Lb = Dl - ya;
+  const Lb = wp / 2, Wl = W - 2 * c, Dl = ya + Lb; /* tongues sit on the back corners of the lid */
   const Hf = H - m - t;                        /* front wall: the lid rests on it */
   const R = Math.hypot(Lb, t / 2);             /* the back of the lid swings down this far when it opens */
   const Hb = za - R - .6;                      /* back wall stays below that swing */
-  return {t, c, W, D, H, rh, m, za, ya, Wl, Dl, Lb, Hf, R, Hb};
+  return {t, c, W, D, H, wp, rh, m, za, ya, Wl, Dl, Lb, Hf, R, Hb};
 }
 function fingers(L, t, type){
   let n = Math.round(L / (3 * t)); if(n % 2 === 0) n += L / (3 * t) > n ? 1 : -1; n = Math.max(3, n);
@@ -356,10 +358,10 @@ function panel(w, h, edges){
 }
 function buildParts(p){
   const {t, W, D, H, Hf, Hb, Wl, Dl, Lb} = p, F = (L, ty) => fingers(L, t, ty);
-  const y1 = Lb - t / 2, y2 = Lb + t / 2;
+  const wp = p.wp;
   return {
     bottom:{w:W, h:D, pts:panel(W, D, [F(W, "b"), F(D, "b"), F(W, "b"), F(D, "b")])},
-    lid:{w:Wl, h:Dl, pts:[[t, 0], [Wl - t, 0], [Wl - t, y1], [Wl, y1], [Wl, y2], [Wl - t, y2], [Wl - t, Dl], [t, Dl], [t, y2], [0, y2], [0, y1], [t, y1]]},
+    lid:{w:Wl, h:Dl, pts:[[0, 0], [Wl, 0], [Wl, wp], [Wl - t, wp], [Wl - t, Dl], [t, Dl], [t, wp], [0, wp]]},
     front:{w:W, h:Hf, pts:panel(W, Hf, [plain(W), F(Hf, "a"), F(W, "a"), F(Hf, "a")])},
     back:{w:W, h:Hb, pts:panel(W, Hb, [plain(W), F(Hb, "a"), F(W, "a"), F(Hb, "a")])},
     side:{w:D, h:H, pts:panel(D, H, [plain(D), plain(H - Hb).concat(F(Hb, "b")), F(D, "a"), F(Hf, "b").concat(plain(H - Hf))]), hole:[p.ya, H - p.za, p.rh]}
@@ -460,7 +462,7 @@ function laserSVG(M){
   return `<?xml version="1.0" encoding="UTF-8"?>\n` +
 `<svg xmlns="http://www.w3.org/2000/svg" width="${L.w}mm" height="${L.h}mm" viewBox="0 0 ${L.w} ${L.h}">\n` +
 `<!-- Karlo_design box ${p.W}x${p.D}x${p.H} mm (outside), plywood ${p.t} mm, wood ${S.wood}, pattern ${S.pat}, text "${(M.text.text || "").replace(/--/g, "- -")}" on ${M.part || "-"}, font ${FONTS[S.font].name}.\n` +
-`     Blue fill = engrave, red 0.1 mm = cut. No kerf compensation. Hinge: square ${p.t} mm lid pins turn in ${f2(p.rh * 2)} mm holes.\n` +
+`     Blue fill = engrave, red 0.1 mm = cut. No kerf compensation. Hinge: ${p.wp} x ${p.t} mm tongues on the back corners of the lid turn in ${f2(p.rh * 2)} mm holes.\n` +
 `     Parts: bottom, lid, front, back, 2 identical sides (turn one over). Bottom text: engraved face goes outside. -->\n` +
 L.items.map(it => partSVG(it, M, "laser")).join("") + `</svg>\n`;
 }
@@ -532,7 +534,7 @@ function render(cv, M, img){
   { const P = new Path2D(polyD(parts.side.pts)); wood(P, "rgba(15,7,2,.3)"); outline(P, 1);
     const [hx, hy, hr] = parts.side.hole;
     ctx.fillStyle = "rgba(8,4,2,.92)"; ctx.beginPath(); ctx.arc(hx, hy, hr, 0, TAU); ctx.fill();
-    edge(hx - t / 2, hy - t / 2, t, t, true); }
+    edge(hx - p.wp / 2, hy - t / 2, p.wp, t, true); }
 }
 
 /* ---------- UI ---------- */

@@ -32,7 +32,7 @@ It is plain HTML, CSS and JS, with no build step. It is served by GitHub Pages.
 
 All sizes in mm. The box is computed from width × depth × height (outside) and plywood thickness (2 or 3 mm):
 finger joints on every corner, the lid sits between the side walls, a little below their top edge, and turns on
-two square pins (as thick as the plywood) in round holes near the back of the side walls. The back wall is lower
+two 5 mm tongues on the back corners (sticking out as far as the plywood is thick) in round holes in the side walls; each hole is the circle the tongue section draws when it turns. The back wall is lower
 than the front so the back of the lid can swing down when it opens. The SVG holds all six parts (bottom, lid,
 front, back, two identical sides — turn one over): red 0.1 mm = cut, blue = engrave, no kerf compensation.
 Orders go to the same Apps Script as keychains (shape `box`; the details are in the comment column).
