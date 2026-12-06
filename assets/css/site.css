@@ -1117,3 +1117,9 @@ body.bx-editor.bx-edhidden .bx-edshow{display:inline-flex!important;position:abs
 @keyframes penWrite{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 -5% -10% 0)}}
 @media(prefers-reduced-motion:reduce){.hero .tag.script,.hero .tag.script.vis{animation:none}}
 @media(max-width:999px){.hero .tag.script{font-size:clamp(28px,8.3vw,52px)}.hero .orn{margin-top:26px;max-width:240px}}
+
+/* ---------- workshop: the Papa Karlo poster and the hook line ---------- */
+.media .main.poster{aspect-ratio:2/3;box-shadow:0 30px 70px rgba(0,0,0,.55),0 0 0 1px rgba(214,167,74,.25)}
+.media .main.poster img{width:100%;height:100%;object-fit:cover;display:block}
+.ws-hook{margin-top:22px;font:400 clamp(28px,3vw,42px)/1.2 "Great Vibes","Cormorant Garamond",cursive;padding-bottom:.1em;
+  background:linear-gradient(100deg,#b48638,#f3d998 45%,#d6a74a);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
