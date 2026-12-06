@@ -396,8 +396,8 @@ body::after{content:"";position:fixed;inset:-50%;z-index:150;pointer-events:none
 .lb button{position:absolute;top:18px;right:18px;width:48px;height:48px;border-radius:50%;border:1px solid var(--line2);background:none;color:var(--ww);font-size:22px;cursor:pointer}
 #gallery .grid{grid-template-columns:repeat(2,1fr)}@media(min-width:900px){#gallery .grid{grid-template-columns:repeat(3,1fr)}}
 /* reviews */
-.rvws{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(18px,2vw,28px)}
-.rvw{position:relative;margin:0;display:flex;flex-direction:column;justify-content:space-between;gap:40px;padding:clamp(30px,3vw,44px);border:1px solid var(--line);background:linear-gradient(180deg,rgba(245,241,233,.035),transparent 70%);border-radius:2px;min-height:300px}
+.rvws{display:grid;grid-template-columns:repeat(2,1fr);gap:clamp(18px,2vw,28px)}
+.rvw{position:relative;margin:0;display:flex;flex-direction:column;justify-content:space-between;gap:40px;padding:clamp(30px,3vw,44px);border:1px solid var(--line);background:linear-gradient(180deg,rgba(245,241,233,.035),transparent 70%);border-radius:2px;min-height:260px}
 .rvw::before{content:"\201C";position:absolute;top:14px;left:clamp(26px,3vw,40px);font:400 110px/1 var(--fd);color:var(--gold);opacity:.9}
 .rvw blockquote{margin:58px 0 0;font:italic 400 clamp(24px,2.1vw,31px)/1.3 var(--fd);color:var(--ww)}
 .rvw figcaption{display:flex;flex-direction:column;gap:4px;padding-top:22px;border-top:1px solid rgba(217,164,65,.45);font-size:13px}
