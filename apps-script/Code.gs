@@ -7,7 +7,7 @@
  *  - пишет строку в Google Таблицу «Karlo заказы»;
  *  - сохраняет SVG (для лазера) и PNG (превью) в папку Google Drive «Karlo заказы»;
  *  - шлёт владельцу скрипта письмо с данными заказа, PNG и SVG во вложении;
- *  - брелок: считает сумму (2 € за штуку), ставит статус «Ожидает оплаты» и шлёт клиенту инструкцию
+ *  - брелок: считает сумму (2 € за штуку, ореховый шпон +4 €), ставит статус «Ожидает оплаты» и шлёт клиенту инструкцию
  *    по оплате через MobilePay (номер заказа — в сообщении к переводу);
  *  - когда вы в таблице меняете статус на «Оплачен», вам приходит полный заказ с пометкой
  *    «ОПЛАЧЕН» (PNG и SVG во вложении), а клиенту — письмо «оплата получена»;
@@ -24,7 +24,8 @@ var ORDER_PREFIX = 'K-';
 var SHOP_NAME = 'Karlo_design';
 var SHOP_PHONE = '+358 40 583 2066';
 var MOBILEPAY = '+358 41 577 8406';
-var PRICE_KEYCHAIN = 2; // € за один брелок
+var PRICE_KEYCHAIN = 2; // € за один брелок (светлая берёза)
+var WOOD_EXTRA = {walnut: 4}; // ореховый шпон: всегда +4 € к обычной цене
 
 var ST_WAIT = 'Ожидает оплаты';
 var ST_PAID = 'Оплачен';
@@ -96,7 +97,7 @@ function doPost(e) {
     if (problem) return json_({ok: false, error: problem});
 
     var isBox = d.shape === 'box';
-    var amount = isBox ? '' : PRICE_KEYCHAIN * (Number(d.qty) || 1);
+    var amount = isBox ? '' : (PRICE_KEYCHAIN + (WOOD_EXTRA[d.wood] || 0)) * (Number(d.qty) || 1);
     var status = isBox ? 'Новый' : ST_WAIT;
     var num = nextNumber_();
     var folder = getFolder_();
