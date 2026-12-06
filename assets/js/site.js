@@ -14,7 +14,7 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">"
 
 /* ---------- shared dictionary (navigation, form, contacts, footer) ---------- */
 const COMMON = {
-en:{skip:"Skip to content",menu:"Menu",home:"Home",n_world:"Our world",n_about:"About",n_rev:"Reviews",n_kc:"Keychain builder",kc_b:"Create your keychain",n_contact:"Contact",n_join:"Sign up",
+en:{skip:"Skip to content",menu:"Menu",home:"Home",n_world:"Our world",n_about:"About",n_rev:"Reviews",n_kc:"Keychain builder",n_cr:"I'm a creator",n_box:"Box builder",cr_b:"I'm a creator",kc_b:"Create your keychain",n_contact:"Contact",n_join:"Sign up",
  n_prod:"Production",n_lab:"Media Lab",n_ws:"Workshop",lang:"Language",to_top:"Back to top",scroll:"Scroll",
  foot_tag:"Creative studio from Finland",
  form_k:"Sign up",form_t:"Book a <em>session</em>",form_d:"Fill in the form and send it — Margarita will reply and confirm the time.",
@@ -23,7 +23,7 @@ en:{skip:"Skip to content",menu:"Menu",home:"Home",n_world:"Our world",n_about:"
  f_note:"The message opens in WhatsApp or your SMS app. Nothing is stored on this website.",
  ct_k:"Contact",ct_t:"Come and see us <em>in Tampere</em>",phone_l:"Margarita · bookings",wa_l:"WhatsApp",wa_v:"Write to us",ig_l:"Instagram",addr_l:"Address",
  m:["Hello! I'd like to sign up.","Name","Phone","Programme","Comment"]},
-fi:{skip:"Siirry sisältöön",menu:"Valikko",home:"Etusivu",n_world:"Maailmamme",n_about:"Meistä",n_rev:"Palaute",n_kc:"Avaimenperät",kc_b:"Suunnittele oma avaimenperä",n_contact:"Yhteystiedot",n_join:"Ilmoittaudu",
+fi:{skip:"Siirry sisältöön",menu:"Valikko",home:"Etusivu",n_world:"Maailmamme",n_about:"Meistä",n_rev:"Palaute",n_kc:"Avaimenperät",n_cr:"Olen tekijä",n_box:"Rasiat",cr_b:"Olen tekijä",kc_b:"Suunnittele oma avaimenperä",n_contact:"Yhteystiedot",n_join:"Ilmoittaudu",
  n_prod:"Production",n_lab:"Media Lab",n_ws:"Workshop",lang:"Kieli",to_top:"Takaisin ylös",scroll:"Vieritä",
  foot_tag:"Luova studio Suomesta",
  form_k:"Ilmoittautuminen",form_t:"Varaa <em>tunti</em>",form_d:"Täytä lomake ja lähetä – Margarita vastaa ja vahvistaa ajan.",
@@ -32,7 +32,7 @@ fi:{skip:"Siirry sisältöön",menu:"Valikko",home:"Etusivu",n_world:"Maailmamme
  f_note:"Viesti avautuu WhatsAppissa tai tekstiviestisovelluksessa. Sivusto ei tallenna mitään.",
  ct_k:"Yhteystiedot",ct_t:"Tervetuloa <em>Tampereelle</em>",phone_l:"Margarita · varaukset",wa_l:"WhatsApp",wa_v:"Kirjoita meille",ig_l:"Instagram",addr_l:"Osoite",
  m:["Hei! Haluan ilmoittautua.","Nimi","Puhelin","Ohjelma","Lisätiedot"]},
-ru:{skip:"Перейти к содержанию",menu:"Меню",home:"Главная",n_world:"Наш мир",n_about:"О нас",n_rev:"Отзывы",n_kc:"Конструктор брелков",kc_b:"Создай свой брелок",n_contact:"Контакты",n_join:"Записаться",
+ru:{skip:"Перейти к содержанию",menu:"Меню",home:"Главная",n_world:"Наш мир",n_about:"О нас",n_rev:"Отзывы",n_kc:"Конструктор брелков",n_cr:"Я — создатель",n_box:"Конструктор коробочек",cr_b:"Я — создатель",kc_b:"Создай свой брелок",n_contact:"Контакты",n_join:"Записаться",
  n_prod:"Production",n_lab:"Media Lab",n_ws:"Workshop",lang:"Язык",to_top:"Наверх",scroll:"Листайте",
  foot_tag:"Творческая студия из Финляндии",
  form_k:"Запись",form_t:"Запись на <em>занятие</em>",form_d:"Заполните форму и отправьте — Маргарита ответит и подтвердит время.",
@@ -41,7 +41,7 @@ ru:{skip:"Перейти к содержанию",menu:"Меню",home:"Глав
  f_note:"Сообщение откроется в WhatsApp или в приложении SMS. Сайт ничего не сохраняет.",
  ct_k:"Контакты",ct_t:"Ждём вас <em>в Тампере</em>",phone_l:"Маргарита · запись",wa_l:"WhatsApp",wa_v:"Написать нам",ig_l:"Instagram",addr_l:"Адрес",
  m:["Здравствуйте! Хочу записаться.","Имя","Телефон","Направление","Комментарий"]},
-uk:{skip:"Перейти до змісту",menu:"Меню",home:"Головна",n_world:"Наш світ",n_about:"Про нас",n_rev:"Відгуки",n_kc:"Конструктор брелоків",kc_b:"Створи свій брелок",n_contact:"Контакти",n_join:"Записатися",
+uk:{skip:"Перейти до змісту",menu:"Меню",home:"Головна",n_world:"Наш світ",n_about:"Про нас",n_rev:"Відгуки",n_kc:"Конструктор брелоків",n_cr:"Я — творець",n_box:"Конструктор скриньок",cr_b:"Я — творець",kc_b:"Створи свій брелок",n_contact:"Контакти",n_join:"Записатися",
  n_prod:"Production",n_lab:"Media Lab",n_ws:"Workshop",lang:"Мова",to_top:"Нагору",scroll:"Гортайте",
  foot_tag:"Творча студія з Фінляндії",
  form_k:"Запис",form_t:"Запис на <em>заняття</em>",form_d:"Заповніть форму й надішліть — Маргарита відповість і підтвердить час.",

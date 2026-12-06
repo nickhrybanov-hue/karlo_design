@@ -1,5 +1,5 @@
 /**
- * Karlo_design — приём заказов брелков из конструктора (constructor.html).
+ * Karlo_design — приём заказов из конструкторов брелков (constructor.html) и коробочек (box.html).
  *
  * Что делает:
  *  - принимает заказ (POST, JSON в теле запроса, Content-Type text/plain);
@@ -174,7 +174,7 @@ function mailOwner_(d, num, pngBlob, svgBlob, svgUrl, pngUrl) {
     '<p style="color:#777">SVG: красная линия 0.1 мм — рез, синяя заливка — гравировка. Размер в мм, реальный.</p></div>';
   var mail = {
     to: ownerEmail_(),
-    subject: 'Заказ брелка ' + num + ' — ' + d.name,
+    subject: (d.shape === 'box' ? 'Заказ коробочки ' : 'Заказ брелка ') + num + ' — ' + d.name,
     htmlBody: html,
     name: SHOP_NAME + ' заказы',
     inlineImages: {preview: pngBlob.copyBlob().setName('preview.png')},
