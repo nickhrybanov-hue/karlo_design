@@ -92,6 +92,7 @@ function doPost(e) {
 
     // ловушка для спам-ботов: человек это поле не видит и не заполняет
     if (d.website) return json_({ok: true, order: ''});
+    if (d.kind === 'request') return json_(request_(d));
 
     var problem = validate_(d);
     if (problem) return json_({ok: false, error: problem});
@@ -122,6 +123,80 @@ function doPost(e) {
     Logger.log(err && err.stack || err);
     return json_({ok: false, error: 'server'});
   }
+}
+
+/* ---------------- «Заказать изделие»: быстрая связь или подробная заявка ---------------- */
+
+var REQ_HEADERS = ['Дата', 'Номер', 'Тип', 'Имя', 'Телефон', 'E-mail', 'Описание', 'Размер', 'Количество', 'Срок',
+  'Файл', 'Язык', 'Откуда', 'Статус'];
+var REQ_EXT = ['dxf', 'svg', 'pdf', 'png', 'jpg', 'jpeg'];
+
+function request_(d) {
+  var name = String(d.name || '').trim(), phone = String(d.phone || '').trim();
+  if (!name || name.length > 200) return {ok: false, error: 'name'};
+  if (phone.replace(/\D/g, '').length < 6 || phone.length > 60) return {ok: false, error: 'phone'};
+  var det = d.mode === 'detail';
+  var cut = function (v, n) { return String(v || '').slice(0, n); };
+  var email = det ? cut(d.email, 200).trim() : '';
+  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return {ok: false, error: 'email'};
+  var num = nextRequestNumber_();
+  var fileUrl = '', blob = null;
+  if (det && typeof d.file === 'string' && d.file.indexOf('data:') === 0 && d.file.length < 14500000) {
+    var ext = String(d.file_name || '').split('.').pop().toLowerCase();
+    if (REQ_EXT.indexOf(ext) >= 0) {
+      var mime = {dxf: 'application/dxf', svg: 'image/svg+xml', pdf: 'application/pdf', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg'}[ext];
+      blob = Utilities.newBlob(Utilities.base64Decode(d.file.split(',')[1]), mime, num + '_' + cut(d.file_name, 120));
+      fileUrl = getFolder_().createFile(blob).getUrl();
+    }
+  }
+  var fileCell = fileUrl || (d.file_note ? 'не пришёл: ' + cut(d.file_note, 200) : (d.has_file ? 'есть файл, пришлёт отдельно' : ''));
+  getRequestSheet_().appendRow([new Date(), num, det ? 'Подробный заказ' : 'Быстрая связь', t_(name), t_(phone), t_(email),
+    t_(cut(d.desc, 5000)), t_(cut(d.size, 200)), t_(cut(d.qty, 20)), t_(cut(d.when, 200)), fileCell, t_(cut(d.lang, 5)),
+    t_(cut(d.source, 60)), 'Новая']);
+  var rows = [['Тип', det ? 'Подробный заказ' : 'Быстрая связь — перезвонить'], ['Имя', name], ['Телефон', phone]];
+  if (det) rows = rows.concat([['E-mail', email || '—'], ['Описание', cut(d.desc, 5000) || '—'], ['Размер', cut(d.size, 200) || '—'],
+    ['Количество', cut(d.qty, 20) || '—'], ['Срок', cut(d.when, 200) || '—'], ['Файл', fileCell || '—']]);
+  var html = '<div style="font-family:Arial,sans-serif;font-size:14px;color:#222">' +
+    '<h2 style="margin:0 0 12px">' + (det ? 'Заявка на изделие ' : 'Перезвонить: ') + esc_(num) + '</h2>' +
+    '<table cellpadding="6" style="border-collapse:collapse">' + rows.map(function (r) {
+      return '<tr><td style="color:#777;border-bottom:1px solid #eee;vertical-align:top">' + esc_(r[0]) + '</td>' +
+             '<td style="border-bottom:1px solid #eee;white-space:pre-wrap"><b>' + esc_(r[1]) + '</b></td></tr>';
+    }).join('') + '</table>' +
+    '<p><a href="https://wa.me/' + phone.replace(/\D/g, '') + '">Написать в WhatsApp</a> · <a href="tel:' + esc_(phone) + '">Позвонить</a></p></div>';
+  var mail = {to: ownerEmail_(), subject: (det ? '📐 Заявка на изделие ' : '📞 Перезвонить ') + num + ' — ' + name,
+    htmlBody: html, name: SHOP_NAME + ' заявки'};
+  if (blob) mail.attachments = [blob];
+  if (email) mail.replyTo = email;
+  MailApp.sendEmail(mail);
+  return {ok: true, request: num};
+}
+
+function nextRequestNumber_() {
+  var lock = LockService.getScriptLock();
+  lock.waitLock(30000);
+  try {
+    var props = PropertiesService.getScriptProperties();
+    var n = Number(props.getProperty('requestCounter') || 0) + 1;
+    props.setProperty('requestCounter', String(n));
+    var s = String(n);
+    while (s.length < 3) s = '0' + s;
+    return 'Z-' + s;
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+/** Лист «Заявки» в той же таблице «Karlo заказы». */
+function getRequestSheet_() {
+  var ss = getSheet_().getParent();
+  var sh = ss.getSheetByName('Заявки');
+  if (!sh) {
+    sh = ss.insertSheet('Заявки');
+    sh.appendRow(REQ_HEADERS);
+    sh.setFrozenRows(1);
+    sh.getRange(1, 1, 1, REQ_HEADERS.length).setFontWeight('bold');
+  }
+  return sh;
 }
 
 /* ---------------- helpers ---------------- */

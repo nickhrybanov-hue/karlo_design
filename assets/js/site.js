@@ -14,7 +14,7 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">"
 
 /* ---------- shared dictionary (navigation, form, contacts, footer) ---------- */
 const COMMON = {
-en:{n_karlo:"Karlo",n_3w:"Three worlds",dd_kc:"Keychains",dd_box:"Boxes",dd_open:"Open",skip:"Skip to content",menu:"Menu",home:"Home",n_world:"Our world",n_about:"About",n_rev:"Reviews",n_kc:"Keychain builder",n_cr:"I'm a creator",n_box:"Box builder",cr_b:"I'm a creator",kc_b:"Create your keychain",n_contact:"Contact",n_join:"Sign up",
+en:{rq_k:"Karlo Production",rq_t:"Order a piece",rq_q:"Quick call-back",rq_qd:"Just your name and phone — we will contact you and talk it through.",rq_d:"Detailed request",rq_dd:"Describe the idea and the size, attach a file if you have one.",rq_name:"Name",rq_phone:"Phone or WhatsApp",rq_email:"E-mail (optional)",rq_desc:"What should we make",rq_desc_ph:"For example: a 30 × 20 cm sign with a logo, light wood",rq_size:"Size (roughly)",rq_qty:"Quantity",rq_when:"Needed by (optional)",rq_file:"I have a DXF or SVG file",rq_file_btn:"Choose a file",rq_file_hint:"DXF, SVG, PDF, PNG or JPG, up to 10 MB",rq_file_big:"over 10 MB, please send it on WhatsApp after the request",rq_file_bad:"This file type does not work: please use DXF, SVG, PDF, PNG or JPG.",rq_consent:"I agree to the processing of my data to answer this request.",rq_send:"Send",rq_sending:"Sending…",rq_ok_t:"Request sent",rq_ok:"Thank you! We will contact you soon.",rq_num:"Request number",rq_close:"Close",rq_err_req:"Please enter your name and phone.",rq_err_email:"Please check the e-mail.",rq_err_desc:"Describe what we should make, or attach a file.",rq_err_consent:"Please confirm consent to data processing.",rq_err_net:"Could not send. Write to us on WhatsApp — the text is ready.",rq_wa:"Open WhatsApp",rq_wa_msg:"Hello! I would like to order a piece.",n_karlo:"Karlo",n_3w:"Three worlds",dd_kc:"Keychains",dd_box:"Boxes",dd_open:"Open",skip:"Skip to content",menu:"Menu",home:"Home",n_world:"Our world",n_about:"About",n_rev:"Reviews",n_kc:"Keychain builder",n_cr:"I'm a creator",n_box:"Box builder",cr_b:"I'm a creator",kc_b:"Create your keychain",n_contact:"Contact",n_join:"Sign up",
  n_prod:"Production",n_lab:"Media Lab",n_ws:"Workshop",lang:"Language",to_top:"Back to top",scroll:"Scroll",
  foot_tag:"Creative studio from Finland",
  form_k:"Sign up",form_t:"Book a <em>session</em>",form_d:"Fill in the form and send it — Margarita will reply and confirm the time.",
@@ -23,7 +23,7 @@ en:{n_karlo:"Karlo",n_3w:"Three worlds",dd_kc:"Keychains",dd_box:"Boxes",dd_open
  f_note:"The message opens in WhatsApp or your SMS app. Nothing is stored on this website.",
  ct_k:"Contact",ct_t:"Come and see us <em>in Tampere</em>",phone_l:"Margarita · bookings",wa_l:"WhatsApp",wa_v:"Write to us",ig_l:"Instagram",addr_l:"Address",
  m:["Hello! I'd like to sign up.","Name","Phone","Programme","Comment"]},
-fi:{n_karlo:"Karlo",n_3w:"Kolme maailmaa",dd_kc:"Avaimenperät",dd_box:"Rasiat",dd_open:"Avaa",skip:"Siirry sisältöön",menu:"Valikko",home:"Etusivu",n_world:"Maailmamme",n_about:"Meistä",n_rev:"Palaute",n_kc:"Avaimenperät",n_cr:"Olen tekijä",n_box:"Rasiat",cr_b:"Olen tekijä",kc_b:"Suunnittele oma avaimenperä",n_contact:"Yhteystiedot",n_join:"Ilmoittaudu",
+fi:{rq_k:"Karlo Production",rq_t:"Tilaa työ",rq_q:"Pikayhteydenotto",rq_qd:"Vain nimi ja puhelin — otamme yhteyttä ja sovitaan loput.",rq_d:"Tarkka tilaus",rq_dd:"Kuvaile idea ja koko, liitä tiedosto, jos sinulla on.",rq_name:"Nimi",rq_phone:"Puhelin tai WhatsApp",rq_email:"Sähköposti (vapaaehtoinen)",rq_desc:"Mitä teemme",rq_desc_ph:"Esimerkiksi: 30 × 20 cm kyltti logolla, vaalea puu",rq_size:"Koko (suunnilleen)",rq_qty:"Määrä",rq_when:"Mihin mennessä (vapaaehtoinen)",rq_file:"Minulla on DXF- tai SVG-tiedosto",rq_file_btn:"Valitse tiedosto",rq_file_hint:"DXF, SVG, PDF, PNG tai JPG, enintään 10 Mt",rq_file_big:"yli 10 Mt, lähetä se WhatsAppissa pyynnön jälkeen",rq_file_bad:"Tiedostotyyppi ei käy: käytä DXF, SVG, PDF, PNG tai JPG.",rq_consent:"Hyväksyn tietojeni käsittelyn pyyntöön vastaamista varten.",rq_send:"Lähetä",rq_sending:"Lähetetään…",rq_ok_t:"Pyyntö lähetetty",rq_ok:"Kiitos! Otamme sinuun pian yhteyttä.",rq_num:"Pyynnön numero",rq_close:"Sulje",rq_err_req:"Kirjoita nimi ja puhelinnumero.",rq_err_email:"Tarkista sähköposti.",rq_err_desc:"Kuvaile, mitä teemme, tai liitä tiedosto.",rq_err_consent:"Vahvista suostumus tietojen käsittelyyn.",rq_err_net:"Lähetys epäonnistui. Kirjoita meille WhatsAppissa — teksti on valmiina.",rq_wa:"Avaa WhatsApp",rq_wa_msg:"Hei! Haluaisin tilata työn.",n_karlo:"Karlo",n_3w:"Kolme maailmaa",dd_kc:"Avaimenperät",dd_box:"Rasiat",dd_open:"Avaa",skip:"Siirry sisältöön",menu:"Valikko",home:"Etusivu",n_world:"Maailmamme",n_about:"Meistä",n_rev:"Palaute",n_kc:"Avaimenperät",n_cr:"Olen tekijä",n_box:"Rasiat",cr_b:"Olen tekijä",kc_b:"Suunnittele oma avaimenperä",n_contact:"Yhteystiedot",n_join:"Ilmoittaudu",
  n_prod:"Production",n_lab:"Media Lab",n_ws:"Workshop",lang:"Kieli",to_top:"Takaisin ylös",scroll:"Vieritä",
  foot_tag:"Luova studio Suomesta",
  form_k:"Ilmoittautuminen",form_t:"Varaa <em>tunti</em>",form_d:"Täytä lomake ja lähetä – Margarita vastaa ja vahvistaa ajan.",
@@ -32,7 +32,7 @@ fi:{n_karlo:"Karlo",n_3w:"Kolme maailmaa",dd_kc:"Avaimenperät",dd_box:"Rasiat",
  f_note:"Viesti avautuu WhatsAppissa tai tekstiviestisovelluksessa. Sivusto ei tallenna mitään.",
  ct_k:"Yhteystiedot",ct_t:"Tervetuloa <em>Tampereelle</em>",phone_l:"Margarita · varaukset",wa_l:"WhatsApp",wa_v:"Kirjoita meille",ig_l:"Instagram",addr_l:"Osoite",
  m:["Hei! Haluan ilmoittautua.","Nimi","Puhelin","Ohjelma","Lisätiedot"]},
-ru:{n_karlo:"Карло",n_3w:"Три мира",dd_kc:"Брелки",dd_box:"Коробочки",dd_open:"Открыть",skip:"Перейти к содержанию",menu:"Меню",home:"Главная",n_world:"Наш мир",n_about:"О нас",n_rev:"Отзывы",n_kc:"Конструктор брелков",n_cr:"Я — создатель",n_box:"Конструктор коробочек",cr_b:"Я — создатель",kc_b:"Создай свой брелок",n_contact:"Контакты",n_join:"Записаться",
+ru:{rq_k:"Karlo Production",rq_t:"Заказать изделие",rq_q:"Быстрая связь",rq_qd:"Только имя и телефон — мы сами свяжемся и всё обсудим.",rq_d:"Подробный заказ",rq_dd:"Опишите идею и размеры, приложите файл, если он есть.",rq_name:"Имя",rq_phone:"Телефон или WhatsApp",rq_email:"E-mail (по желанию)",rq_desc:"Что нужно сделать",rq_desc_ph:"Например: табличка 30 × 20 см с логотипом, светлое дерево",rq_size:"Размер (примерно)",rq_qty:"Количество",rq_when:"К какому сроку (по желанию)",rq_file:"У меня есть файл DXF или SVG",rq_file_btn:"Выбрать файл",rq_file_hint:"DXF, SVG, PDF, PNG или JPG, до 10 МБ",rq_file_big:"больше 10 МБ, пришлите его в WhatsApp после заявки",rq_file_bad:"Этот тип файла не подходит: нужен DXF, SVG, PDF, PNG или JPG.",rq_consent:"Согласен(на) на обработку моих данных для ответа на заявку.",rq_send:"Отправить",rq_sending:"Отправляем…",rq_ok_t:"Заявка отправлена",rq_ok:"Спасибо! Мы скоро свяжемся с вами.",rq_num:"Номер заявки",rq_close:"Закрыть",rq_err_req:"Укажите имя и телефон.",rq_err_email:"Проверьте e-mail.",rq_err_desc:"Опишите, что нужно сделать, или приложите файл.",rq_err_consent:"Подтвердите согласие на обработку данных.",rq_err_net:"Не удалось отправить. Напишите нам в WhatsApp — текст заявки уже готов.",rq_wa:"Открыть WhatsApp",rq_wa_msg:"Здравствуйте! Хочу заказать изделие.",n_karlo:"Карло",n_3w:"Три мира",dd_kc:"Брелки",dd_box:"Коробочки",dd_open:"Открыть",skip:"Перейти к содержанию",menu:"Меню",home:"Главная",n_world:"Наш мир",n_about:"О нас",n_rev:"Отзывы",n_kc:"Конструктор брелков",n_cr:"Я — создатель",n_box:"Конструктор коробочек",cr_b:"Я — создатель",kc_b:"Создай свой брелок",n_contact:"Контакты",n_join:"Записаться",
  n_prod:"Production",n_lab:"Media Lab",n_ws:"Workshop",lang:"Язык",to_top:"Наверх",scroll:"Листайте",
  foot_tag:"Творческая студия из Финляндии",
  form_k:"Запись",form_t:"Запись на <em>занятие</em>",form_d:"Заполните форму и отправьте — Маргарита ответит и подтвердит время.",
@@ -41,7 +41,7 @@ ru:{n_karlo:"Карло",n_3w:"Три мира",dd_kc:"Брелки",dd_box:"К�
  f_note:"Сообщение откроется в WhatsApp или в приложении SMS. Сайт ничего не сохраняет.",
  ct_k:"Контакты",ct_t:"Ждём вас <em>в Тампере</em>",phone_l:"Маргарита · запись",wa_l:"WhatsApp",wa_v:"Написать нам",ig_l:"Instagram",addr_l:"Адрес",
  m:["Здравствуйте! Хочу записаться.","Имя","Телефон","Направление","Комментарий"]},
-uk:{n_karlo:"Карло",n_3w:"Три світи",dd_kc:"Брелоки",dd_box:"Скриньки",dd_open:"Відкрити",skip:"Перейти до змісту",menu:"Меню",home:"Головна",n_world:"Наш світ",n_about:"Про нас",n_rev:"Відгуки",n_kc:"Конструктор брелоків",n_cr:"Я — творець",n_box:"Конструктор скриньок",cr_b:"Я — творець",kc_b:"Створи свій брелок",n_contact:"Контакти",n_join:"Записатися",
+uk:{rq_k:"Karlo Production",rq_t:"Замовити виріб",rq_q:"Швидкий зв’язок",rq_qd:"Лише ім’я та телефон — ми самі зв’яжемося й усе обговоримо.",rq_d:"Детальне замовлення",rq_dd:"Опишіть ідею та розміри, додайте файл, якщо він є.",rq_name:"Ім’я",rq_phone:"Телефон або WhatsApp",rq_email:"E-mail (за бажанням)",rq_desc:"Що потрібно зробити",rq_desc_ph:"Наприклад: табличка 30 × 20 см з логотипом, світле дерево",rq_size:"Розмір (приблизно)",rq_qty:"Кількість",rq_when:"До якого терміну (за бажанням)",rq_file:"У мене є файл DXF або SVG",rq_file_btn:"Вибрати файл",rq_file_hint:"DXF, SVG, PDF, PNG або JPG, до 10 МБ",rq_file_big:"більше 10 МБ, надішліть його в WhatsApp після заявки",rq_file_bad:"Цей тип файлу не підходить: потрібен DXF, SVG, PDF, PNG або JPG.",rq_consent:"Погоджуюся на обробку моїх даних для відповіді на заявку.",rq_send:"Надіслати",rq_sending:"Надсилаємо…",rq_ok_t:"Заявку надіслано",rq_ok:"Дякуємо! Ми скоро зв’яжемося з вами.",rq_num:"Номер заявки",rq_close:"Закрити",rq_err_req:"Вкажіть ім’я та телефон.",rq_err_email:"Перевірте e-mail.",rq_err_desc:"Опишіть, що потрібно зробити, або додайте файл.",rq_err_consent:"Підтвердьте згоду на обробку даних.",rq_err_net:"Не вдалося надіслати. Напишіть нам у WhatsApp — текст заявки вже готовий.",rq_wa:"Відкрити WhatsApp",rq_wa_msg:"Вітаю! Хочу замовити виріб.",n_karlo:"Карло",n_3w:"Три світи",dd_kc:"Брелоки",dd_box:"Скриньки",dd_open:"Відкрити",skip:"Перейти до змісту",menu:"Меню",home:"Головна",n_world:"Наш світ",n_about:"Про нас",n_rev:"Відгуки",n_kc:"Конструктор брелоків",n_cr:"Я — творець",n_box:"Конструктор скриньок",cr_b:"Я — творець",kc_b:"Створи свій брелок",n_contact:"Контакти",n_join:"Записатися",
  n_prod:"Production",n_lab:"Media Lab",n_ws:"Workshop",lang:"Мова",to_top:"Нагору",scroll:"Гортайте",
  foot_tag:"Творча студія з Фінляндії",
  form_k:"Запис",form_t:"Запис на <em>заняття</em>",form_d:"Заповніть форму й надішліть — Маргарита відповість і підтвердить час.",
@@ -384,6 +384,161 @@ $$("[data-book]").forEach(b => b.addEventListener("click", e => {
   j.scrollIntoView({behavior: reduce.matches ? "auto" : "smooth"});
   setTimeout(() => $("#fn") && $("#fn").focus({preventScroll: true}), 700);
 }));
+
+/* ---------- «Order a piece» window: quick call-back or a detailed request with a file ----------
+   Opened by any [data-order] button. Sends to the Apps Script web app (kind:"request");
+   if that fails, the same text opens in WhatsApp. */
+const REQ_ENDPOINT = "https://script.google.com/macros/s/AKfycbxRxy6rg3FuSNiE-lkOuybJczjOaHNdUdxenjx7NTnuYr3cEXYwpQUIsiIVgT-pBc8/exec";
+const REQ_MAX = 10 * 1024 * 1024;
+const REQ_EXT = ["dxf", "svg", "pdf", "png", "jpg", "jpeg"];
+let rq = null, rqFrom = null;
+function rqBuild(){
+  rq = document.createElement("div");
+  rq.className = "rq"; rq.id = "rq"; rq.hidden = true;
+  rq.innerHTML = `
+  <div class="rq-back" data-rq-close></div>
+  <div class="rq-box" role="dialog" aria-modal="true" aria-labelledby="rqT">
+    <button type="button" class="rq-x" data-rq-close data-i18n-attr="aria-label:rq_close" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <form class="rq-form" novalidate>
+      <div class="kick" data-i18n="rq_k"></div>
+      <h3 class="h3" id="rqT" data-i18n="rq_t"></h3>
+      <div class="rq-modes" role="radiogroup">
+        <label class="rq-mode"><input type="radio" name="mode" value="quick" checked><span><b data-i18n="rq_q"></b><small data-i18n="rq_qd"></small></span></label>
+        <label class="rq-mode"><input type="radio" name="mode" value="detail"><span><b data-i18n="rq_d"></b><small data-i18n="rq_dd"></small></span></label>
+      </div>
+      <div class="form">
+        <div class="kc-row">
+          <label><span data-i18n="rq_name"></span><input name="name" autocomplete="name" required></label>
+          <label><span data-i18n="rq_phone"></span><input name="phone" type="tel" autocomplete="tel" inputmode="tel" required></label>
+        </div>
+        <div class="rq-more">
+          <label><span data-i18n="rq_email"></span><input name="email" type="email" autocomplete="email" inputmode="email"></label>
+          <label><span data-i18n="rq_desc"></span><textarea name="desc" rows="4" data-i18n-attr="placeholder:rq_desc_ph"></textarea></label>
+          <div class="kc-row">
+            <label><span data-i18n="rq_size"></span><input name="size"></label>
+            <label><span data-i18n="rq_qty"></span><input name="qty" type="number" min="1" max="10000" inputmode="numeric"></label>
+          </div>
+          <label><span data-i18n="rq_when"></span><input name="when"></label>
+          <label class="kc-check rq-fcheck"><input type="checkbox" name="hasfile"><i aria-hidden="true"></i><span data-i18n="rq_file"></span></label>
+          <div class="rq-file" hidden>
+            <label class="rq-drop"><input type="file" name="file" accept=".dxf,.svg,.pdf,.png,.jpg,.jpeg,image/svg+xml,application/pdf,image/png,image/jpeg"><b data-i18n="rq_file_btn"></b><small class="rq-fname" data-i18n="rq_file_hint"></small></label>
+          </div>
+        </div>
+      </div>
+      <div class="hp" aria-hidden="true"><label>Website<input name="website" tabindex="-1" autocomplete="off"></label></div>
+      <label class="kc-check"><input type="checkbox" name="consent"><i aria-hidden="true"></i><span data-i18n="rq_consent"></span></label>
+      <div class="err" role="alert" aria-live="polite"></div>
+      <div class="btns"><button class="btn pri" type="submit"><span data-i18n="rq_send"></span><span class="ar"></span></button></div>
+    </form>
+    <div class="rq-done" hidden>
+      <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22"/><path d="M14 25l7 7 13-15"/></svg>
+      <h3 class="h3" data-i18n="rq_ok_t"></h3>
+      <p data-i18n="rq_ok"></p>
+      <p class="kc-num rq-numrow"><span data-i18n="rq_num"></span> <b class="rq-num"></b></p>
+      <button type="button" class="btn" data-rq-close data-i18n="rq_close"></button>
+    </div>
+  </div>`;
+  document.body.appendChild(rq);
+  rqI18n();
+  const f = $(".rq-form", rq), err = $(".err", rq), more = $(".rq-more", rq);
+  const mode = () => f.elements.mode.value;
+  const setMode = () => { rq.classList.toggle("detail", mode() === "detail"); more.inert = mode() !== "detail"; };
+  f.addEventListener("change", e => {
+    if(e.target.name === "mode") setMode();
+    if(e.target.name === "hasfile") $(".rq-file", rq).hidden = !e.target.checked;
+    if(e.target.name === "file"){
+      const fl = e.target.files[0], nm = $(".rq-fname", rq);
+      if(!fl){ nm.textContent = KD.t("rq_file_hint"); return; }
+      const ext = fl.name.split(".").pop().toLowerCase();
+      if(!REQ_EXT.includes(ext)){ nm.textContent = KD.t("rq_file_bad"); e.target.value = ""; return; }
+      nm.textContent = fl.name + " · " + (fl.size / 1048576).toFixed(1) + " MB" + (fl.size > REQ_MAX ? " — " + KD.t("rq_file_big") : "");
+    }
+  });
+  setMode();
+  rq.addEventListener("click", e => { if(e.target.closest("[data-rq-close]")) rqClose(); });
+  rq.addEventListener("keydown", e => {
+    if(e.key === "Escape") rqClose();
+    if(e.key === "Tab"){                                  /* keep focus inside the window */
+      const els = $$("button, input, textarea, a[href]", $(".rq-box", rq)).filter(x => !x.closest("[hidden]") && !x.closest("[inert]") && x.offsetParent);
+      const a = els[0], z = els[els.length - 1];
+      if(e.shiftKey && document.activeElement === a){ e.preventDefault(); z.focus(); }
+      else if(!e.shiftKey && document.activeElement === z){ e.preventDefault(); a.focus(); }
+    }
+  });
+  const v = n => (f.elements[n].value || "").trim();
+  const waText = () => {
+    const lines = [KD.t("rq_wa_msg"), KD.t("rq_name") + ": " + v("name"), KD.t("rq_phone") + ": " + v("phone")];
+    if(mode() === "detail"){
+      if(v("email")) lines.push("E-mail: " + v("email"));
+      if(v("desc")) lines.push(KD.t("rq_desc") + ": " + v("desc"));
+      if(v("size")) lines.push(KD.t("rq_size") + ": " + v("size"));
+      if(v("qty")) lines.push(KD.t("rq_qty") + ": " + v("qty"));
+      if(v("when")) lines.push(KD.t("rq_when") + ": " + v("when"));
+      if(f.elements.hasfile.checked) lines.push(KD.t("rq_file"));
+    }
+    return "https://wa.me/" + PHONE + "?text=" + encodeURIComponent(lines.join("\n"));
+  };
+  const fail = msg => { err.innerHTML = esc(msg) + ` <a class="lnk" href="${waText()}" target="_blank" rel="noopener">${esc(KD.t("rq_wa"))} →</a>`; };
+  f.addEventListener("submit", async e => {
+    e.preventDefault(); err.textContent = "";
+    if(!v("name")){ err.textContent = KD.t("rq_err_req"); f.elements.name.focus(); return; }
+    if(v("phone").replace(/\D/g, "").length < 6){ err.textContent = KD.t("rq_err_req"); f.elements.phone.focus(); return; }
+    const det = mode() === "detail";
+    if(det && v("email") && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v("email"))){ err.textContent = KD.t("rq_err_email"); f.elements.email.focus(); return; }
+    if(det && !v("desc") && !(f.elements.hasfile.checked && f.elements.file.files[0])){ err.textContent = KD.t("rq_err_desc"); f.elements.desc.focus(); return; }
+    if(!f.elements.consent.checked){ err.textContent = KD.t("rq_err_consent"); return; }
+    if(v("website")){ rqDone(""); return; }
+    const payload = {kind:"request", mode:mode(), name:v("name"), phone:v("phone"), lang:KD.lang, page:location.href,
+      source:rqFrom || "", website:""};
+    if(det){
+      Object.assign(payload, {email:v("email"), desc:v("desc"), size:v("size"), qty:v("qty"), when:v("when"), has_file:f.elements.hasfile.checked});
+      const fl = f.elements.hasfile.checked && f.elements.file.files[0];
+      if(fl && fl.size <= REQ_MAX){
+        payload.file = await new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = no; r.readAsDataURL(fl); });
+        payload.file_name = fl.name;
+      } else if(fl) payload.file_note = "too big: " + fl.name + " (" + (fl.size / 1048576).toFixed(1) + " MB)";
+    }
+    const btn = $("button[type=submit]", f), lbl = $("span", btn);
+    btn.disabled = true; lbl.textContent = KD.t("rq_sending");
+    try{
+      const r = await fetch(REQ_ENDPOINT, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body:JSON.stringify(payload)});
+      const j = await r.json();
+      if(!j.ok) throw new Error(j.error || "error");
+      rqDone(j.request || "");
+    }catch(ex){ fail(KD.t("rq_err_net")); }
+    finally{ btn.disabled = false; lbl.textContent = KD.t("rq_send"); }
+  });
+}
+function rqI18n(){
+  if(!rq) return;
+  $$("[data-i18n]", rq).forEach(el => { const t = KD.t(el.dataset.i18n); if(t !== undefined && !(el.classList.contains("rq-fname") && $("input[type=file]", rq).files[0])) el.textContent = t; });
+  $$("[data-i18n-attr]", rq).forEach(el => el.dataset.i18nAttr.split(";").forEach(p => { const [a, k] = p.split(":"); const t = KD.t(k); if(t !== undefined) el.setAttribute(a, t); }));
+}
+function rqDone(num){
+  $(".rq-form", rq).hidden = true; $(".rq-done", rq).hidden = false;
+  $(".rq-num", rq).textContent = num; $(".rq-numrow", rq).hidden = !num;
+  $(".rq-done .btn", rq).focus();
+}
+function rqOpen(from){
+  if(!rq) rqBuild();
+  rqFrom = from;
+  if(!$(".rq-done", rq).hidden){ $(".rq-form", rq).reset(); $(".rq-form", rq).hidden = false; $(".rq-done", rq).hidden = true;
+    $(".rq-file", rq).hidden = true; rq.classList.remove("detail"); $(".rq-more", rq).inert = true; rqI18n(); }
+  rq.hidden = false; document.body.classList.add("locked");
+  requestAnimationFrame(() => rq.classList.add("on"));
+  setTimeout(() => $("input[name=name]", rq).focus({preventScroll: true}), 250);
+}
+function rqClose(){
+  if(!rq || rq.hidden) return;
+  rq.classList.remove("on"); document.body.classList.remove("locked");
+  setTimeout(() => { rq.hidden = true; }, 300);
+  const b = document.activeElement; if(b && rq.contains(b)) b.blur();
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-order]"); if(!b) return;
+  e.preventDefault(); e.stopPropagation(); rqOpen(b.dataset.order);
+}, true);
+KD.onLang(rqI18n);
 
 /* ---------- photo viewer for [data-lb] ---------- */
 document.addEventListener("click", e => {
