@@ -620,3 +620,33 @@ fieldset[hidden],.note[hidden]{display:none}
 .bx-price{margin-top:18px}
 .bx-price.spec .bx-sheets{font-size:16px;color:var(--gold)}
 .kc-price + .bx-prnote{margin-top:8px}
+
+/* «I'm a creator» dropdown */
+.nav-dd{position:relative;display:flex;align-items:center;gap:2px}
+.dd-btn{display:grid;place-items:center;width:22px;height:26px;padding:0;border:0;background:none;color:var(--gold);cursor:pointer}
+.dd-btn svg{width:11px;height:11px;fill:none;stroke:currentColor;stroke-width:1.6;transition:transform .35s var(--ease)}
+.nav-dd.open .dd-btn svg{transform:rotate(180deg)}
+.dd-btn:hover{color:var(--ww)}
+.dd-menu{position:absolute;top:calc(100% + 10px);right:-12px;min-width:200px;display:grid;padding:8px;border:1px solid var(--line);border-radius:12px;
+  background:rgba(18,15,12,.96);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 18px 40px rgba(0,0,0,.45);
+  opacity:0;visibility:hidden;transform:translateY(-6px);transition:opacity .25s,transform .25s var(--ease),visibility 0s .25s;z-index:120}
+.dd-menu::before{content:"";position:absolute;left:0;right:0;top:-12px;height:12px}
+.nav-dd.open .dd-menu{opacity:1;visibility:visible;transform:none;transition:opacity .25s,transform .25s var(--ease)}
+@media(hover:hover) and (pointer:fine){.nav-dd:hover .dd-menu{opacity:1;visibility:visible;transform:none;transition:opacity .25s,transform .25s var(--ease)}
+  .nav-dd:hover .dd-btn svg{transform:rotate(180deg)}}
+.nav .dd-menu a{padding:12px 14px;border-radius:8px;color:var(--mut)}
+.nav .dd-menu a::after{display:none}
+.nav .dd-menu a:hover,.nav .dd-menu a.on{color:var(--ww);background:rgba(217,164,65,.08)}
+.nav .dd-menu a.on{color:var(--gold)}
+/* mobile */
+.mnav li.m-cr{display:grid;grid-template-columns:1fr auto;align-items:center}
+.mnav .m-dd{width:52px;height:52px;display:grid;place-items:center;border:1px solid var(--line);border-radius:50%;background:none;color:var(--gold);cursor:pointer;transform:translateY(105%);transition:transform .8s var(--ease)}
+.menu-open .mnav .m-dd{transform:none;transition-delay:.18s}
+.mnav .m-dd svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;transition:transform .35s var(--ease)}
+.mnav li.open .m-dd svg{transform:rotate(180deg)}
+.mnav .m-sub{grid-column:1/-1;display:flex;flex-direction:column;overflow:hidden;max-height:0;transition:max-height .45s var(--ease)}
+.mnav li.open .m-sub{max-height:400px}
+.mnav .m-sub a{padding:12px 0 12px 34px;font:400 clamp(24px,6vw,36px)/1.1 var(--fd);color:var(--mut);transform:none}
+.mnav .m-sub a::before{content:"—";counter-increment:none;transform:none;color:var(--gold);font:inherit;margin-right:14px}
+.mnav .m-sub a.on{color:#efe4cf;font-style:italic}
+.mnav li.open .m-sub a:last-child{margin-bottom:10px}
