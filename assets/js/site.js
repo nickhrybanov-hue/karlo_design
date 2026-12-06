@@ -142,10 +142,10 @@ function startReveals(){
    Add a page to a group here and it appears in the desktop dropdown and the mobile menu on every page. */
 const GROUPS = [
   {hub:"index.html#world", k:"n_3w", always:true, items:[
-    {href:"index.html#production", k:"n_prod"},
+    {href:"production.html", k:"n_prod"},
     {href:"medialab.html", k:"n_lab", ml:true},
-    {href:"index.html#workshop", k:"n_ws"}
-  ]},
+    {href:"workshop.html", k:"n_ws"}
+  ], aliases:["index.html#production", "index.html#workshop", "index.html#medialab"]},
   {hub:"index.html#about", k:"n_about", always:true, items:[
     {href:"index.html#karlo", k:"n_karlo"},
     {href:"index.html#reviews", k:"n_rev"},
@@ -167,7 +167,7 @@ const GROUPS = [
   const hubA = (g, cls) => `<a href="${local(g.hub)}" class="${cls}" data-i18n="${g.k}"></a>`;
   const drop = els => els.forEach(el => el.parentNode && el.parentNode.removeChild(el));
   GROUPS.forEach(g => {
-    const owned = [g.hub].concat(g.items.map(c => c.href)).map(canon);
+    const owned = [g.hub].concat(g.items.map(c => c.href), g.aliases || []).map(canon);
     const always = !!g.always;
     /* desktop */
     document.querySelectorAll(".nav").forEach(nav => {
@@ -213,6 +213,24 @@ const GROUPS = [
       anchor.parentNode.removeChild(anchor);
     }
   }
+})();
+
+/* ---------- floating switcher between the three worlds (pages with <body data-world>) ----------
+   Small and quiet: it slides away while you scroll down and comes back when you stop or scroll up. */
+(function worldDock(){
+  const cur = document.body.dataset.world; if(!cur) return;
+  const W = [["production", "production.html", "n_prod"], ["medialab", "medialab.html", "n_lab"], ["workshop", "workshop.html", "n_ws"]];
+  const d = document.createElement("nav");
+  d.className = "wdock"; d.setAttribute("data-i18n-attr", "aria-label:n_3w"); d.setAttribute("aria-label", "Three worlds");
+  d.innerHTML = W.map(([k, href, t]) => `<a href="${href}"${k === "medialab" ? " data-ml" : ""}${k === cur ? ' class="on" aria-current="page"' : ""} data-i18n="${t}"></a>`).join("");
+  document.body.appendChild(d);
+  let y0 = scrollY, timer = 0;
+  addEventListener("scroll", () => {
+    const y = scrollY, nearEnd = innerHeight + y > document.documentElement.scrollHeight - 140;
+    if(y > y0 + 6 && y > 200 && !nearEnd) d.classList.add("away");
+    else if(y < y0 - 6 || nearEnd) d.classList.remove("away");
+    y0 = y; clearTimeout(timer); timer = setTimeout(() => d.classList.remove("away"), 900);
+  }, {passive: true});
 })();
 
 const hdr = $("#hdr"), root = document.documentElement, mbtn = $("#mbtn");
