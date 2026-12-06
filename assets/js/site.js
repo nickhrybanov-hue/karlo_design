@@ -306,6 +306,22 @@ $$("[data-book]").forEach(b => b.addEventListener("click", e => {
   setTimeout(() => $("#fn") && $("#fn").focus({preventScroll: true}), 700);
 }));
 
+/* ---------- photo viewer for [data-lb] ---------- */
+document.addEventListener("click", e => {
+  const f = e.target.closest("[data-lb]"); if(!f) return;
+  let lb = $("#lb");
+  if(!lb){
+    lb = document.createElement("div"); lb.id = "lb"; lb.className = "lb"; lb.setAttribute("role", "dialog"); lb.setAttribute("aria-modal", "true");
+    lb.innerHTML = '<img alt=""><button type="button" aria-label="Close">×</button>';
+    document.body.appendChild(lb);
+    lb.addEventListener("click", () => { lb.classList.remove("on"); document.body.classList.remove("locked"); });
+    addEventListener("keydown", ev => { if(ev.key === "Escape" && lb.classList.contains("on")) lb.click(); });
+  }
+  const img = $("img", lb), src = $("img", f);
+  img.src = f.dataset.lb; img.alt = src ? src.alt : "";
+  lb.classList.add("on"); document.body.classList.add("locked"); $("button", lb).focus({preventScroll: true});
+});
+
 $$("[data-top]").forEach(b => b.addEventListener("click", () => scrollTo({top: 0, behavior: reduce.matches ? "auto" : "smooth"})));
 const yr = $("#yr"); if(yr) yr.textContent = new Date().getFullYear();
 

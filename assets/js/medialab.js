@@ -3,9 +3,9 @@
 "use strict";
 const esc = KD.esc;
 
-/* Gallery: put photos into img/medialab/ and list their file names here, e.g. ["01.jpg","02.jpg"].
-   Please blur children's faces before uploading — the repository is public. */
-const GALLERY = [];
+/* Gallery: photos in img/medialab/ (name.webp 1200 px + name-600.webp), listed here without extension.
+   Children's faces are blurred — the repository is public. */
+const GALLERY = ["lab-01","lab-02","lab-03","lab-04","lab-05","lab-06","lab-07"];
 const PLACEHOLDERS = 6;
 
 /* VIDEOS — add an object to add a card.
@@ -49,7 +49,7 @@ en:{n_concept:"Concept",n_proj:"Projects",n_vid:"Videos",n_gal:"Gallery",
  pr1_k:"Project",pr1_t:"My favourite place",pr1_d:"Everyone films their own favourite place and tells what makes it special to them.",
  pr2_k:"Series",pr2_t:"Operation",pr2_d:"A serious delivery, like a real news report — with funny comments.",
  vid_k:"Video",vid_t:"Our <em>films</em>",vid_d:"Tap a video to turn the sound on; tap again to pause.",ig:"Watch on Instagram",vph:"Video coming soon",snd_on:"Turn sound on",snd_off:"Pause",
- gal_k:"Gallery",gal_t:"Shots from the <em>studio</em>",gal_d:"Photos from our sessions and shoots will appear here.",ph:"Photos coming soon",
+ gal_k:"Gallery",gal_t:"Shots from the <em>studio</em>",gal_d:"Moments from Karlo Media Lab sessions: ideas, filming and premieres.",gal_alt:"Karlo Media Lab session in Tampere",ph:"Photos coming soon",
  form_t_lab:"Sign up for <em>Media Lab</em>"},
 fi:{n_concept:"Konsepti",n_proj:"Projektit",n_vid:"Videot",n_gal:"Galleria",
  kick:"Karlo Media Lab · Tampere",slogan:"Keksi. Luo. Kuvaa.",watch:"Katso videomme",
@@ -69,7 +69,7 @@ fi:{n_concept:"Konsepti",n_proj:"Projektit",n_vid:"Videot",n_gal:"Galleria",
  pr1_k:"Projekti",pr1_t:"Lempipaikkani",pr1_d:"Jokainen kuvaa oman lempipaikkansa ja kertoo, miksi se on hänelle erityinen.",
  pr2_k:"Sarja",pr2_t:"Operaatio",pr2_d:"Vakava esitystapa kuin oikeassa reportaasissa – ja hauskat kommentit.",
  vid_k:"Video",vid_t:"Meidän <em>elokuvamme</em>",vid_d:"Napauta videota laittaaksesi äänen päälle; uudelleen – tauko.",ig:"Katso Instagramissa",vph:"Video tulossa pian",snd_on:"Ääni päälle",snd_off:"Tauko",
- gal_k:"Galleria",gal_t:"Kuvia <em>studiolta</em>",gal_d:"Tänne tulee kuvia tunneiltamme ja kuvauksista.",ph:"Kuvat tulossa pian",
+ gal_k:"Galleria",gal_t:"Kuvia <em>studiolta</em>",gal_d:"Hetkiä Karlo Media Labin tunneilta: ideoita, kuvauksia ja ensi-iltoja.",gal_alt:"Karlo Media Labin tunti Tampereella",ph:"Kuvat tulossa pian",
  form_t_lab:"Ilmoittaudu <em>Media Labiin</em>"},
 ru:{n_concept:"Концепция",n_proj:"Проекты",n_vid:"Ролики",n_gal:"Галерея",
  kick:"Karlo Media Lab · Тампере",slogan:"Придумывай. Создавай. Снимай.",watch:"Смотреть ролики",
@@ -89,7 +89,7 @@ ru:{n_concept:"Концепция",n_proj:"Проекты",n_vid:"Ролики",
  pr1_k:"Проект",pr1_t:"Моё любимое место",pr1_d:"Каждый снимает своё любимое место и рассказывает, чем оно для него особенное.",
  pr2_k:"Рубрика",pr2_t:"Операция",pr2_d:"Серьёзная подача, как в настоящем репортаже, — и смешные комментарии.",
  vid_k:"Видео",vid_t:"Наши <em>фильмы</em>",vid_d:"Нажмите на видео, чтобы включить звук; ещё раз — пауза.",ig:"Смотреть в Instagram",vph:"Скоро здесь ролик",snd_on:"Включить звук",snd_off:"Пауза",
- gal_k:"Галерея",gal_t:"Кадры из <em>студии</em>",gal_d:"Здесь будут фото с наших занятий и съёмок.",ph:"Скоро здесь фото",
+ gal_k:"Галерея",gal_t:"Кадры из <em>студии</em>",gal_d:"Моменты с занятий Karlo Media Lab: идеи, съёмки и премьеры.",gal_alt:"Занятие Karlo Media Lab в Тампере",ph:"Скоро здесь фото",
  form_t_lab:"Запись в <em>Media Lab</em>"},
 uk:{n_concept:"Концепція",n_proj:"Проєкти",n_vid:"Ролики",n_gal:"Галерея",
  kick:"Karlo Media Lab · Тампере",slogan:"Вигадуй. Створюй. Знімай.",watch:"Дивитися ролики",
@@ -109,7 +109,7 @@ uk:{n_concept:"Концепція",n_proj:"Проєкти",n_vid:"Ролики",
  pr1_k:"Проєкт",pr1_t:"Моє улюблене місце",pr1_d:"Кожен знімає своє улюблене місце й розповідає, чим воно для нього особливе.",
  pr2_k:"Рубрика",pr2_t:"Операція",pr2_d:"Серйозна подача, як у справжньому репортажі, — і смішні коментарі.",
  vid_k:"Відео",vid_t:"Наші <em>фільми</em>",vid_d:"Натисніть на відео, щоб увімкнути звук; ще раз — пауза.",ig:"Дивитися в Instagram",vph:"Незабаром тут ролик",snd_on:"Увімкнути звук",snd_off:"Пауза",
- gal_k:"Галерея",gal_t:"Кадри зі <em>студії</em>",gal_d:"Тут будуть фото з наших занять і зйомок.",ph:"Незабаром тут фото",
+ gal_k:"Галерея",gal_t:"Кадри зі <em>студії</em>",gal_d:"Моменти із занять Karlo Media Lab: ідеї, зйомки й прем'єри.",gal_alt:"Заняття Karlo Media Lab у Тампере",ph:"Незабаром тут фото",
  form_t_lab:"Запис до <em>Media Lab</em>"}
 };
 
@@ -117,7 +117,7 @@ const CAM = '<svg viewBox="0 0 56 56" fill="none" stroke="currentColor" stroke-w
 function gallery(){
   const g = document.getElementById("grid");
   g.innerHTML = GALLERY.length
-    ? GALLERY.map((f, i) => '<figure class="ph"><img src="img/medialab/' + encodeURIComponent(f) + '" alt="Karlo Media Lab — ' + (i + 1) + '" loading="lazy" decoding="async"></figure>').join("")
+    ? GALLERY.map(n => '<figure class="ph" data-lb="img/medialab/' + n + '.webp"><img src="img/medialab/' + n + '-600.webp" srcset="img/medialab/' + n + '-600.webp 600w, img/medialab/' + n + '.webp 1200w" sizes="(min-width:900px) 25vw, 50vw" width="600" height="750" alt="' + esc(KD.t("gal_alt")) + '" loading="lazy" decoding="async"></figure>').join("")
     : Array.from({length: PLACEHOLDERS}, () => '<div class="ph empty"><div>' + CAM + '<span>' + esc(KD.t("ph")) + '</span></div></div>').join("");
 }
 /* ---------- videos ---------- */
