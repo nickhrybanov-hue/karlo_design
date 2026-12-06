@@ -1321,7 +1321,7 @@ form.addEventListener("submit", async e => {
     name:val("name"), phone:val("phone"), email:val("email"),
     street:val("street"), zip:val("zip"), city:val("city"), country:val("country"),
     qty:Math.max(1, Math.min(500, parseInt(val("qty"), 10) || 1)),
-    comment:describe("ru") + (client ? "\n— " + client : ""),
+    comment:describe("ru") + (KD.promo() ? `\nПромокод из игры: ${KD.promo().code} (${KD.promo().pct === 100 ? "бесплатно" : "−" + KD.promo().pct + " %"})` : "") + (client ? "\n— " + client : ""), promo:KD.promo() ? KD.promo().code : "",
     shape:"box", shape_name:chest ? T.ru.chest : T.ru.box + " " + (S.form === "sq" ? T.ru.f_sq : T.ru.f_rect).toLowerCase(),
     font:S.font, font_name:FONTS[S.font].name, wood:S.wood, wood_name:KD.t("w_" + S.wood),
     line1:KD.t(chest ? "ord_ch" : "ord_l1").slice(0, 14), line2:`${S.W}×${S.D}×${H} mm`.slice(0, 14), size_mm:`${S.W}x${S.D}x${H}`,

@@ -405,7 +405,7 @@ form.addEventListener("submit", async e => {
   const payload = {
     name:val("name"), phone:val("phone"), email:val("email"),
     street:val("street"), zip:val("zip"), city:val("city"), country:val("country"),
-    qty:Math.max(1, Math.min(500, parseInt(val("qty"), 10) || 1)), comment:val("comment"),
+    qty:Math.max(1, Math.min(500, parseInt(val("qty"), 10) || 1)), comment:val("comment"), promo:KD.promo() ? KD.promo().code : "",
     shape:S.shape, shape_name:KD.t("sh_" + S.shape), font:S.font, font_name:FONTS[S.font].name, wood:S.wood, wood_name:KD.t("w_" + S.wood), unit_price:unitPrice(),
     line1:S.l1.trim(), line2:S.l2.trim(), size_mm:current.shape.w + "x" + current.shape.h,
     svg:laserSVG(current.shape, current.text), png:pngData(), lang:KD.lang, page:location.href, website:""

@@ -93,14 +93,25 @@ function doPost(e) {
     // ловушка для спам-ботов: человек это поле не видит и не заполняет
     if (d.website) return json_({ok: true, order: ''});
     if (d.kind === 'request') return json_(request_(d));
+    if (d.kind === 'game') return json_(gameCode_(d));
 
     var problem = validate_(d);
     if (problem) return json_({ok: false, error: problem});
 
     var isBox = d.shape === 'box';
-    var amount = isBox ? '' : (PRICE_KEYCHAIN + (WOOD_EXTRA[d.wood] || 0)) * (Number(d.qty) || 1);
-    var status = isBox ? 'Новый' : ST_WAIT;
+    var unit = PRICE_KEYCHAIN + (WOOD_EXTRA[d.wood] || 0);
+    var amount = isBox ? '' : unit * (Number(d.qty) || 1);
     var num = nextNumber_();
+    // промокод из игры: проверяем по листу «Игра», он действует один раз и 30 дней
+    var promo = d.promo ? usePromo_(d.promo, num) : null;
+    if (promo) {
+      var note = 'Промокод ' + promo.code + ': ' + (promo.ok ? (promo.pct === 100 ? 'бесплатно' : '−' + promo.pct + ' %') +
+        ' (' + promo.place + ' место, ' + promo.name + ')' : 'НЕ ПРИНЯТ — ' + promo.why);
+      d.comment = (d.comment ? d.comment + '\n' : '') + note;
+      // брелок: скидка на один брелок сразу в сумме; коробочка — цену вы считаете сами
+      if (promo.ok && !isBox) amount = Math.max(0, Math.round((amount - unit * promo.pct / 100) * 100) / 100);
+    }
+    var status = isBox || amount === 0 ? 'Новый' : ST_WAIT;
     var folder = getFolder_();
 
     var svgFile = folder.createFile(Utilities.newBlob(d.svg, 'image/svg+xml', num + '.svg'));
@@ -121,7 +132,7 @@ function doPost(e) {
       amount, ''
     ]);
 
-    if (isBox) mailOwner_(d, num, pngBlob, svgFile.getBlob(), svgFile.getUrl(), pngFile.getUrl(), extra);
+    if (isBox || amount === 0) mailOwner_(d, num, pngBlob, svgFile.getBlob(), svgFile.getUrl(), pngFile.getUrl(), extra);
     else mailOwnerWaiting_(d, num, amount);
     try { mailClient_(d, num, pngBlob, amount); } catch (err) { Logger.log('Письмо клиенту не ушло: ' + err); }
 
@@ -204,6 +215,62 @@ function getRequestSheet_() {
     sh.getRange(1, 1, 1, REQ_HEADERS.length).setFontWeight('bold');
   }
   return sh;
+}
+
+/* ---------------- игра «Змейка на троих» (game.html): коды скидок ---------------- */
+
+var GAME_HEADERS = ['Дата', 'Код', 'Скидка, %', 'Место', 'Имя', 'Игра', 'Все игроки', 'Устройство', 'Язык', 'Использован (заказ)', 'Дата использования'];
+var PROMO_DAYS = 30;
+
+/** Лист «Игра»: каждый выданный код. Его видно в таблице «Karlo заказы». */
+function getGameSheet_() {
+  var ss = getSheet_().getParent();
+  var sh = ss.getSheetByName('Игра');
+  if (!sh) {
+    sh = ss.insertSheet('Игра');
+    sh.appendRow(GAME_HEADERS);
+    sh.setFrozenRows(1);
+    sh.getRange(1, 1, 1, GAME_HEADERS.length).setFontWeight('bold');
+  }
+  return sh;
+}
+
+function gameCode_(d) {
+  var code = String(d.code || '').toUpperCase();
+  var pct = Number(d.pct);
+  if (!/^KD[123]-[A-Z0-9]{6}$/.test(code) || [100, 50, 30].indexOf(pct) < 0 || Number(code[2]) !== [100, 50, 30].indexOf(pct) + 1)
+    return {ok: false, error: 'bad code'};
+  var lock = LockService.getScriptLock(); lock.waitLock(10000);
+  try {
+    var sh = getGameSheet_();
+    var dev = String(d.dev || '').slice(0, 20);
+    var rows = sh.getLastRow() > 1 ? sh.getRange(2, 1, sh.getLastRow() - 1, 8).getValues() : [];
+    if (rows.some(function (r) { return r[1] === code; })) return {ok: true};
+    sh.appendRow([new Date(), code, pct, Number(d.place) || '', t_(String(d.name || '').slice(0, 30)), t_(String(d.game || '').slice(0, 30)),
+      t_(String(d.players || '').slice(0, 300)), dev, t_(String(d.lang || '').slice(0, 5)), '', '']);
+  } finally { lock.releaseLock(); }
+  return {ok: true};
+}
+
+/** Проверяет промокод и отмечает его использованным этим заказом. */
+function usePromo_(raw, num) {
+  var code = String(raw || '').toUpperCase().trim();
+  var lock = LockService.getScriptLock(); lock.waitLock(10000);
+  try {
+    var sh = getGameSheet_();
+    var n = sh.getLastRow() - 1;
+    var rows = n > 0 ? sh.getRange(2, 1, n, GAME_HEADERS.length).getValues() : [];
+    for (var i = 0; i < rows.length; i++) {
+      var r = rows[i];
+      if (r[1] !== code) continue;
+      var o = {code: code, pct: Number(r[2]), place: r[3], name: String(r[4]).replace(/^'/, '')};
+      if (r[9]) { o.why = 'уже использован в заказе ' + r[9]; return o; }
+      if (new Date() - new Date(r[0]) > PROMO_DAYS * 864e5) { o.why = 'срок 30 дней прошёл'; return o; }
+      sh.getRange(i + 2, 10, 1, 2).setValues([[num, new Date()]]);
+      o.ok = true; return o;
+    }
+    return {code: code, why: 'такого кода нет'};
+  } finally { lock.releaseLock(); }
 }
 
 /* ---------------- helpers ---------------- */

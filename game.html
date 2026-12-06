@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Snake for three — play and win a discount · Karlo_design, Tampere</title>
+<meta name="description" content="A live game of snake for three players on three phones. 1st place gets a free keychain or box, 2nd −50 %, 3rd −30 %.">
+<link rel="canonical" href="https://nickhrybanov-hue.github.io/karlo_design/game.html">
+<meta name="theme-color" content="#090909">
+<meta name="color-scheme" content="dark">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Karlo_design">
+<meta property="og:title" content="Karlo_design — snake for three">
+<meta property="og:description" content="Gather two friends, play live and win a free box or keychain.">
+<meta property="og:url" content="https://nickhrybanov-hue.github.io/karlo_design/game.html">
+<meta property="og:image" content="https://nickhrybanov-hue.github.io/karlo_design/og-image.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:locale" content="en_GB"><meta property="og:locale:alternate" content="fi_FI"><meta property="og:locale:alternate" content="ru_RU"><meta property="og:locale:alternate" content="uk_UA">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/site.css?v=gm1">
+<script>document.documentElement.classList.add("js")</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebPage","name":"Karlo_design snake for three","url":"https://nickhrybanov-hue.github.io/karlo_design/game.html",
+ "isPartOf":{"@type":"WebSite","name":"Karlo_design","url":"https://nickhrybanov-hue.github.io/karlo_design/"},
+ "about":{"@type":"LocalBusiness","name":"Karlo_design","telephone":"+358405832066","address":{"@type":"PostalAddress","streetAddress":"Keskustori 4","addressLocality":"Tampere","addressCountry":"FI"}}}
+</script>
+</head>
+<body>
+<a class="skip" href="#main" data-i18n="skip">Skip to content</a>
+<div class="curtain" id="curtain" aria-hidden="true"><div class="cl"><span>Karlo</span><span><i>_</i>design</span></div><div class="bar"></div></div>
+<div class="flash" id="flash" aria-hidden="true"></div>
+
+<header class="hdr" id="hdr">
+  <div class="wrap">
+    <a class="logo" href="index.html" aria-label="Karlo_design — home">Karlo<i>_</i>design</a>
+    <nav class="nav" aria-label="Main">
+      <a href="index.html" data-i18n="home">Home</a>
+      <a href="creator.html" class="nav-cr" data-i18n="n_cr">I'm a creator</a>
+      <a href="box.html" data-i18n="n_box">Box builder</a>
+      <a href="constructor.html" data-i18n="n_kc">Keychain builder</a>
+      <a href="#contact" data-sec="contact" data-i18n="n_contact">Contact</a>
+    </nav>
+    <div class="tools">
+      <div class="langs" role="group" data-i18n-attr="aria-label:lang">
+        <button type="button" data-lang="en" lang="en">EN</button><button type="button" data-lang="fi" lang="fi">FI</button><button type="button" data-lang="ru" lang="ru">RU</button><button type="button" data-lang="uk" lang="uk">UA</button>
+      </div>
+      <div class="soc">
+        <a href="https://www.instagram.com/karlo_design/" target="_blank" rel="noopener" aria-label="Instagram @karlo_design"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".9" fill="currentColor"/></svg></a>
+        <a href="https://wa.me/358405832066" target="_blank" rel="noopener" aria-label="WhatsApp +358 40 583 2066"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M4 20l1.3-4A8 8 0 1 1 8.4 19z"/><path d="M9 8.5c0 3 2.6 6.4 6.2 6.5l1-1.4-2-1.1-1 .8c-1.1-.5-2-1.4-2.5-2.5l.8-1-1.1-2z" fill="currentColor" stroke="none"/></svg></a>
+      </div>
+    </div>
+    <button class="mbtn" id="mbtn" type="button" aria-controls="mnav" aria-expanded="false" data-i18n-attr="aria-label:menu" aria-label="Menu"><span></span></button>
+  </div>
+</header>
+<div class="mnav" id="mnav">
+  <ol>
+    <li><a href="index.html" data-i18n="home">Home</a></li>
+    <li><a href="creator.html" data-i18n="n_cr">I'm a creator</a></li>
+    <li><a href="box.html" data-i18n="n_box">Box builder</a></li>
+    <li><a href="constructor.html" data-i18n="n_kc">Keychain builder</a></li>
+    <li><a href="game.html#play" data-i18n="n_game">Game</a></li>
+    <li><a href="production.html" data-i18n="n_prod">Production</a></li>
+    <li><a href="medialab.html" data-ml data-i18n="n_lab">Media Lab</a></li>
+    <li><a href="#contact" data-i18n="n_contact">Contact</a></li>
+  </ol>
+  <div class="mfoot">
+    <div class="langs" role="group" data-i18n-attr="aria-label:lang">
+      <button type="button" data-lang="en" lang="en">EN</button><button type="button" data-lang="fi" lang="fi">FI</button><button type="button" data-lang="ru" lang="ru">RU</button><button type="button" data-lang="uk" lang="uk">UA</button>
+    </div>
+    <div class="soc">
+      <a href="https://www.instagram.com/karlo_design/" target="_blank" rel="noopener" aria-label="Instagram @karlo_design"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".9" fill="currentColor"/></svg></a>
+      <a href="https://wa.me/358405832066" target="_blank" rel="noopener" aria-label="WhatsApp +358 40 583 2066"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M4 20l1.3-4A8 8 0 1 1 8.4 19z"/><path d="M9 8.5c0 3 2.6 6.4 6.2 6.5l1-1.4-2-1.1-1 .8c-1.1-.5-2-1.4-2.5-2.5l.8-1-1.1-2z" fill="currentColor" stroke="none"/></svg></a>
+    </div>
+  </div>
+</div>
+
+<main id="main">
+<section class="kc-hero" id="top">
+  <div class="wrap">
+    <div class="kick rv" data-i18n="kick">Karlo · Game</div>
+    <h1 class="h2" data-split data-i18n-html="h1">Snake <em>for three</em></h1>
+    <p class="lead rv d1" data-i18n="lead"></p>
+    <ol class="gm-prizes rv d2">
+      <li class="g1"><em>1</em><b data-i18n="p1"></b><span data-i18n="p1d"></span></li>
+      <li class="g2"><em>2</em><b data-i18n="p2"></b><span data-i18n="p2d"></span></li>
+      <li class="g3"><em>3</em><b data-i18n="p3"></b><span data-i18n="p3d"></span></li>
+    </ol>
+  </div>
+</section>
+
+<section class="sec gm-sec" id="play">
+  <div class="wrap">
+    <div class="gm" id="gm">
+      <!-- start -->
+      <div class="gm-scr gm-start" data-scr="start">
+        <label class="gm-f"><span data-i18n="nm">Your name</span><input id="gmName" maxlength="16" autocomplete="nickname" data-i18n-attr="placeholder:nm_ph"></label>
+        <button type="button" class="btn pri" id="gmGo"><span>Create a game</span><span class="ar"></span></button>
+        <p class="gm-msg" id="gmStartMsg" aria-live="polite"></p>
+        <p class="gm-how" id="gmHow"></p>
+        <div class="gm-ad"></div>
+      </div>
+      <!-- lobby -->
+      <div class="gm-scr gm-lobby" data-scr="lobby" hidden>
+        <div class="gm-room"><small data-i18n="room">Room</small><b id="gmRoom"></b></div>
+        <ul class="gm-slots" id="gmSlots"></ul>
+        <p class="gm-state" id="gmLobbyState" aria-live="polite"></p>
+        <div class="gm-inv" id="gmInvite">
+          <b data-i18n="inv_t"></b><p data-i18n="inv_d"></p>
+          <input id="gmLink" readonly aria-label="Link">
+          <div class="gm-btns">
+            <button type="button" class="btn" id="gmShare"><span data-i18n="share">Share</span></button>
+            <button type="button" class="btn" id="gmWa"><span data-i18n="wa">WhatsApp</span></button>
+            <button type="button" class="btn" id="gmTg"><span data-i18n="tg">Telegram</span></button>
+            <button type="button" class="btn" id="gmCopy"><span data-i18n="copy">Copy link</span></button>
+          </div>
+        </div>
+        <button type="button" class="btn pri" id="gmStart" hidden disabled><span data-i18n="start">Start the game</span><span class="ar"></span></button>
+        <p class="gm-state" id="gmHostNote" hidden></p>
+        <p class="gm-msg" id="gmLobbyMsg" aria-live="polite"></p>
+        <div class="gm-ad"></div>
+      </div>
+      <!-- play -->
+      <div class="gm-scr gm-play" data-scr="play" hidden>
+        <div class="gm-hud"><ul id="gmScores"></ul><div class="gm-time"><small data-i18n="time">Time</small><b id="gmTime">1:30</b></div></div>
+        <div class="gm-board">
+          <canvas id="gmCanvas" aria-label="Game board"></canvas>
+          <div class="gm-count" id="gmCount" hidden></div>
+          <div class="gm-out" id="gmOut" hidden data-i18n="out"></div>
+        </div>
+        <div class="gm-pad" aria-hidden="true">
+          <button type="button" data-dir="u">↑</button><button type="button" data-dir="l">←</button><button type="button" data-dir="d">↓</button><button type="button" data-dir="r">→</button>
+        </div>
+        <div class="gm-ad gm-ad-s"></div>
+      </div>
+      <!-- results -->
+      <div class="gm-scr gm-res" data-scr="res" hidden>
+        <h2 class="gm-h" data-i18n="res_t">Results</h2>
+        <ol class="gm-pod" id="gmPod"></ol>
+        <div class="gm-prize" id="gmPrize" hidden>
+          <small data-i18n="your">Your prize</small><b id="gmPrizeT"></b>
+          <div class="gm-code"><small data-i18n="code">Your code</small><strong id="gmCode"></strong></div>
+          <p data-i18n="code_d"></p><p class="gm-saved" data-i18n="code_saved"></p>
+          <div class="gm-btns"><a class="btn pri" id="gmBox" href="box.html"><span data-i18n="ord_box">Order a box</span><span class="ar"></span></a><a class="btn" id="gmKc" href="constructor.html"><span data-i18n="ord_kc">Order a keychain</span></a></div>
+        </div>
+        <p class="gm-msg bad" id="gmNoPrize" hidden data-i18n="noprize"></p>
+        <div class="gm-btns"><button type="button" class="btn" id="gmAgain" hidden><span data-i18n="again">Play again</span></button><button type="button" class="btn" id="gmNew"><span data-i18n="new_game">New game</span></button></div>
+        <div class="gm-ad"></div>
+      </div>
+    </div>
+    <div class="gm-rules rv"><h2 class="gm-h" data-i18n="rules_t">Rules</h2><ol id="gmRules"></ol></div>
+  </div>
+</section>
+
+<!-- ============ CONTACT ============ -->
+<section class="sec" id="contact">
+  <div class="wrap">
+    <div class="kick rv" data-i18n="ct_k"></div>
+    <h2 class="h2" data-split data-i18n-html="ct_t"></h2>
+    <div class="contact-list">
+      <a class="rv" href="tel:+358405832066"><span data-i18n="phone_l"></span><b>+358 40 583 2066</b><i class="go" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M1 8h14M9 2l6 6-6 6"/></svg></i></a>
+      <a class="rv" href="https://wa.me/358405832066" target="_blank" rel="noopener"><span data-i18n="wa_l"></span><b data-i18n="wa_v">Write to us</b><i class="go" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M1 8h14M9 2l6 6-6 6"/></svg></i></a>
+      <a class="rv" href="https://www.instagram.com/karlo_design/" target="_blank" rel="noopener"><span data-i18n="ig_l"></span><b>@karlo_design</b><i class="go" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M1 8h14M9 2l6 6-6 6"/></svg></i></a>
+      <a class="rv" href="https://maps.google.com/?q=Keskustori+4,+33100+Tampere" target="_blank" rel="noopener"><span data-i18n="addr_l"></span><b>Keskustori 4, Tampere</b><i class="go" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M1 8h14M9 2l6 6-6 6"/></svg></i></a>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="big" aria-hidden="true"><div>Karlo<i>_</i>design</div></div>
+    <div class="row">
+      <nav aria-label="Footer">
+        <a href="index.html" data-i18n="home">Home</a><a href="creator.html" data-i18n="n_cr">I'm a creator</a><a href="production.html" data-i18n="n_prod">Production</a><a href="medialab.html" data-ml data-i18n="n_lab">Media Lab</a><a href="workshop.html" data-i18n="n_ws">Workshop</a><a href="game.html" data-i18n="n_game">Game</a><a href="index.html#reviews" data-i18n="n_rev">Reviews</a><a href="#contact" data-i18n="n_contact">Contact</a>
+      </nav>
+      <span><span data-i18n="foot_tag"></span> · Tampere · © <span id="yr"></span></span>
+      <button class="top" type="button" data-top data-i18n="to_top">Back to top</button>
+    </div>
+  </div>
+</footer>
+
+<script src="assets/js/site.js?v=gm1" defer></script>
+<script src="assets/js/game.js?v=gm1" defer></script>
+</body>
+</html>
