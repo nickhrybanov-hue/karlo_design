@@ -623,7 +623,8 @@ fieldset[hidden],.note[hidden]{display:none}
 
 /* «I'm a creator» dropdown */
 .nav-dd{position:relative;display:flex;align-items:center;gap:2px}
-.dd-btn{display:grid;place-items:center;width:22px;height:26px;padding:0;border:0;background:none;color:var(--gold);cursor:pointer}
+.dd-btn{display:grid;place-items:center;width:22px;height:26px;padding:0;border:0;background:none;color:var(--mut);cursor:pointer}
+.nav-dd.gold .dd-btn{color:var(--gold)}
 .dd-btn svg{width:11px;height:11px;fill:none;stroke:currentColor;stroke-width:1.6;transition:transform .35s var(--ease)}
 .nav-dd.open .dd-btn svg{transform:rotate(180deg)}
 .dd-btn:hover{color:var(--ww)}
@@ -650,3 +651,4 @@ fieldset[hidden],.note[hidden]{display:none}
 .mnav .m-sub a::before{content:"—";counter-increment:none;transform:none;color:var(--gold);font:inherit;margin-right:14px}
 .mnav .m-sub a.on{color:#efe4cf;font-style:italic}
 .mnav li.open .m-sub a:last-child{margin-bottom:10px}
+.nav-dd:not(.gold) .dd-menu{left:-14px;right:auto}

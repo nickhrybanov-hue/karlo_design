@@ -14,7 +14,7 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">"
 
 /* ---------- shared dictionary (navigation, form, contacts, footer) ---------- */
 const COMMON = {
-en:{dd_kc:"Keychains",dd_box:"Boxes",dd_open:"Show builders",skip:"Skip to content",menu:"Menu",home:"Home",n_world:"Our world",n_about:"About",n_rev:"Reviews",n_kc:"Keychain builder",n_cr:"I'm a creator",n_box:"Box builder",cr_b:"I'm a creator",kc_b:"Create your keychain",n_contact:"Contact",n_join:"Sign up",
+en:{n_3w:"Three worlds",dd_kc:"Keychains",dd_box:"Boxes",dd_open:"Open",skip:"Skip to content",menu:"Menu",home:"Home",n_world:"Our world",n_about:"About",n_rev:"Reviews",n_kc:"Keychain builder",n_cr:"I'm a creator",n_box:"Box builder",cr_b:"I'm a creator",kc_b:"Create your keychain",n_contact:"Contact",n_join:"Sign up",
  n_prod:"Production",n_lab:"Media Lab",n_ws:"Workshop",lang:"Language",to_top:"Back to top",scroll:"Scroll",
  foot_tag:"Creative studio from Finland",
  form_k:"Sign up",form_t:"Book a <em>session</em>",form_d:"Fill in the form and send it — Margarita will reply and confirm the time.",
@@ -23,7 +23,7 @@ en:{dd_kc:"Keychains",dd_box:"Boxes",dd_open:"Show builders",skip:"Skip to conte
  f_note:"The message opens in WhatsApp or your SMS app. Nothing is stored on this website.",
  ct_k:"Contact",ct_t:"Come and see us <em>in Tampere</em>",phone_l:"Margarita · bookings",wa_l:"WhatsApp",wa_v:"Write to us",ig_l:"Instagram",addr_l:"Address",
  m:["Hello! I'd like to sign up.","Name","Phone","Programme","Comment"]},
-fi:{dd_kc:"Avaimenperät",dd_box:"Rasiat",dd_open:"Näytä suunnittelijat",skip:"Siirry sisältöön",menu:"Valikko",home:"Etusivu",n_world:"Maailmamme",n_about:"Meistä",n_rev:"Palaute",n_kc:"Avaimenperät",n_cr:"Olen tekijä",n_box:"Rasiat",cr_b:"Olen tekijä",kc_b:"Suunnittele oma avaimenperä",n_contact:"Yhteystiedot",n_join:"Ilmoittaudu",
+fi:{n_3w:"Kolme maailmaa",dd_kc:"Avaimenperät",dd_box:"Rasiat",dd_open:"Avaa",skip:"Siirry sisältöön",menu:"Valikko",home:"Etusivu",n_world:"Maailmamme",n_about:"Meistä",n_rev:"Palaute",n_kc:"Avaimenperät",n_cr:"Olen tekijä",n_box:"Rasiat",cr_b:"Olen tekijä",kc_b:"Suunnittele oma avaimenperä",n_contact:"Yhteystiedot",n_join:"Ilmoittaudu",
  n_prod:"Production",n_lab:"Media Lab",n_ws:"Workshop",lang:"Kieli",to_top:"Takaisin ylös",scroll:"Vieritä",
  foot_tag:"Luova studio Suomesta",
  form_k:"Ilmoittautuminen",form_t:"Varaa <em>tunti</em>",form_d:"Täytä lomake ja lähetä – Margarita vastaa ja vahvistaa ajan.",
@@ -32,7 +32,7 @@ fi:{dd_kc:"Avaimenperät",dd_box:"Rasiat",dd_open:"Näytä suunnittelijat",skip:
  f_note:"Viesti avautuu WhatsAppissa tai tekstiviestisovelluksessa. Sivusto ei tallenna mitään.",
  ct_k:"Yhteystiedot",ct_t:"Tervetuloa <em>Tampereelle</em>",phone_l:"Margarita · varaukset",wa_l:"WhatsApp",wa_v:"Kirjoita meille",ig_l:"Instagram",addr_l:"Osoite",
  m:["Hei! Haluan ilmoittautua.","Nimi","Puhelin","Ohjelma","Lisätiedot"]},
-ru:{dd_kc:"Брелки",dd_box:"Коробочки",dd_open:"Показать конструкторы",skip:"Перейти к содержанию",menu:"Меню",home:"Главная",n_world:"Наш мир",n_about:"О нас",n_rev:"Отзывы",n_kc:"Конструктор брелков",n_cr:"Я — создатель",n_box:"Конструктор коробочек",cr_b:"Я — создатель",kc_b:"Создай свой брелок",n_contact:"Контакты",n_join:"Записаться",
+ru:{n_3w:"Три мира",dd_kc:"Брелки",dd_box:"Коробочки",dd_open:"Открыть",skip:"Перейти к содержанию",menu:"Меню",home:"Главная",n_world:"Наш мир",n_about:"О нас",n_rev:"Отзывы",n_kc:"Конструктор брелков",n_cr:"Я — создатель",n_box:"Конструктор коробочек",cr_b:"Я — создатель",kc_b:"Создай свой брелок",n_contact:"Контакты",n_join:"Записаться",
  n_prod:"Production",n_lab:"Media Lab",n_ws:"Workshop",lang:"Язык",to_top:"Наверх",scroll:"Листайте",
  foot_tag:"Творческая студия из Финляндии",
  form_k:"Запись",form_t:"Запись на <em>занятие</em>",form_d:"Заполните форму и отправьте — Маргарита ответит и подтвердит время.",
@@ -41,7 +41,7 @@ ru:{dd_kc:"Брелки",dd_box:"Коробочки",dd_open:"Показать �
  f_note:"Сообщение откроется в WhatsApp или в приложении SMS. Сайт ничего не сохраняет.",
  ct_k:"Контакты",ct_t:"Ждём вас <em>в Тампере</em>",phone_l:"Маргарита · запись",wa_l:"WhatsApp",wa_v:"Написать нам",ig_l:"Instagram",addr_l:"Адрес",
  m:["Здравствуйте! Хочу записаться.","Имя","Телефон","Направление","Комментарий"]},
-uk:{dd_kc:"Брелоки",dd_box:"Скриньки",dd_open:"Показати конструктори",skip:"Перейти до змісту",menu:"Меню",home:"Головна",n_world:"Наш світ",n_about:"Про нас",n_rev:"Відгуки",n_kc:"Конструктор брелоків",n_cr:"Я — творець",n_box:"Конструктор скриньок",cr_b:"Я — творець",kc_b:"Створи свій брелок",n_contact:"Контакти",n_join:"Записатися",
+uk:{n_3w:"Три світи",dd_kc:"Брелоки",dd_box:"Скриньки",dd_open:"Відкрити",skip:"Перейти до змісту",menu:"Меню",home:"Головна",n_world:"Наш світ",n_about:"Про нас",n_rev:"Відгуки",n_kc:"Конструктор брелоків",n_cr:"Я — творець",n_box:"Конструктор скриньок",cr_b:"Я — творець",kc_b:"Створи свій брелок",n_contact:"Контакти",n_join:"Записатися",
  n_prod:"Production",n_lab:"Media Lab",n_ws:"Workshop",lang:"Мова",to_top:"Нагору",scroll:"Гортайте",
  foot_tag:"Творча студія з Фінляндії",
  form_k:"Запис",form_t:"Запис на <em>заняття</em>",form_d:"Заповніть форму й надішліть — Маргарита відповість і підтвердить час.",
@@ -136,42 +136,65 @@ function startReveals(){
 }
 
 /* ---------- header, active nav, mobile menu ---------- */
-/* ---------- «I'm a creator» menu: the hub link + an arrow that opens every builder ----------
-   Add a new builder here and it appears in the desktop dropdown and the mobile menu on every page. */
-const CREATORS = [
-  {href:"constructor.html", k:"dd_kc"},
-  {href:"box.html", k:"dd_box"}
+/* ---------- grouped main menu: a hub link + an arrow that opens its pages ----------
+   «Three worlds» → Production, Media Lab, Workshop;  «I'm a creator» → every builder.
+   Add a page to a group here and it appears in the desktop dropdown and the mobile menu on every page. */
+const GROUPS = [
+  {hub:"index.html#world", k:"n_3w", items:[
+    {href:"index.html#production", k:"n_prod"},
+    {href:"medialab.html", k:"n_lab", ml:true},
+    {href:"index.html#workshop", k:"n_ws"}
+  ]},
+  {hub:"creator.html", k:"n_cr", gold:true, items:[
+    {href:"constructor.html", k:"dd_kc"},
+    {href:"box.html", k:"dd_box"}
+  ]}
 ];
-(function creatorMenu(){
-  const here = (location.pathname.split("/").pop() || "index.html");
-  const sub = cls => CREATORS.map(c => `<a href="${c.href}" data-i18n="${c.k}"${c.href === here ? ' class="on" aria-current="page"' : ""}></a>`).join("");
+(function groupMenus(){
+  const here = location.pathname.split("/").pop() || "index.html";
+  const canon = h => { h = h || ""; return h[0] === "#" ? here + h : h; };            /* "#production" on index = "index.html#production" */
+  const local = h => here === "index.html" && h.indexOf("index.html#") === 0 ? h.slice(10) : h;
   const arrow = `<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg>`;
-  const hrefs = CREATORS.map(c => c.href);
-  /* desktop */
-  $$(".nav").forEach(nav => {
-    nav.querySelectorAll("a").forEach(a => { if(hrefs.includes(a.getAttribute("href"))) a.remove(); });
-    const hub = nav.querySelector("a.nav-cr"); if(!hub) return;
-    const dd = document.createElement("div"); dd.className = "nav-dd";
-    hub.replaceWith(dd); dd.appendChild(hub);
-    if(here === "creator.html" || hrefs.includes(here)) hub.classList.add("active");
-    dd.insertAdjacentHTML("beforeend", `<button type="button" class="dd-btn" aria-expanded="false" data-i18n-attr="aria-label:dd_open" aria-label="Show builders">${arrow}</button><div class="dd-menu">${sub()}</div>`);
-    const btn = dd.querySelector(".dd-btn");
-    const set = open => { dd.classList.toggle("open", open); btn.setAttribute("aria-expanded", open); };
-    btn.addEventListener("click", e => { e.stopPropagation(); set(!dd.classList.contains("open")); });
-    document.addEventListener("click", e => { if(!dd.contains(e.target)) set(false); });
-    dd.addEventListener("keydown", e => { if(e.key === "Escape"){ set(false); btn.focus(); } });
-    dd.addEventListener("focusout", e => { if(!dd.contains(e.relatedTarget)) set(false); });
+  const btnHTML = cls => `<button type="button" class="${cls}" aria-expanded="false" data-i18n-attr="aria-label:dd_open" aria-label="Open">${arrow}</button>`;
+  const sub = g => g.items.map(c => `<a href="${local(c.href)}" data-i18n="${c.k}"${c.ml ? " data-ml" : ""}${c.href === here ? ' class="on" aria-current="page"' : ""}></a>`).join("");
+  const inGroup = g => g.items.some(c => c.href === here);
+  const hubA = (g, cls) => `<a href="${local(g.hub)}" class="${cls}" data-i18n="${g.k}"></a>`;
+  const drop = els => els.forEach(el => el.parentNode && el.parentNode.removeChild(el));
+  GROUPS.forEach(g => {
+    const owned = [g.hub].concat(g.items.map(c => c.href));
+    const always = g.hub === "index.html#world";
+    /* desktop */
+    document.querySelectorAll(".nav").forEach(nav => {
+      const links = Array.from(nav.children).filter(a => a.tagName === "A");
+      const mine = links.filter(a => owned.includes(canon(a.getAttribute("href"))));
+      if(!mine.length && !always) return;
+      const dd = document.createElement("div"); dd.className = "nav-dd" + (g.gold ? " gold" : "");
+      if(mine.length) mine[0].before(dd);
+      else { const home = links.find(a => canon(a.getAttribute("href")) === "index.html"); home ? home.after(dd) : nav.prepend(dd); }
+      drop(mine);
+      dd.innerHTML = hubA(g, g.gold ? "nav-cr" : "") + btnHTML("dd-btn") + `<div class="dd-menu">${sub(g)}</div>`;
+      if(here === g.hub || inGroup(g)) dd.firstChild.classList.add("active");
+      const btn = dd.querySelector(".dd-btn");
+      const set = open => { dd.classList.toggle("open", open); btn.setAttribute("aria-expanded", open); };
+      btn.addEventListener("click", e => { e.stopPropagation(); set(!dd.classList.contains("open")); });
+      document.addEventListener("click", e => { if(!dd.contains(e.target)) set(false); });
+      dd.addEventListener("keydown", e => { if(e.key === "Escape"){ set(false); btn.focus(); } });
+      dd.addEventListener("focusout", e => { if(!dd.contains(e.relatedTarget)) set(false); });
+    });
+    /* mobile */
+    const m = document.getElementById("mnav"); if(!m) return;
+    const ol = m.querySelector("ol"), lis = Array.from(ol.children);
+    const mine = lis.filter(li => { const a = li.querySelector("a"); return a && owned.includes(canon(a.getAttribute("href"))); });
+    if(!mine.length && !always) return;
+    const li = document.createElement("li"); li.className = "m-cr";
+    if(mine.length) mine[0].before(li);
+    else { const home = lis.find(x => { const a = x.querySelector("a"); return a && canon(a.getAttribute("href")) === "index.html"; }); home ? home.after(li) : ol.prepend(li); }
+    drop(mine);
+    li.innerHTML = hubA(g, "") + btnHTML("m-dd") + `<div class="m-sub">${sub(g)}</div>`;
+    const b = li.querySelector(".m-dd");
+    if(inGroup(g)){ li.classList.add("open"); b.setAttribute("aria-expanded", "true"); }
+    b.addEventListener("click", () => { const o = !li.classList.contains("open"); li.classList.toggle("open", o); b.setAttribute("aria-expanded", o); });
   });
-  /* mobile */
-  const m = $("#mnav"); if(!m) return;
-  m.querySelectorAll("li").forEach(li => { const a = li.querySelector("a"); if(a && hrefs.includes(a.getAttribute("href"))) li.remove(); });
-  const hubLi = [...m.querySelectorAll("li")].find(li => { const a = li.querySelector("a"); return a && a.getAttribute("href") === "creator.html"; });
-  if(!hubLi) return;
-  hubLi.classList.add("m-cr");
-  hubLi.insertAdjacentHTML("beforeend", `<button type="button" class="m-dd" aria-expanded="false" data-i18n-attr="aria-label:dd_open" aria-label="Show builders">${arrow}</button><div class="m-sub">${sub()}</div>`);
-  const b = hubLi.querySelector(".m-dd");
-  if(hrefs.includes(here)){ hubLi.classList.add("open"); b.setAttribute("aria-expanded", "true"); }
-  b.addEventListener("click", () => { const o = !hubLi.classList.contains("open"); hubLi.classList.toggle("open", o); b.setAttribute("aria-expanded", o); });
 })();
 
 const hdr = $("#hdr"), root = document.documentElement, mbtn = $("#mbtn");
