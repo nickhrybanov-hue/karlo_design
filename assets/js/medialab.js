@@ -11,14 +11,15 @@ const PLACEHOLDERS = 6;
 /* VIDEOS — add an object to add a card.
    type: "mp4"     → src: "video/name.mp4", poster: "video/name.jpg" (optional)
    type: "youtube" → id: "YouTube video id" (e.g. from youtube.com/shorts/ID)
+   type: "instagram" → id: the code from instagram.com/reel/CODE/ (shown with Instagram's own player)
    ratio: optional, "9/16" (default, Reels/Shorts) or "16/9"
    insta: link to the Reel, e.g. "https://www.instagram.com/reel/XXXX/"
    An entry with no src/id is shown as a placeholder. */
 const VIDEOS = [
-  { type: "mp4", src: "", poster: "", insta: "",
-    title: { en: "Coming soon: our video", fi: "Tulossa: videomme", ru: "Скоро: наш ролик", uk: "Незабаром: наш ролик" },
-    desc:  { en: "A film made at Karlo Media Lab will appear here.", fi: "Tähän tulee Karlo Media Labissa tehty elokuva.",
-             ru: "Здесь появится фильм, снятый в Karlo Media Lab.", uk: "Тут з'явиться фільм, знятий у Karlo Media Lab." } }
+  { type: "instagram", id: "DgmZWWKugOd", insta: "https://www.instagram.com/reel/DgmZWWKugOd/",
+    title: { en: "Karlo Media Lab", fi: "Karlo Media Lab", ru: "Karlo Media Lab", uk: "Karlo Media Lab" },
+    desc:  { en: "A reel from Karlo Media Lab on our Instagram.", fi: "Karlo Media Labin video Instagramissamme.",
+             ru: "Ролик Karlo Media Lab из нашего Instagram.", uk: "Ролик Karlo Media Lab з нашого Instagram." } }
 ];
 
 const T = {
@@ -179,8 +180,11 @@ function videos(){
     const card = document.createElement("article"); card.className = "vcard";
     const box = document.createElement("div"); box.className = "vbox";
     if(v.ratio) box.style.aspectRatio = v.ratio;
-    const has = v.type === "youtube" ? !!v.id : !!v.src;
-    if(!has){
+    const has = v.type === "youtube" || v.type === "instagram" ? !!v.id : !!v.src;
+    if(v.type === "instagram" && has){
+      box.classList.add("ig-embed");
+      box.innerHTML = '<iframe src="https://www.instagram.com/reel/' + encodeURIComponent(v.id) + '/embed/" loading="lazy" allowtransparency="true" allow="autoplay; encrypted-media; picture-in-picture" title="Karlo Media Lab — Instagram"></iframe>';
+    } else if(!has){
       box.classList.add("ph");
       box.innerHTML = '<div>'+VCAM+'<span data-i18n="vph">'+esc(KD.t("vph"))+'</span></div>';
     } else {
