@@ -35,6 +35,16 @@ finger joints on every corner, the lid sits between the side walls, a little bel
 two 5 mm tongues on the back corners (sticking out as far as the plywood is thick) in round holes in the side walls; each hole is the circle the tongue section draws when it turns. The back wall is lower
 than the front so the back of the lid can swing down when it opens. The SVG holds all six parts (bottom, lid,
 front, back, two identical sides — turn one over): red 0.1 mm = cut, blue = engrave, no kerf compensation.
+Dividers (hinged box only): up to 6 each way, dragged in the «Inside» view or typed as compartment sizes
+(at least 10 mm each). They stand on the bottom with tabs in slots and are halved into each other where they cross;
+they stay 2.5 mm below the lid so it can turn.
+
+Chest of drawers: 2 or 3 drawers that pull out to the front. Carcass = top, bottom, back, two sides (finger joints),
+shelves between the drawers go through slots in the sides. Each drawer is a small open box with a half-round finger
+pull and slides on two 3 mm rails (plywood strips on edge with tabs in slots of the floor below). 0.5 mm play at the
+sides, 1.5 mm above and behind each drawer. The height is raised automatically if it is too low for the drawers.
+
+Cut lines in the laser SVG are offset by half the kerf (0.1 mm) so joints and slots sit tight (`KERF` in box.js).
 Orders go to the same Apps Script as keychains (shape `box`; the details are in the comment column).
 
 ## Заказы брелков: Google Apps Script (инструкция для телефона)

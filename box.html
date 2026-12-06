@@ -23,7 +23,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="preload" href="assets/fonts/geologica.ttf" as="fetch" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="assets/css/site.css?v=bx2">
+<link rel="stylesheet" href="assets/css/site.css?v=bx3">
 <script>document.documentElement.classList.add("js")</script>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"WebPage","name":"Karlo_design box builder","url":"https://nickhrybanov-hue.github.io/karlo_design/box.html",
@@ -95,13 +95,23 @@
     <div class="kc-stage bx-stage" id="bxStage">
       <canvas id="bxCanvas" role="img" data-i18n-attr="aria-label:stage_alt" aria-label="Live preview of your box"></canvas>
       <div class="bx-plan" id="bxPlan" hidden></div>
+      <div class="bx-plan bx-inside" id="bxIn" hidden></div>
       <div class="bx-views" role="group">
-        <button type="button" data-view="3d" aria-pressed="true" data-i18n="v_3d">3D</button><button type="button" data-view="plan" aria-pressed="false" data-i18n="v_plan">Cutting plan</button>
+        <button type="button" data-view="3d" aria-pressed="true" data-i18n="v_3d">3D</button><button type="button" data-view="in" aria-pressed="false" data-i18n="v_in" data-for="lid">Inside</button><button type="button" data-view="plan" aria-pressed="false" data-i18n="v_plan">Cutting plan</button>
       </div>
       <span class="kc-size"><span data-i18n="size">Size</span> <b id="bxSize"></b></span>
       <span class="kc-load" id="bxLoad" data-i18n="loading">Loading…</span>
     </div>
     <div class="kc-ctrl">
+      <fieldset class="kc-f">
+        <legend data-i18n="b_type">Type</legend>
+        <div class="kc-opts kc-2" id="bxTypes"></div>
+      </fieldset>
+      <fieldset class="kc-f" data-for="chest" hidden>
+        <legend data-i18n="b_dr">Drawers</legend>
+        <div class="kc-opts kc-2" id="bxDrs"></div>
+        <p class="note bx-hinge" data-i18n="dr_note"></p>
+      </fieldset>
       <fieldset class="kc-f">
         <legend data-i18n="b_form">Shape</legend>
         <div class="kc-opts kc-2" id="bxForms"></div>
@@ -113,19 +123,31 @@
           <label><span data-i18n="s_d">Depth</span><input id="bxD" type="number" inputmode="numeric" step="1"></label>
           <label><span data-i18n="s_h">Height</span><input id="bxH" type="number" inputmode="numeric" step="1"></label>
         </div>
-        <p class="note"><span data-i18n="s_note"></span> <span class="bx-in"><span data-i18n="inner">Inside</span>: <b id="bxInner"></b></span></p>
+        <p class="note"><span data-i18n="s_note"></span> <span class="bx-in"><span id="bxInnerL" data-i18n="inner">Inside</span>: <b id="bxInner"></b></span> <span class="bx-minh" id="bxMinH"></span></p>
       </fieldset>
       <fieldset class="kc-f">
         <legend data-i18n="b_ply">Plywood</legend>
         <div class="kc-opts kc-2" id="bxPly"></div>
-        <p class="note bx-hinge" data-i18n="hinge"></p>
+        <p class="note bx-hinge" data-i18n="hinge" data-for="lid"></p>
       </fieldset>
       <fieldset class="kc-f">
         <legend data-i18n="b_wood">Wood</legend>
         <div class="kc-opts kc-2" id="bxWoods"></div>
       </fieldset>
+      <fieldset class="kc-f" data-for="lid" id="bxDivF">
+        <legend data-i18n="b_div">Dividers</legend>
+        <div class="bx-cnts">
+          <div class="bx-cnt"><span><b data-i18n="dv_v">Vertical</b><small data-i18n="dv_vs"></small></span>
+            <button type="button" data-cnt="dv:-1" aria-label="−">−</button><output id="dvN">0</output><button type="button" data-cnt="dv:1" aria-label="+">+</button></div>
+          <div class="bx-cnt"><span><b data-i18n="dv_h">Horizontal</b><small data-i18n="dv_hs"></small></span>
+            <button type="button" data-cnt="dh:-1" aria-label="−">−</button><output id="dhN">0</output><button type="button" data-cnt="dh:1" aria-label="+">+</button></div>
+        </div>
+        <div class="bx-cmp" hidden><small data-i18n="cmp_w"></small><div class="bx-cmpi" id="bxCw"></div></div>
+        <div class="bx-cmp" hidden><small data-i18n="cmp_d"></small><div class="bx-cmpi" id="bxCd"></div></div>
+        <p class="note" data-i18n="dv_hint"></p>
+      </fieldset>
       <fieldset class="kc-f">
-        <legend data-i18n="b_pat">Lid pattern</legend>
+        <legend data-i18n="b_pat" id="bxPatL">Lid pattern</legend>
         <div class="kc-opts" id="bxPats"></div>
       </fieldset>
       <fieldset class="kc-f form">
@@ -221,8 +243,8 @@
   </div>
 </footer>
 
-<script src="assets/js/site.js?v=bx2" defer></script>
+<script src="assets/js/site.js?v=bx3" defer></script>
 <script src="assets/js/vendor/opentype.min.js" defer></script>
-<script src="assets/js/box.js?v=bx2" defer></script>
+<script src="assets/js/box.js?v=bx3" defer></script>
 </body>
 </html>

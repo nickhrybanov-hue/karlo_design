@@ -15,8 +15,8 @@ const $ = (s, r = document) => r.querySelector(s);
 
 /* ---------- texts ---------- */
 const T = {
-en:{kick:"Karlo Production · Box builder",h1:"Create your own <em>box</em>",
- lead:"Choose the size, the plywood and a pattern for the lid, add your words. The lid turns on hinges. We cut and engrave it with a laser in Tampere and send it to you.",
+en:{b_type:"Type",ty_lid:"Hinged lid",ty_chest:"With drawers",b_dr:"Drawers",dr2:"2 drawers",dr3:"3 drawers",dr_note:"The drawers pull out to the front and slide on thin 3 mm rails. Everything goes together with tight finger joints and slots — no glue or screws needed.",min_h:"For {n} drawers the height starts at {h} mm.",b_div:"Dividers",dv_v:"Vertical",dv_vs:"front to back",dv_h:"Horizontal",dv_hs:"left to right",dv_hint:"Drag the dividers with your finger in the «Inside» view, or type the size of each compartment.",cmp_w:"Compartments across, mm",cmp_d:"Compartments front to back, mm",v_in:"Inside",in_front:"front",dv_none:"Add dividers to plan the inside",pos_tb:"Top, bottom",pos_tc:"Top, centre",pos_dr:"Top drawer",b_pat_top:"Pattern on top",inner_dr:"Inside a drawer",chest:"Chest of drawers",ord_ch:"Chest",kick:"Karlo Production · Box builder",h1:"Create your own <em>box</em>",
+ lead:"Choose a box with a hinged lid or a chest with drawers, set the size, dividers and a pattern, add your words. We cut and engrave it with a laser in Tampere and send it to you.",
  n_build:"Builder",n_order:"Order",
  b_form:"Shape",f_sq:"Square",f_rect:"Rectangular",
  b_size:"Size, mm (outside)",s_w:"Width",s_d:"Depth",s_h:"Height",s_note:"Width and depth 40–300 mm, height 25–150 mm.",inner:"Inside",
@@ -39,8 +39,8 @@ en:{kick:"Karlo Production · Box builder",h1:"Create your own <em>box</em>",
  e_req:"Please fill in all fields marked above.",e_email:"Please check your e-mail address.",
  e_consent:"Please confirm consent to data processing.",e_net:"Could not send the order. Please try again or write to us on WhatsApp: +358 40 583 2066.",
  wa_send:"Send via WhatsApp",wa_msg:"Hello! I would like to order a box.",ord_l1:"Box",box:"Box",no_text:"no text"},
-fi:{kick:"Karlo Production · Rasian suunnittelu",h1:"Suunnittele oma <em>rasia</em>",
- lead:"Valitse koko, vaneri ja kannen kuvio ja lisää omat sanasi. Kansi aukeaa saranoilla. Leikkaamme ja kaiverramme sen laserilla Tampereella ja lähetämme sen sinulle.",
+fi:{b_type:"Tyyppi",ty_lid:"Saranakansi",ty_chest:"Laatikoilla",b_dr:"Laatikot",dr2:"2 laatikkoa",dr3:"3 laatikkoa",dr_note:"Laatikot vedetään eteenpäin ja ne liukuvat ohuilla 3 mm kiskoilla. Kaikki kootaan tiukoilla sormiliitoksilla ja urilla — ei liimaa eikä ruuveja.",min_h:"{n} laatikolle korkeus on vähintään {h} mm.",b_div:"Väliseinät",dv_v:"Pystysuuntaiset",dv_vs:"edestä taakse",dv_h:"Vaakasuuntaiset",dv_hs:"vasemmalta oikealle",dv_hint:"Siirrä väliseiniä sormella «Sisältä»-näkymässä tai kirjoita lokeroiden koot.",cmp_w:"Lokerot leveyssuunnassa, mm",cmp_d:"Lokerot syvyyssuunnassa, mm",v_in:"Sisältä",in_front:"edessä",dv_none:"Lisää väliseiniä suunnitellaksesi sisätilan",pos_tb:"Kansi, alhaalla",pos_tc:"Kansi, keskellä",pos_dr:"Ylin laatikko",b_pat_top:"Kuvio päällä",inner_dr:"Laatikon sisämitat",chest:"Laatikosto",ord_ch:"Laatikosto",kick:"Karlo Production · Rasian suunnittelu",h1:"Suunnittele oma <em>rasia</em>",
+ lead:"Valitse saranakantinen rasia tai laatikosto, aseta koko, väliseinät ja kuvio ja lisää omat sanasi. Leikkaamme ja kaiverramme sen laserilla Tampereella ja lähetämme sen sinulle.",
  n_build:"Suunnittelu",n_order:"Tilaus",
  b_form:"Muoto",f_sq:"Neliö",f_rect:"Suorakulmio",
  b_size:"Koko, mm (ulkomitat)",s_w:"Leveys",s_d:"Syvyys",s_h:"Korkeus",s_note:"Leveys ja syvyys 40–300 mm, korkeus 25–150 mm.",inner:"Sisämitat",
@@ -63,8 +63,8 @@ fi:{kick:"Karlo Production · Rasian suunnittelu",h1:"Suunnittele oma <em>rasia<
  e_req:"Täytä kaikki yllä olevat kentät.",e_email:"Tarkista sähköpostiosoite.",
  e_consent:"Vahvista suostumus tietojen käsittelyyn.",e_net:"Tilauksen lähetys epäonnistui. Yritä uudelleen tai kirjoita meille WhatsAppissa: +358 40 583 2066.",
  wa_send:"Lähetä WhatsAppissa",wa_msg:"Hei! Haluaisin tilata rasian.",ord_l1:"Rasia",box:"Rasia",no_text:"ei tekstiä"},
-ru:{kick:"Karlo Production · Конструктор коробочек",h1:"Создай свою <em>коробочку</em>",
- lead:"Выберите размер, фанеру и узор для крышки, добавьте свои слова. Крышка открывается на петлях. Мы вырежем и выгравируем всё лазером в Тампере и отправим вам.",
+ru:{b_type:"Тип",ty_lid:"С откидной крышкой",ty_chest:"С выдвижными ящиками",b_dr:"Ящики",dr2:"2 ящика",dr3:"3 ящика",dr_note:"Ящики выдвигаются вперёд и скользят по тонким направляющим 3 мм. Всё собирается на шипах и пазах с тугой посадкой — без клея и шурупов.",min_h:"Для {n} ящиков высота — от {h} мм.",b_div:"Перегородки",dv_v:"Вертикальные",dv_vs:"спереди назад",dv_h:"Горизонтальные",dv_hs:"слева направо",dv_hint:"Двигайте перегородки пальцем на схеме «Внутри» или впишите размер каждого отсека.",cmp_w:"Отсеки по ширине, мм",cmp_d:"Отсеки по глубине, мм",v_in:"Внутри",in_front:"перед",dv_none:"Добавьте перегородки, чтобы спланировать отсеки",pos_tb:"Верх, снизу",pos_tc:"Верх, по центру",pos_dr:"Верхний ящик",b_pat_top:"Узор сверху",inner_dr:"Ящик внутри",chest:"Шкатулка с ящиками",ord_ch:"Шкатулка",kick:"Karlo Production · Конструктор коробочек",h1:"Создай свою <em>коробочку</em>",
+ lead:"Выберите коробочку с крышкой на петлях или шкатулку с ящиками, задайте размер, перегородки и узор, добавьте свои слова. Мы вырежем и выгравируем всё лазером в Тампере и отправим вам.",
  n_build:"Конструктор",n_order:"Заказ",
  b_form:"Форма",f_sq:"Квадратная",f_rect:"Прямоугольная",
  b_size:"Размер, мм (снаружи)",s_w:"Ширина",s_d:"Глубина",s_h:"Высота",s_note:"Ширина и глубина 40–300 мм, высота 25–150 мм.",inner:"Внутри",
@@ -87,8 +87,8 @@ ru:{kick:"Karlo Production · Конструктор коробочек",h1:"С�
  e_req:"Заполните все поля выше.",e_email:"Проверьте адрес e-mail.",
  e_consent:"Подтвердите согласие на обработку данных.",e_net:"Не удалось отправить заказ. Попробуйте ещё раз или напишите нам в WhatsApp: +358 40 583 2066.",
  wa_send:"Отправить в WhatsApp",wa_msg:"Здравствуйте! Хочу заказать коробочку.",ord_l1:"Коробочка",box:"Коробочка",no_text:"без надписи"},
-uk:{kick:"Karlo Production · Конструктор скриньок",h1:"Створи свою <em>скриньку</em>",
- lead:"Оберіть розмір, фанеру й візерунок для кришки, додайте свої слова. Кришка відкривається на петлях. Ми виріжемо й вигравіюємо все лазером у Тампере та надішлемо вам.",
+uk:{b_type:"Тип",ty_lid:"З відкидною кришкою",ty_chest:"З висувними шухлядами",b_dr:"Шухляди",dr2:"2 шухляди",dr3:"3 шухляди",dr_note:"Шухляди висуваються вперед і ковзають тонкими напрямними 3 мм. Усе збирається на шипах і пазах із тугою посадкою — без клею й шурупів.",min_h:"Для {n} шухляд висота — від {h} мм.",b_div:"Перегородки",dv_v:"Вертикальні",dv_vs:"спереду назад",dv_h:"Горизонтальні",dv_hs:"зліва направо",dv_hint:"Пересувайте перегородки пальцем на схемі «Усередині» або впишіть розмір кожного відсіку.",cmp_w:"Відсіки по ширині, мм",cmp_d:"Відсіки по глибині, мм",v_in:"Усередині",in_front:"перед",dv_none:"Додайте перегородки, щоб спланувати відсіки",pos_tb:"Верх, знизу",pos_tc:"Верх, по центру",pos_dr:"Верхня шухляда",b_pat_top:"Візерунок зверху",inner_dr:"Шухляда всередині",chest:"Скринька з шухлядами",ord_ch:"Скринька",kick:"Karlo Production · Конструктор скриньок",h1:"Створи свою <em>скриньку</em>",
+ lead:"Оберіть скриньку з кришкою на петлях або з шухлядами, задайте розмір, перегородки й візерунок, додайте свої слова. Ми виріжемо й вигравіюємо все лазером у Тампере та надішлемо вам.",
  n_build:"Конструктор",n_order:"Замовлення",
  b_form:"Форма",f_sq:"Квадратна",f_rect:"Прямокутна",
  b_size:"Розмір, мм (зовні)",s_w:"Ширина",s_d:"Глибина",s_h:"Висота",s_note:"Ширина й глибина 40–300 мм, висота 25–150 мм.",inner:"Усередині",
@@ -326,6 +326,8 @@ function lidArt(key, A){
 }
 
 /* ---------- box geometry ---------- */
+const KERF = .1;                                /* laser beam width: cut lines are moved out by half of it so joints sit tight */
+const MINC = 10;                                /* smallest compartment between dividers, mm */
 function params(){
   const t = S.t, c = .25, W = S.W, D = S.D, H = S.H;
   const wp = TONGUE, gap = .2, br = 2;         /* hinge tongue width, play in the hole, wood left behind and above the hole */
@@ -336,7 +338,8 @@ function params(){
   const Hf = H - m - t;                        /* front wall: the lid rests on it */
   const R = Math.hypot(Lb, t / 2);             /* the back of the lid swings down this far when it opens */
   const Hb = za - R - .6;                      /* back wall stays below that swing */
-  return {t, c, W, D, H, wp, rh, m, za, ya, Wl, Dl, Lb, Hf, R, Hb};
+  const hd = Hf - t - 2.5;                     /* dividers stay clear of the lid, also while it turns */
+  return {type:"lid", t, c, W, D, H, wp, rh, m, za, ya, Wl, Dl, Lb, Hf, R, Hb, hd};
 }
 function fingers(L, t, type){
   let n = Math.round(L / (3 * t)); if(n % 2 === 0) n += L / (3 * t) > n ? 1 : -1; n = Math.max(3, n);
@@ -356,18 +359,118 @@ function panel(w, h, edges){
   }
   return pts.filter((p, i, a) => { const q = a[(i + a.length - 1) % a.length]; return Math.hypot(p[0] - q[0], p[1] - q[1]) > 1e-6; });
 }
+/* a flat strip L × h (y down from its top edge): notches from the top / bottom [a, b, depth], tabs below the bottom edge [a, b] */
+function strip(L, h, top, bot, tabs, tabD){
+  const pts = [[0, 0]];
+  top.slice().sort((p, q) => p[0] - q[0]).forEach(([a, b, d]) => pts.push([a, 0], [a, d], [b, d], [b, 0]));
+  pts.push([L, 0], [L, h]);
+  const ev = bot.map(([a, b, d]) => [a, b, h - d]).concat(tabs.map(([a, b]) => [a, b, h + tabD])).sort((p, q) => q[0] - p[0]);
+  ev.forEach(([a, b, y]) => pts.push([b, h], [b, y], [a, y], [a, h]));
+  pts.push([0, h]);
+  return pts;
+}
+/* tab positions along a strip of length L that keep away from the crossing points xs */
+function tabsFor(L, xs, tw, t){
+  const keep = tw / 2 + t / 2 + 1.5, out = [];
+  const cand = L > 160 ? [.18, .5, .82] : [.25, .75];
+  cand.forEach(f => {
+    for(const dx of [0, 1, -1, 2, -2, 3, -3]){
+      const c = L * f + dx * (tw * .6 + t);
+      if(c - tw / 2 < 3 || c + tw / 2 > L - 3) continue;
+      if(xs.some(x => Math.abs(x - c) < keep)) continue;
+      if(out.some(([a, b]) => Math.abs((a + b) / 2 - c) < tw * 1.5)) continue;
+      out.push([c - tw / 2, c + tw / 2]); break;
+    }
+  });
+  return out;
+}
+
+/* divider centres in mm from the inner wall, from the stored fractions (kept apart by at least MINC) */
+function divPos(fr, Lin, t){
+  const n = fr.length, out = fr.map(f => f * Lin);
+  for(let i = 0; i < n; i++){ const lo = (i ? out[i - 1] + t : 0) + MINC + (i ? 0 : t / 2); out[i] = Math.max(out[i], lo); }
+  for(let i = n - 1; i >= 0; i--){ const hi = (i < n - 1 ? out[i + 1] - t : Lin) - MINC - (i < n - 1 ? 0 : t / 2); out[i] = Math.min(out[i], hi); }
+  return out.map(v => Math.round(v * 2) / 2);
+}
+const maxDiv = (Lin, t) => clamp(Math.floor((Lin - MINC) / (MINC + t)), 0, 6);
+const evenFr = (n, Lin, t) => { const cmp = (Lin - n * t) / (n + 1); return Array.from({length:n}, (_, i) => ((i + 1) * cmp + i * t + t / 2) / Lin); };
+
 function buildParts(p){
-  const {t, W, D, H, Hf, Hb, Wl, Dl, Lb} = p, F = (L, ty) => fingers(L, t, ty);
-  const wp = p.wp;
-  return {
-    bottom:{w:W, h:D, pts:panel(W, D, [F(W, "b"), F(D, "b"), F(W, "b"), F(D, "b")])},
+  const {t, W, D, H, Hf, Hb, Wl, Dl, wp, hd} = p, F = (L, ty) => fingers(L, t, ty);
+  const parts = {
+    bottom:{w:W, h:D, pts:panel(W, D, [F(W, "b"), F(D, "b"), F(W, "b"), F(D, "b")]), holes:[]},
     lid:{w:Wl, h:Dl, pts:[[0, 0], [Wl, 0], [Wl, wp], [Wl - t, wp], [Wl - t, Dl], [t, Dl], [t, wp], [0, wp]]},
     front:{w:W, h:Hf, pts:panel(W, Hf, [plain(W), F(Hf, "a"), F(W, "a"), F(Hf, "a")])},
     back:{w:W, h:Hb, pts:panel(W, Hb, [plain(W), F(Hb, "a"), F(W, "a"), F(Hb, "a")])},
-    side:{w:D, h:H, pts:panel(D, H, [plain(D), plain(H - Hb).concat(F(Hb, "b")), F(D, "a"), F(Hf, "b").concat(plain(H - Hf))]), hole:[p.ya, H - p.za, p.rh]}
+    side:{w:D, h:H, pts:panel(D, H, [plain(D), plain(H - Hb).concat(F(Hb, "b")), F(D, "a"), F(Hf, "b").concat(plain(H - Hf))]), hole:[p.ya, H - p.za, p.rh]},
+    divs:[]
   };
+  /* dividers: they stand on the bottom with tabs in its slots; crossing ones are halved into each other */
+  const Wi = W - 2 * t, Di = D - 2 * t, xs = divPos(S.dv.slice(0, maxDiv(Wi, t)), Wi, t), ys = divPos(S.dh.slice(0, maxDiv(Di, t)), Di, t);
+  p.xs = xs; p.ys = ys;
+  if(hd > 6){
+    const cl = .2, Lv = Di - 2 * cl, Lh = Wi - 2 * cl, tw = clamp(Math.min(Lv, Lh) * .14, 6, 12);
+    xs.forEach((x, i) => {                       /* along the depth; slots from the top */
+      const cross = ys.map(y => y - cl), tabs = tabsFor(Lv, cross, tw, t);
+      parts.divs.push({name:"divider-v" + (i + 1), w:Lv, h:hd + t, pts:strip(Lv, hd, cross.map(c => [c - t / 2, c + t / 2, hd / 2]), [], tabs, t), dir:"v", at:x});
+      tabs.forEach(([a, b]) => parts.bottom.holes.push(rectP(t + x - t / 2, t + cl + a, t + x + t / 2, t + cl + b)));
+    });
+    ys.forEach((y, j) => {                       /* across the width; slots from the bottom */
+      const cross = xs.map(x => x - cl), tabs = tabsFor(Lh, cross, tw, t);
+      parts.divs.push({name:"divider-h" + (j + 1), w:Lh, h:hd + t, pts:strip(Lh, hd, [], cross.map(c => [c - t / 2, c + t / 2, hd / 2]), tabs, t), dir:"h", at:y});
+      tabs.forEach(([a, b]) => parts.bottom.holes.push(rectP(t + cl + a, t + y - t / 2, t + cl + b, t + y + t / 2)));
+    });
+  }
+  return parts;
 }
 const lidArea = p => { const e = clamp(Math.min(p.W, p.D) * .035, 3, 6); return {x0:p.t + e, y0:e, x1:p.Wl - p.t - e, y1:p.Dl - e}; };
+
+/* ---------- chest of drawers ---------- */
+const DR = {c:.5, hr:3, top:1.5, back:1.5, minH:15};   /* side play, rail height, play above a drawer and behind it, lowest drawer */
+const chestMinH = (n, t) => Math.ceil(2 * t + (n - 1) * t + n * (DR.minH + DR.hr + DR.top));
+function cparams(){
+  const t = S.t, W = S.W, D = S.D, n = S.drawers, H = Math.max(S.H, chestMinH(n, t));
+  const bayH = (H - 2 * t - (n - 1) * t) / n, floors = Array.from({length:n}, (_, k) => t + k * (bayH + t));
+  const Wd = W - 2 * t - 2 * DR.c, Dd = D - t - DR.back, Hd = bayH - DR.hr - DR.top;
+  const xr = 2 * t + DR.c + 5;                 /* rails run under the drawer bottoms, away from the joints */
+  return {type:"chest", t, W, D, H, n, bayH, floors, Wd, Dd, Hd, xr, Lr:D - t - 4, c:DR.c, hr:DR.hr};
+}
+function chestParts(p){
+  const {t, W, D, H, n, floors, Wd, Dd, Hd, xr, Lr, hr} = p, F = (L, ty) => fingers(L, t, ty);
+  const plate = () => ({w:W, h:D, pts:panel(W, D, [F(W, "b"), F(D, "b"), plain(W), F(D, "b")]), holes:[]});   /* y = 0 at the back */
+  const parts = {top:plate(), bottom:plate(), back:{w:W, h:H, pts:panel(W, H, [F(W, "a"), F(H, "a"), F(W, "a"), F(H, "a")])},
+    side:{w:D, h:H, pts:panel(D, H, [F(D, "a"), F(H, "b"), F(D, "a"), plain(H)]), holes:[]}, shelves:[], rails:[], drawers:[]};
+  /* shelves between the drawers: tabs through slots in the side walls */
+  const Ls = D - t, tws = clamp(Ls * .2, 6, 20), stabs = [.25, .75].map(f => [Ls * f - tws / 2, Ls * f + tws / 2]);
+  for(let k = 1; k < n; k++){
+    const z = floors[k], pts = [[t, 0], [W - t, 0]];
+    stabs.forEach(([a, b]) => pts.push([W - t, a], [W, a], [W, b], [W - t, b]));
+    pts.push([W - t, Ls], [t, Ls]);
+    stabs.slice().reverse().forEach(([a, b]) => pts.push([t, b], [0, b], [0, a], [t, a]));
+    parts.shelves.push({w:W, h:Ls, pts, holes:[], z});
+    stabs.forEach(([a, b]) => parts.side.holes.push(rectP(a, H - z, b, H - z + t)));
+  }
+  /* rails: thin strips on edge, two per drawer, with tabs in the floor below them */
+  const twr = clamp(Lr * .12, 5, 10), rtabs = [.2, .8].map(f => [Lr * f - twr / 2, Lr * f + twr / 2]);
+  floors.forEach((z, k) => [xr, W - xr].forEach(x => {
+    parts.rails.push({w:Lr, h:hr + t, pts:strip(Lr, hr, [], [], rtabs, t), x, z});
+    rtabs.forEach(([a, b]) => {
+      const r = k ? rectP(x - t / 2, 2 + a, x + t / 2, 2 + b) : rectP(x - t / 2, D - 2 - b, x + t / 2, D - 2 - a);
+      (k ? parts.shelves[k - 1] : parts.bottom).holes.push(r);
+    });
+  }));
+  /* drawers: small open boxes; the front has a half-round finger pull */
+  const r = clamp(Math.min(Hd * .42, Wd * .12), 5, 14);
+  const front = panel(Wd, Hd, [plain(Wd), F(Hd, "a"), F(Wd, "a"), F(Hd, "a")]);
+  const fp = [front[0]].concat(arcP(Wd / 2, 0, r, 180, 0, 8), front.slice(1));
+  p.pull = r;
+  floors.forEach((z, k) => parts.drawers.push({z:z + hr, k,
+    bottom:{w:Wd, h:Dd, pts:panel(Wd, Dd, [F(Wd, "b"), F(Dd, "b"), F(Wd, "b"), F(Dd, "b")])},
+    front:{w:Wd, h:Hd, pts:fp},
+    back:{w:Wd, h:Hd, pts:panel(Wd, Hd, [plain(Wd), F(Hd, "a"), F(Wd, "a"), F(Hd, "a")])},
+    side:{w:Dd, h:Hd, pts:panel(Dd, Hd, [plain(Dd), F(Hd, "b"), F(Dd, "a"), F(Hd, "b")])}}));
+  return parts;
+}
 
 /* ---------- fonts and images ---------- */
 const FONTS = {
@@ -379,7 +482,7 @@ const FONTS = {
 const WOODS = {birch:{img:"assets/img/birch.webp"}, walnut:{img:"assets/img/oak.webp"}};
 const POS = ["lidb", "lidc", "front", "bottom"];
 
-const S = {form:"sq", W:120, D:120, H:70, t:3, wood:"birch", pat:"flower", text:"Karlo", pos:"lidb", font:"serif"};
+const S = {type:"lid", form:"sq", W:120, D:120, H:70, t:3, wood:"birch", pat:"flower", text:"Karlo", pos:"lidb", font:"serif", drawers:2, dv:[], dh:[]};
 const fontCache = {}, imgCache = {};
 function loadFont(key){
   if(!fontCache[key]) fontCache[key] = fetch("assets/fonts/" + FONTS[key].file)
@@ -413,121 +516,184 @@ function layoutText(font, str, box){
   return {d:p.toPathData(3), size, h:b.h, box:[b.x1 + dx, b.y1 + dy, b.x2 + dx, b.y2 + dy], text:s};
 }
 const rectBox = (r, hk, max) => [(r.x0 + r.x1) / 2, (r.y0 + r.y1) / 2, (r.x1 - r.x0) * .96, (r.y1 - r.y0) * hk, max];
+const EMPTY = {d:"", size:0, h:0, text:""};
+function topText(font, art){
+  const opts = S.pos === "lidb" ? [art.band, art.band2].filter(Boolean).map(r => layoutText(font, S.text, rectBox(r, .62, 12))) : [];
+  if(!opts.length) opts.push(layoutText(font, S.text, rectBox(art.center, .5, 16)));
+  return opts.reduce((a, b) => b.size > a.size * 1.15 ? b : a);
+}
 
-/* the whole design: geometry, engraving per part */
+/* the whole design: geometry, parts for the laser (list) and engraving */
 function model(font){
+  const hasText = font && S.text.trim();
+  if(S.type === "chest"){
+    const p = cparams(), parts = chestParts(p), e = clamp(Math.min(p.W, p.D) * .035, 3, 6);
+    const A = {x0:p.t + e, y0:p.t + e, x1:p.W - p.t - e, y1:p.D - e}, art = lidArt(S.pat, A);
+    const eng = {top:{pat:art.polys.map(polyD).join(""), text:""}, bottom:{text:""}, front:{text:""}};
+    let text = EMPTY, part = null;
+    if(hasText){
+      if(S.pos === "front"){ const r = p.pull, a = r + 1.5, b = p.Hd - p.t - 1.5;
+        text = layoutText(font, S.text, [p.Wd / 2, (a + b) / 2, p.Wd - 2 * p.t - 8, Math.max(0, (b - a) * .8), 12]); part = "front"; }
+      else if(S.pos === "bottom"){ text = layoutText(font, S.text, [p.W / 2, p.D / 2, p.W - 2 * p.t - 12, Math.min(p.D * .22, 18), 16]); part = "bottom"; }
+      else { text = topText(font, art); part = "top"; }
+      eng[part].text = text.d;
+    }
+    const list = [{name:"top", pt:parts.top, eng:eng.top}, {name:"bottom", pt:parts.bottom, eng:eng.bottom}, {name:"back", pt:parts.back},
+      {name:"side-left", pt:parts.side}, {name:"side-right", pt:parts.side}];
+    parts.shelves.forEach((s, i) => list.push({name:"shelf" + (i + 1), pt:s}));
+    parts.drawers.forEach((d, i) => {
+      const nm = "drawer" + (i + 1) + "-";
+      list.push({name:nm + "front", pt:d.front, eng:i === parts.drawers.length - 1 ? eng.front : null}, {name:nm + "back", pt:d.back}, {name:nm + "bottom", pt:d.bottom},
+                {name:nm + "side", pt:d.side}, {name:nm + "side", pt:d.side});
+    });
+    parts.rails.forEach((r, i) => list.push({name:"rail" + (i + 1), pt:r}));
+    return {p, parts, list, A, eng, text, part};
+  }
   const p = params(), parts = buildParts(p), A = lidArea(p), art = lidArt(S.pat, A);
   const eng = {lid:{pat:art.polys.map(polyD).join(""), text:""}, front:{text:""}, bottom:{text:""}};
-  let text = {d:"", size:0, h:0, text:""}, part = null;
-  if(font && S.text.trim()){
+  let text = EMPTY, part = null;
+  if(hasText){
     if(S.pos === "front"){
       const hh = p.Hf - p.t;
       text = layoutText(font, S.text, [p.W / 2, hh / 2, p.W - 2 * p.t - 10, Math.min(hh * .5, 16), 14]); part = "front";
     }else if(S.pos === "bottom"){
-      text = layoutText(font, S.text, [p.W / 2, p.D / 2, p.W - 2 * p.t - 12, Math.min(p.D * .22, 18), 16]); part = "bottom";
-    }else{
-      const opts = S.pos === "lidb" ? [art.band, art.band2].filter(Boolean).map(r => layoutText(font, S.text, rectBox(r, .62, 12))) : [];
-      if(!opts.length) opts.push(layoutText(font, S.text, rectBox(art.center, .5, 16)));
-      text = opts.reduce((a, b) => b.size > a.size * 1.15 ? b : a);
-      part = "lid";
-    }
-    if(part) eng[part].text = text.d;
+      const free = bottomFree(p);
+      text = layoutText(font, S.text, [free[0], free[1], free[2], Math.min(free[3], p.D * .22, 18), 16]); part = "bottom";
+    }else { text = topText(font, art); part = "lid"; }
+    eng[part].text = text.d;
   }
-  return {p, parts, A, eng, text, part};
+  const list = [{name:"bottom", pt:parts.bottom, eng:eng.bottom}, {name:"lid", pt:parts.lid, eng:eng.lid}, {name:"front", pt:parts.front, eng:eng.front},
+    {name:"back", pt:parts.back}, {name:"side-left", pt:parts.side}, {name:"side-right", pt:parts.side}];
+  parts.divs.forEach(d => list.push({name:d.name, pt:d}));
+  return {p, parts, list, A, eng, text, part};
+}
+/* the bottom text goes into the largest compartment (the bottom is engraved on its outer face) */
+function bottomFree(p){
+  const {t, W, D} = p, xs = [0].concat(p.xs.map(x => x), [W - 2 * t]), ys = [0].concat(p.ys, [D - 2 * t]);
+  let best = null;
+  for(let i = 0; i < xs.length - 1; i++) for(let j = 0; j < ys.length - 1; j++){
+    const w = xs[i + 1] - xs[i] - (i ? t / 2 : 0) - (i < xs.length - 2 ? t / 2 : 0), h = ys[j + 1] - ys[j] - (j ? t / 2 : 0) - (j < ys.length - 2 ? t / 2 : 0);
+    if(!best || w * Math.min(h, 18) > best[2] * Math.min(best[3], 18)) best = [t + (xs[i] + xs[i + 1]) / 2, t + (ys[j] + ys[j + 1]) / 2, w - 10, h * .8];
+  }
+  return best;
 }
 
 /* ---------- laser SVG / plan ---------- */
 function layout(M){
-  const {p, parts} = M, g = 5, items = [];
-  let y = g;
-  const row = list => { let x = g, h = 0; list.forEach(([k, name]) => { const pt = parts[k]; items.push({k, name, x, y, pt}); x += pt.w + g; h = Math.max(h, pt.h); }); y += h + g; return x; };
-  const w = Math.max(row([["bottom", "bottom"], ["lid", "lid"]]), row([["front", "front"], ["back", "back"]]), row([["side", "side-left"], ["side", "side-right"]]));
-  return {items, w:f2(w), h:f2(y), p};
+  const g = 5, list = M.list.slice().sort((a, b) => b.pt.h - a.pt.h || b.pt.w - a.pt.w);
+  const area = list.reduce((s, it) => s + (it.pt.w + g) * (it.pt.h + g), 0);
+  const rowW = Math.max(Math.max(...list.map(it => it.pt.w)) + 2 * g, Math.sqrt(area) * 1.25);
+  const items = []; let x = g, y = g, rh = 0, w = 0;
+  list.forEach(it => {
+    if(x > g && x + it.pt.w + g > rowW){ x = g; y += rh + g; rh = 0; }
+    items.push(Object.assign({x, y}, it)); x += it.pt.w + g; rh = Math.max(rh, it.pt.h); w = Math.max(w, x);
+  });
+  return {items, w:f2(w), h:f2(y + rh + g)};
 }
-function partSVG(it, M, style){
-  const {pt, k} = it, cut = [polyD(pt.pts)];
-  if(pt.hole) cut.push(polyD(circ(pt.hole[0], pt.hole[1], pt.hole[2], 72)));
-  const e = M.eng[k] || {}, en = [];
+/* move a closed outline by d (out of the shape for d > 0) */
+function offsetPoly(pts, d){
+  let A = 0; pts.forEach((p, i) => { const q = pts[(i + 1) % pts.length]; A += p[0] * q[1] - q[0] * p[1]; });
+  const s = A > 0 ? 1 : -1, n = pts.length;
+  return pts.map((p, i) => {
+    const a = pts[(i + n - 1) % n], b = pts[(i + 1) % n], e1 = unit(a, p), e2 = unit(p, b);
+    const n1 = [s * e1[1], -s * e1[0]], n2 = [s * e2[1], -s * e2[0]];
+    let m = [n1[0] + n2[0], n1[1] + n2[1]]; const ml = Math.hypot(m[0], m[1]);
+    if(ml < 1e-9) return [p[0] + n1[0] * d, p[1] + n1[1] * d];
+    m = [m[0] / ml, m[1] / ml]; const k = d / Math.max(.3, m[0] * n1[0] + m[1] * n1[1]);
+    return [p[0] + m[0] * k, p[1] + m[1] * k];
+  });
+}
+function partSVG(it, style){
+  const pt = it.pt, laser = style === "laser", kf = laser ? KERF / 2 : 0;
+  const holes = (pt.holes || []).slice(); if(pt.hole) holes.push(circ(pt.hole[0], pt.hole[1], pt.hole[2], 72));
+  const cut = [polyD(kf ? offsetPoly(pt.pts, kf) : pt.pts)].concat(holes.map(h => polyD(kf ? offsetPoly(h, -kf) : h)));
+  const e = it.eng || {}, en = [];
   const tf = `transform="translate(${f2(it.x)} ${f2(it.y)})"`;
   if(e.pat) en.push(`<path fill-rule="evenodd" d="${e.pat}"/>`);
   if(e.text) en.push(`<path d="${e.text}"/>`);
-  if(style === "laser")
-    return (en.length ? `<g ${tf} fill="#0000FF" stroke="none">${en.join("")}</g>\n` : "") +
+  if(laser)
+    return `<!-- ${it.name} -->\n` + (en.length ? `<g ${tf} fill="#0000FF" stroke="none">${en.join("")}</g>\n` : "") +
            `<g ${tf} fill="none" stroke="#FF0000" stroke-width="0.1"><path d="${cut.join("")}"/></g>\n`;
   return `<g ${tf}><path d="${cut.join("")}" fill="#ead7b5" fill-rule="evenodd" stroke="#a8402a" stroke-width="${style.sw}"/>` +
          (en.length ? `<g fill="#4a2c16">${en.join("")}</g>` : "") + `</g>`;
 }
 function laserSVG(M){
-  const L = layout(M), p = M.p;
+  const L = layout(M), p = M.p, chest = p.type === "chest";
+  const what = chest ? `chest with ${p.n} drawers ${p.W}x${p.D}x${p.H} mm (outside)` : `box ${p.W}x${p.D}x${p.H} mm (outside)`;
+  const note = chest
+    ? `Drawers slide on ${p.hr} mm rails (strips on edge, tabs in the floor slots). Shelves go through slots in the sides. ${L.items.length} parts.`
+    : `Hinge: ${p.wp} x ${p.t} mm tongues on the back corners of the lid turn in ${f2(p.rh * 2)} mm holes. Dividers: ${p.xs.length} along the depth, ${p.ys.length} across, halved into each other, tabs in the bottom.`;
   return `<?xml version="1.0" encoding="UTF-8"?>\n` +
 `<svg xmlns="http://www.w3.org/2000/svg" width="${L.w}mm" height="${L.h}mm" viewBox="0 0 ${L.w} ${L.h}">\n` +
-`<!-- Karlo_design box ${p.W}x${p.D}x${p.H} mm (outside), plywood ${p.t} mm, wood ${S.wood}, pattern ${S.pat}, text "${(M.text.text || "").replace(/--/g, "- -")}" on ${M.part || "-"}, font ${FONTS[S.font].name}.\n` +
-`     Blue fill = engrave, red 0.1 mm = cut. No kerf compensation. Hinge: ${p.wp} x ${p.t} mm tongues on the back corners of the lid turn in ${f2(p.rh * 2)} mm holes.\n` +
-`     Parts: bottom, lid, front, back, 2 identical sides (turn one over). Bottom text: engraved face goes outside. -->\n` +
-L.items.map(it => partSVG(it, M, "laser")).join("") + `</svg>\n`;
+`<!-- Karlo_design ${what}, plywood ${p.t} mm, wood ${S.wood}, pattern ${S.pat}, text "${(M.text.text || "").replace(/--/g, "- -")}" on ${M.part || "-"}, font ${FONTS[S.font].name}.\n` +
+`     Blue fill = engrave, red 0.1 mm = cut. Cut lines are offset by half the kerf (${KERF} mm) for a tight fit.\n` +
+`     ${note}\n     Two identical sides: turn one over. Text on the bottom: the engraved face goes outside. -->\n` +
+L.items.map(it => partSVG(it, "laser")).join("") + `</svg>\n`;
 }
 function planSVG(M){
   const L = layout(M), sw = f2(Math.max(L.w, L.h) / 500);
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${L.w} ${L.h}" role="img">` + L.items.map(it => partSVG(it, M, {sw})).join("") + `</svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${L.w} ${L.h}" role="img">` + L.items.map(it => partSVG(it, {sw})).join("") + `</svg>`;
 }
 
 /* ---------- 3D preview ---------- */
 const AX = [.92, .2], AY = [.52, -.36];
 const proj = (X, Y, Z) => [X * AX[0] + Y * AY[0], X * AX[1] + Y * AY[1] - Z];
+const PULL = p => Math.min(p.Dd * .45, 70);
 function render(cv, M, img){
-  const ctx = cv.getContext("2d"), CW = cv.width, CH = cv.height, {p, parts, eng} = M, {t, c, W, D, H, m, Hf, Hb, Wl, Dl} = p;
+  const ctx = cv.getContext("2d"), CW = cv.width, CH = cv.height, {p} = M, {W, D, H} = p;
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, CW, CH);
-  const pts = []; [0, W].forEach(x => [0, D].forEach(y => [0, H].forEach(z => pts.push(proj(x, y, z)))));
+  const y0 = p.type === "chest" ? -PULL(p) : 0;
+  const pts = []; [0, W].forEach(x => [y0, D].forEach(y => [0, H].forEach(z => pts.push(proj(x, y, z)))));
   const bx0 = Math.min(...pts.map(q => q[0])), bx1 = Math.max(...pts.map(q => q[0])), by0 = Math.min(...pts.map(q => q[1])), by1 = Math.max(...pts.map(q => q[1]));
   const k = Math.min(CW * .8 / (bx1 - bx0), CH * .74 / (by1 - by0));
   const ox = (CW - (bx1 - bx0) * k) / 2 - bx0 * k, oy = (CH - (by1 - by0) * k) / 2 - by0 * k + CH * .02;
-  const face = (O, U, V) => { const o = proj(...O); ctx.setTransform(k * U[0], k * U[1], k * V[0], k * V[1], ox + k * o[0], oy + k * o[1]); };
   const walnut = S.wood === "walnut";
   const pat = img ? ctx.createPattern(img, "repeat") : null;
   if(pat && pat.setTransform) pat.setTransform(new DOMMatrix().scale(.11));
   const GRAIN = walnut ? "#3a2416" : "#b8885a", BASE = walnut ? "#5b3b28" : "#dcc39a";
-  const wood = (path, shade, rule) => {
-    ctx.fillStyle = BASE; ctx.fill(path, rule);
-    if(pat){ ctx.fillStyle = pat; ctx.fill(path, rule); }
-    if(walnut){ ctx.save(); ctx.globalCompositeOperation = "multiply"; ctx.fillStyle = "#93705a"; ctx.fill(path, rule); ctx.restore(); }
-    if(shade){ ctx.fillStyle = shade; ctx.fill(path, rule); }
+  const G = {ctx, k,
+    face:(O, U, V) => { const o = proj(...O); ctx.setTransform(k * U[0], k * U[1], k * V[0], k * V[1], ox + k * o[0], oy + k * o[1]); },
+    wood:(path, shade, rule) => {
+      ctx.fillStyle = BASE; ctx.fill(path, rule);
+      if(pat){ ctx.fillStyle = pat; ctx.fill(path, rule); }
+      if(walnut){ ctx.save(); ctx.globalCompositeOperation = "multiply"; ctx.fillStyle = "#93705a"; ctx.fill(path, rule); ctx.restore(); }
+      if(shade){ ctx.fillStyle = shade; ctx.fill(path, rule); }
+    },
+    edge:(x, y, w, h, light) => { ctx.fillStyle = light ? (walnut ? "#4a2e1d" : "#8a5d36") : GRAIN; ctx.fillRect(x, y, w, h);
+      ctx.fillStyle = walnut ? "rgba(0,0,0,.35)" : "rgba(60,30,10,.35)"; ctx.fillRect(x, y, w, h); },
+    burn:(d, rule) => {
+      if(!d) return; const tp = new Path2D(d);
+      ctx.save(); ctx.shadowColor = walnut ? "rgba(0,0,0,.55)" : "rgba(110,55,15,.5)"; ctx.shadowBlur = .7 * k;
+      ctx.fillStyle = walnut ? "rgba(10,4,1,.95)" : "rgba(58,28,8,.86)"; ctx.fill(tp, rule); ctx.restore();
+      if(walnut){ ctx.save(); ctx.translate(0, .12); ctx.globalCompositeOperation = "source-atop"; ctx.strokeStyle = "rgba(255,225,185,.22)"; ctx.lineWidth = .14; ctx.stroke(tp); ctx.restore(); }
+      ctx.save(); ctx.globalCompositeOperation = "multiply"; ctx.fillStyle = walnut ? "rgba(40,20,10,.5)" : "rgba(90,50,20,.3)"; ctx.fill(tp, rule); ctx.restore();
+    },
+    outline:(P, w) => { ctx.strokeStyle = walnut ? "rgba(12,5,2,.55)" : "rgba(80,40,12,.5)"; ctx.lineWidth = w / k; ctx.stroke(P); },
+    dark:(x, y, w, h, a) => { ctx.fillStyle = `rgba(6,3,1,${a || .92})`; ctx.fillRect(x, y, w, h); }
   };
-  const edge = (x, y, w, h, light) => { ctx.fillStyle = light ? (walnut ? "#4a2e1d" : "#8a5d36") : GRAIN; ctx.fillRect(x, y, w, h);
-    ctx.fillStyle = walnut ? "rgba(0,0,0,.35)" : "rgba(60,30,10,.35)"; ctx.fillRect(x, y, w, h); };
-  const burn = (d, rule) => {
-    if(!d) return; const tp = new Path2D(d);
-    ctx.save(); ctx.shadowColor = walnut ? "rgba(0,0,0,.55)" : "rgba(110,55,15,.5)"; ctx.shadowBlur = .7 * k;
-    ctx.fillStyle = walnut ? "rgba(10,4,1,.95)" : "rgba(58,28,8,.86)"; ctx.fill(tp, rule); ctx.restore();
-    if(walnut){ ctx.save(); ctx.translate(0, .12); ctx.globalCompositeOperation = "source-atop"; ctx.strokeStyle = "rgba(255,225,185,.22)"; ctx.lineWidth = .14; ctx.stroke(tp); ctx.restore(); }
-    ctx.save(); ctx.globalCompositeOperation = "multiply"; ctx.fillStyle = walnut ? "rgba(40,20,10,.5)" : "rgba(90,50,20,.3)"; ctx.fill(tp, rule); ctx.restore();
-  };
-  const outline = (P, w) => { ctx.strokeStyle = walnut ? "rgba(12,5,2,.55)" : "rgba(80,40,12,.5)"; ctx.lineWidth = w / k; ctx.stroke(P); };
-
   /* floor shadow */
   ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
   const fl = [proj(0, 0, 0), proj(W, 0, 0), proj(W, D, 0), proj(0, D, 0)].map(q => [ox + k * q[0], oy + k * q[1]]);
   ctx.shadowColor = "rgba(0,0,0,.75)"; ctx.shadowBlur = 28; ctx.shadowOffsetY = 10; ctx.fillStyle = "rgba(0,0,0,.6)";
   ctx.beginPath(); fl.forEach((q, i) => i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1])); ctx.closePath(); ctx.fill(); ctx.restore();
+  (p.type === "chest" ? renderChest : renderLid)(G, M);
+}
+const pathOf = (pt, extra) => { const P = new Path2D(polyD(pt.pts)); (pt.holes || []).concat(extra || []).forEach(h => P.addPath(new Path2D(polyD(h)))); return P; };
 
-  /* left wall: top edge and inner face above the lid */
+function renderLid(G, M){
+  const {ctx, face, wood, edge, burn, outline} = G, {p, parts, eng} = M, {t, c, W, D, H, m, Hf, Hb, Wl, Dl} = p;
   face([0, 0, H], AX, AY); edge(0, 0, t, D, true);
   face([t, 0, H], AY, [0, 1]); { const P = new Path2D(); P.rect(0, 0, D, m); wood(P, "rgba(20,10,4,.42)"); }
-
-  /* lid (top), V = 0 at the back */
   face([c, Dl, H - m], AX, [-AY[0], -AY[1]]);
   { const P = new Path2D(); P.rect(t, 0, Wl - 2 * t, Dl); wood(P, "rgba(255,240,215,.04)"); ctx.save(); ctx.clip(P);
     burn(eng.lid.pat, "evenodd"); burn(eng.lid.text);
     const g = ctx.createLinearGradient(t, 0, t + m * 2.5, 0); g.addColorStop(0, "rgba(0,0,0,.35)"); g.addColorStop(1, "rgba(0,0,0,0)");
     ctx.fillStyle = g; ctx.fillRect(t, 0, m * 2.5, Dl);
     ctx.fillStyle = "rgba(0,0,0,.55)"; ctx.fillRect(t, 0, Wl - 2 * t, .5); ctx.restore(); outline(P, 1); }
-
-  /* front plane (Y = 0): x = X, y = down from the top */
   face([0, 0, H], AX, [0, 1]);
   edge(0, 0, t, H); edge(W - t, 0, t, H); edge(0, H - t, W, t); edge(t + c, m, Wl - 2 * t, t, true);
   ctx.translate(0, H - Hf);
   { const P = new Path2D(polyD(parts.front.pts)); wood(P, "rgba(0,0,0,.08)"); burn(eng.front.text); outline(P, 1); }
-
-  /* right wall: top edge, then the outside face with the hinge */
   face([W - t, 0, H], AX, AY); edge(0, 0, t, D, true);
   face([W, 0, H], AY, [0, 1]);
   edge(0, H - Hf, t, Hf); edge(D - t, H - Hb, t, Hb); edge(0, H - t, D, t);
@@ -536,6 +702,122 @@ function render(cv, M, img){
     ctx.fillStyle = "rgba(8,4,2,.92)"; ctx.beginPath(); ctx.arc(hx, hy, hr, 0, TAU); ctx.fill();
     edge(hx - p.wp / 2, hy - t / 2, p.wp, t, true); }
 }
+
+function renderChest(G, M){
+  const {ctx, face, wood, edge, burn, outline, dark} = G, {p, parts, eng} = M, {t, W, D, H, floors, Wd, Dd, Hd, xr, c, hr} = p;
+  /* top */
+  face([0, D, H], AX, [-AY[0], -AY[1]]); edge(0, 0, W, D, true);
+  { const P = pathOf(parts.top); wood(P, "rgba(255,240,215,.04)", "evenodd"); ctx.save(); ctx.clip(P, "evenodd");
+    burn(eng.top.pat, "evenodd"); burn(eng.top.text); ctx.restore(); outline(P, 1); }
+  /* right side with the shelf tabs showing through */
+  face([W, 0, H], AY, [0, 1]);
+  edge(D - t, 0, t, H); edge(0, 0, D, t); edge(0, H - t, D, t);
+  parts.side.holes.forEach(h => edge(h[0][0], h[0][1], h[1][0] - h[0][0], h[2][1] - h[0][1], true));
+  { const P = pathOf(parts.side); wood(P, "rgba(15,7,2,.3)", "evenodd"); outline(P, 1); }
+  /* front: the frame, the bays and the drawers */
+  face([0, 0, H], AX, [0, 1]);
+  dark(0, 0, W, H);
+  floors.forEach(z => { [xr, W - xr].forEach(x => { edge(x - t / 2, H - z - hr, t, hr); dark(x - t / 2, H - z - hr, t, hr, .35); }); });
+  edge(0, 0, t, H); edge(W - t, 0, t, H); edge(0, 0, W, t); edge(0, H - t, W, t);
+  parts.shelves.forEach(s => edge(t, H - s.z, W - 2 * t, t));
+  const top = parts.drawers.length - 1, pull = PULL(p);
+  const drawerFront = (d, x, y) => {
+    ctx.save(); ctx.translate(x, y);
+    dark(0, 0, Wd, Hd); edge(0, 0, t, Hd); edge(Wd - t, 0, t, Hd); edge(0, Hd - t, Wd, t);
+    const P = new Path2D(polyD(d.front.pts)); wood(P, "rgba(0,0,0,.06)");
+    if(d.k === parts.drawers.length - 1 && eng.front.text) burn(eng.front.text);
+    outline(P, 1); ctx.restore();
+  };
+  parts.drawers.forEach((d, i) => { if(i !== top) drawerFront(d, t + c, H - d.z - Hd); });
+  /* the top drawer is pulled out */
+  const d = parts.drawers[top], z0 = d.z, Xl = t + c, Xr = Xl + Wd, Y0 = -pull;
+  face([Xl, Y0, z0 + t], AX, AY); { const P = new Path2D(); P.rect(t, t, Wd - 2 * t, pull - t); wood(P, "rgba(25,12,4,.45)"); }
+  face([Xl + t, Y0, z0 + Hd], AY, [0, 1]); { const P = new Path2D(); P.rect(t, 0, pull - t, Hd - t); wood(P, "rgba(25,12,4,.55)"); }
+  face([Xr, Y0, z0 + Hd], AY, [0, 1]);
+  ctx.save(); ctx.beginPath(); ctx.rect(0, -1, pull, Hd + 2); ctx.clip();
+  edge(0, 0, t, Hd); edge(0, Hd - t, pull, t);
+  { const P = new Path2D(polyD(d.side.pts)); wood(P, "rgba(15,7,2,.3)"); outline(P, 1); } ctx.restore();
+  face([Xl, Y0, z0 + Hd], AX, AY);
+  edge(0, 0, t, pull, true); edge(Wd - t, 0, t, pull, true);
+  edge(0, 0, Wd / 2 - p.pull, t, true); edge(Wd / 2 + p.pull, 0, Wd / 2 - p.pull, t, true);
+  face([0, Y0, H], AX, [0, 1]); drawerFront(d, Xl, H - z0 - Hd);
+}
+
+/* ---------- inside view: drag the dividers ---------- */
+const inBox = $("#bxIn");
+function renderInside(){
+  if(S.type !== "lid") return;
+  const p = params(); buildParts(p);
+  const {t, W, D} = p, Wi = W - 2 * t, Di = D - 2 * t, fs = clamp(Math.max(W, D) * .035, 3, 9), hw = Math.max(t * 3, Math.max(W, D) * .045);
+  const mL = 4, mT = 4, mR = fs * 4.6, mB = fs * 3.4, Y = y => D - y;      /* front at the bottom */
+  let s = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${-mL} ${-mT} ${W + mL + mR} ${D + mT + mB}" role="img" style="font-size:${fs}px">` +
+    `<rect class="iw" x="0" y="0" width="${W}" height="${D}" rx=".6"/><rect class="ifl" x="${t}" y="${t}" width="${Wi}" height="${Di}"/>`;
+  p.xs.forEach(x => { s += `<rect class="idv" x="${t + x - t / 2}" y="${t}" width="${t}" height="${Di}"/>`; });
+  p.ys.forEach(y => { s += `<rect class="idv" x="${t}" y="${Y(t + y) - t / 2}" width="${Wi}" height="${t}"/>`; });
+  const cx = [0].concat(p.xs, [Wi]), cy = [0].concat(p.ys, [Di]);
+  for(let i = 0; i < cx.length - 1; i++){ const a = cx[i] + (i ? t / 2 : 0), b = cx[i + 1] - (i < cx.length - 2 ? t / 2 : 0);
+    s += `<text class="ilb" x="${t + (a + b) / 2}" y="${D + fs * 1.35}" text-anchor="middle">${f2(b - a)}</text>`; }
+  for(let j = 0; j < cy.length - 1; j++){ const a = cy[j] + (j ? t / 2 : 0), b = cy[j + 1] - (j < cy.length - 2 ? t / 2 : 0);
+    s += `<text class="ilb" x="${W + fs * .5}" y="${Y(t + (a + b) / 2) + fs * .35}">${f2(b - a)}</text>`; }
+  s += `<text class="ifr" x="${W / 2}" y="${D + fs * 2.9}" text-anchor="middle">${KD.esc(KD.t("in_front"))}</text>`;
+  p.xs.forEach((x, i) => { s += `<g class="ih" data-k="v${i}"><rect x="${t + x - hw / 2}" y="${t}" width="${hw}" height="${Di}"/><circle cx="${t + x}" cy="${D - t - Math.min(Di * .14, 14)}" r="${hw * .32}"/></g>`; });
+  p.ys.forEach((y, j) => { s += `<g class="ih ihh" data-k="h${j}"><rect x="${t}" y="${Y(t + y) - hw / 2}" width="${Wi}" height="${hw}"/><circle cx="${W - t - Math.min(Wi * .14, 14)}" cy="${Y(t + y)}" r="${hw * .32}"/></g>`; });
+  if(!p.xs.length && !p.ys.length) s += `<text class="ilb" x="${W / 2}" y="${D / 2}" text-anchor="middle">${KD.esc(KD.t("dv_none"))}</text>`;
+  inBox.innerHTML = s + `</svg>`;
+}
+let drag = null;
+inBox.addEventListener("pointerdown", e => {
+  const g = e.target.closest("[data-k]"); if(!g) return;
+  e.preventDefault(); drag = {kind:g.dataset.k[0], i:+g.dataset.k.slice(1)}; inBox.setPointerCapture(e.pointerId); inBox.classList.add("drag");
+});
+inBox.addEventListener("pointermove", e => {
+  if(!drag) return;
+  const svg = inBox.querySelector("svg"), pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY;
+  const q = pt.matrixTransform(svg.getScreenCTM().inverse()), t = S.t;
+  if(drag.kind === "v"){ const Li = S.W - 2 * t; S.dv[drag.i] = (q.x - t) / Li; S.dv = divPos(S.dv, Li, t).map(v => v / Li); }
+  else { const Li = S.D - 2 * t; S.dh[drag.i] = (S.D - q.y - t) / Li; S.dh = divPos(S.dh, Li, t).map(v => v / Li); }
+  renderInside(); compInputs(); schedule();
+});
+const endDrag = () => { drag = null; inBox.classList.remove("drag"); };
+inBox.addEventListener("pointerup", endDrag); inBox.addEventListener("pointercancel", endDrag);
+
+/* compartment size inputs */
+function compInputs(){
+  const t = S.t;
+  [["dv", S.W - 2 * t, "#bxCw"], ["dh", S.D - 2 * t, "#bxCd"]].forEach(([key, Li, sel]) => {
+    const box = $(sel), pos = divPos(S[key], Li, t), n = pos.length, edges = [0].concat(pos, [Li]);
+    $("#" + key + "N").textContent = n;
+    box.closest(".bx-cmp").hidden = !n;
+    if(!n){ box.innerHTML = ""; return; }
+    const sizes = edges.slice(0, -1).map((a, i) => f2(edges[i + 1] - a - (i ? t / 2 : 0) - (i < n ? t / 2 : 0)));
+    if(box.contains(document.activeElement) && box.children.length === n + 1){
+      Array.from(box.children).forEach((el, i) => { if(el !== document.activeElement) el.value = sizes[i]; }); return;
+    }
+    box.innerHTML = sizes.map((v, i) => `<input type="number" inputmode="decimal" step="0.5" min="${MINC}" value="${v}" data-i="${i}" aria-label="${i + 1}"${i === n ? " readonly tabindex=\"-1\"" : ""}>`).join("");
+  });
+}
+function setComp(key, i, v){
+  const t = S.t, Li = (key === "dv" ? S.W : S.D) - 2 * t, pos = divPos(S[key], Li, t), n = pos.length;
+  const sizes = [0].concat(pos, [Li]).slice(0, -1).map((a, j, arr) => (j < n ? pos[j] : Li) - a - (j ? t / 2 : 0) - (j < n ? t / 2 : 0));
+  const rest = sizes.reduce((s, x, j) => j === i || j === n ? s : s + x, 0);
+  sizes[i] = clamp(v, MINC, Li - n * t - rest - MINC);
+  let acc = 0; const out = [];
+  for(let j = 0; j < n; j++){ acc += sizes[j] + (j ? t : t / 2); out.push(acc); }
+  S[key] = out.map(x => x / Li);
+}
+["#bxCw", "#bxCd"].forEach((sel, k) => $(sel).addEventListener("change", e => {
+  const el = e.target; if(!el.dataset.i) return;
+  const v = parseFloat(String(el.value).replace(",", ".")); if(!(v > 0)) { compInputs(); return; }
+  setComp(k ? "dh" : "dv", +el.dataset.i, v); compInputs(); renderInside(); schedule();
+}));
+function setCount(key, n){
+  const t = S.t, Li = (key === "dv" ? S.W : S.D) - 2 * t;
+  n = clamp(n, 0, maxDiv(Li, t)); S[key] = evenFr(n, Li, t);
+  compInputs(); if(n) setView("in"); else renderInside(); schedule();
+}
+document.querySelectorAll("[data-cnt]").forEach(b => b.addEventListener("click", () => {
+  const [key, d] = b.dataset.cnt.split(":"); setCount(key, S[key].length + +d);
+}));
 
 /* ---------- UI ---------- */
 const stage = $("#bxStage"), cv = $("#bxCanvas"), plan = $("#bxPlan"), sizeEl = $("#bxSize"), loadEl = $("#bxLoad");
@@ -546,10 +828,15 @@ function icon(key){
   return `<svg viewBox="0 0 60 60" aria-hidden="true"><rect x="1.5" y="1.5" width="57" height="57" rx="2"/>` +
          (art.polys.length ? `<path fill-rule="evenodd" d="${art.polys.map(polyD).join("")}"/>` : "") + `</svg>`;
 }
+const POS_KEY = k => S.type === "chest" ? {lidb:"pos_tb", lidc:"pos_tc", front:"pos_dr", bottom:"pos_bottom"}[k] : "pos_" + k;
 function buildOptions(){
   const radio = (name, v, cur) => `<input type="radio" name="${name}" value="${v}"${v === cur ? " checked" : ""}>`;
+  $("#bxTypes").innerHTML = [["lid", "M6 18H42V42H6Z M6 18L10 6H46L42 18 M42 42L46 30V6"], ["chest", "M6 6H42V42H6Z M6 18H42 M6 30H42 M20 12H28 M20 24H28 M20 36H28"]].map(([k, d]) =>
+    `<label class="kc-opt">${radio("type", k, S.type)}<span class="box"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="${d}"/></svg><span data-i18n="ty_${k}"></span></span></label>`).join("");
   $("#bxForms").innerHTML = [["sq", "M8 8H40V40H8Z"], ["rect", "M2 13H46V35H2Z"]].map(([k, d]) =>
     `<label class="kc-opt">${radio("form", k, S.form)}<span class="box"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="${d}"/></svg><span data-i18n="f_${k}"></span></span></label>`).join("");
+  $("#bxDrs").innerHTML = [2, 3].map(v =>
+    `<label class="kc-opt bx-pos">${radio("drawers", String(v), String(S.drawers))}<span class="box"><span data-i18n="dr${v}"></span></span></label>`).join("");
   $("#bxPly").innerHTML = [2, 3].map(v =>
     `<label class="kc-opt bx-ply">${radio("t", String(v), String(S.t))}<span class="box"><i style="height:${v * 3}px"></i><span data-i18n="ply${v}"></span></span></label>`).join("");
   $("#bxWoods").innerHTML = Object.keys(WOODS).map(k =>
@@ -557,9 +844,27 @@ function buildOptions(){
   $("#bxPats").innerHTML = PATTERNS.map(k =>
     `<label class="kc-opt bx-pat">${radio("pat", k, S.pat)}<span class="box">${icon(k)}<span data-i18n="p_${k}"></span></span></label>`).join("");
   $("#bxPos").innerHTML = POS.map(k =>
-    `<label class="kc-opt bx-pos">${radio("pos", k, S.pos)}<span class="box"><span data-i18n="pos_${k}"></span></span></label>`).join("");
+    `<label class="kc-opt bx-pos">${radio("pos", k, S.pos)}<span class="box"><span data-i18n="${POS_KEY(k)}" data-pos="${k}"></span></span></label>`).join("");
   $("#bxFonts").innerHTML = Object.keys(FONTS).map(k =>
     `<label class="kc-opt kc-font">${radio("font", k, S.font)}<span class="box"><b style="font-family:'${FONTS[k].css}'">Karlo Абв</b><span data-i18n="f_${k}"></span></span></label>`).join("");
+}
+/* show what belongs to the chosen type */
+function applyType(){
+  const chest = S.type === "chest";
+  ["type", "drawers", "t", "form"].forEach(n => document.querySelectorAll(`input[name=${n}]`).forEach(r => { r.checked = r.value === String(S[n]); }));
+  document.querySelectorAll("[data-for]").forEach(el => { el.hidden = el.dataset.for !== S.type; });
+  document.querySelectorAll("[data-pos]").forEach(el => { const k = POS_KEY(el.dataset.pos); el.dataset.i18n = k; el.textContent = KD.t(k); });
+  $("#bxPatL").dataset.i18n = chest ? "b_pat_top" : "b_pat"; $("#bxPatL").textContent = KD.t($("#bxPatL").dataset.i18n);
+  if(chest && view === "in") setView("3d");
+  if(chest) S.H = Math.max(S.H, chestMinH(S.drawers, S.t));
+  syncInputs();
+}
+function setView(v){
+  view = v;
+  document.querySelectorAll("[data-view]").forEach(x => x.setAttribute("aria-pressed", String(x.dataset.view === v)));
+  stage.classList.toggle("plan", v !== "3d"); cv.hidden = v !== "3d"; plan.hidden = v !== "plan"; inBox.hidden = v !== "in";
+  if(v === "in") renderInside();
+  schedule();
 }
 
 function fitCanvas(){
@@ -567,6 +872,7 @@ function fitCanvas(){
   const w = Math.round(r.width * dpr), h = Math.round(r.height * dpr);
   if(w && h && (cv.width !== w || cv.height !== h)){ cv.width = w; cv.height = h; }
 }
+const fmt = v => String(f2(+v.toFixed(1))).replace(".", KD.lang === "en" ? "." : ",");
 
 async function update(){
   let font = null;
@@ -575,28 +881,41 @@ async function update(){
   loadEl.hidden = true;
   const M = model(font);
   current = {M, img};
-  if(view === "3d"){ fitCanvas(); render(cv, M, img); } else plan.innerHTML = planSVG(M);
-  sizeEl.textContent = `${S.W} × ${S.D} × ${S.H} mm`;
+  if(view === "3d"){ fitCanvas(); render(cv, M, img); } else if(view === "plan") plan.innerHTML = planSVG(M); else renderInside();
   const p = M.p;
-  $("#bxInner").textContent = `${f2(p.W - 2 * p.t)} × ${f2(p.D - 2 * p.t)} × ${f2(p.Hf - p.t)} mm`;
+  sizeEl.textContent = `${S.W} × ${S.D} × ${p.H} mm`;
+  $("#bxInner").textContent = p.type === "chest" ? `${fmt(p.Wd - 2 * p.t)} × ${fmt(p.Dd - 2 * p.t)} × ${fmt(p.Hd - p.t)} mm`
+                                                 : `${fmt(p.W - 2 * p.t)} × ${fmt(p.D - 2 * p.t)} × ${fmt(p.Hf - p.t)} mm`;
+  $("#bxInnerL").dataset.i18n = p.type === "chest" ? "inner_dr" : "inner"; $("#bxInnerL").textContent = KD.t($("#bxInnerL").dataset.i18n);
+  const mh = $("#bxMinH");
+  mh.textContent = p.type === "chest" ? KD.t("min_h").replace("{n}", p.n).replace("{h}", chestMinH(p.n, p.t)) : "";
   const info = $("#bxTextInfo");
   if(M.text.d){
-    const h = M.text.h.toFixed(1).replace(".", KD.lang === "en" ? "." : ",");
-    info.innerHTML = `${KD.esc(KD.t("letters"))}: <b>${h} mm</b>` + (M.text.h < 2.8 ? `<em>${KD.esc(KD.t("small"))}</em>` : "") +
+    info.innerHTML = `${KD.esc(KD.t("letters"))}: <b>${fmt(M.text.h)} mm</b>` + (M.text.h < 2.8 ? `<em>${KD.esc(KD.t("small"))}</em>` : "") +
       (M.part === "bottom" ? `<span>${KD.esc(KD.t("bot_note"))}</span>` : "");
   }else info.textContent = "";
   summary();
 }
 const schedule = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(update); };
 
+function comps(key){
+  const t = S.t, Li = (key === "dv" ? S.W : S.D) - 2 * t, pos = divPos(S[key], Li, t), e = [0].concat(pos, [Li]), n = pos.length;
+  return e.slice(0, -1).map((a, i) => f2(e[i + 1] - a - (i ? t / 2 : 0) - (i < n ? t / 2 : 0)));
+}
 function describe(lang){
-  const t = k => (T[lang] || T.en)[k];
-  return `${t("box")} ${S.W}×${S.D}×${S.H} mm · ${t("b_ply").toLowerCase()} ${S.t} mm · ${t("w_" + S.wood)} · ${t("p_" + S.pat)}` +
-    (S.text.trim() ? ` · «${S.text.trim()}» (${t("pos_" + S.pos)}, ${t("f_" + S.font)})` : ` · ${t("no_text")}`);
+  const t = k => (T[lang] || T.en)[k], chest = S.type === "chest", H = chest ? Math.max(S.H, chestMinH(S.drawers, S.t)) : S.H;
+  let s = `${t(chest ? "chest" : "box")} ${S.W}×${S.D}×${H} mm · ${t("b_ply").toLowerCase()} ${S.t} mm · ${t("w_" + S.wood)} · ${t("p_" + S.pat)}`;
+  if(chest) s += ` · ${t("dr" + S.drawers)}`;
+  else if(S.dv.length || S.dh.length){
+    const part = (key, lbl) => S[key].length ? `${t(lbl)}: ${S[key].length} (${comps(key).join(" / ")} mm)` : "";
+    s += ` · ${t("b_div").toLowerCase()}: ` + [part("dv", "dv_v"), part("dh", "dv_h")].filter(Boolean).join(", ");
+  }
+  const pk = chest ? {lidb:"pos_tb", lidc:"pos_tc", front:"pos_dr", bottom:"pos_bottom"}[S.pos] : "pos_" + S.pos;
+  return s + (S.text.trim() ? ` · «${S.text.trim()}» (${t(pk)}, ${t("f_" + S.font)})` : ` · ${t("no_text")}`);
 }
 function summary(){
   const el = $("#bxSum"); if(!el) return;
-  el.innerHTML = `<b>${S.text.trim() ? "«" + KD.esc(S.text.trim()) + "»" : KD.esc(KD.t("box"))}</b><span>${KD.esc(describe(KD.lang))}</span>`;
+  el.innerHTML = `<b>${S.text.trim() ? "«" + KD.esc(S.text.trim()) + "»" : KD.esc(KD.t(S.type === "chest" ? "chest" : "box"))}</b><span>${KD.esc(describe(KD.lang))}</span>`;
 }
 
 function pngData(){
@@ -610,21 +929,22 @@ function pngData(){
 
 /* size inputs */
 const inputs = {W:$("#bxW"), D:$("#bxD"), H:$("#bxH")};
+const lim = k => k === "H" && S.type === "chest" ? [chestMinH(S.drawers, S.t), LIM.H[1]] : LIM[k];
 function syncInputs(){
-  Object.keys(inputs).forEach(k => { inputs[k].value = S[k]; });
+  Object.keys(inputs).forEach(k => { inputs[k].value = S[k]; inputs[k].min = lim(k)[0]; inputs[k].max = lim(k)[1]; });
   inputs.D.disabled = S.form === "sq";
   inputs.D.closest("label").classList.toggle("off", S.form === "sq");
 }
+const sizeChanged = () => { compInputs(); if(view === "in") renderInside(); schedule(); };
 Object.keys(inputs).forEach(k => {
-  const el = inputs[k], [a, b] = LIM[k];
-  el.min = a; el.max = b;
+  const el = inputs[k];
   el.addEventListener("input", () => {
-    const v = Math.round(parseFloat(el.value));
-    if(v >= a && v <= b){ S[k] = v; if(S.form === "sq" && k === "W"){ S.D = v; inputs.D.value = v; } schedule(); }
+    const v = Math.round(parseFloat(el.value)), [a, b] = lim(k);
+    if(v >= a && v <= b){ S[k] = v; if(S.form === "sq" && k === "W"){ S.D = v; inputs.D.value = v; } sizeChanged(); }
   });
   el.addEventListener("change", () => {
-    const v = clamp(Math.round(parseFloat(el.value) || S[k]), a, b);
-    S[k] = v; if(S.form === "sq" && k === "W") S.D = v; syncInputs(); schedule();
+    const [a, b] = lim(k), v = clamp(Math.round(parseFloat(el.value) || S[k]), a, b);
+    S[k] = v; if(S.form === "sq" && k === "W") S.D = v; syncInputs(); sizeChanged();
   });
 });
 
@@ -646,7 +966,7 @@ form.addEventListener("submit", async e => {
   if(!current) return;
   if(val("website")){ done(""); return; }
 
-  const btn = $("#kcSend"), label = $("span", btn);
+  const btn = $("#kcSend"), label = $("span", btn), chest = S.type === "chest", H = current.M.p.H;
   btn.disabled = true; label.textContent = KD.t("o_sending");
   const client = val("comment");
   const payload = {
@@ -654,10 +974,11 @@ form.addEventListener("submit", async e => {
     street:val("street"), zip:val("zip"), city:val("city"), country:val("country"),
     qty:Math.max(1, Math.min(500, parseInt(val("qty"), 10) || 1)),
     comment:describe("ru") + (client ? "\n— " + client : ""),
-    shape:"box", shape_name:T.ru.box + " " + (S.form === "sq" ? T.ru.f_sq : T.ru.f_rect).toLowerCase(),
+    shape:"box", shape_name:chest ? T.ru.chest : T.ru.box + " " + (S.form === "sq" ? T.ru.f_sq : T.ru.f_rect).toLowerCase(),
     font:S.font, font_name:FONTS[S.font].name, wood:S.wood, wood_name:KD.t("w_" + S.wood),
-    line1:KD.t("ord_l1").slice(0, 14), line2:`${S.W}×${S.D}×${S.H} mm`.slice(0, 14), size_mm:`${S.W}x${S.D}x${S.H}`,
-    box:{w:S.W, d:S.D, h:S.H, ply:S.t, pattern:S.pat, text:S.text.trim(), position:S.pos},
+    line1:KD.t(chest ? "ord_ch" : "ord_l1").slice(0, 14), line2:`${S.W}×${S.D}×${H} mm`.slice(0, 14), size_mm:`${S.W}x${S.D}x${H}`,
+    box:{type:S.type, w:S.W, d:S.D, h:H, ply:S.t, pattern:S.pat, text:S.text.trim(), position:S.pos,
+         drawers:chest ? S.drawers : 0, compartments_w:chest ? [] : comps("dv"), compartments_d:chest ? [] : comps("dh")},
     svg:laserSVG(current.M), png:pngData(), lang:KD.lang, page:location.href, website:""
   };
   try{
@@ -687,25 +1008,24 @@ form.elements.country.addEventListener("input", () => { countryTouched = true; }
 buildOptions(); syncInputs();
 document.addEventListener("change", e => {
   const t = e.target;
-  if(t.name === "form"){ S.form = t.value; if(S.form === "sq") S.D = S.W; else if(S.D === S.W) S.D = Math.max(LIM.D[0], Math.round(S.W * .6)); syncInputs(); schedule(); }
-  else if(t.name === "t"){ S.t = +t.value; schedule(); }
+  if(t.name === "form"){ S.form = t.value; if(S.form === "sq") S.D = S.W; else if(S.D === S.W) S.D = Math.max(LIM.D[0], Math.round(S.W * .6)); syncInputs(); sizeChanged(); }
+  else if(t.name === "type"){ S.type = t.value; applyType(); sizeChanged(); }
+  else if(t.name === "drawers" || t.name === "t"){ S[t.name] = +t.value; if(S.type === "chest") S.H = Math.max(S.H, chestMinH(S.drawers, S.t)); syncInputs(); sizeChanged(); }
   else if(["wood", "pat", "pos", "font"].includes(t.name)){ S[t.name] = t.value; schedule(); }
 });
 const txt = $("#bxText"), cnt = $("#bxCnt");
 txt.value = S.text; cnt.textContent = S.text.length + "/" + MAX_CHARS;
 txt.addEventListener("input", () => { S.text = txt.value; cnt.textContent = txt.value.length + "/" + MAX_CHARS; schedule(); });
-document.querySelectorAll("[data-view]").forEach(b => b.addEventListener("click", () => {
-  view = b.dataset.view;
-  document.querySelectorAll("[data-view]").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
-  stage.classList.toggle("plan", view === "plan"); cv.hidden = view === "plan"; plan.hidden = view !== "plan"; schedule();
-}));
+document.querySelectorAll("[data-view]").forEach(b => b.addEventListener("click", () => setView(b.dataset.view)));
 if("ResizeObserver" in window) new ResizeObserver(() => { if(view === "3d") schedule(); }).observe(stage); else addEventListener("resize", schedule);
-KD.onLang(() => { if(!countryTouched) form.elements.country.value = KD.t("country_def"); schedule(); });
+KD.onLang(() => { if(!countryTouched) form.elements.country.value = KD.t("country_def"); if(view === "in") renderInside(); schedule(); });
 KD.page(T);
+applyType(); compInputs();
 update();
 setTimeout(() => Object.keys(FONTS).forEach(k => loadFont(k).catch(() => {})), 1200);
 
 /* for testing from the console */
 window.BX = {svg:() => current && laserSVG(current.M), plan:() => current && planSVG(current.M), png:() => current && pngData(),
-  state:S, model:() => current && current.M, params, buildParts, lidArt, PATTERNS, CORNER, FULL, set:(o) => { Object.assign(S, o); syncInputs(); return update(); }};
+  state:S, model:() => current && current.M, params, cparams, buildParts, chestParts, lidArt, PATTERNS, CORNER, FULL, offsetPoly, setView, setCount,
+  set:(o) => { Object.assign(S, o); applyType(); compInputs(); if(view === "in") renderInside(); return update(); }};
 })();

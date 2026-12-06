@@ -567,3 +567,34 @@ a.cr-card:hover .ar,.cr-go:hover .ar{width:40px}
 .nav a{white-space:nowrap}
 @media(max-width:1440px){.nav{gap:clamp(14px,1.5vw,30px)}.nav a{letter-spacing:.16em}}
 @media(max-width:959px){.bx-stage{aspect-ratio:auto}}
+/* box builder: dividers and inside view */
+.bx-views button[hidden]{display:none}
+.bx-inside{touch-action:none;user-select:none;-webkit-user-select:none}
+.bx-inside svg{font-family:var(--fb)}
+.bx-inside .iw{fill:#8a5d36}
+.bx-inside .ifl{fill:#e6cfa4}
+.bx-inside .idv{fill:#a8733f}
+.bx-inside .ih rect{fill:transparent;cursor:ew-resize}
+.bx-inside .ihh rect{cursor:ns-resize}
+.bx-inside .ih circle{fill:var(--gold);stroke:#fff;stroke-width:.6;cursor:grab;transition:r .2s}
+.bx-inside.drag .ih circle{cursor:grabbing}
+.bx-inside .ilb{fill:#4a3826;font-weight:600}
+.bx-inside .ifr{fill:#8b7660;letter-spacing:.2em;text-transform:uppercase;font-size:.8em}
+.bx-cnts{display:grid;gap:12px}
+.bx-cnt{display:flex;align-items:center;gap:12px;padding:10px 12px 10px 18px;border:1px solid var(--line2);border-radius:14px}
+.bx-cnt>span{flex:1;display:grid;gap:4px}
+.bx-cnt b{font-weight:500;color:var(--ww);font-size:15px}
+.bx-cnt small{font-size:12px;color:var(--gray)}
+.bx-cnt button{width:40px;height:40px;border-radius:50%;border:1px solid var(--line2);background:none;color:var(--ww);font-size:20px;line-height:1;cursor:pointer;transition:border-color .3s,color .3s}
+.bx-cnt button:hover{border-color:var(--gold);color:var(--gold)}
+.bx-cnt output{min-width:1.6em;text-align:center;font:500 18px/1 var(--fb);color:var(--gold);font-variant-numeric:tabular-nums}
+.bx-cmp{margin-top:18px;display:grid;gap:8px}
+.bx-cmp[hidden]{display:none}
+.bx-cmp small{font:600 10.5px/1 var(--fb);letter-spacing:.18em;text-transform:uppercase;color:var(--gray)}
+.bx-cmpi{display:flex;flex-wrap:wrap;gap:8px}
+.bx-cmpi input{width:74px;background:none;color:var(--ww);font-family:var(--fb);-moz-appearance:textfield;padding:9px 10px;border:1px solid var(--line2);border-radius:10px;font-size:15px;text-align:center;font-variant-numeric:tabular-nums}
+.bx-cmpi input[readonly]{opacity:.55;border-style:dashed}
+.bx-minh{display:block;color:var(--gold);margin-top:4px}
+.bx-minh:empty{display:none}
+fieldset[hidden],.note[hidden]{display:none}
+.bx-cmpi input:focus{outline:none;border-color:var(--gold)}.bx-cmpi input::-webkit-inner-spin-button{-webkit-appearance:none}
