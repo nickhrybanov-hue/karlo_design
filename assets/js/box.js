@@ -15,7 +15,7 @@ const $ = (s, r = document) => r.querySelector(s);
 
 /* ---------- texts ---------- */
 const T = {
-en:{as_t:"How should we send it?",as_kit:"I'll assemble it",as_kit_d:"A kit of laser-cut parts with a printed guide. Goes together without glue — the joints are tight.",as_ready:"Assembled",as_ready_d:"We assemble and check it, and send you the finished box.",as_view:"See the assembly guide",e_asm:"Please choose: a kit to assemble yourself or assembled.",as_kit_s:"kit of parts, client assembles (+ guide)",as_ready_s:"assembled",g_lid:"Tap the lid",g_dr:"Tap a drawer",g_rot:"Drag to turn",g_open:"Open",g_close:"Close",b_type:"Type",ty_lid:"Hinged lid",ty_chest:"With drawers",b_dr:"Drawers",dr2:"2 drawers",dr3:"3 drawers",dr_note:"The drawers pull out to the front and slide on thin 3 mm rails. Everything goes together with tight finger joints and slots — no glue or screws needed.",min_h:"For {n} drawers the height starts at {h} mm.",b_div:"Dividers",dv_v:"Vertical",dv_vs:"front to back",dv_h:"Horizontal",dv_hs:"left to right",dv_hint:"Drag the dividers with your finger in the «Inside» view, or type the size of each compartment.",cmp_w:"Compartments across, mm",cmp_d:"Compartments front to back, mm",v_in:"Inside",in_front:"front",dv_none:"Add dividers to plan the inside",pos_tb:"Top, bottom",pos_tc:"Top, centre",pos_dr:"Top drawer",b_pat_top:"Pattern on top",inner_dr:"Inside a drawer",chest:"Chest of drawers",ord_ch:"Chest",kick:"Karlo Production · Box builder",h1:"Create your own <em>box</em>",
+en:{tb_shape:"Shape",tb_size:"Size",tb_mat:"Material",tb_in:"Inside",tb_pat:"Pattern",tb_text:"Text",tb_prev:"Back",tb_next:"Next",tb_tip:"More about it",as_t:"How should we send it?",as_kit:"I'll assemble it",as_kit_d:"A kit of laser-cut parts with a printed guide. Goes together without glue — the joints are tight.",as_ready:"Assembled",as_ready_d:"We assemble and check it, and send you the finished box.",as_view:"See the assembly guide",e_asm:"Please choose: a kit to assemble yourself or assembled.",as_kit_s:"kit of parts, client assembles (+ guide)",as_ready_s:"assembled",g_lid:"Tap the lid",g_dr:"Tap a drawer",g_rot:"Drag to turn",g_open:"Open",g_close:"Close",b_type:"Type",ty_lid:"Hinged lid",ty_chest:"With drawers",b_dr:"Drawers",dr2:"2 drawers",dr3:"3 drawers",dr_note:"The drawers pull out to the front and slide on thin 3 mm rails. Everything goes together with tight finger joints and slots — no glue or screws needed.",min_h:"For {n} drawers the height starts at {h} mm.",b_div:"Dividers",dv_v:"Vertical",dv_vs:"front to back",dv_h:"Horizontal",dv_hs:"left to right",dv_hint:"Drag the dividers with your finger in the «Inside» view, or type the size of each compartment.",cmp_w:"Compartments across, mm",cmp_d:"Compartments front to back, mm",v_in:"Inside",in_front:"front",dv_none:"Add dividers to plan the inside",pos_tb:"Top, bottom",pos_tc:"Top, centre",pos_dr:"Top drawer",b_pat_top:"Pattern on top",inner_dr:"Inside a drawer",chest:"Chest of drawers",ord_ch:"Chest",kick:"Karlo Production · Box builder",h1:"Create your own <em>box</em>",
  lead:"Choose a box with a hinged lid or a chest with drawers, set the size, dividers and a pattern, add your words. We cut and engrave it with a laser in Tampere and send it to you.",
  n_build:"Builder",n_order:"Order",
  b_form:"Shape",f_sq:"Square",f_rect:"Rectangular",
@@ -40,7 +40,7 @@ en:{as_t:"How should we send it?",as_kit:"I'll assemble it",as_kit_d:"A kit of l
  e_req:"Please fill in all fields marked above.",e_email:"Please check your e-mail address.",
  e_consent:"Please confirm consent to data processing.",e_net:"Could not send the order. Please try again or write to us on WhatsApp: +358 40 583 2066.",
  wa_send:"Send via WhatsApp",wa_msg:"Hello! I would like to order a box.",ord_l1:"Box",box:"Box",no_text:"no text"},
-fi:{as_t:"Miten lähetämme?",as_kit:"Kokoan itse",as_kit_d:"Sarja valmiiksi leikattuja osia ja painettu ohje. Kootaan ilman liimaa — liitokset ovat tiukat.",as_ready:"Koottuna",as_ready_d:"Kokoamme ja tarkistamme sen ja lähetämme valmiin rasian.",as_view:"Katso kokoamisohje",e_asm:"Valitse: kokoatko itse vai koottuna.",as_kit_s:"osasarja, asiakas kokoaa (+ ohje)",as_ready_s:"koottuna",g_lid:"Napauta kantta",g_dr:"Napauta laatikkoa",g_rot:"Pyöritä vetämällä",g_open:"Avaa",g_close:"Sulje",b_type:"Tyyppi",ty_lid:"Saranakansi",ty_chest:"Laatikoilla",b_dr:"Laatikot",dr2:"2 laatikkoa",dr3:"3 laatikkoa",dr_note:"Laatikot vedetään eteenpäin ja ne liukuvat ohuilla 3 mm kiskoilla. Kaikki kootaan tiukoilla sormiliitoksilla ja urilla — ei liimaa eikä ruuveja.",min_h:"{n} laatikolle korkeus on vähintään {h} mm.",b_div:"Väliseinät",dv_v:"Pystysuuntaiset",dv_vs:"edestä taakse",dv_h:"Vaakasuuntaiset",dv_hs:"vasemmalta oikealle",dv_hint:"Siirrä väliseiniä sormella «Sisältä»-näkymässä tai kirjoita lokeroiden koot.",cmp_w:"Lokerot leveyssuunnassa, mm",cmp_d:"Lokerot syvyyssuunnassa, mm",v_in:"Sisältä",in_front:"edessä",dv_none:"Lisää väliseiniä suunnitellaksesi sisätilan",pos_tb:"Kansi, alhaalla",pos_tc:"Kansi, keskellä",pos_dr:"Ylin laatikko",b_pat_top:"Kuvio päällä",inner_dr:"Laatikon sisämitat",chest:"Laatikosto",ord_ch:"Laatikosto",kick:"Karlo Production · Rasian suunnittelu",h1:"Suunnittele oma <em>rasia</em>",
+fi:{tb_shape:"Muoto",tb_size:"Koko",tb_mat:"Materiaali",tb_in:"Sisältä",tb_pat:"Kuvio",tb_text:"Teksti",tb_prev:"Takaisin",tb_next:"Seuraava",tb_tip:"Lisätietoa",as_t:"Miten lähetämme?",as_kit:"Kokoan itse",as_kit_d:"Sarja valmiiksi leikattuja osia ja painettu ohje. Kootaan ilman liimaa — liitokset ovat tiukat.",as_ready:"Koottuna",as_ready_d:"Kokoamme ja tarkistamme sen ja lähetämme valmiin rasian.",as_view:"Katso kokoamisohje",e_asm:"Valitse: kokoatko itse vai koottuna.",as_kit_s:"osasarja, asiakas kokoaa (+ ohje)",as_ready_s:"koottuna",g_lid:"Napauta kantta",g_dr:"Napauta laatikkoa",g_rot:"Pyöritä vetämällä",g_open:"Avaa",g_close:"Sulje",b_type:"Tyyppi",ty_lid:"Saranakansi",ty_chest:"Laatikoilla",b_dr:"Laatikot",dr2:"2 laatikkoa",dr3:"3 laatikkoa",dr_note:"Laatikot vedetään eteenpäin ja ne liukuvat ohuilla 3 mm kiskoilla. Kaikki kootaan tiukoilla sormiliitoksilla ja urilla — ei liimaa eikä ruuveja.",min_h:"{n} laatikolle korkeus on vähintään {h} mm.",b_div:"Väliseinät",dv_v:"Pystysuuntaiset",dv_vs:"edestä taakse",dv_h:"Vaakasuuntaiset",dv_hs:"vasemmalta oikealle",dv_hint:"Siirrä väliseiniä sormella «Sisältä»-näkymässä tai kirjoita lokeroiden koot.",cmp_w:"Lokerot leveyssuunnassa, mm",cmp_d:"Lokerot syvyyssuunnassa, mm",v_in:"Sisältä",in_front:"edessä",dv_none:"Lisää väliseiniä suunnitellaksesi sisätilan",pos_tb:"Kansi, alhaalla",pos_tc:"Kansi, keskellä",pos_dr:"Ylin laatikko",b_pat_top:"Kuvio päällä",inner_dr:"Laatikon sisämitat",chest:"Laatikosto",ord_ch:"Laatikosto",kick:"Karlo Production · Rasian suunnittelu",h1:"Suunnittele oma <em>rasia</em>",
  lead:"Valitse saranakantinen rasia tai laatikosto, aseta koko, väliseinät ja kuvio ja lisää omat sanasi. Leikkaamme ja kaiverramme sen laserilla Tampereella ja lähetämme sen sinulle.",
  n_build:"Suunnittelu",n_order:"Tilaus",
  b_form:"Muoto",f_sq:"Neliö",f_rect:"Suorakulmio",
@@ -65,7 +65,7 @@ fi:{as_t:"Miten lähetämme?",as_kit:"Kokoan itse",as_kit_d:"Sarja valmiiksi lei
  e_req:"Täytä kaikki yllä olevat kentät.",e_email:"Tarkista sähköpostiosoite.",
  e_consent:"Vahvista suostumus tietojen käsittelyyn.",e_net:"Tilauksen lähetys epäonnistui. Yritä uudelleen tai kirjoita meille WhatsAppissa: +358 40 583 2066.",
  wa_send:"Lähetä WhatsAppissa",wa_msg:"Hei! Haluaisin tilata rasian.",ord_l1:"Rasia",box:"Rasia",no_text:"ei tekstiä"},
-ru:{as_t:"Как прислать?",as_kit:"Соберу сам",as_kit_d:"Набор готовых вырезанных деталей и печатная инструкция. Собирается без клея — детали садятся туго.",as_ready:"В сборе",as_ready_d:"Соберём и проверим сами, пришлём готовую коробочку.",as_view:"Посмотреть инструкцию по сборке",e_asm:"Выберите: соберёте сами или прислать в сборе.",as_kit_s:"набор деталей, соберёт сам (+ инструкция)",as_ready_s:"в сборе",g_lid:"Нажми на меня",g_dr:"Нажми на ящик",g_rot:"Крути пальцем",g_open:"Открыть",g_close:"Закрыть",b_type:"Тип",ty_lid:"С откидной крышкой",ty_chest:"С выдвижными ящиками",b_dr:"Ящики",dr2:"2 ящика",dr3:"3 ящика",dr_note:"Ящики выдвигаются вперёд и скользят по тонким направляющим 3 мм. Всё собирается на шипах и пазах с тугой посадкой — без клея и шурупов.",min_h:"Для {n} ящиков высота — от {h} мм.",b_div:"Перегородки",dv_v:"Вертикальные",dv_vs:"спереди назад",dv_h:"Горизонтальные",dv_hs:"слева направо",dv_hint:"Двигайте перегородки пальцем на схеме «Внутри» или впишите размер каждого отсека.",cmp_w:"Отсеки по ширине, мм",cmp_d:"Отсеки по глубине, мм",v_in:"Внутри",in_front:"перед",dv_none:"Добавьте перегородки, чтобы спланировать отсеки",pos_tb:"Верх, снизу",pos_tc:"Верх, по центру",pos_dr:"Верхний ящик",b_pat_top:"Узор сверху",inner_dr:"Ящик внутри",chest:"Шкатулка с ящиками",ord_ch:"Шкатулка",kick:"Karlo Production · Конструктор коробочек",h1:"Создай свою <em>коробочку</em>",
+ru:{tb_shape:"Форма",tb_size:"Размер",tb_mat:"Материал",tb_in:"Внутри",tb_pat:"Узор",tb_text:"Надпись",tb_prev:"Назад",tb_next:"Далее",tb_tip:"Подробнее",as_t:"Как прислать?",as_kit:"Соберу сам",as_kit_d:"Набор готовых вырезанных деталей и печатная инструкция. Собирается без клея — детали садятся туго.",as_ready:"В сборе",as_ready_d:"Соберём и проверим сами, пришлём готовую коробочку.",as_view:"Посмотреть инструкцию по сборке",e_asm:"Выберите: соберёте сами или прислать в сборе.",as_kit_s:"набор деталей, соберёт сам (+ инструкция)",as_ready_s:"в сборе",g_lid:"Нажми на меня",g_dr:"Нажми на ящик",g_rot:"Крути пальцем",g_open:"Открыть",g_close:"Закрыть",b_type:"Тип",ty_lid:"С откидной крышкой",ty_chest:"С выдвижными ящиками",b_dr:"Ящики",dr2:"2 ящика",dr3:"3 ящика",dr_note:"Ящики выдвигаются вперёд и скользят по тонким направляющим 3 мм. Всё собирается на шипах и пазах с тугой посадкой — без клея и шурупов.",min_h:"Для {n} ящиков высота — от {h} мм.",b_div:"Перегородки",dv_v:"Вертикальные",dv_vs:"спереди назад",dv_h:"Горизонтальные",dv_hs:"слева направо",dv_hint:"Двигайте перегородки пальцем на схеме «Внутри» или впишите размер каждого отсека.",cmp_w:"Отсеки по ширине, мм",cmp_d:"Отсеки по глубине, мм",v_in:"Внутри",in_front:"перед",dv_none:"Добавьте перегородки, чтобы спланировать отсеки",pos_tb:"Верх, снизу",pos_tc:"Верх, по центру",pos_dr:"Верхний ящик",b_pat_top:"Узор сверху",inner_dr:"Ящик внутри",chest:"Шкатулка с ящиками",ord_ch:"Шкатулка",kick:"Karlo Production · Конструктор коробочек",h1:"Создай свою <em>коробочку</em>",
  lead:"Выберите коробочку с крышкой на петлях или шкатулку с ящиками, задайте размер, перегородки и узор, добавьте свои слова. Мы вырежем и выгравируем всё лазером в Тампере и отправим вам.",
  n_build:"Конструктор",n_order:"Заказ",
  b_form:"Форма",f_sq:"Квадратная",f_rect:"Прямоугольная",
@@ -90,7 +90,7 @@ ru:{as_t:"Как прислать?",as_kit:"Соберу сам",as_kit_d:"На�
  e_req:"Заполните все поля выше.",e_email:"Проверьте адрес e-mail.",
  e_consent:"Подтвердите согласие на обработку данных.",e_net:"Не удалось отправить заказ. Попробуйте ещё раз или напишите нам в WhatsApp: +358 40 583 2066.",
  wa_send:"Отправить в WhatsApp",wa_msg:"Здравствуйте! Хочу заказать коробочку.",ord_l1:"Коробочка",box:"Коробочка",no_text:"без надписи"},
-uk:{as_t:"Як надіслати?",as_kit:"Зберу сам",as_kit_d:"Набір готових вирізаних деталей і друкована інструкція. Складається без клею — деталі сідають туго.",as_ready:"У зборі",as_ready_d:"Складемо й перевіримо самі, надішлемо готову скриньку.",as_view:"Переглянути інструкцію зі складання",e_asm:"Оберіть: зберете самі чи надіслати в зборі.",as_kit_s:"набір деталей, складе сам (+ інструкція)",as_ready_s:"у зборі",g_lid:"Натисни на мене",g_dr:"Натисни на шухляду",g_rot:"Крути пальцем",g_open:"Відкрити",g_close:"Закрити",b_type:"Тип",ty_lid:"З відкидною кришкою",ty_chest:"З висувними шухлядами",b_dr:"Шухляди",dr2:"2 шухляди",dr3:"3 шухляди",dr_note:"Шухляди висуваються вперед і ковзають тонкими напрямними 3 мм. Усе збирається на шипах і пазах із тугою посадкою — без клею й шурупів.",min_h:"Для {n} шухляд висота — від {h} мм.",b_div:"Перегородки",dv_v:"Вертикальні",dv_vs:"спереду назад",dv_h:"Горизонтальні",dv_hs:"зліва направо",dv_hint:"Пересувайте перегородки пальцем на схемі «Усередині» або впишіть розмір кожного відсіку.",cmp_w:"Відсіки по ширині, мм",cmp_d:"Відсіки по глибині, мм",v_in:"Усередині",in_front:"перед",dv_none:"Додайте перегородки, щоб спланувати відсіки",pos_tb:"Верх, знизу",pos_tc:"Верх, по центру",pos_dr:"Верхня шухляда",b_pat_top:"Візерунок зверху",inner_dr:"Шухляда всередині",chest:"Скринька з шухлядами",ord_ch:"Скринька",kick:"Karlo Production · Конструктор скриньок",h1:"Створи свою <em>скриньку</em>",
+uk:{tb_shape:"Форма",tb_size:"Розмір",tb_mat:"Матеріал",tb_in:"Усередині",tb_pat:"Візерунок",tb_text:"Напис",tb_prev:"Назад",tb_next:"Далі",tb_tip:"Докладніше",as_t:"Як надіслати?",as_kit:"Зберу сам",as_kit_d:"Набір готових вирізаних деталей і друкована інструкція. Складається без клею — деталі сідають туго.",as_ready:"У зборі",as_ready_d:"Складемо й перевіримо самі, надішлемо готову скриньку.",as_view:"Переглянути інструкцію зі складання",e_asm:"Оберіть: зберете самі чи надіслати в зборі.",as_kit_s:"набір деталей, складе сам (+ інструкція)",as_ready_s:"у зборі",g_lid:"Натисни на мене",g_dr:"Натисни на шухляду",g_rot:"Крути пальцем",g_open:"Відкрити",g_close:"Закрити",b_type:"Тип",ty_lid:"З відкидною кришкою",ty_chest:"З висувними шухлядами",b_dr:"Шухляди",dr2:"2 шухляди",dr3:"3 шухляди",dr_note:"Шухляди висуваються вперед і ковзають тонкими напрямними 3 мм. Усе збирається на шипах і пазах із тугою посадкою — без клею й шурупів.",min_h:"Для {n} шухляд висота — від {h} мм.",b_div:"Перегородки",dv_v:"Вертикальні",dv_vs:"спереду назад",dv_h:"Горизонтальні",dv_hs:"зліва направо",dv_hint:"Пересувайте перегородки пальцем на схемі «Усередині» або впишіть розмір кожного відсіку.",cmp_w:"Відсіки по ширині, мм",cmp_d:"Відсіки по глибині, мм",v_in:"Усередині",in_front:"перед",dv_none:"Додайте перегородки, щоб спланувати відсіки",pos_tb:"Верх, знизу",pos_tc:"Верх, по центру",pos_dr:"Верхня шухляда",b_pat_top:"Візерунок зверху",inner_dr:"Шухляда всередині",chest:"Скринька з шухлядами",ord_ch:"Скринька",kick:"Karlo Production · Конструктор скриньок",h1:"Створи свою <em>скриньку</em>",
  lead:"Оберіть скриньку з кришкою на петлях або з шухлядами, задайте розмір, перегородки й візерунок, додайте свої слова. Ми виріжемо й вигравіюємо все лазером у Тампере та надішлемо вам.",
  n_build:"Конструктор",n_order:"Замовлення",
  b_form:"Форма",f_sq:"Квадратна",f_rect:"Прямокутна",
@@ -1136,15 +1136,24 @@ ul{margin:0;padding-left:20px}li{margin:4px 0}
 <p class="foot">${esc(I.made)}</p></body></html>`;
 }
 
-/* size inputs */
-const inputs = {W:$("#bxW"), D:$("#bxD"), H:$("#bxH")};
+/* size inputs; each also gets a slider for one finger */
+const inputs = {W:$("#bxW"), D:$("#bxD"), H:$("#bxH")}, sliders = {};
+const paint = r => r.style.setProperty("--p", ((r.value - r.min) / ((r.max - r.min) || 1) * 100) + "%");
+Object.keys(inputs).forEach(k => {
+  const r = document.createElement("input"); r.type = "range"; r.className = "bx-range"; r.step = 1; r.tabIndex = -1; r.setAttribute("aria-hidden", "true");
+  inputs[k].closest("label").after(r); sliders[k] = r;
+  r.addEventListener("input", () => { inputs[k].value = r.value; paint(r); inputs[k].dispatchEvent(new Event("input")); });
+  r.addEventListener("change", () => inputs[k].dispatchEvent(new Event("change")));
+  inputs[k].addEventListener("input", () => { r.value = inputs[k].value; paint(r); });
+});
 const lim = k => {
   if(k === "H") return S.type === "chest" ? [chestMinH(S.drawers, S.t), LIM.H[1]] : LIM.H;
   const other = S[k === "W" ? "D" : "W"];   /* special order: one side up to 290, the other up to 400 */
   return [LIM[k][0], S.form === "sq" || other > SPEC_MAX[0] ? SPEC_MAX[0] : SPEC_MAX[1]];
 };
 function syncInputs(){
-  Object.keys(inputs).forEach(k => { inputs[k].value = S[k]; inputs[k].min = lim(k)[0]; inputs[k].max = lim(k)[1]; });
+  Object.keys(inputs).forEach(k => { inputs[k].value = S[k]; inputs[k].min = lim(k)[0]; inputs[k].max = lim(k)[1];
+    const r = sliders[k]; if(r){ r.min = lim(k)[0]; r.max = lim(k)[1]; r.value = S[k]; r.disabled = inputs[k].disabled; paint(r); } });
   inputs.D.disabled = S.form === "sq";
   inputs.D.closest("label").classList.toggle("off", S.form === "sq");
 }
@@ -1248,6 +1257,56 @@ txt.addEventListener("input", () => { S.text = txt.value; cnt.textContent = txt.
 document.querySelectorAll("[data-view]").forEach(b => b.addEventListener("click", () => setView(b.dataset.view)));
 if("ResizeObserver" in window) new ResizeObserver(() => { if(view === "3d") schedule(); }).observe(stage); else addEventListener("resize", schedule);
 KD.onLang(() => { if(!countryTouched) form.elements.country.value = KD.t("country_def"); if(view === "in") renderInside(); schedule(); });
+/* ---------- builder panel: tabs, swipe between groups, «i» for the longer notes ---------- */
+const panesEl = $("#bxPanes"), panes = Array.from(document.querySelectorAll(".bx-pane")), tabs = Array.from(document.querySelectorAll(".bx-tabs [role=tab]"));
+let pane = 0;
+function fitPanes(){ const p = panes[pane]; if(p) panesEl.style.height = p.offsetHeight + "px"; }
+function markTab(i){
+  pane = i;
+  tabs.forEach((b, j) => { b.setAttribute("aria-selected", String(j === i)); b.tabIndex = j === i ? 0 : -1; });
+  panes.forEach((p, j) => { p.inert = j !== i; });
+  const b = tabs[i], line = $(".bx-tabline");
+  if(b && line){ line.style.width = b.offsetWidth + "px"; line.style.transform = `translateX(${b.offsetLeft}px)`; }
+  if(b) b.scrollIntoView({block:"nearest", inline:"center", behavior:"smooth"});
+  fitPanes();
+}
+function goPane(i, smooth = true){
+  i = Math.max(0, Math.min(panes.length - 1, i));
+  panesEl.scrollTo({left:panes[i].offsetLeft - panes[0].offsetLeft, behavior:smooth && !KD.reduce.matches ? "smooth" : "auto"});
+  markTab(i);
+  /* bring the top of the new group into view, just under the tabs */
+  const tb = $(".bx-tabs").getBoundingClientRect(), top = panesEl.getBoundingClientRect().top;
+  if(top < tb.bottom - 1 || top > innerHeight * .8) window.scrollBy({top:top - tb.bottom - 8, behavior:"smooth"});
+}
+tabs.forEach((b, i) => b.addEventListener("click", () => goPane(i)));
+$(".bx-tabs").addEventListener("keydown", e => {
+  const d = {ArrowRight:1, ArrowLeft:-1}[e.key]; if(!d) return;
+  e.preventDefault(); goPane(pane + d); tabs[pane].focus();
+});
+let st = 0;
+panesEl.addEventListener("scroll", () => { clearTimeout(st); st = setTimeout(() => {
+  const i = Math.round(panesEl.scrollLeft / panesEl.clientWidth); if(i !== pane) markTab(i); }, 80); }, {passive:true});
+panesEl.addEventListener("click", e => {
+  const b = e.target.closest("[data-go]"); if(!b) return;
+  if(+b.dataset.go > 0 && pane === panes.length - 1){ $("#order").scrollIntoView({behavior:"smooth"}); return; }
+  goPane(pane + +b.dataset.go);
+});
+new ResizeObserver(fitPanes).observe(panesEl);
+panes.forEach(p => new ResizeObserver(() => { if(p === panes[pane]) fitPanes(); }).observe(p));
+addEventListener("resize", () => { panesEl.scrollLeft = panes[pane].offsetLeft - panes[0].offsetLeft; markTab(pane); });
+/* notes marked .tip fold behind a small «i» next to the group title */
+document.querySelectorAll(".bx-pane .tip").forEach(p => {
+  const fsx = p.closest("fieldset"), lg = fsx && fsx.querySelector("legend"); if(!lg) return;
+  let btn = lg.querySelector(".bx-i");
+  if(!btn){
+    if(lg.dataset.i18n){ const sp = document.createElement("span"); sp.dataset.i18n = lg.dataset.i18n; sp.textContent = lg.textContent; lg.removeAttribute("data-i18n"); lg.textContent = ""; lg.append(sp); }
+    btn = document.createElement("button"); btn.type = "button"; btn.className = "bx-i"; btn.setAttribute("aria-expanded", "false");
+    btn.dataset.i18nAttr = "aria-label:tb_tip"; btn.setAttribute("aria-label", KD.t("tb_tip") || "i"); btn.textContent = "i"; lg.appendChild(btn);
+    btn.addEventListener("click", () => { const on = btn.getAttribute("aria-expanded") !== "true"; btn.setAttribute("aria-expanded", String(on));
+      fsx.classList.toggle("tips-on", on); fitPanes(); }); }
+});
+markTab(0);
+
 /* the real 3D view (box3d.js) takes over the canvas once it has loaded */
 document.addEventListener("bx3d:ready", () => { cv.hidden = true; BX3D.active(view === "3d"); schedule(); });
 KD.page(T);
