@@ -1119,7 +1119,22 @@ body.bx-editor.bx-edhidden .bx-edshow{display:inline-flex!important;position:abs
 @media(max-width:999px){.hero .tag.script{font-size:clamp(28px,8.3vw,52px)}.hero .orn{margin-top:26px;max-width:240px}}
 
 /* ---------- workshop: the Papa Karlo poster and the hook line ---------- */
-.media .main.poster{aspect-ratio:2/3;box-shadow:0 30px 70px rgba(0,0,0,.55),0 0 0 1px rgba(214,167,74,.25)}
 .media .main.poster img{width:100%;height:100%;object-fit:cover;display:block}
 .ws-hook{margin-top:22px;font:400 clamp(28px,3vw,42px)/1.2 "Great Vibes","Cormorant Garamond",cursive;padding-bottom:.1em;
   background:linear-gradient(100deg,#b48638,#f3d998 45%,#d6a74a);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+
+/* the poster in a soft rounded frame with a slowly running gold edge and a sheen */
+@property --pa{syntax:"<angle>";inherits:false;initial-value:0deg}
+.pframe{position:relative;border-radius:34px;padding:2px;isolation:isolate;
+  background:conic-gradient(from var(--pa),rgba(214,167,74,.12) 0deg,rgba(214,167,74,.12) 40deg,#fff0cc 90deg,#d6a74a 130deg,rgba(214,167,74,.12) 180deg,rgba(214,167,74,.12) 220deg,#f3d998 270deg,#b48638 310deg,rgba(214,167,74,.12) 360deg);
+  animation:pSpin 9s linear infinite;box-shadow:0 40px 90px rgba(0,0,0,.6)}
+.pframe::before{content:"";position:absolute;inset:-18px;z-index:-1;border-radius:50px;background:inherit;filter:blur(34px);opacity:.42;animation:inherit}
+.media .main.poster{aspect-ratio:2/3;border-radius:32px;background:#120d07}
+.media .main.poster img{width:100%;height:100%;object-fit:cover;display:block;border-radius:32px}
+.media .main.poster::before{content:"";position:absolute;inset:0;z-index:1;border-radius:32px;pointer-events:none;box-shadow:inset 0 0 60px 10px rgba(9,7,5,.55),inset 0 0 0 1px rgba(255,230,180,.12)}
+.media .main.poster::after{content:"";position:absolute;inset:-20%;z-index:2;pointer-events:none;mix-blend-mode:screen;
+  background:linear-gradient(115deg,transparent 40%,rgba(255,236,200,.22) 48%,rgba(255,250,235,.35) 50%,rgba(255,236,200,.22) 52%,transparent 60%);
+  transform:translateX(-70%);animation:pSheen 7s ease-in-out 1.6s infinite}
+@keyframes pSpin{to{--pa:360deg}}
+@keyframes pSheen{0%,55%{transform:translateX(-70%)}85%,100%{transform:translateX(70%)}}
+@media(prefers-reduced-motion:reduce){.pframe,.pframe::before,.media .main.poster::after{animation:none}}
