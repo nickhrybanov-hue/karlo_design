@@ -5,7 +5,7 @@ const esc = KD.esc;
 
 /* Gallery: photos in img/medialab/ (name.webp 1200 px + name-600.webp), listed here without extension.
    Children's faces are blurred — the repository is public. */
-const GALLERY = ["lab-01","lab-02","lab-03","lab-04","lab-05","lab-06","lab-07"];
+const GALLERY = ["lab-01","lab-02","lab-03","lab-05","lab-06","lab-07"];
 const PLACEHOLDERS = 6;
 
 /* VIDEOS — add an object to add a card.
