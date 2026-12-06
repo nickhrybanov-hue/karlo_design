@@ -591,7 +591,7 @@ KD.promo = () => {
     const q = (new URLSearchParams(location.search).get("promo") || "").toUpperCase();
     const saved = JSON.parse(localStorage.getItem("kd_promo") || "null");
     if(saved && saved.until > Date.now()) o = saved;
-    if(/^KD[123]-[A-Z0-9]{6}$/.test(q) && (!o || o.code !== q)) o = {code:q, pct:[100, 50, 30][+q[2] - 1]};
+    if(/^KD[123]-[A-Z0-9]{6}$/.test(q) && (!o || o.code !== q)) o = {code:q, pct:[50, 30, 20][+q[2] - 1]};
   }catch(e){}
   return o;
 };

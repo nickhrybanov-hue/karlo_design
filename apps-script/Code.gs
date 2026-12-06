@@ -108,8 +108,8 @@ function doPost(e) {
       var note = 'Промокод ' + promo.code + ': ' + (promo.ok ? (promo.pct === 100 ? 'бесплатно' : '−' + promo.pct + ' %') +
         ' (' + promo.place + ' место, ' + promo.name + ')' : 'НЕ ПРИНЯТ — ' + promo.why);
       d.comment = (d.comment ? d.comment + '\n' : '') + note;
-      // брелок: скидка на один брелок сразу в сумме; коробочка — цену вы считаете сами
-      if (promo.ok && !isBox) amount = Math.max(0, Math.round((amount - unit * promo.pct / 100) * 100) / 100);
+      // брелок: скидка на весь заказ сразу в сумме; коробочка — цену вы считаете сами
+      if (promo.ok && !isBox) amount = Math.round(amount * (100 - promo.pct)) / 100;
     }
     var status = isBox || amount === 0 ? 'Новый' : ST_WAIT;
     var folder = getFolder_();
@@ -238,7 +238,7 @@ function getGameSheet_() {
 function gameCode_(d) {
   var code = String(d.code || '').toUpperCase();
   var pct = Number(d.pct);
-  if (!/^KD[123]-[A-Z0-9]{6}$/.test(code) || [100, 50, 30].indexOf(pct) < 0 || Number(code[2]) !== [100, 50, 30].indexOf(pct) + 1)
+  if (!/^KD[123]-[A-Z0-9]{6}$/.test(code) || [50, 30, 20].indexOf(pct) < 0 || Number(code[2]) !== [50, 30, 20].indexOf(pct) + 1)
     return {ok: false, error: 'bad code'};
   var lock = LockService.getScriptLock(); lock.waitLock(10000);
   try {

@@ -2,7 +2,7 @@
    A live game for three people on three phones. One player creates a room and sends the link; the others join.
    The creator's page runs the game (the «host»): it moves the snakes 8 times a second and sends the board to
    the others through a public MQTT broker over WebSocket (no server of our own is needed). The others only send
-   their turns. After 90 seconds the places give discounts: 1st — a free keychain or box, 2nd — 50 %, 3rd — 30 %.
+   their turns. After 90 seconds the places give discounts: 1st — 50 %, 2nd — 30 %, 3rd — 20 %.
    Every prize code is written to the «Игра» sheet by the order script, so it can be checked and used once. */
 (() => {
 "use strict";
@@ -12,18 +12,18 @@ const ORDER_ENDPOINT = "https://script.google.com/macros/s/AKfycbxRxy6rg3FuSNiE-
 const BROKERS = ["wss://broker.hivemq.com:8884/mqtt", "wss://broker.emqx.io:8084/mqtt", "wss://test.mosquitto.org:8081/mqtt"];
 const NS = "karlo-design/snake3/";
 const NP = 3, COLS = 24, ROWS = 24, TICK = 125, RESPAWN = 2000, START = 4, PENALTY = 3;
-const PRIZE = [100, 50, 30], MIN_SCORE = 5;   /* a prize needs at least this many points */
+const PRIZE = [50, 30, 20], MIN_SCORE = 5;   /* a prize needs at least this many points */
 const COLORS = ["#d9a441", "#5fb3a8", "#e0745a"];
 const $ = (s, r = document) => r.querySelector(s);
 
 /* ---------- texts ---------- */
 const T = {
 en:{kick:"Karlo · Game",h1:"Snake <em>for three</em>",lead:"Gather two friends, play a live round of snake on your phones and win a discount on your order. Everyone who scores at least 5 points wins a prize.",
- p1:"1st place",p1d:"a keychain or a box for free",p2:"2nd place",p2d:"−50 % on a keychain or a box",p3:"3rd place",p3d:"−30 % on a keychain or a box",
+ p1:"1st place",p1d:"−50 % on a keychain or a box",p2:"2nd place",p2d:"−30 % on a keychain or a box",p3:"3rd place",p3d:"−20 % on a keychain or a box",
  nm:"Your name",nm_ph:"For example, Anna",create:"Create a game",join:"Join the game",joining:"Joining…",connecting:"Connecting…",
  e_name:"Please write your name.",e_net:"Could not connect to the game server. Check the internet and try again.",
  room:"Room",inv_t:"Invite two friends",inv_d:"Send them this link. The game starts when all three are here.",share:"Share",copy:"Copy link",copied:"Copied",
- wa:"WhatsApp",tg:"Telegram",inv_msg:"Let's play snake for three — the winner gets a free box or keychain from Karlo_design:",
+ wa:"WhatsApp",tg:"Telegram",inv_msg:"Let's play snake for three — the winner gets −50 % on a box or keychain from Karlo_design:",
  wait:"Waiting for players: {n} more",ready:"Everyone is here!",start:"Start the game",host_starts:"{name} starts the game",you:"you",empty:"free place",
  no_full:"This game already has three players.",no_dup:"This phone is already in the game. Each player needs their own phone.",no_started:"This game has already started.",
  host_lost:"The game's creator has left. Create a new game.",lost:"Connection lost. Trying again…",
@@ -33,15 +33,15 @@ en:{kick:"Karlo · Game",h1:"Snake <em>for three</em>",lead:"Gather two friends,
  code_saved:"The code is saved on this phone and will be added to your order on the site.",
  ord_box:"Order a box",ord_kc:"Order a keychain",again:"Play again",new_game:"New game",left:"left the game",noprize:"No prize: the player left before the end.",noprize_min:"No prize this time: you need at least {n} points. Try again!",
  ad:"Advertising",rules_t:"Rules",
- rules:["Three players, each on their own phone. The game lasts 90 seconds.","Eat wooden hearts (+1) and golden boxes (+3). Hitting a wall or a snake costs 3 points.","For a prize you need at least 5 points. Places are decided by points; with equal points — fewer crashes, then the longer snake.","One prize per person. A code works once, for 30 days, on one keychain or one standard box (up to 280 × 280 mm).","We check every code when we confirm the order."],
+ rules:["Three players, each on their own phone. The game lasts 90 seconds.","Eat wooden hearts (+1) and golden boxes (+3). Hitting a wall or a snake costs 3 points.","For a prize you need at least 5 points. Places are decided by points; with equal points — fewer crashes, then the longer snake.","One prize per person. A code works once, for 30 days, on one order of a keychain or a box.","We check every code when we confirm the order."],
  ads:[["Create your own box","Any size, your pattern and text — laser-cut in Tampere.","box.html","Open the builder"],["Your own keychain","Your name or your logo in real wood.","constructor.html","Make a keychain"],["Workshop for kids","Creative classes in the centre of Tampere.","workshop.html","Learn more"]],
  sb:"Box",kc:"Keychain"},
 fi:{kick:"Karlo · Peli",h1:"Matopeli <em>kolmelle</em>",lead:"Kokoa kaksi kaveria, pelatkaa matopeliä puhelimilla ja voita alennus tilaukseen. Palkinnon saa jokainen, joka saa vähintään 5 pistettä.",
- p1:"1. sija",p1d:"avaimenperä tai rasia ilmaiseksi",p2:"2. sija",p2d:"−50 % avaimenperästä tai rasiasta",p3:"3. sija",p3d:"−30 % avaimenperästä tai rasiasta",
+ p1:"1. sija",p1d:"−50 % avaimenperästä tai rasiasta",p2:"2. sija",p2d:"−30 % avaimenperästä tai rasiasta",p3:"3. sija",p3d:"−20 % avaimenperästä tai rasiasta",
  nm:"Nimesi",nm_ph:"Esimerkiksi Anna",create:"Luo peli",join:"Liity peliin",joining:"Liitytään…",connecting:"Yhdistetään…",
  e_name:"Kirjoita nimesi.",e_net:"Pelipalvelimeen ei saatu yhteyttä. Tarkista netti ja yritä uudelleen.",
  room:"Huone",inv_t:"Kutsu kaksi kaveria",inv_d:"Lähetä heille tämä linkki. Peli alkaa, kun kaikki kolme ovat paikalla.",share:"Jaa",copy:"Kopioi linkki",copied:"Kopioitu",
- wa:"WhatsApp",tg:"Telegram",inv_msg:"Pelataan matopeliä kolmistaan — voittaja saa ilmaisen rasian tai avaimenperän Karlo_designilta:",
+ wa:"WhatsApp",tg:"Telegram",inv_msg:"Pelataan matopeliä kolmistaan — voittaja saa −50 % rasiasta tai avaimenperästä Karlo_designilta:",
  wait:"Odotetaan pelaajia: vielä {n}",ready:"Kaikki ovat paikalla!",start:"Aloita peli",host_starts:"{name} aloittaa pelin",you:"sinä",empty:"vapaa paikka",
  no_full:"Tässä pelissä on jo kolme pelaajaa.",no_dup:"Tämä puhelin on jo pelissä. Jokainen pelaa omalla puhelimellaan.",no_started:"Peli on jo alkanut.",
  host_lost:"Pelin luoja poistui. Luo uusi peli.",lost:"Yhteys katkesi. Yritetään uudelleen…",
@@ -51,15 +51,15 @@ fi:{kick:"Karlo · Peli",h1:"Matopeli <em>kolmelle</em>",lead:"Kokoa kaksi kaver
  code_saved:"Koodi on tallennettu tähän puhelimeen ja lisätään tilaukseesi sivustolla.",
  ord_box:"Tilaa rasia",ord_kc:"Tilaa avaimenperä",again:"Pelaa uudelleen",new_game:"Uusi peli",left:"poistui pelistä",noprize:"Ei palkintoa: pelaaja poistui ennen loppua.",noprize_min:"Ei palkintoa tällä kertaa: tarvitset vähintään {n} pistettä. Yritä uudelleen!",
  ad:"Mainos",rules_t:"Säännöt",
- rules:["Kolme pelaajaa, jokainen omalla puhelimellaan. Peli kestää 90 sekuntia.","Syö puusydämiä (+1) ja kultaisia rasioita (+3). Törmäys seinään tai matoon vie 3 pistettä.","Palkintoon tarvitaan vähintään 5 pistettä. Sijat ratkaisevat pisteet; tasapisteissä vähemmän törmäyksiä, sitten pidempi mato.","Yksi palkinto henkilöä kohden. Koodi toimii kerran, 30 päivää, yhteen avaimenperään tai yhteen vakiokokoiseen rasiaan (enintään 280 × 280 mm).","Tarkistamme jokaisen koodin, kun vahvistamme tilauksen."],
+ rules:["Kolme pelaajaa, jokainen omalla puhelimellaan. Peli kestää 90 sekuntia.","Syö puusydämiä (+1) ja kultaisia rasioita (+3). Törmäys seinään tai matoon vie 3 pistettä.","Palkintoon tarvitaan vähintään 5 pistettä. Sijat ratkaisevat pisteet; tasapisteissä vähemmän törmäyksiä, sitten pidempi mato.","Yksi palkinto henkilöä kohden. Koodi toimii kerran, 30 päivää, yhteen avaimenperä- tai rasiatilaukseen.","Tarkistamme jokaisen koodin, kun vahvistamme tilauksen."],
  ads:[["Suunnittele oma rasia","Mikä tahansa koko, oma kuvio ja teksti — laserleikattu Tampereella.","box.html","Avaa suunnittelu"],["Oma avaimenperä","Nimesi tai logosi aidossa puussa.","constructor.html","Tee avaimenperä"],["Lasten työpaja","Luovia tunteja Tampereen keskustassa.","workshop.html","Lue lisää"]],
  sb:"Rasia",kc:"Avaimenperä"},
 ru:{kick:"Karlo · Игра",h1:"Змейка <em>на троих</em>",lead:"Собери двух друзей, сыграйте вживую в змейку на телефонах и выиграй скидку на заказ. Приз получает каждый, кто наберёт хотя бы 5 очков.",
- p1:"1 место",p1d:"брелок или коробочка бесплатно",p2:"2 место",p2d:"−50 % на брелок или коробочку",p3:"3 место",p3d:"−30 % на брелок или коробочку",
+ p1:"1 место",p1d:"−50 % на брелок или коробочку",p2:"2 место",p2d:"−30 % на брелок или коробочку",p3:"3 место",p3d:"−20 % на брелок или коробочку",
  nm:"Твоё имя",nm_ph:"Например, Аня",create:"Создать игру",join:"Войти в игру",joining:"Входим…",connecting:"Подключаемся…",
  e_name:"Напиши своё имя.",e_net:"Не удалось подключиться к игре. Проверь интернет и попробуй ещё раз.",
  room:"Комната",inv_t:"Позови двух друзей",inv_d:"Отправь им эту ссылку. Игра начнётся, когда соберутся все трое.",share:"Поделиться",copy:"Скопировать ссылку",copied:"Скопировано",
- wa:"WhatsApp",tg:"Telegram",inv_msg:"Давай сыграем в змейку на троих — победитель получит бесплатную коробочку или брелок от Karlo_design:",
+ wa:"WhatsApp",tg:"Telegram",inv_msg:"Давай сыграем в змейку на троих — победитель получит −50 % на коробочку или брелок от Karlo_design:",
  wait:"Ждём игроков: ещё {n}",ready:"Все в сборе!",start:"Начать игру",host_starts:"Игру начнёт {name}",you:"ты",empty:"свободно",
  no_full:"В этой игре уже трое.",no_dup:"Этот телефон уже в игре. Каждый играет со своего телефона.",no_started:"Эта игра уже началась.",
  host_lost:"Создатель игры вышел. Создай новую игру.",lost:"Связь прервалась. Пробуем снова…",
@@ -69,15 +69,15 @@ ru:{kick:"Karlo · Игра",h1:"Змейка <em>на троих</em>",lead:"С
  code_saved:"Код сохранён на этом телефоне и сам добавится к заказу на сайте.",
  ord_box:"Заказать коробочку",ord_kc:"Заказать брелок",again:"Сыграть ещё",new_game:"Новая игра",left:"вышел из игры",noprize:"Без приза: игрок вышел до конца игры.",noprize_min:"В этот раз без приза: нужно набрать хотя бы {n} очков. Попробуй ещё!",
  ad:"Реклама",rules_t:"Правила",
- rules:["Трое игроков, каждый со своего телефона. Игра идёт 90 секунд.","Собирай деревянные сердечки (+1) и золотые коробочки (+3). Врезался в стену или змейку — минус 3 очка.","Для приза нужно набрать хотя бы 5 очков. Места — по очкам; при равенстве выше тот, кто меньше врезался, потом — у кого змейка длиннее.","Один приз на человека. Код действует один раз, 30 дней, на один брелок или одну коробочку стандартного размера (до 280 × 280 мм).","Каждый код мы проверяем, когда подтверждаем заказ."],
+ rules:["Трое игроков, каждый со своего телефона. Игра идёт 90 секунд.","Собирай деревянные сердечки (+1) и золотые коробочки (+3). Врезался в стену или змейку — минус 3 очка.","Для приза нужно набрать хотя бы 5 очков. Места — по очкам; при равенстве выше тот, кто меньше врезался, потом — у кого змейка длиннее.","Один приз на человека. Код действует один раз, 30 дней, на один заказ брелка или коробочки.","Каждый код мы проверяем, когда подтверждаем заказ."],
  ads:[["Создай свою коробочку","Любой размер, твой узор и надпись — вырежем лазером в Тампере.","box.html","Открыть конструктор"],["Брелок со своим именем","Имя или логотип в настоящем дереве.","constructor.html","Сделать брелок"],["Мастерская для детей","Творческие занятия в центре Тампере.","workshop.html","Подробнее"]],
  sb:"Коробочка",kc:"Брелок"},
 uk:{kick:"Karlo · Гра",h1:"Змійка <em>на трьох</em>",lead:"Збери двох друзів, зіграйте наживо в змійку на телефонах і виграй знижку на замовлення. Приз отримує кожен, хто набере хоча б 5 очок.",
- p1:"1 місце",p1d:"брелок або скринька безкоштовно",p2:"2 місце",p2d:"−50 % на брелок або скриньку",p3:"3 місце",p3d:"−30 % на брелок або скриньку",
+ p1:"1 місце",p1d:"−50 % на брелок або скриньку",p2:"2 місце",p2d:"−30 % на брелок або скриньку",p3:"3 місце",p3d:"−20 % на брелок або скриньку",
  nm:"Твоє ім’я",nm_ph:"Наприклад, Аня",create:"Створити гру",join:"Увійти в гру",joining:"Входимо…",connecting:"Підключаємося…",
  e_name:"Напиши своє ім’я.",e_net:"Не вдалося підключитися до гри. Перевір інтернет і спробуй ще раз.",
  room:"Кімната",inv_t:"Поклич двох друзів",inv_d:"Надішли їм це посилання. Гра почнеться, коли зберуться всі троє.",share:"Поділитися",copy:"Скопіювати посилання",copied:"Скопійовано",
- wa:"WhatsApp",tg:"Telegram",inv_msg:"Зіграймо в змійку на трьох — переможець отримає безкоштовну скриньку або брелок від Karlo_design:",
+ wa:"WhatsApp",tg:"Telegram",inv_msg:"Зіграймо в змійку на трьох — переможець отримає −50 % на скриньку або брелок від Karlo_design:",
  wait:"Чекаємо гравців: ще {n}",ready:"Усі зібралися!",start:"Почати гру",host_starts:"Гру почне {name}",you:"ти",empty:"вільно",
  no_full:"У цій грі вже троє.",no_dup:"Цей телефон уже в грі. Кожен грає зі свого телефона.",no_started:"Ця гра вже почалася.",
  host_lost:"Творець гри вийшов. Створи нову гру.",lost:"Зв’язок перервався. Пробуємо знову…",
@@ -87,7 +87,7 @@ uk:{kick:"Karlo · Гра",h1:"Змійка <em>на трьох</em>",lead:"Зб
  code_saved:"Код збережено на цьому телефоні, він сам додасться до замовлення на сайті.",
  ord_box:"Замовити скриньку",ord_kc:"Замовити брелок",again:"Зіграти ще",new_game:"Нова гра",left:"вийшов із гри",noprize:"Без призу: гравець вийшов до кінця гри.",noprize_min:"Цього разу без призу: треба набрати хоча б {n} очок. Спробуй ще!",
  ad:"Реклама",rules_t:"Правила",
- rules:["Троє гравців, кожен зі свого телефона. Гра триває 90 секунд.","Збирай дерев’яні сердечка (+1) і золоті скриньки (+3). Врізався в стіну чи змійку — мінус 3 очки.","Для призу треба набрати хоча б 5 очок. Місця — за очками; за рівності вище той, хто менше врізався, потім — у кого змійка довша.","Один приз на людину. Код діє один раз, 30 днів, на один брелок або одну скриньку стандартного розміру (до 280 × 280 мм).","Кожен код ми перевіряємо, коли підтверджуємо замовлення."],
+ rules:["Троє гравців, кожен зі свого телефона. Гра триває 90 секунд.","Збирай дерев’яні сердечка (+1) і золоті скриньки (+3). Врізався в стіну чи змійку — мінус 3 очки.","Для призу треба набрати хоча б 5 очок. Місця — за очками; за рівності вище той, хто менше врізався, потім — у кого змійка довша.","Один приз на людину. Код діє один раз, 30 днів, на одне замовлення брелка або скриньки.","Кожен код ми перевіряємо, коли підтверджуємо замовлення."],
  ads:[["Створи свою скриньку","Будь-який розмір, твій візерунок і напис — виріжемо лазером у Тампере.","box.html","Відкрити конструктор"],["Брелок зі своїм ім’ям","Ім’я або логотип у справжньому дереві.","constructor.html","Зробити брелок"],["Майстерня для дітей","Творчі заняття в центрі Тампере.","workshop.html","Докладніше"]],
  sb:"Скринька",kc:"Брелок"}
 };
@@ -475,13 +475,13 @@ function results(o){
   if(lastGid === o.gid) return; lastGid = o.gid;
   phase = "end"; clearInterval(tickT); stopDraw(); show("res");
   const mine = o.res.find(r => r.id === ME);
-  $("#gmPod").innerHTML = o.res.map(r => `<li class="pl${r.place}${r.id === ME ? " me" : ""}" style="--c:${COLORS[r.i]}"><em>${r.place}</em><i></i><span>${esc(r.name)}${r.id === ME ? ` <small>${esc(t("you"))}</small>` : ""}</span><b>${r.score} ${esc(t("pts"))}</b>${r.gone ? `<small class="gone">${esc(t("left"))}</small>` : !r.pct ? `<small class="gone">—</small>` : `<strong>${r.pct === 100 ? "0 €" : "−" + r.pct + " %"}</strong>`}</li>`).join("");
+  $("#gmPod").innerHTML = o.res.map(r => `<li class="pl${r.place}${r.id === ME ? " me" : ""}" style="--c:${COLORS[r.i]}"><em>${r.place}</em><i></i><span>${esc(r.name)}${r.id === ME ? ` <small>${esc(t("you"))}</small>` : ""}</span><b>${r.score} ${esc(t("pts"))}</b>${r.gone ? `<small class="gone">${esc(t("left"))}</small>` : !r.pct ? `<small class="gone">—</small>` : `<strong>−${r.pct} %</strong>`}</li>`).join("");
   const pz = $("#gmPrize");
   if(mine && mine.pct){
     const code = "KD" + mine.place + "-" + code5(6);
     store("kd_promo", JSON.stringify({code, pct:mine.pct, until:Date.now() + 30 * 864e5}));
     pz.hidden = false;
-    $("#gmPrizeT").textContent = mine.pct === 100 ? t("p1d") : t("p" + mine.place + "d");
+    $("#gmPrizeT").textContent = t("p" + mine.place + "d");
     $("#gmCode").textContent = code;
     $("#gmBox").href = "box.html?promo=" + code; $("#gmKc").href = "constructor.html?promo=" + code;
     /* the code goes to the «Игра» sheet, so it can be checked and used once */
