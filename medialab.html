@@ -1,742 +1,228 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Karlo Media Lab — Karlo_design, Tampere</title>
-<meta name="description" content="Karlo Media Lab — видеостудия для детей в Тампере: придумываем истории, снимаем ролики и монтируем мини-фильмы.">
-<meta name="theme-color" content="#121110">
+<title>Karlo Media Lab — Imagine. Create. Film. · Karlo_design, Tampere</title>
+<meta name="description" content="Karlo Media Lab is the film studio of Karlo_design in Tampere, Finland. Participants develop their own projects and learn through practice: creative thinking, script, filming, acting, editing, teamwork and a Final Premiere Day.">
+<link rel="canonical" href="https://nickhrybanov-hue.github.io/karlo_design/medialab.html">
+<meta name="theme-color" content="#090909">
+<meta name="color-scheme" content="dark">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Karlo_design">
+<meta property="og:title" content="Karlo Media Lab — Imagine. Create. Film.">
+<meta property="og:description" content="A film studio in Tampere where participants develop their own projects and learn through practice — from the first idea to the premiere.">
+<meta property="og:url" content="https://nickhrybanov-hue.github.io/karlo_design/medialab.html">
+<meta property="og:image" content="https://nickhrybanov-hue.github.io/karlo_design/og-image.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:locale" content="en_GB"><meta property="og:locale:alternate" content="fi_FI"><meta property="og:locale:alternate" content="ru_RU"><meta property="og:locale:alternate" content="uk_UA">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Geologica:wght@700;800&family=Cormorant+Garamond:ital,wght@1,500&family=Onest:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/site.css">
 <script>document.documentElement.classList.add("js")</script>
-<style>
-/* Karlo_design — design system
-   Fonts: Geologica (headings), Cormorant Garamond italic (accents), Onest (text, buttons)
-   Palette: graphite #121110 · warm light #f4efe8 · laser orange #ff5a1f · wood #c8925a · text #1a1714 */
-:root{
-  --g:#121110;--g2:#1d1b19;--l:#f4efe8;--l2:#ebe3d8;--o:#ff5a1f;--o-h:#ff7a45;--w:#c8925a;--t:#1a1714;
-  --mut:rgba(26,23,20,.66);--line:rgba(26,23,20,.14);--lmut:rgba(244,239,232,.68);--lline:rgba(244,239,232,.18);
-  --fh:Geologica,system-ui,sans-serif;--fa:"Cormorant Garamond",Georgia,serif;--fb:Onest,system-ui,sans-serif;
-  --ease:cubic-bezier(.2,.7,.2,1);--r:28px
-}
-*{box-sizing:border-box;margin:0;padding:0;min-width:0}
-html{scroll-behavior:smooth;scroll-padding-top:80px;-webkit-text-size-adjust:100%}
-body{background:var(--l);color:var(--t);font:400 17px/1.6 var(--fb);overflow-x:clip;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
-h1,h2,h3,.logo{font-family:var(--fh);font-weight:800;letter-spacing:-.03em;line-height:1}
-h3{font-weight:700}
-em{font-family:var(--fa);font-style:italic;font-weight:500;letter-spacing:-.01em;font-size:1.1em;line-height:.9}
-a{color:inherit}
-img,svg{display:block}
-.in{max-width:1280px;margin:0 auto;padding:0 20px}
-@media(min-width:768px){.in{padding:0 40px}}
-.sec{padding:96px 0}
-@media(min-width:900px){.sec{padding:144px 0}}
-.dark{background:var(--g);color:var(--l)}
-.kick{display:flex;align-items:center;gap:12px;font:600 13px/1 var(--fb);letter-spacing:.16em;text-transform:uppercase;color:var(--o);margin-bottom:24px}
-.kick::before{content:"";width:28px;height:1px;background:currentColor}
-.h2{font-size:clamp(42px,7.4vw,88px)}
-.lead{font-size:clamp(18px,1.7vw,21px);line-height:1.55;color:var(--mut);max-width:580px;margin-top:24px}
-.dark .lead{color:var(--lmut)}
-
-/* buttons — one system */
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;height:52px;padding:0 28px;border-radius:999px;border:1px solid var(--line);background:transparent;color:inherit;font:600 16px/1 var(--fb);letter-spacing:0;text-decoration:none;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background-color .4s var(--ease),color .4s var(--ease),border-color .4s var(--ease),transform .25s var(--ease)}
-.btn{border-color:rgba(26,23,20,.35)}
-.btn:hover{background:var(--t);border-color:var(--t);color:var(--l)}
-.dark .btn,.on-dark .btn{border-color:rgba(244,239,232,.38)}
-.dark .btn:hover,.on-dark .btn:hover{background:var(--l);border-color:var(--l);color:var(--g)}
-.btn.pri,.dark .btn.pri{background:var(--o);border-color:var(--o);color:var(--g)}
-.btn.pri:hover,.dark .btn.pri:hover{background:var(--o-h);border-color:var(--o-h);color:var(--g)}
-.btn:active{transform:scale(.96)}
-.btn:focus-visible{outline:2px solid var(--o);outline-offset:3px}
-.btn .ar{transition:transform .4s var(--ease)}
-.btn:hover .ar{transform:translateX(3px)}
-.btns{display:flex;flex-wrap:wrap;gap:12px}
-
-/* reveal on scroll */
-.js .rv{opacity:0;transform:translateY(28px);transition:opacity .9s var(--ease),transform .9s var(--ease)}
-.js .rv.vis{opacity:1;transform:none}
-.js .rv.d1{transition-delay:.08s}.js .rv.d2{transition-delay:.16s}.js .rv.d3{transition-delay:.24s}
-@media (prefers-reduced-motion:reduce){
-  html{scroll-behavior:auto}
-  *,*::before,*::after{animation:none!important;transition:none!important}
-  .js .rv{opacity:1;transform:none}
-}
-
-/* header */
-header{position:fixed;inset:0 0 auto;z-index:50;color:var(--l);background:rgba(18,17,16,.38);-webkit-backdrop-filter:saturate(1.5) blur(16px);backdrop-filter:saturate(1.5) blur(16px);border-bottom:1px solid rgba(244,239,232,.06);transition:background-color .5s var(--ease),border-color .5s var(--ease)}
-header.scrolled{background:rgba(18,17,16,.86);border-color:rgba(244,239,232,.1)}
-.bar{display:flex;align-items:center;gap:12px;height:64px}
-.logo{font-size:19px;text-decoration:none;white-space:nowrap}
-@media(min-width:768px){.logo{font-size:22px}}
-nav.main{display:none;gap:30px;margin-left:auto}
-nav.main a{font:500 15px var(--fb);text-decoration:none;opacity:.72;transition:opacity .3s}
-nav.main a:hover{opacity:1}
-.langs{display:flex;gap:2px;margin-left:auto;border:1px solid var(--lline);border-radius:999px;padding:3px}
-.langs button{border:0;background:none;color:inherit;border-radius:999px;height:30px;padding:0 8px;font:600 12px/1 var(--fb);letter-spacing:.04em;opacity:.7;cursor:pointer;transition:background-color .3s,color .3s,opacity .3s}
-.langs button:hover{opacity:1}
-.langs button.on{background:var(--l);color:var(--g);opacity:1}
-.mbtn{flex:none;width:44px;height:44px;border-radius:50%;border:1px solid var(--lline);background:none;color:inherit;display:grid;place-items:center;cursor:pointer}
-.mbtn span{display:block;width:16px;height:1.5px;background:currentColor;position:relative;transition:transform .35s var(--ease),background-color .2s}
-.mbtn span::before,.mbtn span::after{content:"";position:absolute;left:0;width:16px;height:1.5px;background:currentColor;transition:transform .35s var(--ease)}
-.mbtn span::before{transform:translateY(-5px)}.mbtn span::after{transform:translateY(5px)}
-header.open .mbtn span{background:transparent}
-header.open .mbtn span::before{transform:rotate(45deg)}header.open .mbtn span::after{transform:rotate(-45deg)}
-.mnav{display:grid;gap:4px;padding:0 20px;max-height:0;overflow:hidden;transition:max-height .5s var(--ease),padding .5s var(--ease)}
-header.open{background:rgba(18,17,16,.96)}
-header.open .mnav{max-height:480px;padding:12px 20px 32px}
-.mnav a{font:700 32px/1.25 var(--fh);letter-spacing:-.03em;text-decoration:none;padding:6px 0;border-bottom:1px solid var(--lline)}
-@media(min-width:1000px){nav.main{display:flex}.langs{margin-left:8px}.mbtn,.mnav{display:none}.langs button{padding:0 10px}}
-.logo .back{display:inline-block;margin-right:8px;opacity:.6;transition:transform .4s var(--ease),opacity .3s}
-.logo:hover .back{transform:translateX(-3px);opacity:1}
-
-/* hero */
-.hero{position:relative;min-height:100vh;min-height:100svh;display:flex;align-items:center;padding:84px 0 28px;overflow:hidden}
-.hero::before{content:"";position:absolute;inset:0;background:radial-gradient(55% 45% at 72% 50%,rgba(255,90,31,.18),transparent 70%),radial-gradient(40% 40% at 0% 100%,rgba(200,146,90,.10),transparent 70%);pointer-events:none}
-.hero .in{position:relative;display:grid;gap:18px;width:100%;max-width:1440px;padding:0 16px}
-.htext{container-type:inline-size}
-.hero .kick{margin-bottom:18px}
-.hero h1{font-size:clamp(56px,17vw,128px)}
-@supports (font-size:1cqi){.hero h1{font-size:clamp(48px,20.5cqi,140px)}}
-.hero h1 span{display:block;white-space:nowrap}
-.hero .sub{font:500 clamp(22px,2.6vw,32px)/1.25 var(--fb);letter-spacing:-.01em;margin-top:22px}
-.hero .sub em{color:var(--o);font-size:1.18em}
-.hero .btns{margin-top:28px}
-.hero .btns .btn{flex:1 1 0;padding:0 16px}
-.stage{width:100%;max-width:min(420px,46svh);margin:0 auto}
-.stage svg{width:100%;height:auto;overflow:visible}
-.rec{animation:rec 1.2s steps(1) infinite}
-@keyframes rec{50%{opacity:0}}
-.arm{transform-box:fill-box;transform-origin:0% 100%;animation:clap 3.2s var(--ease) infinite}
-@keyframes clap{0%,60%,100%{transform:rotate(-22deg)}72%{transform:rotate(0)}76%{transform:rotate(-5deg)}80%{transform:rotate(0)}}
-.cam{animation:float 7s ease-in-out infinite}
-.clapper{animation:float 7s -3.5s ease-in-out infinite}
-@keyframes float{50%{transform:translateY(-10px)}}
-.frame{animation:frame 3.2s ease-in-out infinite}
-@keyframes frame{0%,100%{opacity:.3}50%{opacity:.85}}
-@media(min-width:768px){.hero .in{padding:0 40px}}
-@media(min-width:960px){
-  .hero{padding:96px 0 48px}
-  .hero .in{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:56px;align-items:center}
-  .hero .btns .btn{flex:0 0 auto;padding:0 28px}
-  .stage{max-width:none}
-}
-
-/* marquee */
-.mq{background:var(--l);border-bottom:1px solid var(--line);overflow:hidden;padding:26px 0}
-.mq-track{display:flex;width:max-content;animation:mq 38s linear infinite}
-.mq-track span{display:flex;align-items:center;gap:28px;padding-right:28px;font:700 clamp(26px,4vw,48px)/1 var(--fh);letter-spacing:-.03em;white-space:nowrap}
-.mq-track i{width:10px;height:10px;border-radius:50%;background:var(--o);flex:none}
-.mq-track em{font-size:1.15em}
-@keyframes mq{to{transform:translateX(-50%)}}
-.mq:hover .mq-track{animation-play-state:paused}
-
-/* about */
-.about{display:grid;gap:48px}
-@media(min-width:960px){.about{grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:80px;align-items:end}}
-.pills{list-style:none;display:grid;border-top:1px solid var(--line)}
-.pills li{display:grid;grid-template-columns:56px 1fr;gap:4px 16px;padding:24px 0;border-bottom:1px solid var(--line)}
-.pills .n{grid-row:span 2;font:800 28px/1 var(--fh);letter-spacing:-.03em;color:var(--o)}
-.pills b{font:700 22px/1.15 var(--fh);letter-spacing:-.02em}
-.pills span{color:var(--mut)}
-
-/* steps */
-.steps{list-style:none;display:grid;gap:16px;margin-top:56px}
-.step{border-top:1px solid var(--lline);padding:28px 0 8px;display:grid;grid-template-columns:auto 1fr;gap:6px 22px}
-.step .n{grid-row:span 2;font:800 clamp(44px,6vw,64px)/.9 var(--fh);letter-spacing:-.04em;color:var(--o)}
-.step h3{font-size:clamp(24px,2.4vw,30px);letter-spacing:-.02em;line-height:1.1}
-.step p{color:var(--lmut);font-size:17px}
-@media(min-width:700px){.steps{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 40px}}
-@media(min-width:1100px){.steps{grid-template-columns:repeat(4,minmax(0,1fr))}.step{grid-template-columns:1fr;padding-top:36px}.step .n{grid-row:auto;margin-bottom:18px}}
-
-/* projects */
-.projects{display:grid;gap:20px;margin-top:56px}
-@media(min-width:900px){.projects{grid-template-columns:repeat(2,minmax(0,1fr));gap:28px}}
-.pcard{border-radius:var(--r);overflow:hidden;background:#fbf8f3;border:1px solid var(--line);display:flex;flex-direction:column}
-.pcard .top{aspect-ratio:16/10;overflow:hidden}
-.pcard .top svg{width:100%;height:100%;transition:transform 1.1s var(--ease)}
-.pcard:hover .top svg,.pcard:active .top svg{transform:scale(1.045)}
-.pcard .body{padding:32px 24px 36px}
-@media(min-width:600px){.pcard .body{padding:40px 44px 48px}}
-.tag{display:inline-block;font:600 12px/1 var(--fb);letter-spacing:.14em;text-transform:uppercase;padding:9px 14px;border-radius:999px;border:1px solid currentColor;margin-bottom:20px;color:var(--o)}
-.pcard h3{font-size:clamp(32px,4vw,48px)}
-.pcard p{color:var(--mut);font-size:18px;margin-top:16px;max-width:480px}
-.pcard.dk{background:var(--g);color:var(--l);border-color:var(--g)}
-.pcard.dk p{color:var(--lmut)}
-
-/* videos */
-#videos{background:var(--l2)}
-.vids{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;margin:56px auto 0;max-width:380px}
-@media(min-width:700px){.vids{grid-template-columns:repeat(auto-fill,minmax(280px,1fr));max-width:none;gap:28px}}
-.vcard{background:#fbf8f3;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;display:flex;flex-direction:column}
-.vbox{position:relative;aspect-ratio:9/16;background:var(--g);overflow:hidden}
-.vbox video,.vbox iframe,.vbox .yt{position:absolute;inset:0;width:100%;height:100%;border:0;object-fit:cover;display:block}
-.vhit{position:absolute;inset:0;z-index:2;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.vhit:focus-visible{outline:2px solid var(--o);outline-offset:-4px}
-.snd{position:absolute;right:14px;bottom:14px;z-index:3;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:rgba(18,17,16,.55);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:var(--l);pointer-events:none;transition:background-color .35s var(--ease)}
-.snd svg{width:22px;height:22px}
-.vbox.on .snd{background:var(--o);color:var(--g)}
-.snd .w{display:none}.vbox.on .snd .w{display:inline}.vbox.on .snd .x{display:none}
-.vplay{position:absolute;left:50%;top:50%;z-index:3;width:72px;height:72px;margin:-36px 0 0 -36px;border-radius:50%;background:rgba(244,239,232,.94);display:none;place-items:center;pointer-events:none;box-shadow:0 14px 40px rgba(0,0,0,.35)}
-.vplay svg{width:28px;height:28px;margin-left:4px}
-.vbox.paused .vplay{display:grid}
-.vbox.ph{display:grid;place-items:center;text-align:center;color:var(--lmut);background:radial-gradient(90% 60% at 70% 20%,rgba(255,90,31,.22),transparent 70%),var(--g)}
-.vbox.ph svg{width:64px;height:64px;margin:0 auto 14px;display:block}
-.vbox.ph span{font:500 16px var(--fb)}
-.vbox.ph::before{content:"";position:absolute;inset:18px;border:1px dashed var(--lline);border-radius:18px}
-.vcard .body{padding:24px 24px 28px;display:flex;flex-direction:column;gap:10px;flex:1}
-.vcard h3{font-size:24px;letter-spacing:-.02em}
-.vcard p{color:var(--mut);font-size:16px;flex:1}
-.vcard .btn{margin-top:10px;align-self:flex-start}
-.vcard .btn svg{width:18px;height:18px}
-
-/* gallery */
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:56px}
-@media(min-width:900px){.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}}
-.ph{position:relative;aspect-ratio:4/5;border-radius:20px;overflow:hidden;background:var(--l2)}
-@media(min-width:900px){.ph{border-radius:var(--r)}}
-.ph img{width:100%;height:100%;object-fit:cover;display:block;filter:sepia(.22) saturate(1.12) contrast(1.04) brightness(1.02);transition:transform 1.1s var(--ease)}
-.ph::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,170,90,.08),rgba(255,120,60,.16));mix-blend-mode:soft-light;pointer-events:none}
-.ph:hover img{transform:scale(1.045)}
-.ph.empty{display:grid;place-items:center;text-align:center;color:rgba(26,23,20,.5);background:linear-gradient(160deg,#efe6da,#e2d4c2)}
-.ph.empty:nth-child(3n+2){background:linear-gradient(160deg,#e6cba8,#c8925a);color:rgba(26,23,20,.55)}
-.ph.empty:nth-child(3n){background:linear-gradient(160deg,#2a2725,#121110);color:var(--lmut)}
-.ph.empty svg{width:48px;height:48px;margin:0 auto 10px;display:block}
-.ph.empty span{font:500 14px var(--fb)}
-.ph.empty::before{content:"";position:absolute;inset:14px;border:1px dashed currentColor;border-radius:14px;opacity:.35}
-
-/* form */
-#join{background:var(--l2)}
-.join{display:grid;gap:40px}
-@media(min-width:960px){.join{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:72px;align-items:start}}
-.call{margin-top:28px;color:var(--mut)}
-.call a{display:block;margin-top:6px;font:700 clamp(26px,3vw,34px)/1.1 var(--fh);letter-spacing:-.03em;color:var(--t);text-decoration:none}
-.form{display:grid;gap:18px;background:#fbf8f3;border:1px solid var(--line);border-radius:var(--r);padding:28px 20px}
-@media(min-width:600px){.form{padding:44px}}
-.form label{display:grid;gap:8px;font:500 15px var(--fb);color:var(--mut)}
-.form input,.form select,.form textarea{font:400 17px var(--fb);color:var(--t);background:#fff;border:1px solid var(--line);border-radius:16px;padding:0 18px;height:56px;width:100%;transition:border-color .3s,box-shadow .3s;-webkit-appearance:none;appearance:none}
-.form select{background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%231a1714' stroke-width='1.6'%3E%3Cpath d='M1 1l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 18px center}
-.form textarea{height:auto;min-height:120px;padding:16px 18px;resize:vertical;line-height:1.5}
-.form input:focus,.form select:focus,.form textarea:focus{outline:none;border-color:var(--o);box-shadow:0 0 0 4px rgba(255,90,31,.14)}
-.err{color:#c0321a;font-weight:500;min-height:1.4em;font-size:15px}
-.form .btns .btn{flex:1 1 200px}
-
-/* contacts + footer */
-.ct{display:grid;margin-top:48px;border-top:1px solid var(--line)}
-.ct a{display:grid;gap:6px;padding:26px 0;border-bottom:1px solid var(--line);text-decoration:none}
-.ct span{font:500 14px var(--fb);letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
-.ct b{font:700 clamp(28px,4.4vw,52px)/1.05 var(--fh);letter-spacing:-.03em;white-space:nowrap;transition:color .3s}
-.ct a:hover b{color:var(--o)}
-@media(min-width:900px){.ct{grid-template-columns:repeat(3,minmax(0,1fr));gap:32px;border-top:0}.ct b{font-size:clamp(24px,2.5vw,38px)}.ct a{border-top:1px solid var(--line);border-bottom:0}}
-footer{padding:72px 0 40px}
-footer .in{container-type:inline-size}
-footer .big{font:800 clamp(44px,calc((100vw - 48px)/6.6),200px)/.9 var(--fh);letter-spacing:-.04em;white-space:nowrap}
-@supports (font-size:1cqi){footer .big{font-size:min(15cqi,200px)}}
-footer .row{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px;margin-top:40px;padding-top:24px;border-top:1px solid var(--lline);color:var(--lmut);font-size:15px}
-footer .row a{text-decoration:none}
-footer .row a:hover{color:var(--l)}
-footer nav{display:flex;flex-wrap:wrap;gap:20px}
-</style>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebPage","name":"Karlo Media Lab","url":"https://nickhrybanov-hue.github.io/karlo_design/medialab.html",
+ "isPartOf":{"@type":"WebSite","name":"Karlo_design","url":"https://nickhrybanov-hue.github.io/karlo_design/"},
+ "about":{"@type":"LocalBusiness","name":"Karlo_design","telephone":"+358405832066","address":{"@type":"PostalAddress","streetAddress":"Keskustori 4","addressLocality":"Tampere","addressCountry":"FI"}}}
+</script>
 </head>
 <body>
+<a class="skip" href="#main" data-i18n="skip">Skip to content</a>
+<div class="curtain" id="curtain" aria-hidden="true"><div class="cl"><span>Karlo</span><span><i>_</i>design</span></div><div class="bar"></div></div>
+<div class="flash" id="flash" aria-hidden="true"></div>
 
-<header id="hdr">
-  <div class="in bar">
-    <a class="logo" href="index.html"><span class="back">←</span>Karlo_design</a>
-    <nav class="main">
-      <a href="#about" data-i18n="n_about"></a><a href="#how" data-i18n="n_how"></a><a href="#projects" data-i18n="n_proj"></a>
-      <a href="#videos" data-i18n="n_vid"></a><a href="#gallery" data-i18n="n_gal"></a><a href="#join" data-i18n="n_join"></a>
+<header class="hdr" id="hdr">
+  <div class="wrap">
+    <a class="logo" href="index.html" aria-label="Karlo_design — home">Karlo<i>_</i>design</a>
+    <nav class="nav" aria-label="Main">
+      <a href="index.html" data-i18n="home">Home</a>
+      <a href="#concept" data-sec="concept" data-i18n="n_concept">Concept</a>
+      <a href="#projects" data-sec="projects" data-i18n="n_proj">Projects</a>
+      <a href="#videos" data-sec="videos" data-i18n="n_vid">Videos</a>
+      <a href="#gallery" data-sec="gallery" data-i18n="n_gal">Gallery</a>
+      <a href="#contact" data-sec="contact" data-i18n="n_contact">Contact</a>
     </nav>
-    <div class="langs" id="langs">
-      <button data-lang="ru">RU</button><button data-lang="fi">FI</button><button data-lang="uk">UA</button><button data-lang="en">EN</button>
-    </div>
-    <button class="mbtn" id="mbtn" aria-label="Menu" aria-expanded="false" aria-controls="mnav"><span></span></button>
-  </div>
-  <nav class="mnav" id="mnav">
-    <a href="#about" data-i18n="n_about"></a><a href="#how" data-i18n="n_how"></a><a href="#projects" data-i18n="n_proj"></a>
-    <a href="#videos" data-i18n="n_vid"></a><a href="#gallery" data-i18n="n_gal"></a><a href="#join" data-i18n="n_join"></a>
-    <a href="index.html">← Karlo_design</a>
-  </nav>
-</header>
-
-<section class="hero dark" id="top">
-  <div class="in">
-    <div class="htext">
-      <div class="kick rv" data-i18n="kick"></div>
-      <h1 class="rv d1"><span>Karlo</span><span>Media Lab</span></h1>
-      <p class="sub rv d2" data-i18n-html="slogan"></p>
-      <div class="btns rv d3">
-        <a class="btn pri" href="#join"><span data-i18n="join"></span><span class="ar">→</span></a>
-        <a class="btn" href="#videos" data-i18n="more"></a>
+    <div class="tools">
+      <div class="langs" role="group" data-i18n-attr="aria-label:lang">
+        <button type="button" data-lang="en" lang="en">EN</button><button type="button" data-lang="fi" lang="fi">FI</button><button type="button" data-lang="ru" lang="ru">RU</button><button type="button" data-lang="uk" lang="uk">UA</button>
+      </div>
+      <div class="soc">
+        <a href="https://www.instagram.com/karlo_design/" target="_blank" rel="noopener" aria-label="Instagram @karlo_design"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".9" fill="currentColor"/></svg></a>
+        <a href="https://wa.me/358405832066" target="_blank" rel="noopener" aria-label="WhatsApp +358 40 583 2066"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M4 20l1.3-4A8 8 0 1 1 8.4 19z"/><path d="M9 8.5c0 3 2.6 6.4 6.2 6.5l1-1.4-2-1.1-1 .8c-1.1-.5-2-1.4-2.5-2.5l.8-1-1.1-2z" fill="currentColor" stroke="none"/></svg></a>
       </div>
     </div>
-    <div class="stage rv d2">
-      <svg viewBox="0 0 440 380" role="img" aria-label="Camera and clapperboard">
-        <defs>
-          <linearGradient id="body" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7f3ed"/><stop offset="1" stop-color="#d9cfc2"/></linearGradient>
-          <linearGradient id="cb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#34302c"/><stop offset="1" stop-color="#1a1816"/></linearGradient>
-          <radialGradient id="lensg" cx=".4" cy=".35"><stop offset="0" stop-color="#3a3532"/><stop offset="1" stop-color="#0b0a09"/></radialGradient>
-        </defs>
-        <circle cx="230" cy="190" r="168" fill="#1d1b19"/>
-        <circle cx="230" cy="190" r="168" fill="none" stroke="#f4efe8" stroke-opacity=".12" stroke-width="1.5" stroke-dasharray="3 9"/>
-        <g class="clapper">
-          <g transform="translate(36 214) rotate(-9)">
-            <rect x="0" y="34" width="168" height="110" rx="10" fill="url(#cb)" stroke="#f4efe8" stroke-opacity=".08"/>
-            <rect x="16" y="60" width="96" height="7" rx="3.5" fill="#f4efe8" opacity=".7"/>
-            <rect x="16" y="82" width="70" height="7" rx="3.5" fill="#f4efe8" opacity=".4"/>
-            <rect x="16" y="104" width="120" height="7" rx="3.5" fill="#f4efe8" opacity=".25"/>
-            <rect x="0" y="12" width="168" height="24" rx="4" fill="#f4efe8"/>
-            <path d="M18 12l14 24M54 12l14 24M90 12l14 24M126 12l14 24" stroke="#121110" stroke-width="12"/>
-            <g class="arm">
-              <rect x="0" y="-14" width="168" height="24" rx="4" fill="#f4efe8"/>
-              <path d="M18 -14l14 24M54 -14l14 24M90 -14l14 24M126 -14l14 24" stroke="#ff5a1f" stroke-width="12"/>
-            </g>
-          </g>
-        </g>
-        <g class="cam">
-          <rect x="182" y="84" width="76" height="30" rx="8" fill="#d9cfc2"/>
-          <rect x="160" y="104" width="200" height="134" rx="24" fill="url(#body)"/>
-          <path d="M360 140l52-26v114l-52-26z" fill="#c8bcad"/>
-          <circle cx="250" cy="171" r="54" fill="#121110"/>
-          <circle cx="250" cy="171" r="42" fill="none" stroke="#ff5a1f" stroke-width="3.5"/>
-          <circle cx="250" cy="171" r="32" fill="url(#lensg)"/>
-          <circle cx="250" cy="171" r="14" fill="#0b0a09"/>
-          <circle cx="238" cy="158" r="8" fill="#fff" opacity=".75"/>
-          <circle class="rec" cx="330" cy="126" r="7" fill="#ff5a1f"/>
-          <text class="rec" x="290" y="224" font-family="Geologica,sans-serif" font-weight="800" font-size="15" fill="#ff5a1f">REC</text>
-          <rect x="176" y="210" width="32" height="12" rx="4" fill="#c8925a"/>
-        </g>
-        <g class="frame" stroke="#f4efe8" stroke-width="3" fill="none" stroke-linecap="round">
-          <path d="M60 60h-26v26M380 60h26v26M60 350h-26v-26M380 350h26v-26"/>
-        </g>
-      </svg>
+    <button class="mbtn" id="mbtn" type="button" aria-controls="mnav" aria-expanded="false" data-i18n-attr="aria-label:menu" aria-label="Menu"><span></span></button>
+  </div>
+</header>
+<div class="mnav" id="mnav">
+  <ol>
+    <li><a href="index.html" data-i18n="home">Home</a></li>
+    <li><a href="#concept" data-i18n="n_concept">Concept</a></li>
+    <li><a href="#projects" data-i18n="n_proj">Projects</a></li>
+    <li><a href="#videos" data-i18n="n_vid">Videos</a></li>
+    <li><a href="#gallery" data-i18n="n_gal">Gallery</a></li>
+    <li><a href="#join" data-i18n="n_join">Sign up</a></li>
+  </ol>
+  <div class="mfoot">
+    <div class="langs" role="group" data-i18n-attr="aria-label:lang">
+      <button type="button" data-lang="en" lang="en">EN</button><button type="button" data-lang="fi" lang="fi">FI</button><button type="button" data-lang="ru" lang="ru">RU</button><button type="button" data-lang="uk" lang="uk">UA</button>
+    </div>
+    <div class="soc">
+      <a href="https://www.instagram.com/karlo_design/" target="_blank" rel="noopener" aria-label="Instagram @karlo_design"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".9" fill="currentColor"/></svg></a>
+      <a href="https://wa.me/358405832066" target="_blank" rel="noopener" aria-label="WhatsApp +358 40 583 2066"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M4 20l1.3-4A8 8 0 1 1 8.4 19z"/><path d="M9 8.5c0 3 2.6 6.4 6.2 6.5l1-1.4-2-1.1-1 .8c-1.1-.5-2-1.4-2.5-2.5l.8-1-1.1-2z" fill="currentColor" stroke="none"/></svg></a>
+    </div>
+  </div>
+</div>
+
+<main id="main">
+<!-- ============ HERO ============ -->
+<section class="ml-hero" id="top">
+  <div class="bgimg" data-parallax=".1" aria-hidden="true"><picture><source type="image/avif" srcset="assets/img/medialab-800.avif 800w, assets/img/medialab.avif 1600w" sizes="100vw"><img src="assets/img/medialab.webp" srcset="assets/img/medialab-800.webp 800w, assets/img/medialab.webp 1600w" sizes="100vw" width="1600" height="1200" fetchpriority="high" decoding="async" alt=""></picture></div>
+  <div class="frame-corners" aria-hidden="true"></div>
+  <span class="rec" aria-hidden="true">REC</span>
+  <div class="wrap" style="width:100%">
+    <div class="kick rv" data-i18n="kick">Karlo Media Lab · Tampere</div>
+    <h1 class="h1" data-split>Media <em>Lab</em></h1>
+    <p class="tag rv d2" data-i18n="slogan">Imagine. Create. Film.</p>
+    <div class="row">
+      <p class="lead rv d3" data-i18n="lead"></p>
+      <div class="btns rv d4">
+        <a class="btn pri magnetic" href="#join"><span data-i18n="n_join">Sign up</span><span class="ar"></span></a>
+        <a class="btn magnetic" href="#videos" data-i18n="watch">Watch our videos</a>
+      </div>
     </div>
   </div>
 </section>
 
-<div class="mq" aria-hidden="true"><div class="mq-track" id="mq"></div></div>
+<div class="mq" aria-hidden="true"><div class="mq-track" id="mq" data-suffix="Karlo Media Lab"></div></div>
 
-<section class="sec" id="about">
-  <div class="in about">
-    <div>
-      <div class="kick rv" data-i18n="about_k"></div>
-      <h2 class="h2 rv d1" data-i18n-html="about_t"></h2>
-      <p class="lead rv d2" data-i18n="about_d"></p>
+<!-- ============ CONCEPT ============ -->
+<section class="sec" id="concept">
+  <div class="wrap">
+    <div class="world-head">
+      <div>
+        <div class="kick rv" data-i18n="concept_k">Concept</div>
+        <h2 class="h2" data-split data-i18n-html="concept_t"></h2>
+      </div>
+      <p class="lead rv d1" data-i18n="concept_d"></p>
     </div>
-    <ul class="pills">
-      <li class="rv"><span class="n">01</span><b data-i18n="p1_t"></b><span data-i18n="p1_d"></span></li>
-      <li class="rv d1"><span class="n">02</span><b data-i18n="p2_t"></b><span data-i18n="p2_d"></span></li>
-      <li class="rv d2"><span class="n">03</span><b data-i18n="p3_t"></b><span data-i18n="p3_d"></span></li>
-    </ul>
+    <ul class="concept rv d1" data-list="concept_l"></ul>
   </div>
 </section>
 
-<section class="sec dark" id="how">
-  <div class="in">
+<!-- ============ HOW A SESSION WORKS ============ -->
+<section class="sec wb" id="how">
+  <div class="wrap">
     <div class="kick rv" data-i18n="how_k"></div>
-    <h2 class="h2 rv d1" data-i18n-html="how_t"></h2>
-    <ol class="steps">
-      <li class="step rv"><span class="n">01</span><h3 data-i18n="s1_t"></h3><p data-i18n="s1_d"></p></li>
-      <li class="step rv d1"><span class="n">02</span><h3 data-i18n="s2_t"></h3><p data-i18n="s2_d"></p></li>
-      <li class="step rv d2"><span class="n">03</span><h3 data-i18n="s3_t"></h3><p data-i18n="s3_d"></p></li>
-      <li class="step rv d3"><span class="n">04</span><h3 data-i18n-html="s4_t"></h3><p data-i18n="s4_d"></p></li>
+    <h2 class="h2" data-split data-i18n-html="how_t"></h2>
+    <ol class="steps" style="--n:4">
+      <li class="rv"><span class="num">01</span><h3 data-i18n="s1_t"></h3><p data-i18n="s1_d"></p></li>
+      <li class="rv d1"><span class="num">02</span><h3 data-i18n="s2_t"></h3><p data-i18n="s2_d"></p></li>
+      <li class="rv d2"><span class="num">03</span><h3 data-i18n="s3_t"></h3><p data-i18n="s3_d"></p></li>
+      <li class="rv d3"><span class="num">04</span><h3 data-i18n-html="s4_t"></h3><p data-i18n="s4_d"></p></li>
     </ol>
   </div>
 </section>
 
+<!-- ============ PROJECTS ============ -->
 <section class="sec" id="projects">
-  <div class="in">
+  <div class="wrap">
     <div class="kick rv" data-i18n="proj_k"></div>
-    <h2 class="h2 rv d1" data-i18n-html="proj_t"></h2>
+    <h2 class="h2" data-split data-i18n-html="proj_t"></h2>
     <div class="projects">
-      <article class="pcard rv">
-        <div class="top">
-          <svg viewBox="0 0 640 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-            <rect width="640" height="400" fill="#ebe3d8"/>
-            <circle cx="500" cy="96" r="38" fill="#ff5a1f" opacity=".9"/>
-            <path d="M0 300c100-60 180-72 280-36s200 16 360-48v184H0z" fill="#c8925a"/>
-            <path d="M0 340c120-40 240-20 340 0s200 0 300-28v88H0z" fill="#a8743f"/>
-            <path d="M320 112c-28 0-48 20-48 46 0 36 48 82 48 82s48-46 48-82c0-26-20-46-48-46z" fill="#121110"/>
-            <circle cx="320" cy="158" r="16" fill="#f4efe8"/>
-            <path d="M80 70h-28v28M560 330h28v-28" stroke="#121110" stroke-width="4" fill="none" stroke-linecap="round"/>
-          </svg>
-        </div>
-        <div class="body"><span class="tag" data-i18n="pr1_k"></span><h3 data-i18n="pr1_t"></h3><p data-i18n="pr1_d"></p></div>
-      </article>
-      <article class="pcard dk rv d1">
-        <div class="top">
-          <svg viewBox="0 0 640 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-            <rect width="640" height="400" fill="#1d1b19"/>
-            <rect x="80" y="60" width="480" height="260" rx="18" fill="#121110" stroke="#f4efe8" stroke-opacity=".12" stroke-width="2"/>
-            <rect x="112" y="258" width="290" height="32" rx="4" fill="#ff5a1f"/>
-            <rect x="126" y="269" width="160" height="10" rx="5" fill="#121110"/>
-            <circle cx="240" cy="160" r="44" fill="#e8c9a4"/>
-            <path d="M184 258c0-36 24-56 56-56s56 20 56 56z" fill="#c8925a"/>
-            <rect x="212" y="146" width="56" height="12" rx="6" fill="#121110"/>
-            <g transform="translate(392 92)">
-              <path d="M0 0h124a18 18 0 0 1 18 18v52a18 18 0 0 1-18 18H44l-22 22v-22H0a18 18 0 0 1-18-18V18A18 18 0 0 1 0 0z" fill="#f4efe8"/>
-              <text x="62" y="58" text-anchor="middle" font-family="Geologica,sans-serif" font-weight="800" font-size="36" fill="#121110">?!</text>
-            </g>
-            <circle class="rec" cx="530" cy="84" r="7" fill="#ff5a1f"/>
-          </svg>
-        </div>
-        <div class="body"><span class="tag" data-i18n="pr2_k"></span><h3 data-i18n="pr2_t"></h3><p data-i18n="pr2_d"></p></div>
-      </article>
+      <article class="pcard rv"><span class="big" aria-hidden="true">01</span><span class="tag" data-i18n="pr1_k"></span><div><h3 data-i18n="pr1_t"></h3><p data-i18n="pr1_d"></p></div></article>
+      <article class="pcard rv d1"><span class="big" aria-hidden="true">02</span><span class="tag" data-i18n="pr2_k"></span><div><h3 data-i18n="pr2_t"></h3><p data-i18n="pr2_d"></p></div></article>
     </div>
   </div>
 </section>
 
-<section class="sec" id="videos">
-  <div class="in">
-    <div class="kick rv" data-i18n="vid_k"></div>
-    <h2 class="h2 rv d1" data-i18n-html="vid_t"></h2>
-    <p class="lead rv d2" data-i18n="vid_d"></p>
+<!-- ============ VIDEOS ============ -->
+<section class="sec wb" id="videos">
+  <div class="wrap">
+    <div class="world-head">
+      <div>
+        <div class="kick rv" data-i18n="vid_k"></div>
+        <h2 class="h2" data-split data-i18n-html="vid_t"></h2>
+      </div>
+      <p class="lead rv d1" data-i18n="vid_d"></p>
+    </div>
     <div class="vids" id="vids"></div>
   </div>
 </section>
 
+<!-- ============ GALLERY ============ -->
 <section class="sec" id="gallery">
-  <div class="in">
-    <div class="kick rv" data-i18n="gal_k"></div>
-    <h2 class="h2 rv d1" data-i18n-html="gal_t"></h2>
-    <p class="lead rv d2" data-i18n="gal_d"></p>
+  <div class="wrap">
+    <div class="world-head">
+      <div>
+        <div class="kick rv" data-i18n="gal_k"></div>
+        <h2 class="h2" data-split data-i18n-html="gal_t"></h2>
+      </div>
+      <p class="lead rv d1" data-i18n="gal_d"></p>
+    </div>
     <div class="grid" id="grid"></div>
   </div>
 </section>
 
-<section class="sec" id="join">
-  <div class="in join">
+<!-- ============ SIGN UP ============ -->
+<section class="sec wb" id="join">
+  <div class="wrap join">
     <div>
       <div class="kick rv">Karlo Media Lab</div>
-      <h2 class="h2 rv d1" data-i18n-html="form_t"></h2>
-      <p class="lead rv d2" data-i18n="form_d"></p>
-      <p class="call rv d3"><span data-i18n="or_call"></span><a href="tel:+358405832066">+358 40 583 2066</a></p>
+      <h2 class="h2" data-split data-i18n-html="form_t_lab"></h2>
+      <p class="lead rv d1" data-i18n="form_d"></p>
+      <p class="call rv d2"><span data-i18n="or_call"></span><a href="tel:+358405832066">+358 40 583 2066</a></p>
     </div>
     <form class="form rv d1" id="f" novalidate>
-      <label><span data-i18n="f_name"></span><input id="fn" autocomplete="name"></label>
-      <label><span data-i18n="f_phone"></span><input id="fp" type="tel" autocomplete="tel" inputmode="tel"></label>
+      <label><span data-i18n="f_name"></span><input id="fn" name="name" autocomplete="name" required></label>
+      <label><span data-i18n="f_phone"></span><input id="fp" name="phone" type="tel" autocomplete="tel" inputmode="tel" required></label>
       <label><span data-i18n="f_dir"></span>
-        <select id="fd"><option selected>Karlo Media Lab</option><option>Karlo Workshop</option><option>Karlo Production</option></select>
+        <select id="fd" name="programme"><option selected>Karlo Media Lab</option><option>Karlo Workshop</option><option>Karlo Production</option></select>
       </label>
-      <label><span data-i18n="f_msg"></span><textarea id="fm"></textarea></label>
-      <div class="err" id="err" role="alert"></div>
+      <label><span data-i18n="f_msg"></span><textarea id="fm" name="comment" rows="3"></textarea></label>
+      <div class="err" id="err" role="alert" aria-live="polite"></div>
       <div class="btns">
-        <button class="btn pri" type="button" id="sendWa" data-i18n="wa"></button>
-        <button class="btn" type="button" id="sendSms" data-i18n="sms"></button>
+        <button class="btn pri magnetic" type="button" id="sendWa"><span data-i18n="wa"></span><span class="ar"></span></button>
+        <button class="btn magnetic" type="button" id="sendSms" data-i18n="sms"></button>
       </div>
+      <p class="note" data-i18n="f_note"></p>
     </form>
   </div>
 </section>
 
-<section class="sec" id="contacts">
-  <div class="in">
-    <div class="kick rv" data-i18n="contacts"></div>
-    <h2 class="h2 rv d1" data-i18n-html="ct_t"></h2>
-    <div class="ct">
-      <a class="rv" href="tel:+358405832066"><span data-i18n="phone_l"></span><b>+358 40 583 2066</b></a>
-      <a class="rv d1" href="https://www.instagram.com/karlo_design/" target="_blank" rel="noopener"><span>Instagram</span><b>@karlo_design</b></a>
-      <a class="rv d2" href="https://maps.google.com/?q=Keskustori+4,+Tampere" target="_blank" rel="noopener"><span data-i18n="addr_l"></span><b>Keskustori 4, Tampere</b></a>
+<!-- ============ CONTACT ============ -->
+<section class="sec" id="contact">
+  <div class="wrap">
+    <div class="kick rv" data-i18n="ct_k"></div>
+    <h2 class="h2" data-split data-i18n-html="ct_t"></h2>
+    <div class="contact-list">
+      <a class="rv" href="tel:+358405832066"><span data-i18n="phone_l"></span><b>+358 40 583 2066</b><i class="go" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M1 8h14M9 2l6 6-6 6"/></svg></i></a>
+      <a class="rv" href="https://wa.me/358405832066" target="_blank" rel="noopener"><span data-i18n="wa_l"></span><b data-i18n="wa_v">Write to us</b><i class="go" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M1 8h14M9 2l6 6-6 6"/></svg></i></a>
+      <a class="rv" href="https://www.instagram.com/karlo_design/" target="_blank" rel="noopener"><span data-i18n="ig_l"></span><b>@karlo_design</b><i class="go" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M1 8h14M9 2l6 6-6 6"/></svg></i></a>
+      <a class="rv" href="https://maps.google.com/?q=Keskustori+4,+33100+Tampere" target="_blank" rel="noopener"><span data-i18n="addr_l"></span><b>Keskustori 4, Tampere</b><i class="go" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M1 8h14M9 2l6 6-6 6"/></svg></i></a>
     </div>
   </div>
 </section>
+</main>
 
-<footer class="dark">
-  <div class="in">
-    <div class="big">Karlo_design</div>
+<footer class="foot">
+  <div class="wrap">
+    <div class="big" aria-hidden="true"><div>Karlo<i>_</i>design</div></div>
     <div class="row">
-      <nav><a href="index.html">← Karlo_design</a><a href="#videos" data-i18n="n_vid"></a><a href="#gallery" data-i18n="n_gal"></a><a href="#join" data-i18n="n_join"></a></nav>
-      <span>Karlo Media Lab · Tampere · © <span id="yr"></span></span>
+      <nav aria-label="Footer">
+        <a href="index.html" data-i18n="home">Home</a><a href="index.html#production" data-i18n="n_prod">Production</a><a href="index.html#workshop" data-i18n="n_ws">Workshop</a><a href="#videos" data-i18n="n_vid">Videos</a><a href="#contact" data-i18n="n_contact">Contact</a>
+      </nav>
+      <span><span data-i18n="foot_tag"></span> · Tampere · © <span id="yr"></span></span>
+      <button class="top" type="button" data-top data-i18n="to_top">Back to top</button>
     </div>
   </div>
 </footer>
 
-<script>
-{
-const PHONE = "358405832066";
-/* Gallery: put photos into img/medialab/ and list their file names here, e.g. ["01.jpg","02.jpg"] */
-const GALLERY = [];
-const PLACEHOLDERS = 6;
-/* VIDEOS — "Наши ролики". Add a new object to add a card.
-   type: "mp4"     → src: "video/name.mp4", poster: "video/name.jpg" (optional)
-   type: "youtube" → id: "YouTube video id" (e.g. from youtube.com/shorts/ID)
-   ratio: optional, "9/16" (default, Reels/Shorts) or "16/9"
-   insta: link to the Reel, e.g. "https://www.instagram.com/reel/XXXX/"
-   An entry with no src/id is shown as a placeholder. */
-const VIDEOS = [
-  { type: "mp4", src: "", poster: "", insta: "",
-    title: { ru: "Скоро: наш ролик", fi: "Tulossa: videomme", uk: "Незабаром: наш ролик", en: "Coming soon: our video" },
-    desc:  { ru: "Здесь появится ролик, снятый в Karlo Media Lab.", fi: "Tähän tulee Karlo Media Labissa kuvattu video.",
-             uk: "Тут з'явиться ролик, знятий у Karlo Media Lab.", en: "A video filmed at Karlo Media Lab will appear here." } }
-];
-
-const T = {
-ru:{n_about:"Что это",n_how:"Как проходит",n_proj:"Проекты",n_vid:"Ролики",n_gal:"Галерея",n_join:"Запись",
- kick:"Видеостудия для детей · Tampere",slogan:"Придумывай. <em>Создавай.</em> Снимай.",join:"Записаться",more:"Смотреть ролики",
- mq:["Придумывай","Создавай","Снимай"],
- about_k:"Что это",about_t:"Видеостудия, где дети становятся <em>авторами</em>",
- about_d:"Дети сами придумывают истории и снимают ролики, а мы монтируем из них мини-фильмы.",
- p1_t:"Придумываем",p1_d:"Свои истории, героев и сюжеты",p2_t:"Снимаем",p2_d:"На камеру и телефон",p3_t:"Монтируем",p3_d:"Собираем мини-фильмы из отснятого",
- how_k:"Шаг за шагом",how_t:"Как проходит <em>занятие</em>",
- s1_t:"Идея и сценарий",s1_d:"Придумываем историю и героев, записываем короткий сценарий.",
- s2_t:"Съёмка",s2_d:"Снимаем на камеру и телефон: выбираем кадр, свет и место.",
- s3_t:"Монтаж и звук",s3_d:"Собираем отснятое в мини-фильм, добавляем музыку и звук.",
- s4_t:"<em>Премьера</em>",s4_d:"Смотрим готовый фильм — это наша премьера.",
- proj_k:"Наши проекты",proj_t:"Что мы <em>снимаем</em>",
- pr1_k:"Проект",pr1_t:"Моё любимое место",pr1_d:"Каждый снимает своё любимое место и рассказывает, чем оно для него особенное.",
- pr2_k:"Рубрика",pr2_t:"Операция",pr2_d:"Серьёзная подача, как в настоящем репортаже, — и смешные комментарии.",
- vid_k:"Видео",vid_t:"Наши <em>ролики</em>",vid_d:"Нажмите на видео, чтобы включить звук; ещё раз — пауза.",ig:"Смотреть в Instagram",vph:"Скоро здесь ролик",snd_on:"Включить звук",snd_off:"Пауза",
- gal_k:"Галерея",gal_t:"Кадры из <em>студии</em>",gal_d:"Здесь будут фото с наших занятий и съёмок.",ph:"Скоро здесь фото",
- form_t:"Запись в <em>Media Lab</em>",form_d:"Заполните и отправьте — Маргарита ответит и подтвердит время.",
- f_name:"Ваше имя",f_phone:"Телефон",f_dir:"Направление",f_msg:"Комментарий (дата, возраст ребёнка, пожелания)",
- wa:"Отправить в WhatsApp",sms:"Отправить SMS",or_call:"Или позвоните:",err:"Напишите, пожалуйста, имя и телефон.",
- contacts:"Контакты",ct_t:"Ждём вас в <em>Tampere</em>",phone_l:"Маргарита, запись",addr_l:"Адрес",
- m:["Здравствуйте! Хочу записаться.","Имя","Телефон","Направление","Комментарий"]},
-fi:{n_about:"Mikä se on",n_how:"Miten se toimii",n_proj:"Projektit",n_vid:"Videot",n_gal:"Galleria",n_join:"Ilmoittaudu",
- kick:"Videostudio lapsille · Tampere",slogan:"Keksi. <em>Luo.</em> Kuvaa.",join:"Ilmoittaudu",more:"Katso videot",
- mq:["Keksi","Luo","Kuvaa"],
- about_k:"Mikä se on",about_t:"Videostudio, jossa lapsista tulee <em>tekijöitä</em>",
- about_d:"Lapset keksivät tarinat ja kuvaavat videot itse, ja me editoimme niistä minielokuvia.",
- p1_t:"Keksimme",p1_d:"Omat tarinat, hahmot ja juonet",p2_t:"Kuvaamme",p2_d:"Kameralla ja puhelimella",p3_t:"Editoimme",p3_d:"Kuvatusta syntyy minielokuva",
- how_k:"Vaihe vaiheelta",how_t:"Miten tunti <em>etenee</em>",
- s1_t:"Idea ja käsikirjoitus",s1_d:"Keksimme tarinan ja hahmot ja kirjoitamme lyhyen käsikirjoituksen.",
- s2_t:"Kuvaus",s2_d:"Kuvaamme kameralla ja puhelimella: valitsemme kuvakulman, valon ja paikan.",
- s3_t:"Editointi ja ääni",s3_d:"Kokoamme kuvatun materiaalin minielokuvaksi ja lisäämme musiikin ja äänet.",
- s4_t:"<em>Ensi-ilta</em>",s4_d:"Katsomme valmiin elokuvan – se on meidän ensi-iltamme.",
- proj_k:"Projektimme",proj_t:"Mitä <em>kuvaamme</em>",
- pr1_k:"Projekti",pr1_t:"Lempipaikkani",pr1_d:"Jokainen kuvaa oman lempipaikkansa ja kertoo, miksi se on hänelle erityinen.",
- pr2_k:"Sarja",pr2_t:"Operaatio",pr2_d:"Vakava esitystapa kuin oikeassa reportaasissa – ja hauskat kommentit.",
- vid_k:"Video",vid_t:"Meidän <em>videomme</em>",vid_d:"Napauta videota laittaaksesi äänen päälle; uudelleen – tauko.",ig:"Katso Instagramissa",vph:"Video tulossa pian",snd_on:"Ääni päälle",snd_off:"Tauko",
- gal_k:"Galleria",gal_t:"Kuvia <em>studiolta</em>",gal_d:"Tänne tulee kuvia tunneiltamme ja kuvauksista.",ph:"Kuvat tulossa pian",
- form_t:"Ilmoittaudu <em>Media Labiin</em>",form_d:"Täytä ja lähetä – Margarita vastaa ja vahvistaa ajan.",
- f_name:"Nimesi",f_phone:"Puhelin",f_dir:"Ohjelma",f_msg:"Lisätiedot (päivä, lapsen ikä, toiveet)",
- wa:"Lähetä WhatsAppissa",sms:"Lähetä tekstiviesti",or_call:"Tai soita:",err:"Kirjoita nimi ja puhelinnumero.",
- contacts:"Yhteystiedot",ct_t:"Nähdään <em>Tampereella</em>",phone_l:"Margarita, ilmoittautumiset",addr_l:"Osoite",
- m:["Hei! Haluan ilmoittautua.","Nimi","Puhelin","Ohjelma","Lisätiedot"]},
-uk:{n_about:"Що це",n_how:"Як проходить",n_proj:"Проєкти",n_vid:"Ролики",n_gal:"Галерея",n_join:"Запис",
- kick:"Відеостудія для дітей · Tampere",slogan:"Вигадуй. <em>Створюй.</em> Знімай.",join:"Записатися",more:"Дивитися ролики",
- mq:["Вигадуй","Створюй","Знімай"],
- about_k:"Що це",about_t:"Відеостудія, де діти стають <em>авторами</em>",
- about_d:"Діти самі вигадують історії та знімають ролики, а ми монтуємо з них міні-фільми.",
- p1_t:"Вигадуємо",p1_d:"Свої історії, героїв і сюжети",p2_t:"Знімаємо",p2_d:"На камеру й телефон",p3_t:"Монтуємо",p3_d:"Збираємо міні-фільми з відзнятого",
- how_k:"Крок за кроком",how_t:"Як проходить <em>заняття</em>",
- s1_t:"Ідея та сценарій",s1_d:"Вигадуємо історію та героїв, записуємо короткий сценарій.",
- s2_t:"Зйомка",s2_d:"Знімаємо на камеру й телефон: обираємо кадр, світло й місце.",
- s3_t:"Монтаж і звук",s3_d:"Збираємо відзняте в міні-фільм, додаємо музику й звук.",
- s4_t:"<em>Прем'єра</em>",s4_d:"Дивимося готовий фільм — це наша прем'єра.",
- proj_k:"Наші проєкти",proj_t:"Що ми <em>знімаємо</em>",
- pr1_k:"Проєкт",pr1_t:"Моє улюблене місце",pr1_d:"Кожен знімає своє улюблене місце й розповідає, чим воно для нього особливе.",
- pr2_k:"Рубрика",pr2_t:"Операція",pr2_d:"Серйозна подача, як у справжньому репортажі, — і смішні коментарі.",
- vid_k:"Відео",vid_t:"Наші <em>ролики</em>",vid_d:"Натисніть на відео, щоб увімкнути звук; ще раз — пауза.",ig:"Дивитися в Instagram",vph:"Незабаром тут ролик",snd_on:"Увімкнути звук",snd_off:"Пауза",
- gal_k:"Галерея",gal_t:"Кадри зі <em>студії</em>",gal_d:"Тут будуть фото з наших занять і зйомок.",ph:"Незабаром тут фото",
- form_t:"Запис до <em>Media Lab</em>",form_d:"Заповніть і надішліть — Маргарита відповість і підтвердить час.",
- f_name:"Ваше ім'я",f_phone:"Телефон",f_dir:"Напрям",f_msg:"Коментар (дата, вік дитини, побажання)",
- wa:"Надіслати у WhatsApp",sms:"Надіслати SMS",or_call:"Або зателефонуйте:",err:"Напишіть, будь ласка, ім'я та телефон.",
- contacts:"Контакти",ct_t:"Чекаємо на вас у <em>Tampere</em>",phone_l:"Маргарита, запис",addr_l:"Адреса",
- m:["Вітаю! Хочу записатися.","Ім'я","Телефон","Напрям","Коментар"]},
-en:{n_about:"About",n_how:"How it works",n_proj:"Projects",n_vid:"Videos",n_gal:"Gallery",n_join:"Sign up",
- kick:"A video studio for kids · Tampere",slogan:"Imagine. <em>Create.</em> Shoot.",join:"Sign up",more:"Watch our videos",
- mq:["Imagine","Create","Shoot"],
- about_k:"About",about_t:"A video studio where kids become the <em>authors</em>",
- about_d:"Kids come up with their own stories and shoot the videos, and we edit them into mini-films.",
- p1_t:"We imagine",p1_d:"Our own stories, characters and plots",p2_t:"We shoot",p2_d:"On camera and phone",p3_t:"We edit",p3_d:"Turning the footage into mini-films",
- how_k:"Step by step",how_t:"How a session <em>works</em>",
- s1_t:"Idea and script",s1_d:"We invent a story and characters and write a short script.",
- s2_t:"Filming",s2_d:"We film on camera and phone: choosing the shot, the light and the place.",
- s3_t:"Editing and sound",s3_d:"We put the footage together into a mini-film and add music and sound.",
- s4_t:"<em>Premiere</em>",s4_d:"We watch the finished film — that's our premiere.",
- proj_k:"Our projects",proj_t:"What we <em>film</em>",
- pr1_k:"Project",pr1_t:"My favourite place",pr1_d:"Everyone films their own favourite place and tells what makes it special to them.",
- pr2_k:"Series",pr2_t:"Operation",pr2_d:"A serious delivery, like a real news report — with funny comments.",
- vid_k:"Video",vid_t:"Our <em>videos</em>",vid_d:"Tap a video to turn the sound on; tap again to pause.",ig:"Watch on Instagram",vph:"Video coming soon",snd_on:"Turn sound on",snd_off:"Pause",
- gal_k:"Gallery",gal_t:"Shots from the <em>studio</em>",gal_d:"Photos from our sessions and shoots will appear here.",ph:"Photos coming soon",
- form_t:"Sign up for <em>Media Lab</em>",form_d:"Fill in and send — Margarita will reply and confirm the time.",
- f_name:"Your name",f_phone:"Phone",f_dir:"Programme",f_msg:"Comment (date, child's age, wishes)",
- wa:"Send via WhatsApp",sms:"Send SMS",or_call:"Or call:",err:"Please enter your name and phone.",
- contacts:"Contacts",ct_t:"See you in <em>Tampere</em>",phone_l:"Margarita, bookings",addr_l:"Address",
- m:["Hello! I'd like to sign up.","Name","Phone","Programme","Comment"]}
-};
-let L = "ru";
-const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const CAM = '<svg viewBox="0 0 56 56" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="16" width="44" height="30" rx="6"/><path d="M20 16l3-6h10l3 6"/><circle cx="28" cy="31" r="8"/></svg>';
-
-function gallery(){
-  const g = document.getElementById("grid");
-  g.innerHTML = GALLERY.length
-    ? GALLERY.map((f, i) => '<figure class="ph"><img src="img/medialab/'+encodeURIComponent(f)+'" alt="Karlo Media Lab '+(i+1)+'" loading="lazy" decoding="async"></figure>').join("")
-    : Array.from({length: PLACEHOLDERS}, () => '<div class="ph empty"><div>'+CAM+'<span>'+esc(T[L].ph)+'</span></div></div>').join("");
-}
-function marquee(){
-  const items = T[L].mq.map(x => esc(x)).concat("<em>Karlo Media Lab</em>");
-  const half = Array(4).fill(items.map(x => x + "<i></i>").join("")).join("");
-  document.getElementById("mq").innerHTML = "<span>" + half + "</span><span>" + half + "</span>";
-}
-/* ---------- videos ---------- */
-const IG_URL = "https://www.instagram.com/karlo_design/";
-const IG_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg>';
-const SND = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path class="x" d="M17 9l5 6M22 9l-5 6"/><path class="w" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>';
-const PLAY = '<svg viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z" fill="#1d1a17"/></svg>';
-const VCAM = '<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="18" width="36" height="28" rx="6"/><path d="M42 28l14-8v24l-14-8"/><circle cx="16" cy="27" r="2.5" fill="#ff5a2c" stroke="none"/></svg>';
-const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
-const players = [];
-let ytQueue = [], ytLoading = false;
-
-function loadYT(cb){
-  if(window.YT && YT.Player) return cb();
-  ytQueue.push(cb);
-  if(ytLoading) return; ytLoading = true;
-  const prev = window.onYouTubeIframeAPIReady;
-  window.onYouTubeIframeAPIReady = () => { prev && prev(); ytQueue.splice(0).forEach(f => f()); };
-  const t = document.createElement("script"); t.src = "https://www.youtube.com/iframe_api"; document.head.appendChild(t);
-}
-
-/* Each player: {box, mode:"muted"|"sound"|"paused", api:{play,pause,mute,unmuteRestart}} */
-function setMode(pl, mode){
-  pl.mode = mode;
-  pl.box.classList.toggle("on", mode === "sound");
-  pl.box.classList.toggle("paused", mode === "paused");
-  pl.hit.setAttribute("aria-label", T[L][mode === "sound" ? "snd_off" : "snd_on"]);
-}
-function tap(pl){
-  if(!pl.ready) return;
-  if(pl.mode === "sound"){ pl.api.pause(); setMode(pl, "paused"); return; }
-  players.forEach(o => { if(o !== pl && o.mode === "sound"){ o.api.mute(); if(reduceMotion || !o.visible){ o.api.pause(); setMode(o, "paused"); } else setMode(o, "muted"); } });
-  if(pl.mode === "paused" && pl.heard) pl.api.resume(); else pl.api.unmuteRestart();
-  pl.heard = true;
-  setMode(pl, "sound");
-}
-function mp4Api(v){
-  return {
-    play(){ v.muted = true; const p = v.play(); p && p.catch(() => {}); },
-    pause(){ v.pause(); },
-    mute(){ v.muted = true; },
-    resume(){ v.muted = false; v.play().catch(() => {}); },
-    unmuteRestart(){ v.muted = false; v.currentTime = 0; v.play().catch(() => {}); }
-  };
-}
-function ytApi(p){
-  return {
-    play(){ p.mute(); p.playVideo(); },
-    pause(){ p.pauseVideo(); },
-    mute(){ p.mute(); },
-    resume(){ p.unMute(); p.setVolume(100); p.playVideo(); },
-    unmuteRestart(){ p.unMute(); p.setVolume(100); p.seekTo(0, true); p.playVideo(); }
-  };
-}
-
-function videos(){
-  const wrap = document.getElementById("vids");
-  wrap.innerHTML = "";
-  const io = "IntersectionObserver" in window ? new IntersectionObserver(es => es.forEach(e => {
-    const pl = players.find(x => x.box === e.target); if(!pl) return;
-    pl.visible = e.isIntersecting;
-    if(!pl.ready) return;
-    if(!e.isIntersecting && pl.mode !== "paused"){ pl.api.pause(); if(pl.mode === "sound") setMode(pl, "paused"); else pl.idle = true; }
-    else if(e.isIntersecting && pl.idle && pl.mode === "muted"){ pl.idle = false; pl.api.play(); }
-  }), {threshold: .25}) : null;
-
-  VIDEOS.forEach((v, i) => {
-    const card = document.createElement("article"); card.className = "vcard";
-    const box = document.createElement("div"); box.className = "vbox";
-    if(v.ratio) box.style.aspectRatio = v.ratio;
-    const has = v.type === "youtube" ? !!v.id : !!v.src;
-    if(!has){
-      box.classList.add("ph");
-      box.innerHTML = '<div>'+VCAM+'<span data-i18n="vph">'+esc(T[L].vph)+'</span></div>';
-    } else {
-      box.innerHTML = '<button class="vhit" type="button"></button><span class="snd">'+SND+'</span><span class="vplay">'+PLAY+'</span>';
-      const pl = {box, hit: box.querySelector(".vhit"), mode: reduceMotion ? "paused" : "muted", ready: false, visible: true, idle: false, heard: false};
-      players.push(pl);
-      pl.hit.addEventListener("click", () => tap(pl));
-      if(v.type === "youtube"){
-        const holder = document.createElement("div"); holder.className = "yt"; box.prepend(holder);
-        loadYT(() => {
-          const yp = new YT.Player(holder, {
-            videoId: v.id, host: "https://www.youtube-nocookie.com",
-            playerVars: {autoplay: reduceMotion ? 0 : 1, mute: 1, loop: 1, playlist: v.id, playsinline: 1, controls: 0, rel: 0, modestbranding: 1, disablekb: 1},
-            events: {
-              onReady: () => { pl.api = ytApi(yp); pl.ready = true; yp.mute(); if(pl.mode === "muted" && pl.visible) yp.playVideo(); },
-              onStateChange: e => { if(e.data === 0){ yp.seekTo(0, true); yp.playVideo(); } }
-            }
-          });
-        });
-      } else {
-        const vid = document.createElement("video");
-        vid.muted = true; vid.defaultMuted = true; vid.loop = true; vid.playsInline = true;
-        vid.setAttribute("muted", ""); vid.setAttribute("playsinline", ""); vid.setAttribute("loop", "");
-        vid.preload = reduceMotion ? "metadata" : "auto";
-        if(!reduceMotion) vid.autoplay = true;
-        if(v.poster) vid.poster = v.poster;
-        vid.src = v.src;
-        box.prepend(vid);
-        pl.api = mp4Api(vid); pl.ready = true;
-        vid.addEventListener("ended", () => { vid.currentTime = 0; vid.play().catch(() => {}); });
-      }
-      setMode(pl, pl.mode);
-      io && io.observe(box);
-    }
-    card.appendChild(box);
-    const body = document.createElement("div"); body.className = "body";
-    body.innerHTML = '<h3 data-vt="'+i+'"></h3><p data-vd="'+i+'"></p>'+
-      '<a class="btn ig" target="_blank" rel="noopener" href="'+esc(v.insta || IG_URL)+'">'+IG_ICON+'<span data-i18n="ig">'+esc(T[L].ig)+'</span></a>';
-    card.appendChild(body);
-    wrap.appendChild(card);
-  });
-  videoText();
-}
-function videoText(){
-  document.querySelectorAll("[data-vt]").forEach(el => { const t = VIDEOS[el.dataset.vt].title; el.textContent = t[L] || t.ru || ""; });
-  document.querySelectorAll("[data-vd]").forEach(el => { const d = VIDEOS[el.dataset.vd].desc; el.textContent = d[L] || d.ru || ""; });
-  players.forEach(pl => setMode(pl, pl.mode));
-}
-videos();
-
-function setLang(l){
-  if(!T[l]) l = "ru";
-  L = l;
-  document.documentElement.lang = l;
-  document.querySelectorAll("[data-i18n]").forEach(el => { el.textContent = T[l][el.dataset.i18n]; });
-  document.querySelectorAll("[data-i18n-html]").forEach(el => { el.innerHTML = T[l][el.dataset.i18nHtml]; });
-  document.querySelectorAll("#langs button").forEach(b => { b.classList.toggle("on", b.dataset.lang === l); b.setAttribute("aria-pressed", b.dataset.lang === l); });
-  gallery(); marquee(); videoText();
-  try{ localStorage.setItem("lang", l); }catch(e){}
-}
-document.querySelectorAll("#langs button").forEach(b => b.addEventListener("click", () => setLang(b.dataset.lang)));
-
-function message(){
-  const n = document.getElementById("fn").value.trim();
-  const p = document.getElementById("fp").value.trim();
-  const err = document.getElementById("err");
-  if(!n || !p){ err.textContent = T[L].err; return null; }
-  err.textContent = "";
-  const m = T[L].m, c = document.getElementById("fm").value.trim();
-  return m[0]+"\n"+m[1]+": "+n+"\n"+m[2]+": "+p+"\n"+m[3]+": "+document.getElementById("fd").value+(c ? "\n"+m[4]+": "+c : "");
-}
-document.getElementById("sendWa").addEventListener("click", () => {
-  const t = message(); if(t) location.href = "https://wa.me/"+PHONE+"?text="+encodeURIComponent(t);
-});
-document.getElementById("sendSms").addEventListener("click", () => {
-  const t = message(); if(t) location.href = "sms:+"+PHONE+"?&body="+encodeURIComponent(t);
-});
-
-/* header: denser on scroll, mobile menu */
-const hdr = document.getElementById("hdr"), mbtn = document.getElementById("mbtn");
-const onScroll = () => hdr.classList.toggle("scrolled", scrollY > 24);
-addEventListener("scroll", onScroll, {passive:true}); onScroll();
-mbtn.addEventListener("click", () => { const o = hdr.classList.toggle("open"); mbtn.setAttribute("aria-expanded", o); });
-document.querySelectorAll("#mnav a").forEach(a => a.addEventListener("click", () => { hdr.classList.remove("open"); mbtn.setAttribute("aria-expanded", false); }));
-
-/* reveal on scroll */
-const rv = document.querySelectorAll(".rv");
-if("IntersectionObserver" in window){
-  const io = new IntersectionObserver(es => es.forEach(e => { if(e.isIntersecting){ e.target.classList.add("vis"); io.unobserve(e.target); } }), {rootMargin:"0px 0px -8% 0px", threshold:.08});
-  rv.forEach(el => io.observe(el));
-} else rv.forEach(el => el.classList.add("vis"));
-
-document.getElementById("yr").textContent = new Date().getFullYear();
-let start = "ru";
-try{ start = localStorage.getItem("lang") || (navigator.language || "ru").slice(0,2); }catch(e){}
-setLang(start);
-}
-</script>
+<script src="assets/js/site.js" defer></script>
+<script src="assets/js/medialab.js" defer></script>
 </body>
 </html>

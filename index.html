@@ -1,270 +1,104 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Karlo_design — Tampere</title>
-<meta name="description" content="Karlo_design — творческая мастерская в Тампере: лазерная гравировка, видео с детьми и мастер-классы.">
-<meta name="theme-color" content="#121110">
+<title>Karlo_design — Creative studio in Tampere, Finland · Wood. Media. Education.</title>
+<meta name="description" content="Karlo_design is an independent creative studio in Tampere, Finland: handmade wooden products and laser engraving (Production), a film studio for young creators (Media Lab) and hands-on woodworking workshops for children (Workshop).">
+<link rel="canonical" href="https://nickhrybanov-hue.github.io/karlo_design/">
+<meta name="theme-color" content="#090909">
+<meta name="color-scheme" content="dark">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Karlo_design">
+<meta property="og:title" content="Karlo_design — Create. Inspire. Share.">
+<meta property="og:description" content="Creative studio from Finland. Wood. Media. Education. Production · Media Lab · Workshop — Keskustori 4, Tampere.">
+<meta property="og:url" content="https://nickhrybanov-hue.github.io/karlo_design/">
+<meta property="og:image" content="https://nickhrybanov-hue.github.io/karlo_design/og-image.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:locale" content="en_GB"><meta property="og:locale:alternate" content="fi_FI"><meta property="og:locale:alternate" content="ru_RU"><meta property="og:locale:alternate" content="uk_UA">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Geologica:wght@700;800&family=Cormorant+Garamond:ital,wght@1,500&family=Onest:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Manrope:wght@400;500;600&family=Geologica:wght@800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/site.css">
 <script>document.documentElement.classList.add("js")</script>
-<style>
-/* Karlo_design — design system
-   Fonts: Geologica (headings), Cormorant Garamond italic (accents), Onest (text, buttons)
-   Palette: graphite #121110 · warm light #f4efe8 · laser orange #ff5a1f · wood #c8925a · text #1a1714 */
-:root{
-  --g:#121110;--g2:#1d1b19;--l:#f4efe8;--l2:#ebe3d8;--o:#ff5a1f;--o-h:#ff7a45;--w:#c8925a;--t:#1a1714;
-  --mut:rgba(26,23,20,.66);--line:rgba(26,23,20,.14);--lmut:rgba(244,239,232,.68);--lline:rgba(244,239,232,.18);
-  --fh:Geologica,system-ui,sans-serif;--fa:"Cormorant Garamond",Georgia,serif;--fb:Onest,system-ui,sans-serif;
-  --ease:cubic-bezier(.2,.7,.2,1);--r:28px
-}
-*{box-sizing:border-box;margin:0;padding:0;min-width:0}
-html{scroll-behavior:smooth;scroll-padding-top:80px;-webkit-text-size-adjust:100%}
-body{background:var(--l);color:var(--t);font:400 17px/1.6 var(--fb);overflow-x:clip;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
-h1,h2,h3,.logo{font-family:var(--fh);font-weight:800;letter-spacing:-.03em;line-height:1}
-h3{font-weight:700}
-em{font-family:var(--fa);font-style:italic;font-weight:500;letter-spacing:-.01em;font-size:1.1em;line-height:.9}
-a{color:inherit}
-img,svg{display:block}
-.in{max-width:1280px;margin:0 auto;padding:0 20px}
-@media(min-width:768px){.in{padding:0 40px}}
-.sec{padding:96px 0}
-@media(min-width:900px){.sec{padding:144px 0}}
-.dark{background:var(--g);color:var(--l)}
-.kick{display:flex;align-items:center;gap:12px;font:600 13px/1 var(--fb);letter-spacing:.16em;text-transform:uppercase;color:var(--o);margin-bottom:24px}
-.kick::before{content:"";width:28px;height:1px;background:currentColor}
-.h2{font-size:clamp(42px,7.4vw,88px)}
-.lead{font-size:clamp(18px,1.7vw,21px);line-height:1.55;color:var(--mut);max-width:580px;margin-top:24px}
-.dark .lead{color:var(--lmut)}
-
-/* buttons — one system */
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;height:52px;padding:0 28px;border-radius:999px;border:1px solid var(--line);background:transparent;color:inherit;font:600 16px/1 var(--fb);letter-spacing:0;text-decoration:none;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background-color .4s var(--ease),color .4s var(--ease),border-color .4s var(--ease),transform .25s var(--ease)}
-.btn{border-color:rgba(26,23,20,.35)}
-.btn:hover{background:var(--t);border-color:var(--t);color:var(--l)}
-.dark .btn,.on-dark .btn{border-color:rgba(244,239,232,.38)}
-.dark .btn:hover,.on-dark .btn:hover{background:var(--l);border-color:var(--l);color:var(--g)}
-.btn.pri,.dark .btn.pri{background:var(--o);border-color:var(--o);color:var(--g)}
-.btn.pri:hover,.dark .btn.pri:hover{background:var(--o-h);border-color:var(--o-h);color:var(--g)}
-.btn:active{transform:scale(.96)}
-.btn:focus-visible{outline:2px solid var(--o);outline-offset:3px}
-.btn .ar{transition:transform .4s var(--ease)}
-.btn:hover .ar{transform:translateX(3px)}
-.btns{display:flex;flex-wrap:wrap;gap:12px}
-
-/* reveal on scroll */
-.js .rv{opacity:0;transform:translateY(28px);transition:opacity .9s var(--ease),transform .9s var(--ease)}
-.js .rv.vis{opacity:1;transform:none}
-.js .rv.d1{transition-delay:.08s}.js .rv.d2{transition-delay:.16s}.js .rv.d3{transition-delay:.24s}
-@media (prefers-reduced-motion:reduce){
-  html{scroll-behavior:auto}
-  *,*::before,*::after{animation:none!important;transition:none!important}
-  .js .rv{opacity:1;transform:none}
-}
-
-/* header */
-header{position:fixed;inset:0 0 auto;z-index:50;color:var(--l);background:rgba(18,17,16,.38);-webkit-backdrop-filter:saturate(1.5) blur(16px);backdrop-filter:saturate(1.5) blur(16px);border-bottom:1px solid rgba(244,239,232,.06);transition:background-color .5s var(--ease),border-color .5s var(--ease)}
-header.scrolled{background:rgba(18,17,16,.86);border-color:rgba(244,239,232,.1)}
-.bar{display:flex;align-items:center;gap:12px;height:64px}
-.logo{font-size:19px;text-decoration:none;white-space:nowrap}
-@media(min-width:768px){.logo{font-size:22px}}
-nav.main{display:none;gap:30px;margin-left:auto}
-nav.main a{font:500 15px var(--fb);text-decoration:none;opacity:.72;transition:opacity .3s}
-nav.main a:hover{opacity:1}
-.langs{display:flex;gap:2px;margin-left:auto;border:1px solid var(--lline);border-radius:999px;padding:3px}
-.langs button{border:0;background:none;color:inherit;border-radius:999px;height:30px;padding:0 8px;font:600 12px/1 var(--fb);letter-spacing:.04em;opacity:.7;cursor:pointer;transition:background-color .3s,color .3s,opacity .3s}
-.langs button:hover{opacity:1}
-.langs button.on{background:var(--l);color:var(--g);opacity:1}
-.mbtn{flex:none;width:44px;height:44px;border-radius:50%;border:1px solid var(--lline);background:none;color:inherit;display:grid;place-items:center;cursor:pointer}
-.mbtn span{display:block;width:16px;height:1.5px;background:currentColor;position:relative;transition:transform .35s var(--ease),background-color .2s}
-.mbtn span::before,.mbtn span::after{content:"";position:absolute;left:0;width:16px;height:1.5px;background:currentColor;transition:transform .35s var(--ease)}
-.mbtn span::before{transform:translateY(-5px)}.mbtn span::after{transform:translateY(5px)}
-header.open .mbtn span{background:transparent}
-header.open .mbtn span::before{transform:rotate(45deg)}header.open .mbtn span::after{transform:rotate(-45deg)}
-.mnav{display:grid;gap:4px;padding:0 20px;max-height:0;overflow:hidden;transition:max-height .5s var(--ease),padding .5s var(--ease)}
-header.open{background:rgba(18,17,16,.96)}
-header.open .mnav{max-height:480px;padding:12px 20px 32px}
-.mnav a{font:700 32px/1.25 var(--fh);letter-spacing:-.03em;text-decoration:none;padding:6px 0;border-bottom:1px solid var(--lline)}
-@media(min-width:1000px){nav.main{display:flex}.langs{margin-left:8px}.mbtn,.mnav{display:none}.langs button{padding:0 10px}}
-
-/* hero */
-.hero{position:relative;min-height:100vh;min-height:100svh;display:flex;align-items:center;padding:96px 0 48px;overflow:hidden}
-.hero::before{content:"";position:absolute;inset:0;background:radial-gradient(55% 45% at 72% 62%,rgba(255,90,31,.16),transparent 70%),radial-gradient(40% 40% at 10% 0%,rgba(200,146,90,.10),transparent 70%);pointer-events:none}
-.hero .in{position:relative;display:grid;gap:36px;width:100%;max-width:1440px}
-.hero .in{padding:0 16px}
-@media(min-width:768px){.hero .in{padding:0 40px}}
-.htext{container-type:inline-size}
-.hero h1{font-size:clamp(46px,calc((100vw - 34px)/6.45),120px);white-space:nowrap}
-@supports (font-size:1cqi){.hero h1{font-size:clamp(46px,15.4cqi,120px)}}
-.hero .sub{font:500 clamp(22px,2.6vw,32px)/1.25 var(--fb);letter-spacing:-.01em;margin-top:22px}
-.hero .sub em{color:var(--o);font-size:1.18em}
-.hero .lead{margin-top:18px;max-width:470px}
-.hero .btns{margin-top:34px}
-.scene{position:relative;width:100%;max-width:640px;margin:0 auto}
-.scene svg{width:100%;height:auto;overflow:visible}
-.beam{animation:flick 1.6s ease-in-out infinite}
-@keyframes flick{50%{opacity:.6}}
-.scroll-hint{display:none}
-@media(max-width:959px){
-  .hero{padding:84px 0 28px}
-  .hero .in{gap:18px}
-  .hero .sub{margin-top:14px}
-  .hero .lead{margin-top:12px;font-size:17px;line-height:1.5}
-  .hero .btns{margin-top:24px}
-  .hero .btns .btn{flex:1 1 0;padding:0 16px}
-}
-@media(min-width:960px){
-  .hero .in{grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:56px;align-items:center}
-  .scene{max-width:none}
-  .scroll-hint{display:block;position:absolute;left:50%;bottom:22px;width:1px;height:48px;background:linear-gradient(var(--lline),transparent);overflow:hidden}
-  .scroll-hint::after{content:"";position:absolute;left:0;top:-48px;width:1px;height:48px;background:var(--o);animation:drop 2.4s var(--ease) infinite}
-}
-@keyframes drop{to{transform:translateY(96px)}}
-
-/* marquee */
-.mq{background:var(--l);border-bottom:1px solid var(--line);overflow:hidden;padding:26px 0}
-.mq-track{display:flex;width:max-content;animation:mq 38s linear infinite}
-.mq-track span{display:flex;align-items:center;gap:28px;padding-right:28px;font:700 clamp(26px,4vw,48px)/1 var(--fh);letter-spacing:-.03em;white-space:nowrap}
-.mq-track i{width:10px;height:10px;border-radius:50%;background:var(--o);flex:none}
-.mq-track em{font-size:1.15em}
-@keyframes mq{to{transform:translateX(-50%)}}
-.mq:hover .mq-track{animation-play-state:paused}
-
-/* directions */
-.dirs-head{display:grid;gap:8px;margin-bottom:56px}
-.cards{display:grid;gap:20px}
-.card{position:relative;display:grid;border-radius:var(--r);overflow:hidden;background:#fbf8f3;border:1px solid var(--line)}
-.card .art{position:relative;aspect-ratio:16/11;overflow:hidden}
-.card .art svg{width:100%;height:100%;transition:transform 1.1s var(--ease)}
-.card:hover .art svg,.card:active .art svg,.card.tap .art svg{transform:scale(1.045)}
-.card .body{padding:32px 24px 36px;display:flex;flex-direction:column}
-.card .num{font:600 13px/1 var(--fb);letter-spacing:.16em;text-transform:uppercase;opacity:.6;margin-bottom:18px}
-.card h3{font-size:clamp(38px,6vw,72px);font-weight:800;transition:color .3s,text-shadow .3s}
-.card .txt{font-size:18px;line-height:1.55;margin-top:18px;max-width:520px;opacity:.78}
-.tags{list-style:none;display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
-.tags li{font:500 14px/1 var(--fb);padding:9px 14px;border-radius:999px;border:1px solid currentColor;opacity:.7}
-.card .slog{font:500 22px/1.3 var(--fb);margin-top:22px}
-.card .btns{margin-top:30px}
-.card.c-prod{background:var(--g);color:var(--l);border-color:var(--g)}
-.card.c-ws{background:var(--w);color:var(--t);border-color:var(--w)}
-.card.c-ws .btn{border-color:rgba(26,23,20,.45)}
-#lab{cursor:pointer}
-#lab h3:hover{color:var(--o)}
-#lab:focus-visible{outline:2px solid var(--o);outline-offset:4px}
-#lab.go h3{color:var(--o);text-shadow:0 0 8px rgba(255,90,31,.85),0 0 28px rgba(255,90,31,.55)}
-#lab .fl,#lab .fl2{opacity:0}
-#lab.go .fl{animation:camflash .7s ease-out forwards}
-#lab.go .fl2{animation:camflash .7s .05s ease-out forwards}
-@keyframes camflash{0%{opacity:0}10%{opacity:1}100%{opacity:.15}}
-@media(min-width:900px){
-  .cards{gap:28px}
-  .card{grid-template-columns:minmax(0,1fr) minmax(0,1fr);min-height:560px}
-  .card .art{aspect-ratio:auto;height:100%}
-  .card .body{padding:64px;justify-content:center}
-  .card.rev .art{order:2}
-}
-
-/* how to sign up */
-.steps{list-style:none;display:grid;gap:16px;margin-top:56px}
-.step{border-top:1px solid var(--lline);padding:28px 0 8px;display:grid;grid-template-columns:auto 1fr;gap:6px 22px}
-.step .n{grid-row:span 2;font:800 clamp(44px,6vw,72px)/.9 var(--fh);letter-spacing:-.04em;color:var(--o)}
-.step h3{font-size:clamp(24px,2.6vw,32px);letter-spacing:-.02em;line-height:1.1}
-.step p{color:var(--lmut);font-size:17px}
-@media(min-width:900px){.steps{grid-template-columns:repeat(3,minmax(0,1fr));gap:40px}.step{grid-template-columns:1fr;padding-top:36px}.step .n{grid-row:auto;margin-bottom:18px}}
-
-/* schedule */
-.cal{margin-top:48px;border-radius:var(--r);overflow:hidden;background:#fff;border:1px solid var(--line);box-shadow:0 30px 60px -40px rgba(18,17,16,.35)}
-.cal iframe{display:block;width:100%;height:540px;border:0}
-@media(min-width:900px){.cal iframe{height:620px}}
-.cal-link{display:inline-flex;margin-top:20px;font-weight:500;color:var(--t);text-underline-offset:4px}
-
-/* form */
-#join{background:var(--l2)}
-.join{display:grid;gap:40px}
-@media(min-width:960px){.join{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:72px;align-items:start}}
-.call{margin-top:28px;color:var(--mut)}
-.call a{display:block;margin-top:6px;font:700 clamp(26px,3vw,34px)/1.1 var(--fh);letter-spacing:-.03em;color:var(--t);text-decoration:none}
-.form{display:grid;gap:18px;background:#fbf8f3;border:1px solid var(--line);border-radius:var(--r);padding:28px 20px}
-@media(min-width:600px){.form{padding:44px}}
-.form label{display:grid;gap:8px;font:500 15px var(--fb);color:var(--mut)}
-.form input,.form select,.form textarea{font:400 17px var(--fb);color:var(--t);background:#fff;border:1px solid var(--line);border-radius:16px;padding:0 18px;height:56px;width:100%;transition:border-color .3s,box-shadow .3s;-webkit-appearance:none;appearance:none}
-.form select{background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%231a1714' stroke-width='1.6'%3E%3Cpath d='M1 1l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 18px center}
-.form textarea{height:auto;min-height:120px;padding:16px 18px;resize:vertical;line-height:1.5}
-.form input:focus,.form select:focus,.form textarea:focus{outline:none;border-color:var(--o);box-shadow:0 0 0 4px rgba(255,90,31,.14)}
-.err{color:#c0321a;font-weight:500;min-height:1.4em;font-size:15px}
-.form .btns .btn{flex:1 1 200px}
-
-/* contacts + footer */
-.ct{display:grid;margin-top:48px;border-top:1px solid var(--line)}
-.ct a{display:grid;gap:6px;padding:26px 0;border-bottom:1px solid var(--line);text-decoration:none}
-.ct span{font:500 14px var(--fb);letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
-.ct b{font:700 clamp(28px,4.4vw,52px)/1.05 var(--fh);letter-spacing:-.03em;white-space:nowrap;transition:color .3s}
-.ct a:hover b{color:var(--o)}
-@media(min-width:900px){.ct{grid-template-columns:repeat(3,minmax(0,1fr));gap:32px;border-top:0}.ct b{font-size:clamp(24px,2.5vw,38px)}.ct a{border-top:1px solid var(--line);border-bottom:0}}
-footer{padding:72px 0 40px}
-footer .in{container-type:inline-size}
-footer .big{font:800 clamp(44px,calc((100vw - 48px)/6.6),200px)/.9 var(--fh);letter-spacing:-.04em;white-space:nowrap}
-@supports (font-size:1cqi){footer .big{font-size:min(15cqi,200px)}}
-footer .row{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px;margin-top:40px;padding-top:24px;border-top:1px solid var(--lline);color:var(--lmut);font-size:15px}
-footer .row a{text-decoration:none}
-footer .row a:hover{color:var(--l)}
-footer nav{display:flex;flex-wrap:wrap;gap:20px}
-</style>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"LocalBusiness","name":"Karlo_design","url":"https://nickhrybanov-hue.github.io/karlo_design/",
+ "image":"https://nickhrybanov-hue.github.io/karlo_design/og-image.jpg","telephone":"+358405832066",
+ "address":{"@type":"PostalAddress","streetAddress":"Keskustori 4","addressLocality":"Tampere","addressCountry":"FI"},
+ "sameAs":["https://www.instagram.com/karlo_design/"],
+ "description":"Independent creative studio in Tampere, Finland. Wood. Media. Education."}
+</script>
 </head>
 <body>
+<a class="skip" href="#main" data-i18n="skip">Skip to content</a>
+<div class="curtain" id="curtain" aria-hidden="true"><div class="cl"><span>Karlo</span><span><i>_</i>design</span></div><div class="bar"></div></div>
+<div class="flash" id="flash" aria-hidden="true"></div>
 
-<header id="hdr">
-  <div class="in bar">
-    <a class="logo" href="#top">Karlo_design</a>
-    <nav class="main">
-      <a href="#prod">Production</a><a href="medialab.html" data-ml>Media Lab</a><a href="#ws">Workshop</a>
-      <a href="#schedule" data-i18n="sch"></a><a href="#join" data-i18n="n_join"></a>
+<header class="hdr" id="hdr">
+  <div class="wrap">
+    <a class="logo" href="#top" aria-label="Karlo_design — home">Karlo<i>_</i>design</a>
+    <nav class="nav" aria-label="Main">
+      <a href="#production" data-sec="production" data-i18n="n_prod">Production</a>
+      <a href="medialab.html" data-ml data-i18n="n_lab">Media Lab</a>
+      <a href="#workshop" data-sec="workshop" data-i18n="n_ws">Workshop</a>
+      <a href="#about" data-sec="about" data-i18n="n_about">About</a>
+      <a href="#contact" data-sec="contact" data-i18n="n_contact">Contact</a>
     </nav>
-    <div class="langs" id="langs">
-      <button data-lang="ru">RU</button><button data-lang="fi">FI</button><button data-lang="uk">UA</button><button data-lang="en">EN</button>
-    </div>
-    <button class="mbtn" id="mbtn" aria-label="Menu" aria-expanded="false" aria-controls="mnav"><span></span></button>
-  </div>
-  <nav class="mnav" id="mnav">
-    <a href="#prod">Production</a><a href="medialab.html" data-ml>Media Lab</a><a href="#ws">Workshop</a>
-    <a href="#schedule" data-i18n="sch"></a><a href="#join" data-i18n="n_join"></a>
-  </nav>
-</header>
-
-<section class="hero dark" id="top">
-  <div class="in">
-    <div class="htext">
-      <h1 class="rv">Karlo_design</h1>
-      <p class="sub rv d1" data-i18n-html="hero_t"></p>
-      <p class="lead rv d2" data-i18n="hero_d"></p>
-      <div class="btns rv d3">
-        <a class="btn pri" href="#join"><span data-i18n="join"></span><span class="ar">→</span></a>
-        <a class="btn" href="#schedule" data-i18n="sch"></a>
+    <div class="tools">
+      <div class="langs" role="group" data-i18n-attr="aria-label:lang">
+        <button type="button" data-lang="en" lang="en">EN</button><button type="button" data-lang="fi" lang="fi">FI</button><button type="button" data-lang="ru" lang="ru">RU</button><button type="button" data-lang="uk" lang="uk">UA</button>
+      </div>
+      <div class="soc">
+        <a href="https://www.instagram.com/karlo_design/" target="_blank" rel="noopener" aria-label="Instagram @karlo_design"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".9" fill="currentColor"/></svg></a>
+        <a href="https://wa.me/358405832066" target="_blank" rel="noopener" aria-label="WhatsApp +358 40 583 2066"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M4 20l1.3-4A8 8 0 1 1 8.4 19z"/><path d="M9 8.5c0 3 2.6 6.4 6.2 6.5l1-1.4-2-1.1-1 .8c-1.1-.5-2-1.4-2.5-2.5l.8-1-1.1-2z" fill="currentColor" stroke="none"/></svg></a>
       </div>
     </div>
-    <div class="scene rv d2">
-        <svg viewBox="0 0 420 330" role="img" aria-label="Laser engraving Karlo_design on wood" id="laserArt">
+    <button class="mbtn" id="mbtn" type="button" aria-controls="mnav" aria-expanded="false" data-i18n-attr="aria-label:menu" aria-label="Menu"><span></span></button>
+  </div>
+</header>
+<div class="mnav" id="mnav">
+  <ol>
+    <li><a href="#production" data-i18n="n_prod">Production</a></li>
+    <li><a href="medialab.html" data-ml data-i18n="n_lab">Media Lab</a></li>
+    <li><a href="#workshop" data-i18n="n_ws">Workshop</a></li>
+    <li><a href="#about" data-i18n="n_about">About</a></li>
+    <li><a href="#contact" data-i18n="n_contact">Contact</a></li>
+    <li><a href="#join" data-i18n="n_join">Sign up</a></li>
+  </ol>
+  <div class="mfoot">
+    <div class="langs" role="group" data-i18n-attr="aria-label:lang">
+      <button type="button" data-lang="en" lang="en">EN</button><button type="button" data-lang="fi" lang="fi">FI</button><button type="button" data-lang="ru" lang="ru">RU</button><button type="button" data-lang="uk" lang="uk">UA</button>
+    </div>
+    <div class="soc">
+      <a href="https://www.instagram.com/karlo_design/" target="_blank" rel="noopener" aria-label="Instagram @karlo_design"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".9" fill="currentColor"/></svg></a>
+      <a href="https://wa.me/358405832066" target="_blank" rel="noopener" aria-label="WhatsApp +358 40 583 2066"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M4 20l1.3-4A8 8 0 1 1 8.4 19z"/><path d="M9 8.5c0 3 2.6 6.4 6.2 6.5l1-1.4-2-1.1-1 .8c-1.1-.5-2-1.4-2.5-2.5l.8-1-1.1-2z" fill="currentColor" stroke="none"/></svg></a>
+    </div>
+  </div>
+</div>
+
+<main id="main">
+<!-- ============ HERO ============ -->
+<section class="hero" id="top">
+  <div class="glow" aria-hidden="true"></div>
+  <canvas class="dust" aria-hidden="true"></canvas>
+  <div class="wrap hero-grid">
+    <div class="htext">
+      <div class="kick rv" data-i18n="hero_k">Creative studio · Finland</div>
+      <h1 class="h1" data-split><span>Karlo</span> <span class="l2"><i>_</i>design</span></h1>
+      <p class="tag rv d2" data-i18n="hero_tag">Create. Inspire. Share.</p>
+      <p class="sub rv d3" data-i18n="hero_sub">Creative studio from Finland. Wood. Media. Education.</p>
+      <div class="btns rv d4">
+        <a class="btn pri magnetic" href="#world"><span data-i18n="explore">Explore our world</span><span class="ar"></span></a>
+        <a class="btn magnetic" href="#join" data-i18n="hero_b2">Book a session</a>
+      </div>
+    </div>
+    <div class="stage rv d2">
+      <svg viewBox="0 0 420 330" role="img" aria-label="Laser engraving Karlo_design on birch plywood" data-i18n-attr="aria-label:laser_alt" id="laserArt">
           <defs>
-            <!-- wood -->
-            <linearGradient id="wd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e6b47c"/><stop offset=".55" stop-color="#d79f63"/><stop offset="1" stop-color="#c58a4f"/></linearGradient>
-            <linearGradient id="wdEdge" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b47a41"/><stop offset="1" stop-color="#7f5128"/></linearGradient>
             <linearGradient id="wdSheen" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".35" stop-color="#fff" stop-opacity=".16"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/></linearGradient>
-            <filter id="grain" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
-              <feTurbulence type="fractalNoise" baseFrequency="0.0045 0.13" numOctaves="4" seed="11" result="n"/>
-              <feColorMatrix in="n" type="matrix" values="0 0 0 0 .42  0 0 0 0 .22  0 0 0 0 .08  0 0 0 2.6 -1.05" result="g"/>
-              <feComposite in="g" in2="SourceGraphic" operator="in"/>
-            </filter>
-            <filter id="grainFine" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
-              <feTurbulence type="fractalNoise" baseFrequency="0.02 0.6" numOctaves="2" seed="4" result="n"/>
-              <feColorMatrix in="n" type="matrix" values="0 0 0 0 .35  0 0 0 0 .2  0 0 0 0 .08  0 0 0 1.6 -.7" result="g"/>
-              <feComposite in="g" in2="SourceGraphic" operator="in"/>
-            </filter>
-            <filter id="endgrain" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
-              <feTurbulence type="fractalNoise" baseFrequency="0.25 0.03" numOctaves="2" seed="3" result="n"/>
-              <feColorMatrix in="n" type="matrix" values="0 0 0 0 .3  0 0 0 0 .16  0 0 0 0 .05  0 0 0 1.8 -.8" result="g"/>
-              <feComposite in="g" in2="SourceGraphic" operator="in"/>
-            </filter>
             <filter id="soft" x="-20%" y="-80%" width="140%" height="260%"><feGaussianBlur stdDeviation="9"/></filter>
             <!-- burnt text with a slightly charred edge -->
             <filter id="char" x="-4%" y="-30%" width="108%" height="160%" color-interpolation-filters="sRGB">
@@ -286,26 +120,23 @@ footer nav{display:flex;flex-wrap:wrap;gap:20px}
             <linearGradient id="bm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff5a1f" stop-opacity=".15"/><stop offset=".7" stop-color="#ff6a33" stop-opacity=".75"/><stop offset="1" stop-color="#ffb347"/></linearGradient>
             <radialGradient id="gl"><stop offset="0" stop-color="#fffbe6"/><stop offset=".22" stop-color="#ffe08a"/><stop offset=".5" stop-color="#ff8a3c" stop-opacity=".7"/><stop offset="1" stop-color="#ff5a1f" stop-opacity="0"/></radialGradient>
             <radialGradient id="led"><stop offset="0" stop-color="#ffd2b8"/><stop offset=".4" stop-color="#ff5a1f"/><stop offset="1" stop-color="#ff5a1f" stop-opacity="0"/></radialGradient>
+            <linearGradient id="edgeShade" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#000" stop-opacity=".55"/><stop offset=".4" stop-color="#000" stop-opacity=".1"/><stop offset="1" stop-color="#000" stop-opacity=".6"/></linearGradient>
+            <radialGradient id="boardLight" cx=".62" cy=".2" r=".9"><stop offset="0" stop-color="#ffcf9a" stop-opacity=".22"/><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".5"/></radialGradient>
             <clipPath id="boardClip"><rect x="48" y="186" width="328" height="100" rx="10"/></clipPath>
             <clipPath id="burnClip"><rect id="burnRect" x="56" y="200" width="320" height="90"/></clipPath>
             <clipPath id="hotClip"><rect id="hotRect" x="0" y="200" width="0" height="90"/></clipPath>
           </defs>
         
-          <!-- board: soft shadow, end face, top face with grain -->
-          <ellipse cx="214" cy="310" rx="176" ry="14" fill="#000" opacity=".7" filter="url(#soft)"/>
-          <path d="M48 276h328v16a12 12 0 0 1-12 12H60a12 12 0 0 1-12-12z" fill="url(#wdEdge)"/>
-          <path d="M48 276h328v16a12 12 0 0 1-12 12H60a12 12 0 0 1-12-12z" fill="#000" filter="url(#endgrain)" opacity=".55"/>
-          <path d="M58 303h306" stroke="#5e3b1b" stroke-width="2" opacity=".35"/>
+          <!-- board: birch plywood top with real grain texture, layered plywood edge -->
+          <ellipse cx="214" cy="312" rx="190" ry="16" fill="#000" opacity=".85" filter="url(#soft)"/>
+          <clipPath id="edgeClip"><path d="M48 276h328v16a12 12 0 0 1-12 12H60a12 12 0 0 1-12-12z"/></clipPath>
+          <g clip-path="url(#edgeClip)"><image href="assets/img/ply-edge.webp" x="40" y="278" width="344" height="28" preserveAspectRatio="none"/><rect x="40" y="276" width="344" height="30" fill="url(#edgeShade)"/></g>
           <g clip-path="url(#boardClip)">
-            <rect x="48" y="186" width="328" height="100" fill="url(#wd)"/>
-            <rect x="48" y="186" width="328" height="100" fill="#000" filter="url(#grain)" opacity=".72"/>
-            <rect x="48" y="186" width="328" height="100" fill="#000" filter="url(#grainFine)" opacity=".5"/>
-            <path d="M48 220c70 8 120-10 190-2s110 10 138 2M48 262c60-6 120 8 180 2s110-10 148-4" stroke="#9a6131" stroke-width="1.4" fill="none" opacity=".35"/>
-            <ellipse cx="318" cy="268" rx="12" ry="4.5" fill="none" stroke="#8a5528" stroke-width="1.4" opacity=".45"/>
-            <ellipse cx="318" cy="268" rx="5" ry="1.8" fill="#8a5528" opacity=".4"/>
+            <image href="assets/img/birch.webp" x="-40" y="150" width="520" height="260" preserveAspectRatio="none"/>
+            <rect x="48" y="186" width="328" height="100" fill="url(#boardLight)"/>
             <rect x="48" y="186" width="328" height="100" fill="url(#wdSheen)"/>
           </g>
-          <rect x="48.5" y="186.5" width="327" height="99" rx="9.5" fill="none" stroke="#fff" stroke-opacity=".35"/>
+          <rect x="48.5" y="186.5" width="327" height="99" rx="9.5" fill="none" stroke="#fff" stroke-opacity=".28"/>
 
           <!-- engraved text -->
           <g id="burnText">
@@ -351,502 +182,211 @@ footer nav{display:flex;flex-wrap:wrap;gap:20px}
           </g>
           <g id="sparks" stroke-linecap="round"></g>
         </svg>
+      <span class="cap" data-i18n="laser_cap">Live · laser engraving</span>
     </div>
   </div>
-  <span class="scroll-hint" aria-hidden="true"></span>
+  <div class="hero-meta" aria-hidden="true"><span>Keskustori 4 · Tampere</span><span data-i18n="pillars_s">Wood · Media · Education</span></div>
+  <a class="scroll" href="#manifesto" aria-label="Scroll"><span data-i18n="scroll">Scroll</span><i></i></a>
 </section>
 
-<div class="mq" aria-hidden="true"><div class="mq-track" id="mq"></div></div>
-
-<section class="sec" id="dirs">
-  <div class="in">
-    <div class="dirs-head">
-      <div class="kick rv" data-i18n="dirs_k"></div>
-      <h2 class="h2 rv d1" data-i18n-html="dirs_t"></h2>
-    </div>
-    <div class="cards">
-
-      <article class="card c-prod rv" id="prod">
-        <div class="art">
-          <svg viewBox="0 0 640 440" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Plywood with laser-cut shapes">
-            <defs>
-              <linearGradient id="pw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e0b17c"/><stop offset="1" stop-color="#c08850"/></linearGradient>
-              <filter id="pgrain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.004 0.12" numOctaves="3" seed="5"/><feColorMatrix type="matrix" values="0 0 0 0 .4  0 0 0 0 .2  0 0 0 0 .07  0 0 0 2.2 -.95"/><feComposite in2="SourceGraphic" operator="in"/></filter>
-              <radialGradient id="pglow"><stop offset="0" stop-color="#ff5a1f" stop-opacity=".35"/><stop offset="1" stop-color="#ff5a1f" stop-opacity="0"/></radialGradient>
-            </defs>
-            <rect width="640" height="440" fill="#121110"/>
-            <circle cx="420" cy="150" r="260" fill="url(#pglow)"/>
-            <g transform="translate(120 70) rotate(-6)">
-              <rect x="10" y="18" width="380" height="270" rx="14" fill="#000" opacity=".45"/>
-              <rect x="0" y="0" width="380" height="270" rx="14" fill="url(#pw)"/>
-              <rect x="0" y="0" width="380" height="270" rx="14" fill="#000" filter="url(#pgrain)" opacity=".8"/>
-              <path d="M98 92c-16-22-50-6-38 20l38 36 38-36c12-26-22-42-38-20z" fill="#3b1f0b"/>
-              <polygon points="250,58 262,88 294,88 268,106 278,138 250,119 222,138 232,106 206,88 238,88" fill="#3b1f0b"/>
-              <circle cx="96" cy="214" r="26" fill="#3b1f0b"/>
-              <rect x="180" y="190" width="150" height="46" rx="10" fill="none" stroke="#3b1f0b" stroke-width="3" stroke-dasharray="6 6"/>
-              <text x="255" y="221" text-anchor="middle" font-family="Geologica,sans-serif" font-weight="800" font-size="20" fill="#3b1f0b">KARLO</text>
-            </g>
-            <g transform="translate(500 330) rotate(16)">
-              <path d="M0 0c-18-24-54-6-40 22l40 38 40-38c14-28-22-46-40-22z" fill="#e3b583" stroke="#8a5a2b" stroke-width="2"/>
-            </g>
-            <g transform="translate(92 352) rotate(-18)">
-              <polygon points="0,-30 9,-8 32,-8 14,6 21,29 0,15 -21,29 -14,6 -32,-8 -9,-8" fill="#e3b583" stroke="#8a5a2b" stroke-width="2"/>
-            </g>
-            <circle cx="372" cy="152" r="5" fill="#fff"/><circle cx="372" cy="152" r="18" fill="#ff5a1f" opacity=".35"/>
-          </svg>
-        </div>
-        <div class="body">
-          <div class="num">01 — Production</div>
-          <h3>Karlo Production</h3>
-          <p class="txt" data-i18n="prod_d"></p>
-          <ul class="tags" data-list="prod_l"></ul>
-          <div class="btns"><button class="btn pri" data-book="Karlo Production" data-i18n="prod_b"></button></div>
-        </div>
-      </article>
-
-      <article class="card c-lab rv rev" id="lab" data-ml tabindex="0" role="link" aria-label="Karlo Media Lab">
-        <div class="art">
-          <svg viewBox="0 0 640 440" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Camera and clapperboard">
-            <defs>
-              <radialGradient id="flg"><stop offset="0" stop-color="#fff"/><stop offset=".3" stop-color="#fff" stop-opacity=".95"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
-              <linearGradient id="cb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a2725"/><stop offset="1" stop-color="#121110"/></linearGradient>
-            </defs>
-            <rect width="640" height="440" fill="#ebe3d8"/>
-            <circle cx="360" cy="220" r="170" fill="#e2d7c8"/>
-            <g transform="translate(96 250) rotate(-10)">
-              <rect x="0" y="34" width="200" height="130" rx="12" fill="url(#cb)"/>
-              <rect x="20" y="64" width="110" height="8" rx="4" fill="#f4efe8" opacity=".75"/>
-              <rect x="20" y="88" width="80" height="8" rx="4" fill="#f4efe8" opacity=".45"/>
-              <rect x="20" y="112" width="140" height="8" rx="4" fill="#f4efe8" opacity=".3"/>
-              <rect x="0" y="10" width="200" height="26" rx="4" fill="#f4efe8"/>
-              <path d="M20 10l16 26M62 10l16 26M104 10l16 26M146 10l16 26" stroke="#121110" stroke-width="13"/>
-              <g transform="rotate(-18 0 10)">
-                <rect x="0" y="-18" width="200" height="26" rx="4" fill="#f4efe8"/>
-                <path d="M20 -18l16 26M62 -18l16 26M104 -18l16 26M146 -18l16 26" stroke="#ff5a1f" stroke-width="13"/>
-              </g>
-            </g>
-            <rect x="282" y="118" width="80" height="34" rx="9" fill="#121110"/>
-            <rect x="262" y="140" width="250" height="168" rx="28" fill="url(#cb)"/>
-            <path d="M512 186l62-30v134l-62-30z" fill="#2a2725"/>
-            <circle cx="372" cy="224" r="64" fill="#0b0a09"/>
-            <circle cx="372" cy="224" r="50" fill="none" stroke="#ff5a1f" stroke-width="4"/>
-            <circle cx="372" cy="224" r="36" fill="#262321"/>
-            <circle cx="372" cy="224" r="18" fill="#0b0a09"/>
-            <circle cx="356" cy="208" r="9" fill="#fff" opacity=".7"/>
-            <circle cx="478" cy="166" r="8" fill="#ff5a1f"/>
-            <text x="452" y="292" font-family="Geologica,sans-serif" font-weight="800" font-size="16" fill="#ff5a1f">REC</text>
-            <circle class="fl2" cx="372" cy="224" r="230" fill="url(#flg)"/>
-            <g class="fl" fill="#fff"><circle cx="372" cy="224" r="42"/><path d="M372 90l12 100 100 34-100 12-12 100-12-100-100-12 100-34z"/></g>
-          </svg>
-        </div>
-        <div class="body">
-          <div class="num">02 — Media Lab</div>
-          <h3>Karlo Media Lab</h3>
-          <p class="txt" data-i18n="lab_d"></p>
-          <ul class="tags" data-list="lab_l"></ul>
-          <p class="slog" data-i18n-html="lab_s"></p>
-          <div class="btns">
-            <a class="btn pri" href="medialab.html" data-ml><span data-i18n="more"></span><span class="ar">→</span></a>
-            <button class="btn" data-book="Karlo Media Lab" data-i18n="book"></button>
-          </div>
-        </div>
-      </article>
-
-      <article class="card c-ws rv" id="ws">
-        <div class="art">
-          <svg viewBox="0 0 640 440" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Workbench with tools">
-            <rect width="640" height="440" fill="#b98350"/>
-            <circle cx="320" cy="200" r="190" fill="#c8925a"/>
-            <rect x="60" y="300" width="520" height="34" rx="8" fill="#121110"/>
-            <rect x="96" y="334" width="22" height="106" fill="#2a2725"/><rect x="522" y="334" width="22" height="106" fill="#2a2725"/>
-            <rect x="140" y="214" width="190" height="86" rx="10" fill="#f0d2ad"/>
-            <path d="M160 240h150M160 262h120M160 282h90" stroke="#c8925a" stroke-width="3" stroke-linecap="round" opacity=".8"/>
-            <g transform="translate(430 210) rotate(-28)">
-              <rect x="-8" y="-6" width="16" height="120" rx="6" fill="#f0d2ad"/>
-              <rect x="-40" y="-34" width="80" height="32" rx="7" fill="#121110"/>
-            </g>
-            <g transform="translate(330 282) rotate(-8)">
-              <rect x="0" y="0" width="130" height="13" rx="3" fill="#121110"/>
-              <path d="M130 0l20 6.5-20 6.5z" fill="#f0d2ad"/><path d="M144 4.5l6 2-6 2z" fill="#121110"/>
-            </g>
-            <circle cx="200" cy="150" r="22" fill="#ff5a1f"/>
-            <path d="M200 138v24M188 150h24" stroke="#121110" stroke-width="4" stroke-linecap="round"/>
-            <g fill="#f0d2ad" opacity=".9"><circle cx="350" cy="296" r="3"/><circle cx="362" cy="292" r="2"/><circle cx="374" cy="297" r="2.5"/></g>
-          </svg>
-        </div>
-        <div class="body">
-          <div class="num">03 — Workshop</div>
-          <h3>Karlo Workshop</h3>
-          <p class="txt" data-i18n="ws_d"></p>
-          <ul class="tags" data-list="ws_l"></ul>
-          <div class="btns"><button class="btn pri" data-book="Karlo Workshop" data-i18n="book"></button></div>
-        </div>
-      </article>
-
+<!-- ============ MANIFESTO ============ -->
+<section class="manifesto" id="manifesto">
+  <div class="wrap">
+    <div class="kick rv" data-i18n="man_k">Karlo_design</div>
+    <p class="disp" data-split data-scrub data-i18n-html="man_t">We don't just create objects. <em>We create experiences.</em></p>
+    <div class="row">
+      <div class="pillars rv"><span><b>01</b><span data-i18n="p_wood">Wood</span></span><span><b>02</b><span data-i18n="p_media">Media</span></span><span><b>03</b><span data-i18n="p_edu">Education</span></span></div>
+      <p class="lead rv d1" data-i18n="man_d"></p>
     </div>
   </div>
 </section>
 
-<section class="sec dark" id="how">
-  <div class="in">
-    <div class="kick rv" data-i18n="how_k"></div>
-    <h2 class="h2 rv d1" data-i18n-html="how_t"></h2>
-    <ol class="steps">
-      <li class="step rv"><span class="n">01</span><h3 data-i18n-html="s1_t"></h3><p data-i18n="s1_d"></p></li>
-      <li class="step rv d1"><span class="n">02</span><h3 data-i18n-html="s2_t"></h3><p data-i18n="s2_d"></p></li>
-      <li class="step rv d2"><span class="n">03</span><h3 data-i18n-html="s3_t"></h3><p data-i18n="s3_d"></p></li>
-    </ol>
-    <div class="btns rv" style="margin-top:56px"><a class="btn pri" href="#join"><span data-i18n="join"></span><span class="ar">→</span></a></div>
+<div class="mq" aria-hidden="true"><div class="mq-track" id="mq" data-suffix="Tampere"></div></div>
+
+<!-- ============ WORLD: three experiences ============ -->
+<section class="sec" id="world">
+  <div class="wrap">
+    <div class="world-head">
+      <div>
+        <div class="kick rv" data-i18n="world_k">Three experiences</div>
+        <h2 class="h2" data-split data-i18n-html="world_t">One studio — <em>three worlds</em></h2>
+      </div>
+      <p class="lead rv d1" data-i18n="world_d"></p>
+    </div>
+    <div class="panels">
+      <a class="panel rv" href="#production">
+        <picture><source type="image/avif" srcset="assets/img/production-800.avif 800w, assets/img/production.avif 1600w" sizes="(min-width:900px) 40vw, 100vw"><img src="assets/img/production-800.webp" srcset="assets/img/production-800.webp 800w, assets/img/production.webp 1600w" sizes="(min-width:900px) 40vw, 100vw" width="1600" height="1200" loading="lazy" decoding="async" alt="" data-i18n-attr="alt:alt_prod"></picture>
+        <div class="top"><span class="num">01</span><span class="plus" aria-hidden="true"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M7 0v14M0 7h14"/></svg></span></div>
+        <h3>Production</h3>
+        <p data-i18n="prod_short"></p>
+        <span class="link"><span data-i18n="explore_prod">Explore Production</span></span>
+      </a>
+      <a class="panel rv d1" href="medialab.html" data-ml id="lab">
+        <picture><source type="image/avif" srcset="assets/img/medialab-800.avif 800w, assets/img/medialab.avif 1600w" sizes="(min-width:900px) 40vw, 100vw"><img src="assets/img/medialab-800.webp" srcset="assets/img/medialab-800.webp 800w, assets/img/medialab.webp 1600w" sizes="(min-width:900px) 40vw, 100vw" width="1600" height="1200" loading="lazy" decoding="async" alt="" data-i18n-attr="alt:alt_lab" style="object-position:40% 50%"></picture>
+        <div class="top"><span class="num">02</span><span class="plus" aria-hidden="true"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M7 0v14M0 7h14"/></svg></span></div>
+        <h3>Media <em>Lab</em></h3>
+        <p data-i18n="lab_short"></p>
+        <span class="link"><span data-i18n="discover_lab">Discover Media Lab</span></span>
+      </a>
+      <a class="panel rv d2" href="#workshop">
+        <picture><source type="image/avif" srcset="assets/img/workshop-800.avif 800w, assets/img/workshop.avif 1600w" sizes="(min-width:900px) 40vw, 100vw"><img src="assets/img/workshop-800.webp" srcset="assets/img/workshop-800.webp 800w, assets/img/workshop.webp 1600w" sizes="(min-width:900px) 40vw, 100vw" width="1600" height="1200" loading="lazy" decoding="async" alt="" data-i18n-attr="alt:alt_ws" style="object-position:35% 50%"></picture>
+        <div class="top"><span class="num">03</span><span class="plus" aria-hidden="true"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M7 0v14M0 7h14"/></svg></span></div>
+        <h3>Workshop</h3>
+        <p data-i18n="ws_short"></p>
+        <span class="link"><span data-i18n="explore_ws">Explore Workshops</span></span>
+      </a>
+    </div>
   </div>
 </section>
 
-<section class="sec" id="schedule">
-  <div class="in">
-    <div class="kick rv" data-i18n="sch"></div>
-    <h2 class="h2 rv d1" data-i18n-html="sch_t"></h2>
-    <p class="lead rv d2" data-i18n="sch_d"></p>
-    <div class="cal rv" id="cal"></div>
-    <a class="cal-link" id="calLink" target="_blank" rel="noopener" data-i18n="open_cal"></a>
-  </div>
-</section>
-
-<section class="sec" id="join">
-  <div class="in join">
+<!-- ============ PRODUCTION ============ -->
+<section class="sec wb" id="production">
+  <div class="wrap feature">
+    <div class="media">
+      <div class="main reveal"><picture><source type="image/avif" srcset="assets/img/production-800.avif 800w, assets/img/production.avif 1600w" sizes="(min-width:960px) 45vw, 92vw"><img src="assets/img/production-800.webp" srcset="assets/img/production-800.webp 800w, assets/img/production.webp 1600w" sizes="(min-width:960px) 45vw, 92vw" width="1600" height="1200" loading="lazy" decoding="async" alt="" data-i18n-attr="alt:alt_prod"></picture></div>
+      <div class="inset reveal" data-parallax=".08"><picture><source type="image/avif" srcset="assets/img/laser-800.avif 800w, assets/img/laser.avif 1600w" sizes="(min-width:960px) 22vw, 44vw"><img src="assets/img/laser-800.webp" srcset="assets/img/laser-800.webp 800w, assets/img/laser.webp 1600w" sizes="(min-width:960px) 22vw, 44vw" width="1600" height="1200" loading="lazy" decoding="async" alt="" data-i18n-attr="alt:alt_laser" style="object-position:62% 50%"></picture></div>
+      <span class="tagline">01 — Production</span>
+    </div>
     <div>
-      <div class="kick rv" data-i18n="n_join"></div>
-      <h2 class="h2 rv d1" data-i18n-html="form_t"></h2>
-      <p class="lead rv d2" data-i18n="form_d"></p>
-      <p class="call rv d3"><span data-i18n="or_call"></span><a href="tel:+358405832066">+358 40 583 2066</a></p>
+      <div class="kick rv">01 — Production</div>
+      <h2 class="h2" data-split data-i18n-html="prod_t"></h2>
+      <p class="lead rv d1" data-i18n="prod_d"></p>
+      <ul class="services rv d2" data-list="prod_l"></ul>
+      <div class="btns rv d3">
+        <a class="btn pri magnetic" href="#join" data-book="Karlo Production"><span data-i18n="prod_b">Order a piece</span><span class="ar"></span></a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ MEDIA LAB ============ -->
+<section class="sec lab-band" id="medialab">
+  <div class="bgimg" data-parallax=".12" aria-hidden="true"><picture><source type="image/avif" srcset="assets/img/medialab-800.avif 800w, assets/img/medialab.avif 1600w"><img src="assets/img/medialab.webp" srcset="assets/img/medialab-800.webp 800w, assets/img/medialab.webp 1600w" sizes="100vw" width="1600" height="1200" loading="lazy" decoding="async" alt=""></picture></div>
+  <div class="wrap">
+    <div class="kick rv">02 — Media Lab</div>
+    <h2 class="slogan" data-split data-i18n-html="lab_slogan">Imagine. <em>Create.</em> Film.</h2>
+    <p class="lead rv d1" data-i18n="lab_d"></p>
+    <ul class="concept rv d2" data-list="lab_l"></ul>
+    <div class="btns rv d3" style="margin-top:52px">
+      <a class="btn pri magnetic" href="medialab.html" data-ml><span data-i18n="discover_lab">Discover Media Lab</span><span class="ar"></span></a>
+      <a class="btn magnetic" href="#join" data-book="Karlo Media Lab" data-i18n="n_join">Sign up</a>
+    </div>
+  </div>
+</section>
+
+<!-- ============ WORKSHOP ============ -->
+<section class="sec" id="workshop">
+  <div class="wrap feature flip">
+    <div class="media">
+      <div class="main reveal"><picture><source type="image/avif" srcset="assets/img/workshop-800.avif 800w, assets/img/workshop.avif 1600w" sizes="(min-width:960px) 45vw, 92vw"><img src="assets/img/workshop-800.webp" srcset="assets/img/workshop-800.webp 800w, assets/img/workshop.webp 1600w" sizes="(min-width:960px) 45vw, 92vw" width="1600" height="1200" loading="lazy" decoding="async" alt="" data-i18n-attr="alt:alt_ws" style="object-position:38% 50%"></picture></div>
+      <span class="tagline">03 — Workshop</span>
+    </div>
+    <div>
+      <div class="kick rv">03 — Workshop</div>
+      <h2 class="h2" data-split data-i18n-html="ws_t"></h2>
+      <p class="lead rv d1" data-i18n="ws_d"></p>
+      <ul class="services rv d2" data-list="ws_l"></ul>
+      <div class="btns rv d3">
+        <a class="btn pri magnetic" href="#join" data-book="Karlo Workshop"><span data-i18n="ws_b">Book a workshop</span><span class="ar"></span></a>
+        <a class="btn magnetic" href="#schedule" data-i18n="sch">Schedule</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ HOW + SCHEDULE ============ -->
+<section class="sec wb" id="schedule">
+  <div class="wrap">
+    <div class="kick rv" data-i18n="how_k"></div>
+    <h2 class="h2" data-split data-i18n-html="how_t"></h2>
+    <ol class="steps">
+      <li class="rv"><span class="num">01</span><h3 data-i18n="s1_t"></h3><p data-i18n="s1_d"></p></li>
+      <li class="rv d1"><span class="num">02</span><h3 data-i18n="s2_t"></h3><p data-i18n="s2_d"></p></li>
+      <li class="rv d2"><span class="num">03</span><h3 data-i18n-html="s3_t"></h3><p data-i18n="s3_d"></p></li>
+    </ol>
+    <div style="margin-top:clamp(80px,9vw,120px)">
+      <h3 class="h3 rv" data-i18n-html="sch_t"></h3>
+      <p class="lead rv d1" data-i18n="sch_d"></p>
+      <div class="cal rv d2" id="cal"></div>
+      <a class="link cal-link" id="calLink" target="_blank" rel="noopener" data-i18n="open_cal"></a>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ABOUT ============ -->
+<section class="sec about" id="about">
+  <div class="wrap feature">
+    <div class="media">
+      <div class="main reveal"><picture><source type="image/avif" srcset="assets/img/about-800.avif 800w, assets/img/about.avif 1600w" sizes="(min-width:960px) 45vw, 92vw"><img src="assets/img/about-800.webp" srcset="assets/img/about-800.webp 800w, assets/img/about.webp 1600w" sizes="(min-width:960px) 45vw, 92vw" width="1600" height="1200" loading="lazy" decoding="async" alt="" data-i18n-attr="alt:alt_about"></picture></div>
+    </div>
+    <div>
+      <div class="kick rv" data-i18n="n_about">About</div>
+      <h2 class="h2" data-split data-i18n-html="ab_t"></h2>
+      <p class="lead rv d1" data-i18n="ab_d"></p>
+      <div class="facts rv d2">
+        <div><b data-i18n="p_wood"></b><span data-i18n="ab_wood"></span></div>
+        <div><b data-i18n="p_media"></b><span data-i18n="ab_media"></span></div>
+        <div><b data-i18n="p_edu"></b><span data-i18n="ab_edu"></span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SIGN UP ============ -->
+<section class="sec wb" id="join">
+  <div class="wrap join">
+    <div>
+      <div class="kick rv" data-i18n="form_k"></div>
+      <h2 class="h2" data-split data-i18n-html="form_t"></h2>
+      <p class="lead rv d1" data-i18n="form_d"></p>
+      <p class="call rv d2"><span data-i18n="or_call"></span><a href="tel:+358405832066">+358 40 583 2066</a></p>
     </div>
     <form class="form rv d1" id="f" novalidate>
-      <label><span data-i18n="f_name"></span><input id="fn" autocomplete="name"></label>
-      <label><span data-i18n="f_phone"></span><input id="fp" type="tel" autocomplete="tel" inputmode="tel"></label>
+      <label><span data-i18n="f_name"></span><input id="fn" name="name" autocomplete="name" required></label>
+      <label><span data-i18n="f_phone"></span><input id="fp" name="phone" type="tel" autocomplete="tel" inputmode="tel" required></label>
       <label><span data-i18n="f_dir"></span>
-        <select id="fd"><option>Karlo Workshop</option><option>Karlo Media Lab</option><option>Karlo Production</option></select>
+        <select id="fd" name="programme"><option>Karlo Workshop</option><option>Karlo Media Lab</option><option>Karlo Production</option></select>
       </label>
-      <label><span data-i18n="f_msg"></span><textarea id="fm"></textarea></label>
-      <div class="err" id="err" role="alert"></div>
+      <label><span data-i18n="f_msg"></span><textarea id="fm" name="comment" rows="3"></textarea></label>
+      <div class="err" id="err" role="alert" aria-live="polite"></div>
       <div class="btns">
-        <button class="btn pri" type="button" id="sendWa" data-i18n="wa"></button>
-        <button class="btn" type="button" id="sendSms" data-i18n="sms"></button>
+        <button class="btn pri magnetic" type="button" id="sendWa"><span data-i18n="wa"></span><span class="ar"></span></button>
+        <button class="btn magnetic" type="button" id="sendSms" data-i18n="sms"></button>
       </div>
+      <p class="note" data-i18n="f_note"></p>
     </form>
   </div>
 </section>
 
-<section class="sec" id="contacts">
-  <div class="in">
-    <div class="kick rv" data-i18n="contacts"></div>
-    <h2 class="h2 rv d1" data-i18n-html="ct_t"></h2>
-    <div class="ct">
-      <a class="rv" href="tel:+358405832066"><span data-i18n="phone_l"></span><b>+358 40 583 2066</b></a>
-      <a class="rv d1" href="https://www.instagram.com/karlo_design/" target="_blank" rel="noopener"><span>Instagram</span><b>@karlo_design</b></a>
-      <a class="rv d2" href="https://maps.google.com/?q=Keskustori+4,+Tampere" target="_blank" rel="noopener"><span data-i18n="addr_l"></span><b>Keskustori 4, Tampere</b></a>
+<!-- ============ CONTACT ============ -->
+<section class="sec" id="contact">
+  <div class="wrap">
+    <div class="kick rv" data-i18n="ct_k"></div>
+    <h2 class="h2" data-split data-i18n-html="ct_t"></h2>
+    <div class="contact-list">
+      <a class="rv" href="tel:+358405832066"><span data-i18n="phone_l"></span><b>+358 40 583 2066</b><i class="go" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M1 8h14M9 2l6 6-6 6"/></svg></i></a>
+      <a class="rv" href="https://wa.me/358405832066" target="_blank" rel="noopener"><span data-i18n="wa_l"></span><b data-i18n="wa_v">Write to us</b><i class="go" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M1 8h14M9 2l6 6-6 6"/></svg></i></a>
+      <a class="rv" href="https://www.instagram.com/karlo_design/" target="_blank" rel="noopener"><span data-i18n="ig_l"></span><b>@karlo_design</b><i class="go" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M1 8h14M9 2l6 6-6 6"/></svg></i></a>
+      <a class="rv" href="https://maps.google.com/?q=Keskustori+4,+33100+Tampere" target="_blank" rel="noopener"><span data-i18n="addr_l"></span><b>Keskustori 4, Tampere</b><i class="go" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M1 8h14M9 2l6 6-6 6"/></svg></i></a>
     </div>
   </div>
 </section>
+</main>
 
-<footer class="dark">
-  <div class="in">
-    <div class="big">Karlo_design</div>
+<footer class="foot">
+  <div class="wrap">
+    <div class="big" aria-hidden="true"><div>Karlo<i>_</i>design</div></div>
     <div class="row">
-      <nav><a href="#prod">Production</a><a href="medialab.html">Media Lab</a><a href="#ws">Workshop</a><a href="#schedule" data-i18n="sch"></a></nav>
-      <span>Tampere · © <span id="yr"></span></span>
+      <nav aria-label="Footer">
+        <a href="#production" data-i18n="n_prod">Production</a><a href="medialab.html" data-ml data-i18n="n_lab">Media Lab</a><a href="#workshop" data-i18n="n_ws">Workshop</a><a href="#about" data-i18n="n_about">About</a><a href="#contact" data-i18n="n_contact">Contact</a>
+      </nav>
+      <span><span data-i18n="foot_tag"></span> · Tampere · © <span id="yr"></span></span>
+      <button class="top" type="button" data-top data-i18n="to_top">Back to top</button>
     </div>
   </div>
 </footer>
 
-<script>
-/* Hero: laser head engraves "Karlo_design" on the board, loops; static when reduced motion */
-(() => {
-  const svg = document.getElementById("laserArt");
-  if(!svg) return;
-  const NS = "http://www.w3.org/2000/svg";
-  const head = document.getElementById("laserHead"), on = document.getElementById("laserOn"),
-        glow = document.getElementById("laserGlow"), text = document.getElementById("burnText"),
-        burn = document.getElementById("burnRect"), hot = document.getElementById("hotRect"),
-        sparkG = document.getElementById("sparks"), smokeG = document.getElementById("smoke");
-  const HEAD0 = 276, X0 = 66, X1 = 352, BEAM_Y = 240;      // head origin, text span, beam tip
-  const BURN = 5200, HOLD = 2000, FADE = 700, BACK = 900;  // ms
-  const CYCLE = BURN + HOLD + FADE + BACK;
-  const ease = t => t < .5 ? 2*t*t : 1 - Math.pow(-2*t + 2, 2) / 2;
-  const mq = matchMedia("(prefers-reduced-motion: reduce)");
-  let raf = 0, t0 = 0, last = 0, visible = true, sparks = [], smoke = [], smokeAcc = 0;
-
-  function place(x, burnTo, hotOn){
-    head.setAttribute("transform", "translate(" + (x - HEAD0) + " 0)");
-    burn.setAttribute("width", Math.max(0, burnTo - 56));
-    hot.setAttribute("x", burnTo - 18);
-    hot.setAttribute("width", hotOn ? 18 : 0);
-  }
-  function clearFx(){ sparks.forEach(p => p.el.remove()); smoke.forEach(p => p.el.remove()); sparks = []; smoke = []; }
-  function showStatic(){
-    cancelAnimationFrame(raf); raf = 0; clearFx();
-    place(X1 + 8, 400, false); on.style.display = "none"; text.style.opacity = 1;
-  }
-  function spawnSpark(x){
-    const el = document.createElementNS(NS, "line");
-    el.setAttribute("stroke", Math.random() < .5 ? "#ffb347" : "#ffe08a");
-    el.setAttribute("stroke-width", 1.5 + Math.random() * 1.5);
-    sparkG.appendChild(el);
-    const a = -Math.PI/2 + (Math.random() - .5) * 2.6, v = 60 + Math.random() * 110;
-    sparks.push({el, x, y: BEAM_Y, vx: Math.cos(a)*v, vy: Math.sin(a)*v, life: 0, max: .25 + Math.random()*.35});
-  }
-  function spawnSmoke(x){
-    const el = document.createElementNS(NS, "circle");
-    smokeG.appendChild(el);
-    smoke.push({el, x: x + (Math.random()-.5)*4, y: BEAM_Y - 4, vx: 6 + Math.random()*8, vy: -(18 + Math.random()*12), r: 2 + Math.random()*2, life: 0, max: 1.4 + Math.random()*.8});
-  }
-  function stepFx(dt, x, burning){
-    if(burning){
-      const n = Math.random() < .7 ? 2 : 1;
-      for(let i = 0; i < n; i++) spawnSpark(x);
-      smokeAcc += dt;
-      while(smokeAcc > .09){ smokeAcc -= .09; spawnSmoke(x); }
-    }
-    sparks = sparks.filter(p => {
-      p.life += dt; if(p.life > p.max){ p.el.remove(); return false; }
-      p.vy += 420 * dt; p.x += p.vx * dt; p.y += p.vy * dt;
-      p.el.setAttribute("x1", p.x); p.el.setAttribute("y1", p.y);
-      p.el.setAttribute("x2", p.x - p.vx * .025); p.el.setAttribute("y2", p.y - p.vy * .025);
-      p.el.setAttribute("opacity", 1 - p.life / p.max);
-      return true;
-    });
-    smoke = smoke.filter(p => {
-      p.life += dt; if(p.life > p.max){ p.el.remove(); return false; }
-      const k = p.life / p.max;
-      p.x += p.vx * dt; p.y += p.vy * dt;
-      p.el.setAttribute("cx", p.x); p.el.setAttribute("cy", p.y);
-      p.el.setAttribute("r", p.r + k * 9);
-      p.el.setAttribute("opacity", .32 * (1 - k) * Math.min(1, p.life * 6));
-      return true;
-    });
-  }
-  function frame(now){
-    raf = requestAnimationFrame(frame);
-    const dt = Math.min(.05, (now - (last || now)) / 1000); last = now;
-    const t = (now - t0) % CYCLE;
-    let x, burnTo, burning = false, opacity = 1;
-    if(t < BURN){
-      x = X0 + (X1 - X0) * ease(t / BURN); burnTo = x; burning = true;
-    } else if(t < BURN + HOLD){
-      x = X1; burnTo = 400;
-    } else if(t < BURN + HOLD + FADE){
-      x = X1; burnTo = 400; opacity = 1 - (t - BURN - HOLD) / FADE;
-    } else {
-      x = X1 + (X0 - X1) * ease((t - BURN - HOLD - FADE) / BACK); burnTo = 56; opacity = 0;
-    }
-    if(t < BURN || opacity === 0) text.style.opacity = 1; else text.style.opacity = opacity;
-    on.style.display = burning ? "" : "none";
-    if(burning) glow.setAttribute("r", 18 + Math.random() * 8);
-    place(x, burnTo, burning);
-    stepFx(dt, x, burning);
-  }
-  function start(){
-    if(mq.matches){ showStatic(); return; }
-    if(raf || !visible) return;
-    last = 0; if(!t0) t0 = performance.now();
-    raf = requestAnimationFrame(frame);
-  }
-  function stop(){ cancelAnimationFrame(raf); raf = 0; }
-  if("IntersectionObserver" in window){
-    new IntersectionObserver(es => { visible = es[0].isIntersecting; visible ? start() : stop(); }).observe(svg);
-  }
-  mq.addEventListener ? mq.addEventListener("change", () => { stop(); t0 = 0; mq.matches ? showStatic() : start(); }) : 0;
-  if(mq.matches) showStatic(); else start();
-})();
-</script>
-<script>
-/* Media Lab: camera flash + glowing title, then go to medialab.html */
-(() => {
-  const lab = document.getElementById("lab"), URL_ML = "medialab.html";
-  let busy = false;
-  const reduce = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
-  function go(){
-    if(busy) return; busy = true;
-    document.getElementById("hdr").classList.remove("open");
-    if(reduce()){ location.href = URL_ML; return; }
-    const r = lab.getBoundingClientRect(), inView = r.top < innerHeight * .6 && r.bottom > innerHeight * .4;
-    let wait = 0;
-    if(!inView){ lab.scrollIntoView({behavior:"smooth", block:"center"}); wait = 650; }
-    setTimeout(() => { lab.classList.add("go"); setTimeout(() => { location.href = URL_ML; }, 700); }, wait);
-  }
-  document.querySelectorAll("[data-ml]").forEach(el => {
-    el.addEventListener("click", e => {
-      if(e.target.closest("[data-book]")) return;
-      if(e.metaKey || e.ctrlKey || e.shiftKey || e.button === 1) return;
-      e.preventDefault(); e.stopPropagation(); go();
-    });
-    if(el.tagName !== "A") el.addEventListener("keydown", e => { if(e.target === el && (e.key === "Enter" || e.key === " ")){ e.preventDefault(); go(); } });
-  });
-  addEventListener("pageshow", () => { busy = false; lab.classList.remove("go"); });
-})();
-</script>
-<script>
-{
-const CAL_ID = "0f0f31adc5e864fcb9923b02bdfb8ce67e323be019e98346bc946d827a4d1aee@group.calendar.google.com";
-const PHONE = "358405832066";
-
-const T = {
-ru:{sch:"Расписание",n_join:"Запись",join:"Записаться",
- hero_t:"Творческая мастерская в <em>Tampere</em>",
- hero_d:"Делаем изделия на лазере, снимаем видео с детьми и проводим мастер-классы.",
- mq:["Лазерная гравировка","Видео с детьми","Мастер-классы"],
- dirs_k:"Направления",dirs_t:"Работаем <em>руками</em>",
- prod_d:"Изделия на заказ: лазерная гравировка и резка по дереву и другим материалам.",
- prod_l:["Лазерная гравировка","Лазерная резка","Вывески и таблички","Подарки с надписью"],prod_b:"Заказать",
- lab_d:"Видеостудия для детей: придумываем истории, снимаем и монтируем свои ролики.",
- lab_l:["Сценарий и идея","Съёмка на камеру и телефон","Монтаж и звук"],lab_s:"Придумывай. <em>Создавай.</em> Снимай.",more:"Открыть Media Lab",
- ws_d:"Мастер-классы: работаем руками и уносим домой свою вещь.",
- ws_l:["Работа с деревом","Гравировка своего рисунка","Своя вещь с собой домой"],book:"Записаться",
- how_k:"Три шага",how_t:"Как <em>записаться</em>",
- s1_t:"Выберите занятие",s1_d:"Посмотрите расписание и выберите направление: Production, Media Lab или Workshop.",
- s2_t:"Напишите Маргарите",s2_d:"Заполните форму — сообщение уйдёт в WhatsApp или SMS. Маргарита ответит и подтвердит время.",
- s3_t:"Приходите и <em>творите</em>",s3_d:"Приходите в мастерскую на Keskustori 4 — дальше всё делаем вместе.",
- sch_t:"Ближайшие <em>занятия</em>",sch_d:"Расписание обновляется автоматически.",open_cal:"Открыть календарь отдельно ↗",
- form_t:"Запись на <em>занятие</em>",form_d:"Заполните и отправьте — Маргарита ответит и подтвердит время.",
- f_name:"Ваше имя",f_phone:"Телефон",f_dir:"Направление",f_msg:"Комментарий (дата, возраст ребёнка, пожелания)",
- wa:"Отправить в WhatsApp",sms:"Отправить SMS",or_call:"Или позвоните:",err:"Напишите, пожалуйста, имя и телефон.",
- contacts:"Контакты",ct_t:"Ждём вас в <em>Tampere</em>",phone_l:"Маргарита, запись",addr_l:"Адрес",
- m:["Здравствуйте! Хочу записаться.","Имя","Телефон","Направление","Комментарий"]},
-fi:{sch:"Aikataulu",n_join:"Ilmoittaudu",join:"Ilmoittaudu",
- hero_t:"Luova työpaja <em>Tampereella</em>",
- hero_d:"Teemme tuotteita laserilla, kuvaamme videoita lasten kanssa ja järjestämme kursseja.",
- mq:["Laserkaiverrus","Videot lasten kanssa","Kurssit"],
- dirs_k:"Ohjelmat",dirs_t:"Teemme <em>käsillä</em>",
- prod_d:"Tilaustyöt: laserkaiverrus ja -leikkaus puuhun ja muihin materiaaleihin.",
- prod_l:["Laserkaiverrus","Laserleikkaus","Kyltit","Lahjat tekstillä"],prod_b:"Tilaa",
- lab_d:"Videostudio lapsille: keksimme tarinoita, kuvaamme ja editoimme omia videoita.",
- lab_l:["Käsikirjoitus ja idea","Kuvaus kameralla ja puhelimella","Editointi ja ääni"],lab_s:"Keksi. <em>Luo.</em> Kuvaa.",more:"Avaa Media Lab",
- ws_d:"Kurssit: tehdään käsin ja viedään oma esine kotiin.",
- ws_l:["Puutyöt","Oman kuvan kaiverrus","Oma esine mukaan kotiin"],book:"Ilmoittaudu",
- how_k:"Kolme vaihetta",how_t:"Näin <em>ilmoittaudut</em>",
- s1_t:"Valitse tunti",s1_d:"Katso aikataulu ja valitse ohjelma: Production, Media Lab tai Workshop.",
- s2_t:"Kirjoita Margaritalle",s2_d:"Täytä lomake – viesti lähtee WhatsAppiin tai tekstiviestinä. Margarita vastaa ja vahvistaa ajan.",
- s3_t:"Tule ja <em>luo</em>",s3_d:"Tule työpajaan osoitteeseen Keskustori 4 – loput teemme yhdessä.",
- sch_t:"Tulevat <em>tunnit</em>",sch_d:"Aikataulu päivittyy automaattisesti.",open_cal:"Avaa kalenteri erikseen ↗",
- form_t:"Ilmoittaudu <em>tunnille</em>",form_d:"Täytä ja lähetä – Margarita vastaa ja vahvistaa ajan.",
- f_name:"Nimesi",f_phone:"Puhelin",f_dir:"Ohjelma",f_msg:"Lisätiedot (päivä, lapsen ikä, toiveet)",
- wa:"Lähetä WhatsAppissa",sms:"Lähetä tekstiviesti",or_call:"Tai soita:",err:"Kirjoita nimi ja puhelinnumero.",
- contacts:"Yhteystiedot",ct_t:"Nähdään <em>Tampereella</em>",phone_l:"Margarita, ilmoittautumiset",addr_l:"Osoite",
- m:["Hei! Haluan ilmoittautua.","Nimi","Puhelin","Ohjelma","Lisätiedot"]},
-uk:{sch:"Розклад",n_join:"Запис",join:"Записатися",
- hero_t:"Творча майстерня в <em>Tampere</em>",
- hero_d:"Робимо вироби на лазері, знімаємо відео з дітьми та проводимо майстер-класи.",
- mq:["Лазерне гравіювання","Відео з дітьми","Майстер-класи"],
- dirs_k:"Напрями",dirs_t:"Працюємо <em>руками</em>",
- prod_d:"Вироби на замовлення: лазерне гравіювання та різання по дереву й інших матеріалах.",
- prod_l:["Лазерне гравіювання","Лазерне різання","Вивіски й таблички","Подарунки з написом"],prod_b:"Замовити",
- lab_d:"Відеостудія для дітей: вигадуємо історії, знімаємо й монтуємо власні ролики.",
- lab_l:["Сценарій та ідея","Зйомка на камеру й телефон","Монтаж і звук"],lab_s:"Вигадуй. <em>Створюй.</em> Знімай.",more:"Відкрити Media Lab",
- ws_d:"Майстер-класи: працюємо руками й забираємо додому свою річ.",
- ws_l:["Робота з деревом","Гравіювання свого малюнка","Своя річ із собою додому"],book:"Записатися",
- how_k:"Три кроки",how_t:"Як <em>записатися</em>",
- s1_t:"Оберіть заняття",s1_d:"Перегляньте розклад і оберіть напрям: Production, Media Lab або Workshop.",
- s2_t:"Напишіть Маргариті",s2_d:"Заповніть форму — повідомлення піде у WhatsApp або SMS. Маргарита відповість і підтвердить час.",
- s3_t:"Приходьте й <em>творіть</em>",s3_d:"Приходьте до майстерні на Keskustori 4 — далі все робимо разом.",
- sch_t:"Найближчі <em>заняття</em>",sch_d:"Розклад оновлюється автоматично.",open_cal:"Відкрити календар окремо ↗",
- form_t:"Запис на <em>заняття</em>",form_d:"Заповніть і надішліть — Маргарита відповість і підтвердить час.",
- f_name:"Ваше ім'я",f_phone:"Телефон",f_dir:"Напрям",f_msg:"Коментар (дата, вік дитини, побажання)",
- wa:"Надіслати у WhatsApp",sms:"Надіслати SMS",or_call:"Або зателефонуйте:",err:"Напишіть, будь ласка, ім'я та телефон.",
- contacts:"Контакти",ct_t:"Чекаємо на вас у <em>Tampere</em>",phone_l:"Маргарита, запис",addr_l:"Адреса",
- m:["Вітаю! Хочу записатися.","Ім'я","Телефон","Напрям","Коментар"]},
-en:{sch:"Schedule",n_join:"Sign up",join:"Sign up",
- hero_t:"A creative workshop in <em>Tampere</em>",
- hero_d:"We make things with a laser, shoot videos with kids and run master classes.",
- mq:["Laser engraving","Videos with kids","Master classes"],
- dirs_k:"Programmes",dirs_t:"Made by <em>hand</em>",
- prod_d:"Custom work: laser engraving and cutting on wood and other materials.",
- prod_l:["Laser engraving","Laser cutting","Signs and plates","Personalised gifts"],prod_b:"Order",
- lab_d:"A video studio for kids: we invent stories, film and edit our own videos.",
- lab_l:["Script and idea","Filming on camera and phone","Editing and sound"],lab_s:"Imagine. <em>Create.</em> Shoot.",more:"Open Media Lab",
- ws_d:"Master classes: work with your hands and take your own piece home.",
- ws_l:["Woodwork","Engrave your own drawing","Take your piece home"],book:"Sign up",
- how_k:"Three steps",how_t:"How to <em>sign up</em>",
- s1_t:"Choose a session",s1_d:"Check the schedule and pick a programme: Production, Media Lab or Workshop.",
- s2_t:"Message Margarita",s2_d:"Fill in the form — it goes out via WhatsApp or SMS. Margarita will reply and confirm the time.",
- s3_t:"Come and <em>create</em>",s3_d:"Come to the workshop at Keskustori 4 — we'll do the rest together.",
- sch_t:"Upcoming <em>sessions</em>",sch_d:"The schedule updates automatically.",open_cal:"Open the calendar separately ↗",
- form_t:"Book a <em>session</em>",form_d:"Fill in and send — Margarita will reply and confirm the time.",
- f_name:"Your name",f_phone:"Phone",f_dir:"Programme",f_msg:"Comment (date, child's age, wishes)",
- wa:"Send via WhatsApp",sms:"Send SMS",or_call:"Or call:",err:"Please enter your name and phone.",
- contacts:"Contacts",ct_t:"See you in <em>Tampere</em>",phone_l:"Margarita, bookings",addr_l:"Address",
- m:["Hello! I'd like to sign up.","Name","Phone","Programme","Comment"]}
-};
-let L = "ru";
-const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-
-function marquee(){
-  const items = T[L].mq.map(x => esc(x)).concat("<em>Tampere</em>");
-  const half = Array(3).fill(items.map(x => x + "<i></i>").join("")).join("");
-  document.getElementById("mq").innerHTML = "<span>" + half + "</span><span>" + half + "</span>";
-}
-
-function setLang(l){
-  if(!T[l]) l = "ru";
-  L = l;
-  document.documentElement.lang = l;
-  document.querySelectorAll("[data-i18n]").forEach(el => { el.textContent = T[l][el.dataset.i18n]; });
-  document.querySelectorAll("[data-i18n-html]").forEach(el => { el.innerHTML = T[l][el.dataset.i18nHtml]; });
-  document.querySelectorAll("[data-list]").forEach(el => { el.innerHTML = T[l][el.dataset.list].map(x => "<li>"+esc(x)+"</li>").join(""); });
-  document.querySelectorAll("#langs button").forEach(b => { b.classList.toggle("on", b.dataset.lang === l); b.setAttribute("aria-pressed", b.dataset.lang === l); });
-  marquee();
-  const url = "https://calendar.google.com/calendar/embed?src=" + encodeURIComponent(CAL_ID) +
-    "&ctz=Europe%2FHelsinki&mode=AGENDA&showTitle=0&showPrint=0&showCalendars=0&hl=" + l;
-  document.getElementById("cal").innerHTML = '<iframe src="'+url+'" loading="lazy" title="Karlo Schedule"></iframe>';
-  document.getElementById("calLink").href = url;
-  try{ localStorage.setItem("lang", l); }catch(e){}
-}
-document.querySelectorAll("#langs button").forEach(b => b.addEventListener("click", () => setLang(b.dataset.lang)));
-
-document.querySelectorAll("[data-book]").forEach(b => b.addEventListener("click", e => {
-  e.stopPropagation();
-  document.getElementById("fd").value = b.dataset.book;
-  document.getElementById("join").scrollIntoView({behavior:"smooth"});
-  setTimeout(() => document.getElementById("fn").focus({preventScroll:true}), 600);
-}));
-
-function message(){
-  const n = document.getElementById("fn").value.trim();
-  const p = document.getElementById("fp").value.trim();
-  const err = document.getElementById("err");
-  if(!n || !p){ err.textContent = T[L].err; return null; }
-  err.textContent = "";
-  const m = T[L].m, c = document.getElementById("fm").value.trim();
-  return m[0]+"\n"+m[1]+": "+n+"\n"+m[2]+": "+p+"\n"+m[3]+": "+document.getElementById("fd").value+(c ? "\n"+m[4]+": "+c : "");
-}
-document.getElementById("sendWa").addEventListener("click", () => {
-  const t = message(); if(t) location.href = "https://wa.me/"+PHONE+"?text="+encodeURIComponent(t);
-});
-document.getElementById("sendSms").addEventListener("click", () => {
-  const t = message(); if(t) location.href = "sms:+"+PHONE+"?&body="+encodeURIComponent(t);
-});
-
-/* header: denser on scroll, mobile menu */
-const hdr = document.getElementById("hdr"), mbtn = document.getElementById("mbtn");
-const onScroll = () => hdr.classList.toggle("scrolled", scrollY > 24);
-addEventListener("scroll", onScroll, {passive:true}); onScroll();
-mbtn.addEventListener("click", () => { const o = hdr.classList.toggle("open"); mbtn.setAttribute("aria-expanded", o); });
-document.querySelectorAll("#mnav a").forEach(a => a.addEventListener("click", () => { hdr.classList.remove("open"); mbtn.setAttribute("aria-expanded", false); }));
-
-/* reveal on scroll */
-const rv = document.querySelectorAll(".rv");
-if("IntersectionObserver" in window){
-  const io = new IntersectionObserver(es => es.forEach(e => { if(e.isIntersecting){ e.target.classList.add("vis"); io.unobserve(e.target); } }), {rootMargin:"0px 0px -8% 0px", threshold:.08});
-  rv.forEach(el => io.observe(el));
-} else rv.forEach(el => el.classList.add("vis"));
-
-/* touch: card illustration zoom on tap */
-document.querySelectorAll(".card").forEach(c => {
-  c.addEventListener("touchstart", () => c.classList.add("tap"), {passive:true});
-  c.addEventListener("touchend", () => setTimeout(() => c.classList.remove("tap"), 450), {passive:true});
-});
-
-document.getElementById("yr").textContent = new Date().getFullYear();
-let start = "ru";
-try{ start = localStorage.getItem("lang") || (navigator.language || "ru").slice(0,2); }catch(e){}
-setLang(start);
-}
-</script>
+<script src="assets/js/site.js" defer></script>
+<script src="assets/js/home.js" defer></script>
 </body>
 </html>

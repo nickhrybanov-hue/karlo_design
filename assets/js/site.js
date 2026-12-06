@@ -1,0 +1,313 @@
+/* Karlo_design — shared behaviour for every page:
+   i18n core (EN/FI/RU/UA, remembered across pages), header & full-screen menu, page transitions,
+   loader, text / image reveals, manifesto scrub, parallax, magnetic buttons, hero dust,
+   marquee, booking form (WhatsApp / SMS). No frameworks. */
+(() => {
+"use strict";
+const LANGS = ["en", "fi", "ru", "uk"];
+const PHONE = "358405832066";
+const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+const finePointer = matchMedia("(hover: hover) and (pointer: fine)");
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+/* ---------- shared dictionary (navigation, form, contacts, footer) ---------- */
+const COMMON = {
+en:{skip:"Skip to content",menu:"Menu",home:"Home",n_world:"Our world",n_about:"About",n_contact:"Contact",n_join:"Sign up",
+ n_prod:"Production",n_lab:"Media Lab",n_ws:"Workshop",lang:"Language",to_top:"Back to top",scroll:"Scroll",
+ foot_tag:"Creative studio from Finland",
+ form_k:"Sign up",form_t:"Book a <em>session</em>",form_d:"Fill in the form and send it — Margarita will reply and confirm the time.",
+ f_name:"Your name",f_phone:"Phone",f_dir:"Programme",f_msg:"Comment (date, child's age, wishes)",
+ wa:"Send via WhatsApp",sms:"Send SMS",or_call:"Or call",err:"Please enter your name and phone number.",
+ f_note:"The message opens in WhatsApp or your SMS app. Nothing is stored on this website.",
+ ct_k:"Contact",ct_t:"Come and see us <em>in Tampere</em>",phone_l:"Margarita · bookings",wa_l:"WhatsApp",wa_v:"Write to us",ig_l:"Instagram",addr_l:"Address",
+ m:["Hello! I'd like to sign up.","Name","Phone","Programme","Comment"]},
+fi:{skip:"Siirry sisältöön",menu:"Valikko",home:"Etusivu",n_world:"Maailmamme",n_about:"Meistä",n_contact:"Yhteystiedot",n_join:"Ilmoittaudu",
+ n_prod:"Production",n_lab:"Media Lab",n_ws:"Workshop",lang:"Kieli",to_top:"Takaisin ylös",scroll:"Vieritä",
+ foot_tag:"Luova studio Suomesta",
+ form_k:"Ilmoittautuminen",form_t:"Varaa <em>tunti</em>",form_d:"Täytä lomake ja lähetä – Margarita vastaa ja vahvistaa ajan.",
+ f_name:"Nimesi",f_phone:"Puhelin",f_dir:"Ohjelma",f_msg:"Lisätiedot (päivä, lapsen ikä, toiveet)",
+ wa:"Lähetä WhatsAppissa",sms:"Lähetä tekstiviesti",or_call:"Tai soita",err:"Kirjoita nimi ja puhelinnumero.",
+ f_note:"Viesti avautuu WhatsAppissa tai tekstiviestisovelluksessa. Sivusto ei tallenna mitään.",
+ ct_k:"Yhteystiedot",ct_t:"Tervetuloa <em>Tampereelle</em>",phone_l:"Margarita · varaukset",wa_l:"WhatsApp",wa_v:"Kirjoita meille",ig_l:"Instagram",addr_l:"Osoite",
+ m:["Hei! Haluan ilmoittautua.","Nimi","Puhelin","Ohjelma","Lisätiedot"]},
+ru:{skip:"Перейти к содержанию",menu:"Меню",home:"Главная",n_world:"Наш мир",n_about:"О нас",n_contact:"Контакты",n_join:"Записаться",
+ n_prod:"Production",n_lab:"Media Lab",n_ws:"Workshop",lang:"Язык",to_top:"Наверх",scroll:"Листайте",
+ foot_tag:"Творческая студия из Финляндии",
+ form_k:"Запись",form_t:"Запись на <em>занятие</em>",form_d:"Заполните форму и отправьте — Маргарита ответит и подтвердит время.",
+ f_name:"Ваше имя",f_phone:"Телефон",f_dir:"Направление",f_msg:"Комментарий (дата, возраст ребёнка, пожелания)",
+ wa:"Отправить в WhatsApp",sms:"Отправить SMS",or_call:"Или позвоните",err:"Пожалуйста, укажите имя и телефон.",
+ f_note:"Сообщение откроется в WhatsApp или в приложении SMS. Сайт ничего не сохраняет.",
+ ct_k:"Контакты",ct_t:"Ждём вас <em>в Тампере</em>",phone_l:"Маргарита · запись",wa_l:"WhatsApp",wa_v:"Написать нам",ig_l:"Instagram",addr_l:"Адрес",
+ m:["Здравствуйте! Хочу записаться.","Имя","Телефон","Направление","Комментарий"]},
+uk:{skip:"Перейти до змісту",menu:"Меню",home:"Головна",n_world:"Наш світ",n_about:"Про нас",n_contact:"Контакти",n_join:"Записатися",
+ n_prod:"Production",n_lab:"Media Lab",n_ws:"Workshop",lang:"Мова",to_top:"Нагору",scroll:"Гортайте",
+ foot_tag:"Творча студія з Фінляндії",
+ form_k:"Запис",form_t:"Запис на <em>заняття</em>",form_d:"Заповніть форму й надішліть — Маргарита відповість і підтвердить час.",
+ f_name:"Ваше ім'я",f_phone:"Телефон",f_dir:"Напрям",f_msg:"Коментар (дата, вік дитини, побажання)",
+ wa:"Надіслати у WhatsApp",sms:"Надіслати SMS",or_call:"Або зателефонуйте",err:"Будь ласка, вкажіть ім'я та телефон.",
+ f_note:"Повідомлення відкриється у WhatsApp або в застосунку SMS. Сайт нічого не зберігає.",
+ ct_k:"Контакти",ct_t:"Чекаємо на вас <em>у Тампере</em>",phone_l:"Маргарита · запис",wa_l:"WhatsApp",wa_v:"Написати нам",ig_l:"Instagram",addr_l:"Адреса",
+ m:["Вітаю! Хочу записатися.","Ім'я","Телефон","Напрям","Коментар"]}
+};
+
+let T = COMMON, L = "en";
+const hooks = [];
+const KD = window.KD = {
+  get lang(){ return L; },
+  t: k => (T[L] && T[L][k] !== undefined ? T[L][k] : T.en[k]),
+  esc, reduce, onLang: f => hooks.push(f),
+  /* page scripts call KD.page(dict) to merge their texts and start */
+  page(dict){
+    T = {};
+    LANGS.forEach(l => { T[l] = Object.assign({}, COMMON[l], dict && dict[l]); });
+    setLang(pickLang());
+  }
+};
+
+function pickLang(){
+  let l = "";
+  try{ l = new URLSearchParams(location.search).get("lang") || ""; }catch(e){}
+  if(l === "ua") l = "uk";
+  if(!LANGS.includes(l)){ try{ l = localStorage.getItem("lang") || ""; }catch(e){} }
+  if(!LANGS.includes(l)){
+    const n = (navigator.language || "").slice(0, 2).toLowerCase();
+    l = n === "ua" ? "uk" : (LANGS.includes(n) ? n : "en");   // English is the default
+  }
+  return l;
+}
+
+function setLang(l){
+  if(!LANGS.includes(l)) l = "en";
+  L = l;
+  const d = T[l];
+  document.documentElement.lang = l;
+  $$("[data-i18n]").forEach(el => { const v = d[el.dataset.i18n]; if(v !== undefined) el.textContent = v; });
+  $$("[data-i18n-html]").forEach(el => { const v = d[el.dataset.i18nHtml]; if(v !== undefined) el.innerHTML = v; });
+  $$("[data-list]").forEach(el => { const v = d[el.dataset.list]; if(v) el.innerHTML = v.map(x => Array.isArray(x) ? "<li><span>"+esc(x[0])+"<small>"+esc(x[1])+"</small></span></li>" : "<li>"+esc(x)+"</li>").join(""); });
+  $$("[data-i18n-attr]").forEach(el => el.dataset.i18nAttr.split(";").forEach(p => { const [a, k] = p.split(":"); if(d[k] !== undefined) el.setAttribute(a, d[k]); }));
+  $$(".langs button").forEach(b => { const on = b.dataset.lang === l; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); });
+  $$("[data-split]").forEach(splitWords);
+  marquee();
+  hooks.forEach(f => f(l));
+  try{ localStorage.setItem("lang", l); }catch(e){}
+}
+$$(".langs button").forEach(b => b.addEventListener("click", () => setLang(b.dataset.lang)));
+
+/* ---------- split text into masked words (keeps <em>, <br>) ---------- */
+function splitWords(el){
+  let i = 0;
+  const walk = node => {
+    Array.from(node.childNodes).forEach(n => {
+      if(n.nodeType === 3){
+        const parts = n.textContent.split(/(\s+)/), frag = document.createDocumentFragment();
+        parts.forEach(p => {
+          if(!p) return;
+          if(/^\s+$/.test(p)){ frag.appendChild(document.createTextNode(" ")); return; }
+          const w = document.createElement("span"), s = document.createElement("span");
+          w.className = "w"; s.textContent = p; s.style.transitionDelay = Math.min(i++ * 0.055, 0.9) + "s";
+          w.appendChild(s); frag.appendChild(w);
+        });
+        n.replaceWith(frag);
+      } else if(n.nodeType === 1 && !n.classList.contains("w")) walk(n);
+    });
+  };
+  walk(el);
+  el.classList.add("split");
+  el.dataset.words = i;
+}
+
+/* ---------- marquee ---------- */
+function marquee(){
+  const m = $("#mq"); if(!m) return;
+  const items = (KD.t("mq") || []).map(x => esc(x)).concat("<em>" + esc(m.dataset.suffix || "Tampere") + "</em>");
+  const half = Array(3).fill(items.map(x => x + "<i></i>").join("")).join("");
+  m.innerHTML = "<span>" + half + "</span><span>" + half + "</span>";
+}
+
+/* ---------- reveals ---------- */
+let revealIO = null;
+function startReveals(){
+  const els = $$(".rv, .split, .reveal");
+  if(!("IntersectionObserver" in window) || reduce.matches){ els.forEach(e => e.classList.add("vis")); return; }
+  revealIO = new IntersectionObserver(es => es.forEach(e => { if(e.isIntersecting){ e.target.classList.add("vis"); revealIO.unobserve(e.target); } }), {rootMargin: "0px 0px -10% 0px", threshold: .08});
+  els.forEach(e => revealIO.observe(e));
+}
+
+/* ---------- header, active nav, mobile menu ---------- */
+const hdr = $("#hdr"), root = document.documentElement, mbtn = $("#mbtn");
+let lastY = scrollY;
+function onScrollHeader(){
+  const y = scrollY;
+  hdr && hdr.classList.toggle("scrolled", y > 24);
+  if(hdr && !root.classList.contains("menu-open")) hdr.classList.toggle("hide", y > 640 && y > lastY + 4);
+  if(y < lastY - 4 || y < 640) hdr && hdr.classList.remove("hide");
+  lastY = y;
+}
+addEventListener("scroll", onScrollHeader, {passive: true}); onScrollHeader();
+
+function setMenu(open){
+  root.classList.toggle("menu-open", open);
+  document.body.classList.toggle("locked", open);
+  if(mbtn){ mbtn.setAttribute("aria-expanded", open); }
+  const mnav = $("#mnav"); if(mnav) mnav.inert = !open;
+  if(open){ hdr && hdr.classList.remove("hide"); const f = $("#mnav a"); f && setTimeout(() => f.focus({preventScroll: true}), 350); }
+}
+if(mbtn){ setMenu(false); mbtn.addEventListener("click", () => setMenu(!root.classList.contains("menu-open"))); }
+addEventListener("keydown", e => { if(e.key === "Escape" && root.classList.contains("menu-open")){ setMenu(false); mbtn && mbtn.focus(); } });
+$$("#mnav a").forEach(a => a.addEventListener("click", () => setMenu(false)));
+addEventListener("resize", () => { if(innerWidth > 1180 && root.classList.contains("menu-open")) setMenu(false); });
+
+const secLinks = $$("[data-sec]");
+if(secLinks.length && "IntersectionObserver" in window){
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if(!e.isIntersecting) return;
+    secLinks.forEach(a => a.classList.toggle("active", a.dataset.sec === e.target.id));
+  }), {rootMargin: "-45% 0px -50% 0px"});
+  new Set(secLinks.map(a => a.dataset.sec)).forEach(id => { const s = document.getElementById(id); s && io.observe(s); });
+}
+
+/* ---------- loader + page transitions ---------- */
+const curtain = $("#curtain");
+let seen = false; try{ seen = !!sessionStorage.getItem("kd_seen"); sessionStorage.setItem("kd_seen", "1"); }catch(e){}
+function lift(){
+  if(!curtain || reduce.matches){ startReveals(); return; }
+  if(seen) curtain.classList.add("quick");
+  setTimeout(() => {
+    curtain.classList.add("out");
+    startReveals();
+    setTimeout(() => curtain.classList.add("done"), 950);
+  }, seen ? 60 : 1150);
+}
+function leave(href){
+  if(!curtain || reduce.matches){ location.href = href; return; }
+  curtain.className = "curtain in";
+  setTimeout(() => { location.href = href; }, 520);
+}
+addEventListener("pageshow", e => {
+  if(e.persisted && curtain){ curtain.className = "curtain quick out done"; }
+  const f = $("#flash"); f && f.classList.remove("go");
+  flashBusy = false;
+});
+document.addEventListener("click", e => {
+  const a = e.target.closest("a[href]");
+  if(!a || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+  if(a.target === "_blank" || a.hasAttribute("download") || a.closest("[data-ml]")) return;
+  const url = new URL(a.href, location.href);
+  if(url.origin !== location.origin) return;
+  if(url.pathname === location.pathname){ return; }          // in-page anchors: native smooth scroll
+  if(!/(\.html|\/)$/.test(url.pathname)) return;
+  e.preventDefault(); leave(url.href);
+});
+
+/* ---------- Media Lab: camera-flash transition ---------- */
+let flashBusy = false;
+function flashTo(href, x, y){
+  if(flashBusy) return; flashBusy = true;
+  setMenu(false);
+  const f = $("#flash");
+  if(!f || reduce.matches){ location.href = href; return; }
+  f.style.setProperty("--fx", (x || innerWidth / 2) + "px");
+  f.style.setProperty("--fy", (y || innerHeight / 2) + "px");
+  f.classList.add("go");
+  setTimeout(() => { location.href = href; }, 780);
+}
+$$("[data-ml]").forEach(el => {
+  const href = el.dataset.ml || "medialab.html";
+  el.addEventListener("click", e => {
+    if(e.target.closest("[data-book]")) return;
+    if(e.metaKey || e.ctrlKey || e.shiftKey || e.button === 1) return;
+    e.preventDefault(); flashTo(href, e.clientX, e.clientY);
+  });
+  if(el.tagName !== "A" && el.tagName !== "BUTTON") el.addEventListener("keydown", e => {
+    if(e.target === el && (e.key === "Enter" || e.key === " ")){ e.preventDefault(); const r = el.getBoundingClientRect(); flashTo(href, r.left + r.width / 2, r.top + r.height / 2); }
+  });
+});
+
+/* ---------- parallax, manifesto scrub ---------- */
+const para = $$("[data-parallax]"), scrub = $$("[data-scrub]");
+let ticking = false;
+function onFrame(){
+  ticking = false;
+  const vh = innerHeight;
+  if(!reduce.matches) para.forEach(el => {
+    const r = el.parentElement.getBoundingClientRect();
+    if(r.bottom < -200 || r.top > vh + 200) return;
+    const k = parseFloat(el.dataset.parallax) || .1;
+    el.style.transform = "translate3d(0," + ((r.top + r.height / 2 - vh / 2) * -k).toFixed(1) + "px,0)";
+  });
+  scrub.forEach(el => {
+    const r = el.getBoundingClientRect(), words = $$(".w", el);
+    const p = Math.min(1, Math.max(0, (vh * .85 - r.top) / (r.height + vh * .3)));
+    const n = Math.round(p * words.length * 1.15);
+    words.forEach((w, i) => w.classList.toggle("on", i < n));
+  });
+}
+function req(){ if(!ticking){ ticking = true; requestAnimationFrame(onFrame); } }
+if(para.length || scrub.length){
+  if(!reduce.matches) scrub.forEach(el => el.classList.add("scrub"));
+  addEventListener("scroll", req, {passive: true}); addEventListener("resize", req); req();
+}
+
+/* ---------- magnetic buttons (desktop pointers only) ---------- */
+if(finePointer.matches && !reduce.matches) $$(".magnetic").forEach(el => {
+  el.addEventListener("pointermove", e => {
+    const r = el.getBoundingClientRect();
+    el.style.transform = "translate(" + ((e.clientX - r.left - r.width / 2) * .22).toFixed(1) + "px," + ((e.clientY - r.top - r.height / 2) * .32).toFixed(1) + "px)";
+  });
+  el.addEventListener("pointerleave", () => { el.style.transform = ""; });
+});
+
+/* ---------- warm dust in the hero light ---------- */
+$$("canvas.dust").forEach(cv => {
+  if(reduce.matches) return;
+  const ctx = cv.getContext("2d"); if(!ctx) return;
+  let w = 0, h = 0, dpr = 1, raf = 0, on = true;
+  const P = Array.from({length: innerWidth < 700 ? 22 : 46}, () => ({x: Math.random(), y: Math.random(), r: .4 + Math.random() * 1.6, s: .00006 + Math.random() * .00018, d: Math.random() * 6.28, a: .15 + Math.random() * .45}));
+  const size = () => { dpr = Math.min(2, devicePixelRatio || 1); w = cv.clientWidth; h = cv.clientHeight; cv.width = w * dpr; cv.height = h * dpr; };
+  size(); addEventListener("resize", size);
+  let last = 0;
+  const tick = now => {
+    raf = requestAnimationFrame(tick);
+    const dt = Math.min(50, now - (last || now)); last = now;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, w, h);
+    P.forEach(p => {
+      p.y -= p.s * dt; p.d += dt * .0006; p.x += Math.sin(p.d) * .00008 * dt;
+      if(p.y < -.02){ p.y = 1.02; p.x = Math.random(); }
+      const g = (Math.sin(p.d * 3) + 1) / 2;
+      ctx.beginPath(); ctx.arc(p.x * w, p.y * h, p.r, 0, 6.283);
+      ctx.fillStyle = "rgba(233,190,120," + (p.a * (.5 + g * .5)).toFixed(3) + ")"; ctx.fill();
+    });
+  };
+  const io = new IntersectionObserver(es => { on = es[0].isIntersecting; cancelAnimationFrame(raf); if(on){ last = 0; raf = requestAnimationFrame(tick); } });
+  io.observe(cv);
+});
+
+/* ---------- booking form ---------- */
+const form = $("#f");
+if(form){
+  const val = id => $("#" + id).value.trim();
+  const message = () => {
+    const err = $("#err");
+    if(!val("fn") || !val("fp")){ err.textContent = KD.t("err"); (val("fn") ? $("#fp") : $("#fn")).focus(); return null; }
+    err.textContent = "";
+    const m = KD.t("m"), c = val("fm");
+    return m[0] + "\n" + m[1] + ": " + val("fn") + "\n" + m[2] + ": " + val("fp") + "\n" + m[3] + ": " + $("#fd").value + (c ? "\n" + m[4] + ": " + c : "");
+  };
+  $("#sendWa").addEventListener("click", () => { const t = message(); if(t) location.href = "https://wa.me/" + PHONE + "?text=" + encodeURIComponent(t); });
+  $("#sendSms").addEventListener("click", () => { const t = message(); if(t) location.href = "sms:+" + PHONE + "?&body=" + encodeURIComponent(t); });
+}
+$$("[data-book]").forEach(b => b.addEventListener("click", e => {
+  e.preventDefault(); e.stopPropagation();
+  const fd = $("#fd"); if(fd) fd.value = b.dataset.book;
+  const j = $("#join"); if(!j) return;
+  j.scrollIntoView({behavior: reduce.matches ? "auto" : "smooth"});
+  setTimeout(() => $("#fn") && $("#fn").focus({preventScroll: true}), 700);
+}));
+
+$$("[data-top]").forEach(b => b.addEventListener("click", () => scrollTo({top: 0, behavior: reduce.matches ? "auto" : "smooth"})));
+const yr = $("#yr"); if(yr) yr.textContent = new Date().getFullYear();
+
+document.addEventListener("DOMContentLoaded", lift);
+})();

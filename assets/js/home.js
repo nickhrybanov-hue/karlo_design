@@ -1,0 +1,262 @@
+/* Karlo_design — home page: texts (EN/FI/RU/UA), schedule calendar, live laser-engraving hero. */
+(() => {
+"use strict";
+const CAL_ID = "0f0f31adc5e864fcb9923b02bdfb8ce67e323be019e98346bc946d827a4d1aee@group.calendar.google.com";
+
+const T = {
+en:{hero_k:"Creative studio · Finland",hero_tag:"Create. Inspire. Share.",hero_sub:"Creative studio from Finland. Wood. Media. Education.",
+ explore:"Explore our world",hero_b2:"Book a session",laser_cap:"Live · laser engraving",laser_alt:"Animation: a laser head engraves Karlo_design on birch plywood",pillars_s:"Wood · Media · Education",
+ man_k:"Karlo_design",man_t:"We don't just create objects. <em>We create experiences.</em>",
+ man_d:"Three directions, one studio in the centre of Tampere: pieces made by hand and with a laser, films created by young authors, and workshops where everyone takes their own work home.",
+ p_wood:"Wood",p_media:"Media",p_edu:"Education",
+ mq:["Wood","Media","Education","Laser engraving","Film","Workshops"],
+ world_k:"Three experiences",world_t:"One studio — <em>three worlds</em>",
+ world_d:"Choose where to begin: make something to keep, tell a story on camera, or build it with your own hands.",
+ prod_short:"Handmade products, laser engraving and cutting, custom designs and personalised gifts.",
+ lab_short:"Participants invent, script, film and edit their own projects — all the way to the premiere.",
+ ws_short:"Children make wooden pieces by hand, learn real skills and take their creations home.",
+ explore_prod:"Explore Production",discover_lab:"Discover Media Lab",explore_ws:"Explore Workshops",
+ alt_prod:"Birch plywood sheet with a laser-cut honeycomb pattern, an engraved coaster and a Karlo_design tag",
+ alt_laser:"A laser head engraving Karlo_design into birch plywood, with sparks and smoke",
+ alt_lab:"A cinema camera on a tripod in a dark studio with warm bokeh lights",
+ alt_ws:"Workbench with a wooden birdhouse kit, a mallet, a pencil, a steel ruler and wood shavings",
+ alt_about:"A stack of birch plywood boards with an engraved K_ coaster and a Karlo_design tag",
+ prod_t:"Ideas, cut and engraved <em>in wood</em>",
+ prod_d:"We design and make pieces by hand and with a laser — from a single engraved gift to an original wooden construction.",
+ prod_l:["Handmade products","Laser engraving","Laser cutting","Custom designs","Personalised gifts","Original wooden constructions","Design & prototyping"],
+ prod_b:"Order a piece",
+ lab_slogan:"Imagine. <em>Create.</em> Film.",
+ lab_d:"A film studio where participants develop their own projects and learn through practice — from the first idea to the premiere.",
+ lab_l:["Creative thinking","Script","Video production","Camera confidence","Acting","Filming","Editing","Teamwork","Final Premiere Day"],
+ ws_t:"Small hands, <em>real wood</em>",
+ ws_d:"Children create wooden products by hand — and leave with something they made themselves.",
+ ws_l:["Discover woodworking","Learn practical skills","Assemble your own project","Express your creativity","Take your creation home"],
+ ws_b:"Book a workshop",sch:"Schedule",
+ how_k:"Three steps",how_t:"How to <em>sign up</em>",
+ s1_t:"Choose a session",s1_d:"Check the schedule and pick a programme: Production, Media Lab or Workshop.",
+ s2_t:"Message Margarita",s2_d:"Fill in the form — it opens WhatsApp or SMS. Margarita will reply and confirm the time.",
+ s3_t:"Come and <em>create</em>",s3_d:"Come to the studio at Keskustori 4, Tampere — we'll do the rest together.",
+ sch_t:"Upcoming <em>sessions</em>",sch_d:"The schedule updates automatically.",open_cal:"Open the calendar separately ↗",
+ ab_t:"An independent creative studio <em>in Finland</em>",
+ ab_d:"Karlo_design is based in the centre of Tampere. We bring together three things we love — wood, media and education — and work on them in one place: we make, we film and we teach through practice.",
+ ab_wood:"Handmade pieces, laser engraving and cutting.",ab_media:"Film projects created by the participants.",ab_edu:"Workshops where you learn by doing."},
+fi:{hero_k:"Luova studio · Suomi",hero_tag:"Luo. Inspiroi. Jaa.",hero_sub:"Luova studio Suomesta. Puu. Media. Oppiminen.",
+ explore:"Tutustu maailmaamme",hero_b2:"Varaa tunti",laser_cap:"Livenä · laserkaiverrus",laser_alt:"Animaatio: laserpää kaivertaa tekstin Karlo_design koivuvaneriin",pillars_s:"Puu · Media · Oppiminen",
+ man_k:"Karlo_design",man_t:"Emme tee vain esineitä. <em>Luomme kokemuksia.</em>",
+ man_d:"Kolme suuntaa, yksi studio Tampereen keskustassa: käsin ja laserilla tehtyjä esineitä, nuorten tekijöiden elokuvia ja työpajoja, joista jokainen vie oman työnsä kotiin.",
+ p_wood:"Puu",p_media:"Media",p_edu:"Oppiminen",
+ mq:["Puu","Media","Oppiminen","Laserkaiverrus","Elokuva","Työpajat"],
+ world_k:"Kolme kokemusta",world_t:"Yksi studio – <em>kolme maailmaa</em>",
+ world_d:"Valitse, mistä aloitat: tee jotain pysyvää, kerro tarina kameralle tai rakenna omin käsin.",
+ prod_short:"Käsintehdyt tuotteet, laserkaiverrus ja -leikkaus, yksilölliset suunnitelmat ja personoidut lahjat.",
+ lab_short:"Osallistujat keksivät, käsikirjoittavat, kuvaavat ja editoivat omat projektinsa – ensi-iltaan asti.",
+ ws_short:"Lapset tekevät puisia esineitä käsin, oppivat oikeita taitoja ja vievät työnsä kotiin.",
+ explore_prod:"Tutustu Productioniin",discover_lab:"Tutustu Media Labiin",explore_ws:"Tutustu työpajoihin",
+ alt_prod:"Koivuvanerilevy, jossa laserleikattu hunajakennokuvio, kaiverrettu lasinalunen ja Karlo_design-merkki",
+ alt_laser:"Laserpää kaivertaa tekstiä Karlo_design koivuvaneriin, kipinöitä ja savua",
+ alt_lab:"Elokuvakamera jalustalla pimeässä studiossa, lämpimiä valopisteitä taustalla",
+ alt_ws:"Työpöytä, jolla puinen linnunpönttösarja, nuija, kynä, teräsviivain ja lastuja",
+ alt_about:"Pino koivuvanerilevyjä, kaiverrettu K_-lasinalunen ja Karlo_design-merkki",
+ prod_t:"Ideat puuhun – <em>leikattuna ja kaiverrettuna</em>",
+ prod_d:"Suunnittelemme ja valmistamme esineitä käsin ja laserilla – yksittäisestä kaiverretusta lahjasta omaperäiseen puurakenteeseen.",
+ prod_l:["Käsintehdyt tuotteet","Laserkaiverrus","Laserleikkaus","Yksilölliset suunnitelmat","Personoidut lahjat","Omaperäiset puurakenteet","Suunnittelu ja prototyypit"],
+ prod_b:"Tilaa työ",
+ lab_slogan:"Keksi. <em>Luo.</em> Kuvaa.",
+ lab_d:"Elokuvastudio, jossa osallistujat kehittävät omia projektejaan ja oppivat tekemällä – ensimmäisestä ideasta ensi-iltaan.",
+ lab_l:["Luova ajattelu","Käsikirjoitus","Videotuotanto","Varmuutta kameran edessä","Näytteleminen","Kuvaaminen","Editointi","Tiimityö","Ensi-iltapäivä"],
+ ws_t:"Pienet kädet, <em>oikeaa puuta</em>",
+ ws_d:"Lapset tekevät puisia esineitä omin käsin – ja lähtevät kotiin itse tekemänsä työn kanssa.",
+ ws_l:["Tutustu puutöihin","Opi käytännön taitoja","Kokoa oma projekti","Ilmaise luovuuttasi","Vie työsi kotiin"],
+ ws_b:"Varaa työpaja",sch:"Aikataulu",
+ how_k:"Kolme vaihetta",how_t:"Näin <em>ilmoittaudut</em>",
+ s1_t:"Valitse tunti",s1_d:"Katso aikataulu ja valitse ohjelma: Production, Media Lab tai Workshop.",
+ s2_t:"Kirjoita Margaritalle",s2_d:"Täytä lomake – se avaa WhatsAppin tai tekstiviestin. Margarita vastaa ja vahvistaa ajan.",
+ s3_t:"Tule ja <em>luo</em>",s3_d:"Tule studiolle osoitteeseen Keskustori 4, Tampere – loput teemme yhdessä.",
+ sch_t:"Tulevat <em>tunnit</em>",sch_d:"Aikataulu päivittyy automaattisesti.",open_cal:"Avaa kalenteri erikseen ↗",
+ ab_t:"Itsenäinen luova studio <em>Suomessa</em>",
+ ab_d:"Karlo_design toimii Tampereen keskustassa. Yhdistämme kolme asiaa, joista pidämme – puun, median ja oppimisen – ja teemme niitä samassa paikassa: valmistamme, kuvaamme ja opetamme tekemällä.",
+ ab_wood:"Käsintehdyt esineet, laserkaiverrus ja -leikkaus.",ab_media:"Osallistujien itse tekemät elokuvaprojektit.",ab_edu:"Työpajat, joissa opitaan tekemällä."},
+ru:{hero_k:"Творческая студия · Финляндия",hero_tag:"Создавай. Вдохновляй. Делись.",hero_sub:"Творческая студия из Финляндии. Дерево. Медиа. Обучение.",
+ explore:"Открыть наш мир",hero_b2:"Записаться на занятие",laser_cap:"В эфире · лазерная гравировка",laser_alt:"Анимация: лазерная головка гравирует Karlo_design на берёзовой фанере",pillars_s:"Дерево · Медиа · Обучение",
+ man_k:"Karlo_design",man_t:"Мы не просто создаём вещи. <em>Мы создаём впечатления.</em>",
+ man_d:"Три направления, одна студия в центре Тампере: вещи, сделанные руками и на лазере, фильмы юных авторов и мастер-классы, после которых каждый уносит домой свою работу.",
+ p_wood:"Дерево",p_media:"Медиа",p_edu:"Обучение",
+ mq:["Дерево","Медиа","Обучение","Лазерная гравировка","Кино","Мастер-классы"],
+ world_k:"Три направления",world_t:"Одна студия — <em>три мира</em>",
+ world_d:"Выберите, с чего начать: сделать вещь на память, рассказать историю на камеру или собрать своими руками.",
+ prod_short:"Изделия ручной работы, лазерная гравировка и резка, индивидуальный дизайн и персональные подарки.",
+ lab_short:"Участники придумывают, пишут сценарий, снимают и монтируют свои проекты — до самой премьеры.",
+ ws_short:"Дети своими руками делают вещи из дерева, учатся настоящим навыкам и забирают работы домой.",
+ explore_prod:"Открыть Production",discover_lab:"Открыть Media Lab",explore_ws:"Открыть мастер-классы",
+ alt_prod:"Лист берёзовой фанеры с вырезанным на лазере узором-сотами, гравированная подставка и бирка Karlo_design",
+ alt_laser:"Лазерная головка гравирует Karlo_design на берёзовой фанере, искры и дым",
+ alt_lab:"Кинокамера на штативе в тёмной студии с тёплыми огнями боке",
+ alt_ws:"Верстак с набором деревянного скворечника, киянкой, карандашом, стальной линейкой и стружкой",
+ alt_about:"Стопка листов берёзовой фанеры, гравированная подставка K_ и бирка Karlo_design",
+ prod_t:"Идеи, вырезанные и выгравированные <em>в дереве</em>",
+ prod_d:"Проектируем и делаем вещи руками и на лазере — от одного подарка с гравировкой до оригинальной деревянной конструкции.",
+ prod_l:["Изделия ручной работы","Лазерная гравировка","Лазерная резка","Индивидуальный дизайн","Персональные подарки","Оригинальные деревянные конструкции","Дизайн и прототипирование"],
+ prod_b:"Заказать изделие",
+ lab_slogan:"Придумывай. <em>Создавай.</em> Снимай.",
+ lab_d:"Киностудия, где участники развивают собственные проекты и учатся на практике — от первой идеи до премьеры.",
+ lab_l:["Креативное мышление","Сценарий","Видеопроизводство","Уверенность перед камерой","Актёрское мастерство","Съёмка","Монтаж","Работа в команде","Финальный день премьеры"],
+ ws_t:"Маленькие руки, <em>настоящее дерево</em>",
+ ws_d:"Дети создают деревянные изделия своими руками — и уходят домой с вещью, которую сделали сами.",
+ ws_l:["Знакомство с работой по дереву","Практические навыки","Сборка собственного проекта","Творчество","Своё изделие — с собой домой"],
+ ws_b:"Записаться на мастер-класс",sch:"Расписание",
+ how_k:"Три шага",how_t:"Как <em>записаться</em>",
+ s1_t:"Выберите занятие",s1_d:"Посмотрите расписание и выберите направление: Production, Media Lab или Workshop.",
+ s2_t:"Напишите Маргарите",s2_d:"Заполните форму — откроется WhatsApp или SMS. Маргарита ответит и подтвердит время.",
+ s3_t:"Приходите и <em>творите</em>",s3_d:"Приходите в студию на Keskustori 4 в Тампере — дальше всё делаем вместе.",
+ sch_t:"Ближайшие <em>занятия</em>",sch_d:"Расписание обновляется автоматически.",open_cal:"Открыть календарь отдельно ↗",
+ ab_t:"Независимая творческая студия <em>в Финляндии</em>",
+ ab_d:"Karlo_design находится в центре Тампере. Мы соединяем три вещи, которые любим, — дерево, медиа и обучение — и занимаемся ими в одном месте: делаем, снимаем и учим на практике.",
+ ab_wood:"Вещи ручной работы, лазерная гравировка и резка.",ab_media:"Кинопроекты, которые создают сами участники.",ab_edu:"Мастер-классы, где учатся на практике."},
+uk:{hero_k:"Творча студія · Фінляндія",hero_tag:"Створюй. Надихай. Ділись.",hero_sub:"Творча студія з Фінляндії. Дерево. Медіа. Навчання.",
+ explore:"Відкрити наш світ",hero_b2:"Записатися на заняття",laser_cap:"Наживо · лазерне гравіювання",laser_alt:"Анімація: лазерна головка гравіює Karlo_design на березовій фанері",pillars_s:"Дерево · Медіа · Навчання",
+ man_k:"Karlo_design",man_t:"Ми не просто створюємо речі. <em>Ми створюємо враження.</em>",
+ man_d:"Три напрями, одна студія в центрі Тампере: речі, зроблені руками й на лазері, фільми юних авторів і майстер-класи, після яких кожен забирає додому свою роботу.",
+ p_wood:"Дерево",p_media:"Медіа",p_edu:"Навчання",
+ mq:["Дерево","Медіа","Навчання","Лазерне гравіювання","Кіно","Майстер-класи"],
+ world_k:"Три напрями",world_t:"Одна студія — <em>три світи</em>",
+ world_d:"Оберіть, з чого почати: зробити річ на згадку, розповісти історію на камеру або зібрати власними руками.",
+ prod_short:"Вироби ручної роботи, лазерне гравіювання й різання, індивідуальний дизайн і персональні подарунки.",
+ lab_short:"Учасники вигадують, пишуть сценарій, знімають і монтують власні проєкти — аж до прем'єри.",
+ ws_short:"Діти власноруч роблять речі з дерева, вчаться справжніх навичок і забирають роботи додому.",
+ explore_prod:"Відкрити Production",discover_lab:"Відкрити Media Lab",explore_ws:"Відкрити майстер-класи",
+ alt_prod:"Аркуш березової фанери з вирізаним на лазері візерунком-стільниками, гравірована підставка й бирка Karlo_design",
+ alt_laser:"Лазерна головка гравіює Karlo_design на березовій фанері, іскри й дим",
+ alt_lab:"Кінокамера на штативі в темній студії з теплими вогнями боке",
+ alt_ws:"Верстак із набором дерев'яної шпаківні, киянкою, олівцем, сталевою лінійкою та стружкою",
+ alt_about:"Стос аркушів березової фанери, гравірована підставка K_ і бирка Karlo_design",
+ prod_t:"Ідеї, вирізані й вигравіювані <em>в дереві</em>",
+ prod_d:"Проєктуємо й робимо речі руками та на лазері — від одного подарунка з гравіюванням до оригінальної дерев'яної конструкції.",
+ prod_l:["Вироби ручної роботи","Лазерне гравіювання","Лазерне різання","Індивідуальний дизайн","Персональні подарунки","Оригінальні дерев'яні конструкції","Дизайн і прототипування"],
+ prod_b:"Замовити виріб",
+ lab_slogan:"Вигадуй. <em>Створюй.</em> Знімай.",
+ lab_d:"Кіностудія, де учасники розвивають власні проєкти й навчаються на практиці — від першої ідеї до прем'єри.",
+ lab_l:["Креативне мислення","Сценарій","Відеовиробництво","Впевненість перед камерою","Акторська майстерність","Зйомка","Монтаж","Робота в команді","Фінальний день прем'єри"],
+ ws_t:"Маленькі руки, <em>справжнє дерево</em>",
+ ws_d:"Діти створюють дерев'яні вироби власними руками — і йдуть додому з річчю, яку зробили самі.",
+ ws_l:["Знайомство з роботою з деревом","Практичні навички","Збирання власного проєкту","Творчість","Свій виріб — із собою додому"],
+ ws_b:"Записатися на майстер-клас",sch:"Розклад",
+ how_k:"Три кроки",how_t:"Як <em>записатися</em>",
+ s1_t:"Оберіть заняття",s1_d:"Перегляньте розклад і оберіть напрям: Production, Media Lab або Workshop.",
+ s2_t:"Напишіть Маргариті",s2_d:"Заповніть форму — відкриється WhatsApp або SMS. Маргарита відповість і підтвердить час.",
+ s3_t:"Приходьте й <em>творіть</em>",s3_d:"Приходьте до студії на Keskustori 4 у Тампере — далі все робимо разом.",
+ sch_t:"Найближчі <em>заняття</em>",sch_d:"Розклад оновлюється автоматично.",open_cal:"Відкрити календар окремо ↗",
+ ab_t:"Незалежна творча студія <em>у Фінляндії</em>",
+ ab_d:"Karlo_design розташована в центрі Тампере. Ми поєднуємо три речі, які любимо, — дерево, медіа й навчання — і займаємося ними в одному місці: робимо, знімаємо та навчаємо на практиці.",
+ ab_wood:"Речі ручної роботи, лазерне гравіювання й різання.",ab_media:"Кінопроєкти, які створюють самі учасники.",ab_edu:"Майстер-класи, де навчаються на практиці."}
+};
+
+/* Google Calendar in the current language */
+KD.onLang(l => {
+  const cal = document.getElementById("cal"), link = document.getElementById("calLink");
+  if(!cal) return;
+  const url = "https://calendar.google.com/calendar/embed?src=" + encodeURIComponent(CAL_ID) +
+    "&ctz=Europe%2FHelsinki&mode=AGENDA&showTitle=0&showPrint=0&showCalendars=0&hl=" + l;
+  cal.innerHTML = '<iframe src="' + url + '" loading="lazy" title="Karlo_design schedule"></iframe>';
+  link.href = url;
+});
+KD.page(T);
+})();
+
+/* Hero: laser head engraves "Karlo_design" on the board, loops; static when reduced motion */
+(() => {
+  const svg = document.getElementById("laserArt");
+  if(!svg) return;
+  const NS = "http://www.w3.org/2000/svg";
+  const head = document.getElementById("laserHead"), on = document.getElementById("laserOn"),
+        glow = document.getElementById("laserGlow"), text = document.getElementById("burnText"),
+        burn = document.getElementById("burnRect"), hot = document.getElementById("hotRect"),
+        sparkG = document.getElementById("sparks"), smokeG = document.getElementById("smoke");
+  const HEAD0 = 276, X0 = 66, X1 = 352, BEAM_Y = 240;      // head origin, text span, beam tip
+  const BURN = 5200, HOLD = 2000, FADE = 700, BACK = 900;  // ms
+  const CYCLE = BURN + HOLD + FADE + BACK;
+  const ease = t => t < .5 ? 2*t*t : 1 - Math.pow(-2*t + 2, 2) / 2;
+  const mq = matchMedia("(prefers-reduced-motion: reduce)");
+  let raf = 0, t0 = 0, last = 0, visible = true, sparks = [], smoke = [], smokeAcc = 0;
+
+  function place(x, burnTo, hotOn){
+    head.setAttribute("transform", "translate(" + (x - HEAD0) + " 0)");
+    burn.setAttribute("width", Math.max(0, burnTo - 56));
+    hot.setAttribute("x", burnTo - 18);
+    hot.setAttribute("width", hotOn ? 18 : 0);
+  }
+  function clearFx(){ sparks.forEach(p => p.el.remove()); smoke.forEach(p => p.el.remove()); sparks = []; smoke = []; }
+  function showStatic(){
+    cancelAnimationFrame(raf); raf = 0; clearFx();
+    place(X1 + 8, 400, false); on.style.display = "none"; text.style.opacity = 1;
+  }
+  function spawnSpark(x){
+    const el = document.createElementNS(NS, "line");
+    el.setAttribute("stroke", Math.random() < .5 ? "#ffb347" : "#ffe08a");
+    el.setAttribute("stroke-width", 1.5 + Math.random() * 1.5);
+    sparkG.appendChild(el);
+    const a = -Math.PI/2 + (Math.random() - .5) * 2.6, v = 60 + Math.random() * 110;
+    sparks.push({el, x, y: BEAM_Y, vx: Math.cos(a)*v, vy: Math.sin(a)*v, life: 0, max: .25 + Math.random()*.35});
+  }
+  function spawnSmoke(x){
+    const el = document.createElementNS(NS, "circle");
+    smokeG.appendChild(el);
+    smoke.push({el, x: x + (Math.random()-.5)*4, y: BEAM_Y - 4, vx: 6 + Math.random()*8, vy: -(18 + Math.random()*12), r: 2 + Math.random()*2, life: 0, max: 1.4 + Math.random()*.8});
+  }
+  function stepFx(dt, x, burning){
+    if(burning){
+      const n = Math.random() < .7 ? 2 : 1;
+      for(let i = 0; i < n; i++) spawnSpark(x);
+      smokeAcc += dt;
+      while(smokeAcc > .09){ smokeAcc -= .09; spawnSmoke(x); }
+    }
+    sparks = sparks.filter(p => {
+      p.life += dt; if(p.life > p.max){ p.el.remove(); return false; }
+      p.vy += 420 * dt; p.x += p.vx * dt; p.y += p.vy * dt;
+      p.el.setAttribute("x1", p.x); p.el.setAttribute("y1", p.y);
+      p.el.setAttribute("x2", p.x - p.vx * .025); p.el.setAttribute("y2", p.y - p.vy * .025);
+      p.el.setAttribute("opacity", 1 - p.life / p.max);
+      return true;
+    });
+    smoke = smoke.filter(p => {
+      p.life += dt; if(p.life > p.max){ p.el.remove(); return false; }
+      const k = p.life / p.max;
+      p.x += p.vx * dt; p.y += p.vy * dt;
+      p.el.setAttribute("cx", p.x); p.el.setAttribute("cy", p.y);
+      p.el.setAttribute("r", p.r + k * 9);
+      p.el.setAttribute("opacity", .32 * (1 - k) * Math.min(1, p.life * 6));
+      return true;
+    });
+  }
+  function frame(now){
+    raf = requestAnimationFrame(frame);
+    const dt = Math.min(.05, (now - (last || now)) / 1000); last = now;
+    const t = (now - t0) % CYCLE;
+    let x, burnTo, burning = false, opacity = 1;
+    if(t < BURN){
+      x = X0 + (X1 - X0) * ease(t / BURN); burnTo = x; burning = true;
+    } else if(t < BURN + HOLD){
+      x = X1; burnTo = 400;
+    } else if(t < BURN + HOLD + FADE){
+      x = X1; burnTo = 400; opacity = 1 - (t - BURN - HOLD) / FADE;
+    } else {
+      x = X1 + (X0 - X1) * ease((t - BURN - HOLD - FADE) / BACK); burnTo = 56; opacity = 0;
+    }
+    if(t < BURN || opacity === 0) text.style.opacity = 1; else text.style.opacity = opacity;
+    on.style.display = burning ? "" : "none";
+    if(burning) glow.setAttribute("r", 18 + Math.random() * 8);
+    place(x, burnTo, burning);
+    stepFx(dt, x, burning);
+  }
+  function start(){
+    if(mq.matches){ showStatic(); return; }
+    if(raf || !visible) return;
+    last = 0; if(!t0) t0 = performance.now();
+    raf = requestAnimationFrame(frame);
+  }
+  function stop(){ cancelAnimationFrame(raf); raf = 0; }
+  if("IntersectionObserver" in window){
+    new IntersectionObserver(es => { visible = es[0].isIntersecting; visible ? start() : stop(); }).observe(svg);
+  }
+  mq.addEventListener ? mq.addEventListener("change", () => { stop(); t0 = 0; mq.matches ? showStatic() : start(); }) : 0;
+  if(mq.matches) showStatic(); else start();
+})();
