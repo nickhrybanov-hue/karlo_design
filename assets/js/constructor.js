@@ -1,0 +1,398 @@
+/* Karlo_design — keychain builder (constructor.html).
+   Live preview on <canvas>, laser-ready SVG (text converted to curves with opentype.js),
+   PNG preview, and the order form that posts to a Google Apps Script web app. */
+(() => {
+"use strict";
+
+/* ===== Google Apps Script web app URL (Deploy → Web app → …/exec). Paste it here. ===== */
+const ORDER_ENDPOINT = "";
+
+const PHONE = "358405832066";
+const MAX_CHARS = 14;
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+
+/* ---------- texts ---------- */
+const T = {
+en:{kick:"Karlo Production · Keychain builder",h1:"Create your own <em>keychain</em>",
+ lead:"Choose a shape, write your text and pick a font. We engrave it with a laser on real wood in Tampere and send it to you.",
+ n_build:"Builder",n_order:"Order",b_go:"Start designing",
+ b_shape:"Shape",sh_circle:"Circle",sh_rect:"Rounded rectangle",sh_heart:"Heart",sh_shield:"Shield",sh_house:"House",
+ b_text:"Text",line1:"Line 1",line2:"Line 2 (optional)",b_hint:"Up to 14 characters per line. The text shrinks automatically to fit.",
+ b_font:"Font",f_hand:"Handwritten",f_bold:"Bold sans",f_serif:"Classic serif",f_round:"Rounded",
+ b_wood:"Wood",w_birch:"Light birch",w_walnut:"Dark walnut",
+ size:"Size",loading:"Loading fonts…",stage_alt:"Live preview of your keychain",
+ o_k:"Order",o_t:"Order your <em>keychain</em>",o_d:"Leave your contacts and delivery address. We will confirm the order before payment.",
+ s_sum:"Your design",o_name:"Name",o_phone:"Phone",o_email:"E-mail",o_street:"Street and house number",o_zip:"Postal code",o_city:"City",o_country:"Country",o_qty:"Quantity",o_msg:"Comment",
+ country_def:"Finland",o_privacy:"Your data is used only to fulfil and deliver the order.",o_consent:"I agree to the processing of my data for this order.",
+ o_send:"Send order",o_sending:"Sending…",
+ o_thanks:"Thank you! We will contact you, confirm the order and send a payment request via MobilePay.",o_num:"Order number",o_again:"Design another one",
+ e_text:"Please write the text for the keychain.",e_req:"Please fill in all fields marked above.",e_email:"Please check your e-mail address.",
+ e_consent:"Please confirm consent to data processing.",e_net:"Could not send the order. Please try again or write to us on WhatsApp: +358 40 583 2066.",
+ e_off:"Online ordering is being set up. Please send us your design on WhatsApp: +358 40 583 2066.",wa_send:"Send via WhatsApp",
+ wa_msg:"Hello! I would like to order a keychain."},
+fi:{kick:"Karlo Production · Avaimenperän suunnittelu",h1:"Suunnittele oma <em>avaimenperä</em>",
+ lead:"Valitse muoto, kirjoita teksti ja valitse fontti. Kaiverramme sen laserilla aitoon puuhun Tampereella ja lähetämme sen sinulle.",
+ n_build:"Suunnittelu",n_order:"Tilaus",b_go:"Aloita suunnittelu",
+ b_shape:"Muoto",sh_circle:"Ympyrä",sh_rect:"Pyöristetty suorakulmio",sh_heart:"Sydän",sh_shield:"Kilpi",sh_house:"Talo",
+ b_text:"Teksti",line1:"Rivi 1",line2:"Rivi 2 (valinnainen)",b_hint:"Enintään 14 merkkiä riville. Teksti pienenee automaattisesti mahtuakseen.",
+ b_font:"Fontti",f_hand:"Käsinkirjoitettu",f_bold:"Lihava groteski",f_serif:"Klassinen antiikva",f_round:"Pyöristetty",
+ b_wood:"Puu",w_birch:"Vaalea koivu",w_walnut:"Tumma pähkinä",
+ size:"Koko",loading:"Ladataan fontteja…",stage_alt:"Avaimenperäsi esikatselu",
+ o_k:"Tilaus",o_t:"Tilaa oma <em>avaimenperä</em>",o_d:"Jätä yhteystietosi ja toimitusosoitteesi. Vahvistamme tilauksen ennen maksua.",
+ s_sum:"Mallisi",o_name:"Nimi",o_phone:"Puhelin",o_email:"Sähköposti",o_street:"Katuosoite",o_zip:"Postinumero",o_city:"Kaupunki",o_country:"Maa",o_qty:"Määrä",o_msg:"Kommentti",
+ country_def:"Suomi",o_privacy:"Tietoja käytetään vain tilauksen toteuttamiseen ja toimitukseen.",o_consent:"Hyväksyn tietojeni käsittelyn tätä tilausta varten.",
+ o_send:"Lähetä tilaus",o_sending:"Lähetetään…",
+ o_thanks:"Kiitos! Otamme sinuun yhteyttä, vahvistamme tilauksen ja lähetämme maksupyynnön MobilePayn kautta.",o_num:"Tilausnumero",o_again:"Suunnittele toinen",
+ e_text:"Kirjoita avaimenperän teksti.",e_req:"Täytä kaikki yllä olevat kentät.",e_email:"Tarkista sähköpostiosoite.",
+ e_consent:"Vahvista suostumus tietojen käsittelyyn.",e_net:"Tilauksen lähetys epäonnistui. Yritä uudelleen tai kirjoita meille WhatsAppissa: +358 40 583 2066.",
+ e_off:"Verkkotilaus otetaan pian käyttöön. Lähetä mallisi meille WhatsAppissa: +358 40 583 2066.",wa_send:"Lähetä WhatsAppissa",
+ wa_msg:"Hei! Haluaisin tilata avaimenperän."},
+ru:{kick:"Karlo Production · Конструктор брелков",h1:"Создай свой <em>брелок</em>",
+ lead:"Выберите форму, напишите надпись и подберите шрифт. Мы выжжем её лазером на настоящем дереве в Тампере и отправим вам.",
+ n_build:"Конструктор",n_order:"Заказ",b_go:"Начать",
+ b_shape:"Форма",sh_circle:"Круг",sh_rect:"Скруглённый прямоугольник",sh_heart:"Сердце",sh_shield:"Щит",sh_house:"Домик",
+ b_text:"Надпись",line1:"Строка 1",line2:"Строка 2 (необязательно)",b_hint:"До 14 символов в строке. Текст сам уменьшается, чтобы поместиться.",
+ b_font:"Шрифт",f_hand:"Рукописный",f_bold:"Жирный гротеск",f_serif:"Классический с засечками",f_round:"Округлый",
+ b_wood:"Дерево",w_birch:"Светлая берёза",w_walnut:"Тёмный орех",
+ size:"Размер",loading:"Загружаем шрифты…",stage_alt:"Живое превью вашего брелка",
+ o_k:"Заказ",o_t:"Заказать <em>брелок</em>",o_d:"Оставьте контакты и адрес доставки. Перед оплатой мы подтвердим заказ.",
+ s_sum:"Ваш дизайн",o_name:"Имя",o_phone:"Телефон",o_email:"E-mail",o_street:"Улица и дом",o_zip:"Индекс",o_city:"Город",o_country:"Страна",o_qty:"Количество",o_msg:"Комментарий",
+ country_def:"Финляндия",o_privacy:"Данные используются только для выполнения заказа и доставки.",o_consent:"Я согласен(на) на обработку моих данных для выполнения заказа.",
+ o_send:"Отправить заказ",o_sending:"Отправляем…",
+ o_thanks:"Спасибо! Мы свяжемся с вами, подтвердим заказ и пришлём запрос на оплату через MobilePay.",o_num:"Номер заказа",o_again:"Создать ещё один",
+ e_text:"Напишите надпись для брелка.",e_req:"Заполните все поля выше.",e_email:"Проверьте адрес e-mail.",
+ e_consent:"Подтвердите согласие на обработку данных.",e_net:"Не удалось отправить заказ. Попробуйте ещё раз или напишите нам в WhatsApp: +358 40 583 2066.",
+ e_off:"Онлайн-заказ скоро заработает. Пока пришлите ваш дизайн нам в WhatsApp: +358 40 583 2066.",wa_send:"Отправить в WhatsApp",
+ wa_msg:"Здравствуйте! Хочу заказать брелок."},
+uk:{kick:"Karlo Production · Конструктор брелоків",h1:"Створи свій <em>брелок</em>",
+ lead:"Оберіть форму, напишіть напис і доберіть шрифт. Ми випалимо його лазером на справжньому дереві в Тампере й надішлемо вам.",
+ n_build:"Конструктор",n_order:"Замовлення",b_go:"Почати",
+ b_shape:"Форма",sh_circle:"Коло",sh_rect:"Заокруглений прямокутник",sh_heart:"Серце",sh_shield:"Щит",sh_house:"Будиночок",
+ b_text:"Напис",line1:"Рядок 1",line2:"Рядок 2 (необов’язково)",b_hint:"До 14 символів у рядку. Текст сам зменшується, щоб поміститися.",
+ b_font:"Шрифт",f_hand:"Рукописний",f_bold:"Жирний гротеск",f_serif:"Класичний із засічками",f_round:"Заокруглений",
+ b_wood:"Дерево",w_birch:"Світла береза",w_walnut:"Темний горіх",
+ size:"Розмір",loading:"Завантажуємо шрифти…",stage_alt:"Живий перегляд вашого брелока",
+ o_k:"Замовлення",o_t:"Замовити <em>брелок</em>",o_d:"Залиште контакти й адресу доставки. Перед оплатою ми підтвердимо замовлення.",
+ s_sum:"Ваш дизайн",o_name:"Ім’я",o_phone:"Телефон",o_email:"E-mail",o_street:"Вулиця і будинок",o_zip:"Індекс",o_city:"Місто",o_country:"Країна",o_qty:"Кількість",o_msg:"Коментар",
+ country_def:"Фінляндія",o_privacy:"Дані використовуються лише для виконання замовлення та доставки.",o_consent:"Я погоджуюсь на обробку моїх даних для виконання замовлення.",
+ o_send:"Надіслати замовлення",o_sending:"Надсилаємо…",
+ o_thanks:"Дякуємо! Ми зв’яжемося з вами, підтвердимо замовлення й надішлемо запит на оплату через MobilePay.",o_num:"Номер замовлення",o_again:"Створити ще один",
+ e_text:"Напишіть напис для брелока.",e_req:"Заповніть усі поля вище.",e_email:"Перевірте адресу e-mail.",
+ e_consent:"Підтвердьте згоду на обробку даних.",e_net:"Не вдалося надіслати замовлення. Спробуйте ще раз або напишіть нам у WhatsApp: +358 40 583 2066.",
+ e_off:"Онлайн-замовлення незабаром запрацює. Поки що надішліть ваш дизайн нам у WhatsApp: +358 40 583 2066.",wa_send:"Надіслати у WhatsApp",
+ wa_msg:"Вітаю! Хочу замовити брелок."}
+};
+
+/* ---------- geometry (all in millimetres) ---------- */
+const f2 = n => +n.toFixed(3);
+const circlePath = (cx, cy, r) => `M${f2(cx - r)} ${f2(cy)}A${r} ${r} 0 1 0 ${f2(cx + r)} ${f2(cy)}A${r} ${r} 0 1 0 ${f2(cx - r)} ${f2(cy)}Z`;
+const rrect = (w, h, r) => `M${r} 0H${w - r}A${r} ${r} 0 0 1 ${w} ${r}V${h - r}A${r} ${r} 0 0 1 ${w - r} ${h}H${r}A${r} ${r} 0 0 1 0 ${h - r}V${r}A${r} ${r} 0 0 1 ${r} 0Z`;
+function roundPoly(pts, r){
+  const n = pts.length, P = [];
+  for(let i = 0; i < n; i++){
+    const p0 = pts[(i + n - 1) % n], p1 = pts[i], p2 = pts[(i + 1) % n];
+    const u = (a, b) => { const dx = a[0] - b[0], dy = a[1] - b[1], l = Math.hypot(dx, dy); return [dx / l, dy / l]; };
+    const a = u(p0, p1), b = u(p2, p1);
+    P.push({a:[p1[0] + a[0] * r, p1[1] + a[1] * r], c:p1, b:[p1[0] + b[0] * r, p1[1] + b[1] * r]});
+  }
+  let d = `M${f2(P[0].a[0])} ${f2(P[0].a[1])}`;
+  P.forEach((q, i) => { if(i) d += `L${f2(q.a[0])} ${f2(q.a[1])}`; d += `Q${f2(q.c[0])} ${f2(q.c[1])} ${f2(q.b[0])} ${f2(q.b[1])}`; });
+  return d + "Z";
+}
+function heartPath(){
+  const r = 13.5, c1 = [13.5, 13.5], c2 = [36.5, 13.5], tip = [25, 47];
+  const tangent = (c, pickLeft) => {
+    const dx = tip[0] - c[0], dy = tip[1] - c[1], d = Math.hypot(dx, dy);
+    const phi = Math.atan2(dy, dx), a = Math.acos(r / d);
+    const pts = [phi + a, phi - a].map(t => [c[0] + r * Math.cos(t), c[1] + r * Math.sin(t)]);
+    return pts.sort((p, q) => pickLeft ? p[0] - q[0] : q[0] - p[0])[0];
+  };
+  const p1 = tangent(c1, true), p2 = tangent(c2, false);
+  const notch = [25, 13.5 - Math.sqrt(r * r - 11.5 * 11.5)];
+  const large = (c, from, to) => {      // clockwise on screen (y down)
+    let d = Math.atan2(to[1] - c[1], to[0] - c[0]) - Math.atan2(from[1] - c[1], from[0] - c[0]);
+    while(d < 0) d += 2 * Math.PI;
+    return d > Math.PI ? 1 : 0;
+  };
+  return `M${tip[0]} ${tip[1]}L${f2(p1[0])} ${f2(p1[1])}A${r} ${r} 0 ${large(c1, p1, notch)} 1 ${f2(notch[0])} ${f2(notch[1])}` +
+         `A${r} ${r} 0 ${large(c2, notch, p2)} 1 ${f2(p2[0])} ${f2(p2[1])}Z`;
+}
+/* w,h = real size; hole = [cx, cy, r]; box = text area [cx, cy, width, height]; max = max font size */
+const SHAPES = {
+  circle:{w:50, h:50, d:circlePath(25, 25, 25), hole:[25, 7, 2.5], box:[25, 27.5, 36, 20], max:12},
+  rect:  {w:50, h:34, d:rrect(50, 34, 7), hole:[25, 6.5, 2.5], box:[25, 21, 42, 15], max:11},
+  heart: {w:50, h:47, d:heartPath(), hole:[25, 11.5, 2.5], box:[25, 24.5, 27, 10.5], max:9},
+  shield:{w:44, h:50, d:"M4 0H40Q44 0 44 4V22C44 36 34 44 22 50C10 44 0 36 0 22V4Q0 0 4 0Z", hole:[22, 7, 2.5], box:[22, 24.5, 33, 17], max:10},
+  house: {w:44, h:50, d:roundPoly([[22, 0], [44, 16], [44, 50], [0, 50], [0, 16]], 3), hole:[22, 9, 2.5], box:[22, 33, 36, 20], max:11}
+};
+const SHAPE_KEYS = Object.keys(SHAPES);
+const FONTS = {
+  hand: {file:"caveat.ttf", css:"KC Caveat", name:"Caveat Bold"},
+  bold: {file:"geologica.ttf", css:"KC Geologica", name:"Geologica ExtraBold"},
+  serif:{file:"lora.ttf", css:"KC Lora", name:"Lora Bold"},
+  round:{file:"comfortaa.ttf", css:"KC Comfortaa", name:"Comfortaa Bold"}
+};
+const WOODS = {birch:{img:"assets/img/birch.webp"}, walnut:{img:"assets/img/oak.webp"}};
+
+/* ---------- state ---------- */
+const S = {shape:"circle", font:"bold", wood:"birch", l1:"Karlo", l2:""};
+const fontCache = {}, imgCache = {};
+
+function loadFont(key){
+  if(!fontCache[key]) fontCache[key] = fetch("assets/fonts/" + FONTS[key].file)
+    .then(r => { if(!r.ok) throw new Error("font " + r.status); return r.arrayBuffer(); })
+    .then(b => opentype.parse(b));
+  return fontCache[key];
+}
+function loadImg(src){
+  if(!imgCache[src]) imgCache[src] = new Promise(res => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = src; });
+  return imgCache[src];
+}
+
+/* ---------- text → curves, fitted into the shape's text box ---------- */
+const clean = (font, s) => Array.from(s || "").filter(c => c === " " || font.charToGlyphIndex(c) > 0).join("").trim().slice(0, MAX_CHARS);
+function pathBox(cmds){
+  let x1 = Infinity, y1 = Infinity, x2 = -Infinity, y2 = -Infinity;
+  const add = (x, y) => { if(x < x1) x1 = x; if(x > x2) x2 = x; if(y < y1) y1 = y; if(y > y2) y2 = y; };
+  cmds.forEach(c => { if(c.x !== undefined) add(c.x, c.y); if(c.x1 !== undefined) add(c.x1, c.y1); if(c.x2 !== undefined) add(c.x2, c.y2); });
+  return {x1, y1, x2, y2, w:x2 - x1, h:y2 - y1};
+}
+function layoutText(font, shape){
+  const lines = [clean(font, S.l1), clean(font, S.l2)].filter(Boolean);
+  if(!lines.length) return {d:"", size:0, lines};
+  const [cx, cy, bw, bh] = shape.box;
+  const build = (size) => {
+    const lh = size * 1.12, cmds = [];
+    lines.forEach((ln, i) => {
+      const p = font.getPath(ln, 0, i * lh, size), b = pathBox(p.commands);
+      const dx = -(b.x1 + b.w / 2);                       // centre every line horizontally
+      p.commands.forEach(c => { const o = Object.assign({}, c);
+        ["x", "x1", "x2"].forEach(k => { if(o[k] !== undefined) o[k] += dx; }); cmds.push(o); });
+    });
+    return cmds;
+  };
+  const probe = pathBox(build(10));
+  const size = Math.min(10 * bw / probe.w, 10 * bh / probe.h, shape.max);
+  const cmds = build(size), b = pathBox(cmds);
+  const dx = cx - (b.x1 + b.w / 2), dy = cy - (b.y1 + b.h / 2);
+  const p = new opentype.Path();
+  cmds.forEach(c => { ["x", "x1", "x2"].forEach(k => { if(c[k] !== undefined) c[k] += dx; });
+                      ["y", "y1", "y2"].forEach(k => { if(c[k] !== undefined) c[k] += dy; }); p.commands.push(c); });
+  return {d:p.toPathData(3), size, lines};
+}
+
+/* ---------- laser SVG (mm, real size): red 0.1 mm = cut, blue fill = engrave ---------- */
+function laserSVG(shape, text){
+  const [hx, hy, hr] = shape.hole;
+  return `<?xml version="1.0" encoding="UTF-8"?>\n` +
+`<svg xmlns="http://www.w3.org/2000/svg" width="${shape.w}mm" height="${shape.h}mm" viewBox="0 0 ${shape.w} ${shape.h}">\n` +
+`<!-- Karlo_design keychain · ${S.shape} · ${shape.w}x${shape.h} mm · font ${FONTS[S.font].name} · wood ${S.wood}. Blue fill = engrave, red 0.1 mm = cut. -->\n` +
+(text.d ? `<g id="engrave" fill="#0000FF" stroke="none"><path d="${text.d}"/></g>\n` : "") +
+`<g id="cut" fill="none" stroke="#FF0000" stroke-width="0.1">\n<path d="${shape.d}"/>\n<path d="${circlePath(hx, hy, hr)}"/>\n</g>\n</svg>\n`;
+}
+
+/* ---------- canvas rendering (live preview and PNG) ---------- */
+const SCENE = {w:64, h:84, ring:20};
+function render(cv, shape, text, img){
+  const ctx = cv.getContext("2d"), W = cv.width, H = cv.height;
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, W, H);
+  const s = Math.min(W / SCENE.w, H / SCENE.h);
+  const ox = (W - shape.w * s) / 2, oy = (H - (shape.h + SCENE.ring) * s) / 2 + SCENE.ring * s;
+  ctx.setTransform(s, 0, 0, s, ox, oy);
+  const outline = new Path2D(shape.d), [hx, hy, hr] = shape.hole, hole = new Path2D(circlePath(hx, hy, hr));
+  const walnut = S.wood === "walnut";
+
+  /* soft shadow under the piece */
+  ctx.save(); ctx.shadowColor = "rgba(0,0,0,.6)"; ctx.shadowBlur = 5 * s; ctx.shadowOffsetY = 2.2 * s;
+  ctx.fillStyle = walnut ? "#4a2e1c" : "#d9bd92"; ctx.fill(outline); ctx.restore();
+
+  /* wood */
+  ctx.save(); ctx.clip(outline);
+  if(img){ const ww = 150, wh = ww * img.naturalHeight / img.naturalWidth; ctx.drawImage(img, -48, -12, ww, wh); }
+  if(walnut){
+    ctx.globalCompositeOperation = "multiply"; ctx.fillStyle = "#7a5a46"; ctx.fillRect(-5, -5, 70, 70);
+    ctx.globalCompositeOperation = "source-over";
+  }
+  const g = ctx.createRadialGradient(shape.w * .3, shape.h * .2, 2, shape.w * .5, shape.h * .5, shape.w * .9);
+  g.addColorStop(0, "rgba(255,240,215,.18)"); g.addColorStop(.6, "rgba(0,0,0,0)"); g.addColorStop(1, "rgba(20,8,0,.28)");
+  ctx.fillStyle = g; ctx.fillRect(-5, -5, 70, 70);
+  /* laser-cut edge: slightly charred */
+  ctx.strokeStyle = walnut ? "rgba(15,6,2,.55)" : "rgba(85,45,15,.45)"; ctx.lineWidth = 1.4; ctx.stroke(outline);
+  ctx.strokeStyle = walnut ? "rgba(10,4,1,.7)" : "rgba(70,35,10,.6)"; ctx.lineWidth = .5; ctx.stroke(outline);
+  ctx.strokeStyle = walnut ? "rgba(15,6,2,.6)" : "rgba(80,40,12,.55)"; ctx.lineWidth = 1.2; ctx.stroke(hole);
+
+  /* burnt engraving */
+  if(text.d){
+    const tp = new Path2D(text.d);
+    ctx.save();
+    ctx.shadowColor = walnut ? "rgba(0,0,0,.6)" : "rgba(110,55,15,.55)"; ctx.shadowBlur = .9 * s;
+    ctx.fillStyle = walnut ? "rgba(18,8,3,.92)" : "rgba(52,26,8,.9)"; ctx.fill(tp);
+    ctx.restore();
+    ctx.save(); ctx.globalCompositeOperation = "multiply";
+    ctx.fillStyle = walnut ? "rgba(40,20,10,.5)" : "rgba(90,50,20,.35)"; ctx.fill(tp); ctx.restore();
+    ctx.save(); ctx.translate(0, .12); ctx.globalCompositeOperation = "source-atop";
+    ctx.strokeStyle = "rgba(255,230,190,.12)"; ctx.lineWidth = .12; ctx.stroke(tp); ctx.restore();
+  }
+  ctx.restore();
+
+  /* ring hole */
+  ctx.save(); ctx.globalCompositeOperation = "destination-out"; ctx.fill(hole); ctx.restore();
+
+  /* split ring behind the piece, visible above it and through the hole */
+  ctx.save(); ctx.globalCompositeOperation = "destination-over";
+  const rr = 9.5, rc = [hx, hy - rr + .6];
+  const mg = ctx.createLinearGradient(rc[0] - rr, 0, rc[0] + rr, 0);
+  mg.addColorStop(0, "#80878e"); mg.addColorStop(.35, "#f2f4f6"); mg.addColorStop(.6, "#9aa2a9"); mg.addColorStop(1, "#5d646b");
+  ctx.beginPath(); ctx.arc(rc[0], rc[1], rr, 0, Math.PI * 2);
+  ctx.strokeStyle = mg; ctx.lineWidth = 1.15; ctx.stroke();
+  ctx.strokeStyle = "rgba(20,20,22,.9)"; ctx.lineWidth = 1.6; ctx.stroke();
+  ctx.restore();
+}
+
+/* ---------- UI ---------- */
+const stage = $("#kcStage"), cv = $("#kcCanvas"), sizeEl = $("#kcSize"), loadEl = $("#kcLoad");
+let current = null, raf = 0;
+
+function buildOptions(){
+  $("#kcShapes").innerHTML = SHAPE_KEYS.map(k => {
+    const sh = SHAPES[k], [hx, hy, hr] = sh.hole;
+    return `<label class="kc-opt"><input type="radio" name="shape" value="${k}"${k === S.shape ? " checked" : ""}>` +
+      `<span class="box"><svg viewBox="-2 -2 ${sh.w + 4} ${sh.h + 4}" aria-hidden="true"><path d="${sh.d}"/><circle cx="${hx}" cy="${hy}" r="${hr}"/></svg>` +
+      `<span data-i18n="sh_${k}"></span></span></label>`;
+  }).join("");
+  $("#kcFonts").innerHTML = Object.keys(FONTS).map(k =>
+    `<label class="kc-opt kc-font"><input type="radio" name="font" value="${k}"${k === S.font ? " checked" : ""}>` +
+    `<span class="box"><b style="font-family:'${FONTS[k].css}'">Karlo Абв</b><span data-i18n="f_${k}"></span></span></label>`).join("");
+  $("#kcWoods").innerHTML = Object.keys(WOODS).map(k =>
+    `<label class="kc-opt kc-wood"><input type="radio" name="wood" value="${k}"${k === S.wood ? " checked" : ""}>` +
+    `<span class="box"><i class="sw sw-${k}"></i><span data-i18n="w_${k}"></span></span></label>`).join("");
+}
+
+function fitCanvas(){
+  const r = stage.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+  const w = Math.round(r.width * dpr), h = Math.round(r.height * dpr);
+  if(w && h && (cv.width !== w || cv.height !== h)){ cv.width = w; cv.height = h; }
+}
+
+async function update(){
+  const shape = SHAPES[S.shape];
+  let font;
+  try{ font = await loadFont(S.font); }catch(e){ loadEl.hidden = false; return; }
+  const img = await loadImg(WOODS[S.wood].img);
+  loadEl.hidden = true;
+  const text = layoutText(font, shape);
+  current = {shape, text, img};
+  fitCanvas(); render(cv, shape, text, img);
+  sizeEl.textContent = `${shape.w} × ${shape.h} mm`;
+  summary();
+}
+const schedule = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(update); };
+
+function summary(){
+  const el = $("#kcSum"); if(!el) return;
+  const lines = [S.l1.trim(), S.l2.trim()].filter(Boolean).map(KD.esc).join(" / ") || "—";
+  el.innerHTML = `<b>«${lines}»</b><span>${KD.t("sh_" + S.shape)} · ${KD.t("f_" + S.font)} · ${KD.t("w_" + S.wood)} · ${SHAPES[S.shape].w} × ${SHAPES[S.shape].h} mm</span>`;
+}
+
+function counters(){
+  [["kcL1", "kcC1"], ["kcL2", "kcC2"]].forEach(([i, c]) => { $("#" + c).textContent = $("#" + i).value.length + "/" + MAX_CHARS; });
+}
+
+function pngData(){
+  const c = document.createElement("canvas"); c.width = 768; c.height = 1008;
+  render(c, current.shape, current.text, current.img);
+  return c.toDataURL("image/png");
+}
+
+/* ---------- order form ---------- */
+const form = $("#kcForm"), err = $("#kcErr");
+const val = n => (form.elements[n].value || "").trim();
+let countryTouched = false;
+
+function waLink(){
+  const lines = [S.l1.trim(), S.l2.trim()].filter(Boolean).join(" / ");
+  const t = KD.t("wa_msg") + "\n" + KD.t("sh_" + S.shape) + " · " + KD.t("f_" + S.font) + " · " + KD.t("w_" + S.wood) + "\n«" + lines + "»";
+  return "https://wa.me/" + PHONE + "?text=" + encodeURIComponent(t);
+}
+function fail(msg, field){
+  err.innerHTML = msg; if(field) field.focus();
+}
+
+form.addEventListener("submit", async e => {
+  e.preventDefault();
+  err.textContent = "";
+  if(!S.l1.trim() && !S.l2.trim()){ fail(KD.t("e_text"), $("#kcL1")); return; }
+  for(const n of ["name", "phone", "email", "street", "zip", "city", "country"]){
+    if(!val(n)){ fail(KD.t("e_req"), form.elements[n]); return; }
+  }
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val("email"))){ fail(KD.t("e_email"), form.elements.email); return; }
+  if(!form.elements.consent.checked){ fail(KD.t("e_consent"), form.elements.consent); return; }
+  if(!current || !current.text.d){ fail(KD.t("e_text"), $("#kcL1")); return; }
+
+  /* spam trap: bots fill every field; people never see this one */
+  if(val("website")){ done(""); return; }
+
+  if(!ORDER_ENDPOINT){
+    fail(KD.esc(KD.t("e_off")) + ` <a class="lnk" href="${waLink()}" target="_blank" rel="noopener">${KD.esc(KD.t("wa_send"))} →</a>`);
+    return;
+  }
+  const btn = $("#kcSend"), label = $("span", btn);
+  btn.disabled = true; label.textContent = KD.t("o_sending");
+  const payload = {
+    name:val("name"), phone:val("phone"), email:val("email"),
+    street:val("street"), zip:val("zip"), city:val("city"), country:val("country"),
+    qty:Math.max(1, Math.min(500, parseInt(val("qty"), 10) || 1)), comment:val("comment"),
+    shape:S.shape, shape_name:KD.t("sh_" + S.shape), font:S.font, font_name:FONTS[S.font].name, wood:S.wood, wood_name:KD.t("w_" + S.wood),
+    line1:S.l1.trim(), line2:S.l2.trim(), size_mm:current.shape.w + "x" + current.shape.h,
+    svg:laserSVG(current.shape, current.text), png:pngData(), lang:KD.lang, page:location.href, website:""
+  };
+  try{
+    const r = await fetch(ORDER_ENDPOINT, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body:JSON.stringify(payload)});
+    const j = await r.json();
+    if(!j.ok) throw new Error(j.error || "error");
+    done(j.order || "");
+  }catch(ex){
+    fail(KD.esc(KD.t("e_net")) + ` <a class="lnk" href="${waLink()}" target="_blank" rel="noopener">${KD.esc(KD.t("wa_send"))} →</a>`);
+  }finally{
+    btn.disabled = false; label.textContent = KD.t("o_send");
+  }
+});
+
+function done(num){
+  $("#kcNum").textContent = num;
+  $("#kcNumRow").hidden = !num;
+  form.hidden = true; $("#kcDone").hidden = false;
+  $("#kcDone").scrollIntoView({behavior:KD.reduce.matches ? "auto" : "smooth", block:"center"});
+}
+$("#kcAgain").addEventListener("click", () => {
+  form.reset(); countryTouched = false; form.elements.country.value = KD.t("country_def");
+  form.hidden = false; $("#kcDone").hidden = true;
+  $("#build").scrollIntoView({behavior:KD.reduce.matches ? "auto" : "smooth"});
+});
+form.elements.country.addEventListener("input", () => { countryTouched = true; });
+
+/* ---------- wire up ---------- */
+buildOptions();
+document.addEventListener("change", e => {
+  const t = e.target;
+  if(t.name === "shape" || t.name === "font" || t.name === "wood"){ S[t.name] = t.value; schedule(); }
+});
+[["kcL1", "l1"], ["kcL2", "l2"]].forEach(([id, k]) => {
+  const el = $("#" + id); el.value = S[k];
+  el.addEventListener("input", () => { S[k] = el.value; counters(); schedule(); });
+});
+counters();
+if("ResizeObserver" in window) new ResizeObserver(schedule).observe(stage); else addEventListener("resize", schedule);
+KD.onLang(() => {
+  if(!countryTouched) form.elements.country.value = KD.t("country_def");
+  summary();
+});
+KD.page(T);
+update();
+/* warm up the other fonts so switching is instant */
+setTimeout(() => Object.keys(FONTS).forEach(k => loadFont(k).catch(() => {})), 1200);
+
+/* for testing from the console: KC.svg(), KC.png() */
+window.KC = {svg:() => current && laserSVG(current.shape, current.text), png:() => current && pngData(), state:S, shapes:SHAPES};
+})();

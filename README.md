@@ -6,6 +6,10 @@ It is plain HTML, CSS and JS, with no build step. It is served by GitHub Pages.
 ## Structure
 - `index.html`: home page (hero with a live laser-engraving animation, three experiences, Production, Media Lab, Workshop, schedule, About, sign-up form, contacts)
 - `medialab.html`: Karlo Media Lab page (concept, session steps, projects, videos, gallery, sign-up)
+- `constructor.html` + `assets/js/constructor.js`: keychain builder (live preview, laser SVG, PNG preview, order form)
+- `assets/fonts/`: the 4 keychain fonts (Caveat, Geologica, Lora, Comfortaa; SIL Open Font License), used by opentype.js to turn text into curves
+- `assets/js/vendor/opentype.min.js`: opentype.js 1.3.4 (MIT)
+- `apps-script/Code.gs`: Google Apps Script that receives keychain orders
 - `assets/css/site.css`: the shared design system (palette, typography, components, animations)
 - `assets/js/site.js`: shared behaviour (languages EN/FI/RU/UA, menu, transitions, reveals, form → WhatsApp/SMS)
 - `assets/js/home.js`, `assets/js/medialab.js`: page texts in 4 languages and page-specific scripts
@@ -16,3 +20,43 @@ It is plain HTML, CSS and JS, with no build step. It is served by GitHub Pages.
 - **Videos (Media Lab):** add an entry to `VIDEOS` in `assets/js/medialab.js`. Use an mp4 in `video/` or a YouTube id.
 - **Gallery (Media Lab):** put photos in `img/medialab/` and list their file names in `GALLERY`. The repository is public, so blur children's faces first.
 - **Images:** the pictures in `assets/img/` are digital renders made for this site, not photographs. To use real photos, replace the files and keep the same names and sizes (1600×1200 and 800×600).
+
+## Keychain builder
+- Shapes, sizes and text areas (in mm) are in `SHAPES` at the top of `assets/js/constructor.js`.
+- The laser file is a real-size SVG in millimetres. The cut is a red 0.1 mm line (outline + ring hole), and the engraving is a blue fill (the text, already converted to curves).
+- Orders are sent to the Google Apps Script web app set in `ORDER_ENDPOINT` at the top of `assets/js/constructor.js`. While it is empty, the form offers to send the design via WhatsApp instead.
+
+## Заказы брелков: Google Apps Script (инструкция для телефона)
+
+Скрипт принимает заказы с сайта. Он даёт каждому заказу номер (K-001, K-002…), записывает его в Google Таблицу и сохраняет SVG для лазера и PNG-превью в папку Google Drive «Karlo заказы». Вам приходит письмо с заказом и файлами, а клиенту — подтверждение с номером заказа.
+
+1. **Откройте редактор.** В браузере телефона (Chrome или Safari) откройте **script.google.com** и войдите в тот Google-аккаунт, на который должны приходить заказы.
+   - Если сайт пишет, что телефон не поддерживается, или редактор не открывается, включите полную версию сайта. В Chrome: меню **⋮** → **Версия для ПК**. В Safari: кнопка **аА** в адресной строке → **Запросить настольный веб-сайт**.
+2. **Создайте проект.** Нажмите **«Новый проект»** (New project). Нажмите на название «Проект без названия» вверху и назовите его, например, **Karlo заказы**.
+3. **Скопируйте код скрипта.** В другой вкладке откройте на GitHub файл `apps-script/Code.gs`: https://github.com/nickhrybanov-hue/karlo_design/blob/main/apps-script/Code.gs
+   - Нажмите **Raw**, чтобы открылся чистый текст.
+   - Нажмите на текст и подержите палец, затем **Выбрать всё** → **Скопировать**.
+4. **Вставьте код.** Вернитесь в редактор. Выделите весь текст в файле `Code.gs` (там есть пустая функция `myFunction`), удалите его и вставьте скопированный код. Нажмите значок дискеты **💾 Сохранить**.
+5. **Дайте разрешения (один раз).**
+   - В выпадающем списке функций вверху выберите **setup** и нажмите **▶ Выполнить** (Run).
+   - Появится окно **«Требуется разрешение»** → **Предоставить доступ** → выберите свой аккаунт.
+   - Google покажет предупреждение **«Приложение не проверено»**. Это нормально для своего скрипта. Нажмите **Дополнительно** (Advanced) → **Перейти на страницу «Karlo заказы» (небезопасно)** → **Разрешить**.
+   - В журнале появятся ссылки на папку и таблицу. В вашем Google Drive теперь есть папка «Karlo заказы».
+6. **Опубликуйте веб-приложение.**
+   - Нажмите синюю кнопку **Начать развертывание** (Deploy) → **Новое развертывание** (New deployment).
+   - Нажмите на шестерёнку рядом с «Выберите тип» → **Веб-приложение** (Web app).
+   - **Описание:** например, «Заказы брелков».
+   - **Запуск от имени** (Execute as): **От моего имени** (Me).
+   - **У кого есть доступ** (Who has access): **Все** (Anyone).
+   - Нажмите **Начать развертывание** (Deploy). Если снова спросит разрешения, разрешите.
+7. **Скопируйте адрес.** Скопируйте **URL веб-приложения**: он длинный и заканчивается на `/exec`. Пришлите его в чат, я вставлю его в сайт. Или вставьте сами: в константу `ORDER_ENDPOINT` в начале `assets/js/constructor.js`.
+8. **Проверьте.** Откройте этот URL в браузере. Если всё работает, вы увидите `{"ok":true,"service":"Karlo_design orders"}`.
+
+**Если вы поменяете код скрипта позже:** **Развертывание** → **Управление развертываниями** → ✏️ (карандаш) → **Версия: Новая версия** → **Развернуть**. Адрес `/exec` останется прежним.
+
+**Где смотреть заказы:**
+- письмо с темой «Заказ брелка K-…»;
+- таблица «Karlo заказы» в папке «Karlo заказы» в Google Drive, где для каждого заказа есть колонка «Статус»;
+- там же лежат файлы `K-001.svg` (для лазера) и `K-001.png` (превью).
+
+**Ограничение Google:** бесплатный аккаунт отправляет до 100 писем в сутки. На каждый заказ уходит 2 письма, вам и клиенту.
