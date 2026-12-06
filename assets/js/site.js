@@ -141,13 +141,12 @@ function startReveals(){
    «I'm a creator» → every builder.
    Add a page to a group here and it appears in the desktop dropdown and the mobile menu on every page. */
 const GROUPS = [
-  {hub:"index.html#world", k:"n_3w", always:true, items:[
+  {hub:"index.html#go", k:"n_3w", always:true, items:[
     {href:"production.html", k:"n_prod"},
     {href:"medialab.html", k:"n_lab", ml:true},
     {href:"workshop.html", k:"n_ws"}
-  ], aliases:["index.html#production", "index.html#workshop", "index.html#medialab"]},
-  {hub:"index.html#about", k:"n_about", always:true, items:[
-    {href:"index.html#karlo", k:"n_karlo"},
+  ], aliases:["index.html#world", "index.html#production", "index.html#workshop", "index.html#medialab"]},
+  {hub:"index.html#reviews", k:"n_about", always:true, items:[
     {href:"index.html#reviews", k:"n_rev"},
     {href:"#contact", k:"n_contact"}               /* every page has its own contact block */
   ]},

@@ -22,7 +22,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Manrope:wght@400;500;600&family=Geologica:wght@800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/site.css?v=ac3">
+<link rel="stylesheet" href="assets/css/site.css?v=hm1">
 <script>document.documentElement.classList.add("js")</script>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"LocalBusiness","name":"Karlo_design","url":"https://nickhrybanov-hue.github.io/karlo_design/",
@@ -41,11 +41,9 @@
   <div class="wrap">
     <a class="logo" href="#top" aria-label="Karlo_design — home">Karlo<i>_</i>design</a>
     <nav class="nav" aria-label="Main">
-      <a href="#production" data-sec="production" data-i18n="n_prod">Production</a>
+      <a href="production.html" data-i18n="n_prod">Production</a>
       <a href="medialab.html" data-ml data-i18n="n_lab">Media Lab</a>
-      <a href="#workshop" data-sec="workshop" data-i18n="n_ws">Workshop</a>
-      <a href="#about" data-sec="about" data-i18n="n_about">About</a>
-      <a href="#karlo" data-sec="karlo" data-i18n="n_karlo">Karlo</a>
+      <a href="workshop.html" data-i18n="n_ws">Workshop</a>
       <a href="#reviews" data-sec="reviews" data-i18n="n_rev">Reviews</a>
       <a href="#contact" data-sec="contact" data-i18n="n_contact">Contact</a>
       <a href="creator.html" class="nav-cr" data-i18n="n_cr">I'm a creator</a>
@@ -64,18 +62,15 @@
 </header>
 <div class="mnav" id="mnav">
   <ol>
-    <li><a href="#production" data-i18n="n_prod">Production</a></li>
+    <li><a href="production.html" data-i18n="n_prod">Production</a></li>
     <li><a href="medialab.html" data-ml data-i18n="n_lab">Media Lab</a></li>
-    <li><a href="#workshop" data-i18n="n_ws">Workshop</a></li>
+    <li><a href="workshop.html" data-i18n="n_ws">Workshop</a></li>
     <li><a href="creator.html" data-i18n="n_cr">I'm a creator</a></li>
     <li><a href="constructor.html" data-i18n="n_kc">Keychain builder</a></li>
     <li><a href="box.html" data-i18n="n_box">Box builder</a></li>
     <li><a href="game.html" data-i18n="n_game">Game</a></li>
-    <li><a href="#about" data-i18n="n_about">About</a></li>
-    <li><a href="#karlo" data-i18n="n_karlo">Karlo</a></li>
     <li><a href="#reviews" data-i18n="n_rev">Reviews</a></li>
     <li><a href="#contact" data-i18n="n_contact">Contact</a></li>
-    <li><a href="#join" data-i18n="n_join">Sign up</a></li>
   </ol>
   <div class="mfoot">
     <div class="langs" role="group" data-i18n-attr="aria-label:lang">
@@ -100,8 +95,8 @@
       <p class="tag rv d2" data-i18n="hero_tag">Create. Inspire. Share.</p>
       <p class="sub rv d3" data-i18n="hero_sub">Creative studio from Finland. Wood. Media. Education.</p>
       <div class="btns rv d4">
-        <a class="btn pri magnetic" href="#world"><span data-i18n="explore">Explore our world</span><span class="ar"></span></a>
-        <a class="btn magnetic" href="#join" data-i18n="hero_b2">Book a session</a>
+        <a class="btn pri magnetic" href="constructor.html"><span data-i18n="kc_go">Order a keychain</span><span class="ar"></span></a>
+        <a class="btn magnetic" href="#go" data-i18n="go_b">Where to go</a>
       </div>
       <a class="kc-link rv d4" href="creator.html"><span data-i18n="cr_b">I'm a creator</span><span class="ar"></span></a>
     </div>
@@ -196,238 +191,40 @@
     </div>
   </div>
   <div class="hero-meta" aria-hidden="true"><span>Keskustori 4 · Tampere</span><span data-i18n="pillars_s">Wood · Media · Education</span></div>
-  <a class="scroll" href="#manifesto" aria-label="Scroll"><span data-i18n="scroll">Scroll</span><i></i></a>
+  <a class="scroll" href="#go" aria-label="Scroll"><span data-i18n="scroll">Scroll</span><i></i></a>
 </section>
 
-<!-- ============ MANIFESTO ============ -->
-<section class="manifesto" id="manifesto">
-  <div class="wrap">
-    <div class="kick rv" data-i18n="man_k">Karlo_design</div>
-    <p class="disp" data-split data-scrub data-i18n-html="man_t">We don't just create objects. <em>We create experiences.</em></p>
-    <div class="row">
-      <div class="pillars rv"><span><b>01</b><span data-i18n="p_wood">Wood</span></span><span><b>02</b><span data-i18n="p_media">Media</span></span><span><b>03</b><span data-i18n="p_edu">Education</span></span></div>
-      <p class="lead rv d1" data-i18n="man_d"></p>
-    </div>
-  </div>
-</section>
-
-<div class="mq" aria-hidden="true"><div class="mq-track" id="mq" data-suffix="Tampere"></div></div>
-
-<!-- ============ WORLD: three experiences ============ -->
-<section class="sec" id="world">
+<!-- ============ NAVIGATOR ============ -->
+<section class="sec" id="go">
   <div class="wrap">
     <div class="world-head">
       <div>
-        <div class="kick rv" data-i18n="world_k">Three experiences</div>
-        <h2 class="h2" data-split data-i18n-html="world_t">One studio — <em>three worlds</em></h2>
+        <div class="kick rv" data-i18n="go_k">Karlo_design</div>
+        <h2 class="h2" data-split data-i18n-html="go_t">What would you <em>like?</em></h2>
       </div>
-      <p class="lead rv d1" data-i18n="world_d"></p>
     </div>
     <div class="panels">
-      <a class="panel rv" href="production.html">
-        <picture><source type="image/avif" srcset="assets/img/production-800.avif 800w, assets/img/production.avif 1600w" sizes="(min-width:900px) 40vw, 100vw"><img src="assets/img/production-800.webp" srcset="assets/img/production-800.webp 800w, assets/img/production.webp 1600w" sizes="(min-width:900px) 40vw, 100vw" width="1600" height="1200" loading="lazy" decoding="async" alt="" data-i18n-attr="alt:alt_prod"></picture>
+      <a class="panel rv" href="workshop.html">
+        <picture><source type="image/avif" srcset="assets/img/workshop-800.avif 800w, assets/img/workshop.avif 1600w" sizes="(min-width:900px) 33vw, 100vw"><img src="assets/img/workshop-800.webp" srcset="assets/img/workshop-800.webp 800w, assets/img/workshop.webp 1600w" sizes="(min-width:900px) 33vw, 100vw" width="1600" height="1200" loading="lazy" decoding="async" alt="" style="object-position:35% 50%"></picture>
         <div class="top"><span class="num">01</span><span class="plus" aria-hidden="true"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M7 0v14M0 7h14"/></svg></span></div>
-        <h3>Production</h3>
-        <p data-i18n="prod_short"></p>
-        <span class="link"><span data-i18n="explore_prod">Explore Production</span></span>
+        <h3>Workshop</h3>
+        <p data-i18n="ws_short"></p>
+        <span class="link"><span data-i18n="explore_ws">Explore Workshops</span></span>
       </a>
       <a class="panel rv d1" href="medialab.html" data-ml id="lab">
-        <picture><source type="image/avif" srcset="assets/img/medialab-800.avif 800w, assets/img/medialab.avif 1600w" sizes="(min-width:900px) 40vw, 100vw"><img src="assets/img/medialab-800.webp" srcset="assets/img/medialab-800.webp 800w, assets/img/medialab.webp 1600w" sizes="(min-width:900px) 40vw, 100vw" width="1600" height="1200" loading="lazy" decoding="async" alt="" data-i18n-attr="alt:alt_lab" style="object-position:40% 50%"></picture>
+        <picture><source type="image/avif" srcset="assets/img/medialab-800.avif 800w, assets/img/medialab.avif 1600w" sizes="(min-width:900px) 33vw, 100vw"><img src="assets/img/medialab-800.webp" srcset="assets/img/medialab-800.webp 800w, assets/img/medialab.webp 1600w" sizes="(min-width:900px) 33vw, 100vw" width="1600" height="1200" loading="lazy" decoding="async" alt="" style="object-position:40% 50%"></picture>
         <div class="top"><span class="num">02</span><span class="plus" aria-hidden="true"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M7 0v14M0 7h14"/></svg></span></div>
         <h3>Media <em>Lab</em></h3>
         <p data-i18n="lab_short"></p>
         <span class="link"><span data-i18n="discover_lab">Discover Media Lab</span></span>
       </a>
-      <a class="panel rv d2" href="workshop.html">
-        <picture><source type="image/avif" srcset="assets/img/workshop-800.avif 800w, assets/img/workshop.avif 1600w" sizes="(min-width:900px) 40vw, 100vw"><img src="assets/img/workshop-800.webp" srcset="assets/img/workshop-800.webp 800w, assets/img/workshop.webp 1600w" sizes="(min-width:900px) 40vw, 100vw" width="1600" height="1200" loading="lazy" decoding="async" alt="" data-i18n-attr="alt:alt_ws" style="object-position:35% 50%"></picture>
+      <a class="panel rv d2" href="constructor.html">
+        <picture><img src="assets/img/works/keychains-600.webp" srcset="assets/img/works/keychains-600.webp 600w, assets/img/works/keychains.webp 1200w" sizes="(min-width:900px) 33vw, 100vw" width="1200" height="1500" loading="lazy" decoding="async" alt="" data-i18n-attr="alt:w8_t"></picture>
         <div class="top"><span class="num">03</span><span class="plus" aria-hidden="true"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M7 0v14M0 7h14"/></svg></span></div>
-        <h3>Workshop</h3>
-        <p data-i18n="ws_short"></p>
-        <span class="link"><span data-i18n="explore_ws">Explore Workshops</span></span>
+        <h3 data-i18n="kc_h">Keychain</h3>
+        <p data-i18n="kc_short"></p>
+        <span class="link"><span data-i18n="kc_go">Order a keychain</span></span>
       </a>
-    </div>
-  </div>
-</section>
-
-<!-- ============ PRODUCTION ============ -->
-<section class="sec wb" id="production">
-  <div class="wrap feature">
-    <div class="media">
-      <div class="main reveal"><picture><source type="image/avif" srcset="assets/img/production-800.avif 800w, assets/img/production.avif 1600w" sizes="(min-width:960px) 45vw, 92vw"><img src="assets/img/production-800.webp" srcset="assets/img/production-800.webp 800w, assets/img/production.webp 1600w" sizes="(min-width:960px) 45vw, 92vw" width="1600" height="1200" loading="lazy" decoding="async" alt="" data-i18n-attr="alt:alt_prod"></picture></div>
-      <div class="inset reveal" data-parallax=".08"><picture><source type="image/avif" srcset="assets/img/laser-800.avif 800w, assets/img/laser.avif 1600w" sizes="(min-width:960px) 22vw, 44vw"><img src="assets/img/laser-800.webp" srcset="assets/img/laser-800.webp 800w, assets/img/laser.webp 1600w" sizes="(min-width:960px) 22vw, 44vw" width="1600" height="1200" loading="lazy" decoding="async" alt="" data-i18n-attr="alt:alt_laser" style="object-position:62% 50%"></picture></div>
-      <span class="tagline">01 — Production</span>
-    </div>
-    <div>
-      <div class="kick rv">01 — Production</div>
-      <h2 class="h2" data-split data-i18n-html="prod_t"></h2>
-      <p class="lead rv d1" data-i18n="prod_d"></p>
-      <ul class="services rv d2" data-list="prod_l"></ul>
-      <div class="btns rv d3">
-        <a class="btn pri magnetic" href="creator.html"><span data-i18n="cr_b">I'm a creator</span><span class="ar"></span></a>
-        <a class="btn magnetic" href="#join" data-order="production" data-i18n="prod_b">Order a piece</a>
-      </div>
-    </div>
-  </div>
-  <div class="works" id="works">
-    <div class="wrap works-head">
-      <div>
-        <div class="kick rv" data-i18n="wk_k">Our work</div>
-        <h3 class="h3" data-split data-i18n-html="wk_t"></h3>
-        <p class="lead rv d1" data-i18n="wk_d"></p>
-      </div>
-      <div class="works-nav rv d2">
-        <span class="works-count"><b class="works-cur">01</b> / <span class="works-all">10</span></span>
-        <button type="button" class="works-btn" data-w="prev" data-i18n-attr="aria-label:wk_prev" aria-label="Previous"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
-        <button type="button" class="works-btn" data-w="next" data-i18n-attr="aria-label:wk_next" aria-label="Next"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
-      </div>
-    </div>
-    <div class="works-track" tabindex="0" role="region" data-i18n-attr="aria-label:wk_k" aria-label="Our work">
-      <figure class="work"><video muted loop playsinline preload="metadata" poster="assets/img/works/lapwall-poster.webp" data-i18n-attr="aria-label:wk_play" aria-label=""><source src="assets/img/works/lapwall.mp4" type="video/mp4"></video><span class="work-live" aria-hidden="true"></span><figcaption><span class="work-cat" data-i18n="c_sign"></span><b data-i18n="w1_t"></b><small data-i18n="w1_d"></small></figcaption></figure>
-      <figure class="work"><img src="assets/img/works/lapwall-600.webp" srcset="assets/img/works/lapwall-600.webp 600w, assets/img/works/lapwall.webp 1200w" sizes="(min-width:960px) 30vw, 78vw" width="1200" height="1500" loading="lazy" decoding="async" alt="" data-i18n-attr="alt:w2_t"><figcaption><span class="work-cat" data-i18n="c_sign"></span><b data-i18n="w2_t"></b><small data-i18n="w2_d"></small></figcaption></figure>
-      <figure class="work"><img src="assets/img/works/perfume-600.webp" srcset="assets/img/works/perfume-600.webp 600w, assets/img/works/perfume.webp 1200w" sizes="(min-width:960px) 30vw, 78vw" width="1200" height="1500" loading="lazy" decoding="async" alt="" data-i18n-attr="alt:w3_t"><figcaption><span class="work-cat" data-i18n="c_decor"></span><b data-i18n="w3_t"></b><small data-i18n="w3_d"></small></figcaption></figure>
-      <figure class="work"><img src="assets/img/works/nightlight-600.webp" srcset="assets/img/works/nightlight-600.webp 600w, assets/img/works/nightlight.webp 1200w" sizes="(min-width:960px) 30vw, 78vw" width="1200" height="1500" loading="lazy" decoding="async" alt="" data-i18n-attr="alt:w4_t"><figcaption><span class="work-cat" data-i18n="c_light"></span><b data-i18n="w4_t"></b><small data-i18n="w4_d"></small></figcaption></figure>
-      <figure class="work"><img src="assets/img/works/basket-600.webp" srcset="assets/img/works/basket-600.webp 600w, assets/img/works/basket.webp 1200w" sizes="(min-width:960px) 30vw, 78vw" width="1200" height="1500" loading="lazy" decoding="async" alt="" data-i18n-attr="alt:w5_t"><figcaption><span class="work-cat" data-i18n="c_decor"></span><b data-i18n="w5_t"></b><small data-i18n="w5_d"></small></figcaption></figure>
-      <figure class="work"><img src="assets/img/works/frame-600.webp" srcset="assets/img/works/frame-600.webp 600w, assets/img/works/frame.webp 1200w" sizes="(min-width:960px) 30vw, 78vw" width="1200" height="1500" loading="lazy" decoding="async" alt="" data-i18n-attr="alt:w6_t"><figcaption><span class="work-cat" data-i18n="c_gift"></span><b data-i18n="w6_t"></b><small data-i18n="w6_d"></small></figcaption></figure>
-      <figure class="work"><img src="assets/img/works/qrstand-600.webp" srcset="assets/img/works/qrstand-600.webp 600w, assets/img/works/qrstand.webp 1200w" sizes="(min-width:960px) 30vw, 78vw" width="1200" height="1500" loading="lazy" decoding="async" alt="" data-i18n-attr="alt:w7_t"><figcaption><span class="work-cat" data-i18n="c_biz"></span><b data-i18n="w7_t"></b><small data-i18n="w7_d"></small></figcaption></figure>
-      <figure class="work"><img src="assets/img/works/keychains-600.webp" srcset="assets/img/works/keychains-600.webp 600w, assets/img/works/keychains.webp 1200w" sizes="(min-width:960px) 30vw, 78vw" width="1200" height="1500" loading="lazy" decoding="async" alt="" data-i18n-attr="alt:w8_t"><figcaption><span class="work-cat" data-i18n="c_kc"></span><b data-i18n="w8_t"></b><small data-i18n="w8_d"></small></figcaption></figure>
-      <figure class="work"><img src="assets/img/works/emblems-600.webp" srcset="assets/img/works/emblems-600.webp 600w, assets/img/works/emblems.webp 1200w" sizes="(min-width:960px) 30vw, 78vw" width="1200" height="1500" loading="lazy" decoding="async" alt="" data-i18n-attr="alt:w9_t"><figcaption><span class="work-cat" data-i18n="c_kc"></span><b data-i18n="w9_t"></b><small data-i18n="w9_d"></small></figcaption></figure>
-      <figure class="work"><img src="assets/img/works/signs-600.webp" srcset="assets/img/works/signs-600.webp 600w, assets/img/works/signs.webp 1200w" sizes="(min-width:960px) 30vw, 78vw" width="1200" height="1500" loading="lazy" decoding="async" alt="" data-i18n-attr="alt:w10_t"><figcaption><span class="work-cat" data-i18n="c_gift"></span><b data-i18n="w10_t"></b><small data-i18n="w10_d"></small></figcaption></figure>
-      <figure class="work work-cta">
-        <div><span class="work-cat" data-i18n="wk_k"></span><h4 data-i18n-html="wk_ct"></h4><p data-i18n="wk_cd"></p>
-          <div class="btns"><a class="btn pri magnetic" href="#join" data-order="production"><span data-i18n="wk_cb"></span><span class="ar"></span></a><a class="btn magnetic" href="creator.html" data-i18n="wk_cc"></a></div></div>
-      </figure>
-    </div>
-    <div class="wrap"><div class="works-bar"><i></i></div></div>
-  </div>
-</section>
-
-<!-- ============ MEDIA LAB ============ -->
-<section class="sec lab-band" id="medialab">
-  <div class="bgimg" data-parallax=".12" aria-hidden="true"><picture><source type="image/avif" srcset="assets/img/medialab-800.avif 800w, assets/img/medialab.avif 1600w"><img src="assets/img/medialab.webp" srcset="assets/img/medialab-800.webp 800w, assets/img/medialab.webp 1600w" sizes="100vw" width="1600" height="1200" loading="lazy" decoding="async" alt=""></picture></div>
-  <div class="wrap">
-    <div class="kick rv">02 — Media Lab</div>
-    <h2 class="slogan" data-split data-i18n-html="lab_slogan">Imagine. <em>Create.</em> Film.</h2>
-    <p class="lead rv d1" data-i18n="lab_d"></p>
-    <ul class="concept rv d2" data-list="lab_l"></ul>
-    <div class="btns rv d3" style="margin-top:52px">
-      <a class="btn pri magnetic" href="medialab.html" data-ml><span data-i18n="discover_lab">Discover Media Lab</span><span class="ar"></span></a>
-      <a class="btn magnetic" href="#join" data-book="Karlo Media Lab" data-i18n="n_join">Sign up</a>
-    </div>
-  </div>
-</section>
-
-<!-- ============ WORKSHOP ============ -->
-<section class="sec" id="workshop">
-  <div class="wrap feature flip">
-    <div class="media">
-      <div class="main reveal"><picture><source type="image/avif" srcset="assets/img/workshop-800.avif 800w, assets/img/workshop.avif 1600w" sizes="(min-width:960px) 45vw, 92vw"><img src="assets/img/workshop-800.webp" srcset="assets/img/workshop-800.webp 800w, assets/img/workshop.webp 1600w" sizes="(min-width:960px) 45vw, 92vw" width="1600" height="1200" loading="lazy" decoding="async" alt="" data-i18n-attr="alt:alt_ws" style="object-position:38% 50%"></picture></div>
-      <span class="tagline">03 — Workshop</span>
-    </div>
-    <div>
-      <div class="kick rv">03 — Workshop</div>
-      <h2 class="h2" data-split data-i18n-html="ws_t"></h2>
-      <p class="lead rv d1" data-i18n="ws_d"></p>
-      <ul class="services rv d2" data-list="ws_l"></ul>
-      <div class="btns rv d3">
-        <a class="btn pri magnetic" href="#join" data-book="Karlo Workshop"><span data-i18n="ws_b">Book a workshop</span><span class="ar"></span></a>
-        <a class="btn magnetic" href="#schedule" data-i18n="sch">Schedule</a>
-      </div>
-    </div>
-  </div>
-
-  <div class="wrap ws-gal">
-    <div class="world-head" style="margin-bottom:0">
-      <h3 class="h3 rv" data-i18n-html="ws_gal_t"></h3>
-      <p class="lead rv d1" data-i18n="ws_gal_d"></p>
-    </div>
-    <div class="grid">
-      <figure class="ph wide" data-lb="img/workshop/ws-03.webp"><img src="img/workshop/ws-03-600.webp" srcset="img/workshop/ws-03-600.webp 800w, img/workshop/ws-03.webp 1600w" sizes="(min-width:900px) 50vw, 100vw" width="800" height="500" loading="lazy" decoding="async" alt="" data-i18n-attr="alt:ws_gal_alt"></figure>
-      <figure class="ph" data-lb="img/workshop/ws-02.webp"><img src="img/workshop/ws-02-600.webp" srcset="img/workshop/ws-02-600.webp 600w, img/workshop/ws-02.webp 1200w" sizes="(min-width:900px) 25vw, 50vw" width="600" height="750" loading="lazy" decoding="async" alt="" data-i18n-attr="alt:ws_gal_alt"></figure>
-      <figure class="ph" data-lb="img/workshop/ws-05.webp"><img src="img/workshop/ws-05-600.webp" srcset="img/workshop/ws-05-600.webp 600w, img/workshop/ws-05.webp 1200w" sizes="(min-width:900px) 25vw, 50vw" width="600" height="750" loading="lazy" decoding="async" alt="" data-i18n-attr="alt:ws_gal_alt"></figure>
-      <figure class="ph" data-lb="img/workshop/ws-01.webp"><img src="img/workshop/ws-01-600.webp" srcset="img/workshop/ws-01-600.webp 600w, img/workshop/ws-01.webp 1200w" sizes="(min-width:900px) 25vw, 50vw" width="600" height="750" loading="lazy" decoding="async" alt="" data-i18n-attr="alt:ws_gal_alt"></figure>
-      <figure class="ph" data-lb="img/workshop/ws-04.webp"><img src="img/workshop/ws-04-600.webp" srcset="img/workshop/ws-04-600.webp 600w, img/workshop/ws-04.webp 1200w" sizes="(min-width:900px) 25vw, 50vw" width="600" height="750" loading="lazy" decoding="async" alt="" data-i18n-attr="alt:ws_gal_alt"></figure>
-    </div>
-  </div>
-</section>
-
-<!-- ============ HOW + SCHEDULE ============ -->
-<section class="sec wb" id="schedule">
-  <div class="wrap">
-    <div class="kick rv" data-i18n="how_k"></div>
-    <h2 class="h2" data-split data-i18n-html="how_t"></h2>
-    <ol class="steps">
-      <li class="rv"><span class="num">01</span><h3 data-i18n="s1_t"></h3><p data-i18n="s1_d"></p></li>
-      <li class="rv d1"><span class="num">02</span><h3 data-i18n="s2_t"></h3><p data-i18n="s2_d"></p></li>
-      <li class="rv d2"><span class="num">03</span><h3 data-i18n-html="s3_t"></h3><p data-i18n="s3_d"></p></li>
-    </ol>
-    <div style="margin-top:clamp(80px,9vw,120px)">
-      <h3 class="h3 rv" data-i18n-html="sch_t"></h3>
-      <p class="lead rv d1" data-i18n="sch_d"></p>
-      <div class="cal rv d2" id="cal"></div>
-      <a class="link cal-link" id="calLink" target="_blank" rel="noopener" data-i18n="open_cal"></a>
-    </div>
-  </div>
-</section>
-
-<!-- ============ ABOUT ============ -->
-<section class="sec about" id="about">
-  <div class="wrap feature">
-    <div class="media">
-      <div class="main reveal"><picture><source type="image/avif" srcset="assets/img/about-800.avif 800w, assets/img/about.avif 1600w" sizes="(min-width:960px) 45vw, 92vw"><img src="assets/img/about-800.webp" srcset="assets/img/about-800.webp 800w, assets/img/about.webp 1600w" sizes="(min-width:960px) 45vw, 92vw" width="1600" height="1200" loading="lazy" decoding="async" alt="" data-i18n-attr="alt:alt_about"></picture></div>
-    </div>
-    <div>
-      <div class="kick rv" data-i18n="n_about">About</div>
-      <h2 class="h2" data-split data-i18n-html="ab_t"></h2>
-      <p class="lead rv d1" data-i18n="ab_d"></p>
-      <div class="facts rv d2">
-        <div><b data-i18n="p_wood"></b><span data-i18n="ab_wood"></span></div>
-        <div><b data-i18n="p_media"></b><span data-i18n="ab_media"></span></div>
-        <div><b data-i18n="p_edu"></b><span data-i18n="ab_edu"></span></div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ============ WHO IS KARLO ============ -->
-<section class="sec wb karlo" id="karlo">
-  <div class="wrap feature">
-    <div class="kr-photo">
-      <div class="kr-img reveal"><img src="img/karlo/portrait-600.webp" srcset="img/karlo/portrait-600.webp 491w, img/karlo/portrait.webp 696w" sizes="(min-width:960px) 34vw, 80vw" width="696" height="850" loading="lazy" decoding="async" alt="" data-i18n-attr="alt:kr_alt"></div>
-      <span class="kr-sign" data-i18n="kr_sign"></span>
-    </div>
-    <div>
-      <div class="kick rv" data-i18n="kr_k"></div>
-      <h2 class="h2" data-split data-i18n-html="kr_t"></h2>
-      <p class="lead rv d1" data-i18n="kr_d"></p>
-      <p class="kr-p rv d2" data-i18n="kr_d2"></p>
-    </div>
-  </div>
-  <div class="wrap">
-    <ol class="steps" style="--n:4">
-      <li class="rv"><span class="num">01</span><h3 data-i18n="kr1_t"></h3><p data-i18n="kr1_d"></p></li>
-      <li class="rv d1"><span class="num">02</span><h3 data-i18n="kr2_t"></h3><p data-i18n="kr2_d"></p></li>
-      <li class="rv d2"><span class="num">03</span><h3 data-i18n="kr3_t"></h3><p data-i18n="kr3_d"></p></li>
-      <li class="rv d3"><span class="num">04</span><h3 data-i18n="kr4_t"></h3><p data-i18n="kr4_d"></p></li>
-    </ol>
-    <div class="kr-flow rv">
-      <span class="kr-flow-k" data-i18n="kr_fk"></span>
-      <ol data-list="kr_flow"></ol>
-    </div>
-    <div class="kr-gal">
-      <div class="world-head" style="margin-bottom:0">
-        <h3 class="h3 rv" data-i18n-html="kr_gt"></h3>
-        <p class="lead rv d1" data-i18n="kr_gd"></p>
-      </div>
-      <div class="grid">
-        <figure class="ph fit" data-lb="img/karlo/house.webp"><img src="img/karlo/house-600.webp" width="549" height="454" loading="lazy" decoding="async" alt="" data-i18n-attr="alt:kc_house"><figcaption data-i18n="kc_house"></figcaption></figure>
-        <figure class="ph fit" data-lb="img/karlo/gears.webp"><img src="img/karlo/gears-600.webp" width="660" height="378" loading="lazy" decoding="async" alt="" data-i18n-attr="alt:kc_gears"><figcaption data-i18n="kc_gears"></figcaption></figure>
-        <figure class="ph fit" data-lb="img/karlo/ball.webp"><img src="img/karlo/ball-600.webp" width="488" height="511" loading="lazy" decoding="async" alt="" data-i18n-attr="alt:kc_ball"><figcaption data-i18n="kc_ball"></figcaption></figure>
-        <figure class="ph fit" data-lb="img/karlo/truck.webp"><img src="img/karlo/truck-600.webp" width="590" height="423" loading="lazy" decoding="async" alt="" data-i18n-attr="alt:kc_truck"><figcaption data-i18n="kc_truck"></figcaption></figure>
-        <figure class="ph fit" data-lb="img/karlo/house2.webp"><img src="img/karlo/house2-600.webp" width="591" height="422" loading="lazy" decoding="async" alt="" data-i18n-attr="alt:kc_house2"><figcaption data-i18n="kc_house2"></figcaption></figure>
-        <figure class="ph fit" data-lb="img/karlo/layout.webp"><img src="img/karlo/layout-600.webp" width="600" height="303" loading="lazy" decoding="async" alt="" data-i18n-attr="alt:kc_layout"><figcaption data-i18n="kc_layout"></figcaption></figure>
-        <figure class="ph fit" data-lb="img/karlo/machine.webp"><img src="img/karlo/machine-600.webp" width="317" height="366" loading="lazy" decoding="async" alt="" data-i18n-attr="alt:kc_eng"><figcaption data-i18n="kc_eng"></figcaption></figure>
-        <figure class="ph fit" data-lb="img/karlo/line.webp"><img src="img/karlo/line-600.webp" width="600" height="338" loading="lazy" decoding="async" alt="" data-i18n-attr="alt:kc_eng2"><figcaption data-i18n="kc_eng2"></figcaption></figure>
-      </div>
     </div>
   </div>
 </section>
@@ -452,32 +249,6 @@
   </div>
 </section>
 
-<!-- ============ SIGN UP ============ -->
-<section class="sec wb" id="join">
-  <div class="wrap join">
-    <div>
-      <div class="kick rv" data-i18n="form_k"></div>
-      <h2 class="h2" data-split data-i18n-html="form_t"></h2>
-      <p class="lead rv d1" data-i18n="form_d"></p>
-      <p class="call rv d2"><span data-i18n="or_call"></span><a href="tel:+358405832066">+358 40 583 2066</a></p>
-    </div>
-    <form class="form rv d1" id="f" novalidate>
-      <label><span data-i18n="f_name"></span><input id="fn" name="name" autocomplete="name" required></label>
-      <label><span data-i18n="f_phone"></span><input id="fp" name="phone" type="tel" autocomplete="tel" inputmode="tel" required></label>
-      <label><span data-i18n="f_dir"></span>
-        <select id="fd" name="programme"><option>Karlo Workshop</option><option>Karlo Media Lab</option><option>Karlo Production</option></select>
-      </label>
-      <label><span data-i18n="f_msg"></span><textarea id="fm" name="comment" rows="3"></textarea></label>
-      <div class="err" id="err" role="alert" aria-live="polite"></div>
-      <div class="btns">
-        <button class="btn pri magnetic" type="button" id="sendWa"><span data-i18n="wa"></span><span class="ar"></span></button>
-        <button class="btn magnetic" type="button" id="sendSms" data-i18n="sms"></button>
-      </div>
-      <p class="note" data-i18n="f_note"></p>
-    </form>
-  </div>
-</section>
-
 <!-- ============ CONTACT ============ -->
 <section class="sec" id="contact">
   <div class="wrap">
@@ -498,7 +269,7 @@
     <div class="big" aria-hidden="true"><div>Karlo<i>_</i>design</div></div>
     <div class="row">
       <nav aria-label="Footer">
-        <a href="production.html" data-i18n="n_prod">Production</a><a href="medialab.html" data-ml data-i18n="n_lab">Media Lab</a><a href="workshop.html" data-i18n="n_ws">Workshop</a><a href="game.html" data-i18n="n_game">Game</a><a href="account.html" data-i18n="n_acc">My account</a><a href="privacy.html" data-i18n="n_priv">Privacy</a><a href="creator.html" data-i18n="n_cr">I'm a creator</a><a href="#about" data-i18n="n_about">About</a><a href="#karlo" data-i18n="n_karlo">Karlo</a><a href="#reviews" data-i18n="n_rev">Reviews</a><a href="#contact" data-i18n="n_contact">Contact</a>
+        <a href="production.html" data-i18n="n_prod">Production</a><a href="medialab.html" data-ml data-i18n="n_lab">Media Lab</a><a href="workshop.html" data-i18n="n_ws">Workshop</a><a href="game.html" data-i18n="n_game">Game</a><a href="account.html" data-i18n="n_acc">My account</a><a href="privacy.html" data-i18n="n_priv">Privacy</a><a href="creator.html" data-i18n="n_cr">I'm a creator</a><a href="#reviews" data-i18n="n_rev">Reviews</a><a href="#contact" data-i18n="n_contact">Contact</a>
       </nav>
       <span><span data-i18n="foot_tag"></span> · Tampere · © <span id="yr"></span></span>
       <button class="top" type="button" data-top data-i18n="to_top">Back to top</button>
@@ -506,7 +277,7 @@
   </div>
 </footer>
 
-<script src="assets/js/site.js?v=ac3" defer></script>
-<script src="assets/js/home.js?v=ac3" defer></script>
+<script src="assets/js/site.js?v=hm1" defer></script>
+<script src="assets/js/home.js?v=hm1" defer></script>
 </body>
 </html>
