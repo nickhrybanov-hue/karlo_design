@@ -858,7 +858,17 @@ fieldset[hidden],.note[hidden]{display:none}
 .kc-opt.bx-hdl input:checked+.box svg path{fill:rgba(217,164,65,.22);stroke:var(--gold)}
 .kc-opt.bx-hdl input:checked+.box svg path.hb{fill:none}
 /* where to engrave: part chips + nine-point navigator (in the panel and floating on the 3D view) */
-.bx-poss{grid-template-columns:repeat(3,minmax(0,1fr))}
+.bx-poss{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.bx-fc{position:relative;min-height:38px;padding:8px 6px;border:1px solid var(--line2);border-radius:10px;background:none;color:var(--gray);font:500 13px/1.15 var(--fb);cursor:pointer;transition:border-color .2s,color .2s,background-color .2s}
+.bx-fc.on{border-color:rgba(217,164,65,.55);color:var(--ww);background:rgba(217,164,65,.07)}
+.bx-fc.on::after{content:"";position:absolute;top:6px;right:6px;width:5px;height:5px;border-radius:50%;background:var(--gold)}
+.bx-fc.act{border-color:var(--gold);background:rgba(217,164,65,.16);box-shadow:0 0 0 3px rgba(217,164,65,.14)}
+@media(hover:hover){.bx-fc:hover{border-color:var(--gold);color:var(--ww)}}
+.bx-fc:focus-visible{outline:1px solid var(--gold);outline-offset:2px}
+.bx-nvl{margin:0 0 8px;font-size:13px;color:var(--gray)}.bx-nvl b{color:var(--ww);font-weight:500}
+.nvf-rm{display:block;width:100%;margin-top:8px;padding:5px 6px;border:1px solid var(--line2);border-radius:8px;background:none;color:var(--gray);font:500 11px/1.2 var(--fb);cursor:pointer}
+@media(hover:hover){.nvf-rm:hover{border-color:#c66;color:#e9a0a0}}
+.nvf-none{margin:2px 0 0!important}
 .bx-nv{margin-top:14px}
 .nv9{display:grid;grid-template-columns:repeat(3,1fr);gap:0;width:132px;aspect-ratio:3/2;padding:6px;border:1px solid var(--line2);border-radius:10px;
   background:repeating-linear-gradient(90deg,rgba(234,215,181,.03) 0 6px,transparent 6px 12px)}
@@ -879,7 +889,7 @@ fieldset[hidden],.note[hidden]{display:none}
 .nvf-x svg{width:14px;height:14px;stroke:currentColor;stroke-width:1.8;fill:none}
 .bx-navf .nv9{width:100%}
 .bx-navf p{margin:8px 0 0;font-size:11px;line-height:1.35;color:var(--gray)}
-@media(max-width:959px){.bx-navf{top:58px;left:10px;width:138px;padding:8px 10px}.bx-navf .nv9 button{min-height:20px}.bx-navf p{display:none}}
+@media(max-width:959px){.bx-navf{top:58px;left:10px;width:138px;padding:8px 10px}.bx-navf .nv9 button{min-height:20px}.bx-navf p{display:none}.bx-navf p.nvf-none{display:block}}
 /* ===== box editor: full screen, model left, tools right ===== */
 .bx-edbar,.bx-rotate,body .bx-edshow{display:none}
 .bx-edopen{position:absolute;right:14px;top:62px;z-index:2;display:flex;align-items:center;gap:7px;border:1px solid var(--line2);border-radius:999px;background:rgba(13,11,9,.6);

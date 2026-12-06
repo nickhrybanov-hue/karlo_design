@@ -127,25 +127,31 @@ function build(M, img, wood){
   if(root){ scene.remove(root); }
   selMats.forEach(m => m.dispose()); selMats.clear();
   disposables.splice(0).forEach(d => d.dispose());
-  const {p, parts, eng} = M, walnut = wood === "walnut", t = p.t;
+  const {p, parts} = M, walnut = wood === "walnut", t = p.t;
   const mats = baseMats(img, walnut); disposables.push(mats.wood, mats.edge);
   const ctx = {mats, cache:new Map(), t};
   const face = (pt, list, outer) => list.some(([d]) => d) ? {mat:engraved(pt, list, img, walnut), outer} : null;
+  /* a wall that can carry the text: a turned-over part (pt.mir) starts at the far end of U and runs back */
+  const put = (parent, c, f, O, U, V, N, outer) => {
+    const pt = M.fp[f], e = M.eng[f];
+    if(pt.mir){ O = O.map((v, i) => v + pt.w * U[i]); U = U.map(v => -v); }
+    ENG = f; return slab(parent, c, pt, O, U, V, N, face(pt, [[e.pat, "evenodd"], [e.text]], outer));
+  };
   root = new THREE.Group(); root.matrixAutoUpdate = false;
   root.matrix.set(1, 0, 0, -p.W / 2, 0, 0, 1, 0, 0, -1, 0, p.D / 2, 0, 0, 0, 1);   /* box mm (x right, y back, z up) → scene */
   lid = null; drawers = [];
   if(p.type === "chest"){
     const {W, D, H, Wd, Dd, Hd, c, hr} = p;
-    TAG = "top"; ENG = "lid"; slab(root, ctx, parts.top, [0, D, H - t], X, nY, Z, face(parts.top, [[eng.top.pat, "evenodd"], [eng.top.text]], "top"));
-    TAG = "bottom"; ENG = "bottom"; slab(root, ctx, parts.bottom, [0, D, 0], X, nY, Z, face(parts.bottom, [[eng.bottom.text]], "bottom"));
-    TAG = "back"; slab(root, ctx, parts.back, [0, D - t, H], X, nZ, Y);
-    TAG = "sideL"; slab(root, ctx, parts.side, [0, 0, H], Y, nZ, X); TAG = "sideR"; slab(root, ctx, parts.side, [W - t, 0, H], Y, nZ, X);
+    TAG = "top"; put(root, ctx, "lid", [0, D, H - t], X, nY, Z, "top");
+    TAG = "bottom"; put(root, ctx, "bottom", [0, D, 0], X, nY, Z, "bottom");
+    TAG = "back"; put(root, ctx, "back", [0, D - t, H], X, nZ, Y, "top");
+    TAG = "sideL"; put(root, ctx, "left", [0, 0, H], Y, nZ, X, "bottom"); TAG = "sideR"; put(root, ctx, "right", [W - t, 0, H], Y, nZ, X, "top");
     TAG = "shelf"; parts.shelves.forEach(s => slab(root, ctx, s, [0, 0, s.z - t], X, Y, Z));
     TAG = "rail"; parts.rails.forEach(r => slab(root, ctx, r, [r.x - t / 2, 2, r.z + hr], Y, nZ, X));
     const top = parts.drawers.length - 1, Xl = t + c;
     parts.drawers.forEach((d, i) => {
       const g = new THREE.Group(), o = own(ctx), z = d.z; TAG = "drawer";
-      ENG = i === top ? "front" : ""; slab(g, o, d.front, [Xl, 0, z + Hd], X, nZ, Y, i === top ? face(d.front, [[eng.front.text]], "bottom") : null);
+      if(i === top) put(g, o, "front", [Xl, 0, z + Hd], X, nZ, Y, "bottom"); else slab(g, o, d.front, [Xl, 0, z + Hd], X, nZ, Y);
       slab(g, o, d.back, [Xl, Dd - t, z + Hd], X, nZ, Y);
       slab(g, o, d.side, [Xl, 0, z + Hd], Y, nZ, X); slab(g, o, d.side, [Xl + Wd - t, 0, z + Hd], Y, nZ, X);
       slab(g, o, d.bottom, [Xl, 0, z], X, Y, Z);
@@ -159,15 +165,15 @@ function build(M, img, wood){
     drawerState = drawers.map(g => g.userData.st);
   }else{
     const {W, D, H, Hf, Hb, Dl, c, m, ya, za, hd} = p, cl = .2;
-    TAG = "bottom"; ENG = "bottom"; slab(root, ctx, parts.bottom, [0, 0, 0], X, Y, Z, face(parts.bottom, [[eng.bottom.text]], "bottom"));
-    TAG = "front"; ENG = "front"; slab(root, ctx, parts.front, [0, 0, Hf], X, nZ, Y, face(parts.front, [[eng.front.text]], "bottom"));
-    TAG = "back"; slab(root, ctx, parts.back, [0, D - t, Hb], X, nZ, Y);
-    TAG = "sideL"; slab(root, ctx, parts.side, [0, 0, H], Y, nZ, X); TAG = "sideR"; slab(root, ctx, parts.side, [W - t, 0, H], Y, nZ, X);
+    TAG = "bottom"; put(root, ctx, "bottom", [0, 0, 0], X, Y, Z, "bottom");
+    TAG = "front"; put(root, ctx, "front", [0, 0, Hf], X, nZ, Y, "bottom");
+    TAG = "back"; put(root, ctx, "back", [0, D - t, Hb], X, nZ, Y, "top");
+    TAG = "sideL"; put(root, ctx, "left", [0, 0, H], Y, nZ, X, "bottom"); TAG = "sideR"; put(root, ctx, "right", [W - t, 0, H], Y, nZ, X, "top");
     parts.divs.forEach(d => (TAG = "d" + d.dir) === "dv"
       ? slab(root, ctx, d, [t + d.at - t / 2, t + cl, t + hd], Y, nZ, X)
       : slab(root, ctx, d, [t + cl, t + d.at - t / 2, t + hd], X, nZ, Y));
     TAG = "lid"; lid = new THREE.Group(); lid.position.set(0, ya, za);     /* the hinge axis */
-    const lo = own(ctx); ENG = "lid"; slab(lid, lo, parts.lid, [c, Dl - ya, H - m - t - za], X, nY, Z, face(parts.lid, [[eng.lid.pat, "evenodd"], [eng.lid.text]], "top"));
+    const lo = own(ctx); put(lid, lo, "lid", [c, Dl - ya, H - m - t - za], X, nY, Z, "top");
     if(p.hdl){ TAG = "handle"; const h = p.hdl; slab(lid, lo, h, [(W - h.w) / 2, p.hf - t / 2 - ya, H - m + h.Hh - za], X, nZ, Y); }
     lid.userData = {act:"lid", mats:glowMats(lid), at:[W / 2, (Dl - ya) / 2 - Dl / 2, -t / 2]};
     lid.rotation.x = -lidT * LID_MAX;
@@ -178,16 +184,20 @@ function build(M, img, wood){
   applySel();
 }
 let drawerState = [];
-/* engraving mode: tap a part to choose where the text goes; the chosen part glows */
-let engMode = false, engSel = null, lookTo = null;
-const selMats = new Map();
-const glowOf = m => { if(!selMats.has(m)){ const c = m.clone(); c.emissive = new THREE.Color(.95, .62, .2); c.emissiveIntensity = .3; selMats.set(m, c); } return selMats.get(m); };
+/* engraving mode: every wall that can carry the text glows faintly, the chosen ones more, the one being placed pulses */
+let engMode = false, engFaces = [], engAct = null, lookTo = null;
+const selMats = new Map(), GLOW = [0, .1, .24, .3];
+const glowOf = (m, lv) => { const k = m.uuid + lv;
+  if(!selMats.has(k)){ const c = m.clone(); c.emissive = new THREE.Color(.95, .62, .2); c.emissiveIntensity = GLOW[lv]; c.userData.lv = lv; selMats.set(k, c); }
+  return selMats.get(k); };
 function applySel(){
   if(!root) return;
-  root.traverse(o => { if(!o.isMesh) return; const on = engMode && o.userData.eng && o.userData.eng === engSel; o.material = on ? o.userData.m0.map(glowOf) : o.userData.m0; });
+  root.traverse(o => { if(!o.isMesh) return; const e = engMode && o.userData.eng;
+    const lv = !e ? 0 : e === engAct ? 3 : engFaces.includes(e) ? 2 : 1;
+    o.material = lv ? o.userData.m0.map(m => glowOf(m, lv)) : o.userData.m0; });
   needs = true;
 }
-const VIEWS = {lid:[.3, .62], front:[.32, 1.22], bottom:[.4, 2.42]};
+const VIEWS = {lid:[.3, .62], front:[.32, 1.22], back:[Math.PI - .32, 1.22], right:[1.25, 1.2], left:[-1.25, 1.2], bottom:[.4, 2.42]};
 const LID_MAX = THREE.MathUtils.degToRad(104);
 
 /* ---------- camera ---------- */
@@ -256,7 +266,7 @@ cv.addEventListener("pointerup", e => {
   const moved = Math.hypot(e.clientX - down.x, e.clientY - down.y), dt = performance.now() - down.t; down = null;
   if(moved > 7){ if(!touched){ touched = true; rot.classList.add("gone"); } return; }
   if(dt > 600) return;
-  if(engMode){ const k = pickEng(e); if(k){ engSel = k; applySel(); document.dispatchEvent(new CustomEvent("bx3d:pick", {detail:k})); } return; }
+  if(engMode){ const k = pickEng(e); if(k){ document.dispatchEvent(new CustomEvent("bx3d:pick", {detail:k})); } return; }
   const g = pick(e); if(g) toggle(g);
 });
 cv.addEventListener("pointermove", e => {
@@ -303,7 +313,7 @@ function tick(now){
     g.userData.mats.forEach(m => { if(m.emissiveIntensity !== on || !m.emissive.r){ m.emissive.setRGB(.95, .66, .26); m.emissiveIntensity = on; } });
   });
   if((!tapped && !engMode) || hover) dirty = true;
-  if(engMode && selMats.size){ const v = .22 + .2 * (.5 + .5 * Math.sin(now / 380)); selMats.forEach(m => { m.emissiveIntensity = v; }); dirty = true; }
+  if(engMode && selMats.size){ const v = .26 + .24 * (.5 + .5 * Math.sin(now / 380)); selMats.forEach(m => { if(m.userData.lv === 3) m.emissiveIntensity = v; }); dirty = true; }
   if(lookTo){
     const off = camera.position.clone().sub(controls.target), sp = new THREE.Spherical().setFromVector3(off);
     let dth = lookTo[0] - sp.theta; dth = Math.atan2(Math.sin(dth), Math.cos(dth));
@@ -372,8 +382,8 @@ window.BX3D = {
     needs = true;
     return out;
   },
-  engrave(on, sel, look){
-    engMode = !!on; engSel = sel || null;
+  engrave(on, faces, act, look){
+    engMode = !!on; engFaces = faces || []; engAct = act || null; const sel = engAct;
     controls.maxPolarAngle = engMode ? 2.75 : 1.52;
     if(engMode){ hint.hidden = true; hover = null; }
     else if(active) hint.hidden = tapped;
