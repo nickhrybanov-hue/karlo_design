@@ -5,7 +5,7 @@
 "use strict";
 
 /* ===== Google Apps Script web app URL (Deploy → Web app → …/exec). Paste it here. ===== */
-const ORDER_ENDPOINT = "";
+const ORDER_ENDPOINT = "https://script.google.com/macros/s/AKfycbxRxy6rg3FuSNiE-lkOuybJczjOaHNdUdxenjx7NTnuYr3cEXYwpQUIsiIVgT-pBc8/exec";
 
 const PHONE = "358405832066";
 const MAX_CHARS = 14;
