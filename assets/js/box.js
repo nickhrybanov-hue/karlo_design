@@ -10,7 +10,7 @@ const ORDER_ENDPOINT = "https://script.google.com/macros/s/AKfycbxRxy6rg3FuSNiE-
 
 const PHONE = "358405832066";
 const MAX_CHARS = 40;
-const LIM = {W:[40, 300], D:[40, 300], H:[25, 150]};
+const LIM = {W:[40, 400], D:[40, 400], H:[25, 150]};
 const $ = (s, r = document) => r.querySelector(s);
 
 /* ---------- texts ---------- */
@@ -19,7 +19,7 @@ en:{b_type:"Type",ty_lid:"Hinged lid",ty_chest:"With drawers",b_dr:"Drawers",dr2
  lead:"Choose a box with a hinged lid or a chest with drawers, set the size, dividers and a pattern, add your words. We cut and engrave it with a laser in Tampere and send it to you.",
  n_build:"Builder",n_order:"Order",
  b_form:"Shape",f_sq:"Square",f_rect:"Rectangular",
- b_size:"Size, mm (outside)",s_w:"Width",s_d:"Depth",s_h:"Height",s_note:"Width and depth 40–300 mm, height 25–150 mm.",inner:"Inside",
+ b_size:"Size, mm (outside)",s_w:"Width",s_d:"Depth",s_h:"Height",s_note:"Width and depth 40–280 mm, height 25–150 mm. Up to 290 × 400 mm as a special order.",inner:"Inside",
  b_ply:"Plywood",ply2:"2 mm · light",ply3:"3 mm · sturdy",
  b_wood:"Wood",w_birch:"Light birch",w_walnut:"Dark walnut",
  b_pat:"Lid pattern",p_none:"No pattern",p_frame:"Frame",p_frame2:"Double frame",p_arch:"Arch",p_lace:"Lace",p_deco:"Art deco",p_sun:"Sun rays",
@@ -36,6 +36,7 @@ en:{b_type:"Type",ty_lid:"Hinged lid",ty_chest:"With drawers",b_dr:"Drawers",dr2
  country_def:"Finland",o_privacy:"Your data is used only to fulfil and deliver the order.",o_consent:"I agree to the processing of my data for this order.",
  o_pay:"Payment via MobilePay to +358 41 577 8406, after we confirm your order.",o_send:"Send order",o_sending:"Sending…",
  o_thanks:"Thank you! We will contact you and confirm the order. Payment via MobilePay to +358 41 577 8406.",o_num:"Order number",o_again:"Design another one",
+ pr_mat:"Plywood sheets 300×300 mm",pr_add:"Material",pr_note:"Material: +2 € for each 300 × 300 mm sheet the parts take. We confirm the final price before payment.",pr_spec:"Special order: bigger than 280 × 280 mm (up to 290 × 400 mm). We calculate the price separately.",pr_specs:"Special order",
  e_req:"Please fill in all fields marked above.",e_email:"Please check your e-mail address.",
  e_consent:"Please confirm consent to data processing.",e_net:"Could not send the order. Please try again or write to us on WhatsApp: +358 40 583 2066.",
  wa_send:"Send via WhatsApp",wa_msg:"Hello! I would like to order a box.",ord_l1:"Box",box:"Box",no_text:"no text"},
@@ -43,7 +44,7 @@ fi:{b_type:"Tyyppi",ty_lid:"Saranakansi",ty_chest:"Laatikoilla",b_dr:"Laatikot",
  lead:"Valitse saranakantinen rasia tai laatikosto, aseta koko, väliseinät ja kuvio ja lisää omat sanasi. Leikkaamme ja kaiverramme sen laserilla Tampereella ja lähetämme sen sinulle.",
  n_build:"Suunnittelu",n_order:"Tilaus",
  b_form:"Muoto",f_sq:"Neliö",f_rect:"Suorakulmio",
- b_size:"Koko, mm (ulkomitat)",s_w:"Leveys",s_d:"Syvyys",s_h:"Korkeus",s_note:"Leveys ja syvyys 40–300 mm, korkeus 25–150 mm.",inner:"Sisämitat",
+ b_size:"Koko, mm (ulkomitat)",s_w:"Leveys",s_d:"Syvyys",s_h:"Korkeus",s_note:"Leveys ja syvyys 40–280 mm, korkeus 25–150 mm. Erikoistilauksena enintään 290 × 400 mm.",inner:"Sisämitat",
  b_ply:"Vaneri",ply2:"2 mm · kevyt",ply3:"3 mm · tukeva",
  b_wood:"Puu",w_birch:"Vaalea koivu",w_walnut:"Tumma pähkinä",
  b_pat:"Kannen kuvio",p_none:"Ei kuviota",p_frame:"Kehys",p_frame2:"Kaksoiskehys",p_arch:"Kaari",p_lace:"Pitsi",p_deco:"Art deco",p_sun:"Auringonsäteet",
@@ -60,6 +61,7 @@ fi:{b_type:"Tyyppi",ty_lid:"Saranakansi",ty_chest:"Laatikoilla",b_dr:"Laatikot",
  country_def:"Suomi",o_privacy:"Tietoja käytetään vain tilauksen toteuttamiseen ja toimitukseen.",o_consent:"Hyväksyn tietojeni käsittelyn tätä tilausta varten.",
  o_pay:"Maksu MobilePaylla numeroon +358 41 577 8406, kun olemme vahvistaneet tilauksen.",o_send:"Lähetä tilaus",o_sending:"Lähetetään…",
  o_thanks:"Kiitos! Otamme sinuun yhteyttä ja vahvistamme tilauksen. Maksu MobilePaylla numeroon +358 41 577 8406.",o_num:"Tilausnumero",o_again:"Suunnittele toinen",
+ pr_mat:"Vanerilevyjä 300×300 mm",pr_add:"Materiaali",pr_note:"Materiaali: +2 € jokaisesta 300 × 300 mm levystä, jonka osat vievät. Vahvistamme lopullisen hinnan ennen maksua.",pr_spec:"Erikoistilaus: yli 280 × 280 mm (enintään 290 × 400 mm). Laskemme hinnan erikseen.",pr_specs:"Erikoistilaus",
  e_req:"Täytä kaikki yllä olevat kentät.",e_email:"Tarkista sähköpostiosoite.",
  e_consent:"Vahvista suostumus tietojen käsittelyyn.",e_net:"Tilauksen lähetys epäonnistui. Yritä uudelleen tai kirjoita meille WhatsAppissa: +358 40 583 2066.",
  wa_send:"Lähetä WhatsAppissa",wa_msg:"Hei! Haluaisin tilata rasian.",ord_l1:"Rasia",box:"Rasia",no_text:"ei tekstiä"},
@@ -67,7 +69,7 @@ ru:{b_type:"Тип",ty_lid:"С откидной крышкой",ty_chest:"С в�
  lead:"Выберите коробочку с крышкой на петлях или шкатулку с ящиками, задайте размер, перегородки и узор, добавьте свои слова. Мы вырежем и выгравируем всё лазером в Тампере и отправим вам.",
  n_build:"Конструктор",n_order:"Заказ",
  b_form:"Форма",f_sq:"Квадратная",f_rect:"Прямоугольная",
- b_size:"Размер, мм (снаружи)",s_w:"Ширина",s_d:"Глубина",s_h:"Высота",s_note:"Ширина и глубина 40–300 мм, высота 25–150 мм.",inner:"Внутри",
+ b_size:"Размер, мм (снаружи)",s_w:"Ширина",s_d:"Глубина",s_h:"Высота",s_note:"Ширина и глубина 40–280 мм, высота 25–150 мм. До 290 × 400 мм — спецзаказ.",inner:"Внутри",
  b_ply:"Фанера",ply2:"2 мм · лёгкая",ply3:"3 мм · прочная",
  b_wood:"Дерево",w_birch:"Светлая берёза",w_walnut:"Тёмный орех",
  b_pat:"Узор на крышке",p_none:"Без узора",p_frame:"Рамка",p_frame2:"Двойная рамка",p_arch:"Арка",p_lace:"Кружево",p_deco:"Ар-деко",p_sun:"Лучи",
@@ -84,6 +86,7 @@ ru:{b_type:"Тип",ty_lid:"С откидной крышкой",ty_chest:"С в�
  country_def:"Финляндия",o_privacy:"Данные используются только для выполнения заказа и доставки.",o_consent:"Я согласен(на) на обработку моих данных для выполнения заказа.",
  o_pay:"Оплата через MobilePay на номер +358 41 577 8406 — после того как мы подтвердим заказ.",o_send:"Отправить заказ",o_sending:"Отправляем…",
  o_thanks:"Спасибо! Мы свяжемся с вами и подтвердим заказ. Оплата — через MobilePay на номер +358 41 577 8406.",o_num:"Номер заказа",o_again:"Создать ещё одну",
+ pr_mat:"Листов фанеры 300×300 мм",pr_add:"Материал",pr_note:"Материал: +2 € за каждый лист 300 × 300 мм, который занимают детали. Окончательную цену подтвердим перед оплатой.",pr_spec:"Спецзаказ: больше 280 × 280 мм (до 290 × 400 мм). Цену рассчитаем отдельно.",pr_specs:"Спецзаказ",
  e_req:"Заполните все поля выше.",e_email:"Проверьте адрес e-mail.",
  e_consent:"Подтвердите согласие на обработку данных.",e_net:"Не удалось отправить заказ. Попробуйте ещё раз или напишите нам в WhatsApp: +358 40 583 2066.",
  wa_send:"Отправить в WhatsApp",wa_msg:"Здравствуйте! Хочу заказать коробочку.",ord_l1:"Коробочка",box:"Коробочка",no_text:"без надписи"},
@@ -91,7 +94,7 @@ uk:{b_type:"Тип",ty_lid:"З відкидною кришкою",ty_chest:"З �
  lead:"Оберіть скриньку з кришкою на петлях або з шухлядами, задайте розмір, перегородки й візерунок, додайте свої слова. Ми виріжемо й вигравіюємо все лазером у Тампере та надішлемо вам.",
  n_build:"Конструктор",n_order:"Замовлення",
  b_form:"Форма",f_sq:"Квадратна",f_rect:"Прямокутна",
- b_size:"Розмір, мм (зовні)",s_w:"Ширина",s_d:"Глибина",s_h:"Висота",s_note:"Ширина й глибина 40–300 мм, висота 25–150 мм.",inner:"Усередині",
+ b_size:"Розмір, мм (зовні)",s_w:"Ширина",s_d:"Глибина",s_h:"Висота",s_note:"Ширина й глибина 40–280 мм, висота 25–150 мм. До 290 × 400 мм — спецзамовлення.",inner:"Усередині",
  b_ply:"Фанера",ply2:"2 мм · легка",ply3:"3 мм · міцна",
  b_wood:"Дерево",w_birch:"Світла береза",w_walnut:"Темний горіх",
  b_pat:"Візерунок на кришці",p_none:"Без візерунка",p_frame:"Рамка",p_frame2:"Подвійна рамка",p_arch:"Арка",p_lace:"Мереживо",p_deco:"Ар-деко",p_sun:"Промені",
@@ -108,6 +111,7 @@ uk:{b_type:"Тип",ty_lid:"З відкидною кришкою",ty_chest:"З �
  country_def:"Фінляндія",o_privacy:"Дані використовуються лише для виконання замовлення та доставки.",o_consent:"Я погоджуюсь на обробку моїх даних для виконання замовлення.",
  o_pay:"Оплата через MobilePay на номер +358 41 577 8406 — після того як ми підтвердимо замовлення.",o_send:"Надіслати замовлення",o_sending:"Надсилаємо…",
  o_thanks:"Дякуємо! Ми зв’яжемося з вами й підтвердимо замовлення. Оплата — через MobilePay на номер +358 41 577 8406.",o_num:"Номер замовлення",o_again:"Створити ще одну",
+ pr_mat:"Аркушів фанери 300×300 мм",pr_add:"Матеріал",pr_note:"Матеріал: +2 € за кожен аркуш 300 × 300 мм, який займають деталі. Остаточну ціну підтвердимо перед оплатою.",pr_spec:"Спецзамовлення: більше 280 × 280 мм (до 290 × 400 мм). Ціну розрахуємо окремо.",pr_specs:"Спецзамовлення",
  e_req:"Заповніть усі поля вище.",e_email:"Перевірте адресу e-mail.",
  e_consent:"Підтвердьте згоду на обробку даних.",e_net:"Не вдалося надіслати замовлення. Спробуйте ще раз або напишіть нам у WhatsApp: +358 40 583 2066.",
  wa_send:"Надіслати у WhatsApp",wa_msg:"Вітаю! Хочу замовити скриньку.",ord_l1:"Скринька",box:"Скринька",no_text:"без напису"}
@@ -579,7 +583,73 @@ function bottomFree(p){
 }
 
 /* ---------- laser SVG / plan ---------- */
-function layout(M){
+/* Parts are nested onto 300 × 300 mm plywood sheets (5 mm margin, 5 mm between parts, 90° turns allowed).
+   Each sheet used costs SHEET_EUR. Boxes up to STD_MAX × STD_MAX mm are standard; up to SPEC_MAX they are
+   a special order (they do not fit a standard sheet, the price is agreed separately). */
+const SHEET = 300, SHEET_M = 5, SHEET_GAP = 5, SHEET_SP = 20, SHEET_EUR = 2;
+const STD_MAX = 280, SPEC_MAX = [290, 400];
+const isSpecial = (W = S.W, D = S.D) => Math.max(W, D) > STD_MAX;
+function packSheets(list){
+  const U = SHEET - 2 * SHEET_M + SHEET_GAP;           /* usable square, each part padded by the gap */
+  const dims = it => [it.pt.w + SHEET_GAP, it.pt.h + SHEET_GAP];
+  if(list.some(it => Math.max(...dims(it)) > U + 1e-6)) return null;   /* a part bigger than a sheet */
+  /* MaxRects with several placement rules and sort orders; the layout with the fewest sheets wins */
+  const RULES = [
+    (r, pw, ph) => [Math.min(r.w - pw, r.h - ph), Math.max(r.w - pw, r.h - ph)],   /* best short side */
+    (r, pw, ph) => [Math.max(r.w - pw, r.h - ph), Math.min(r.w - pw, r.h - ph)],   /* best long side */
+    (r, pw, ph) => [r.w * r.h - pw * ph, Math.min(r.w - pw, r.h - ph)],            /* best area */
+    (r, pw, ph) => [r.y + ph, r.x]                                                 /* bottom-left */
+  ];
+  const big = it => Math.max(...dims(it)), small = it => Math.min(...dims(it)), area = it => dims(it)[0] * dims(it)[1];
+  const ORDERS = [
+    (a, b) => big(b) - big(a) || area(b) - area(a),
+    (a, b) => area(b) - area(a),
+    (a, b) => small(b) - small(a) || big(b) - big(a),
+    (a, b) => big(b) + small(b) - big(a) - small(a)
+  ];
+  const place = (free, w, h, rule) => {
+    let best = null;
+    free.forEach(r => [[w, h, 0], [h, w, 1]].forEach(([pw, ph, rot]) => {
+      if(pw <= r.w + 1e-6 && ph <= r.h + 1e-6){
+        const sc = rule(r, pw, ph);
+        if(!best || sc[0] < best.sc[0] - 1e-9 || (Math.abs(sc[0] - best.sc[0]) < 1e-9 && sc[1] < best.sc[1] - 1e-9)) best = {x:r.x, y:r.y, w:pw, h:ph, rot, sc};
+      }
+    }));
+    return best;
+  };
+  const split = (free, b) => {
+    const out = [];
+    free.forEach(r => {
+      if(b.x >= r.x + r.w - 1e-6 || b.x + b.w <= r.x + 1e-6 || b.y >= r.y + r.h - 1e-6 || b.y + b.h <= r.y + 1e-6){ out.push(r); return; }
+      if(b.x > r.x) out.push({x:r.x, y:r.y, w:b.x - r.x, h:r.h});
+      if(b.x + b.w < r.x + r.w) out.push({x:b.x + b.w, y:r.y, w:r.x + r.w - b.x - b.w, h:r.h});
+      if(b.y > r.y) out.push({x:r.x, y:r.y, w:r.w, h:b.y - r.y});
+      if(b.y + b.h < r.y + r.h) out.push({x:r.x, y:b.y + b.h, w:r.w, h:r.y + r.h - b.y - b.h});
+    });
+    return out.filter((r, i) => r.w > .5 && r.h > .5 && !out.some((q, j) => j !== i &&
+      q.x <= r.x + 1e-6 && q.y <= r.y + 1e-6 && q.x + q.w >= r.x + r.w - 1e-6 && q.y + q.h >= r.y + r.h - 1e-6 && (j < i || q.w * q.h > r.w * r.h + 1e-6)));
+  };
+  const run = (order, rule, bestFit) => {
+    const sheets = [], items = [];
+    for(const it of order){
+      const [w, h] = dims(it);
+      let b = null, k = -1;
+      for(let s = 0; s < sheets.length; s++){
+        const c = place(sheets[s], w, h, rule);
+        if(c && (!b || (bestFit && (c.sc[0] < b.sc[0] - 1e-9 || (Math.abs(c.sc[0] - b.sc[0]) < 1e-9 && c.sc[1] < b.sc[1]))))){ b = c; k = s; if(!bestFit) break; }
+      }
+      if(!b){ sheets.push([{x:0, y:0, w:U, h:U}]); k = sheets.length - 1; b = place(sheets[k], w, h, rule); }
+      sheets[k] = split(sheets[k], b);
+      items.push(Object.assign({}, it, {sheet:k, rot:b.rot, x:k * (SHEET + SHEET_SP) + SHEET_M + b.x, y:SHEET_M + b.y}));
+    }
+    return {items, n:sheets.length};
+  };
+  let best = null;
+  ORDERS.forEach(o => { const order = list.slice().sort(o);
+    RULES.forEach(rule => [false, true].forEach(bf => { const r = run(order, rule, bf); if(!best || r.n < best.n) best = r; })); });
+  return {items:best.items, n:best.n, w:best.n * (SHEET + SHEET_SP) - SHEET_SP, h:SHEET, sheets:true};
+}
+function freeLayout(M){
   const g = 5, list = M.list.slice().sort((a, b) => b.pt.h - a.pt.h || b.pt.w - a.pt.w);
   const area = list.reduce((s, it) => s + (it.pt.w + g) * (it.pt.h + g), 0);
   const rowW = Math.max(Math.max(...list.map(it => it.pt.w)) + 2 * g, Math.sqrt(area) * 1.25);
@@ -588,7 +658,12 @@ function layout(M){
     if(x > g && x + it.pt.w + g > rowW){ x = g; y += rh + g; rh = 0; }
     items.push(Object.assign({x, y}, it)); x += it.pt.w + g; rh = Math.max(rh, it.pt.h); w = Math.max(w, x);
   });
-  return {items, w:f2(w), h:f2(y + rh + g)};
+  return {items, n:0, w:f2(w), h:f2(y + rh + g), sheets:false};
+}
+const layoutCache = new WeakMap();
+function layout(M){
+  if(!layoutCache.has(M)) layoutCache.set(M, (!isSpecial(M.p.W, M.p.D) && packSheets(M.list)) || freeLayout(M));
+  return layoutCache.get(M);
 }
 /* move a closed outline by d (out of the shape for d > 0) */
 function offsetPoly(pts, d){
@@ -608,7 +683,7 @@ function partSVG(it, style){
   const holes = (pt.holes || []).slice(); if(pt.hole) holes.push(circ(pt.hole[0], pt.hole[1], pt.hole[2], 72));
   const cut = [polyD(kf ? offsetPoly(pt.pts, kf) : pt.pts)].concat(holes.map(h => polyD(kf ? offsetPoly(h, -kf) : h)));
   const e = it.eng || {}, en = [];
-  const tf = `transform="translate(${f2(it.x)} ${f2(it.y)})"`;
+  const tf = it.rot ? `transform="translate(${f2(it.x + pt.h)} ${f2(it.y)}) rotate(90)"` : `transform="translate(${f2(it.x)} ${f2(it.y)})"`;
   if(e.pat) en.push(`<path fill-rule="evenodd" d="${e.pat}"/>`);
   if(e.text) en.push(`<path d="${e.text}"/>`);
   if(laser)
@@ -627,12 +702,20 @@ function laserSVG(M){
 `<svg xmlns="http://www.w3.org/2000/svg" width="${L.w}mm" height="${L.h}mm" viewBox="0 0 ${L.w} ${L.h}">\n` +
 `<!-- Karlo_design ${what}, plywood ${p.t} mm, wood ${S.wood}, pattern ${S.pat}, text "${(M.text.text || "").replace(/--/g, "- -")}" on ${M.part || "-"}, font ${FONTS[S.font].name}.\n` +
 `     Blue fill = engrave, red 0.1 mm = cut. Cut lines are offset by half the kerf (${KERF} mm) for a tight fit.\n` +
+(L.sheets ? `     ${L.n} sheet(s) ${SHEET} x ${SHEET} mm, side by side with ${SHEET_SP} mm between them: sheet k starts at x = (k-1) x ${SHEET + SHEET_SP} mm.\n`
+          : `     SPECIAL ORDER: larger than ${STD_MAX} x ${STD_MAX} mm, parts do not fit a ${SHEET} x ${SHEET} mm sheet.\n`) +
 `     ${note}\n     Two identical sides: turn one over. Text on the bottom: the engraved face goes outside. -->\n` +
 L.items.map(it => partSVG(it, "laser")).join("") + `</svg>\n`;
 }
 function planSVG(M){
   const L = layout(M), sw = f2(Math.max(L.w, L.h) / 500);
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${L.w} ${L.h}" role="img">` + L.items.map(it => partSVG(it, {sw})).join("") + `</svg>`;
+  let frames = "";
+  for(let k = 0; k < L.n; k++){
+    const x0 = k * (SHEET + SHEET_SP);
+    frames += `<rect x="${x0}" y="0" width="${SHEET}" height="${SHEET}" fill="rgba(234,215,181,.06)" stroke="#d9a441" stroke-width="${sw}" stroke-dasharray="${sw * 6} ${sw * 4}"/>` +
+      `<text x="${x0 + 6}" y="${SHEET - 6}" font-size="${f2(SHEET / 22)}" fill="#d9a441" font-family="sans-serif">${k + 1} · ${SHEET}×${SHEET}</text>`;
+  }
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${-sw} ${-sw} ${f2(L.w + 2 * sw)} ${f2(L.h + 2 * sw)}" role="img">` + frames + L.items.map(it => partSVG(it, {sw})).join("") + `</svg>`;
 }
 
 /* ---------- 3D preview ---------- */
@@ -887,6 +970,7 @@ async function update(){
   $("#bxInner").textContent = p.type === "chest" ? `${fmt(p.Wd - 2 * p.t)} × ${fmt(p.Dd - 2 * p.t)} × ${fmt(p.Hd - p.t)} mm`
                                                  : `${fmt(p.W - 2 * p.t)} × ${fmt(p.D - 2 * p.t)} × ${fmt(p.Hf - p.t)} mm`;
   $("#bxInnerL").dataset.i18n = p.type === "chest" ? "inner_dr" : "inner"; $("#bxInnerL").textContent = KD.t($("#bxInnerL").dataset.i18n);
+  price(M);
   const mh = $("#bxMinH");
   mh.textContent = p.type === "chest" ? KD.t("min_h").replace("{n}", p.n).replace("{h}", chestMinH(p.n, p.t)) : "";
   const info = $("#bxTextInfo");
@@ -897,6 +981,16 @@ async function update(){
   summary();
 }
 const schedule = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(update); };
+/* material: +SHEET_EUR per 300 × 300 sheet the parts take; bigger boxes are a special order */
+function price(M){
+  const L = layout(M), spec = !L.sheets, q = Math.max(1, Math.min(500, parseInt(form.elements.qty.value, 10) || 1));
+  document.querySelectorAll(".bx-price").forEach(el => {
+    el.classList.toggle("spec", spec);
+    $(".bx-sheets", el).textContent = spec ? KD.t("pr_specs") : L.n;
+    $(".bx-mat", el).textContent = spec ? "—" : "+" + L.n * SHEET_EUR * q + " €";
+  });
+  document.querySelectorAll(".bx-prnote").forEach(el => { el.dataset.i18n = spec ? "pr_spec" : "pr_note"; el.textContent = KD.t(el.dataset.i18n); });
+}
 
 function comps(key){
   const t = S.t, Li = (key === "dv" ? S.W : S.D) - 2 * t, pos = divPos(S[key], Li, t), e = [0].concat(pos, [Li]), n = pos.length;
@@ -929,7 +1023,11 @@ function pngData(){
 
 /* size inputs */
 const inputs = {W:$("#bxW"), D:$("#bxD"), H:$("#bxH")};
-const lim = k => k === "H" && S.type === "chest" ? [chestMinH(S.drawers, S.t), LIM.H[1]] : LIM[k];
+const lim = k => {
+  if(k === "H") return S.type === "chest" ? [chestMinH(S.drawers, S.t), LIM.H[1]] : LIM.H;
+  const other = S[k === "W" ? "D" : "W"];   /* special order: one side up to 290, the other up to 400 */
+  return [LIM[k][0], S.form === "sq" || other > SPEC_MAX[0] ? SPEC_MAX[0] : SPEC_MAX[1]];
+};
 function syncInputs(){
   Object.keys(inputs).forEach(k => { inputs[k].value = S[k]; inputs[k].min = lim(k)[0]; inputs[k].max = lim(k)[1]; });
   inputs.D.disabled = S.form === "sq";
@@ -978,6 +1076,8 @@ form.addEventListener("submit", async e => {
     font:S.font, font_name:FONTS[S.font].name, wood:S.wood, wood_name:KD.t("w_" + S.wood),
     line1:KD.t(chest ? "ord_ch" : "ord_l1").slice(0, 14), line2:`${S.W}×${S.D}×${H} mm`.slice(0, 14), size_mm:`${S.W}x${S.D}x${H}`,
     box:{type:S.type, w:S.W, d:S.D, h:H, ply:S.t, pattern:S.pat, text:S.text.trim(), position:S.pos,
+         sheets:layout(current.M).sheets ? layout(current.M).n : 0, special:!layout(current.M).sheets,
+         material_eur:layout(current.M).sheets ? layout(current.M).n * SHEET_EUR : null,
          drawers:chest ? S.drawers : 0, compartments_w:chest ? [] : comps("dv"), compartments_d:chest ? [] : comps("dh")},
     svg:laserSVG(current.M), png:pngData(), lang:KD.lang, page:location.href, website:""
   };
@@ -1003,12 +1103,13 @@ $("#kcAgain").addEventListener("click", () => {
   $("#build").scrollIntoView({behavior:KD.reduce.matches ? "auto" : "smooth"});
 });
 form.elements.country.addEventListener("input", () => { countryTouched = true; });
+form.elements.qty.addEventListener("input", () => current && price(current.M));
 
 /* ---------- wire up ---------- */
 buildOptions(); syncInputs();
 document.addEventListener("change", e => {
   const t = e.target;
-  if(t.name === "form"){ S.form = t.value; if(S.form === "sq") S.D = S.W; else if(S.D === S.W) S.D = Math.max(LIM.D[0], Math.round(S.W * .6)); syncInputs(); sizeChanged(); }
+  if(t.name === "form"){ S.form = t.value; if(S.form === "sq"){ S.W = Math.min(S.W, SPEC_MAX[0]); S.D = S.W; } else if(S.D === S.W) S.D = Math.max(LIM.D[0], Math.round(S.W * .6)); syncInputs(); sizeChanged(); }
   else if(t.name === "type"){ S.type = t.value; applyType(); sizeChanged(); }
   else if(t.name === "drawers" || t.name === "t"){ S[t.name] = +t.value; if(S.type === "chest") S.H = Math.max(S.H, chestMinH(S.drawers, S.t)); syncInputs(); sizeChanged(); }
   else if(["wood", "pat", "pos", "font"].includes(t.name)){ S[t.name] = t.value; schedule(); }
@@ -1026,6 +1127,6 @@ setTimeout(() => Object.keys(FONTS).forEach(k => loadFont(k).catch(() => {})), 1
 
 /* for testing from the console */
 window.BX = {svg:() => current && laserSVG(current.M), plan:() => current && planSVG(current.M), png:() => current && pngData(),
-  state:S, model:() => current && current.M, params, cparams, buildParts, chestParts, lidArt, PATTERNS, CORNER, FULL, offsetPoly, setView, setCount,
+  state:S, model:() => current && current.M, params, cparams, buildParts, chestParts, lidArt, PATTERNS, CORNER, FULL, offsetPoly, layout, setView, setCount,
   set:(o) => { Object.assign(S, o); applyType(); compInputs(); if(view === "in") renderInside(); return update(); }};
 })();

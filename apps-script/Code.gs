@@ -216,6 +216,8 @@ function mailOwner_(d, num, pngBlob, svgBlob, svgUrl, pngUrl) {
     ['Дерево', d.wood_name || d.wood], ['Надпись', [d.line1, d.line2].filter(String).join(' / ')],
     ['Размер', d.size_mm + ' мм'], ['Комментарий', d.comment || '—'], ['Язык сайта', d.lang]
   ];
+  if (d.box) rows.splice(10, 0, ['Фанера', d.box.special ? 'СПЕЦЗАКАЗ (больше 280 × 280 мм) — цену рассчитать'
+    : (d.box.sheets + ' лист(а) 300 × 300 мм → материал +' + d.box.material_eur + ' €')]);
   var html = '<div style="font-family:Arial,sans-serif;font-size:14px;color:#222">' +
     '<h2 style="margin:0 0 12px">Новый заказ ' + esc_(num) + '</h2>' +
     '<table cellpadding="6" style="border-collapse:collapse">' +

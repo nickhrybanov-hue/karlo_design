@@ -617,3 +617,6 @@ fieldset[hidden],.note[hidden]{display:none}
 .kc-copy{font:inherit;font-size:12px;letter-spacing:.08em;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:none;color:var(--ww);cursor:pointer}
 .kc-copy:hover,.kc-copy.on{border-color:var(--gold);color:var(--gold)}
 .kc-wprice{font-style:normal;font-size:12px;letter-spacing:.06em;color:var(--gold);margin-left:auto;padding-left:8px}
+.bx-price{margin-top:18px}
+.bx-price.spec .bx-sheets{font-size:16px;color:var(--gold)}
+.kc-price + .bx-prnote{margin-top:8px}
