@@ -19,6 +19,7 @@ var SHEET_NAME = 'Karlo заказы';
 var ORDER_PREFIX = 'K-';
 var SHOP_NAME = 'Karlo_design';
 var SHOP_PHONE = '+358 40 583 2066';
+var MOBILEPAY = '+358 41 577 8406';
 
 var HEADERS = ['Дата', 'Номер', 'Имя', 'Телефон', 'E-mail', 'Улица', 'Индекс', 'Город', 'Страна',
   'Количество', 'Форма', 'Шрифт', 'Дерево', 'Строка 1', 'Строка 2', 'Размер, мм', 'Комментарий',
@@ -185,24 +186,24 @@ function mailOwner_(d, num, pngBlob, svgBlob, svgUrl, pngUrl) {
 
 var CLIENT_TEXT = {
   ru: {s: 'Ваш заказ {n} принят', h: 'Спасибо за заказ!', n: 'Номер вашего заказа: {n}.',
-       b: 'Мы свяжемся с вами, подтвердим заказ и пришлём запрос на оплату через MobilePay.',
+       b: 'Мы свяжемся с вами и подтвердим заказ. Оплата — через MobilePay на номер {m}.',
        q: 'Вопросы: WhatsApp / телефон {p}.'},
   uk: {s: 'Ваше замовлення {n} прийнято', h: 'Дякуємо за замовлення!', n: 'Номер вашого замовлення: {n}.',
-       b: 'Ми зв’яжемося з вами, підтвердимо замовлення й надішлемо запит на оплату через MobilePay.',
+       b: 'Ми зв’яжемося з вами й підтвердимо замовлення. Оплата — через MobilePay на номер {m}.',
        q: 'Питання: WhatsApp / телефон {p}.'},
   fi: {s: 'Tilauksesi {n} on vastaanotettu', h: 'Kiitos tilauksestasi!', n: 'Tilausnumerosi: {n}.',
-       b: 'Otamme sinuun yhteyttä, vahvistamme tilauksen ja lähetämme maksupyynnön MobilePayn kautta.',
+       b: 'Otamme sinuun yhteyttä ja vahvistamme tilauksen. Maksu MobilePaylla numeroon {m}.',
        q: 'Kysyttävää: WhatsApp / puhelin {p}.'},
   en: {s: 'Your order {n} has been received', h: 'Thank you for your order!', n: 'Your order number: {n}.',
-       b: 'We will contact you, confirm the order and send a payment request via MobilePay.',
+       b: 'We will contact you and confirm the order. Payment via MobilePay to {m}.',
        q: 'Questions: WhatsApp / phone {p}.'}
 };
 
 function mailClient_(d, num, pngBlob) {
   var L = CLIENT_TEXT[d.lang] || CLIENT_TEXT.en;
-  var f = function (s) { return s.replace('{n}', num).replace('{p}', SHOP_PHONE); };
+  var f = function (s) { return s.replace('{n}', num).replace('{p}', SHOP_PHONE).replace('{m}', MOBILEPAY); };
   var html = '<div style="font-family:Arial,sans-serif;font-size:15px;color:#222;line-height:1.5">' +
-    '<p><b>' + esc_(L.h) + '</b></p><p>' + esc_(f(L.n)) + '</p><p>' + esc_(L.b) + '</p>' +
+    '<p><b>' + esc_(L.h) + '</b></p><p>' + esc_(f(L.n)) + '</p><p>' + esc_(f(L.b)) + '</p>' +
     '<p><img src="cid:preview" width="240" alt=""></p>' +
     '<p style="color:#777">' + esc_(f(L.q)) + '<br>' + SHOP_NAME + ' · Keskustori 4, Tampere</p></div>';
   MailApp.sendEmail({
