@@ -94,6 +94,12 @@ function doPost(e) {
     if (d.website) return json_({ok: true, order: ''});
     if (d.kind === 'request') return json_(request_(d));
     if (d.kind === 'game') return json_(gameCode_(d));
+    // из Firebase (Cloud Functions): только с общим секретом FN_SECRET (Свойства скрипта)
+    if (d.kind === 'cert' || d.kind === 'order2') {
+      var sec = PropertiesService.getScriptProperties().getProperty('FN_SECRET');
+      if (!sec || d.secret !== sec) return json_({ok: false, error: 'secret'});
+      return json_(d.kind === 'cert' ? mailCert_(d) : order2_(d));
+    }
 
     var problem = validate_(d);
     if (problem) return json_({ok: false, error: problem});
@@ -271,6 +277,77 @@ function usePromo_(raw, num) {
     }
     return {code: code, why: 'такого кода нет'};
   } finally { lock.releaseLock(); }
+}
+
+/* ---------------- личный кабинет (Firebase): письмо с сертификатом и заказ из корзины ---------------- */
+
+var CERT_TEXT = {
+  ru: {s: 'Твой сертификат Karlo_design: −{p}%', h: 'Поздравляем, {n}!', b: 'Ты занял(а) {pl} место в игре «{g}» и получаешь сертификат создателя.',
+       c: 'Код', u: 'Действует до {d}. Скидка {p}% на брелок или коробку из раздела «Я создатель». Один сертификат — один заказ.',
+       btn: 'Открыть сертификат', q: 'Сертификат можно скачать в PNG и PDF в личном кабинете.', t: 'СЕРТИФИКАТ СОЗДАТЕЛЯ'},
+  uk: {s: 'Твій сертифікат Karlo_design: −{p}%', h: 'Вітаємо, {n}!', b: 'Ти посів(ла) {pl} місце в грі «{g}» і отримуєш сертифікат творця.',
+       c: 'Код', u: 'Діє до {d}. Знижка {p}% на брелок або скриньку з розділу «Я — творець». Один сертифікат — одне замовлення.',
+       btn: 'Відкрити сертифікат', q: 'Сертифікат можна завантажити в PNG і PDF в особистому кабінеті.', t: 'СЕРТИФІКАТ ТВОРЦЯ'},
+  fi: {s: 'Karlo_design-lahjakorttisi: −{p}%', h: 'Onnittelut, {n}!', b: 'Sijoituit {pl}. pelissä «{g}» ja saat tekijän lahjakortin.',
+       c: 'Koodi', u: 'Voimassa {d} asti. {p}% alennus avaimenperästä tai rasiasta «Olen tekijä» -osiosta. Yksi lahjakortti — yksi tilaus.',
+       btn: 'Avaa lahjakortti', q: 'Lahjakortin voi ladata PNG- ja PDF-muodossa omalta tililtä.', t: 'TEKIJÄN LAHJAKORTTI'},
+  en: {s: 'Your Karlo_design certificate: −{p}%', h: 'Congratulations, {n}!', b: 'You took place {pl} in «{g}» and win a creator\'s certificate.',
+       c: 'Code', u: 'Valid until {d}. {p}% off a keychain or a box from «I\'m a creator». One certificate — one order.',
+       btn: 'Open the certificate', q: 'You can download the certificate as PNG and PDF in your account.', t: 'CREATOR\'S CERTIFICATE'}
+};
+var GAME_NAMES = {snake: {ru: 'Змейка на троих', uk: 'Змійка на трьох', fi: 'Matopeli kolmelle', en: 'Snake for three'}};
+
+function mailCert_(d) {
+  var L = CERT_TEXT[d.lang] || CERT_TEXT.en, lang = CERT_TEXT[d.lang] ? d.lang : 'en';
+  var g = (GAME_NAMES[d.game] || {})[lang] || d.game, dt = Utilities.formatDate(new Date(Number(d.until)), 'Europe/Helsinki', 'dd.MM.yyyy');
+  var f = function (s) { return s.replace('{p}', d.pct).replace('{p}', d.pct).replace('{n}', d.name).replace('{pl}', d.place).replace('{g}', g).replace('{d}', dt); };
+  var html = '<div style="background:#efe4cf;padding:24px 12px;font-family:Arial,sans-serif">' +
+    '<div style="max-width:460px;margin:0 auto;background:#e8d3ab;border:2px dashed #3b2312;border-radius:6px;padding:28px 24px;text-align:center;color:#3b2312">' +
+    '<div style="font:600 30px Georgia,serif">Karlo_design</div>' +
+    '<div style="font:700 12px Arial,sans-serif;letter-spacing:4px;margin-top:4px">' + esc_(L.t) + '</div>' +
+    '<div style="font:900 96px Arial,sans-serif;color:#E8342C;line-height:1.1;margin:18px 0 6px">−' + esc_(d.pct) + '%</div>' +
+    '<div style="display:inline-block;width:64px;height:64px;line-height:64px;border-radius:50%;background:#7b4d2a;color:#f3e3c8;font:italic 700 36px Georgia,serif">' + esc_(d.place) + '</div>' +
+    '<div style="font:italic 30px Georgia,serif;margin:14px 0 4px">' + esc_(d.name) + '</div>' +
+    '<div style="font:14px Arial,sans-serif">' + esc_(g) + '</div>' +
+    '<div style="margin:18px auto;padding:12px;border:1px solid #3b2312;border-radius:8px;background:rgba(59,35,18,.08)">' +
+    '<div style="font:700 10px Arial;letter-spacing:3px">' + esc_(L.c) + '</div><div style="font:700 26px Consolas,Menlo,monospace;letter-spacing:2px">' + esc_(d.code) + '</div></div>' +
+    '<p style="font:14px/1.5 Arial,sans-serif;margin:0 0 18px">' + esc_(f(L.u)) + '</p>' +
+    '<a href="' + esc_(d.link) + '" style="display:inline-block;background:#3b2312;color:#f5f1e9;text-decoration:none;padding:12px 22px;border-radius:999px;font:700 13px Arial">' + esc_(L.btn) + '</a>' +
+    '<p style="font:12px Arial;color:#6b5040;margin:18px 0 0">' + esc_(L.q) + '<br>@karlo_design · Keskustori 4, Tampere</p></div></div>';
+  MailApp.sendEmail({to: d.to, subject: f(L.s), htmlBody: '<p style="font:16px Arial">' + esc_(f(L.h)) + ' ' + esc_(f(L.b)) + '</p>' + html, name: SHOP_NAME});
+  return {ok: true};
+}
+
+/** Заказ из кабинета: несколько изделий, сертификат и сумма уже проверены функцией placeOrder. */
+function order2_(d) {
+  var c = d.customer || {}, a = c.address || {}, items = d.items || [];
+  var num = nextNumber_(), folder = getFolder_(), files = [], blobs = [], first = null;
+  items.forEach(function (it, i) {
+    var p = num + '-' + (i + 1);
+    if (it.svg) { var sf = folder.createFile(Utilities.newBlob(it.svg, 'image/svg+xml', p + '.svg')); files.push(sf); blobs.push(sf.getBlob()); }
+    if (it.png && it.png.indexOf(',') > 0) { var pb = Utilities.newBlob(Utilities.base64Decode(it.png.split(',')[1]), 'image/png', p + '.png'); var pf = folder.createFile(pb); files.push(pf); blobs.push(pb); if (!first) first = pb; }
+    if (it.dxf && it.dxf.indexOf('ENTITIES') > 0) { var df = folder.createFile(Utilities.newBlob(it.dxf, 'application/dxf', p + '.dxf')); files.push(df); blobs.push(df.getBlob()); }
+    if (it.instr && it.instr.indexOf('<html') >= 0) { var inf = folder.createFile(Utilities.newBlob(it.instr.replace('{{NUM}}', num).replace('{{PNG}}', it.png || ''), 'text/html', p + '-инструкция.html')); files.push(inf); blobs.push(inf.getBlob()); }
+  });
+  var eur = function (v) { return v === null || v === undefined || v === '' ? '—' : String(Math.round(v * 100) / 100).replace('.', ',') + ' €'; };
+  var list = items.map(function (it, i) { return (i + 1) + '. ' + (it.title || it.kind) + ' × ' + it.qty + (it.sum !== null && it.sum !== undefined ? ' = ' + eur(it.sum) : ' (цену рассчитать)') + '\n   ' + (it.desc || ''); }).join('\n');
+  var money = 'Брелоки: ' + eur(d.subtotal) + (d.cert ? '; сертификат ' + d.cert + ' −' + d.pct + '% (−' + eur(d.discount) + ')' : '') + '; к оплате: ' + eur(d.total) + (d.hasBox ? ' + коробки (цену считаете вы' + (d.pct ? ', минус ' + d.pct + '%' : '') + ')' : '');
+  var status = d.hasBox || d.total === 0 ? 'Новый' : ST_WAIT;
+  getSheet_().appendRow([new Date(), num, t_(c.name), t_(c.phone), t_(c.email), t_(a.street), t_(a.zip), t_(a.city), t_(a.country),
+    items.reduce(function (n, it) { return n + (Number(it.qty) || 1); }, 0), t_(items.map(function (it) { return it.title || it.kind; }).join(', ')), '', '',
+    '', '', '', t_('Из кабинета\n' + list + '\n' + money), t_(d.lang), files.length ? files[0].getUrl() : '', '', status, d.hasBox ? '' : d.total, '']);
+  var rows = [['Сертификат', d.cert ? d.cert + ' (−' + d.pct + '%)' : '—'], ['Скидка', eur(d.discount)], ['Итого', eur(d.total) + (d.hasBox ? ' + коробки' : '')],
+    ['Имя', c.name], ['Телефон', c.phone], ['E-mail', c.email], ['Адрес', [a.street, a.zip + ' ' + a.city, a.country].join(', ')], ['Язык', d.lang]];
+  var html = '<div style="font-family:Arial,sans-serif;font-size:14px;color:#222"><h2 style="margin:0 0 12px">Новый заказ ' + esc_(num) + ' (кабинет)</h2>' +
+    '<table cellpadding="6" style="border-collapse:collapse">' + rows.map(function (r) {
+      return '<tr><td style="color:#777;border-bottom:1px solid #eee">' + esc_(r[0]) + '</td><td style="border-bottom:1px solid #eee"><b>' + esc_(r[1]) + '</b></td></tr>'; }).join('') + '</table>' +
+    '<pre style="font:13px/1.5 Arial,sans-serif;white-space:pre-wrap">' + esc_(list) + '</pre>' +
+    '<p>' + files.map(function (f) { return '<a href="' + f.getUrl() + '">' + esc_(f.getName()) + '</a>'; }).join(' · ') + '</p></div>';
+  var mail = {to: ownerEmail_(), subject: 'Заказ ' + num + ' (кабинет) — ' + c.name + (d.cert ? ' · сертификат −' + d.pct + '%' : ''), htmlBody: html, name: SHOP_NAME + ' заказы', attachments: blobs.slice(0, 20)};
+  if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(c.email))) mail.replyTo = c.email;
+  MailApp.sendEmail(mail);
+  if (c.email && first) { try { mailClient_({lang: d.lang, email: c.email}, num, first, d.hasBox || !d.total ? '' : d.total); } catch (e) { Logger.log(e); } }
+  return {ok: true, order: num};
 }
 
 /* ---------------- helpers ---------------- */

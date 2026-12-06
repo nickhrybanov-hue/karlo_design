@@ -1,0 +1,43 @@
+rules_version = '2';
+// Karlo_design: accounts, certificates, games, orders.
+// Everything that gives a discount (certificates, plays, orders) is written only by Cloud Functions (functions/index.js).
+// The owner is an admin when a document admins/{uid} exists (create it by hand in the Firebase console).
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function me(uid) { return signedIn() && request.auth.uid == uid; }
+    function admin() { return signedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)); }
+    function str(v, n) { return v is string && v.size() <= n; }
+
+    // the profile: the person edits it; consent is required to create it
+    match /users/{uid} {
+      allow read: if me(uid) || admin();
+      allow create: if me(uid)
+        && request.resource.data.keys().hasOnly(['name', 'phone', 'email', 'address', 'lang', 'consentAt', 'createdAt', 'updatedAt'])
+        && request.resource.data.consentAt is timestamp
+        && str(request.resource.data.get('name', ''), 80) && str(request.resource.data.get('phone', ''), 40);
+      allow update: if me(uid)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'phone', 'address', 'lang', 'updatedAt'])
+        && str(request.resource.data.get('name', ''), 80) && str(request.resource.data.get('phone', ''), 40)
+        && request.resource.data.get('address', {}) is map && request.resource.data.get('address', {}).size() <= 6;
+      allow delete: if false;   // deleteAccount() does it
+    }
+    match /certs/{code} {
+      allow read: if (signedIn() && resource.data.uid == request.auth.uid) || admin();
+      allow update: if admin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'usedOrder', 'usedAt', 'usedBy']);
+      allow create, delete: if false;
+    }
+    match /plays/{id} {
+      allow read: if (signedIn() && resource.data.uid == request.auth.uid) || admin();
+      allow write: if false;
+    }
+    match /orders/{id} {
+      allow read: if (signedIn() && resource.data.uid == request.auth.uid) || admin();
+      allow update: if admin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'statusAt', 'total']);
+      allow create, delete: if false;
+    }
+    match /rooms/{id} { allow read: if signedIn(); allow write: if false; }
+    match /admins/{uid} { allow read: if me(uid); allow write: if false; }
+    match /{path=**} { allow read, write: if false; }
+  }
+}

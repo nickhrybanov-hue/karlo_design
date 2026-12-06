@@ -411,8 +411,9 @@ form.addEventListener("submit", async e => {
     svg:laserSVG(current.shape, current.text), png:pngData(), lang:KD.lang, page:location.href, website:""
   };
   try{
-    const r = await fetch(ORDER_ENDPOINT, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body:JSON.stringify(payload)});
-    const j = await r.json();
+    /* signed in: the order goes through the account (the certificate is checked on the server) */
+    const j = window.KDShop && KDShop.on() ? await KDShop.order(payload)
+      : await (await fetch(ORDER_ENDPOINT, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body:JSON.stringify(payload)})).json();
     if(!j.ok) throw new Error(j.error || "error");
     done(j.order || "", j.amount);
   }catch(ex){
@@ -421,6 +422,14 @@ form.addEventListener("submit", async e => {
     btn.disabled = false; label.textContent = KD.t("o_send");
   }
 });
+
+/* for the cart (assets/js/kd-shop.js): this design, ready to be ordered later */
+window.KDBuild = {kind:"keychain", ready:() => !!(current && current.text.d), item:() => ({
+  kind:"keychain", wood:S.wood, title:`${KD.t("sh_" + S.shape)} · ${[S.l1.trim(), S.l2.trim()].filter(Boolean).join(" / ")}`,
+  desc:`${KD.t("w_" + S.wood)} · ${FONTS[S.font].name} · ${current.shape.w}×${current.shape.h} mm`,
+  note:`Брелок: ${[S.l1.trim(), S.l2.trim()].filter(Boolean).join(" / ")} · ${S.shape} · ${FONTS[S.font].name} · ${S.wood} · ${current.shape.w}×${current.shape.h} мм`,
+  png:pngData(), payload:{svg:laserSVG(current.shape, current.text), png:pngData(), size_mm:current.shape.w + "x" + current.shape.h, font:FONTS[S.font].name,
+    line1:S.l1.trim(), line2:S.l2.trim(), shape:KD.t("sh_" + S.shape)}})};
 
 const qtyOf = () => Math.max(1, Math.min(500, parseInt(form.elements.qty.value, 10) || 1));
 const eur = n => (Number.isInteger(n) ? n : n.toFixed(2)) + " €";

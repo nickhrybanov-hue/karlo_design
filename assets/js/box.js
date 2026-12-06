@@ -1332,8 +1332,9 @@ form.addEventListener("submit", async e => {
     svg:laserSVG(current.M), dxf:laserDXF(current.M), instr:asm === "kit" ? instrHTML(current.M, KD.lang) : "", png:pngData(), lang:KD.lang, page:location.href, website:""
   };
   try{
-    const r = await fetch(ORDER_ENDPOINT, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body:JSON.stringify(payload)});
-    const j = await r.json();
+    /* signed in: the order goes through the account (the certificate is checked on the server) */
+    const j = window.KDShop && KDShop.on() ? await KDShop.order(payload)
+      : await (await fetch(ORDER_ENDPOINT, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body:JSON.stringify(payload)})).json();
     if(!j.ok) throw new Error(j.error || "error");
     done(j.order || "");
   }catch(ex){
@@ -1342,6 +1343,16 @@ form.addEventListener("submit", async e => {
     btn.disabled = false; label.textContent = KD.t("o_send");
   }
 });
+/* for the cart (assets/js/kd-shop.js): this box, ready to be ordered later (the assembly choice is taken from the form) */
+window.KDBuild = {kind:"box", ready:() => !!current,
+  check:() => { if(form.elements.asm.value) return ""; $(".bx-asm").classList.add("need"); $(".bx-asm").scrollIntoView({behavior:"smooth", block:"center"}); return KD.t("e_asm"); },
+  item:() => {
+  const chest = S.type === "chest", H = current.M.p.H, asm = form.elements.asm.value;
+  const it = {kind:"box", wood:S.wood, title:`${KD.t(chest ? "chest" : "box")} ${S.W}×${S.D}×${H} mm`, desc:describe(KD.lang), note:describe("ru"), png:pngData(),
+    payload:{svg:laserSVG(current.M), dxf:laserDXF(current.M), instr:asm === "kit" ? instrHTML(current.M, KD.lang) : "", png:pngData(), size_mm:`${S.W}x${S.D}x${H}`,
+      font:FONTS[S.font].name, line1:S.text.trim().slice(0, 40), shape:chest ? T.ru.chest : T.ru.box}};
+  return it;
+}};
 /* «I'll assemble it» / «Assembled»; the guide can be looked at right away */
 form.addEventListener("change", e => {
   if(e.target.name !== "asm") return;
