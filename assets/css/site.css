@@ -1080,3 +1080,25 @@ body.bx-editor.bx-edhidden .bx-edshow{display:inline-flex!important;position:abs
 .kd-c b{font:700 18px/1 var(--fb);color:#E8342C}.kd-c span{font:12px ui-monospace,Menlo,Consolas,monospace;color:var(--gray)}
 .kd-c.on{border-color:var(--gold);box-shadow:0 0 0 3px rgba(217,164,65,.2)}.kd-none{color:var(--gray)}.kd-ok{color:var(--gold)!important}
 .kd-cart{margin-top:10px}.kd-cart[hidden]{display:none}.kd-shop-msg{margin:10px 0 0;font-size:14px;color:var(--gold)}.kd-shop-msg.bad{color:#e9a0a0}
+
+/* ---------- home: the «three worlds» planet with three buttons around it ---------- */
+.orbit{position:relative;width:100%;max-width:640px;aspect-ratio:1/1;justify-self:center;margin-top:10px}
+.orbit .planet{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.ob{position:absolute;z-index:1;display:inline-flex;align-items:center;gap:12px;padding:14px 18px 14px 16px;border-radius:999px;
+  background:linear-gradient(135deg,rgba(40,31,18,.72),rgba(14,11,8,.72));border:1px solid rgba(214,167,74,.5);
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#f4ead8;white-space:nowrap;
+  box-shadow:0 0 0 1px rgba(255,214,150,.06) inset,0 10px 30px rgba(0,0,0,.45),0 0 26px rgba(214,167,74,.18);
+  transition:transform .4s var(--ease2,cubic-bezier(.2,.8,.2,1)),box-shadow .4s,border-color .4s,background .4s;animation:obFloat 6s ease-in-out infinite}
+.ob b{font:400 clamp(19px,2vw,25px)/1 var(--fd);letter-spacing:.01em}
+.ob-n{font:600 10px/1 var(--fb);letter-spacing:.2em;color:var(--gold)}
+.ob-ar{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:rgba(214,167,74,.16);color:var(--gold);transition:background .4s,color .4s,transform .4s}
+.ob-ar svg{width:13px;height:13px}
+.ob:hover,.ob:focus-visible{border-color:rgba(255,214,150,.95);box-shadow:0 0 0 1px rgba(255,214,150,.2) inset,0 14px 36px rgba(0,0,0,.5),0 0 40px rgba(214,167,74,.45);outline:none}
+.ob:hover .ob-ar,.ob:focus-visible .ob-ar{background:var(--gold);color:#120d07;transform:translateX(2px)}
+.ob1{left:0;top:9%}
+.ob2{right:0;top:46%;animation-delay:-2s}
+.ob3{left:6%;bottom:8%;animation-delay:-4s}
+@keyframes obFloat{0%,100%{translate:0 0}50%{translate:0 -6px}}
+@media(prefers-reduced-motion:reduce){.ob{animation:none}}
+@media(max-width:999px){.orbit{max-width:520px;margin:6px auto 0}.hero .tag{margin-top:22px}}
+@media(max-width:420px){.ob{padding:11px 14px 11px 13px;gap:9px}.ob-ar{width:26px;height:26px}.ob1{top:6%}.ob3{left:2%;bottom:5%}}

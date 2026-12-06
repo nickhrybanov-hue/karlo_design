@@ -146,8 +146,8 @@ const GROUPS = [
     {href:"medialab.html", k:"n_lab", ml:true},
     {href:"workshop.html", k:"n_ws"}
   ], aliases:["index.html#world", "index.html#production", "index.html#workshop", "index.html#medialab"]},
-  {hub:"index.html#karlo", k:"n_about", always:true, items:[
-    {href:"index.html#karlo", k:"n_karlo"},
+  {hub:"about.html", k:"n_about", always:true, items:[
+    {href:"about.html#karlo", k:"n_karlo"},
     {href:"index.html#reviews", k:"n_rev"},
     {href:"#contact", k:"n_contact"}               /* every page has its own contact block */
   ]},
@@ -160,9 +160,10 @@ const GROUPS = [
   const here = location.pathname.split("/").pop() || "index.html";
   const canon = h => { h = h || ""; return h[0] === "#" ? here + h : h; };            /* "#production" on index = "index.html#production" */
   const local = h => here === "index.html" && h.indexOf("index.html#") === 0 ? h.slice(10) : h;
+  const fix = h => h === "#contact" && !document.getElementById("contact") ? "about.html#contact" : h;   /* the home page has no contact block */
   const arrow = `<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg>`;
   const btnHTML = cls => `<button type="button" class="${cls}" aria-expanded="false" data-i18n-attr="aria-label:dd_open" aria-label="Open">${arrow}</button>`;
-  const sub = g => g.items.map(c => `<a href="${local(c.href)}" data-i18n="${c.k}"${c.ml ? " data-ml" : ""}${c.href === here ? ' class="on" aria-current="page"' : ""}></a>`).join("");
+  const sub = g => g.items.map(c => `<a href="${fix(local(c.href))}" data-i18n="${c.k}"${c.ml ? " data-ml" : ""}${c.href === here ? ' class="on" aria-current="page"' : ""}></a>`).join("");
   const inGroup = g => g.items.some(c => c.href === here);
   const hubA = (g, cls) => `<a href="${local(g.hub)}" class="${cls}" data-i18n="${g.k}"></a>`;
   const drop = els => els.forEach(el => el.parentNode && el.parentNode.removeChild(el));
