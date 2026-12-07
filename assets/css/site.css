@@ -1866,3 +1866,36 @@ html.pd-lock{overflow:hidden}
   animation:jmPuff 1.5s cubic-bezier(.2,.6,.3,1) forwards}
 @keyframes jmPuff{0%{opacity:0;transform:translate(0,0) scale(.55)}22%{opacity:.75}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(var(--sc))}}
 @media(prefers-reduced-motion:reduce){.jm.out .jm-stage,.jm.out .jm-shade{transition-delay:0s!important;transition-duration:.25s!important}.jm-puff{display:none}}
+
+/* ================= windows: letters only, floating over the water =================
+   No board, no frame — just the words, light and warm, with a soft dark haze around each letter so they
+   read over both the dark and the pale part of the waves. */
+.jm-panel{background:none!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;padding:10px 6px 16px;overflow:visible}
+.jm-panel::before{display:none}
+.jm-panel,.jm-pt,.jm-opt,.jm-card{--glow:0 1px 2px rgba(10,6,3,.55),0 0 18px rgba(10,6,3,.55),0 0 42px rgba(10,6,3,.35)}
+.jm-pt{color:#f6eedf;font-weight:500;letter-spacing:.01em;text-shadow:var(--glow)}
+.jm-ib{border:0!important;background:none!important;color:rgba(246,238,223,.78);filter:drop-shadow(0 0 8px rgba(10,6,3,.6))}
+.jm-ib:hover{color:#e9c98a}
+.jm-opt{border:0!important;background:none!important;padding:14px 8px;border-radius:0!important;color:#f6eedf}
+.jm-opt b{font-weight:500;color:#f6eedf;text-shadow:var(--glow);transition:color .6s var(--soft),letter-spacing .8s var(--soft)}
+.jm-opt small{color:#d9b06a;text-shadow:0 0 10px rgba(10,6,3,.7)}
+.jm-opt i{border:0!important;background:none!important;color:rgba(246,238,223,.7);filter:drop-shadow(0 0 6px rgba(10,6,3,.7));transition:transform .6s var(--soft),color .6s}
+.jm-opt[aria-current] b{color:#e9c98a;font-style:italic}
+/* hover / focus: the letters catch the light like the inlay on the walnut piece */
+.jm-opt:hover,.jm-opt:focus-visible{background:none!important}
+.jm-opt:hover b,.jm-opt:focus-visible b{color:transparent;letter-spacing:.025em;background:linear-gradient(100deg,#fff,#e9d3a4 28%,#fff 48%,#c9a56a 66%,#fff);background-size:220% 100%;
+  -webkit-background-clip:text;background-clip:text;animation:jmGlint 2.4s ease-in-out infinite;filter:drop-shadow(0 0 10px rgba(10,6,3,.6))}
+.jm-opt:hover i,.jm-opt:focus-visible i{background:none!important;color:#e9c98a;transform:translateX(4px)}
+.jm-opt:hover small,.jm-opt:focus-visible small{color:#f1d9a6}
+/* game cards: words only */
+.jm-card,.jm-card:hover{background:none!important;border:0!important;color:#f6eedf;padding:10px 6px}
+.jm-card b{color:#f6eedf;text-shadow:var(--glow)}
+.jm-card p,.jm-card:hover p{color:rgba(246,238,223,.78);text-shadow:0 0 12px rgba(10,6,3,.75)}
+.jm-ic,.jm-card:hover .jm-ic{background:none!important;border:0!important;color:#f6eedf;filter:drop-shadow(0 0 10px rgba(10,6,3,.6))}
+.jm-play,.jm-card:hover .jm-play{background:none;color:#e9c98a;padding:6px 0;letter-spacing:.2em;text-shadow:0 0 10px rgba(10,6,3,.7);border-bottom:1px solid rgba(233,201,138,.45);border-radius:0}
+.jm-card:hover .jm-play svg{transform:translateX(4px)}
+.jm-play svg{transition:transform .6s var(--soft)}
+.jm-card.soon,.jm-card.soon .jm-ic{border:0!important;color:rgba(246,238,223,.55)}
+.jm-card.soon p{font-style:italic;color:rgba(246,238,223,.6)}
+.jm-opt:focus-visible,.jm-card:focus-visible{outline:1px solid rgba(233,201,138,.5);outline-offset:0;border-radius:12px!important}
+.jm-card.soon p{color:rgba(246,238,223,.78);text-shadow:0 0 10px rgba(10,6,3,.8),0 0 26px rgba(10,6,3,.5)}
