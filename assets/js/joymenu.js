@@ -486,7 +486,7 @@ function closePanel(){
   labEls[i] && labEls[i].focus({preventScroll:true});
 }
 $(".jm-back", root).addEventListener("click", () => { click("tick", 2); closePanel(); });
-$(".jm-x", root).addEventListener("click", () => close());
+$(".jm-x", root).addEventListener("click", () => { click("tap", 2); wave(.6, 1.2); close(); });
 /* following a link: close the menu, then go (Media Lab keeps its camera-flash transition) */
 panel.addEventListener("click", e => {
   const a = e.target.closest("a[href]"); if(!a || e.metaKey || e.ctrlKey || e.shiftKey || e.button > 0) return;
@@ -518,12 +518,26 @@ function open(){
   requestAnimationFrame(() => requestAnimationFrame(() => root.classList.add("in")));
   setTimeout(() => { busy = false; }, reduce() ? 150 : 900);
 }
+/* closing: what floats over the water (the window or the board) turns into a light smoke that rises and thins out */
+function smoke(el){
+  if(!el || reduce()) return;
+  const r = el.getBoundingClientRect(); if(!r.width) return;
+  const N = Math.round(Math.min(18, 8 + r.width * r.height / 14000));
+  for(let k = 0; k < N; k++){
+    const p = document.createElement("i"); p.className = "jm-puff";
+    const s = 70 + Math.random() * 90;
+    p.style.cssText = `left:${(r.left + Math.random() * r.width - s / 2).toFixed(0)}px;top:${(r.top + Math.random() * r.height - s / 2).toFixed(0)}px;width:${s.toFixed(0)}px;height:${s.toFixed(0)}px;`
+      + `--dx:${((Math.random() - .5) * 60).toFixed(0)}px;--dy:${(-40 - Math.random() * 90).toFixed(0)}px;--sc:${(1.8 + Math.random() * 1.4).toFixed(2)};animation-delay:${(Math.random() * .22).toFixed(2)}s`;
+    root.appendChild(p); setTimeout(() => p.remove(), 1900);
+  }
+}
 function close(fast){
   if(!isOpen) return;
   isOpen = false; drag = null;
+  if(!fast) smoke(openSec >= 0 ? panel : ring);
   root.classList.remove("in"); root.classList.add("out");
   html.classList.remove("jm-open"); mbtn && mbtn.setAttribute("aria-expanded", "false");
-  const d = reduce() || fast ? 250 : 1150;
+  const d = reduce() || fast ? 250 : 1500;
   closeT = setTimeout(() => {
     water.stop(); root.hidden = true; root.classList.remove("out", "sub"); panel.classList.remove("in"); panel.hidden = true; openSec = -1;
     document.body.classList.remove("locked");

@@ -1852,3 +1852,17 @@ html.pd-lock{overflow:hidden}
   .tm-bar::before{animation:none}
 }
 .jm-panel:not(.in){pointer-events:none}
+
+/* ---- closing: smoke instead of leftovers ----
+   The window (or the board) blurs, lifts and thins into smoke; the shade follows a moment later and clips
+   everything with it, so nothing is left behind on the page. */
+.jm-stage{clip-path:circle(160vmax at var(--ox) var(--oy));transition:clip-path 1.05s var(--soft)}
+.jm.out .jm-stage{clip-path:circle(0 at var(--ox) var(--oy));transition:clip-path .95s var(--soft) .42s}
+.jm.out .jm-shade{transition:clip-path .95s var(--soft) .42s}
+.jm.out .jm-panel{opacity:0;filter:blur(18px);translate:-50% calc(-50% - 34px);scale:1.04;transition:opacity .75s var(--soft),filter .7s var(--soft),translate 1s var(--soft),scale 1s var(--soft)}
+.jm.out .jm-ring{opacity:0;filter:blur(16px);transform:translateY(-26px) scale(1.04);transition:opacity .75s var(--soft),filter .7s var(--soft),transform 1s var(--soft);transition-delay:0s}
+.jm-puff{position:fixed;z-index:2;pointer-events:none;border-radius:50%;opacity:0;
+  background:radial-gradient(closest-side,rgba(244,236,222,.5),rgba(226,214,196,.22) 55%,transparent);filter:blur(8px);mix-blend-mode:screen;
+  animation:jmPuff 1.5s cubic-bezier(.2,.6,.3,1) forwards}
+@keyframes jmPuff{0%{opacity:0;transform:translate(0,0) scale(.55)}22%{opacity:.75}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(var(--sc))}}
+@media(prefers-reduced-motion:reduce){.jm.out .jm-stage,.jm.out .jm-shade{transition-delay:0s!important;transition-duration:.25s!important}.jm-puff{display:none}}
