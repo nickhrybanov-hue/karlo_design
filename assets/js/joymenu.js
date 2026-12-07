@@ -46,12 +46,13 @@ const SECTIONS = [
 const CUR = SECTIONS.findIndex(s => s.pages.includes(here));
 
 /* ---------- sound (Web Audio, generated) and vibration ---------- */
-let ac = null, noise = null;
+let ac = null;
 function audio(){
   try{
-    if(!ac){ const C = window.AudioContext || window.webkitAudioContext; if(!C) return null; ac = new C(); }
+    if(!ac){ const C = window.AudioContext || window.webkitAudioContext; if(!C) return null;
+      try{ if(navigator.audioSession) navigator.audioSession.type = "playback"; }catch(e){}   /* like the Workshop strip: plays with the ring switch off */
+      ac = new C(); }
     if(ac.state !== "running"){ const r = ac.resume(); r && r.catch && r.catch(() => {}); }   /* "suspended" or iOS "interrupted" */
-    if(!noise){ const n = Math.floor(ac.sampleRate * .02); noise = ac.createBuffer(1, n, ac.sampleRate); const d = noise.getChannelData(0); for(let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 4); }
     return ac;
   }catch(e){ return null; }
 }
@@ -62,24 +63,51 @@ function unlock(){
   if(a.state === "running") ["touchend", "click", "keydown"].forEach(t => removeEventListener(t, unlock, true));
 }
 ["touchend", "click", "keydown"].forEach(t => addEventListener(t, unlock, {capture:true, passive:true}));
-/* a short dry «tock», like the iPhone keyboard / picker: a filtered noise burst plus a tiny falling tone */
-function play(a, hi){
-  const t0 = a.currentTime + .005;
-  const src = a.createBufferSource(); src.buffer = noise;
-  const bp = a.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.value = hi ? 3000 : 2200; bp.Q.value = 1.1;
-  const g = a.createGain(); g.gain.value = hi ? .9 : 1;
-  src.connect(bp); bp.connect(g); g.connect(a.destination); src.start(t0);
-  const o = a.createOscillator(), og = a.createGain();
-  o.type = "sine"; o.frequency.setValueAtTime(hi ? 1500 : 1000, t0); o.frequency.exponentialRampToValueAtTime(420, t0 + .035);
-  og.gain.setValueAtTime(hi ? .22 : .3, t0); og.gain.exponentialRampToValueAtTime(.0001, t0 + .04);
-  o.connect(og); og.connect(a.destination); o.start(t0); o.stop(t0 + .05);
+/* the same «Karlo tock» as the Workshop photo strip (knob.js): a soft wooden knock plus a marimba note
+   from the A-major pentatonic. Each section has its own note (A, C#, E, F#); opening a window rings the
+   note «home» with its octave and fifth — the menu plays the site's melody. */
+const RATE = 44100, DEG = [0, 4, 7, 9];
+const NOTE = DEG.map(d => 440 * Math.pow(2, d / 12));
+function tockData(f, home, seed){
+  const L = home ? .62 : .36, n = Math.floor(RATE * L), d = new Float32Array(n);
+  let r = seed * 7919 + 104729; const rnd = () => (r = (r * 9301 + 49297) % 233280) / 233280 * 2 - 1;
+  let lp = 0, lp2 = 0;
+  for(let i = 0; i < n; i++){
+    const t = i / RATE;
+    const w = rnd(); lp += (w - lp) * .28; lp2 += (lp - lp2) * .28;
+    let x = lp2 * Math.exp(-t * 520) * 2.2;                                         /* felt-damped detent tick */
+    const fb = 120 + 110 * Math.exp(-t * 90);
+    x += Math.sin(2 * Math.PI * fb * t) * Math.exp(-t * 60) * .55;                  /* wooden thock */
+    const att = Math.min(1, t / .0015);
+    x += att * (Math.sin(2 * Math.PI * f * t) * Math.exp(-t * (home ? 6.5 : 11)) * .42   /* marimba */
+              + Math.sin(2 * Math.PI * f * 4 * t) * Math.exp(-t * 38) * .12
+              + Math.sin(2 * Math.PI * f * 10 * t) * Math.exp(-t * 90) * .03);
+    if(home) x += att * (Math.sin(2 * Math.PI * f * 2 * t) * .16 + Math.sin(2 * Math.PI * f * 1.5 * t) * .12) * Math.exp(-t * 5.5);
+    d[i] = x * .62 * Math.min(1, (L - t) / .03);
+  }
+  return d;
 }
-function click(kind){
+let bufs = null, lastT = 0;
+function sound(note, home){
   const a = audio(); if(!a) return;
+  const go = () => {
+    if(!bufs) bufs = {};
+    const key = note + (home ? "h" : "");
+    if(!bufs[key]){ const d = tockData(NOTE[note] * (home === 2 ? .5 : 1), !!home, note + 1); const b = a.createBuffer(1, d.length, RATE); b.getChannelData(0).set(d); bufs[key] = b; }
+    const now = performance.now(), dt = now - lastT; if(dt < 38) return; lastT = now;
+    const g = a.createGain(); g.gain.value = .6 + .4 * Math.min(1, dt / 160); g.connect(a.destination);
+    const s = a.createBufferSource(); s.buffer = bufs[key]; s.playbackRate.value = .997 + Math.random() * .006; s.connect(g); s.start();
+  };
   try{
-    if(a.state === "running") play(a, kind === "tick");
-    else{ const r = a.resume(); r && r.then && r.then(() => { try{ play(a, kind === "tick"); }catch(e){} }, () => {}); }
+    if(a.state === "running") go();
+    else{ const r = a.resume(); r && r.then && r.then(() => { try{ go(); }catch(e){} }, () => {}); }
   }catch(e){}
+}
+/* kinds: "tick" — a section lit (its note); "open" — its window opens (the note, home); "tap" — menu / back / link */
+function click(kind, i){
+  if(kind === "tick") sound(i, 0);
+  else if(kind === "open") sound(i, 1);
+  else sound(i == null ? 0 : i, 2);
 }
 /* vibration: Android — navigator.vibrate; iPhone (iOS 18+) has no vibrate, but toggling a hidden
    <input type="checkbox" switch> gives the system haptic tick */
@@ -111,13 +139,18 @@ const ICON = {
 const root = document.createElement("div");
 root.className = "jm"; root.id = "jm"; root.hidden = true;
 root.innerHTML = `
-<div class="jm-shade"></div>
+<div class="jm-shade"><canvas class="jm-water" aria-hidden="true"></canvas></div>
 <div class="jm-stage" role="dialog" aria-modal="true">
   <div class="jm-pad">
     <div class="jm-ring">
       <svg class="jm-svg" viewBox="-100 -100 200 200" aria-hidden="true"><defs>
-        <radialGradient id="jmLit" cx="0" cy="0" r="100" gradientUnits="userSpaceOnUse"><stop offset=".3" stop-color="#D9A441" stop-opacity=".08"/><stop offset="1" stop-color="#D9A441" stop-opacity=".34"/></radialGradient>
-      </defs><g class="jm-secs"></g><g class="jm-divs"></g><circle class="jm-track" r="27"/></svg>
+        <pattern id="jmPly" patternUnits="userSpaceOnUse" x="-100" y="-100" width="200" height="200"><rect width="200" height="200" fill="#e6d1a6"/><image class="jm-tx-ply" width="200" height="200" preserveAspectRatio="none"/></pattern>
+        <pattern id="jmWal" patternUnits="userSpaceOnUse" x="-100" y="-100" width="200" height="200"><rect width="200" height="200" fill="#5a3820"/><image class="jm-tx-wal" width="200" height="200" preserveAspectRatio="none"/></pattern>
+        <pattern id="jmEdge" patternUnits="userSpaceOnUse" width="10" height="1.3"><rect width="10" height="1.3" fill="#e9d3a4"/><rect y=".78" width="10" height=".52" fill="#9a7448"/></pattern>
+        <radialGradient id="jmSheen" cx="-30" cy="-60" r="150" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fff" stop-opacity=".34"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#3a2410" stop-opacity=".18"/></radialGradient>
+        <radialGradient id="jmWell" cx="0" cy="0" r="34" gradientUnits="userSpaceOnUse"><stop offset=".55" stop-color="#1c130c"/><stop offset=".86" stop-color="#3b2716"/><stop offset="1" stop-color="#7a5a36"/></radialGradient>
+      </defs><g class="jm-secs"></g><g class="jm-divs"></g><circle class="jm-track" r="33.2"/></svg>
+      <i class="jm-drift" aria-hidden="true"></i>
       <div class="jm-labels"></div>
       <div class="jm-knob" aria-hidden="true"><i class="jm-nub"></i><span></span></div>
     </div>
@@ -145,9 +178,11 @@ function arc(a0, a1){
 }
 const CENTER = [-135, -45, 45, 135];              /* screen angles (y down) of the four section centres */
 SECTIONS.forEach((s, i) => {
-  const p = document.createElementNS(SVGNS, "path");
-  p.setAttribute("d", arc(CENTER[i] - 45 + GAP, CENTER[i] + 45 - GAP)); p.setAttribute("class", "jm-sec" + (i === CUR ? " here" : ""));
-  secs.appendChild(p);
+  /* a plywood piece: its layered edge below, the birch face, the walnut veneer (shown when lit), a sheen of light */
+  const g = document.createElementNS(SVGNS, "g"), d = arc(CENTER[i] - 45 + GAP, CENTER[i] + 45 - GAP);
+  g.setAttribute("class", "jm-sec" + (i === CUR ? " here" : ""));
+  g.innerHTML = `<path class="e" d="${d}"/><g class="top"><path class="f" d="${d}"/><path class="w" d="${d}"/><path class="s" d="${d}"/></g>`;
+  secs.appendChild(g);
   const b = document.createElement("button");
   b.type = "button"; b.className = "jm-lab" + (i === CUR ? " here" : ""); b.dataset.i = i;
   const [x, y] = P((R0 + R1) / 2 + 7, CENTER[i]);
@@ -160,6 +195,123 @@ SECTIONS.forEach((s, i) => {
   l.setAttribute("x1", x0); l.setAttribute("y1", y0); l.setAttribute("x2", x1); l.setAttribute("y2", y1); divs.appendChild(l);
 });
 const secEls = Array.from(secs.children), labEls = Array.from(labels.children);
+
+/* ---------- wood: birch plywood and walnut veneer, drawn once in a canvas (no image files) ---------- */
+function woodTex(kind){
+  const N = 384, cv = document.createElement("canvas"); cv.width = cv.height = N;
+  const c = cv.getContext("2d"), im = c.createImageData(N, N), D = im.data;
+  let sd = kind === "ply" ? 11 : 29; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+  const G = 64, g = new Float32Array(G * G).map(rnd);
+  const sm = t => t * t * (3 - 2 * t);
+  const noise = (u, v) => { const x = ((u % G) + G) % G, y = ((v % G) + G) % G, xi = x | 0, yi = y | 0, fx = sm(x - xi), fy = sm(y - yi), x1 = (xi + 1) % G, y1 = (yi + 1) % G;
+    const a = g[yi * G + xi], b = g[yi * G + x1], cc = g[y1 * G + xi], d = g[y1 * G + x1]; return a + (b - a) * fx + (cc - a) * fy + (a - b - cc + d) * fx * fy; };
+  const fbm = (u, v) => noise(u, v) * .55 + noise(u * 2.1, v * 2.1) * .28 + noise(u * 4.3, v * 4.3) * .17;
+  for(let y = 0; y < N; y++) for(let x = 0; x < N; x++){
+    const u = x / N * G, v = y / N * G, i = (y * N + x) * 4;
+    let r, gg, b;
+    if(kind === "ply"){            /* birch: pale, soft rotary-cut bands, fine straight fibres */
+      const band = .5 + .5 * Math.sin(v * 1.2 + fbm(u * .12, v * .3) * 5);
+      const fib = noise(u * .22, v * 16), fib2 = noise(u * .5 + 9, v * 30), fl = fbm(u * .4, v * .2);
+      const k = Math.pow(band, 4) * .3 + fib * .26 + fib2 * .12 + fl * .22;
+      r = 241 - k * 36; gg = 224 - k * 42; b = 188 - k * 54;
+    }else{                         /* walnut: deep brown, wavy cathedral grain, dark pores, a warm glow */
+      const wav = v * 3.4 + fbm(u * .1, v * .4) * 9 + fbm(u * .8, v * 2.4) * 1.1;
+      const line = Math.pow(.5 + .5 * Math.sin(wav), 3), fine = noise(u * .3, v * 26), pore = noise(u * 1.4, v * 48) > .8 ? .35 : 0;
+      const glow = fbm(u * .2 + 7, v * .08);
+      const k = line * .45 + fine * .2 + pore - glow * .3;
+      r = 118 - k * 62; gg = 74 - k * 42; b = 43 - k * 27;
+    }
+    D[i] = r; D[i + 1] = gg; D[i + 2] = b; D[i + 3] = 255;
+  }
+  c.putImageData(im, 0, 0);
+  return cv.toDataURL("image/jpeg", .86);
+}
+let woodDone = false;
+function wood(){
+  if(woodDone) return; woodDone = true;
+  const ply = woodTex("ply"), wal = woodTex("wal");
+  $(".jm-tx-ply", root).setAttribute("href", ply); $(".jm-tx-wal", root).setAttribute("href", wal);
+  root.style.setProperty("--jmPly", `url(${ply})`); root.style.setProperty("--jmWal", `url(${wal})`);
+}
+
+/* ---------- water: the shade is a slow warm swell flowing from the dark top into white ----------
+   A low-resolution height field (one cell ≈ 6 px, the browser smooths it): a travelling swell plus real ripples
+   (wave equation). The joystick pushes the water — a bow wave runs off the board in the direction you push,
+   and the swell turns to flow that way. Light from the top-left; the slope bends the background colour like
+   looking through water. */
+const water = (() => {
+  const cv = $(".jm-water", root), cx = cv.getContext("2d", {alpha:false});
+  const S = 6, STOPS = [[0, 22, 18, 15], [.1, 40, 32, 24], [.27, 112, 88, 62], [.43, 196, 173, 140], [.58, 232, 222, 204], [.75, 245, 240, 232], [1, 251, 248, 243]];
+  let W = 0, H = 0, A, B, HF, img, base, raf = 0, last = 0, ph = 0, run = false;
+  let fx = .26, fy = .97, tx = .26, ty = .97, push = null, spd = 0;
+  function size(){
+    W = Math.ceil(innerWidth / S) + 2; H = Math.ceil(innerHeight / S) + 2;
+    cv.width = W; cv.height = H; A = new Float32Array(W * H); B = new Float32Array(W * H); HF = new Float32Array(W * H);
+    img = cx.createImageData(W, H); base = new Float32Array(H * 3);
+    for(let y = 0; y < H; y++){
+      const t = y / (H - 1); let k = 0; while(k < STOPS.length - 2 && t > STOPS[k + 1][0]) k++;
+      const p = STOPS[k], q = STOPS[k + 1], f = Math.min(1, Math.max(0, (t - p[0]) / (q[0] - p[0]))), e = f * f * (3 - 2 * f);
+      for(let c = 0; c < 3; c++) base[y * 3 + c] = p[c + 1] + (q[c + 1] - p[c + 1]) * e;
+    }
+  }
+  function drop(gx, gy, amp, rad){
+    const r = rad || 2;
+    for(let y = -r; y <= r; y++) for(let x = -r; x <= r; x++){
+      const X = Math.round(gx) + x, Y = Math.round(gy) + y; if(X < 1 || Y < 1 || X >= W - 1 || Y >= H - 1) continue;
+      const d = (x * x + y * y) / (r * r); if(d <= 1) A[Y * W + X] += amp * (1 - d);
+    }
+  }
+  let RC = null;
+  function ringC(){ if(RC) return RC; const r = ring.getBoundingClientRect(); return RC = {x:(r.left + r.width / 2) / S + 1, y:(r.top + r.height / 2) / S + 1, R:r.width / 2 / S}; }
+  function frame(now){
+    const dt = Math.min(.05, (now - (last || now)) / 1000); last = now;
+    const m = push ? Math.min(1, push.m) : 0;
+    if(push){ tx = push.x; ty = push.y; } else { tx = .26; ty = .97; }
+    fx += (tx - fx) * .04; fy += (ty - fy) * .04; const fl = Math.hypot(fx, fy) || 1;
+    spd += ((push ? 1 + 2.2 * m : 1) - spd) * .06; ph += dt * 1.25 * spd;
+    if(push && m > .15){                                     /* bow wave at the board's edge, where the joystick points */
+      const c = ringC(); drop(c.x + push.x * (c.R + 2), c.y + push.y * (c.R + 2), -1.6 * m, 3);
+    }
+    /* ripples: the wave equation */
+    for(let y = 1; y < H - 1; y++) for(let x = 1, i = y * W + 1; x < W - 1; x++, i++){
+      B[i] = ((A[i - 1] + A[i + 1] + A[i - W] + A[i + W]) * .5 - B[i]) * .982;
+    }
+    const T = A; A = B; B = T;
+    /* swell along the flow + a slower cross wave; plus the ripples */
+    const ux = fx / fl, uy = fy / fl, cxg = W / 2, cyg = H / 2;
+    for(let y = 0, i = 0; y < H; y++){
+      const yy = y - cyg;
+      for(let x = 0; x < W; x++, i++){
+        const xx = x - cxg, along = xx * ux + yy * uy, across = xx * -uy + yy * ux;
+        HF[i] = .95 * Math.sin(along * .11 - ph * 2.2 + Math.sin(across * .07 + ph * .6) * 1.1)
+              + .55 * Math.sin(along * .23 - ph * 3.1 + across * .05)
+              + .35 * Math.sin(across * .16 + along * .05 + ph * 1.3) + A[i] * .9;
+      }
+    }
+    const d = img.data;
+    for(let y = 0, i = 0; y < H; y++) for(let x = 0; x < W; x++, i++){
+      const sx = HF[x < W - 1 ? i + 1 : i] - HF[x > 0 ? i - 1 : i], sy = HF[y < H - 1 ? i + W : i] - HF[y > 0 ? i - W : i];
+      const ry = Math.max(0, Math.min(H - 1, Math.round(y + sy * 1.5))) * 3;   /* refraction: the gradient bends */
+      const L = -(sx * .55 + sy * .85), t = y / H;
+      const sh = L * (15 + 12 * t), spec = L > .3 ? Math.min(34, (L - .3) * (L - .3) * 160) : 0;
+      const o = i * 4;
+      d[o]     = base[ry]     + sh * 1.05 + spec;
+      d[o + 1] = base[ry + 1] + sh * .92 + spec * .93;
+      d[o + 2] = base[ry + 2] + sh * .72 + spec * .78;
+      d[o + 3] = 255;
+    }
+    cx.putImageData(img, 0, 0);
+    if(run) raf = requestAnimationFrame(frame);
+  }
+  addEventListener("resize", () => { RC = null; if(run || !root.hidden) size(); });
+  return {
+    start(){ RC = null; if(!W || cv.width !== Math.ceil(innerWidth / S) + 2) size(); run = !reduce(); last = 0; cancelAnimationFrame(raf);
+      if(run){ const c = ringC(); drop(c.x, c.y, 16, 4); raf = requestAnimationFrame(frame); } else frame(performance.now()); },
+    stop(){ run = false; cancelAnimationFrame(raf); push = null; },
+    push(x, y, m){ push = m > 0 ? {x, y, m} : null; },
+    kick(i){ if(!run || i < 0) return; const c = ringC(), a = CENTER[i] * Math.PI / 180; drop(c.x + Math.cos(a) * (c.R + 3), c.y + Math.sin(a) * (c.R + 3), 9, 3); }
+  };
+})();
 
 function texts(){
   labEls.forEach((b, i) => { $("b", b).textContent = t(SECTIONS[i].k); const n = $(".jm-now", b); if(n) n.textContent = tx("now"); });
@@ -176,7 +328,7 @@ function select(i, quiet){
   sel = i;
   secEls.forEach((p, j) => p.classList.toggle("on", j === i));
   labEls.forEach((b, j) => b.classList.toggle("on", j === i));
-  if(i >= 0 && !quiet){ click("tick"); buzz(); }
+  if(i >= 0 && !quiet){ click("tick", i); buzz(); water.kick(i); }
 }
 const sectorOf = deg => Math.floor((((deg + 180) % 360) + 360) % 360 / 90) % 4;
 
@@ -185,12 +337,15 @@ let drag = null;
 function geo(){ const r = ring.getBoundingClientRect(); return {cx:r.left + r.width / 2, cy:r.top + r.height / 2, R:r.width / 2}; }
 function track(e){
   const g = drag.g, dx = e.clientX - g.cx, dy = e.clientY - g.cy, d = Math.hypot(dx, dy);
-  const max = g.R * .27, k = d > max ? max / d : 1;
+  const max = g.R * .2, k = d > max ? max / d : 1;
   knob.style.transform = `translate(${(dx * k).toFixed(1)}px, ${(dy * k).toFixed(1)}px)`;
   const deg = Math.atan2(dy, dx) * 180 / Math.PI;
   knob.style.setProperty("--a", (deg + 90) + "deg");
   if(Math.hypot(e.clientX - drag.x, e.clientY - drag.y) > 6) drag.moved = true;
-  const onKnob = d < g.R * .2;
+  const onKnob = d < g.R * .2, m = Math.min(1, d / max);
+  ring.style.setProperty("--kx", (dx / (d || 1)).toFixed(3)); ring.style.setProperty("--ky", (dy / (d || 1)).toFixed(3)); ring.style.setProperty("--km", m.toFixed(3));
+  ring.style.setProperty("--sh", ((deg + 180) / 3.6).toFixed(1) + "%");
+  water.push(dx / (d || 1), dy / (d || 1), m);
   select(onKnob ? -1 : sectorOf(deg));
 }
 ring.addEventListener("pointerdown", e => {
@@ -205,7 +360,7 @@ ring.addEventListener("pointermove", e => { if(drag && e.pointerId === drag.id) 
 function release(e, cancel){
   if(!drag || e.pointerId !== drag.id) return;
   drag = null; ring.classList.remove("drag");
-  knob.style.transform = "";
+  knob.style.transform = ""; ring.style.setProperty("--km", 0); water.push(0, 0, 0);
   if(!cancel && sel >= 0) openPanel(sel); else select(-1, true);
 }
 ring.addEventListener("pointerup", e => release(e, false));
@@ -236,7 +391,7 @@ function fillPanel(i){
 }
 function openPanel(i){
   if(busy) return;
-  click("tap"); buzz(); openSec = i; fillPanel(i);
+  click("open", i); buzz(); openSec = i; fillPanel(i);
   root.classList.add("sub"); panel.hidden = false;
   requestAnimationFrame(() => requestAnimationFrame(() => panel.classList.add("in")));
   setTimeout(() => { const f = $(".jm-opt, .jm-card", panel); f && f.focus({preventScroll:true}); }, reduce() ? 60 : 380);
@@ -248,12 +403,12 @@ function closePanel(){
   setTimeout(() => { if(openSec < 0) panel.hidden = true; }, reduce() ? 120 : 420);
   labEls[i] && labEls[i].focus({preventScroll:true});
 }
-$(".jm-back", root).addEventListener("click", () => { click("tap"); closePanel(); });
+$(".jm-back", root).addEventListener("click", () => { click("tick", 2); closePanel(); });
 $(".jm-x", root).addEventListener("click", () => close());
 /* following a link: close the menu, then go (Media Lab keeps its camera-flash transition) */
 panel.addEventListener("click", e => {
   const a = e.target.closest("a[href]"); if(!a || e.metaKey || e.ctrlKey || e.shiftKey || e.button > 0) return;
-  e.preventDefault(); click("tap");
+  e.preventDefault(); click("tap", 2);
   const href = a.getAttribute("href"), u = new URL(href, location.href);
   const samePage = u.pathname === location.pathname && u.hash;
   close(true);
@@ -270,8 +425,8 @@ function open(){
   if(isOpen) return;
   isOpen = true; busy = true; clearTimeout(closeT);
   lastFocus = document.activeElement;
-  texts(); select(-1, true);
-  root.hidden = false; root.classList.remove("out");
+  texts(); select(-1, true); wood();
+  root.hidden = false; root.classList.remove("out"); water.start();
   html.classList.add("jm-open"); document.body.classList.add("locked");
   hdr && hdr.classList.remove("hide");
   mbtn && mbtn.setAttribute("aria-expanded", "true");
@@ -285,12 +440,12 @@ function close(fast){
   html.classList.remove("jm-open"); mbtn && mbtn.setAttribute("aria-expanded", "false");
   const d = reduce() || fast ? 250 : 800;
   closeT = setTimeout(() => {
-    root.hidden = true; root.classList.remove("out", "sub"); panel.classList.remove("in"); panel.hidden = true; openSec = -1;
+    water.stop(); root.hidden = true; root.classList.remove("out", "sub"); panel.classList.remove("in"); panel.hidden = true; openSec = -1;
     document.body.classList.remove("locked");
   }, d);
   if(!fast && lastFocus && lastFocus.focus) lastFocus.focus({preventScroll:true});
 }
-function toggle(){ click("tap"); buzz(); isOpen ? close() : open(); }
+function toggle(){ click("tap", isOpen ? 2 : 0); buzz(); isOpen ? close() : open(); }
 /* tap outside the joystick and the window closes the menu */
 root.addEventListener("pointerdown", e => {
   if(!isOpen || busy) return;

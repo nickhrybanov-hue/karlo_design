@@ -1655,3 +1655,92 @@ html.pd-lock{overflow:hidden}
 }
 @media print{.jm{display:none!important}}
 @media(min-width:1181px){.jm-foot{display:none}}
+
+/* ================= joystick menu: water, plywood, walnut, engraving =================
+   The shade is warm water flowing from the dark header into white (canvas, joymenu.js).
+   The four sections are birch plywood pieces with a layered edge; the lit one turns to walnut veneer and its
+   engraving catches the light like a reflective inlay. Illusions: the board floats and tilts toward the
+   joystick (its shadow moves the other way), the lit piece rises out of the sheet, and the stepped
+   dark→light ring around the knob seems to drift round by itself when you look at the labels (peripheral drift). */
+.jm-shade{background:linear-gradient(180deg,#16120f 0%,#282018 10%,#70583e 27%,#c4ad8c 43%,#e8decc 58%,#f5f0e8 75%,#fbf8f3)}
+.jm-water{position:absolute;inset:0;width:100%;height:100%;display:block;image-rendering:auto}
+.jm-shade::after{z-index:1}
+.jm-ring{perspective:1100px}
+.jm-ring{--kx:0;--ky:.001;--km:0;--sh:50%}
+.jm-svg{filter:drop-shadow(calc(var(--kx) * var(--km) * -10px) calc(14px - var(--ky) * var(--km) * 10px) 16px rgba(42,26,12,.5));
+  rotate:calc(var(--ky) * -1) var(--kx) 0 calc(var(--km) * 9deg);transition:rotate .6s cubic-bezier(.3,1.5,.5,1),filter .6s}
+.jm-ring.drag .jm-svg{transition:rotate .12s linear,filter .12s linear}
+.jm-labels,.jm-drift{rotate:calc(var(--ky) * -1) var(--kx) 0 calc(var(--km) * 9deg);transition:rotate .6s cubic-bezier(.3,1.5,.5,1)}
+.jm-ring.drag .jm-labels,.jm-ring.drag .jm-drift{transition:rotate .12s linear}
+.jm-sec{fill:none;stroke:none}
+.jm-sec .e{fill:url(#jmEdge);transform:translateY(2.8px);stroke:rgba(70,45,22,.55);stroke-width:.35}
+.jm-sec .top{transition:transform .35s cubic-bezier(.3,1.6,.5,1)}
+.jm-sec .f{fill:url(#jmPly);stroke:rgba(255,248,230,.7);stroke-width:.35}
+.jm-sec .w{fill:url(#jmWal);opacity:0;transition:opacity .3s}
+.jm-sec .s{fill:url(#jmSheen);pointer-events:none;mix-blend-mode:soft-light}
+.jm-sec.on .top{transform:translateY(-1.8px)}
+.jm-sec.on .w{opacity:1}
+.jm-sec.on .e{fill:#3a2414}
+.jm-sec.here .f{stroke:rgba(217,164,65,.9);stroke-width:.6}
+.jm-divs line{stroke:#c9963e;stroke-width:.55;opacity:.9}
+.jm-track{fill:url(#jmWell);stroke:rgba(255,240,210,.35);stroke-width:.4}
+/* peripheral-drift ring (looks like it rotates — it never moves) */
+.jm-drift{position:absolute;left:50%;top:50%;width:33%;aspect-ratio:1;margin:-16.5% 0 0 -16.5%;border-radius:50%;pointer-events:none;opacity:.85;
+  background:repeating-conic-gradient(from 0deg,#120c07 0 3.5deg,#6e4a26 3.5deg 7.5deg,#fbf6ea 7.5deg 11deg,#c9a46a 11deg 15deg);
+  -webkit-mask:radial-gradient(closest-side,transparent 80%,#000 81%,#000 98%,transparent 99%);mask:radial-gradient(closest-side,transparent 80%,#000 81%,#000 98%,transparent 99%)}
+/* engraving: burnt into birch — dark, with a light lower lip and a shadow on top */
+.jm-lab{color:#5a3519}
+.jm-lab b{color:#5a3519;text-shadow:0 1px 0 rgba(255,246,222,.75),0 -1px 0 rgba(60,32,12,.35);font-weight:600}
+.jm-lab small{color:#8b5a2b;text-shadow:0 1px 0 rgba(255,246,222,.7)}
+.jm-lab.here small{color:#a0681f}
+.jm-now{color:#7a5634}
+/* lit: reflective white inlay on walnut, the light slides with the joystick and shimmers */
+.jm-lab.on{color:#fff}
+.jm-lab.on b,.jm-lab.on small{color:transparent;text-shadow:none;
+  background:linear-gradient(100deg,#ffffff 0%,#cfd6da 18%,#ffffff 32%,#8f979c 46%,#ffffff 58%,#e3e8ea 74%,#ffffff 100%);background-size:260% 100%;
+  background-position:var(--shx,50%) 0;-webkit-background-clip:text;background-clip:text;
+  filter:drop-shadow(0 0 5px rgba(255,255,255,.55)) drop-shadow(0 1px 0 rgba(0,0,0,.5));animation:jmGlint 2.4s ease-in-out infinite}
+.jm-ring .jm-lab.on{--shx:var(--sh)}
+.jm-lab.on .jm-now{color:#f1e3c8}
+@keyframes jmGlint{0%,100%{background-position:calc(var(--shx,50%) - 30%) 0}50%{background-position:calc(var(--shx,50%) + 30%) 0}}
+/* turned walnut knob with a brass cap */
+.jm-knob{background:radial-gradient(circle at 36% 30%,rgba(255,225,180,.35),transparent 42%),repeating-radial-gradient(circle,#6d4527 0 2px,#5a371d 2px 3.5px,#7a4f2d 3.5px 5px),#5a371d;
+  border:1px solid #c9963e;box-shadow:0 12px 26px rgba(30,18,8,.55),inset 0 -3px 6px rgba(0,0,0,.35),inset 0 2px 2px rgba(255,230,190,.25)}
+.jm-ring.drag .jm-knob{box-shadow:0 18px 30px rgba(30,18,8,.6),inset 0 -3px 6px rgba(0,0,0,.35),inset 0 2px 2px rgba(255,230,190,.25),0 0 0 9px rgba(217,164,65,.18)}
+.jm-knob span{border-color:rgba(255,220,160,.55);background:radial-gradient(circle at 40% 35%,#f3d58c,#c9963e 55%,#8a6223)}
+@keyframes jmIdle{0%,100%{box-shadow:0 12px 26px rgba(30,18,8,.55),inset 0 -3px 6px rgba(0,0,0,.35),inset 0 2px 2px rgba(255,230,190,.25),0 0 0 0 rgba(217,164,65,0)}50%{box-shadow:0 12px 26px rgba(30,18,8,.55),inset 0 -3px 6px rgba(0,0,0,.35),inset 0 2px 2px rgba(255,230,190,.25),0 0 0 10px rgba(217,164,65,.16)}}
+.jm-hint{color:rgba(64,42,22,.78);font-weight:600}
+/* windows: a birch board with engraved text; rows turn to walnut */
+.jm-panel{color:#4a2c14;background:linear-gradient(180deg,rgba(255,250,238,.35),rgba(255,250,238,0) 40%),var(--jmPly,#e6d1a6) center/360px;border:0;
+  box-shadow:0 5px 0 #b48c58,0 6px 0 #7e5a33,0 34px 60px rgba(40,24,10,.45),inset 0 1px 0 rgba(255,255,255,.6)}
+.jm-pt{color:#4a2c14;font-weight:600;text-shadow:0 1px 0 rgba(255,246,222,.8),0 -1px 0 rgba(60,32,12,.3)}
+.jm-ib{color:#5a3519;border-color:rgba(90,53,25,.35)}
+.jm-ib:hover{color:#fff;border-color:#3a2414;background:var(--jmWal,#5a3820) center/200px}
+.jm-opt{color:#4a2c14;border-top-color:rgba(90,53,25,.2);border-radius:0;padding-left:12px;padding-right:12px;transition:background-color .3s,color .3s}
+.jm-opt b{font-weight:600;text-shadow:0 1px 0 rgba(255,246,222,.7)}
+.jm-opt small{color:#8b5a2b}
+.jm-opt i{border-color:rgba(90,53,25,.35);color:#5a3519}
+.jm-opt:hover,.jm-opt:focus-visible{color:#fff;border-radius:14px;background:var(--jmWal,#5a3820) center/300px;border-top-color:transparent}
+.jm-opt:hover b,.jm-opt:focus-visible b{color:transparent;text-shadow:none;background:linear-gradient(100deg,#fff,#cfd6da 30%,#fff 50%,#9aa2a6 70%,#fff);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;animation:jmGlint 2.4s ease-in-out infinite;filter:drop-shadow(0 0 4px rgba(255,255,255,.5))}
+.jm-opt:hover small,.jm-opt:focus-visible small{color:#e9c98a}
+.jm-opt:hover i,.jm-opt:focus-visible i{background:#f1e3c8;color:#3a2414;border-color:#f1e3c8}
+.jm-opt[aria-current] b{color:#7a4a1c}
+.jm-card{color:#4a2c14;background:rgba(255,250,238,.38);border-color:rgba(90,53,25,.28)}
+.jm-card:hover{background:var(--jmWal,#5a3820) center/300px;border-color:#3a2414;color:#fff}
+.jm-card:hover p{color:rgba(255,245,228,.8)}
+.jm-card p{color:rgba(74,44,20,.75)}
+.jm-ic{background:rgba(90,53,25,.1);color:#4a2c14}
+.jm-card:hover .jm-ic{background:rgba(255,240,210,.15);color:#fff}
+.jm-play{background:#3a2414;color:#f5f1e9}
+.jm-card:hover .jm-play{background:#f1e3c8;color:#3a2414}
+.jm-card.soon{border-color:rgba(90,53,25,.35)}
+.jm-card.soon .jm-ic{border-color:rgba(90,53,25,.35);color:rgba(74,44,20,.6)}
+/* the bottom of the shade is white: dark language switch and icons */
+.jm-foot .langs button{color:rgba(64,42,22,.6)}
+.jm-foot .langs button:hover,.jm-foot .langs button.on{color:#2b1b0e}
+.jm-foot .soc a{color:#4a2c14;border-color:rgba(74,44,20,.28)}
+.jm-foot .soc a:hover{color:#f5f1e9;background:#3a2414;border-color:#3a2414}
+@media(prefers-reduced-motion:reduce){
+  .jm-svg,.jm-labels,.jm-drift{rotate:none!important;transition:none!important}
+  .jm-lab.on b,.jm-lab.on small,.jm-opt:hover b{animation:none}
+}
