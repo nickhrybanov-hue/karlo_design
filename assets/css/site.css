@@ -1349,3 +1349,14 @@ body.bx-editor.bx-edhidden .bx-edshow{display:inline-flex!important;position:abs
 /* sharper on phones: no 3D layer for the photo, only a 2D drift */
 .kg-stage figure{perspective:none}
 .kg-stage figure img:not(.kg-bg){transform:translate(-50%,-50%) translate(calc(var(--px,0) * 12px),calc(var(--py,0) * 12px)) scale(calc(1 + var(--py,0) * var(--py,0) * .03))}
+/* ===== gallery v4: title, photos and knob poured into one shape ===== */
+.ws-gal-sec{padding:clamp(40px,6vw,90px) 0 clamp(30px,4vw,60px)}
+.kg-head{position:absolute;left:0;right:0;top:0;z-index:3;pointer-events:none;text-align:center;padding:clamp(20px,3vw,38px) 24px clamp(50px,6vw,80px);
+  background:linear-gradient(180deg,rgba(10,8,6,.82),rgba(10,8,6,.45) 55%,transparent)}
+.kg-head h3{margin:0;font:400 clamp(26px,3.2vw,44px)/1.05 var(--fd);color:var(--ww,#f5f1e9);letter-spacing:-.01em;text-shadow:0 2px 18px rgba(0,0,0,.6)}
+.kg-head h3 em{font-family:"Great Vibes",cursive;font-style:normal;color:#e2b863;font-size:1.22em;padding-left:.08em}
+.kg-head p{margin:8px auto 0;max-width:34ch;font:400 clamp(12px,1.05vw,14px)/1.45 var(--fb);letter-spacing:.04em;color:rgba(239,230,212,.72);text-shadow:0 1px 10px rgba(0,0,0,.8)}
+.kg-head::after{content:"";display:block;width:64px;height:1px;margin:14px auto 0;background:linear-gradient(90deg,transparent,#d6a74a,transparent)}
+@media(min-width:701px){.kg-stage{aspect-ratio:16/11}.kg-stage figure img:not(.kg-bg){top:55%;max-height:80%}}
+@media(max-width:700px){.kg-stage{aspect-ratio:3/4}.kg-stage figure img:not(.kg-bg){top:53%;max-height:62%}
+  .knob-gal .kg-count{top:auto;bottom:12px;left:10px;font-size:15px;padding:6px 11px}}
