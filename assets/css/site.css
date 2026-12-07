@@ -1261,3 +1261,17 @@ body.bx-editor.bx-edhidden .bx-edshow{display:inline-flex!important;position:abs
 .kg-stage figure.on{transform:none}
 .kg-stage figure.out{opacity:0;transform:rotate(calc(var(--d,1) * -9deg)) scale(1.05)}
 @media(prefers-reduced-motion:reduce){.kg-stage figure,.kg-stage figure.out{transform:none}}
+/* workshop greeting: the motto and a compact list */
+.ws-motto{display:flex;align-items:center;gap:16px;margin:26px 0 6px}
+.ws-motto i{flex:1;height:1px;background:linear-gradient(90deg,transparent,rgba(214,167,74,.7))}
+.ws-motto i:last-child{background:linear-gradient(90deg,rgba(214,167,74,.7),transparent)}
+.ws-motto p{margin:0;text-align:center;font:400 clamp(24px,2.4vw,32px)/1.2 var(--fd);color:var(--cream,#efe6d4);white-space:nowrap}
+.ws-motto em{font-family:"Great Vibes",cursive;font-style:normal;font-size:1.35em;color:#d6a74a;padding-left:.1em}
+@media(max-width:420px){.ws-motto p{white-space:normal}}
+#workshop .services{margin-top:24px}
+#workshop .services li{padding:10px 0;gap:16px;font-size:clamp(18px,1.6vw,22px)}
+#workshop .btns{margin-top:26px;gap:10px}
+@media(max-width:700px){#workshop .btns{flex-wrap:nowrap}#workshop .btns .btn{padding:15px 18px;font-size:11px;letter-spacing:.14em;white-space:nowrap}#workshop .btns .btn.pri{flex:1;justify-content:center}}
+.ws-motto i{min-width:18px}
+@media(max-width:700px){.ws-motto{gap:10px}.ws-motto p{font-size:clamp(17px,5.2vw,24px)}}
+@media(max-width:700px){#workshop .btns{display:grid;grid-template-columns:1fr;gap:10px}#workshop .btns .btn{justify-content:center;padding:14px 18px;font-size:11px;letter-spacing:.16em}}
