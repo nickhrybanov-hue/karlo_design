@@ -252,7 +252,7 @@ function setMenu(open){
   const mnav = $("#mnav"); if(mnav) mnav.inert = !open;
   if(open){ hdr && hdr.classList.remove("hide"); const f = $("#mnav a"); f && setTimeout(() => f.focus({preventScroll: true}), 350); }
 }
-if(mbtn){ setMenu(false); mbtn.addEventListener("click", () => setMenu(!root.classList.contains("menu-open"))); }
+if(mbtn){ setMenu(false); mbtn.addEventListener("click", () => window.KDJoy ? window.KDJoy.toggle() : setMenu(!root.classList.contains("menu-open"))); }   /* the joystick menu (joymenu.js) replaces the list */
 addEventListener("keydown", e => { if(e.key === "Escape" && root.classList.contains("menu-open")){ setMenu(false); mbtn && mbtn.focus(); } });
 $$("#mnav a").forEach(a => a.addEventListener("click", () => setMenu(false)));
 addEventListener("resize", () => { if(innerWidth > 1180 && root.classList.contains("menu-open")) setMenu(false); });
@@ -299,6 +299,7 @@ document.addEventListener("click", e => {
   e.preventDefault(); leave(url.href);
 });
 
+KD.leave = href => leave(href);
 /* ---------- Media Lab: camera-flash transition ---------- */
 let flashBusy = false;
 function flashTo(href, x, y){
@@ -311,6 +312,7 @@ function flashTo(href, x, y){
   f.classList.add("go");
   setTimeout(() => { location.href = href; }, 780);
 }
+KD.flashTo = flashTo;
 $$("[data-ml]").forEach(el => {
   const href = el.dataset.ml || "medialab.html";
   el.addEventListener("click", e => {
