@@ -22,6 +22,7 @@ pr_t:"Level 1 programme",pr_d:"A new piece at every class. Mark what is already 
 w_lamp:"Lamp",w_box:"Box",w_bike:"Bicycle",w_house:"Little house",s_none:"Not started",s_doing:"Making it",s_done:"Done",s_star:"Star from the master",s_self:"your own mark",
 mk_k:"Builders",mk_t:"Design a piece <em>before the class</em>",mk_d:"Put a model together from plywood layers, turn it in 3D and save it to your works — the master will look at it and help to make it real.",tab_aria:"Choose a builder",
 k_lamp:"Night light",k_car:"Car",k_moto:"Motorcycle",k_lamp_d:"A layered scene, lit from behind",k_car_d:"Glued side profiles, wheels on axles",k_moto_d:"Frame, tank and spoked wheels",
+k_dino:"Dinosaur",k_plane:"Airplane",k_tree:"Christmas tree",k_dino_d:"A slot-together skeleton: spine, ribs, legs",k_plane_d:"Wings slide through the body, wheels on an axle",k_tree_d:"Two halves on a slot, a star on top, light inside",o_ribs:"Ribs",o_tiers:"Tiers",o_H:"Height, mm",o_style:"Ornaments",sy_balls:"Baubles",sy_stars:"Stars",sy_snow:"Snowflakes",o_ply:"Plywood thickness",pl_3:"3 mm",pl_2:"2 mm",ty_rex:"T. rex",ty_trike:"Triceratops",ty_stego:"Stegosaurus",ty_brachio:"Brachiosaurus",ty_bi:"Biplane",ty_mono:"Monoplane",ty_jet:"Jet",
 o_scene:"Scene",sc_mountains:"Mountains",sc_forest:"Forest",sc_sea:"Sea",sc_city:"City",o_layers:"Layers",o_W:"Width, mm",o_L:"Length, mm",o_wood:"Plywood",wd_birch:"Birch",wd_walnut:"Walnut",
 o_light:"Light",lt_warm:"Warm",lt_moon:"Moonlight",lt_rose:"Pink",lt_mint:"Mint",o_type:"Model",ty_sedan:"Sedan",ty_jeep:"Jeep",ty_bus:"Bus",ty_race:"Racer",ty_sport:"Sport",ty_chopper:"Chopper",ty_cross:"Motocross",
 o_wheels:"Wheels",wh_S:"Small",wh_M:"Medium",wh_L:"Big",o_wheel:"Wheels made of",o_rims:"Rims",rm_spokes:"Spokes",rm_solid:"Solid",o_text:"Engraving",o_text_ph:"A name or a word",
@@ -40,6 +41,7 @@ pr_t:"Tason 1 ohjelma",pr_d:"Joka tunnilla uusi työ. Merkitse valmiit — ohjaa
 w_lamp:"Valaisin",w_box:"Laatikko",w_bike:"Polkupyörä",w_house:"Pieni talo",s_none:"Ei aloitettu",s_doing:"Teen",s_done:"Valmis",s_star:"Tähti ohjaajalta",s_self:"oma merkintä",
 mk_k:"Suunnittelu",mk_t:"Suunnittele työ <em>ennen tuntia</em>",mk_d:"Kokoa malli vanerikerroksista, pyöritä sitä 3D:nä ja tallenna töihisi — ohjaaja katsoo sen ja auttaa tekemään siitä oikean.",tab_aria:"Valitse työkalu",
 k_lamp:"Yövalo",k_car:"Auto",k_moto:"Moottoripyörä",k_lamp_d:"Kerroksellinen maisema, valo takana",k_car_d:"Liimatut sivuprofiilit, pyörät akseleilla",k_moto_d:"Runko, tankki ja pinnapyörät",
+k_dino:"Dinosaurus",k_plane:"Lentokone",k_tree:"Joulukuusi",k_dino_d:"Uritettava luuranko: selkäranka, kylkiluut, jalat",k_plane_d:"Siivet rungon läpi, pyörät akselilla",k_tree_d:"Kaksi puoliskoa uralla, tähti latvassa, valo sisällä",o_ribs:"Kylkiluita",o_tiers:"Oksakerroksia",o_H:"Korkeus, mm",o_style:"Koristeet",sy_balls:"Pallot",sy_stars:"Tähdet",sy_snow:"Lumihiutaleet",o_ply:"Vanerin paksuus",pl_3:"3 mm",pl_2:"2 mm",ty_rex:"T. rex",ty_trike:"Triceratops",ty_stego:"Stegosaurus",ty_brachio:"Brachiosaurus",ty_bi:"Kaksitaso",ty_mono:"Yksitaso",ty_jet:"Suihkukone",
 o_scene:"Maisema",sc_mountains:"Vuoret",sc_forest:"Metsä",sc_sea:"Meri",sc_city:"Kaupunki",o_layers:"Kerroksia",o_W:"Leveys, mm",o_L:"Pituus, mm",o_wood:"Vaneri",wd_birch:"Koivu",wd_walnut:"Pähkinä",
 o_light:"Valo",lt_warm:"Lämmin",lt_moon:"Kuunvalo",lt_rose:"Vaaleanpunainen",lt_mint:"Minttu",o_type:"Malli",ty_sedan:"Sedan",ty_jeep:"Maastoauto",ty_bus:"Bussi",ty_race:"Kilpa-auto",ty_sport:"Urheilu",ty_chopper:"Chopper",ty_cross:"Crossi",
 o_wheels:"Pyörät",wh_S:"Pienet",wh_M:"Keskikoko",wh_L:"Isot",o_wheel:"Pyörien puu",o_rims:"Vanteet",rm_spokes:"Pinnat",rm_solid:"Umpinaiset",o_text:"Kaiverrus",o_text_ph:"Nimi tai sana",
@@ -58,6 +60,7 @@ pr_t:"Программа уровня 1",pr_d:"Каждое занятие — �
 w_lamp:"Светильник",w_box:"Ящик",w_bike:"Велосипед",w_house:"Домик",s_none:"Не начато",s_doing:"Делаю",s_done:"Готово",s_star:"Звезда от мастера",s_self:"своя отметка",
 mk_k:"Конструкторы",mk_t:"Придумай изделие <em>до занятия</em>",mk_d:"Собери модель из слоёв фанеры, покрути её в 3D и сохрани в свои работы — мастер посмотрит и поможет сделать её настоящей.",tab_aria:"Выбор конструктора",
 k_lamp:"Ночник",k_car:"Машинка",k_moto:"Мотоцикл",k_lamp_d:"Сцена из слоёв со светом сзади",k_car_d:"Склеенные профили, колёса на осях",k_moto_d:"Рама, бак и колёса со спицами",
+k_dino:"Динозавр",k_plane:"Самолёт",k_tree:"Ёлка",k_dino_d:"Скелет на пазах: хребет, рёбра, лапы",k_plane_d:"Крылья сквозь корпус, колёса на оси",k_tree_d:"Две половинки на пазу, звезда на макушке, свет внутри",o_ribs:"Рёбер",o_tiers:"Ярусов",o_H:"Высота, мм",o_style:"Игрушки",sy_balls:"Шарики",sy_stars:"Звёзды",sy_snow:"Снежинки",o_ply:"Толщина фанеры",pl_3:"3 мм",pl_2:"2 мм",ty_rex:"Тираннозавр",ty_trike:"Трицератопс",ty_stego:"Стегозавр",ty_brachio:"Брахиозавр",ty_bi:"Биплан",ty_mono:"Моноплан",ty_jet:"Реактивный",
 o_scene:"Сцена",sc_mountains:"Горы",sc_forest:"Лес",sc_sea:"Море",sc_city:"Город",o_layers:"Слоёв",o_W:"Ширина, мм",o_L:"Длина, мм",o_wood:"Фанера",wd_birch:"Берёза",wd_walnut:"Орех",
 o_light:"Свет",lt_warm:"Тёплый",lt_moon:"Лунный",lt_rose:"Розовый",lt_mint:"Мятный",o_type:"Модель",ty_sedan:"Седан",ty_jeep:"Джип",ty_bus:"Автобус",ty_race:"Гоночная",ty_sport:"Спорт",ty_chopper:"Чоппер",ty_cross:"Кросс",
 o_wheels:"Колёса",wh_S:"Маленькие",wh_M:"Средние",wh_L:"Большие",o_wheel:"Колёса из",o_rims:"Диски",rm_spokes:"Со спицами",rm_solid:"Сплошные",o_text:"Гравировка",o_text_ph:"Имя или слово",
@@ -76,6 +79,7 @@ pr_t:"Програма рівня 1",pr_d:"Кожне заняття — нов�
 w_lamp:"Світильник",w_box:"Скринька",w_bike:"Велосипед",w_house:"Будиночок",s_none:"Не почато",s_doing:"Роблю",s_done:"Готово",s_star:"Зірка від майстра",s_self:"своя позначка",
 mk_k:"Конструктори",mk_t:"Придумай виріб <em>до заняття</em>",mk_d:"Збери модель із шарів фанери, покрути її в 3D і збережи у свої роботи — майстер подивиться й допоможе зробити її справжньою.",tab_aria:"Вибір конструктора",
 k_lamp:"Нічник",k_car:"Машинка",k_moto:"Мотоцикл",k_lamp_d:"Сцена з шарів зі світлом позаду",k_car_d:"Склеєні профілі, колеса на осях",k_moto_d:"Рама, бак і колеса зі спицями",
+k_dino:"Динозавр",k_plane:"Літак",k_tree:"Ялинка",k_dino_d:"Скелет на пазах: хребет, ребра, лапи",k_plane_d:"Крила крізь корпус, колеса на осі",k_tree_d:"Дві половинки на пазу, зірка на верхівці, світло всередині",o_ribs:"Ребер",o_tiers:"Ярусів",o_H:"Висота, мм",o_style:"Іграшки",sy_balls:"Кульки",sy_stars:"Зірки",sy_snow:"Сніжинки",o_ply:"Товщина фанери",pl_3:"3 мм",pl_2:"2 мм",ty_rex:"Тиранозавр",ty_trike:"Трицератопс",ty_stego:"Стегозавр",ty_brachio:"Брахіозавр",ty_bi:"Біплан",ty_mono:"Моноплан",ty_jet:"Реактивний",
 o_scene:"Сцена",sc_mountains:"Гори",sc_forest:"Ліс",sc_sea:"Море",sc_city:"Місто",o_layers:"Шарів",o_W:"Ширина, мм",o_L:"Довжина, мм",o_wood:"Фанера",wd_birch:"Береза",wd_walnut:"Горіх",
 o_light:"Світло",lt_warm:"Тепле",lt_moon:"Місячне",lt_rose:"Рожеве",lt_mint:"М'ятне",o_type:"Модель",ty_sedan:"Седан",ty_jeep:"Джип",ty_bus:"Автобус",ty_race:"Гоночна",ty_sport:"Спорт",ty_chopper:"Чопер",ty_cross:"Крос",
 o_wheels:"Колеса",wh_S:"Маленькі",wh_M:"Середні",wh_L:"Великі",o_wheel:"Колеса з",o_rims:"Диски",rm_spokes:"Зі спицями",rm_solid:"Суцільні",o_text:"Гравіювання",o_text_ph:"Ім'я або слово",
@@ -199,7 +203,7 @@ $("#stProg").addEventListener("keydown", e => {
 /* ---------- the builders ---------- */
 let kindNow = "lamp", P = STM.defaults("lamp"), model = null, editing = null;
 const KINDS = STM.KINDS;
-const OPT = {scene:"sc_", wood:"wd_", wheel:"wd_", light:"lt_", type:"ty_", wheels:"wh_", rims:"rm_"};
+const OPT = {scene:"sc_", wood:"wd_", wheel:"wd_", light:"lt_", type:"ty_", wheels:"wh_", rims:"rm_", style:"sy_", ply:"pl_"};
 function controls(){
   const K = KINDS[kindNow], box = $("#stCtl");
   box.innerHTML = Object.keys(K).map(k => {
@@ -210,7 +214,7 @@ function controls(){
     }
     return `<fieldset class="st-f"><legend>${esc(t("o_" + k))}</legend><div class="st-chips">${v.map(o => `<label><input type="radio" name="${k}" value="${o}"${P[k] === o ? " checked" : ""}><span>${esc(t(OPT[k] + o))}</span></label>`).join("")}</div></fieldset>`;
   }).join("") + `<label class="st-f"><span>${esc(t("o_text"))} <output id="stTc">${P.text.length}/12</output></span><input type="text" name="text" maxlength="12" autocomplete="off" spellcheck="false" placeholder="${esc(t("o_text_ph"))}" value="${esc(P.text)}"><p class="note kc-tinfo" id="stTn" aria-live="polite"></p></label>`;
-  $("#stLight").hidden = kindNow !== "lamp";
+  $("#stLight").hidden = !K.light;
 }
 $("#stCtl").addEventListener("input", e => {
   const el = e.target; if(!el.name) return;
@@ -262,7 +266,7 @@ function svgFile(m){
       return g + `<text x="${(q.x + 2).toFixed(1)}" y="${(q.y + 5).toFixed(1)}" font-family="Arial" font-size="3" fill="#0000ff">${esc(q.p.name)}</text>`;
     }).join("") + `</g>`;
   }).join("");
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<!-- Karlo_design Workshop · ${kindNow} · red = cut, black = engrave, blue = part names (do not cut). Plywood 3 mm. -->\n<svg xmlns="http://www.w3.org/2000/svg" width="${W}mm" height="${SHEET}mm" viewBox="0 0 ${W} ${SHEET}">${body}</svg>`;
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<!-- Karlo_design Workshop · ${kindNow} · red = cut, black = engrave, blue = part names (do not cut). Plywood ${P.ply || 3} mm; slots = plywood thickness. -->\n<svg xmlns="http://www.w3.org/2000/svg" width="${W}mm" height="${SHEET}mm" viewBox="0 0 ${W} ${SHEET}">${body}</svg>`;
 }
 function build(){
   model = STM.build(kindNow, P);
@@ -320,7 +324,7 @@ $("#stWorks").addEventListener("click", e => {
 /* ---------- start ---------- */
 function all(){ modeLine(); renderKids(); renderCab(); renderWorks(); controls(); lightBtn(); if(model) build(); }
 KD.onLang(all);
-const h = (location.hash.match(/make=(lamp|car|moto)/) || [])[1];
+const h = (location.hash.match(/make=(lamp|car|moto|dino|plane|tree)/) || [])[1];
 pick(h || "lamp"); all();
 document.addEventListener("kda:change", () => { modeLine(); syncCloud(); });
 })();

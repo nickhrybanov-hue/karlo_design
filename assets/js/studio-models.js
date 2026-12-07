@@ -20,7 +20,7 @@ const T = {birch:3, walnut:3};
 
 /* ======================= NIGHT LIGHT: a layered scene in a frame ======================= */
 function lamp(o){
-  const t = 3, W = o.W, H = Math.round(W * 1.18), n = o.layers, m = 9, ac = H - W / 2, ri = W / 2 - m;
+  const t = +o.ply || 3, W = o.W, H = Math.round(W * 1.18), n = o.layers, m = 9, ac = H - W / 2, ri = W / 2 - m;
   const parts = [];
   const outer = [[-W / 2, 0], [W / 2, 0], ...arc(0, ac, W / 2, 0, PI, 28)];
   /* the silhouette of layer k: front layers are low and near, back ones higher and far */
@@ -78,7 +78,7 @@ const CARS = {
   race:{h:.26, top:[[0, .25], [0, .38], [.12, .45], [.4, .55], [.5, .95], [.62, .95], [.68, .62], [.92, .7], [1, .95], [1, .25]], win:[[.47, .62], [.58, .62], [.58, .86], [.5, .86]], win2:null, wh:[.2, .8]}
 };
 function car(o){
-  const t = 3, L = o.L, P = CARS[o.type] || CARS.sedan, H = L * P.h, n = o.layers, wr = H * ({S:.26, M:.32, L:.4}[o.wheels] || .32);
+  const t = +o.ply || 3, L = o.L, P = CARS[o.type] || CARS.sedan, H = L * P.h, n = o.layers, wr = H * ({S:.26, M:.32, L:.4}[o.wheels] || .32);
   const by = wr * .55;                      /* body bottom above the axle line */
   const top = P.top.map(([x, y]) => [x * L, by + y * H]);
   const ra = wr + 3;                        /* wheel arches */
@@ -119,7 +119,7 @@ const MOTOS = {
     body:[[.34, .38], [.36, .6], [.44, .64], [.54, .62], [.58, .66], [.8, .66], [.92, .71], [.88, .6], [.72, .54], [.6, .46], [.56, .32], [.5, .28], [.4, .28]]}
 };
 function moto(o){
-  const t = 3, L = o.L, M = MOTOS[o.type] || MOTOS.sport, s = p => [p[0] * L, p[1] * L];
+  const t = +o.ply || 3, L = o.L, M = MOTOS[o.type] || MOTOS.sport, s = p => [p[0] * L, p[1] * L];
   const body = smooth(M.body.map(s), 2), parts = [];
   const axles = M.wh.map(([x, r]) => ({x:x * L, y:r * L, r:r * L * .96}));
   const [fx, fy] = s(M.fork), [ax, ay] = s(M.arm), fr = L * .026;
@@ -153,14 +153,242 @@ function moto(o){
   return {parts, extras, light:null, size:{w:L, h:hMax, d:Math.max(6 * t, bw)}, cam:{y:hMax * .45, dist:L * 2.1}};
 }
 
+/* ======================= shared joinery: slots and mortises ======================= */
+/* Kits on Etsy / eBay are held by slots, not glue: two plates cross, each cut half-way (cross-halving),
+   or a plate passes through a closed mortise. A slot is exactly as wide as the plywood. */
+const yAt = (pts, x) => {
+  for(let i = 0; i < pts.length - 1; i++){ const [x0, y0] = pts[i], [x1, y1] = pts[i + 1];
+    if(x0 !== x1 && (x - x0) * (x - x1) <= 0) return y0 + (y1 - y0) * (x - x0) / (x1 - x0); }
+  return pts[0][1];
+};
+/* replace the stretch of a polyline (ordered by x, either way) between xa and xb with new points */
+function splice(pts, xa, xb, mid){
+  const inc = pts[pts.length - 1][0] > pts[0][0], out = []; let done = false;
+  const seq = inc ? [[xa, yAt(pts, xa)], ...mid, [xb, yAt(pts, xb)]] : [[xb, yAt(pts, xb)], ...mid.slice().reverse(), [xa, yAt(pts, xa)]];
+  for(const p of pts){
+    if(p[0] > xa - 1e-6 && p[0] < xb + 1e-6){ if(!done){ out.push(...seq); done = true; } continue; }
+    if(!done && (inc ? p[0] > xb : p[0] < xa)){ out.push(...seq); done = true; }
+    out.push(p);
+  }
+  return out;
+}
+/* a slot of width w and depth a cut into an edge at x = c; dir +1 = from the bottom up, −1 = from the top down */
+function slot(pts, c, w, a, dir){
+  const xa = c - w / 2, xb = c + w / 2, ya = yAt(pts, xa), yb = yAt(pts, xb);
+  const edge = dir > 0 ? Math.max(ya, yb) : Math.min(ya, yb), end = edge + dir * a;
+  return {pts:splice(pts, xa, xb, [[xa, end], [xb, end]]), edge, end};
+}
+/* a contour through control points, eased so it is soft but passes exactly through them */
+function contour(ctrl, L, H, step){
+  const out = [];
+  for(let i = 0; i < ctrl.length - 1; i++){
+    const x0 = ctrl[i][0] * L, y0 = ctrl[i][1] * H, x1 = ctrl[i + 1][0] * L, y1 = ctrl[i + 1][1] * H, n = Math.max(1, Math.ceil((x1 - x0) / step));
+    for(let j = 0; j < n; j++){ const u = j / n, e = u * u * (3 - 2 * u); out.push([x0 + (x1 - x0) * u, y0 + (y1 - y0) * (.5 * u + .5 * e)]); }
+  }
+  const l = ctrl[ctrl.length - 1]; out.push([l[0] * L, l[1] * H]); return out;
+}
+/* a cross plate (stands across the main plate) with a slot from its top: a bar for legs or a rib */
+function crossBar(w, yBot, yTop, a, t){
+  const s = t / 2;
+  return [[-w / 2, yBot], [w / 2, yBot], [w / 2, yTop], [s, yTop], [s, yTop - a], [-s, yTop - a], [-s, yTop], [-w / 2, yTop]];
+}
+function crossRib(rx, yBot, yTop, a, t){
+  const ry = (yTop - yBot) / 2, cy = yBot + ry, d = Math.asin(Math.min(.95, (t / 2) / rx)), pts = [];
+  for(let i = 0; i <= 40; i++){ const th = PI / 2 + d + (PI * 2 - 2 * d) * i / 40; pts.push([rx * Math.cos(th), cy + ry * Math.sin(th)]); }
+  const yE = cy + ry * Math.cos(d);
+  pts.push([t / 2, yE], [t / 2, yTop - a], [-t / 2, yTop - a], [-t / 2, yE]);
+  const top = yTop - a - 4, bot = yBot + 4, holes = [];
+  if(top - bot > 6 && rx > 9){ const hr = (top - bot) / 2; holes.push(arc(0, (top + bot) / 2, 1, 0, PI * 2, 32).slice(0, -1).map(([x, y]) => [x * (rx - 4), (top + bot) / 2 + (y - (top + bot) / 2) * hr])); }
+  return {outer:pts, holes};
+}
+const star = (cx, cy, R, r, n, rot) => { const p = []; for(let i = 0; i < n * 2; i++){ const a = (rot || PI / 2) + PI * i / n, q = i % 2 ? r : R; p.push([cx + q * Math.cos(a), cy + q * Math.sin(a)]); } return p; };
+const inside = (pts, x, y) => { let c = false; for(let i = 0, j = pts.length - 1; i < pts.length; j = i++){ const [xi, yi] = pts[i], [xj, yj] = pts[j]; if((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) c = !c; } return c; };
+const edgeDist = (pts, x, y) => { let m = 1e9; for(let i = 0, j = pts.length - 1; i < pts.length; j = i++){ const [ax, ay] = pts[j], [bx, by] = pts[i], dx = bx - ax, dy = by - ay, l = dx * dx + dy * dy || 1, u = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / l)); m = Math.min(m, Math.hypot(x - ax - u * dx, y - ay - u * dy)); } return m; };
+const fits = (pts, x, y, r) => inside(pts, x, y) && edgeDist(pts, x, y) > r;
+
+/* ======================= DINOSAUR: a slot-together skeleton ======================= */
+/* spine in profile; ribs and leg bars cross it in slots; legs hang on the bars through mortises */
+const DINOS = {
+  rex:{top:[[0, .3], [.18, .355], [.38, .42], [.52, .415], [.64, .385], [.7, .43], [.77, .5], [.9, .505], [1, .455]],
+       bot:[[0, .295], [.18, .31], [.34, .3], [.5, .282], [.62, .3], [.7, .34], [.77, .37], [.85, .385], [.93, .382], [1, .43]],
+       legs:[.42], ribs:[.5, .66], eye:[.865, .465], leg:"rex", lw:.08},
+  trike:{top:[[0, .2], [.2, .26], [.45, .33], [.62, .32], [.69, .35], [.74, .46], [.8, .39], [.9, .33], [.96, .355], [1, .29]],
+       bot:[[0, .19], [.2, .175], [.4, .155], [.6, .155], [.72, .185], [.8, .2], [.9, .22], [1, .26]],
+       legs:[.3, .62], ribs:[.37, .55], eye:[.865, .3], leg:"post", lw:.075},
+  stego:{top:[[0, .2], [.15, .25], [.3, .33], [.45, .37], [.6, .34], [.75, .27], [.85, .24], [.93, .245], [1, .2]],
+       bot:[[0, .19], [.2, .2], [.35, .17], [.55, .17], [.7, .2], [.82, .205], [.93, .18], [1, .19]],
+       legs:[.33, .64], ribs:[.4, .57], eye:[.955, .215], leg:"post", lw:.07, plates:true},
+  brachio:{top:[[0, .25], [.2, .3], [.4, .38], [.55, .4], [.65, .45], [.75, .62], [.85, .78], [.93, .84], [1, .82]],
+       bot:[[0, .24], [.2, .245], [.4, .225], [.55, .24], [.64, .33], [.73, .52], [.83, .7], [.92, .765], [1, .79]],
+       legs:[.33, .56], ribs:[.39, .5], eye:[.95, .81], leg:"post", lw:.065}
+};
+function dino(o){
+  const t = +o.ply || 3, L = o.L, D = DINOS[o.type] || DINOS.rex, a = Math.max(5, L * .03), parts = [];
+  let top = contour(D.top, L, L, 2), bot = contour(D.bot, L, L, 2);
+  if(D.plates){   /* the stegosaurus plates grow out of the spine itself */
+    for(let i = 0; i < 6; i++){ const c = L * (.2 + i * .085), w = L * .06, y = yAt(top, c), hh = L * (.055 + .03 * Math.sin(PI * (i + .5) / 6));
+      top = splice(top, c - w / 2, c + w / 2, [[c - w * .2, y + hh * .7], [c, y + hh], [c + w * .2, y + hh * .7]]); }
+    for(let i = 0; i < 2; i++){ const c = L * (.05 + i * .045), y = yAt(top, c); top = splice(top, c - 3, c + 3, [[c - 2, y + L * .035]]); }
+  }
+  /* the slots in the spine, from below: legs first, then ribs spread between */
+  const rib = o.ribs, xs = D.legs.map(x => ({x:x * L, leg:true}));
+  for(let i = 0; i < rib; i++) xs.push({x:L * (D.ribs[0] + (D.ribs[1] - D.ribs[0]) * (rib > 1 ? i / (rib - 1) : .5)), leg:false});
+  const joints = xs.map(j => { const s = slot(bot, j.x, t, a, 1); bot = s.pts; return Object.assign(j, {yb:s.edge}); });
+  const outer = [...top, ...bot.slice().reverse()];
+  const eye = circle(D.eye[0] * L, D.eye[1] * L, Math.max(1.8, L * .011), 16);
+  const ex = L * .26, ey = (yAt(top, ex) + yAt(bot, ex)) / 2, es = Math.min(L * .045, (yAt(top, ex) - yAt(bot, ex)) * .55, L * .42 / Math.max(3, (o.text || "").length) * 1.5);
+  parts.push({name:"S", outer, holes:[eye], t, pos:[0, 0, -t / 2], mat:"wood", engrave:o.text ? {text:o.text, x:ex, y:ey, size:es} : null});
+  const zs = t / 2 + .8, wBar = 2 * (zs + t + 2.5), lh = Math.min(...joints.filter(j => j.leg).map(j => j.yb));
+  let n = 0, k = 0, ground = 0;
+  joints.forEach(j => {
+    if(j.leg){
+      n++;
+      const hb = Math.min(14, j.yb * .3), yTop = j.yb + 2 * a, yBot = j.yb - hb;
+      parts.push({name:"B" + n, outer:crossBar(wBar, yBot, yTop, a, t), holes:[], t, pos:[j.x - t / 2, 0, 0], rot:[0, PI / 2, 0], mat:"wood2"});
+      const h = j.yb, w = L * D.lw, up = yTop + 4 - j.yb;
+      const shape = D.leg === "rex" && n === 1
+        ? [[-w * .9, up], [w * .7, up + 1], [w * 1.1, -h * .05], [w * .35, -h * .38], [w * .55, -h * .82], [w * 1.7, -h * .9], [w * 1.75, -h], [-w * .9, -h], [-w * .55, -h * .86], [-w * .7, -h * .5], [-w * 1.1, -h * .1]]
+        : [[-w * .7, up], [w * .7, up], [w * .62, -h * .3], [w * .52, -h * .88], [w * .68, -h], [-w * .68, -h], [-w * .52, -h * .88], [-w * .62, -h * .3]];
+      const leg = smooth(shape, 2).map(([x, y]) => [j.x + x, j.yb + y]);
+      const lo = Math.min(...leg.map(p => p[1])); leg.forEach(p => { p[1] -= lo - (j.yb - h); });
+      ground = j.yb - h;
+      const mort = rect(j.x - t / 2 - .05, yBot - .05, t + .1, yTop - yBot + .1);
+      parts.push({name:"L" + n + "a", outer:leg, holes:[mort], t, pos:[0, 0, zs], mat:"wood"});
+      parts.push({name:"L" + n + "b", outer:leg, holes:[mort], t, pos:[0, 0, -zs - t], mat:"wood"});
+    }else{
+      k++;
+      const depth = Math.min(L * .11, (j.yb - lh * .2) * .6), rx = Math.max(10, L * .065);
+      const r = crossRib(rx, j.yb - depth, j.yb + 2 * a, a, t);
+      parts.push({name:"R" + k, outer:r.outer, holes:r.holes, t, pos:[j.x - t / 2, 0, 0], rot:[0, PI / 2, 0], mat:"wood2"});
+    }
+  });
+  const hMax = Math.max(...outer.map(p => p[1]));
+  return {parts, extras:[], light:null, size:{w:L, h:hMax - ground, d:wBar}, cam:{}};
+}
+
+/* ======================= AIRPLANE: wings slide through the body ======================= */
+const PLANES = {
+  bi:{top:[[0, .27], [.05, .27], [.12, .25], [.16, .15], [.4, .17], [.55, .19], [.7, .2], [.9, .18], [1, .15]],
+      bot:[[0, .1], [.2, .1], [.5, .07], [.8, .06], [.95, .08], [1, .1]], wx:.47, c:.2, S:.95, prop:true},
+  mono:{top:[[0, .27], [.05, .27], [.12, .25], [.16, .15], [.4, .17], [.55, .2], [.7, .2], [.9, .18], [1, .15]],
+      bot:[[0, .1], [.2, .1], [.5, .07], [.8, .06], [.95, .08], [1, .1]], wx:.47, c:.22, S:1.05, prop:true},
+  jet:{top:[[0, .12], [.02, .3], [.1, .3], [.22, .15], [.5, .16], [.62, .2], [.7, .215], [.8, .18], [1, .12]],
+      bot:[[0, .08], [.3, .07], [.6, .07], [.85, .09], [1, .115]], wx:.3, c:.42, S:.7, prop:false}
+};
+function plane(o){
+  const t = +o.ply || 3, L = o.L, Pp = PLANES[o.type] || PLANES.bi, parts = [], extras = [];
+  let top = contour(Pp.top, L, L, 2), bot = contour(Pp.bot, L, L, 2);
+  const wx = Pp.wx * L, c = Pp.c * L, S = Pp.S * L, range = (pts, a, b, f) => f(...pts.filter(p => p[0] >= a && p[0] <= b).map(p => p[1]));
+  const bMax = range(bot, wx, wx + c, Math.max), tMin = range(top, wx, wx + c, Math.min);
+  const wy = o.type === "mono" ? tMin - 3.5 - t : bMax + 3.5;
+  const wingShape = Pp.prop ? rrect(wx, -S / 2, c, S, c * .35) : [[wx, -S / 2], [wx + c * .28, -S / 2], [wx + c, -c * .07], [wx + c, c * .07], [wx + c * .28, S / 2], [wx, S / 2]];
+  const holes = [rect(wx - .05, wy - .05, c + .1, t + .1)], wingHoles = [], upHoles = [];
+  let uy = 0;
+  if(o.type === "bi"){
+    /* a pylon on top carries the upper wing; two struts stand between the wings */
+    uy = Math.max(...top.map(p => p[1])) + L * .07;
+    const x0 = wx + c * .1, x1 = wx + c * .9, ta = wx + c * .35, tb = wx + c * .65;
+    top = splice(top, x0, x1, [[wx + c * .25, uy], [ta, uy], [ta, uy + t], [tb, uy + t], [tb, uy], [wx + c * .75, uy]]);
+    upHoles.push(rect(ta - .05, -t / 2 - .05, tb - ta + .1, t + .1));
+    const zs = S * .36, s0 = wx + c * .3, s1 = wx + c * .7, q0 = wx + c * .4, q1 = wx + c * .6;
+    const strut = [[s0, wy + t], [q0, wy + t], [q0, wy], [q1, wy], [q1, wy + t], [s1, wy + t], [s1, uy], [q1, uy], [q1, uy + t], [q0, uy + t], [q0, uy], [s0, uy]];
+    [zs, -zs].forEach((z, i) => {
+      parts.push({name:"T" + (i + 1), outer:strut, holes:[], t, pos:[0, 0, z - t / 2], mat:"wood2"});
+      const hz = -z; wingHoles.push(rect(q0 - .05, hz - t / 2 - .05, q1 - q0 + .1, t + .1)); upHoles.push(rect(q0 - .05, hz - t / 2 - .05, q1 - q0 + .1, t + .1));
+    });
+  }
+  /* tail plane through the body */
+  const sx = L * .03, sc = L * .1, sy = range(bot, sx, sx + sc, Math.max) + 3, St = S * .38;
+  holes.push(rect(sx - .05, sy - .05, sc + .1, t + .1));
+  /* landing gear: a bar in a slot under the body, two legs on it, wheels on an axle */
+  const gx = wx + c + 6, a = 4;
+  const sl = slot(bot, gx, t, a, 1); bot = sl.pts;
+  const yb = sl.edge, hb = 9, rw = L * .055, yAx = yb - hb - rw - 3, ground = yAx - rw, zg = L * .07;
+  bot = splice(bot, L * .02, L * .1, [[L * .055, ground + rw * .6], [L * .075, ground + rw * .6]]);   /* tail skid */
+  parts.push({name:"G", outer:crossBar(2 * (zg + t + 2), yb - hb, yb + 2 * a, a, t), holes:[], t, pos:[gx - t / 2, 0, 0], rot:[0, PI / 2, 0], mat:"wood2"});
+  const gTop = yb + 2 * a + 3, legP = [[gx - 8, gTop], [gx + 8, gTop], [gx + 8, yb - hb - 3], ...arc(gx, yAx, 5.5, 0, -PI, 10), [gx - 8, yb - hb - 3]];
+  const gHoles = [rect(gx - t / 2 - .05, yb - hb - .05, t + .1, hb + 2 * a + .1), circle(gx, yAx, 2.6, 12)];
+  parts.push({name:"GLa", outer:legP, holes:gHoles, t, pos:[0, 0, zg], mat:"wood"}, {name:"GLb", outer:legP, holes:gHoles, t, pos:[0, 0, -zg - t], mat:"wood"});
+  [[zg + t + .6], [-zg - 2 * t - .6]].forEach(([z], i) => parts.push({name:"W" + (i + 1), outer:circle(0, 0, rw, 36), holes:[circle(0, 0, 2.6, 12)], t, pos:[gx, yAx, z], mat:"wheel", hub:true}));
+  extras.push({type:"axle", x:gx, y:yAx, r:2.5, len:2 * (zg + 2 * t + 3)});
+  /* nose: a tab for the propeller */
+  const yn = (yAt(top, L) + yAt(bot, L)) / 2, nose = Pp.prop ? [[L, yn + 3], [L + t + 2, yn + 3], [L + t + 2, yn - 3], [L, yn - 3]] : [];
+  const cx = wx + c + L * .05, cyT = yAt(top, cx + L * .03);
+  holes.push(rrect(cx, cyT - L * .035 - 3, L * .06, L * .035, 3));
+  const outer = [...top, ...nose, ...bot.slice().reverse()];
+  const ex = L * .3, ey = (yAt(top, ex) + yAt(bot, ex)) / 2, es = Math.min(L * .04, (yAt(top, ex) - yAt(bot, ex)) * .5, L * .3 / Math.max(3, (o.text || "").length) * 1.5);
+  parts.unshift({name:"F", outer, holes, t, pos:[0, 0, -t / 2], mat:"wood", engrave:o.text ? {text:o.text, x:ex, y:ey, size:es} : null});
+  parts.push({name:"WL", outer:wingShape, holes:wingHoles, t, pos:[0, wy, 0], rot:[-PI / 2, 0, 0], mat:"wood2"});
+  if(o.type === "bi") parts.push({name:"WU", outer:wingShape, holes:upHoles, t, pos:[0, uy, 0], rot:[-PI / 2, 0, 0], mat:"wood2"});
+  const stab = Pp.prop ? rrect(sx, -St / 2, sc, St, sc * .3) : [[sx, -St / 2], [sx + sc * .4, -St / 2], [sx + sc, -sc * .1], [sx + sc, sc * .1], [sx + sc * .4, St / 2], [sx, St / 2]];
+  parts.push({name:"H", outer:stab, holes:[], t, pos:[0, sy, 0], rot:[-PI / 2, 0, 0], mat:"wood2"});
+  if(Pp.prop){
+    const R = L * .14, hub = 5.5, pr = [];
+    for(let i = 0; i < 72; i++){ const th = PI * 2 * i / 72, r = hub + (R - hub) * Math.pow(Math.abs(Math.cos(th)), 7) * (1 + .12 * Math.sin(2 * th)); pr.push([r * Math.sin(th), r * Math.cos(th)]); }
+    parts.push({name:"P", outer:pr, holes:[rect(-t / 2 - .05, -3.05, t + .1, 6.1)], t, pos:[L + 1, yn, 0], rot:[0, PI / 2, 0], mat:"wheel"});
+  }
+  const hMax = Math.max(uy + t, ...outer.map(p => p[1]));
+  return {parts, extras, light:null, size:{w:L + 6, h:hMax - ground, d:S}, cam:{}};
+}
+
+/* ======================= CHRISTMAS TREE: two halves on a slot, a star on top ======================= */
+function tree(o){
+  const t = +o.ply || 3, H = o.H, n = o.tiers, W = H * .62, tw = Math.max(t + 10, W * .13), th = H * .1, tier = (H - th) / n, q = 4.5;
+  const ys = []; for(let i = 0; i <= n; i++) ys.push(H - i * tier);
+  const right = [];
+  for(let i = 0; i < n; i++){ const wb = W / 2 * (i + 1) / n; right.push([wb, ys[i + 1]]); if(i < n - 1) right.push([wb * .55 + W / 2 / n * .25, ys[i + 1]]); }
+  right.push([tw / 2, ys[n]], [tw / 2, 0]);
+  const y3 = H - q * (H - ys[1]) / (W / 2 / n);
+  const half = [[q, y3], ...right], left = half.slice().reverse().map(([x, y]) => [-x, y]);
+  /* A: slot from the top to the middle; B: slot from the bottom to the middle, plus a post for the star */
+  const s = t / 2, ts = 7;
+  const A = [...half, ...left, [-s, y3], [-s, H / 2], [s, H / 2], [s, y3]];
+  const B = [[q, y3], ...right.slice(0, -1), [tw / 2, 0], [s, 0], [s, H / 2], [-s, H / 2], [-s, 0], ...left.slice(1), [-q, y3]];
+  const R = Math.max(14, H * .085), rIn = R * .45, cy = y3 + R * .809 + 1.5;
+  const post = cy - rIn + ts;
+  B.push([-q, post], [q, post]);
+  /* the star with a slot from below, resting on the post */
+  const st = star(0, cy, R, rIn, 5), iv = st[5], o4 = st[4], o6 = st[6], yv = iv[1];
+  const ed = (p, x) => p[1] + (yv - p[1]) * (x - p[0]) / (0 - p[0]);
+  const starP = [...st.slice(0, 5), [-s, ed(o4, -s)], [-s, yv + ts], [s, yv + ts], [s, ed(o6, s)], ...st.slice(6)];
+  /* ornaments cut through both halves */
+  const holesFor = (outer, mirror) => {
+    const hs = [], r = Math.max(4, H * (o.style === "balls" ? .02 : .028));
+    for(let i = 0; i < n; i++){
+      const rows = i === 0 ? [.3] : tier > r * 6.5 ? [.24, .6] : [.36];
+      rows.forEach((f, ri) => {
+      const y = ys[i + 1] + tier * f, wb = W / 2 * (i + 1) / n, cnt = Math.max(1, Math.floor(wb / (r * 2.6)));
+      for(let j = -cnt; j <= cnt; j++){
+        const x = (j + ((mirror ? 1 : 0) + i + ri) % 2 * .5) * r * 2.7;
+        if(Math.abs(x) < s + r + 2.5 || !fits(outer, x, y, r + 3)) continue;
+        if(o.text && !mirror && i === n - 1 && x > 0 && y < ys[n] + tier * .5) continue;
+        hs.push(o.style === "balls" ? circle(x, y, r, 18) : o.style === "stars" ? star(x, y, r, r * .45, 5) : star(x, y, r, r * .5, 6, PI / 2 + (i % 2) * PI / 6));
+      }
+      });
+    }
+    return hs;
+  };
+  const wb = W / 2, es = Math.min(H * .05, wb * .8 / Math.max(3, (o.text || "").length) * 1.5);
+  const parts = [
+    {name:"A", outer:A, holes:holesFor(A, false), t, pos:[0, 0, -s], mat:"wood", engrave:o.text ? {text:o.text, x:wb * .5, y:ys[n] + tier * .3, size:es} : null},
+    {name:"B", outer:B, holes:holesFor(B, true), t, pos:[-s, 0, 0], rot:[0, PI / 2, 0], mat:"wood"},
+    {name:"Z", outer:starP, holes:[], t, pos:[0, 0, -s], mat:"wood2"}
+  ];
+  const glow = {warm:0xffb35c, moon:0xbcd6ff, rose:0xff9ab8, mint:0x9fffd6}[o.light] || 0xffb35c;
+  return {parts, extras:[], light:{color:glow, pos:[0, H * .3, 0]}, size:{w:W, h:cy + R, d:W}, cam:{}};
+}
+
 window.STM = {
   KINDS:{
-    lamp:{scene:["mountains", "forest", "sea", "city"], layers:[3, 7, 5], W:[120, 200, 150, 10], wood:["birch", "walnut"], light:["warm", "moon", "rose", "mint"]},
-    car:{type:["sedan", "jeep", "bus", "race"], L:[100, 200, 150, 10], layers:[4, 8, 6], wheels:["S", "M", "L"], wood:["birch", "walnut"], wheel:["walnut", "birch"]},
-    moto:{type:["sport", "chopper", "cross"], L:[120, 220, 170, 10], rims:["spokes", "solid"], wood:["birch", "walnut"], wheel:["walnut", "birch"]}
+    lamp:{scene:["mountains", "forest", "sea", "city"], layers:[3, 7, 5], W:[120, 200, 150, 10], wood:["birch", "walnut"], light:["warm", "moon", "rose", "mint"], ply:["3", "2"]},
+    car:{type:["sedan", "jeep", "bus", "race"], L:[100, 200, 150, 10], layers:[4, 8, 6], wheels:["S", "M", "L"], wood:["birch", "walnut"], wheel:["walnut", "birch"], ply:["3", "2"]},
+    moto:{type:["sport", "chopper", "cross"], L:[120, 220, 170, 10], rims:["spokes", "solid"], wood:["birch", "walnut"], wheel:["walnut", "birch"], ply:["3", "2"]},
+    dino:{type:["rex", "trike", "stego", "brachio"], L:[140, 260, 200, 10], ribs:[2, 5, 3], wood:["birch", "walnut"], ply:["3", "2"]},
+    plane:{type:["bi", "mono", "jet"], L:[140, 260, 200, 10], wood:["birch", "walnut"], wheel:["walnut", "birch"], ply:["3", "2"]},
+    tree:{style:["balls", "stars", "snow"], H:[120, 240, 180, 10], tiers:[3, 6, 4], wood:["birch", "walnut"], light:["warm", "moon", "rose", "mint"], ply:["3", "2"]}
   },
   defaults(kind){ const K = this.KINDS[kind], o = {}; for(const k in K){ const v = K[k]; o[k] = typeof v[0] === "number" ? v[2] : v[0]; } o.text = ""; return o; },
-  build(kind, o){ return kind === "lamp" ? lamp(o) : kind === "car" ? car(o) : moto(o); },
+  build(kind, o){ return ({lamp, car, moto, dino, plane, tree}[kind] || lamp)(o); },
   T
 };
 })();

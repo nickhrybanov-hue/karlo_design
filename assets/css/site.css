@@ -1987,7 +1987,7 @@ main input:not([type=checkbox]):not([type=radio]):not([type=range]):focus-visibl
 .st-tab b{font:400 22px/1.1 var(--fd)}.st-tab small{font-size:12px;line-height:1.35;color:var(--mut)}
 .st-tab.on{border-color:var(--gold);background:rgba(214,167,74,.09)}
 .st-tab:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
-@media(max-width:620px){.st-tab small{display:none}.st-tab{align-items:center;min-height:52px}.st-tab b{font-size:19px}}
+@media(max-width:620px){.st-tab small{display:none}.st-tab{align-items:center;justify-content:center;min-height:52px;padding:10px 6px}.st-tab b{font-size:17px;text-align:center;overflow-wrap:anywhere;hyphens:auto}}
 .st-builder{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,1fr);gap:clamp(16px,2.6vw,32px);margin-top:18px}
 @media(max-width:900px){.st-builder{grid-template-columns:1fr}}
 .st-stage{position:relative;aspect-ratio:4/3;border-radius:22px;overflow:hidden;background:radial-gradient(ellipse at 50% 30%,#2a2017,#0f0b08 75%);border:1px solid var(--line);touch-action:none}
