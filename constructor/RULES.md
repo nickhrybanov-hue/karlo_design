@@ -94,3 +94,8 @@ Flat laser files: `scripts/keyholder_flat.py <model.stp>` writes `output/keyhold
 - Crown piece (3 mm): contour cut with its windows + engraving of the owner's crown picture (traced, fitted to the windows, clipped to the piece). Glued on 13's crown, flush with wall 1.
 - Lions (3 mm): outer line cut, inner lines engraved. Glued on wall 1's lion silhouettes.
 - A theme with `vec` in index.json is a ready vector theme; the site does not trace it.
+
+## Farm theme (owner's mock-up)
+- `scripts/farm_theme.py MOCKUP.jpg` → `assets/data/themes/farm.json`: dark back (whole outline, joined to rear sheet 13, contour cut) + light piece 2.5 mm smaller (contour cut + engraving).
+- With a ready (vector) theme the text goes to the 2 mm front cover 16 by default; the cap is full of art.
+- Your face (farm): the visitor uploads any photo; the browser (free, nothing sent anywhere) crops it to the farmer's face oval (12.6 × 15.6 mm), levels it and dithers it to 1-bit dots, 10 px/mm. The drawn face is cut out of the engraving by the oval (`engraveNoFace`), the photo goes in its place. In the laser SVG it is an embedded 1-bit PNG clipped to the oval = raster engrave.

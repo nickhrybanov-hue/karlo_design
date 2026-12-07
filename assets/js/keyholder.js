@@ -38,7 +38,7 @@ const T = {
 en:{kick:"Karlo Production · Key holder builder",h1:"Your own <em>key holder</em>",
  lead:"The body is always the same, made of 3 mm plywood. The top changes: choose a theme, upload your own picture or let the AI draw one from a single word. Add hooks, a name and a font — we cut it in Tampere.",
  stage_alt:"3D preview of the key holder",tap_txt:"Tap where the text goes",v_3d:"3D",v_plan:"Laser sheets",loading:"Loading…",size:"Size",
- b_theme:"Theme",th_none:"No cap",th_upload:"Your picture",th_upload_d:"PNG, JPG or SVG: black drawing on white",
+ b_theme:"Theme",th_none:"No cap",th_upload:"Your picture",fc_t:"Your face",fc_d:"A photo of any size: we put the face on the farmer",fc_hint:"Move the photo with a finger so the face fills the oval. This is how the laser will engrave it.",fc_zoom:"Size",fc_light:"Brightness",fc_rm:"Remove the face",th_upload_d:"PNG, JPG or SVG: black drawing on white",
  ai_l:"Theme in one word",ai_ph:"hockey, football, cats…",ai_go:"Draw",ai_wait:"The AI is drawing… about 20 seconds",
  ai_off:"AI drawing is being set up. Upload a black-on-white picture, or write to us — we will draw the theme for you.",
  ai_err:"The AI could not draw this time. Try another word or later.",ai_rate:"Too many drawings for now. Try again in an hour.",
@@ -61,7 +61,7 @@ en:{kick:"Karlo Production · Key holder builder",h1:"Your own <em>key holder</e
 ru:{kick:"Karlo Production · Конструктор ключницы",h1:"Своя <em>ключница</em>",
  lead:"Корпус всегда один и тот же, из фанеры 3 мм. Меняется верх: выберите тему, загрузите свою картинку или попросите ИИ нарисовать её по одному слову. Добавьте крючки, надпись и шрифт — мы вырежем её в Тампере.",
  stage_alt:"3D-превью ключницы",tap_txt:"Нажми, где будет текст",v_3d:"3D",v_plan:"Листы для лазера",loading:"Загрузка…",size:"Размер",
- b_theme:"Тема",th_none:"Без шапки",th_upload:"Своя картинка",th_upload_d:"PNG, JPG или SVG: чёрный рисунок на белом",
+ b_theme:"Тема",th_none:"Без шапки",th_upload:"Своя картинка",fc_t:"Своё лицо",fc_d:"Фото любого размера: лицо встанет на фермера",fc_hint:"Подвинь фото пальцем, чтобы лицо заполнило овал. Так его и выгравирует лазер.",fc_zoom:"Размер",fc_light:"Яркость",fc_rm:"Убрать лицо",th_upload_d:"PNG, JPG или SVG: чёрный рисунок на белом",
  ai_l:"Тема одним словом",ai_ph:"хоккей, футбол, коты…",ai_go:"Нарисовать",ai_wait:"ИИ рисует… около 20 секунд",
  ai_off:"Рисование ИИ скоро подключим. Загрузите чёрно-белую картинку или напишите нам — нарисуем тему сами.",
  ai_err:"ИИ не смог нарисовать в этот раз. Попробуйте другое слово или позже.",ai_rate:"Слишком много рисунков подряд. Попробуйте через час.",
@@ -84,7 +84,7 @@ ru:{kick:"Karlo Production · Конструктор ключницы",h1:"Св�
 uk:{kick:"Karlo Production · Конструктор ключниці",h1:"Своя <em>ключниця</em>",
  lead:"Корпус завжди однаковий, з фанери 3 мм. Змінюється верх: оберіть тему, завантажте свій малюнок або попросіть ШІ намалювати його за одним словом. Додайте гачки, напис і шрифт — ми виріжемо її в Тампере.",
  stage_alt:"3D-перегляд ключниці",tap_txt:"Натисни, де буде текст",v_3d:"3D",v_plan:"Листи для лазера",loading:"Завантаження…",size:"Розмір",
- b_theme:"Тема",th_none:"Без шапки",th_upload:"Свій малюнок",th_upload_d:"PNG, JPG або SVG: чорний малюнок на білому",
+ b_theme:"Тема",th_none:"Без шапки",th_upload:"Свій малюнок",fc_t:"Своє обличчя",fc_d:"Фото будь-якого розміру: обличчя стане на фермера",fc_hint:"Посунь фото пальцем, щоб обличчя заповнило овал. Так його і вигравіює лазер.",fc_zoom:"Розмір",fc_light:"Яскравість",fc_rm:"Прибрати обличчя",th_upload_d:"PNG, JPG або SVG: чорний малюнок на білому",
  ai_l:"Тема одним словом",ai_ph:"хокей, футбол, коти…",ai_go:"Намалювати",ai_wait:"ШІ малює… близько 20 секунд",
  ai_off:"Малювання ШІ скоро підключимо. Завантажте чорно-білий малюнок або напишіть нам — намалюємо тему самі.",
  ai_err:"ШІ не зміг намалювати цього разу. Спробуйте інше слово або пізніше.",ai_rate:"Забагато малюнків поспіль. Спробуйте за годину.",
@@ -107,7 +107,7 @@ uk:{kick:"Karlo Production · Конструктор ключниці",h1:"Св�
 fi:{kick:"Karlo Production · Avainteline",h1:"Oma <em>avainteline</em>",
  lead:"Runko on aina sama, 3 mm vanerista. Yläosa vaihtuu: valitse teema, lataa oma kuva tai anna tekoälyn piirtää se yhdestä sanasta. Lisää koukut, teksti ja fontti — leikkaamme sen Tampereella.",
  stage_alt:"Avaintelineen 3D-esikatselu",tap_txt:"Napauta, mihin teksti tulee",v_3d:"3D",v_plan:"Laserlevyt",loading:"Ladataan…",size:"Koko",
- b_theme:"Teema",th_none:"Ei yläosaa",th_upload:"Oma kuva",th_upload_d:"PNG, JPG tai SVG: musta piirros valkoisella",
+ b_theme:"Teema",th_none:"Ei yläosaa",th_upload:"Oma kuva",fc_t:"Omat kasvot",fc_d:"Kuva missä koossa tahansa: kasvot tulevat maanviljelijälle",fc_hint:"Siirrä kuvaa sormella niin, että kasvot täyttävät soikion. Näin laser sen kaivertaa.",fc_zoom:"Koko",fc_light:"Kirkkaus",fc_rm:"Poista kasvot",th_upload_d:"PNG, JPG tai SVG: musta piirros valkoisella",
  ai_l:"Teema yhdellä sanalla",ai_ph:"jääkiekko, jalkapallo, kissat…",ai_go:"Piirrä",ai_wait:"Tekoäly piirtää… noin 20 sekuntia",
  ai_off:"Tekoälypiirto otetaan pian käyttöön. Lataa mustavalkoinen kuva tai kirjoita meille — piirrämme teeman.",
  ai_err:"Tekoäly ei onnistunut tällä kertaa. Kokeile toista sanaa tai myöhemmin.",ai_rate:"Liian monta piirrosta. Kokeile tunnin päästä.",
@@ -199,7 +199,7 @@ function buildModel(textGeo){
     if([6, 8, 9, 10].includes(p.n)) return;                          // hooks: added below, as many as chosen
     if([2, 3, 11].includes(p.n)) return add(respaceSlots(p, S.hooks));
     if(p.n === 7){ const st = strip(30 + S.front); return add(Object.assign({}, p, st, {size:[+st.L.toFixed(1), 30 + S.front]})); }
-    if(cap && cap.vec && cap.replace[p.n]) return add(Object.assign({}, p, {loops:cap.replace[p.n]}));
+    if(cap && cap.vec && cap.replace[p.n]) return add(Object.assign({}, p, {loops:cap.replace[p.n], dark:cap.dark.includes(p.n)}));
     if(p.n === 13 && cap && cap.back.length) return add(Object.assign({}, p, {loops:withCap(p, top13)}, {dark:true}));
     add(p, p.n === 13 ? {dark:true} : null);
   });
@@ -208,7 +208,9 @@ function buildModel(textGeo){
   /* cap pieces: glued on the front of the rear sheet's cap */
   const p13 = byN(13), zFront = p13.w0 + 3;
   if(cap && cap.vec) cap.pieces.forEach((pc, i) => { const on = byN(pc.on);
-    add({n:20 + i, id:"cap" + (i + 1), name:pc.name, t:3, axis:2, w0:on.w0 + on.t, off:ASM[pc.on], loops:pc.cut, engrave:pc.engrave}); });
+    const withFace = pc.face && FACE.url;   // the visitor's photo engraved in the oval instead of the drawn face
+    add({n:20 + i, id:"cap" + (i + 1), name:pc.name, t:3, axis:2, w0:on.w0 + on.t, off:ASM[pc.on], loops:pc.cut,
+      engrave:withFace ? pc.engraveNoFace : pc.engrave, faceImg:withFace ? Object.assign({url:FACE.url, prev:FACE.prev}, pc.face) : null}); });
   else if(cap) cap.pieces.forEach((pc, i) => add({n:20 + i, id:"cap" + (i + 1), name:"cap piece " + (i + 1), t:3, axis:2, w0:zFront, off:ASM[13],
     loops:[move(pc.cut[0], 0, top13)], engrave:pc.engrave.map(l => move(l, 0, top13))}));
   /* text */
@@ -262,6 +264,11 @@ function sheetSVG(parts, t){
     const d = ls => ls.map(l => "M" + open(l).map(T).join("L") + "Z").join("");
     out.push(`<g id="${p.id || "part" + String(p.n).padStart(2, "0")}">`);
     if(p.engrave && p.engrave.length) out.push(`<path fill="#000" fill-rule="evenodd" stroke="none" d="${d(p.engrave)}"/>`);
+    if(p.faceImg){   // photo: 1-bit picture, 10 px/mm, clipped to the oval — raster engrave
+      const F = p.faceImg, X = F.cx - b.x0 + px, Y = b.y1 - F.cy + py, cid = "face-" + (p.id || p.n);
+      out.push(`<clipPath id="${cid}"><ellipse cx="${f2(X)}" cy="${f2(Y)}" rx="${F.rx}" ry="${F.ry}"/></clipPath>`,
+        `<image href="${F.url}" x="${f2(X - F.rx)}" y="${f2(Y - F.ry)}" width="${f2(2 * F.rx)}" height="${f2(2 * F.ry)}" preserveAspectRatio="none" clip-path="url(#${cid})" style="image-rendering:pixelated"/>`);
+    }
     if(p.engraveBack && p.engraveBack.length) out.push(`<path fill="#00a000" fill-rule="evenodd" stroke="none" d="${d(p.engraveBack)}"/>`);
     out.push(`<path fill="none" stroke="#ff0000" stroke-width="0.1" d="${d(p.loops)}"/>`);
     if(p.hinge) out.push(`<path fill="none" stroke="#0000ff" stroke-width="0.1" d="${p.hinge.map(l => "M" + l.map(T).join("L")).join("")}"/>`);
@@ -279,16 +286,18 @@ function loadImage(src){
 async function setTheme(id, img){
   S.theme = id; const note = $("#khThNote"); note.textContent = "";
   $$("#khThemes .kc-opt input").forEach(i => { i.checked = i.value === id; });
-  if(id === "none"){ cap = null; return rebuild(); }
+  if(id === "none"){ cap = null; faceBox(); return rebuild(); }
   try{
     const th = THEMES.find(t => t.id === id);
     if(!img && th && th.vec){   // a ready theme drawn by the owner: replaced outlines + pieces, already laser-ready
       const v = await (vecCache[th.vec] || (vecCache[th.vec] = fetch(th.vec).then(r => r.json())));
-      cap = {vec:true, replace:v.replace, pieces:v.pieces, back:[], warnings:[]};
+      cap = {vec:true, replace:v.replace, pieces:v.pieces, dark:v.dark || [], back:[], warnings:[]};
+      faceBox();
+      if(S.place === "cap"){ S.place = "back"; const r = document.querySelector('input[name="khPlace"][value="back"]'); if(r) r.checked = true; }   // the art fills the cap: text on the big front cover
       return rebuild();
     }
     const im = img || await loadImage(th.img);
-    cap = KHT.fromImage(im);
+    cap = KHT.fromImage(im); faceBox();
     if(!cap.pieces.length){ cap = null; note.textContent = KD.t("th_empty"); }
     else if(cap.warnings.includes("small")) note.textContent = KD.t("th_small");
   }catch(e){ cap = null; note.textContent = KD.t("th_empty"); }
@@ -369,7 +378,7 @@ form.addEventListener("submit", async e => {
   try{
     const th = $("#khSum b").textContent;
     const body = {name:val("name"), phone:val("phone"), email:val("email"), street:val("street"), zip:val("zip"), city:val("city"), country:val("country"),
-      qty:Math.max(1, Math.min(500, parseInt(val("qty"), 10) || 1)), comment:[val("comment"), `Крючков: ${S.hooks}, передняя стенка ${30 + S.front} мм, надпись: ${S.text.trim() ? "«" + S.text.trim() + "» (" + S.place + ")" : "нет"}`].filter(Boolean).join("\n"),
+      qty:Math.max(1, Math.min(500, parseInt(val("qty"), 10) || 1)), comment:[val("comment"), `Крючков: ${S.hooks}, передняя стенка ${30 + S.front} мм, надпись: ${S.text.trim() ? "«" + S.text.trim() + "» (" + S.place + ")" : "нет"}${FACE.url ? ", своё лицо на фермере (растровая гравировка в SVG)" : ""}`].filter(Boolean).join("\n"),
       shape:"keyholder", shape_name:"Ключница · " + th, font:S.font, font_name:FONTS[S.font].name, wood:"birch", wood_name:"Фанера 3 мм + 2 мм",
       line1:S.text.trim() || th, line2:"", size_mm:$("#khSize").textContent, svg:bothSheets(), png:pngData(), lang:KD.lang, page:location.href, website:val("website") || ""};
     const r = await fetch(ORDER_ENDPOINT, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body:JSON.stringify(body)});
@@ -429,6 +438,78 @@ Promise.all([fetch("assets/data/keyholder_base.json").then(r => r.json()), fetch
     return first && THEMES.some(t => t.id === first) ? setTheme(first) : rebuild();
   })
   .catch(e => { console.error(e); $("#khLoad").textContent = "Error"; });
+
+/* ---------- your face on the farmer: photo -> 1-bit engraving in the oval, all in the browser ---------- */
+const FACE = {img:null, ox:0, oy:0, sc:1, sc0:1, light:0, url:"", prev:null};
+const FRES = 10, FVIEW = 20;   // engraving 10 px/mm (0.1 mm dots); the editor shows 20 px/mm
+const facePiece = () => cap && cap.pieces && cap.pieces.find(p => p.face);
+function faceBox(){ const box = $("#khFaceBox"); if(box) box.hidden = !facePiece(); }
+function faceRender(){
+  const pc = facePiece(); if(!pc || !FACE.img) return;
+  const F = pc.face, W = Math.ceil(2 * F.rx * FRES), H = Math.ceil(2 * F.ry * FRES);
+  const c = document.createElement("canvas"); c.width = W; c.height = H; const x = c.getContext("2d");
+  x.fillStyle = "#fff"; x.fillRect(0, 0, W, H);
+  const k = FRES / FACE.sc; x.setTransform(k, 0, 0, k, W / 2 - FACE.ox * k, H / 2 - FACE.oy * k); x.drawImage(FACE.img, 0, 0); x.setTransform(1, 0, 0, 1, 0, 0);
+  const d = x.getImageData(0, 0, W, H), px = d.data, g = new Float32Array(W * H), inE = new Uint8Array(W * H), vals = [];
+  for(let j = 0; j < H; j++) for(let i = 0; i < W; i++){
+    const n = j * W + i, u = (i + .5 - W / 2) / (W / 2), v = (j + .5 - H / 2) / (H / 2);
+    g[n] = .299 * px[n * 4] + .587 * px[n * 4 + 1] + .114 * px[n * 4 + 2];
+    if(u * u + v * v <= 1){ inE[n] = 1; vals.push(g[n]); }
+  }
+  vals.sort((a, b) => a - b);
+  const lo = vals[Math.floor(vals.length * .03)] || 0, hi = vals[Math.floor(vals.length * .97)] || 255, span = Math.max(20, hi - lo);
+  for(let n = 0; n < g.length; n++) g[n] = Math.max(0, Math.min(255, Math.pow(Math.max(0, Math.min(1, (g[n] - lo) / span)), .9) * 255 + FACE.light * 1.6));
+  const out = x.createImageData(W, H), pv = document.createElement("canvas"); pv.width = W; pv.height = H;
+  const px2 = pv.getContext("2d"), pd = px2.createImageData(W, H);
+  for(let j = 0; j < H; j++) for(let i = 0; i < W; i++){   // Floyd–Steinberg: black dot = burn
+    const n = j * W + i, o = g[n], b = o < 128 ? 0 : 255, e = o - b;
+    if(i + 1 < W) g[n + 1] += e * 7 / 16;
+    if(j + 1 < H){ if(i) g[n + W - 1] += e * 3 / 16; g[n + W] += e * 5 / 16; if(i + 1 < W) g[n + W + 1] += e / 16; }
+    const burn = inE[n] && !b;
+    out.data[n * 4] = out.data[n * 4 + 1] = out.data[n * 4 + 2] = burn ? 0 : 255; out.data[n * 4 + 3] = 255;
+    if(burn){ pd.data[n * 4] = 52; pd.data[n * 4 + 1] = 26; pd.data[n * 4 + 2] = 8; pd.data[n * 4 + 3] = 235; }
+  }
+  x.putImageData(out, 0, 0); px2.putImageData(pd, 0, 0);
+  FACE.url = c.toDataURL("image/png"); FACE.prev = pv;
+  faceView(pc.face);
+}
+function faceView(F){
+  const cv = $("#khFaceCv"); if(!cv || !FACE.prev) return;
+  cv.width = Math.round(2 * F.rx * FVIEW); cv.height = Math.round(2 * F.ry * FVIEW);
+  const x = cv.getContext("2d"); x.clearRect(0, 0, cv.width, cv.height);
+  x.save(); x.beginPath(); x.ellipse(cv.width / 2, cv.height / 2, cv.width / 2 - 1, cv.height / 2 - 1, 0, 0, 7); x.clip();
+  x.fillStyle = "#e8d3a8"; x.fillRect(0, 0, cv.width, cv.height); x.imageSmoothingEnabled = false; x.drawImage(FACE.prev, 0, 0, cv.width, cv.height); x.restore();
+  x.strokeStyle = "#c9a45c"; x.lineWidth = 2; x.beginPath(); x.ellipse(cv.width / 2, cv.height / 2, cv.width / 2 - 1, cv.height / 2 - 1, 0, 0, 7); x.stroke();
+}
+let faceT = 0; const faceSoon = () => { faceRender(); clearTimeout(faceT); faceT = setTimeout(rebuild, 160); };
+async function faceLoad(file){
+  const pc = facePiece(); if(!pc || !file) return;
+  const url = URL.createObjectURL(file), im = await loadImage(url);
+  // big photos are scaled down once: enough for a 13 mm face
+  const m = Math.min(1, 1600 / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement("canvas");
+  c.width = Math.round(im.naturalWidth * m); c.height = Math.round(im.naturalHeight * m); c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
+  FACE.img = c; FACE.light = 0; $("#khFaceL").value = 0; $("#khFaceZ").value = 1;
+  const F = pc.face; let fx = c.width / 2, fy = c.height * .42, fw = Math.min(c.width, c.height) * .42;
+  try{   // the browser's own face finder, where it has one (free, on the device)
+    if("FaceDetector" in window){ const f = (await new window.FaceDetector({fastMode:true, maxDetectedFaces:1}).detect(c))[0];
+      if(f){ const bx = f.boundingBox; fx = bx.x + bx.width / 2; fy = bx.y + bx.height * .45; fw = bx.width * 1.05; } }
+  }catch(e){}
+  FACE.ox = fx; FACE.oy = fy; FACE.sc0 = FACE.sc = fw / (2 * F.rx);
+  $("#khFaceEd").hidden = false; faceSoon();
+}
+$("#khFace").addEventListener("change", e => { const f = e.target.files && e.target.files[0]; if(f) faceLoad(f).catch(() => {}); e.target.value = ""; });
+$("#khFaceZ").addEventListener("input", e => { if(!FACE.img) return; FACE.sc = FACE.sc0 / +e.target.value; faceSoon(); });
+$("#khFaceL").addEventListener("input", e => { FACE.light = +e.target.value; faceSoon(); });
+$("#khFaceRm").addEventListener("click", () => { FACE.img = null; FACE.url = ""; FACE.prev = null; $("#khFaceEd").hidden = true; rebuild(); });
+(() => {
+  const cv = $("#khFaceCv"); let drag = null;
+  cv.addEventListener("pointerdown", e => { if(!FACE.img) return; drag = {x:e.clientX, y:e.clientY}; cv.setPointerCapture(e.pointerId); });
+  cv.addEventListener("pointermove", e => {
+    if(!drag) return; const r = cv.getBoundingClientRect(), mm = (cv.width / r.width) / FVIEW;
+    FACE.ox -= (e.clientX - drag.x) * mm * FACE.sc; FACE.oy -= (e.clientY - drag.y) * mm * FACE.sc; drag = {x:e.clientX, y:e.clientY}; faceSoon();
+  });
+  const end = () => { drag = null; }; cv.addEventListener("pointerup", end); cv.addEventListener("pointercancel", end);
+})();
 
 function setPlace(pl){
   if(!PLACES.includes(pl)) return;
