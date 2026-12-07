@@ -3,13 +3,14 @@
 The constructor for laser-cut products. It will later be connected to the «Я создатель» section of the site.
 
 ## Material
-- Plywood 3 mm and 2 mm. Laser cutting and engraving.
-- Which part is cut from which thickness: to be confirmed by the owner (from the full 3D model of the key holder).
+- The workshop uses plywood 3 mm and 2 mm. Laser cutting and engraving.
+- The key holder is made entirely of 3 mm plywood: every part, no exceptions (confirmed by the owner).
 
 ## Base template from the owner's 3D model (`Шаблон_Ключница.stp`, Autodesk Inventor 2024)
-15 solids. Thickness measured between the two big faces; part roles are a first guess, to be confirmed by the owner.
+15 solids. Thickness in the model was measured between the two big faces; part roles are a first guess, to be confirmed by the owner.
+Real thickness of every part is 3 mm (owner). The model has parts at 2.9, 4.0 and 1.0 mm: when making laser files, all of them are cut as 3 mm (slots and tabs sized for 3 mm).
 
-| # | Inventor name | Size, mm | Thickness | Guessed role |
+| # | Inventor name | Size, mm | Thickness in the model | Guessed role |
 |---|---|---|---|---|
 | 1 | (Деталь14?) | 270 × 90 | 4.0 mm | back plate |
 | 2, 3 | (Деталь15, Деталь15_1?) | 250 × 60 | 2.9 mm | two parallel walls |
@@ -21,7 +22,7 @@ The constructor for laser-cut products. It will later be connected to the «Я �
 | 13 | Деталь22 | 270 × 90 | 1.0 mm | thin sheet behind the back plate |
 | 14, 15 | Деталь23 ×2 | 45 × 25 | 3.0 mm | wall hangers |
 
-Open questions: no part is 2 mm in this model; part 1 is 4 mm and part 13 is 1 mm — real thicknesses or to be changed to 3 / 2 mm?
+Open questions: the roles of the parts; where the theme cap is attached.
 
 ## First product: wall key holder
 - The base is always the same.
