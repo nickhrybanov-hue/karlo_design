@@ -129,7 +129,7 @@ export async function settings(env: Env): Promise<Settings>{
     mode:(["on", "standby", "off"].includes(m.mode) ? m.mode : "on") as Settings["mode"],
     voice_enabled:m.voice_enabled === "1", voice_id:m.voice_id || "", calls_enabled:m.calls_enabled === "1",
     work_hours:j(m.work_hours, {tz:"Europe/Helsinki", days:[1, 2, 3, 4, 5], from:"10:00", to:"18:00"}),
-    owner_timeout_min:+m.owner_timeout_min || 120, daily_budget_usd:+m.daily_budget_usd || 5,
+    owner_timeout_min:+m.owner_timeout_min || 120, daily_budget_usd:m.daily_budget_usd != null && m.daily_budget_usd !== "" && isFinite(+m.daily_budget_usd) ? +m.daily_budget_usd : 5,
     contacts:j(m.contacts, {}),
   };
 }
@@ -138,7 +138,8 @@ export function workingNow(s: Settings, t = new Date()){
   const g = (k: string) => parts.find(p => p.type === k)?.value || "";
   const wd = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].indexOf(g("weekday"));
   const hm = g("hour") + ":" + g("minute");
-  return s.work_hours.days.includes(wd === 0 ? 7 : wd) && hm >= s.work_hours.from && hm < s.work_hours.to;
+  return s.work_hours.days.includes(wd) &&   /* 0 = Sunday … 6 = Saturday, as in the admin panel */
+     hm >= s.work_hours.from && hm < s.work_hours.to;
 }
 export function localTime(s: Settings, t = new Date()){
   return new Intl.DateTimeFormat("ru-RU", {timeZone:s.work_hours.tz, dateStyle:"full", timeStyle:"short"}).format(t);

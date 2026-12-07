@@ -63,17 +63,21 @@ console.log("6. Заявка: карточка → согласие → номе
 const S6 = sid(); let orderId;
 { const r = await chat(S6, "Оформи заказ брелока"); const o = r.events.find(e => e.ev === "order");
   ok(o && o.data.order.what, "карточка заявки показана клиенту"); orderId = o?.data.order.id;
-  const no = await fetch(W + "/api/order", {method:"POST", headers:{"Content-Type":"application/json", Origin:ORIGIN}, body:JSON.stringify({sid:S6, id:orderId, consent:false})});
+  const no = await fetch(W + "/api/order", {method:"POST", headers:{"Content-Type":"application/json", Origin:ORIGIN, "CF-Connecting-IP":IP}, body:JSON.stringify({sid:S6, id:orderId, consent:false})});
   ok(no.status === 400, "без согласия не отправляется");
-  const yes = await (await fetch(W + "/api/order", {method:"POST", headers:{"Content-Type":"application/json", Origin:ORIGIN}, body:JSON.stringify({sid:S6, id:orderId, consent:true, lang:"ru"})})).json();
+  const yes = await (await fetch(W + "/api/order", {method:"POST", headers:{"Content-Type":"application/json", Origin:ORIGIN, "CF-Connecting-IP":IP}, body:JSON.stringify({sid:S6, id:orderId, consent:true, lang:"ru"})})).json();
   ok(/^KD-\d{4}-\d{4}$/.test(yes.number || ""), "номер заявки " + yes.number);
   await sleep(1500);
   const em = sent().filter(l => l.path === "/emails").at(-1), wa = sent().filter(l => /\/messages$/.test(l.path) && l.path.includes("v21")).at(-1);
   ok(em && em.body.subject.includes(yes.number) && em.body.reply_to?.includes("maria@example.com") && /История разговора/.test(em.body.html), "письмо мастеру: номер, reply-to клиента, история");
   ok(wa && JSON.stringify(wa.body).includes(yes.number), "WhatsApp мастеру");
   const ord = await adm("order/" + orderId); ok(ord.order?.email_status === "sent" && ord.order?.wa_status === "sent", "статусы доставки записаны");
-  const again = await (await fetch(W + "/api/order", {method:"POST", headers:{"Content-Type":"application/json", Origin:ORIGIN}, body:JSON.stringify({sid:S6, id:orderId, consent:true})})).json();
+  const again = await (await fetch(W + "/api/order", {method:"POST", headers:{"Content-Type":"application/json", Origin:ORIGIN, "CF-Connecting-IP":IP}, body:JSON.stringify({sid:S6, id:orderId, consent:true})})).json();
   ok(again.number === yes.number, "повторная отправка не создаёт дубль"); }
+{ const s2 = sid(); const r = await chat(s2, "Оформи заказ брелока"); const id2 = r.events.find(e => e.ev === "order")?.data.order.id;
+  const sendO = () => fetch(W + "/api/order", {method:"POST", headers:{"Content-Type":"application/json", Origin:ORIGIN, "CF-Connecting-IP":IP}, body:JSON.stringify({sid:s2, id:id2, consent:true})}).then(x => x.json());
+  const [a1, a2] = await Promise.all([sendO(), sendO()]);
+  ok(a1.number && a1.number === a2.number, "две одновременные отправки — один номер", a1.number + " / " + a2.number); }
 
 console.log("7. Вопрос мастеру → ответ в WhatsApp (reply) → Карло продолжает");
 const S7 = sid();
@@ -112,6 +116,11 @@ console.log("10. Мастер подключается к разговору");
   ok(sent().filter(l => l.path === "/v1/messages").length === before, "модель не вызвана");
   await adm(`conv/${c.id}/say`, {text:"Да, я здесь!"}); const ev = await events(s);
   ok(ev.events.some(e => e.type === "owner_message" && e.text === "Да, я здесь!"), "сообщение мастера дошло до клиента");
+  const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==", "base64");
+  const fd = new FormData(); fd.append("sid", s); fd.append("file", new Blob([png], {type:"image/png"}), "a.png");
+  const up = await (await fetch(W + "/api/upload", {method:"POST", body:fd, headers:{Origin:ORIGIN}})).json();
+  await chat(s, "", {attachments:[up.id]}); const cv = await adm("conv/" + c.id);
+  ok(cv.messages.some(m => m.role === "user" && m.images?.length), "фото без текста в live-режиме дошло до мастера");
   await adm(`conv/${c.id}/live`, {on:false}); await chat(s, "Спасибо");
   const req = sent().filter(l => l.path === "/v1/messages").at(-1);
   ok(req.body.messages.some(m => m.role === "system" && /мастер сам писал клиенту[\s\S]*Да, я здесь/.test(m.content)), "Карло знает, что писал мастер"); }
@@ -138,6 +147,8 @@ console.log("12. Защита: prompt-injection/отказ, неверный в�
   let st = 0; for(let i = 0; i < 32; i++){ const x = await fetch(W + "/api/chat", {method:"POST", headers:{"Content-Type":"application/json", Origin:ORIGIN, "CF-Connecting-IP":IP.replace(/1$/, "9")}, body:JSON.stringify({sid:sid(), text:"hi", turnstile:"good-token"})}); st = x.status; await x.text(); if(st === 429) break; }
   ok(st === 429, "лимит запросов с одного IP"); }
 
+{ await adm("settings", {daily_budget_usd:0}); const ov = await adm("overview"); ok(ov.settings.daily_budget_usd === 0, "бюджет 0 сохраняется как 0");
+  const r = await chat(sid(), "Привет"); ok(/наговорился|WhatsApp/.test(r.text), "при бюджете 0 модель не вызывается", r.text); await adm("settings", {daily_budget_usd:5}); }
 console.log("13. GDPR: удаление и экспорт");
 { const ex = await fetch(W + "/admin/api/conv/1/export", {headers:ADMIN}); ok(ex.ok && (await ex.json()).messages, "экспорт разговора (админ)");
   const r = await fetch(W + "/api/forget", {method:"POST", headers:{"Content-Type":"application/json", Origin:ORIGIN}, body:JSON.stringify({sid:S5})});

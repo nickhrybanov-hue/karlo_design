@@ -187,10 +187,12 @@ export async function chatTurn(c: Ctx, input: {text:string; attachments:string[]
   const remember = async (role: string, api: unknown, ui: unknown) => { await addMessage(env, conv.id, role, api, ui);
     const r = await env.DB.prepare("SELECT MAX(id) id FROM messages WHERE conv_id = ?").bind(conv.id).first<{id:number}>(); added.push(r!.id); };
 
+  let delivered: number[] = [];
+  const markDelivered = async () => { if(delivered.length) await env.DB.prepare(`UPDATE owner_questions SET delivered = 1 WHERE id IN (${delivered.join(",")})`).run(); delivered = []; };
   if(input.resume){
     const ans = (await env.DB.prepare("SELECT id, question, answer FROM owner_questions WHERE conv_id = ? AND status = 'answered' AND delivered = 0 ORDER BY id").bind(conv.id).all<{id:number; question:string; answer:string}>()).results;
     if(!ans.length) return;
-    await env.DB.prepare(`UPDATE owner_questions SET delivered = 1 WHERE id IN (${ans.map(a => a.id).join(",")})`).run();
+    delivered = ans.map(a => a.id);   /* marked delivered once Karlo's answer is saved (or the turn is refused) */
     const u = [{type:"text", text:"(Клиент в чате и ждёт ответа мастера.)"}];
     const s = ans.map(a => `ОТВЕТ МАСТЕРА на вопрос #Q${a.id} («${a.question}»): ${a.answer}\nКлиент уже видит этот ответ в чате. Продолжи разговор с учётом ответа: коротко объясни, что это значит для клиента, и предложи следующий шаг. Не повторяй ответ дословно.`).join("\n\n");
     await remember("user", u, null); messages.push({role:"user", content:u});
@@ -232,6 +234,7 @@ export async function chatTurn(c: Ctx, input: {text:string; attachments:string[]
     }
     await addUsage(env, msg.usage as any);
     if(msg.stop_reason === "refusal"){
+      await markDelivered();      /* the visitor already sees the master's answer; do not loop on it */
       /* never keep a refused turn: remove this turn's rows so the history stays clean */
       if(added.length) await env.DB.prepare(`UPDATE messages SET api = NULL WHERE id IN (${added.join(",")})`).run();
       await sse(started ? "break" : "state", {}); await sse("text", {delta:SAY.refusal[lang]}); await sse("state", {face:"sorry"});
@@ -240,6 +243,7 @@ export async function chatTurn(c: Ctx, input: {text:string; attachments:string[]
     }
     const text = msg.content.filter((b: any) => b.type === "text").map((b: any) => b.text).join("");
     await remember("assistant", msg.content, text ? {role:"karlo", text} : null);
+    await markDelivered();
     messages.push({role:"assistant", content:msg.content});
     if(started) first = false;
     const calls = msg.content.filter((b: any) => b.type === "tool_use") as Anthropic.Beta.BetaToolUseBlock[];

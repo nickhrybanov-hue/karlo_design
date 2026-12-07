@@ -49,7 +49,7 @@ async function accessUser(req: Request, env: Env): Promise<string | null>{
 const SEC = {"X-Frame-Options":"DENY", "Referrer-Policy":"no-referrer", "X-Content-Type-Options":"nosniff", "Cache-Control":"no-store"};
 
 export async function admin(req: Request, env: Env, ctx: ExecutionContext): Promise<Response>{
-  const url = new URL(req.url), p = url.pathname, base = env.PUBLIC_URL || url.origin;
+  const url = new URL(req.url), p = url.pathname, base = (env.PUBLIC_URL || url.origin).replace(/\/+$/, "");
   if(p === "/admin" || p === "/admin/"){
     if(!integrations(env).admin) return new Response("Админ-панель не подключена: настройте Cloudflare Access (см. docs/karlo-ai-setup.md).", {status:503, headers:{"Content-Type":"text/plain; charset=utf-8", ...SEC}});
     if(env.ENVIRONMENT !== "dev" && !await accessUser(req, env)) return new Response("forbidden", {status:403, headers:SEC});

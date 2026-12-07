@@ -243,34 +243,40 @@ $(".kai-ph input").addEventListener("change", async e => {
 });
 
 /* ---------- Turnstile (only if the server asks for it) ---------- */
-let tsToken = "", tsReady = null;
+let tsToken = "", tsReady = null, tsWidget = null, tsRes = null;
+/* a token works once: after it is used the widget is reset, so a new conversation ("Start again") gets a fresh one */
 function turnstile(){
   if(!conf.turnstile) return Promise.resolve("");
   if(tsToken) return Promise.resolve(tsToken);
-  if(!tsReady) tsReady = new Promise(res => {
+  if(tsReady) return tsReady;
+  tsReady = new Promise(res => {
+    tsRes = tok => { tsRes = null; if(tok) tsToken = tok; else tsReady = null; res(tok || ""); };
+    setTimeout(() => { if(tsRes) tsRes(""); }, 15000);      /* never hang the chat: the server then answers 403 and the visitor gets the WhatsApp link */
+    if(tsWidget != null && window.turnstile){ window.turnstile.reset(tsWidget); return; }
     window.__kaiTs = () => {
       const box = document.createElement("div"); box.className = "kai-ts"; P.appendChild(box);
-      window.turnstile.render(box, {sitekey:conf.turnstile, appearance:"interaction-only", callback:tok => { tsToken = tok; res(tok); }, "error-callback":() => res("")});
+      tsWidget = window.turnstile.render(box, {sitekey:conf.turnstile, appearance:"interaction-only", callback:tok => tsRes && tsRes(tok), "error-callback":() => tsRes && tsRes("")});
     };
-    const s = document.createElement("script"); s.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=__kaiTs"; s.async = true;
-    s.onerror = () => { tsReady = null; res(""); }; document.head.appendChild(s);
-    setTimeout(() => { if(!tsToken){ tsReady = null; res(""); } }, 15000);      /* never hang the chat: the server then answers 403 and the visitor gets the WhatsApp link */
+    if(window.turnstile) window.__kaiTs();
+    else { const sc = document.createElement("script"); sc.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=__kaiTs"; sc.async = true; sc.onerror = () => tsRes && tsRes(""); document.head.appendChild(sc); }
   });
   return tsReady;
 }
+function tsUsed(){ tsToken = ""; tsReady = null; }
 
 /* ---------- talking ---------- */
-let busy = false;
+let busy = false, resumeLater = false;
 async function send(text, opts){
   text = String(text || "").trim(); opts = opts || {};
-  if((!text && !attach.length && !opts.resume) || busy) return;
+  if(busy){ if(opts.resume) resumeLater = true; else voiceEnd(opts, false); return; }
+  if(!text && !attach.length && !opts.resume) return;
   if(API && conf.mode === "loading") await loadConf();
   const imgs = attach.map(a => a.url), ids = attach.map(a => a.id);
   attach = []; ATT.innerHTML = ""; ATT.hidden = true;
   if(!opts.silent) bubble({role:"user", text, images:imgs});
   if(!API || conf.mode !== "on" || conf.owner_live && opts.resume){
     if(opts.resume) return;
-    bubble({role:"karlo", text:t(conf.mode === "standby" ? "standby_t" : "off_t"), wa:text || true}); mood("sorry"); setTimeout(() => mood("idle"), 2200); return;
+    bubble({role:"karlo", text:t(conf.mode === "standby" ? "standby_t" : "off_t"), wa:text || true}); mood("sorry"); setTimeout(() => mood("idle"), 2200); voiceEnd(opts, false); return;
   }
   busy = true; root.classList.add("busy"); mood("think");
   let b = null, acc = "", spoken = "";
@@ -278,9 +284,9 @@ async function send(text, opts){
     const tok = await turnstile();
     const r = await fetch(API + "/api/chat", {method:"POST", headers:{"Content-Type":"application/json", "Accept":"text/event-stream"},
       body:JSON.stringify({sid, text, resume:!!opts.resume, attachments:ids, lang:lang(), page:location.pathname.split("/").pop() || "index.html", turnstile:tok, voice:!!opts.voice})});
-    if(r.status === 429){ bubble({role:"karlo", text:t("limit"), wa:text}); mood("sorry"); return; }
+    if(r.status === 429){ bubble({role:"karlo", text:t("limit"), wa:text}); mood("sorry"); voiceEnd(opts, false); return; }
     if(!r.ok || !r.body) throw new Error("HTTP " + r.status);
-    tsToken = "";
+    tsUsed();
     const rd = r.body.getReader(), dec = new TextDecoder(); let buf = "";
     for(;;){
       const {value, done} = await rd.read(); if(done) break;
@@ -304,10 +310,16 @@ async function send(text, opts){
     spoken += acc;
     if(faces[0] && faces[0].state === "think") mood("idle");
     if(opts.voice && spoken && window.KarloVoice) window.KarloVoice.speak(spoken, lang());
+    else voiceEnd(opts, true);
   }catch(e){
-    bubble({role:"karlo", text:t("err"), wa:text}); mood("sorry"); setTimeout(() => mood("idle"), 2500);
-  }finally{ busy = false; root.classList.remove("busy"); }
+    bubble({role:"karlo", text:t("err"), wa:text}); mood("sorry"); setTimeout(() => mood("idle"), 2500); voiceEnd(opts, false);
+  }finally{
+    busy = false; root.classList.remove("busy");
+    if(resumeLater){ resumeLater = false; setTimeout(() => send("", {silent:true, resume:true}), 0); }
+  }
 }
+/* a voice message that got no spoken answer: keep listening (ok) or stop the voice mode (error) */
+function voiceEnd(opts, ok){ if(opts.voice && window.KarloVoice) ok ? window.KarloVoice.done() : window.KarloVoice.stop(); }
 
 /* the master's answers and his live messages (polled) */
 let pending = false, pollT = 0, lastEv = LS("kai_ev") || "0";
@@ -343,7 +355,8 @@ async function open(){
     loaded = true; render([]);
     await loadConf();
     if(API && conf.mode !== "off"){
-      try{ const j = await api("/api/history?sid=" + encodeURIComponent(sid), {method:"GET", headers:{}}); if(j && j.messages) render(j.messages); pending = !!(j && j.pending); }catch(e){}
+      try{ const j = await api("/api/history?sid=" + encodeURIComponent(sid), {method:"GET", headers:{}}); if(j && j.messages) render(j.messages); pending = !!(j && j.pending);
+        if(j && j.last_event != null && +j.last_event > +lastEv){ lastEv = String(j.last_event); LS("kai_ev", lastEv); } }catch(e){}
     }
   }
   poll(); vv();

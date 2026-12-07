@@ -91,10 +91,11 @@ async function route(req: Request, env: Env, ctx: ExecutionContext, url: URL): P
       try{
         const mode = !I.ai || !I.storage ? "off" : s.mode;
         if(conv.owner_live){
-          if(!b.resume && text){
-            await addMessage(env, conv.id, "user", [{type:"text", text}], {role:"user", text, uploads:atts});
+          if(!b.resume && (text || atts.length)){
+            await addMessage(env, conv.id, "user", [{type:"text", text:text || "(фото)"}], {role:"user", text, uploads:atts});
             await env.DB.prepare("UPDATE conversations SET unread = unread + 1 WHERE id = ?").bind(conv.id).run();
-            ctx.waitUntil(whatsappOwner(env, `KARLO · клиент (разговор #C${conv.id}) пишет: ${text}\nОтветьте в админ-панели: ${base}/admin`).catch(() => {}));
+            const what = (text ? text : "") + (atts.length ? `${text ? " " : ""}[фото: ${atts.length}]` : "");
+            ctx.waitUntil(whatsappOwner(env, `KARLO · клиент (разговор #C${conv.id}) пишет: ${what}\nОтветьте в админ-панели: ${base}/admin`).catch(() => {}));
           }
           await sse("mode", {owner_live:true});
         }else if(mode !== "on"){
@@ -176,10 +177,14 @@ async function route(req: Request, env: Env, ctx: ExecutionContext, url: URL): P
     if(!o) return json({error:"not found"}, 404);
     if(o.status !== "draft") return json({number:o.number});
     const d = JSON.parse(o.data || "{}"); if(!d.what || !d.contact) return json({error:"incomplete"}, 400);
+    const t = now();
+    /* claim the draft first: a second click / tab gets the existing number, never a second one */
+    const claim = await env.DB.prepare("UPDATE orders SET status = 'new', submitted = ?, updated = ?, consent = 1 WHERE id = ? AND status = 'draft'").bind(t, t, o.id).run();
+    if(!claim.meta.changes){ await new Promise(r => setTimeout(r, 300)); const x = await env.DB.prepare("SELECT number FROM orders WHERE id = ?").bind(o.id).first<{number:string | null}>(); return json({number:x?.number || null}); }
     const year = new Date().getUTCFullYear();
     const c = await env.DB.prepare("INSERT INTO counters(name, value) VALUES (?, 1) ON CONFLICT(name) DO UPDATE SET value = value + 1 RETURNING value").bind("order-" + year).first<{value:number}>();
-    const number = `KD-${year}-${String(c!.value).padStart(4, "0")}`, t = now();
-    await env.DB.prepare("UPDATE orders SET number = ?, status = 'new', submitted = ?, updated = ?, consent = 1 WHERE id = ?").bind(number, t, t, o.id).run();
+    const number = `KD-${year}-${String(c!.value).padStart(4, "0")}`;
+    await env.DB.prepare("UPDATE orders SET number = ? WHERE id = ?").bind(number, o.id).run();
     const email = /[^\s@]+@[^\s@]+\.[^\s@]+/.exec(d.contact)?.[0] || null;
     await env.DB.prepare("UPDATE conversations SET client_email = COALESCE(?, client_email), status = 'order' WHERE id = ?").bind(email, conv.id).run();
     o.number = number;

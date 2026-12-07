@@ -157,6 +157,7 @@ function end(){
   if(o && o.faces[0] && o.faces[0].state !== "speak") mood("idle");
 }
 function stop(){ stopSpeaking(); end(); mood("idle"); }
+function done(){ after(speakingGen); }
 
 /* tap = conversation; press and hold = push-to-talk */
 function bind(btn){
@@ -176,5 +177,5 @@ function toggle(opts){
   ac(); mode = "talk"; note(tx("listen")); listen();
 }
 
-window.KarloVoice = {init, toggle, speak, stop, active:() => !!mode || !!playing, _viseme:viseme, _sentences:sentences};
+window.KarloVoice = {init, toggle, speak, stop, done, active:() => !!mode || !!playing, _viseme:viseme, _sentences:sentences};
 })();
