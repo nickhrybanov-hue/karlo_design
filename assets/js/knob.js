@@ -72,15 +72,36 @@ function unlock(){
 }
 ["touchstart", "touchend", "pointerdown", "pointerup", "mousedown", "click", "keydown"].forEach(ev => document.addEventListener(ev, unlock, {passive:true, capture:true}));
 
-let lastClick = 0, variant = 0;
+/* Sounds never queue up: a click that cannot start right now is skipped, and letting go of the knob
+   silences everything at once — no tail of late clicks after the hand stops. */
+let lastClick = 0, variant = 0, epoch = 0;
+const live = new Set();
+players.forEach(p => { p.busy = false; p.addEventListener("ended", () => { p.busy = false; }); });
 function click(){
-  const now = performance.now(); if(now - lastClick < 38) return;      /* a fast spin: one click per 38 ms at most */
+  const now = performance.now();
+  const web = ac && ac.state === "running";
+  if(now - lastClick < (web ? 38 : 75)) return;           /* fast spin: at most one click per 38 ms (75 ms on the fallback) */
   lastClick = now; variant = (variant + 1 + (Math.random() * 2 | 0)) % 3;
-  if(ac && ac.state === "running"){
+  if(web){
     const s = ac.createBufferSource(); s.buffer = bufs[variant]; s.playbackRate.value = .96 + Math.random() * .08;
-    s.connect(ac.destination); s.start(); return;
+    s.connect(ac.destination); s.at = now; s.onended = () => live.delete(s); live.add(s); s.start(); return;
   }
-  const p = players[(pi++) % players.length]; try{ p.currentTime = 0; const r = p.play(); r && r.catch && r.catch(() => {}); }catch(e){}
+  const p = players.find(x => !x.busy || now - (x.reqAt || 0) > 600); if(!p) return;    /* every player busy: skip, never queue */
+  const my = epoch; p.busy = true; p.reqAt = now;
+  try{
+    p.currentTime = 0; const r = p.play();
+    const late = setTimeout(() => { if(p.busy && p.paused){ p.busy = false; } }, 160);
+    if(r && r.then) r.then(() => { clearTimeout(late); if((my !== epoch && now < quietFrom - 300) || performance.now() - now > 400){ p.pause(); p.currentTime = 0; p.busy = false; } else setTimeout(() => { p.busy = false; }, 70); },
+                         () => { clearTimeout(late); p.busy = false; });
+  }catch(e){ p.busy = false; }
+}
+let quietFrom = 0;
+function silence(){
+  epoch++; const now = performance.now(); quietFrom = now;
+  /* the click of the very last step (asked < 300 ms ago) may finish; everything older is cut */
+  live.forEach(s => { if(now - s.at > 60){ try{ s.stop(); }catch(e){} live.delete(s); } });
+  players.forEach(p => { if(now - (p.reqAt || 0) > 300){ if(!p.paused){ try{ p.pause(); p.currentTime = 0; }catch(e){} } p.busy = false; } });
+  try{ if(canVibrate) navigator.vibrate(0); }catch(e){}
 }
 /* vibration: Android; an iPhone with iOS 18+ ticks when a «switch» checkbox flips */
 const isIOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
@@ -97,7 +118,7 @@ function buzz(){
 }
 
 /* ---------- state, drawn once per frame ---------- */
-let angle = 0, step = 0, shown = -1, lit = -1, raf = 0, drag = null, snapT = 0, center = null;
+let angle = 0, step = 0, shown = -1, lit = -1, raf = 0, drag = null, snapT = 0, center = null, quiet = null;
 function show(i){
   if(i === shown) return;
   if(shown >= 0){ figs[shown].classList.remove("on"); figs[shown].setAttribute("aria-hidden", "true"); }
@@ -108,7 +129,8 @@ function frame(){
   raf = 0;
   rotor.style.transform = `rotate(${angle.toFixed(2)}deg)`;
   const s = Math.round(angle / STEP);
-  if(s !== step){ step = s; click(); buzz(); }
+  if(s !== step){ step = s; if(quiet === null) { click(); buzz(); } }
+  quiet = null;
   show(((step % N) + N) % N);
   const l = ((step % marks.length) + marks.length) % marks.length;
   if(l !== lit){ if(lit >= 0) marks[lit].classList.remove("lit"); marks[l].classList.add("lit"); lit = l; }
@@ -133,7 +155,7 @@ knob.addEventListener("pointermove", e => {
   if(knob.classList.contains("snap")) knob.classList.remove("snap");
   draw();
 });
-const end = () => { if(!drag) return; drag = null; knob.classList.remove("grab"); snap(); };
+const end = () => { if(!drag) return; drag = null; knob.classList.remove("grab"); silence(); const was = step; snap(); quiet = was; };
 knob.addEventListener("pointerup", end); knob.addEventListener("pointercancel", end);
 knob.addEventListener("wheel", e => { e.preventDefault(); unlock(); turn(Math.sign(e.deltaY || e.deltaX) * STEP); snap(); }, {passive:false});
 knob.addEventListener("keydown", e => {
