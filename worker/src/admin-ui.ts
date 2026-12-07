@@ -10,7 +10,8 @@ header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:14px;
 header b{font:500 22px Georgia,serif;letter-spacing:.02em}header b i{color:var(--gold);font-style:normal}
 nav{display:flex;gap:4px;flex-wrap:wrap}nav a{padding:6px 12px;border-radius:99px;text-decoration:none;color:var(--mut)}nav a.on{background:var(--card);color:var(--ww)}
 nav a .n{display:inline-block;min-width:18px;margin-left:4px;padding:0 5px;border-radius:9px;background:var(--gold);color:#140f08;font-size:11px;text-align:center}
-#mode{margin-left:auto}main{max-width:1180px;margin:0 auto;padding:18px}
+#mode{margin-left:auto;width:auto;max-width:100%}
+@media(max-width:700px){nav{order:3;width:100%;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}nav a{white-space:nowrap}#mode{margin-left:auto}header{gap:10px}}main{max-width:1180px;margin:0 auto;padding:18px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:0 0 12px}
 .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.grow{flex:1}.mut{color:var(--mut)}.sm{font-size:12px}
 .btn{padding:7px 14px;border-radius:99px;border:1px solid var(--line);background:transparent;cursor:pointer}.btn:hover{border-color:var(--gold)}
@@ -21,7 +22,7 @@ table{width:100%;border-collapse:collapse}td,th{padding:8px 6px;border-bottom:1p
 tr.click{cursor:pointer}tr.click:hover td{background:rgba(255,255,255,.03)}
 .pill{display:inline-block;padding:1px 9px;border-radius:99px;font-size:12px;background:var(--wb);border:1px solid var(--line)}
 .pill.ok{color:var(--ok)}.pill.bad{color:var(--bad)}.pill.warn{color:var(--warn)}.pill.gold{color:var(--gold)}
-.split{display:grid;grid-template-columns:340px 1fr;gap:14px}@media(max-width:860px){.split{grid-template-columns:1fr}}
+.split{display:grid;grid-template-columns:340px 1fr;gap:14px}@media(max-width:860px){.split{grid-template-columns:1fr}.list{max-height:38vh}}
 .list{max-height:72vh;overflow:auto}.chat{max-height:60vh;overflow:auto;padding:4px}
 .m{margin:6px 0;padding:8px 12px;border-radius:12px;background:var(--wb);max-width:85%;white-space:pre-wrap;word-wrap:break-word}
 .m.user{margin-left:auto;background:#2a2219}.m.owner{border:1px solid var(--gold)}.m.karlo.sys{color:var(--mut);font-size:12px;background:none;max-width:none;text-align:center}
@@ -59,6 +60,7 @@ async function api(path, body, raw){
   if(!r.ok) throw new Error(j.error || ("Ошибка " + r.status));
   return j;
 }
+const del = v => !v ? "—" : v === "sent" ? "отправлено" : v.replace(/^fail: ?/, "ошибка: ");
 const fmt = t => t ? new Date(t).toLocaleString("ru-RU", {day:"2-digit", month:"2-digit", hour:"2-digit", minute:"2-digit"}) : "—";
 const ST = {new:"Новая", in_progress:"В работе", waiting_client:"Ждём клиента", confirmed:"Подтверждена", done:"Готово", cancelled:"Отменена", spam:"Спам"};
 const FIELD = {what:"Что сделать", for:"Для кого / повод", size:"Размер", material:"Материал", engraving:"Гравировка", text:"Текст / картинка", budget:"Бюджет", date:"К какой дате", name:"Имя", contact:"Контакт", notes:"Пожелания"};
@@ -109,7 +111,7 @@ async function orderDetail(box, id){
   const note = h("textarea", {placeholder:"Ваша заметка (клиент её не видит)"}); note.value = o.owner_note || "";
   box.append(h("div", {cls:"card"},
     h("div", {cls:"row"}, h("h2", {style:"margin:0;font:400 26px Georgia,serif", cls:"grow"}, "Заявка " + (o.number || "")), h("span", {cls:"mut sm"}, "отправлена " + fmt(o.submitted))),
-    h("p", {cls:"sm mut"}, "Почта: ", o.email_status || "—", " · WhatsApp: ", o.wa_status || "—", " · согласие на обработку: ", o.consent ? "да" : "нет"),
+    h("p", {cls:"sm mut"}, "Почта: ", del(o.email_status), " · WhatsApp: ", del(o.wa_status), " · согласие на обработку: ", o.consent ? "да" : "нет"),
     h("table", {}, Object.keys(FIELD).filter(k => o.data[k]).map(k => h("tr", {}, h("th", {style:"width:170px"}, FIELD[k]), h("td", {}, o.data[k])))),
     o.photos && o.photos.length ? h("div", {cls:"photos", style:"margin-top:12px"}, o.photos.map(u => h("a", {href:u, target:"_blank", rel:"noopener"}, h("img", {src:u, alt:"фото"})))) : null,
     h("label", {}, "Статус"), sel, h("label", {}, "Заметка"), note,
