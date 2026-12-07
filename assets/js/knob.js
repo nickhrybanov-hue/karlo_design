@@ -15,29 +15,43 @@ for(let i = 0; i < 360 / STEP * 3; i++){
 }
 const marks = Array.from(ticks.querySelectorAll(".big"));
 
-/* ---------- the ratchet click ----------
-   A pawl snapping over a tooth: a sharp tick, a short woody ring and a tiny bounce 7 ms later.
-   Where a phone can vibrate the click is light; where it cannot (computers, iPhone) a soft low «tock»
-   is mixed in, so the hand still «feels» each step. Three variants keep it from sounding mechanical. */
+/* ---------- the signature sound: «Karlo tock» ----------
+   What people of every age find pleasant to turn (camera dials, hi-fi volume knobs, «thocky» keyboards,
+   wood-block ASMR): a soft, low, woody knock — no harsh highs — plus a short musical ring.
+   Each detent is three layers:
+     1) a muffled detent tick (the finger «feels» it),
+     2) a low wooden «thock» body with a quick pitch drop (weight, quality),
+     3) a small marimba note — a different note for every photo, all from one pentatonic scale (A major),
+        so a fast spin plays a soft melody that never sounds wrong, and the same five notes become «the» sound
+        of the site. Coming back to the first photo adds a warm octave and fifth — the motif «comes home». */
 const RATE = 44100;
 const canVibrate = typeof navigator.vibrate === "function" && /Android/i.test(navigator.userAgent);
-function ratchet(seed, body){
-  const n = Math.floor(RATE * .045), d = new Float32Array(n);
-  let r = seed * 9301 + 49297; const rnd = () => (r = (r * 9301 + 49297) % 233280) / 233280 * 2 - 1;
-  const f1 = 2300 + seed * 260, f2 = 4100 + seed * 330, bounce = Math.floor(RATE * (.0065 + seed * .0008));
-  let lp = 0;
+const NOTES = [440, 493.88, 554.37, 659.26, 739.99];            /* A4 B4 C#5 E5 F#5 */
+function tock(f, home, body, seed){
+  const L = home ? .62 : .36, n = Math.floor(RATE * L), d = new Float32Array(n);
+  let r = seed * 7919 + 104729; const rnd = () => (r = (r * 9301 + 49297) % 233280) / 233280 * 2 - 1;
+  let lp = 0, lp2 = 0;
   for(let i = 0; i < n; i++){
     const t = i / RATE;
-    const hit = (k, a) => { if(i < k) return 0; const u = (i - k) / RATE;
-      const w = rnd(); lp += (w - lp) * .35;
-      return a * ((w - lp) * Math.exp(-u * 900) * .9 + Math.sin(2 * Math.PI * f1 * u) * Math.exp(-u * 260) * .55 + Math.sin(2 * Math.PI * f2 * u) * Math.exp(-u * 420) * .25); };
-    let x = hit(0, 1) + hit(bounce, .38);
-    if(body) x += Math.sin(2 * Math.PI * (210 - 90 * t / .045) * t) * Math.exp(-t * 75) * .55;
-    d[i] = x * .8;
+    /* 1) detent tick: noise through two low-pass stages — soft, rounded, like a felt-damped ratchet */
+    const w = rnd(); lp += (w - lp) * .28; lp2 += (lp - lp2) * .28;
+    let x = lp2 * Math.exp(-t * 520) * 2.2;
+    /* 2) wooden thock: 230 Hz falling to 120 Hz, gone in ~40 ms */
+    const fb = 120 + 110 * Math.exp(-t * 90);
+    x += Math.sin(2 * Math.PI * fb * t) * Math.exp(-t * (body ? 48 : 70)) * (body ? .75 : .45);
+    /* 3) marimba: fundamental + the tuned 4th partial + a whisper of the 10th, soft attack (1.5 ms) */
+    const att = Math.min(1, t / .0015);
+    x += att * (Math.sin(2 * Math.PI * f * t) * Math.exp(-t * (home ? 6.5 : 11)) * .42
+              + Math.sin(2 * Math.PI * f * 4 * t) * Math.exp(-t * 38) * .12
+              + Math.sin(2 * Math.PI * f * 10 * t) * Math.exp(-t * 90) * .03);
+    if(home) x += att * (Math.sin(2 * Math.PI * f * 2 * t) * .16 + Math.sin(2 * Math.PI * f * 1.5 * t) * .12) * Math.exp(-t * 5.5);
+    /* gentle fade-out so nothing clicks at the end */
+    const tail = Math.min(1, (L - t) / .03);
+    d[i] = x * .62 * tail;
   }
   return d;
 }
-const SOUNDS = [0, 1, 2].map(k => ratchet(k, !canVibrate));
+const SOUNDS = NOTES.map((f, k) => tock(f, k === 0, !canVibrate, k + 1));
 
 /* WebAudio: lowest latency. Fallback: <audio> players with the same sound as WAV. */
 let ac = null, bufs = null;
@@ -57,7 +71,7 @@ function wav(d){
   for(let i = 0; i < n; i++) v.setInt16(44 + i * 2, Math.max(-1, Math.min(1, d[i])) * 32000, true);
   return URL.createObjectURL(new Blob([buf], {type:"audio/wav"}));
 }
-const players = SOUNDS.map(wav).flatMap(u => [0, 1].map(() => { const a = new Audio(u); a.preload = "auto"; return a; }));
+const players = SOUNDS.map(wav).flatMap((u, k) => [0, 1].map(() => { const a = new Audio(u); a.preload = "auto"; a.note = k; return a; }));
 let pi = 0, unlockedTags = false;
 function unlock(){
   const a = ctx();
@@ -74,19 +88,22 @@ function unlock(){
 
 /* Sounds never queue up: a click that cannot start right now is skipped, and letting go of the knob
    silences everything at once — no tail of late clicks after the hand stops. */
-let lastClick = 0, variant = 0, epoch = 0;
+let lastClick = 0, epoch = 0;
 const live = new Set();
 players.forEach(p => { p.busy = false; p.addEventListener("ended", () => { p.busy = false; }); });
-function click(){
+function click(note){
   const now = performance.now();
   const web = ac && ac.state === "running";
-  if(now - lastClick < (web ? 38 : 75)) return;           /* fast spin: at most one click per 38 ms (75 ms on the fallback) */
-  lastClick = now; variant = (variant + 1 + (Math.random() * 2 | 0)) % 3;
+  const dt = now - lastClick;
+  if(dt < (web ? 38 : 75)) return;           /* fast spin: at most one click per 38 ms (75 ms on the fallback) */
+  lastClick = now;
   if(web){
-    const s = ac.createBufferSource(); s.buffer = bufs[variant]; s.playbackRate.value = .96 + Math.random() * .08;
-    s.connect(ac.destination); s.at = now; s.onended = () => live.delete(s); live.add(s); s.start(); return;
+    /* a fast spin plays softer, a slow deliberate turn rings out fully */
+    const g = ac.createGain(); g.gain.value = .55 + .45 * Math.min(1, dt / 160); g.connect(ac.destination);
+    const s = ac.createBufferSource(); s.buffer = bufs[note]; s.playbackRate.value = .997 + Math.random() * .006;
+    s.connect(g); s.g = g; s.at = now; s.onended = () => live.delete(s); live.add(s); s.start(); return;
   }
-  const p = players.find(x => !x.busy || now - (x.reqAt || 0) > 600); if(!p) return;    /* every player busy: skip, never queue */
+  const p = players.find(x => x.note === note && (!x.busy || now - (x.reqAt || 0) > 600)); if(!p) return;    /* busy: skip, never queue */
   const my = epoch; p.busy = true; p.reqAt = now;
   try{
     p.currentTime = 0; const r = p.play();
@@ -99,7 +116,8 @@ let quietFrom = 0;
 function silence(){
   epoch++; const now = performance.now(); quietFrom = now;
   /* the click of the very last step (asked < 300 ms ago) may finish; everything older is cut */
-  live.forEach(s => { if(now - s.at > 60){ try{ s.stop(); }catch(e){} live.delete(s); } });
+  let newest = null; live.forEach(s => { if(!newest || s.at > newest.at) newest = s; });
+  live.forEach(s => { if(s !== newest && now - s.at > 60){ try{ s.g.gain.setTargetAtTime(0, ac.currentTime, .012); s.stop(ac.currentTime + .07); }catch(e){} live.delete(s); } });
   players.forEach(p => { if(now - (p.reqAt || 0) > 300){ if(!p.paused){ try{ p.pause(); p.currentTime = 0; }catch(e){} } p.busy = false; } });
   try{ if(canVibrate) navigator.vibrate(0); }catch(e){}
 }
@@ -133,7 +151,7 @@ function frame(){
   rotor.style.transform = `rotate(${angle.toFixed(2)}deg)`;
   const s = Math.round(angle / STEP);
   const dir = Math.sign(s - step);
-  if(s !== step){ step = s; if(quiet === null) { click(); buzz(); } }
+  if(s !== step){ step = s; if(quiet === null) { click(((s % N) + N) % N % NOTES.length); buzz(); } }
   quiet = null;
   show(((step % N) + N) % N, dir);
   const l = ((step % marks.length) + marks.length) % marks.length;
