@@ -166,5 +166,16 @@ knob.addEventListener("keydown", e => {
   const k = {ArrowRight:1, ArrowUp:1, ArrowLeft:-1, ArrowDown:-1}[e.key]; if(!k) return;
   e.preventDefault(); unlock(); turn(k * STEP); snap();
 });
+/* ---------- depth: the photo tilts with the pointer (computers) or the scroll (phones) ---------- */
+(() => {
+  let rq = 0, hover = false;
+  const set = (x, y) => { stage.style.setProperty("--px", x.toFixed(3)); stage.style.setProperty("--py", y.toFixed(3)); };
+  stage.addEventListener("pointermove", e => { if(e.pointerType !== "mouse") return; hover = true; const r = stage.getBoundingClientRect();
+    set(((e.clientX - r.left) / r.width - .5) * 2, ((e.clientY - r.top) / r.height - .5) * 2); });
+  stage.addEventListener("pointerleave", () => { hover = false; onScroll(); });
+  function onScroll(){ if(rq || hover) return; rq = requestAnimationFrame(() => { rq = 0; const r = stage.getBoundingClientRect();
+    const p = Math.max(-1, Math.min(1, ((r.top + r.height / 2) - innerHeight / 2) / (innerHeight / 2 + r.height / 2))); set(0, p * .8); }); }
+  if(!matchMedia("(prefers-reduced-motion: reduce)").matches){ addEventListener("scroll", onScroll, {passive:true}); onScroll(); }
+})();
 show(0); frame();
 })();

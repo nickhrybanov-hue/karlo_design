@@ -1316,3 +1316,36 @@ body.bx-editor.bx-edhidden .bx-edshow{display:inline-flex!important;position:abs
 @media(hover:hover){#workshop .ws-mol .services li:hover{padding-left:calc(var(--dx) + 62px);color:#ffd696}}
 .ws-formula{display:block;margin:6px 0 0 106px;font:400 11px/1 var(--fb);letter-spacing:.2em;color:rgba(214,167,74,.55)}
 @media(prefers-reduced-motion:reduce){.ws-mol::after{animation:none}}
+/* ===== gallery v3: the edges melt into the page, the photo floats above its own blurred glow (parallax depth) ===== */
+.kg-panel{filter:none}
+.kg-stage{border-radius:0;background:transparent;overflow:visible;--f:clamp(28px,7%,70px);
+  -webkit-mask:radial-gradient(circle at 50% 100%,transparent calc(var(--ks) / 2 + var(--gap)),#000 calc(var(--ks) / 2 + var(--gap) + 34px)),
+    linear-gradient(90deg,transparent,#000 var(--f),#000 calc(100% - var(--f)),transparent),linear-gradient(180deg,transparent,#000 var(--f),#000 calc(100% - var(--f)),transparent);
+  -webkit-mask-composite:source-in,source-in;
+  mask:radial-gradient(circle at 50% 100%,transparent calc(var(--ks) / 2 + var(--gap)),#000 calc(var(--ks) / 2 + var(--gap) + 34px)),
+    linear-gradient(90deg,transparent,#000 var(--f),#000 calc(100% - var(--f)),transparent),linear-gradient(180deg,transparent,#000 var(--f),#000 calc(100% - var(--f)),transparent);
+  mask-composite:intersect}
+.kg-stage::after{display:none}
+.kg-notch{display:none}
+.kg-stage figure{perspective:900px;overflow:hidden}
+/* the blurred copy: a glow of the same photo, drifting the opposite way */
+.kg-stage figure img.kg-bg{inset:-60px;width:calc(100% + 120px);height:calc(100% + 120px);filter:blur(30px) saturate(1.25) brightness(.55);
+  transform:translate3d(calc(var(--px,0) * -22px),calc(var(--py,0) * -22px),0) scale(1.08);transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+/* the sharp photo: its own edges feathered, lifted off the glow and tilting with the hand / the scroll */
+.kg-stage figure img:not(.kg-bg){position:absolute;left:50%;top:50%;width:auto;height:auto;max-width:94%;max-height:90%;object-fit:contain;
+  -webkit-mask:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent),linear-gradient(180deg,transparent,#000 9%,#000 91%,transparent);-webkit-mask-composite:source-in;
+  mask:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent),linear-gradient(180deg,transparent,#000 9%,#000 91%,transparent);mask-composite:intersect;
+  transform:translate(-50%,-50%) translate3d(calc(var(--px,0) * 12px),calc(var(--py,0) * 12px),40px) rotateY(calc(var(--px,0) * 6deg)) rotateX(calc(var(--py,0) * -5deg));
+  transition:transform .5s cubic-bezier(.2,.8,.2,1);filter:drop-shadow(0 26px 30px rgba(0,0,0,.55)) contrast(1.04)}
+@media(max-width:700px){.kg-stage figure img:not(.kg-bg){max-width:100%;max-height:84%;top:47%}}
+/* a slow sheen of light across the glass — the eye reads it as a curved, solid surface */
+.kg-stage figure.on::after{content:"";position:absolute;inset:0;pointer-events:none;mix-blend-mode:soft-light;
+  background:linear-gradient(115deg,transparent 30%,rgba(255,230,180,.35) 46%,transparent 60%) calc(var(--px,0) * 30% + 50%) 0/250% 100% no-repeat}
+@media(prefers-reduced-motion:reduce){.kg-stage figure img{transition:none}}
+/* the knob face: a real-looking cross-section of a log */
+.knob-rotor{background:radial-gradient(circle at 32% 24%,rgba(255,245,220,.32),transparent 42%),radial-gradient(circle,transparent 70%,rgba(30,16,6,.45) 100%),url(../img/wood-slice.webp) center/104% no-repeat,#3e2a1a}
+.knob-rotor::after{display:none}
+.knob-dot{z-index:2}
+/* sharper on phones: no 3D layer for the photo, only a 2D drift */
+.kg-stage figure{perspective:none}
+.kg-stage figure img:not(.kg-bg){transform:translate(-50%,-50%) translate(calc(var(--px,0) * 12px),calc(var(--py,0) * 12px)) scale(calc(1 + var(--py,0) * var(--py,0) * .03))}
