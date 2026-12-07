@@ -1199,3 +1199,19 @@ body.bx-editor.bx-edhidden .bx-edshow{display:inline-flex!important;position:abs
 @keyframes knobHit{50%{transform:scale(.985)}}
 .kg-count{font:400 clamp(26px,2.4vw,34px)/1 var(--fd);color:var(--gray)}.kg-count b{font-weight:400;color:var(--ww,#f5f1e9)}
 .kg-hint{font:400 clamp(22px,2vw,28px)/1.2 "Great Vibes","Cormorant Garamond",cursive;color:#e9c47a;text-align:center}
+
+/* star motivation: a compact, centred head that flows into the picture */
+.stars.sec{padding-top:clamp(64px,9vw,130px)}
+.st-head{max-width:760px;margin:0 auto;text-align:center;display:flex;flex-direction:column;align-items:center}
+.st-head .kick{justify-content:center}
+.st-head .h2{margin-top:14px;font-size:clamp(34px,4.6vw,64px);line-height:1.02}
+.st-hook{margin-top:10px;font:400 clamp(24px,2.6vw,36px)/1.15 "Great Vibes","Cormorant Garamond",cursive;padding-bottom:.08em;
+  background:linear-gradient(100deg,#b48638,#f3d998 45%,#d6a74a);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+.st-orn{display:flex;align-items:center;gap:12px;width:min(260px,70%);margin:14px auto 0}
+.st-orn i{flex:1;height:1px;background:linear-gradient(90deg,transparent,rgba(214,167,74,.8))}
+.st-orn i:last-child{background:linear-gradient(90deg,rgba(214,167,74,.8),transparent)}
+.st-orn b{font-size:13px;line-height:1;color:#f3d998;text-shadow:0 0 10px rgba(255,200,110,.8)}
+.st-lead{margin-top:14px;max-width:560px;color:var(--mut);font-size:clamp(15px,1.3vw,18px);line-height:1.6}
+.stars .st-grid{margin-top:clamp(28px,4vw,56px)}
+@media(max-width:959px){.stars .st-how{margin-top:-6px}.stars .st-how .h3{text-align:center}}
+.st-head .kick{margin-bottom:0}
