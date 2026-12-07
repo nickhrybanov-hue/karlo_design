@@ -152,11 +152,13 @@ function texts(){
 }
 
 /* ---------- server state ---------- */
+let voiceLoaded = false;
 let conf = {mode: API ? "loading" : "off", voice:false, turnstile:"", owner_live:false};
 function status(){
   const m = conf.owner_live ? "live" : conf.mode === "on" ? "on" : conf.mode === "standby" ? "standby" : conf.mode === "loading" ? "on" : "off";
   root.dataset.mode = m; $(".kai-st span").textContent = t(m);
   $(".kai-mic").hidden = !(conf.voice && conf.mode === "on");
+  if(conf.voice && conf.mode === "on" && !voiceLoaded){ voiceLoaded = true; voiceReady(); }
 }
 async function api(path, opt){
   const r = await fetch(API + path, Object.assign({headers:{"Content-Type":"application/json"}}, opt));
@@ -250,7 +252,9 @@ function turnstile(){
       const box = document.createElement("div"); box.className = "kai-ts"; P.appendChild(box);
       window.turnstile.render(box, {sitekey:conf.turnstile, appearance:"interaction-only", callback:tok => { tsToken = tok; res(tok); }, "error-callback":() => res("")});
     };
-    const s = document.createElement("script"); s.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=__kaiTs"; s.async = true; document.head.appendChild(s);
+    const s = document.createElement("script"); s.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=__kaiTs"; s.async = true;
+    s.onerror = () => { tsReady = null; res(""); }; document.head.appendChild(s);
+    setTimeout(() => { if(!tsToken){ tsReady = null; res(""); } }, 15000);      /* never hang the chat: the server then answers 403 and the visitor gets the WhatsApp link */
   });
   return tsReady;
 }
@@ -385,8 +389,15 @@ $(".kai-mic").addEventListener("click", async () => {
   if(!window.KarloVoice){
     await new Promise((res, rej) => { const s = document.createElement("script"); s.src = (document.querySelector('script[src*="karlo-ai.js"]') || {src:""}).src.replace("karlo-ai.js", "karlo-voice.js"); s.onload = res; s.onerror = rej; document.head.appendChild(s); }).catch(() => {});
   }
-  if(window.KarloVoice) window.KarloVoice.toggle({api:API, sid, lang:lang(), faces, root, send:txt => send(txt, {voice:true}), t});
+  if(window.KarloVoice) window.KarloVoice.toggle(voiceOpts());
 });
+function voiceOpts(){ return {api:API, sid, lang:lang(), faces, root, send:txt => send(txt, {voice:true}), note:txt => bubble({role:"karlo sys", text:txt})}; }
+/* when the owner has switched voice on, load the module ahead so the microphone reacts at once (audio must start inside the tap) */
+function voiceReady(){
+  if(window.KarloVoice){ window.KarloVoice.init(voiceOpts()); return; }
+  const s = document.createElement("script"); s.src = (document.querySelector('script[src*="karlo-ai.js"]') || {src:""}).src.replace("karlo-ai.js", "karlo-voice.js");
+  s.onload = () => window.KarloVoice && window.KarloVoice.init(voiceOpts()); document.head.appendChild(s);
+}
 
 /* ---------- the first-visit offer (once, quietly) ---------- */
 function offer(){

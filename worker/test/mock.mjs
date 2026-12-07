@@ -74,7 +74,14 @@ http.createServer(async (req, res) => {
   if(/\/v21\.0\/.+\/messages/.test(u.pathname)) return J({messages:[{id:"wamid." + (++n)}]});
   if(u.pathname.includes("/Calls.json")) return J({sid:"CA" + (++n)}, 201);
   if(u.pathname === "/turnstile/v0/siteverify") return J({success:!raw.toString().includes("bad-token")});
-  if(u.pathname.includes("/text-to-speech/")) return J({audio_base64:Buffer.from("ID3fake").toString("base64"), alignment:{characters:["П","р","и"], character_start_times_seconds:[0,0.1,0.2], character_end_times_seconds:[0.1,0.2,0.3]}});
+  if(u.pathname.includes("/text-to-speech/")){
+    /* a real (tiny) WAV the browser can decode, with ~70 ms per character, so lip-sync can be checked */
+    const chars = [...(body?.text || "")], dur = Math.max(0.3, chars.length * 0.07), rate = 16000, ns = Math.round(dur * rate);
+    const wav = Buffer.alloc(44 + ns * 2); wav.write("RIFF", 0); wav.writeUInt32LE(36 + ns * 2, 4); wav.write("WAVEfmt ", 8); wav.writeUInt32LE(16, 16); wav.writeUInt16LE(1, 20); wav.writeUInt16LE(1, 22);
+    wav.writeUInt32LE(rate, 24); wav.writeUInt32LE(rate * 2, 28); wav.writeUInt16LE(2, 32); wav.writeUInt16LE(16, 34); wav.write("data", 36); wav.writeUInt32LE(ns * 2, 40);
+    for(let i = 0; i < ns; i++) wav.writeInt16LE(Math.round(Math.sin(i / rate * 2 * Math.PI * 220) * 8000), 44 + i * 2);
+    return J({audio_base64:wav.toString("base64"), normalized_alignment:{characters:chars, character_start_times_seconds:chars.map((_, i) => i * 0.07), character_end_times_seconds:chars.map((_, i) => (i + 1) * 0.07)}});
+  }
   if(u.pathname === "/v1/speech-to-text") return J({text:"сколько стоит брелок"});
   if(u.pathname === "/v1/voices") return J({voices:[{voice_id:"v1", name:"Test", labels:{accent:"ru"}, preview_url:null}]});
   J({error:"mock: unknown " + u.pathname}, 404);
