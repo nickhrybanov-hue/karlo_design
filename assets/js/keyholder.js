@@ -37,7 +37,7 @@ const PLACES = ["cap", "front", "inside", "back"];
 const T = {
 en:{kick:"Karlo Production · Key holder builder",h1:"Your own <em>key holder</em>",
  lead:"The body is always the same, made of 3 mm plywood. The top changes: choose a theme, upload your own picture or let the AI draw one from a single word. Add hooks, a name and a font — we cut it in Tampere.",
- stage_alt:"3D preview of the key holder",v_3d:"3D",v_plan:"Laser sheets",loading:"Loading…",size:"Size",
+ stage_alt:"3D preview of the key holder",tap_txt:"Tap where the text goes",v_3d:"3D",v_plan:"Laser sheets",loading:"Loading…",size:"Size",
  b_theme:"Theme",th_none:"No cap",th_upload:"Your picture",th_upload_d:"PNG, JPG or SVG: black drawing on white",
  ai_l:"Theme in one word",ai_ph:"hockey, football, cats…",ai_go:"Draw",ai_wait:"The AI is drawing… about 20 seconds",
  ai_off:"AI drawing is being set up. Upload a black-on-white picture, or write to us — we will draw the theme for you.",
@@ -60,7 +60,7 @@ en:{kick:"Karlo Production · Key holder builder",h1:"Your own <em>key holder</e
  wa_msg:"Hello! I would like to order a key holder.",th_custom:"Own picture",th_ai:"AI"},
 ru:{kick:"Karlo Production · Конструктор ключницы",h1:"Своя <em>ключница</em>",
  lead:"Корпус всегда один и тот же, из фанеры 3 мм. Меняется верх: выберите тему, загрузите свою картинку или попросите ИИ нарисовать её по одному слову. Добавьте крючки, надпись и шрифт — мы вырежем её в Тампере.",
- stage_alt:"3D-превью ключницы",v_3d:"3D",v_plan:"Листы для лазера",loading:"Загрузка…",size:"Размер",
+ stage_alt:"3D-превью ключницы",tap_txt:"Нажми, где будет текст",v_3d:"3D",v_plan:"Листы для лазера",loading:"Загрузка…",size:"Размер",
  b_theme:"Тема",th_none:"Без шапки",th_upload:"Своя картинка",th_upload_d:"PNG, JPG или SVG: чёрный рисунок на белом",
  ai_l:"Тема одним словом",ai_ph:"хоккей, футбол, коты…",ai_go:"Нарисовать",ai_wait:"ИИ рисует… около 20 секунд",
  ai_off:"Рисование ИИ скоро подключим. Загрузите чёрно-белую картинку или напишите нам — нарисуем тему сами.",
@@ -83,7 +83,7 @@ ru:{kick:"Karlo Production · Конструктор ключницы",h1:"Св�
  wa_msg:"Здравствуйте! Хочу заказать ключницу.",th_custom:"Своя картинка",th_ai:"ИИ"},
 uk:{kick:"Karlo Production · Конструктор ключниці",h1:"Своя <em>ключниця</em>",
  lead:"Корпус завжди однаковий, з фанери 3 мм. Змінюється верх: оберіть тему, завантажте свій малюнок або попросіть ШІ намалювати його за одним словом. Додайте гачки, напис і шрифт — ми виріжемо її в Тампере.",
- stage_alt:"3D-перегляд ключниці",v_3d:"3D",v_plan:"Листи для лазера",loading:"Завантаження…",size:"Розмір",
+ stage_alt:"3D-перегляд ключниці",tap_txt:"Натисни, де буде текст",v_3d:"3D",v_plan:"Листи для лазера",loading:"Завантаження…",size:"Розмір",
  b_theme:"Тема",th_none:"Без шапки",th_upload:"Свій малюнок",th_upload_d:"PNG, JPG або SVG: чорний малюнок на білому",
  ai_l:"Тема одним словом",ai_ph:"хокей, футбол, коти…",ai_go:"Намалювати",ai_wait:"ШІ малює… близько 20 секунд",
  ai_off:"Малювання ШІ скоро підключимо. Завантажте чорно-білий малюнок або напишіть нам — намалюємо тему самі.",
@@ -106,7 +106,7 @@ uk:{kick:"Karlo Production · Конструктор ключниці",h1:"Св�
  wa_msg:"Вітаю! Хочу замовити ключницю.",th_custom:"Свій малюнок",th_ai:"ШІ"},
 fi:{kick:"Karlo Production · Avainteline",h1:"Oma <em>avainteline</em>",
  lead:"Runko on aina sama, 3 mm vanerista. Yläosa vaihtuu: valitse teema, lataa oma kuva tai anna tekoälyn piirtää se yhdestä sanasta. Lisää koukut, teksti ja fontti — leikkaamme sen Tampereella.",
- stage_alt:"Avaintelineen 3D-esikatselu",v_3d:"3D",v_plan:"Laserlevyt",loading:"Ladataan…",size:"Koko",
+ stage_alt:"Avaintelineen 3D-esikatselu",tap_txt:"Napauta, mihin teksti tulee",v_3d:"3D",v_plan:"Laserlevyt",loading:"Ladataan…",size:"Koko",
  b_theme:"Teema",th_none:"Ei yläosaa",th_upload:"Oma kuva",th_upload_d:"PNG, JPG tai SVG: musta piirros valkoisella",
  ai_l:"Teema yhdellä sanalla",ai_ph:"jääkiekko, jalkapallo, kissat…",ai_go:"Piirrä",ai_wait:"Tekoäly piirtää… noin 20 sekuntia",
  ai_off:"Tekoälypiirto otetaan pian käyttöön. Lataa mustavalkoinen kuva tai kirjoita meille — piirrämme teeman.",
@@ -421,5 +421,11 @@ Promise.all([fetch("assets/data/keyholder_base.json").then(r => r.json()), fetch
   })
   .catch(e => { console.error(e); $("#khLoad").textContent = "Error"; });
 
-window.KH = {S, get model(){ return model; }, get sheets(){ return sheets; }, setTheme, rebuild, strip, hookPositions};
+function setPlace(pl){
+  if(!PLACES.includes(pl)) return;
+  S.place = pl; const r = document.querySelector(`input[name="khPlace"][value="${pl}"]`); if(r) r.checked = true;
+  if(!S.text.trim()){ const t = $("#khText"); if(t){ t.focus({preventScroll:true}); } }
+  soon();
+}
+window.KH = {S, get model(){ return model; }, get sheets(){ return sheets; }, setTheme, rebuild, strip, hookPositions, setPlace};
 })();
