@@ -1957,7 +1957,7 @@ main input:not([type=checkbox]):not([type=radio]):not([type=range]):focus-visibl
 .st-f input[type=text],.st-f input:not([type]),.st-f input[type=number]{min-height:46px;padding:0 2px;background:transparent;border:0;border-bottom:1px solid var(--line2);color:var(--ww);font-size:16px}
 .st-f input[type=range]{width:100%;accent-color:var(--gold);min-height:32px}
 .st-grid{display:grid;grid-template-columns:minmax(240px,340px) 1fr;gap:clamp(16px,3vw,32px);margin-top:22px;transition:opacity .4s}
-.st-grid.off{opacity:.45;pointer-events:none}
+.st-grid.off{pointer-events:none}.st-grid.off .st-seg,.st-grid.off .st-mdl{opacity:.45}
 @media(max-width:760px){.st-grid{grid-template-columns:1fr}}
 .st-med,.st-pr{padding:clamp(18px,2.4vw,28px);border:1px solid var(--line);border-radius:22px;background:linear-gradient(160deg,#1a140f,#110d0a)}
 .st-med{text-align:center}
@@ -1974,7 +1974,7 @@ main input:not([type=checkbox]):not([type=radio]):not([type=range]):focus-visibl
 .st-w{display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px 14px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.015)}
 .st-w b{font:400 21px/1.15 var(--fd)}
 .st-w em{grid-column:1/-1;font:500 12px/1.3 var(--fb);font-style:normal;color:var(--mut)}
-.st-w em.st-star{color:#f3cd6e}
+.st-w em.st-mstar{color:#f3cd6e}
 .st-w.star{border-color:rgba(243,205,110,.5)}
 .st-seg{display:inline-flex;border:1px solid var(--line2);border-radius:999px;overflow:hidden}
 .st-seg button{min-height:40px;padding:0 12px;background:none;border:0;color:var(--mut);font:600 12px/1 var(--fb);cursor:pointer;transition:background .3s,color .3s}
@@ -2018,3 +2018,8 @@ main input:not([type=checkbox]):not([type=radio]):not([type=range]):focus-visibl
 @media(prefers-reduced-motion:reduce){.st-mdl polygon.on{animation:none}}
 .foot .top{min-height:40px}
 .st-go{margin-left:0}
+
+/* studio: room under the floating dock on phones; works buttons big enough to tap */
+@media(max-width:760px){.st-make,#works{padding-bottom:110px}}
+.st-ca .lnk{min-height:40px;display:inline-flex;align-items:center}
+#works h2:focus{outline:none}

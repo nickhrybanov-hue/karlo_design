@@ -91,10 +91,10 @@
     <p class="note" id="stKidEmpty" data-i18n="kid_empty"></p>
     <form class="st-kidf" id="stKidForm" hidden novalidate>
       <label class="st-f"><span data-i18n="kid_nick">Student's nickname</span><input name="nick" maxlength="16" autocomplete="off" data-i18n-attr="placeholder:kid_nick_ph"></label>
-      <label class="st-f st-age"><span data-i18n="kid_age">Age</span><input name="age" type="number" inputmode="numeric" min="3" max="18"></label>
+      <label class="st-f st-age"><span data-i18n="kid_age">Age</span><input name="age" type="number" inputmode="numeric" min="3" max="18" required></label>
       <div class="st-kb"><button class="btn pri" type="submit"><span data-i18n="kid_save">Save</span></button><button class="btn" type="button" id="stKidCancel" data-i18n="kid_cancel">Cancel</button></div>
-      <p class="note" data-i18n="kid_note"></p>
-      <div class="err" id="stKidErr" role="alert"></div>
+      <p class="note"><span data-i18n="kid_note"></span> <a class="lnk" href="privacy.html#studio" data-i18n="pv_link">How the data is kept →</a></p>
+      <div class="err" id="stKidErr" aria-live="polite"></div>
     </form>
     <div class="st-grid" id="stCab">
       <article class="st-med">
@@ -119,23 +119,24 @@
     <h2 class="h2" data-i18n-html="mk_t">Design a piece <em>before the class</em></h2>
     <p class="lead" data-i18n="mk_d"></p>
     <div class="st-tabs" role="tablist" data-i18n-attr="aria-label:tab_aria">
-      <button type="button" role="tab" class="st-tab" data-k="lamp" aria-controls="stBuilder"><b data-i18n="k_lamp">Night light</b><small data-i18n="k_lamp_d"></small></button>
-      <button type="button" role="tab" class="st-tab" data-k="car" aria-controls="stBuilder"><b data-i18n="k_car">Car</b><small data-i18n="k_car_d"></small></button>
-      <button type="button" role="tab" class="st-tab" data-k="moto" aria-controls="stBuilder"><b data-i18n="k_moto">Motorcycle</b><small data-i18n="k_moto_d"></small></button>
-      <button type="button" role="tab" class="st-tab" data-k="dino" aria-controls="stBuilder"><b data-i18n="k_dino">Dinosaur</b><small data-i18n="k_dino_d"></small></button>
-      <button type="button" role="tab" class="st-tab" data-k="plane" aria-controls="stBuilder"><b data-i18n="k_plane">Airplane</b><small data-i18n="k_plane_d"></small></button>
-      <button type="button" role="tab" class="st-tab" data-k="tree" aria-controls="stBuilder"><b data-i18n="k_tree">Christmas tree</b><small data-i18n="k_tree_d"></small></button>
+      <button type="button" role="tab" class="st-tab" id="stTab_lamp" data-k="lamp" aria-controls="stBuilder"><b data-i18n="k_lamp">Night light</b><small data-i18n="k_lamp_d"></small></button>
+      <button type="button" role="tab" class="st-tab" id="stTab_car" data-k="car" aria-controls="stBuilder"><b data-i18n="k_car">Car</b><small data-i18n="k_car_d"></small></button>
+      <button type="button" role="tab" class="st-tab" id="stTab_moto" data-k="moto" aria-controls="stBuilder"><b data-i18n="k_moto">Motorcycle</b><small data-i18n="k_moto_d"></small></button>
+      <button type="button" role="tab" class="st-tab" id="stTab_dino" data-k="dino" aria-controls="stBuilder"><b data-i18n="k_dino">Dinosaur</b><small data-i18n="k_dino_d"></small></button>
+      <button type="button" role="tab" class="st-tab" id="stTab_plane" data-k="plane" aria-controls="stBuilder"><b data-i18n="k_plane">Airplane</b><small data-i18n="k_plane_d"></small></button>
+      <button type="button" role="tab" class="st-tab" id="stTab_tree" data-k="tree" aria-controls="stBuilder"><b data-i18n="k_tree">Christmas tree</b><small data-i18n="k_tree_d"></small></button>
     </div>
     <div class="st-builder" id="stBuilder" role="tabpanel">
       <div class="st-view">
         <div class="st-stage" id="stStage"><p class="st-load" id="stGlMsg" data-i18n="loading">Loading 3D…</p></div>
-        <p class="st-info" id="stInfo" aria-live="polite"></p>
+        <p class="st-info" id="stInfo"></p>
       </div>
       <div class="st-side">
         <div class="st-ctl" id="stCtl"></div>
         <div class="st-acts">
           <button type="button" class="btn pri" id="stSave" data-i18n="b_save">Save to my works</button>
           <button type="button" class="btn" id="stLight" data-i18n="b_light_off">Light off</button>
+          <button type="button" class="btn" id="stSpin" aria-pressed="false" hidden>Stop turning</button>
           <button type="button" class="btn" id="stSvg" data-i18n="b_svg">Cut file (SVG)</button>
           <button type="button" class="btn" id="stWa" data-i18n="b_wa">Show the master</button>
         </div>
@@ -147,7 +148,7 @@
 
 <section class="sec st-works" id="works">
   <div class="wrap">
-    <h2 class="h2" data-i18n-html="wk_t">My <em>works</em></h2>
+    <h2 class="h2" data-i18n-html="wk_t" tabindex="-1">My <em>works</em></h2>
     <ul class="st-wl" id="stWorks"></ul>
     <p class="note" id="stWorksEmpty" data-i18n="wk_empty"></p>
   </div>

@@ -223,6 +223,7 @@ exports.placeOrder = onCall({secrets: [APPS_SECRET], memory: "512MiB", timeoutSe
 /* ---------- «Delete my account and data» ---------- */
 exports.deleteAccount = onCall(async (req) => {
   const uid = need(req), batch = db.batch();
+  await db.recursiveDelete(db.collection("users/" + uid + "/kids"));   /* students and their stars (subcollections are not deleted with the parent) */
   batch.delete(db.doc("users/" + uid));
   (await db.collection("plays").where("uid", "==", uid).get()).docs.forEach((d) => batch.update(d.ref, {uid: "deleted", name: FieldValue.delete()}));
   (await db.collection("certs").where("uid", "==", uid).get()).docs.forEach((d) => {
@@ -231,6 +232,14 @@ exports.deleteAccount = onCall(async (req) => {
   });
   await batch.commit();
   await admin.auth().deleteUser(uid).catch(() => {});
+  return {ok: true};
+});
+
+/* ---------- Workshop studio: a parent removes a student — the profile and the stars are erased for good ---------- */
+exports.deleteKid = onCall(async (req) => {
+  const uid = need(req), kid = String((req.data && req.data.kid) || "");
+  if(!/^[a-z0-9]{4,24}$/.test(kid)) throw new HttpsError("invalid-argument", "kid");
+  await db.recursiveDelete(db.doc("users/" + uid + "/kids/" + kid));
   return {ok: true};
 });
 

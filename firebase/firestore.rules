@@ -29,11 +29,16 @@ service cloud.firestore {
       allow create, update: if me(uid)
         && request.resource.data.keys().hasOnly(['nick', 'age', 'progress', 'gone', 'updatedAt'])
         && str(request.resource.data.nick, 16) && request.resource.data.age is int
-        && request.resource.data.progress is map && request.resource.data.progress.size() <= 12;
-      allow delete: if false;
+        && request.resource.data.age >= 0 && request.resource.data.age <= 18
+        && request.resource.data.progress is map && request.resource.data.progress.size() <= 12
+        && request.resource.data.progress.keys().hasOnly(['lamp', 'box', 'bike', 'house'])
+        && request.resource.data.progress.values().hasOnly(['none', 'doing', 'done'])
+        && request.resource.data.get('gone', false) is bool;
+      allow delete: if false;   // deleteKid() / deleteAccount() erase the student together with the stars
       match /stars/{id} {
         allow read: if me(uid) || admin();
         allow create: if admin() && request.resource.data.keys().hasOnly(['at', 'work', 'by', 'note'])
+          && request.resource.data.get('by', request.auth.uid) == request.auth.uid
           && str(request.resource.data.get('work', ''), 24) && str(request.resource.data.get('note', ''), 120);
         allow delete: if admin();
         allow update: if false;

@@ -5,10 +5,11 @@ import * as THREE from "./vendor/three.module.min.js";
 import {OrbitControls} from "./vendor/OrbitControls.js";
 
 const stage = document.getElementById("stStage");
+const reduce = matchMedia("(prefers-reduced-motion: reduce)");
 let renderer = null;
 const cv = document.createElement("canvas");
 cv.className = "st-gl"; cv.setAttribute("role", "img");
-try{ renderer = new THREE.WebGLRenderer({canvas:cv, antialias:true, alpha:true, preserveDrawingBuffer:true}); }catch(e){ renderer = null; }
+try{ renderer = new THREE.WebGLRenderer({canvas:cv, antialias:true, alpha:true}); }catch(e){ renderer = null; }
 
 if(!renderer || !stage){
   window.ST3D = null;
@@ -17,6 +18,8 @@ if(!renderer || !stage){
 stage.appendChild(cv);
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.autoUpdate = false;   /* the model and the sun stand still: the shadow is drawn once per model, not every frame */
+cv.style.touchAction = "pan-y";           /* a finger moving up or down still scrolls the page */
 renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.1;
 
 const scene = new THREE.Scene();
@@ -33,8 +36,16 @@ cv.addEventListener("wheel", e => { if(!e.ctrlKey) e.stopImmediatePropagation();
 const controls = new OrbitControls(camera, cv);
 controls.enablePan = false; controls.enableDamping = true; controls.dampingFactor = .09; controls.rotateSpeed = .8;
 controls.minPolarAngle = .15; controls.maxPolarAngle = 1.5;
-controls.autoRotate = true; controls.autoRotateSpeed = .7;
-controls.addEventListener("start", () => { controls.autoRotate = false; wake(); });
+controls.autoRotate = false; controls.autoRotateSpeed = .7;
+controls.addEventListener("start", () => { setSpin(false); wake(); });
+/* the model turns by itself for a while after it changes, then rests (battery) */
+let spinT = 0, userStop = false;
+function setSpin(on, byUser){
+  if(byUser !== undefined) userStop = !on && byUser;
+  controls.autoRotate = !!on && !reduce.matches; clearTimeout(spinT);
+  if(controls.autoRotate) spinT = setTimeout(() => setSpin(false), 40000);
+  document.dispatchEvent(new CustomEvent("st3d:spin")); wake();
+}
 
 /* ---------- plywood textures, drawn once ---------- */
 const texCache = {};
@@ -133,6 +144,8 @@ function show(model, look){
   }
   cv.setAttribute("aria-label", look.alt || "");
   hemi.intensity = model.light && lightOn ? .75 : 1.35;
+  renderer.shadowMap.needsUpdate = true;
+  if(!look.keepCam && !userStop) setSpin(true);
   wake();
 }
 function setLight(on){ lightOn = on; if(current) show(current.model, Object.assign({}, current.look, {keepCam:true})); }
@@ -143,13 +156,15 @@ function resize(){
   renderer.setSize(r.width, r.height, false); camera.aspect = r.width / r.height; camera.updateProjectionMatrix(); wake();
 }
 new ResizeObserver(resize).observe(stage);
-let raf = 0, idle = 0, visible = true;
-const reduce = matchMedia("(prefers-reduced-motion: reduce)");
-if(reduce.matches) controls.autoRotate = false;
+let raf = 0, idle = 0, visible = true, lost = false;
+const lastPos = new THREE.Vector3();
+reduce.addEventListener("change", () => { if(reduce.matches) setSpin(false); });
 function loop(){
-  raf = 0;
-  const moved = controls.update();
+  raf = 0; if(lost) return;
+  controls.update();
   renderer.render(scene, camera);
+  /* asleep after 30 still frames: measured on the camera itself (the damping tail of OrbitControls flickers) */
+  const moved = camera.position.distanceToSquared(lastPos) > 1e-4; lastPos.copy(camera.position);
   if(moved || controls.autoRotate) idle = 0; else idle++;
   if(visible && !document.hidden && idle < 30) raf = requestAnimationFrame(loop);
 }
@@ -157,6 +172,9 @@ function wake(){ idle = 0; if(!raf && visible) raf = requestAnimationFrame(loop)
 new IntersectionObserver(es => { visible = es[0].isIntersecting; if(visible) wake(); }).observe(stage);
 document.addEventListener("visibilitychange", wake);
 resize();
+/* the GPU can take the canvas away (memory, driver reset): say so, and come back when it returns */
+cv.addEventListener("webglcontextlost", e => { e.preventDefault(); lost = true; stage.classList.add("lost"); });
+cv.addEventListener("webglcontextrestored", () => { lost = false; stage.classList.remove("lost"); if(current) show(current.model, Object.assign({}, current.look, {keepCam:true})); wake(); });
 
 window.ST3D = {
   show, setLight, get lightOn(){ return lightOn; },
@@ -169,7 +187,7 @@ window.ST3D = {
     g.drawImage(cv, (W - cv.width * s) / 2, (H - cv.height * s) / 2, cv.width * s, cv.height * s);
     return c.toDataURL("image/jpeg", .82);
   },
-  spin(on){ controls.autoRotate = !!on && !reduce.matches; wake(); }
+  spin(on){ setSpin(on, true); }, get spinning(){ return controls.autoRotate; }
 };
 document.dispatchEvent(new CustomEvent("st3d:ready"));
 }
