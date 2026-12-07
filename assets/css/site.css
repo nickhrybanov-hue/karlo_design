@@ -1927,3 +1927,8 @@ main input:not([type=checkbox]):not([type=radio]):not([type=range]):focus-visibl
 [aria-invalid=true]{box-shadow:0 2px 0 0 #f0a37a!important}
 .kc-tinfo:empty,.bx-tinfo:empty{display:none}
 .kc-tinfo,.bx-tinfo{color:#e9c47a}
+.rv-note:empty{display:none}
+/* QA: finger-sized hit areas (look unchanged) */
+.bx-i{position:relative}.bx-i::after{content:"";position:absolute;inset:-11px}
+.gm-ad a{display:inline-block;padding:11px 0}
+.cr-go{padding:12px 0}
