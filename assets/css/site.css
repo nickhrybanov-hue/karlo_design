@@ -1394,3 +1394,15 @@ body.bx-editor.bx-edhidden .bx-edshow{display:inline-flex!important;position:abs
 /* nothing may widen the page on phones (rotating photos, glows) */
 .kg-stage{overflow:hidden}
 .ws-gal-sec,.stars,main{overflow-x:clip}
+/* «Schedule» button in the booking block: the calendar unfolds under it */
+.sch-btn{margin-top:22px;gap:12px}
+.sch-ic{width:9px;height:9px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:translateY(-2px) rotate(45deg);transition:transform .4s var(--ease)}
+.sch-btn[aria-expanded="true"] .sch-ic{transform:translateY(2px) rotate(-135deg)}
+.sch-box{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .5s var(--ease),opacity .4s ease,margin .5s var(--ease);margin-top:0}
+.sch-box>*{min-height:0;overflow:hidden}
+.sch-box .cal{grid-row:1}.sch-box .cal-link{grid-row:2}
+.sch-box.open{grid-template-rows:1fr;opacity:1;margin-top:20px}
+.sch-box{grid-template-rows:0fr 0fr}.sch-box.open{grid-template-rows:1fr auto}
+.sch-box .cal-link{display:inline-block;margin-top:14px;justify-self:start}
+.sch-box .cal{margin-top:0;height:min(520px,68vh);border-radius:14px}
+.sch-box[hidden]{display:none}

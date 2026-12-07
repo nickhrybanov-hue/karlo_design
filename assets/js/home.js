@@ -160,6 +160,16 @@ KD.onLang(l => {
   link.href = url;
 });
 KD.page(T);
+
+/* the schedule opens under the «Schedule» button in the booking block */
+const sb = document.getElementById("schBtn"), box = document.getElementById("schedule");
+if(sb && box){
+  const open = on => { box.hidden = false; requestAnimationFrame(() => box.classList.toggle("open", on)); sb.setAttribute("aria-expanded", on);
+    if(!on) setTimeout(() => { if(!box.classList.contains("open")) box.hidden = true; }, 500); };
+  sb.addEventListener("click", () => { const on = sb.getAttribute("aria-expanded") !== "true"; open(on);
+    if(on) setTimeout(() => box.scrollIntoView({behavior:"smooth", block:"nearest"}), 120); });
+  if(location.hash === "#schedule") open(true);
+}
 })();
 
 /* «Our work» strip: native swipe (scroll-snap), arrows, counter, keyboard, mouse drag; video plays when visible */

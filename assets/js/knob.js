@@ -9,7 +9,7 @@ if(!root) return;
 const knob = root.querySelector(".knob"), rotor = root.querySelector(".knob-rotor"), figs = Array.from(root.querySelectorAll(".kg-stage figure"));
 const cur = root.querySelector(".kg-cur"), ticks = root.querySelector(".knob-ticks");
 const N = figs.length, STEP = 30, pad = n => String(n).padStart(2, "0");
-root.querySelector(".kg-all").textContent = pad(N);
+root.querySelector(".kg-all").textContent = pad(N); root.querySelector(".knob").setAttribute("aria-valuemax", N);
 for(let i = 0; i < 360 / STEP * 3; i++){
   const t = document.createElement("i"); t.style.transform = `rotate(${i * STEP / 3}deg)`; if(i % 3 === 0) t.className = "big"; ticks.appendChild(t);
 }
