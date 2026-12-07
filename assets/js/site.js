@@ -621,3 +621,29 @@ KD.promo = () => {
   txt(); hooks.push(txt);
 })();
 })();
+
+/* ---------- test mode: the site is not selling yet ----------
+   A ribbon on every page and a warning inside every order / payment block, in four languages.
+   To switch it off when the shop opens: set TEST_MODE to false. */
+(() => {
+const TEST_MODE = true;
+if(!TEST_MODE || !window.KD) return;
+const TM = {
+  en:{bar:"Test mode — the website is being set up. Please do not order or pay anything.", warn:"<b>Test mode.</b> Orders are not accepted yet and nothing will be made or sent. Please do not pay or transfer money."},
+  fi:{bar:"Testitila — sivustoa rakennetaan. Älä tilaa tai maksa mitään.", warn:"<b>Testitila.</b> Tilauksia ei vielä oteta vastaan, eikä mitään valmisteta tai lähetetä. Älä maksa tai siirrä rahaa."},
+  ru:{bar:"Тестовый режим — сайт в разработке. Пожалуйста, ничего не заказывайте и не оплачивайте.", warn:"<b>Тестовый режим.</b> Заказы пока не принимаются, ничего не будет изготовлено и отправлено. Пожалуйста, не оплачивайте и не переводите деньги."},
+  uk:{bar:"Тестовий режим — сайт у розробці. Будь ласка, нічого не замовляйте й не оплачуйте.", warn:"<b>Тестовий режим.</b> Замовлення поки не приймаються, нічого не буде виготовлено чи надіслано. Будь ласка, не оплачуйте й не переказуйте гроші."}
+};
+const tt = k => (TM[KD.lang] || TM.en)[k];
+document.documentElement.classList.add("tm");
+const bar = document.createElement("div");
+bar.className = "tm-bar"; bar.setAttribute("role", "note");
+document.body.insertBefore(bar, document.body.firstChild);
+/* at the top of each order form / payment block, and again next to the order button */
+const warn = (parent, before) => { const w = document.createElement("p"); w.className = "tm-warn"; w.setAttribute("role", "note"); parent.insertBefore(w, before); return w; };
+const warns = [];
+["#kcForm", "#kcPayBox", "#accCheckout"].forEach(q => { const el = document.querySelector(q); if(el) warns.push(warn(el, el.firstChild)); });
+document.querySelectorAll(".kc-pay").forEach(el => warns.push(warn(el.parentNode, el)));
+const txt = () => { bar.textContent = tt("bar"); warns.forEach(w => { w.innerHTML = tt("warn"); }); };
+txt(); KD.onLang(txt);
+})();
