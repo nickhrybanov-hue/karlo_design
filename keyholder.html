@@ -56,6 +56,10 @@
 .kh-files button{font:500 13px/1 var(--fb);color:var(--ww);background:none;border:1px solid var(--line2);border-radius:999px;padding:11px 16px;cursor:pointer}
 .kh-files button:hover{border-color:var(--gold);color:var(--gold)}
 .kh-msg{min-height:1.2em;color:var(--gold) !important}
+.kh-face-ed{display:flex;gap:16px;align-items:flex-start;margin-top:14px}.kh-face-ed[hidden]{display:none}
+.kh-face-ed canvas{width:126px;height:auto;flex:none;touch-action:none;cursor:grab;border-radius:50%}
+.kh-face-ctl{flex:1;display:grid;gap:12px}.kh-face-ctl .note{margin:0}
+.kh-face-ctl .kh-range span{min-width:5.5em;font-size:13px;color:var(--gray)}
 </style>
 <script>document.documentElement.classList.add("js")</script>
 <script type="application/ld+json">
@@ -144,6 +148,18 @@
         <p class="note kh-msg" id="khAiNote" aria-live="polite"></p>
         <label class="kh-up"><input type="file" id="khUpload" accept="image/png,image/jpeg,image/svg+xml,image/webp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 16v4h16v-4"/></svg><span><b data-i18n="th_upload">Your picture</b><small data-i18n="th_upload_d"></small></span></label>
         <p class="note kh-msg" id="khThNote" aria-live="polite"></p>
+        <div class="kh-face" id="khFaceBox" hidden>
+          <label class="kh-up"><input type="file" id="khFace" accept="image/*"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><span><b data-i18n="fc_t">Your face</b><small data-i18n="fc_d"></small></span></label>
+          <div class="kh-face-ed" id="khFaceEd" hidden>
+            <canvas id="khFaceCv" width="252" height="312" data-i18n-attr="aria-label:fc_t"></canvas>
+            <div class="kh-face-ctl">
+              <p class="note" data-i18n="fc_hint"></p>
+              <label class="kh-range"><span data-i18n="fc_zoom">Size</span><input type="range" id="khFaceZ" min="0.4" max="4" step="0.01" value="1"></label>
+              <label class="kh-range"><span data-i18n="fc_light">Brightness</span><input type="range" id="khFaceL" min="-60" max="60" step="1" value="0"></label>
+              <div class="kh-files"><button type="button" id="khFaceRm" data-i18n="fc_rm">Remove the face</button></div>
+            </div>
+          </div>
+        </div>
         <p class="note" data-i18n="th_hint"></p>
       </fieldset>
       <fieldset class="kc-f">

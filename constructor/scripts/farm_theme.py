@@ -80,6 +80,11 @@ def main(src):
     eng = mm(trace(ink, 4, .3), top1 - 8).intersection(lp.buffer(-.3))
     res = {"id": "farm", "dark": [13], "replace": {"13": rep13},
            "pieces": [{"on": 13, "name": "farm", "cut": loops(lp, .08), "engrave": loops(eng, .03)}]}
+    # the farmer's face: an oval where a visitor's photo can be engraved instead (px of the 2x mock-up crop)
+    from shapely.geometry import Point
+    F = {"cx": round(1171 * s - W * s / 2, 2), "cy": round((H - 193) * s + top1 - 8, 2), "rx": 6.3, "ry": 7.8}
+    ell = affinity.scale(Point(F["cx"], F["cy"]).buffer(1, resolution=32), F["rx"], F["ry"])
+    res["pieces"][0].update(face=F, engraveNoFace=loops(eng.difference(ell), .03))
     json.dump(res, open(OUT, "w"), separators=(",", ":"))
     print("cap", round(W * s), "x", round(H * s), "mm ->", OUT, os.path.getsize(OUT) // 1024, "KB")
 

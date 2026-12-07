@@ -53,7 +53,7 @@ const bbox = loops => { let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; loops.forE
 const V2 = ([x, y]) => new THREE.Vector2(x, y);
 
 /* engraved face: base colour + burnt shapes, in a texture whose UV is the outline's own mm */
-function engravedMat(loops, b, base, mirror){
+function engravedMat(loops, b, base, mirror, face){
   const k = Math.max(2, Math.min(8, 2048 / Math.max(b.w, b.h))), c = document.createElement("canvas");
   c.width = Math.ceil(b.w * k); c.height = Math.ceil(b.h * k);
   const x = c.getContext("2d"); x.fillStyle = "#" + base.toString(16).padStart(6, "0"); x.fillRect(0, 0, c.width, c.height);
@@ -64,6 +64,11 @@ function engravedMat(loops, b, base, mirror){
   const P = new Path2D();
   loops.forEach(l => l.forEach(([px, py], i) => (i ? P.lineTo : P.moveTo).call(P, (px - b.x0) * k, (b.y1 - py) * k)));
   x.shadowColor = "rgba(110,55,15,.5)"; x.shadowBlur = .6 * k; x.fillStyle = "rgba(52,26,8,.9)"; x.fill(P, "evenodd");
+  if(face && face.prev){   // the visitor's photo, engraved in the oval
+    const X = (face.cx - b.x0) * k, Y = (b.y1 - face.cy) * k;
+    x.save(); x.shadowColor = "transparent"; x.beginPath(); x.ellipse(X, Y, face.rx * k, face.ry * k, 0, 0, 7); x.clip();
+    x.imageSmoothingEnabled = true; x.drawImage(face.prev, X - face.rx * k, Y - face.ry * k, 2 * face.rx * k, 2 * face.ry * k); x.restore();
+  }
   const tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = 8;
   tx.repeat.set(1 / b.w, 1 / b.h); tx.offset.set(-b.x0 / b.w, -b.y0 / b.h);
   trash.push(tx);
@@ -113,7 +118,7 @@ function build(model){
   model.parts.forEach(p => {
     if(p.bent) return root.add(bent(p));
     const b = bbox(p.loops), base = p.dark ? DARK : WOOD;
-    const front = p.engrave && p.engrave.length ? engravedMat(p.engrave, b, base) : (p.dark ? mDark : mWood);
+    const front = (p.engrave && p.engrave.length) || p.faceImg ? engravedMat(p.engrave || [], b, base, false, p.faceImg) : (p.dark ? mDark : mWood);
     const back = p.engraveBack && p.engraveBack.length ? engravedMat(p.engraveBack, b, base) : (p.dark ? mDark : mWood);
     const mesh = new THREE.Mesh(extrude(p.loops, p.t), [back, mEdge, front]);
     place(mesh, p.axis, p.w0, p.off); mesh.castShadow = mesh.receiveShadow = true; root.add(mesh);
