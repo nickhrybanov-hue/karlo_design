@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2500 1100" width="2500" height="1100">
+<!-- Karlo_design key holder theme, demo: barn, trees and sun. -->
+<g fill="#000">
+  <path d="M850 1080 V560 L1250 260 L1650 560 V1080 Z"/><path d="M800 590 L1250 230 L1700 590 L1650 630 L1250 320 L850 630 Z"/>
+  <circle cx="380" cy="600" r="250"/><rect x="345" y="780" width="70" height="300"/>
+  <circle cx="2120" cy="640" r="210"/><rect x="2088" y="800" width="64" height="280"/>
+  <circle cx="2080" cy="200" r="110"/>
+  <g transform="translate(2080 200)"><rect x="-22" y="-210" width="44" height="70"/><rect x="-22" y="140" width="44" height="70"/><rect x="-210" y="-22" width="70" height="44"/><rect x="140" y="-22" width="70" height="44"/></g>
+</g>
+<g fill="none" stroke="#fff" stroke-width="22">
+  <rect x="1080" y="760" width="340" height="320"/><path d="M1080 760 L1420 1080 M1420 760 L1080 1080"/>
+  <rect x="1180" y="480" width="140" height="140"/><path d="M1250 480 V620 M1180 550 H1320"/>
+  <path d="M380 500 C330 560 330 640 380 700 M300 600 C360 560 420 560 470 610"/>
+  <path d="M2120 560 C2080 610 2080 680 2120 730"/>
+</g>
+</svg>

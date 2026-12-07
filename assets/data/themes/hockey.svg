@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2500 1100" width="2500" height="1100">
+<!-- Karlo_design key holder theme, demo: crossed hockey sticks, puck and stars. -->
+<g fill="#000">
+  <g transform="rotate(-38 1250 600)"><rect x="620" y="560" width="1150" height="80" rx="20"/><path d="M1740 560 H1900 C1990 560 2020 640 1960 700 L1900 760 H1740 Z"/></g>
+  <g transform="rotate(38 1250 600) translate(2500 0) scale(-1 1)"><rect x="620" y="560" width="1150" height="80" rx="20"/><path d="M1740 560 H1900 C1990 560 2020 640 1960 700 L1900 760 H1740 Z"/></g>
+  <ellipse cx="1250" cy="980" rx="260" ry="90"/><rect x="990" y="900" width="520" height="80"/><ellipse cx="1250" cy="900" rx="260" ry="90"/>
+  <path id="st" d="M1250 60 L1300 200 L1450 200 L1330 290 L1375 430 L1250 345 L1125 430 L1170 290 L1050 200 L1200 200 Z"/>
+  <use href="#st" transform="translate(-700 260) scale(.75) translate(417 0)"/><use href="#st" transform="translate(700 260) scale(.75) translate(417 0)"/>
+</g>
+<g fill="none" stroke="#fff" stroke-width="16">
+  <ellipse cx="1250" cy="900" rx="210" ry="62"/>
+  <g transform="rotate(-38 1250 600)"><path d="M700 600 H1700" stroke-dasharray="40 30"/></g>
+  <g transform="rotate(38 1250 600)"><path d="M800 600 H1800" stroke-dasharray="40 30"/></g>
+</g>
+</svg>

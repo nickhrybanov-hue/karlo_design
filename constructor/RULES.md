@@ -61,3 +61,26 @@ Flat laser files: `scripts/keyholder_flat.py <model.stp>` writes `output/keyhold
 
 ## Source DXF
 - Source DXF files are not committed without the owner's confirmation (`source/*.dxf` is in `.gitignore`).
+
+## Key holder builder on the site (`keyholder.html`)
+- Files: `keyholder.html`, `assets/js/keyholder.js` (UI, model, laser SVG, order), `assets/js/keyholder3d.js` (3D, three.js),
+  `assets/js/kh-theme.js` (theme picture -> laser layers), `assets/data/keyholder_base.json` (body, from `scripts/keyholder_parts.py`),
+  `assets/data/themes/` (themes: `index.json` + one picture each), fonts in `assets/fonts/` (10, Latin + Cyrillic, see FONTS.md).
+- The body never changes. The person changes: theme (cap), hooks 1–7 (slots in parts 2, 3, 11 are respaced evenly, max ±90 mm),
+  height of the bent front (part 7): 30 mm −10…+15, text (up to 30 characters) with its place and one of 10 fonts.
+- Text places: «cap» = name plate glued on the cap; «front» = front band of part 7; «inside» = part 16; «back» = back of part 13 (mirrored, engrave with the part turned over).
+  To be confirmed by the owner: are these the places he meant (inside / front lid / back lid)?
+- Laser SVG per thickness: red 0.1 mm = cut, blue = living hinge (cut), black = engrave, green = engrave on the back side. Sheet width 600 mm (`SHEET_W`).
+
+## Theme template (the system for every theme)
+- A theme is ONE picture: black art on white (PNG, JPG or SVG), wide (about 25 : 11).
+- Layout: left figure, centre object, right figure (mirror images), all standing on one line at the bottom, touching each other. No text in the picture.
+- The site does the rest automatically (`kh-theme.js`): every dark area = engraving; each separate figure (holes filled, gaps under 1.5 mm closed,
+  parts under 2 mm removed) = a 3 mm piece glued on the cap; the cap back = 4 mm contour around all pieces (gaps up to 6 mm bridged),
+  joined to part 13 and cut with it (dark); a back island that does not reach part 13 gets a 10 mm bridge.
+- The art is fitted into 250 × 110 mm, centred, its bottom on the top edge of part 13.
+- New theme from one word: `GEMINI_API_KEY=… python3 scripts/theme_from_topic.py <word> --id <id> --name "<name>"`
+  (writes `assets/data/themes/<id>.png`, adds it to `index.json`). Layouts for royal, farm, hockey are in the script.
+- On the site, «Theme in one word» calls the Worker `POST /api/kh-theme` (needs KARLO_CFG.api and the Worker deployed with GEMINI_API_KEY).
+- Gemini image generation needs billing on the Google AI Studio project: on the free tier the image quota is 0.
+- royal, hockey, farm are demo SVG themes drawn by hand until Gemini can draw them.

@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Key holder builder — your own wooden wall key holder with a theme · Karlo_design, Tampere</title>
+<meta name="description" content="Design a wooden wall key holder: choose a theme or let the AI draw one, add hooks, a name and a font. Karlo_design laser-cuts it in Tampere, Finland.">
+<link rel="canonical" href="https://nickhrybanov-hue.github.io/karlo_design/keyholder.html">
+<meta name="theme-color" content="#090909">
+<meta name="color-scheme" content="dark">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Karlo_design">
+<meta property="og:title" content="Karlo_design — Key holder builder">
+<meta property="og:description" content="Your own wall key holder with a theme — cut from real wood in Tampere.">
+<meta property="og:url" content="https://nickhrybanov-hue.github.io/karlo_design/keyholder.html">
+<meta property="og:image" content="https://nickhrybanov-hue.github.io/karlo_design/og-image.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:locale" content="en_GB"><meta property="og:locale:alternate" content="fi_FI"><meta property="og:locale:alternate" content="ru_RU"><meta property="og:locale:alternate" content="uk_UA">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/site.css?v=st2">
+<link rel="stylesheet" href="assets/css/karlo-ai.css?v=st2">
+<style>
+@font-face{font-family:'kh-russo';src:url(assets/fonts/russoone.ttf) format('truetype');font-display:swap}
+@font-face{font-family:'kh-oswald';src:url(assets/fonts/oswald.ttf) format('truetype');font-display:swap}
+@font-face{font-family:'kh-geologica';src:url(assets/fonts/geologica.ttf) format('truetype');font-display:swap}
+@font-face{font-family:'kh-comfortaa';src:url(assets/fonts/comfortaa.ttf) format('truetype');font-display:swap}
+@font-face{font-family:'kh-playfair';src:url(assets/fonts/playfair.ttf) format('truetype');font-display:swap}
+@font-face{font-family:'kh-lora';src:url(assets/fonts/lora.ttf) format('truetype');font-display:swap}
+@font-face{font-family:'kh-marck';src:url(assets/fonts/marckscript.ttf) format('truetype');font-display:swap}
+@font-face{font-family:'kh-bad';src:url(assets/fonts/badscript.ttf) format('truetype');font-display:swap}
+@font-face{font-family:'kh-caveat';src:url(assets/fonts/caveat.ttf) format('truetype');font-display:swap}
+@font-face{font-family:'kh-pacifico';src:url(assets/fonts/pacifico.ttf) format('truetype');font-display:swap}
+.kh-stage{background:radial-gradient(80% 60% at 50% 30%,#2a2119,#120e0b)}
+.kh-gl{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.kh-stage .kh-plan{position:absolute;inset:0;z-index:2;overflow:auto;background:#f6f1e8;padding:62px 16px 46px;display:grid;gap:22px;align-content:start}
+.kh-stage .kh-plan[hidden]{display:none}
+.kh-plan figure{margin:0}.kh-plan figcaption{font:600 10.5px/1 var(--fb);letter-spacing:.18em;text-transform:uppercase;color:#6b5b4a;margin-bottom:8px}
+.kh-sheet{width:100%;height:auto;display:block;background:#fff;border:1px solid #e2d7c6}
+.kh-stage.plan .kc-size{color:#6b5b4a}.kh-stage.plan .kc-size b{color:#2a1d12}
+.kh-th .box{padding:10px 8px 12px;gap:8px}.kh-th img{width:100%;aspect-ratio:25/11;object-fit:contain;background:#f3ede3;border-radius:8px}
+.kh-th b{font-weight:500;font-size:13px;text-align:center}
+.kh-ai{display:flex;gap:10px;align-items:end;margin-top:14px}.kh-ai label{flex:1;padding-top:0 !important}
+.kh-ai .btn{flex:none}
+.kh-up{display:flex;align-items:center;gap:12px;margin-top:14px;padding:12px 16px;border:1px dashed var(--line2);border-radius:14px;cursor:pointer}
+.kh-up:hover{border-color:var(--gold)}.kh-up input{position:absolute;opacity:0;width:1px;height:1px}
+.kh-up b{color:var(--ww);font-weight:500}.kh-up small{display:block;color:var(--gray);font-size:12px;margin-top:3px}
+.kh-up svg{width:28px;height:28px;flex:none;fill:none;stroke:var(--gold);stroke-width:1.6}
+.kh-range{display:flex;align-items:center;gap:14px}.kh-range input{flex:1;accent-color:var(--gold)}
+.kh-range output{min-width:4.2em;text-align:right;font:500 15px/1 var(--fb);color:var(--gold);font-variant-numeric:tabular-nums}
+.kh-files{display:flex;flex-wrap:wrap;gap:10px}
+.kh-files button{font:500 13px/1 var(--fb);color:var(--ww);background:none;border:1px solid var(--line2);border-radius:999px;padding:11px 16px;cursor:pointer}
+.kh-files button:hover{border-color:var(--gold);color:var(--gold)}
+.kh-msg{min-height:1.2em;color:var(--gold) !important}
+</style>
+<script>document.documentElement.classList.add("js")</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebPage","name":"Karlo_design — Key holder builder","url":"https://nickhrybanov-hue.github.io/karlo_design/keyholder.html",
+ "isPartOf":{"@type":"WebSite","name":"Karlo_design","url":"https://nickhrybanov-hue.github.io/karlo_design/"},
+ "about":{"@type":"LocalBusiness","name":"Karlo_design","telephone":"+358405832066","address":{"@type":"PostalAddress","streetAddress":"Keskustori 4","addressLocality":"Tampere","addressCountry":"FI"}}}
+</script>
+</head>
+<body>
+<a class="skip" href="#main" data-i18n="skip">Skip to content</a>
+<div class="curtain" id="curtain" aria-hidden="true"><div class="cl"><span>Karlo</span><span><i>_</i>design</span></div><div class="bar"></div></div>
+<div class="flash" id="flash" aria-hidden="true"></div>
+
+<header class="hdr" id="hdr">
+  <div class="wrap">
+    <a class="logo" href="index.html" aria-label="Karlo_design — home">Karlo<i>_</i>design</a>
+    <nav class="nav" aria-label="Main">
+      <a href="index.html" data-i18n="home">Home</a>
+      <a href="creator.html" class="nav-cr" data-i18n="n_cr">I'm a creator</a>
+      <a href="constructor.html" data-i18n="n_kc">Keychain builder</a>
+      <a href="box.html" data-i18n="n_box">Box builder</a>
+      <a href="keyholder.html" data-i18n="n_kh">Key holder</a>
+      <a href="#contact" data-i18n="n_contact">Contact</a>
+    </nav>
+    <div class="tools">
+      <div class="langs" role="group" data-i18n-attr="aria-label:lang">
+        <button type="button" data-lang="en" lang="en">EN</button><button type="button" data-lang="fi" lang="fi">FI</button><button type="button" data-lang="ru" lang="ru">RU</button><button type="button" data-lang="uk" lang="uk">UA</button>
+      </div>
+      <div class="soc">
+        <a href="https://www.instagram.com/karlo_design/" target="_blank" rel="noopener" aria-label="Instagram @karlo_design"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".9" fill="currentColor"/></svg></a>
+        <a href="https://wa.me/358405832066" target="_blank" rel="noopener" aria-label="WhatsApp +358 40 583 2066"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M4 20l1.3-4A8 8 0 1 1 8.4 19z"/><path d="M9 8.5c0 3 2.6 6.4 6.2 6.5l1-1.4-2-1.1-1 .8c-1.1-.5-2-1.4-2.5-2.5l.8-1-1.1-2z" fill="currentColor" stroke="none"/></svg></a>
+      </div>
+    </div>
+    <button class="mbtn" id="mbtn" type="button" aria-controls="mnav" aria-expanded="false" data-i18n-attr="aria-label:menu" aria-label="Menu"><span></span></button>
+  </div>
+</header>
+<div class="mnav" id="mnav">
+  <ol>
+    <li><a href="index.html" data-i18n="home">Home</a></li>
+    <li><a href="creator.html" data-i18n="n_cr">I'm a creator</a></li>
+    <li><a href="constructor.html" data-i18n="n_kc">Keychain builder</a></li>
+    <li><a href="box.html" data-i18n="n_box">Box builder</a></li>
+    <li><a href="keyholder.html" data-i18n="n_kh">Key holder</a></li>
+    <li><a href="production.html" data-i18n="n_prod">Production</a></li>
+    <li><a href="medialab.html" data-ml data-i18n="n_lab">Media Lab</a></li>
+    <li><a href="#contact" data-i18n="n_contact">Contact</a></li>
+  </ol>
+  <div class="mfoot">
+    <div class="langs" role="group" data-i18n-attr="aria-label:lang">
+      <button type="button" data-lang="en" lang="en">EN</button><button type="button" data-lang="fi" lang="fi">FI</button><button type="button" data-lang="ru" lang="ru">RU</button><button type="button" data-lang="uk" lang="uk">UA</button>
+    </div>
+    <div class="soc">
+      <a href="https://www.instagram.com/karlo_design/" target="_blank" rel="noopener" aria-label="Instagram @karlo_design"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".9" fill="currentColor"/></svg></a>
+      <a href="https://wa.me/358405832066" target="_blank" rel="noopener" aria-label="WhatsApp +358 40 583 2066"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M4 20l1.3-4A8 8 0 1 1 8.4 19z"/><path d="M9 8.5c0 3 2.6 6.4 6.2 6.5l1-1.4-2-1.1-1 .8c-1.1-.5-2-1.4-2.5-2.5l.8-1-1.1-2z" fill="currentColor" stroke="none"/></svg></a>
+    </div>
+  </div>
+</div>
+
+<main id="main">
+<section class="kc-hero" id="top">
+  <div class="wrap">
+    <div class="kick rv" data-i18n="kick">Karlo Production · Key holder builder</div>
+    <h1 class="h2" data-split data-i18n-html="h1">Your own <em>key holder</em></h1>
+    <p class="lead rv d1" data-i18n="lead"></p>
+  </div>
+</section>
+
+<section class="sec kc-sec" id="build">
+  <div class="wrap kc">
+    <div class="kc-stage kh-stage" id="khStage">
+      <div class="kh-plan" id="khPlan" hidden></div>
+      <div class="bx-views kh-views" role="group">
+        <button type="button" data-view="3d" aria-pressed="true" data-i18n="v_3d">3D</button><button type="button" data-view="plan" aria-pressed="false" data-i18n="v_plan">Laser sheets</button>
+      </div>
+      <span class="kc-size"><span data-i18n="size">Size</span> <b id="khSize"></b></span>
+      <span class="kc-load" id="khLoad" data-i18n="loading">Loading…</span>
+    </div>
+    <div class="kc-ctrl">
+      <fieldset class="kc-f">
+        <legend data-i18n="b_theme">Theme</legend>
+        <div class="kc-opts" id="khThemes"></div>
+        <div class="kh-ai form">
+          <label><span data-i18n="ai_l">Theme in one word</span><input id="khAi" maxlength="60" autocomplete="off" data-i18n-attr="placeholder:ai_ph"></label>
+          <button type="button" class="btn" id="khAiGo"><span data-i18n="ai_go">Draw</span></button>
+        </div>
+        <p class="note kh-msg" id="khAiNote" aria-live="polite"></p>
+        <label class="kh-up"><input type="file" id="khUpload" accept="image/png,image/jpeg,image/svg+xml,image/webp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 16v4h16v-4"/></svg><span><b data-i18n="th_upload">Your picture</b><small data-i18n="th_upload_d"></small></span></label>
+        <p class="note kh-msg" id="khThNote" aria-live="polite"></p>
+        <p class="note" data-i18n="th_hint"></p>
+      </fieldset>
+      <fieldset class="kc-f">
+        <legend data-i18n="b_hooks">Hooks</legend>
+        <div class="bx-cnts">
+          <div class="bx-cnt"><span><b data-i18n="b_hooks">Hooks</b><small data-i18n="hooks_d"></small></span>
+            <button type="button" data-cnt="-1" aria-label="−">−</button><output id="khHooks">4</output><button type="button" data-cnt="1" aria-label="+">+</button></div>
+        </div>
+      </fieldset>
+      <fieldset class="kc-f">
+        <legend data-i18n="b_front">Height of the front</legend>
+        <div class="kh-range"><input type="range" id="khFront" min="-10" max="15" step="1" value="0" data-i18n-attr="aria-label:b_front"><output id="khFrontV">30 mm</output></div>
+        <p class="note" data-i18n="front_d"></p>
+      </fieldset>
+      <fieldset class="kc-f form">
+        <legend data-i18n="b_text">Text</legend>
+        <label><input id="khText" maxlength="30" autocomplete="off" spellcheck="false" data-i18n-attr="placeholder:t_ph" aria-label="Text"><em class="kc-cnt" id="khCnt"></em></label>
+        <p class="note" data-i18n="t_hint"></p>
+        <p class="note kh-msg" id="khTextNote" aria-live="polite"></p>
+      </fieldset>
+      <fieldset class="kc-f">
+        <legend data-i18n="b_place">Where</legend>
+        <div class="kc-opts kc-2" id="khPlaces"></div>
+      </fieldset>
+      <fieldset class="kc-f">
+        <legend data-i18n="b_font">Font</legend>
+        <div class="kc-opts kc-2" id="khFonts"></div>
+      </fieldset>
+      <fieldset class="kc-f">
+        <legend data-i18n="b_files">Files</legend>
+        <div class="kh-files"><button type="button" id="khF3" data-i18n="f_3">Laser SVG, 3 mm</button><button type="button" id="khF2" data-i18n="f_2">Laser SVG, 2 mm</button><button type="button" id="khFp" data-i18n="f_png">Preview PNG</button></div>
+        <p class="note" data-i18n="f_note"></p>
+      </fieldset>
+      <a class="btn pri magnetic" href="#order"><span data-i18n="n_order">Order</span><span class="ar"></span></a>
+    </div>
+  </div>
+</section>
+
+<section class="sec wb" id="order">
+  <div class="wrap join">
+    <div>
+      <div class="kick rv" data-i18n="o_k"></div>
+      <h2 class="h2" data-split data-i18n-html="o_t"></h2>
+      <p class="lead rv d1" data-i18n="o_d"></p>
+      <div class="kc-sum rv d2"><small data-i18n="s_sum"></small><div id="khSum"></div></div>
+    </div>
+    <div>
+      <form class="form rv d1" id="kcForm" novalidate>
+        <label><span data-i18n="o_name"></span><input name="name" autocomplete="name" required></label>
+        <div class="kc-row">
+          <label><span data-i18n="o_phone"></span><input name="phone" type="tel" autocomplete="tel" inputmode="tel" required></label>
+          <label><span data-i18n="o_email"></span><input name="email" type="email" autocomplete="email" inputmode="email" required></label>
+        </div>
+        <label><span data-i18n="o_street"></span><input name="street" autocomplete="street-address" required></label>
+        <div class="kc-row kc-row2">
+          <label><span data-i18n="o_zip"></span><input name="zip" autocomplete="postal-code" required></label>
+          <label><span data-i18n="o_city"></span><input name="city" autocomplete="address-level2" required></label>
+        </div>
+        <div class="kc-row kc-row2">
+          <label><span data-i18n="o_qty"></span><input name="qty" type="number" min="1" max="500" value="1" inputmode="numeric" required></label>
+          <label><span data-i18n="o_country"></span><input name="country" autocomplete="country-name" required></label>
+        </div>
+        <label><span data-i18n="o_msg"></span><textarea name="comment" rows="2"></textarea></label>
+        <div class="hp" aria-hidden="true"><label>Website<input name="website" tabindex="-1" autocomplete="off"></label></div>
+        <p class="kc-pay" data-i18n="o_pay"></p>
+        <p class="note kc-priv" data-i18n="o_privacy"></p>
+        <label class="kc-check"><input type="checkbox" name="consent"><i aria-hidden="true"></i><span data-i18n="o_consent"></span></label>
+        <div class="err" id="kcErr" role="alert" aria-live="polite"></div>
+        <div class="btns">
+          <button class="btn pri magnetic" type="submit" id="kcSend"><span data-i18n="o_send">Send order</span><span class="ar"></span></button>
+        </div>
+      </form>
+      <div class="kc-done" id="kcDone" hidden>
+        <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22"/><path d="M14 25l7 7 13-15"/></svg>
+        <p class="kc-thanks" data-i18n="o_thanks"></p>
+        <p class="kc-num"><span data-i18n="o_num"></span> <b id="kcNum"></b></p>
+        <button class="btn magnetic" type="button" id="kcAgain" data-i18n="o_again"></button>
+      </div>
+    </div>
+  </div>
+</section>
+<!-- ============ CONTACT ============ -->
+<section class="sec" id="contact">
+  <div class="wrap">
+    <div class="kick rv" data-i18n="ct_k"></div>
+    <h2 class="h2" data-split data-i18n-html="ct_t"></h2>
+    <div class="contact-list">
+      <a class="rv" href="tel:+358405832066"><span data-i18n="phone_l"></span><b>+358 40 583 2066</b><i class="go" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M1 8h14M9 2l6 6-6 6"/></svg></i></a>
+      <a class="rv" href="https://wa.me/358405832066" target="_blank" rel="noopener"><span data-i18n="wa_l"></span><b data-i18n="wa_v">Write to us</b><i class="go" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M1 8h14M9 2l6 6-6 6"/></svg></i></a>
+      <a class="rv" href="https://www.instagram.com/karlo_design/" target="_blank" rel="noopener"><span data-i18n="ig_l"></span><b>@karlo_design</b><i class="go" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M1 8h14M9 2l6 6-6 6"/></svg></i></a>
+      <a class="rv" href="https://maps.google.com/?q=Keskustori+4,+33100+Tampere" target="_blank" rel="noopener"><span data-i18n="addr_l"></span><b>Keskustori 4, Tampere</b><i class="go" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M1 8h14M9 2l6 6-6 6"/></svg></i></a>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="big" aria-hidden="true"><div>Karlo<i>_</i>design</div></div>
+    <div class="row">
+      <nav aria-label="Footer">
+        <a href="index.html" data-i18n="home">Home</a><a href="creator.html" data-i18n="n_cr">I'm a creator</a><a href="production.html" data-i18n="n_prod">Production</a><a href="medialab.html" data-ml data-i18n="n_lab">Media Lab</a><a href="workshop.html" data-i18n="n_ws">Workshop</a><a href="game.html" data-i18n="n_game">Game</a><a href="account.html" data-i18n="n_acc">My account</a><a href="privacy.html" data-i18n="n_priv">Privacy</a><a href="index.html#reviews" data-i18n="n_rev">Reviews</a><a href="#contact" data-i18n="n_contact">Contact</a>
+      </nav>
+      <span><span data-i18n="foot_tag"></span> · Tampere · © <span id="yr"></span></span>
+      <button class="top" type="button" data-top data-i18n="to_top">Back to top</button>
+    </div>
+  </div>
+</footer>
+
+<script src="assets/js/site.js?v=st2" defer></script>
+<script src="assets/js/joymenu.js?v=st2" defer></script>
+<script src="assets/js/vendor/opentype.min.js" defer></script>
+<script src="assets/js/vendor/polygon-clipping.umd.min.js" defer></script>
+<script src="assets/js/kh-theme.js?v=kh1" defer></script>
+<script src="assets/js/keyholder.js?v=kh1" defer></script>
+<script type="module" src="assets/js/keyholder3d.js?v=kh1"></script>
+<script src="assets/js/karlo-config.js?v=st2" defer></script>
+<script src="assets/js/karlo-face.js?v=st2" defer></script>
+<script src="assets/js/karlo-ai.js?v=st2" defer></script>
+</body>
+</html>

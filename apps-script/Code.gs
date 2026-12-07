@@ -104,7 +104,7 @@ function doPost(e) {
     var problem = validate_(d);
     if (problem) return json_({ok: false, error: problem});
 
-    var isBox = d.shape === 'box';
+    var isBox = d.shape === 'box' || d.shape === 'keyholder';   // цену коробочки и ключницы вы считаете сами
     var unit = PRICE_KEYCHAIN + (WOOD_EXTRA[d.wood] || 0);
     var amount = isBox ? '' : unit * (Number(d.qty) || 1);
     var num = nextNumber_();
@@ -359,7 +359,8 @@ function validate_(d) {
     if (String(d[need[i]]).length > 300) return 'too long ' + need[i];
   }
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(d.email))) return 'email';
-  if (String(d.line1 || '').length > 14 || String(d.line2 || '').length > 14) return 'text';
+  var maxLen = d.shape === 'keyholder' ? 60 : 14;
+  if (String(d.line1 || '').length > maxLen || String(d.line2 || '').length > maxLen) return 'text';
   if (!d.line1 && !d.line2) return 'text';
   var q = Number(d.qty);
   if (!(q >= 1 && q <= 500)) return 'qty';
@@ -462,7 +463,7 @@ function mailOwner_(d, num, pngBlob, svgBlob, svgUrl, pngUrl, extra) {
     '<p style="color:#777">SVG: красная линия 0.1 мм — рез, синяя заливка — гравировка. Размер в мм, реальный.</p></div>';
   var mail = {
     to: ownerEmail_(),
-    subject: (d.shape === 'box' ? 'Заказ коробочки ' : 'Заказ брелка ') + num + ' — ' + d.name,
+    subject: (d.shape === 'box' ? 'Заказ коробочки ' : d.shape === 'keyholder' ? 'Заказ ключницы ' : 'Заказ брелка ') + num + ' — ' + d.name,
     htmlBody: html,
     name: SHOP_NAME + ' заказы',
     inlineImages: {preview: pngBlob.copyBlob().setName('preview.png')},
