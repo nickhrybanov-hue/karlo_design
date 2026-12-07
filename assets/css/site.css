@@ -1903,3 +1903,6 @@ html.pd-lock{overflow:hidden}
 .jm-opt:focus-visible,.jm-card:focus-visible{outline:1px solid rgba(233,201,138,.5);outline-offset:0;border-radius:12px!important}
 .jm-card.soon p{color:rgba(246,238,223,.78);text-shadow:0 0 10px rgba(10,6,3,.8),0 0 26px rgba(10,6,3,.5)}
 @media(min-width:900px){.rvws .rvw:last-child:nth-child(odd){grid-column:1/-1}}
+/* ---------- QA: footer links big enough for a finger (same look, taller hit area) ---------- */
+.foot nav a{font-size:10.5px;padding:8px 2px;display:inline-block;line-height:1.2}
+@media(pointer:coarse){.foot nav{gap:2px 14px}.foot nav a{padding:13px 4px;font-size:11px}}
