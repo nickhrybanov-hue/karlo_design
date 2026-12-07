@@ -18,13 +18,15 @@ In the model, part 1 is two parts fused together (owner): the main wall (3 mm la
 | 2, 3 | (Деталь15, Деталь15_1?) | 250 × 60 | 2.9 mm | two parallel walls |
 | 4, 5 | Деталь16 ×2 | 54 × 47 | 2.9 mm | side ends |
 | 6, 8, 9, 10 | Деталь17 ×4 | 35 × 30 | 3.0 mm | hooks |
-| 7 | Деталь19 | 256 × 60, bent | 3.0 mm | bent strip over the walls (flexible / hinge cut?) |
+| 7 | Деталь19 | 256 × 60, bent; strip 30 mm wide | 3.0 mm | bent strip, 3 mm plywood (owner): cut flat, 351.7 × 30 mm unfolded (legs 37, top 210.2, two 90° bends, inner radius 20); living hinge (kerf cuts, «гармошка») over each bend plus 10 mm on each side |
 | 11 | (Деталь20?) | 201 × 18 | 3.0 mm | hook rail |
 | 12 | Деталь21 | 183 × 29 | 3.0 mm | plaque |
 | 13 | Деталь22 | 270 × 90 | 1.0 mm | rearmost sheet behind the main wall, 3 mm (owner) |
 | 14, 15 | Деталь23 ×2 | 45 × 25 | 3.0 mm | wall hangers |
 
 Open questions: the roles of the parts; where the theme cap is attached.
+
+Flat laser files: `scripts/keyholder_flat.py <model.stp>` writes `output/keyholder_part01_3mm.dxf`, `keyholder_part16_2mm.dxf`, `keyholder_part07_3mm.dxf` and a preview (layers CUT and HINGE; private, not committed). Hinge: kerf lines 2 mm apart, 3 mm bridges, alternating rows — to be checked on a test piece.
 
 ## First product: wall key holder
 - The base is always the same.
