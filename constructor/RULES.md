@@ -87,3 +87,10 @@ Flat laser files: `scripts/keyholder_flat.py <model.stp>` writes `output/keyhold
 - On the site, «Theme in one word» calls the Worker `POST /api/kh-theme` (needs KARLO_CFG.api and the Worker deployed with GEMINI_API_KEY).
 - Gemini image generation needs billing on the Google AI Studio project: on the free tier the image quota is 0.
 - royal, hockey, farm are demo SVG themes drawn by hand until Gemini can draw them.
+
+## Royal theme (owner's own drawing)
+- Source: the owner's DXF of the whole royal kit + the crown engraving picture (not committed). `scripts/royal_theme.py DXF JPG` → `assets/data/themes/royal.json`.
+- Rear sheet 13 gets the crown silhouette, main wall 1 gets the two lion silhouettes (outlines replaced).
+- Crown piece (3 mm): contour cut with its windows + engraving of the owner's crown picture (traced, fitted to the windows, clipped to the piece). Glued on 13's crown, flush with wall 1.
+- Lions (3 mm): outer line cut, inner lines engraved. Glued on wall 1's lion silhouettes.
+- A theme with `vec` in index.json is a ready vector theme; the site does not trace it.

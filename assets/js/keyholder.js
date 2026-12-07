@@ -132,7 +132,7 @@ fi:{kick:"Karlo Production · Avainteline",h1:"Oma <em>avainteline</em>",
 /* ---------- state ---------- */
 const S = {theme:"none", hooks:HOOKS.def, front:FRONT.def, text:"", place:"cap", font:"russo", view:"3d"};
 let BASE = null, THEMES = [], cap = null, model = null, sheets = {};
-const imgCache = {}, fontCache = {};
+const imgCache = {}, fontCache = {}, vecCache = {};
 
 /* ---------- geometry helpers ---------- */
 const PC = () => window.polygonClipping;
@@ -199,6 +199,7 @@ function buildModel(textGeo){
     if([6, 8, 9, 10].includes(p.n)) return;                          // hooks: added below, as many as chosen
     if([2, 3, 11].includes(p.n)) return add(respaceSlots(p, S.hooks));
     if(p.n === 7){ const st = strip(30 + S.front); return add(Object.assign({}, p, st, {size:[+st.L.toFixed(1), 30 + S.front]})); }
+    if(cap && cap.vec && cap.replace[p.n]) return add(Object.assign({}, p, {loops:cap.replace[p.n]}));
     if(p.n === 13 && cap && cap.back.length) return add(Object.assign({}, p, {loops:withCap(p, top13)}, {dark:true}));
     add(p, p.n === 13 ? {dark:true} : null);
   });
@@ -206,7 +207,9 @@ function buildModel(textGeo){
   hookPositions(S.hooks).forEach((x, i) => add(Object.assign({}, hook, {n:6, id:"hook" + (i + 1), w0:x - 1.5})));
   /* cap pieces: glued on the front of the rear sheet's cap */
   const p13 = byN(13), zFront = p13.w0 + 3;
-  if(cap) cap.pieces.forEach((pc, i) => add({n:20 + i, id:"cap" + (i + 1), name:"cap piece " + (i + 1), t:3, axis:2, w0:zFront, off:ASM[13],
+  if(cap && cap.vec) cap.pieces.forEach((pc, i) => { const on = byN(pc.on);
+    add({n:20 + i, id:"cap" + (i + 1), name:pc.name, t:3, axis:2, w0:on.w0 + on.t, off:ASM[pc.on], loops:pc.cut, engrave:pc.engrave}); });
+  else if(cap) cap.pieces.forEach((pc, i) => add({n:20 + i, id:"cap" + (i + 1), name:"cap piece " + (i + 1), t:3, axis:2, w0:zFront, off:ASM[13],
     loops:[move(pc.cut[0], 0, top13)], engrave:pc.engrave.map(l => move(l, 0, top13))}));
   /* text */
   if(textGeo && textGeo.length){
@@ -216,7 +219,7 @@ function buildModel(textGeo){
       const plate = rrect(-w / 2, top13 + y, w, h, 4);
       add({n:30, id:"plate", name:"name plate", t:3, axis:2, w0:zFront + (cap && cap.pieces.length ? 3 : 0), off:ASM[13], loops:[plate],
         engrave:fitText(textGeo, {x:-w / 2 + 6, y:top13 + y + 3, w:w - 12, h:h - 6})});
-      if(!cap || !cap.back.length){   // no theme: the plate sits on a small back tab joined to the rear sheet
+      if(!cap || (!cap.back.length && !cap.vec)){   // no theme: the plate sits on a small back tab joined to the rear sheet
         const i = parts.findIndex(q => q.n === 13);
         parts[i] = Object.assign({}, parts[i], {loops:withCap(parts[i], top13, [ccw(rrect(-w / 2 - 4, -6, w + 8, y + h + 10, 6))])});
       }
@@ -278,7 +281,13 @@ async function setTheme(id, img){
   $$("#khThemes .kc-opt input").forEach(i => { i.checked = i.value === id; });
   if(id === "none"){ cap = null; return rebuild(); }
   try{
-    const im = img || await loadImage(THEMES.find(t => t.id === id).img);
+    const th = THEMES.find(t => t.id === id);
+    if(!img && th && th.vec){   // a ready theme drawn by the owner: replaced outlines + pieces, already laser-ready
+      const v = await (vecCache[th.vec] || (vecCache[th.vec] = fetch(th.vec).then(r => r.json())));
+      cap = {vec:true, replace:v.replace, pieces:v.pieces, back:[], warnings:[]};
+      return rebuild();
+    }
+    const im = img || await loadImage(th.img);
     cap = KHT.fromImage(im);
     if(!cap.pieces.length){ cap = null; note.textContent = KD.t("th_empty"); }
     else if(cap.warnings.includes("small")) note.textContent = KD.t("th_small");
