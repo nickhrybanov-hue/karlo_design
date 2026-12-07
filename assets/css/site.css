@@ -1239,3 +1239,25 @@ body.bx-editor.bx-edhidden .bx-edshow{display:inline-flex!important;position:abs
   background:linear-gradient(135deg,#eaffd9,#8fd16f 60%,#4c8f3e);box-shadow:0 0 12px 3px rgba(150,220,120,.85)}
 @media(prefers-reduced-motion:reduce){.knob::before{animation:none}}
 .kg-stage figure{will-change:opacity,transform;contain:paint}.kg-stage figure img.kg-bg{will-change:transform}.knob-rotor{transform:translateZ(0)}
+
+/* ---------- the knob gallery as one panel: the knob sits in a round notch cut into the photo ---------- */
+.knob-gal{display:block;position:relative;max-width:1040px;margin-left:auto;margin-right:auto;--ks:clamp(150px,30vw,224px);--gap:9px;padding-bottom:calc(var(--ks) / 2 + 6px)}
+.kg-panel{position:relative;filter:drop-shadow(0 30px 44px rgba(0,0,0,.55))}
+.kg-stage{aspect-ratio:16/10;box-shadow:none;
+  -webkit-mask:radial-gradient(circle at 50% 100%,transparent calc(var(--ks) / 2 + var(--gap)),#000 calc(var(--ks) / 2 + var(--gap) + 1px));
+          mask:radial-gradient(circle at 50% 100%,transparent calc(var(--ks) / 2 + var(--gap)),#000 calc(var(--ks) / 2 + var(--gap) + 1px))}
+@media(max-width:700px){.kg-stage{aspect-ratio:4/5}}
+.kg-stage::after{box-shadow:inset 0 0 70px 12px rgba(9,7,5,.5),inset 0 0 0 1px rgba(214,167,74,.45)}
+/* the gold rim of the notch */
+.kg-notch{position:absolute;left:50%;bottom:0;width:calc(var(--ks) + var(--gap) * 2 + 2px);aspect-ratio:1;transform:translate(-50%,50%);border-radius:50%;pointer-events:none;
+  border:1px solid rgba(214,167,74,.55);box-shadow:0 0 18px rgba(214,167,74,.25),inset 0 0 14px rgba(214,167,74,.12);clip-path:inset(0 0 50% 0)}
+.knob-gal .knob{--s:var(--ks);position:absolute;left:50%;bottom:6px;margin-left:calc(var(--ks) / -2);z-index:2}
+/* the counter as a glass label on the photo */
+.knob-gal .kg-count{position:absolute;left:clamp(14px,2vw,24px);bottom:clamp(14px,2vw,24px);z-index:1;padding:8px 14px;border-radius:999px;
+  font-size:clamp(18px,1.8vw,24px);background:rgba(14,11,8,.55);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:1px solid rgba(214,167,74,.35);color:var(--gray)}
+@media(max-width:700px){.knob-gal .kg-count{bottom:auto;top:14px}}
+/* photos turn round the knob, in the direction it is turned */
+.kg-stage figure{transform-origin:50% 100%;transform:rotate(calc(var(--d,1) * 9deg)) scale(1.05);transition:opacity .5s ease,transform .75s cubic-bezier(.2,.8,.2,1)}
+.kg-stage figure.on{transform:none}
+.kg-stage figure.out{opacity:0;transform:rotate(calc(var(--d,1) * -9deg)) scale(1.05)}
+@media(prefers-reduced-motion:reduce){.kg-stage figure,.kg-stage figure.out{transform:none}}

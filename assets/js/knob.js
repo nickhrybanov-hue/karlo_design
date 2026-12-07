@@ -119,9 +119,12 @@ function buzz(){
 
 /* ---------- state, drawn once per frame ---------- */
 let angle = 0, step = 0, shown = -1, lit = -1, raf = 0, drag = null, snapT = 0, center = null, quiet = null;
-function show(i){
+const stage = root.querySelector(".kg-stage");
+function show(i, dir){
   if(i === shown) return;
-  if(shown >= 0){ figs[shown].classList.remove("on"); figs[shown].setAttribute("aria-hidden", "true"); }
+  if(dir) stage.style.setProperty("--d", dir);            /* photos turn the way the knob turns */
+  figs.forEach(f => f.classList.remove("out"));
+  if(shown >= 0){ const o = figs[shown]; o.classList.remove("on"); o.classList.add("out"); o.setAttribute("aria-hidden", "true"); }
   figs[i].classList.add("on"); figs[i].setAttribute("aria-hidden", "false");
   shown = i; cur.textContent = pad(i + 1); knob.setAttribute("aria-valuenow", i + 1);
 }
@@ -129,9 +132,10 @@ function frame(){
   raf = 0;
   rotor.style.transform = `rotate(${angle.toFixed(2)}deg)`;
   const s = Math.round(angle / STEP);
+  const dir = Math.sign(s - step);
   if(s !== step){ step = s; if(quiet === null) { click(); buzz(); } }
   quiet = null;
-  show(((step % N) + N) % N);
+  show(((step % N) + N) % N, dir);
   const l = ((step % marks.length) + marks.length) % marks.length;
   if(l !== lit){ if(lit >= 0) marks[lit].classList.remove("lit"); marks[l].classList.add("lit"); lit = l; }
 }
