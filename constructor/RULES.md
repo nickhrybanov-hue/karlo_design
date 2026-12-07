@@ -4,22 +4,24 @@ The constructor for laser-cut products. It will later be connected to the «Я �
 
 ## Material
 - The workshop uses plywood 3 mm and 2 mm. Laser cutting and engraving.
-- The key holder is made entirely of 3 mm plywood: every part, no exceptions (confirmed by the owner).
+- The key holder is 3 mm plywood, except one part: the overlay 16 (see below) is 2 mm (confirmed by the owner).
 
 ## Base template from the owner's 3D model (`Шаблон_Ключница.stp`, Autodesk Inventor 2024)
 15 solids. Thickness in the model was measured between the two big faces; part roles are a first guess, to be confirmed by the owner.
-Real thickness of every part is 3 mm (owner). The model has parts at 2.9, 4.0 and 1.0 mm: when making laser files, all of them are cut as 3 mm (slots and tabs sized for 3 mm).
+Real thickness of every part is 3 mm, except part 16 = 2 mm (owner). The model has parts at 2.9, 4.0 and 1.0 mm: when making laser files, they are cut at their real thickness (slots and tabs sized for it).
+In the model, part 1 is two parts fused together (owner): the main wall (3 mm layer) and an extruded overlay on its front (1 mm layer) — they are split into part 1 and part 16.
 
 | # | Inventor name | Size, mm | Thickness in the model | Guessed role |
 |---|---|---|---|---|
-| 1 | (Деталь14?) | 270 × 90 | 4.0 mm | back plate |
+| 1 | (Деталь14?) | 270 × 90 | 4.0 mm (3 + 1 fused) | main wall, 3 mm: outer contour, 2 oval holes with 4 small holes, 2 vertical slots, 1 long horizontal slot |
+| 16 | new, cut out of part 1 | 250 × 65.2 | — | overlay on the front of part 1, **2 mm**: outline with rounded top corners, 2 slots open from the bottom edge |
 | 2, 3 | (Деталь15, Деталь15_1?) | 250 × 60 | 2.9 mm | two parallel walls |
 | 4, 5 | Деталь16 ×2 | 54 × 47 | 2.9 mm | side ends |
 | 6, 8, 9, 10 | Деталь17 ×4 | 35 × 30 | 3.0 mm | hooks |
 | 7 | Деталь19 | 256 × 60, bent | 3.0 mm | bent strip over the walls (flexible / hinge cut?) |
 | 11 | (Деталь20?) | 201 × 18 | 3.0 mm | hook rail |
 | 12 | Деталь21 | 183 × 29 | 3.0 mm | plaque |
-| 13 | Деталь22 | 270 × 90 | 1.0 mm | thin sheet behind the back plate |
+| 13 | Деталь22 | 270 × 90 | 1.0 mm | rearmost sheet behind the main wall, 3 mm (owner) |
 | 14, 15 | Деталь23 ×2 | 45 × 25 | 3.0 mm | wall hangers |
 
 Open questions: the roles of the parts; where the theme cap is attached.
