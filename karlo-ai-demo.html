@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>KARLO AI · персонаж</title><meta name="robots" content="noindex">
+<meta name="color-scheme" content="dark"><link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/site.css?v=ka1"><link rel="stylesheet" href="assets/css/karlo-ai.css?v=ka1">
+<style>
+main{max-width:1100px;margin:0 auto;padding:48px 20px 80px}
+h1{font:300 clamp(36px,6vw,64px)/1 var(--fd);margin-bottom:8px}h1 em{color:#efe4cf}
+.lead{color:var(--mut);margin-bottom:32px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+.cell{border:1px solid rgba(217,164,65,.22);border-radius:18px;padding:12px;text-align:center;background:radial-gradient(circle at 50% 30%,#2a2119,#15120F 70%)}
+.cell .face{width:120px;height:120px;margin:0 auto;border-radius:50%;overflow:hidden;background:radial-gradient(circle at 50% 35%,#3a2c1f,#1a1510);box-shadow:inset 0 0 0 1px rgba(217,164,65,.35)}
+.cell b{display:block;font:600 10.5px/1 var(--fb);letter-spacing:.2em;text-transform:uppercase;color:var(--gold);margin-top:10px}
+.big{display:flex;gap:28px;align-items:center;flex-wrap:wrap;margin:36px 0}
+.big .face{width:240px;height:240px;border-radius:50%;overflow:hidden;background:radial-gradient(circle at 50% 35%,#3a2c1f,#1a1510);box-shadow:inset 0 0 0 1px rgba(217,164,65,.35)}
+.big button{margin:4px;padding:8px 14px;border-radius:99px;border:1px solid rgba(217,164,65,.4);background:none;color:var(--ww);cursor:pointer}
+</style>
+</head>
+<body>
+<main>
+  <h1>KARLO <em>AI</em></h1>
+  <p class="lead">Маленький деревянный мастер. Все состояния: двигайте мышью — он следит взглядом.</p>
+  <div class="big"><div class="face" id="big"></div><div id="ctl"></div></div>
+  <div class="grid" id="grid"></div>
+</main>
+<script src="assets/js/karlo-face.js?v=ka1"></script>
+<script>
+const S = ["idle","greet","listen","think","speak","happy","sorry"];
+const grid = document.getElementById("grid"), faces = [];
+S.forEach(s => { const c = document.createElement("div"); c.className = "cell"; c.innerHTML = '<div class="face"></div><b>' + s + '</b>'; grid.appendChild(c);
+  const f = KarloFace.mount(c.firstChild); f.set(s); faces.push(f); });
+const big = KarloFace.mount(document.getElementById("big"));
+const ctl = document.getElementById("ctl");
+S.forEach(s => { const b = document.createElement("button"); b.textContent = s; b.onclick = () => big.set(s); ctl.appendChild(b); });
+const V = ["rest","A","E","O","M","smile","A","O","E"]; let vi = 0;
+setInterval(() => { vi = (vi + 1) % V.length; faces[4].mouth(V[vi]); big.mouth(V[vi]); }, 110);
+addEventListener("pointermove", e => { const x = e.clientX / innerWidth * 2 - 1, y = e.clientY / innerHeight * 2 - 1; faces.concat(big).forEach(f => f.look(x, y)); });
+</script>
+</body>
+</html>

@@ -1,0 +1,41 @@
+/* Karlo_design — KARLO AI: the character and the chat (loaded on every page). Palette and type follow site.css. */
+
+/* ---------- the character ---------- */
+.kf{width:100%;height:100%;overflow:visible;display:block}
+.kf *{transform-box:view-box}
+.kf-head{transform-origin:100px 150px;rotate:var(--tilt,0deg);transition:rotate .9s var(--ease,ease)}
+.kf-body,.kf-head{animation:kfBreath 4.6s ease-in-out infinite}
+.kf-head{animation-delay:-.25s}
+@keyframes kfBreath{50%{translate:0 -1.3px}}
+.kf-iris{transition:transform .45s var(--ease,ease)}
+.kf-lid{transform-box:fill-box;transform-origin:50% 0;transform:scaleY(0);transition:transform .07s ease-in}
+.kf.blink .kf-lid{transform:scaleY(1)}
+.kf-brows path{transform-box:fill-box;transform-origin:50% 50%;transition:transform .45s var(--ease,ease)}
+.kf-mouth{transition:d .09s ease-out}
+.kf-joy{opacity:0;transition:opacity .25s}
+.kf-eyes{transition:opacity .25s}
+.kf-pencil{transform-origin:150px 72px;transition:rotate .6s}
+/* greet: a smile, raised brows and one small nod */
+.kf[data-s="greet"] .kf-brows path{transform:translateY(-3px)}
+.kf[data-s="greet"] .kf-head{animation:kfNod 1.1s var(--ease,ease) 1,kfBreath 4.6s ease-in-out 1.1s infinite}
+@keyframes kfNod{30%{translate:0 2.5px}60%{translate:0 -1px}}
+/* listen: head on one side, attentive brows */
+.kf[data-s="listen"] .kf-head{rotate:calc(var(--tilt,0deg) + 7deg)}
+.kf[data-s="listen"] .kf-brows path{transform:translateY(-2.5px)}
+/* think: eyes up, the pencil sways */
+.kf[data-s="think"] .kf-iris{transform:translate(-3px,-4.5px)!important}
+.kf[data-s="think"] .kf-bl{transform:translateY(-3px) rotate(-4deg)}
+.kf[data-s="think"] .kf-pencil{animation:kfPen 2.4s ease-in-out infinite}
+@keyframes kfPen{50%{rotate:9deg}}
+/* speak: a gentle bob */
+.kf[data-s="speak"] .kf-head{animation:kfTalk 2.2s ease-in-out infinite}
+@keyframes kfTalk{25%{rotate:calc(var(--tilt,0deg) - 1.5deg)}75%{rotate:calc(var(--tilt,0deg) + 1.5deg)}}
+/* happy: smiling eyes */
+.kf[data-s="happy"] .kf-eyes{opacity:0}
+.kf[data-s="happy"] .kf-joy{opacity:1}
+.kf[data-s="happy"] .kf-brows path{transform:translateY(-3px)}
+/* sorry: honest, not sad — inner brows up a little */
+.kf[data-s="sorry"] .kf-bl{transform:rotate(9deg) translateY(-1px)}
+.kf[data-s="sorry"] .kf-br{transform:rotate(-9deg) translateY(-1px)}
+.kf[data-s="sorry"] .kf-head{rotate:calc(var(--tilt,0deg) - 4deg)}
+@media(prefers-reduced-motion:reduce){.kf *{animation:none!important;transition:none!important}}
