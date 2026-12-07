@@ -23,3 +23,8 @@ Thumbs.db
 
 # pictures and tables made from a source DXF: private until the owner confirms that DXF
 output/keyholder_*
+
+# owner photos: private until confirmed
+source/*.jpg
+source/*.png
+generated/

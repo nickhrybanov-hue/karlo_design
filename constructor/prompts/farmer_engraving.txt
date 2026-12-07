@@ -1,0 +1,8 @@
+The photo shows a laser-cut plywood key holder with a farm scene. Take ONLY the farmer in the centre (cowboy hat, beard, plaid shirt, overalls, arms crossed, cut at the hips by the fence).
+Redraw him straight from the front as a laser ENGRAVING picture:
+- black line art and black hatching on pure white, like the engraving in the photo: plaid pattern on the shirt, overall straps and buttons, folds, hat band, beard;
+- pure black and white only, no gray, no gradients, lines not thinner than 0.3 mm at 100 mm figure height;
+- the outer outline must match the silhouette of the figure exactly (same pose, same proportions as in the photo);
+- leave the face area as simple clean lines: the face will be replaced for each customer;
+- nothing else: no fence, no barn, no background, no text.
+Square image, figure centred, about 80% of the image height.
