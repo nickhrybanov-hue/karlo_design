@@ -1,0 +1,32 @@
+# KARLO AI — Cloudflare Worker. No secrets here: they are set with `npx wrangler secret put NAME` (see docs/karlo-ai-setup.md).
+name = "karlo-ai"
+main = "src/index.ts"
+compatibility_date = "2026-11-01"
+compatibility_flags = ["nodejs_compat"]
+workers_dev = true
+
+[observability]
+enabled = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "karlo-ai"
+database_id = "00000000-0000-0000-0000-000000000000"   # replace after `npx wrangler d1 create karlo-ai --location=weur`
+migrations_dir = "migrations"
+
+[[r2_buckets]]
+binding = "FILES"
+bucket_name = "karlo-ai-files"                          # `npx wrangler r2 bucket create karlo-ai-files --location=weur`
+
+[triggers]
+crons = ["7 * * * *", "17 3 * * *"]                     # hourly: owner-answer timeouts; nightly: 90-day clean-up
+
+[vars]
+ALLOWED_ORIGINS = "https://nickhrybanov-hue.github.io"
+SITE_URL = "https://nickhrybanov-hue.github.io/karlo_design/"
+MODEL = "claude-opus-5-5"
+MAIL_FROM = ""                    # e.g. "KARLO AI <karlo@your-domain.fi>" after the domain is verified in Resend
+TURNSTILE_SITEKEY = ""
+ACCESS_TEAM_DOMAIN = ""           # e.g. "karlo.cloudflareaccess.com"
+WA_TEMPLATE = ""                  # approved template name, needed to write to you outside WhatsApp's 24-hour window
+WA_TEMPLATE_LANG = "ru"
