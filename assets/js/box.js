@@ -1120,7 +1120,8 @@ function comps(key){
 }
 function describe(lang){
   const t = k => (T[lang] || T.en)[k], chest = S.type === "chest", H = chest ? Math.max(S.H, chestMinH(S.drawers, S.t)) : S.H;
-  let s = `${t(chest ? "chest" : "box")} ${S.W}×${S.D}×${H} mm · ${t("b_ply").toLowerCase()} ${S.t} mm · ${t("w_" + S.wood)} · ${t("p_" + S.pat)}`;
+  const U = /^(ru|uk)$/.test(lang) ? "мм" : "mm";
+  let s = `${t(chest ? "chest" : "box")} ${S.W}×${S.D}×${H} ${U} · ${t("b_ply").toLowerCase()} ${S.t} ${U} · ${t("w_" + S.wood)} · ${t("p_" + S.pat)}`;
   if(chest) s += ` · ${t("dr" + S.drawers)}`;
   if(S.handle !== "none") s += ` · ${t("b_handle").toLowerCase()}: ${t("h_" + S.handle)}`;
   if(!chest && (S.dv.length || S.dh.length)){

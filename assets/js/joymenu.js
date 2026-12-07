@@ -35,8 +35,8 @@ const contact = document.getElementById("contact") ? "#contact" : "about.html#co
 const local = h => here === "index.html" && h.indexOf("index.html#") === 0 ? h.slice(10) : h;
 /* the four sections, clockwise from the top left */
 const SECTIONS = [
-  {k:"n_3w", pages:["production.html", "medialab.html", "workshop.html"], items:[
-    {href:"workshop.html", k:"n_ws"}, {href:"medialab.html", k:"n_lab", ml:true}, {href:"production.html", k:"n_prod"}]},
+  {k:"n_3w", pages:["production.html", "medialab.html", "workshop.html", "studio.html"], items:[
+    {href:"workshop.html", k:"n_ws"}, {href:"studio.html", k:"n_st"}, {href:"medialab.html", k:"n_lab", ml:true}, {href:"production.html", k:"n_prod"}]},
   {k:"n_about", pages:["about.html"], items:[
     {href:"about.html#karlo", k:"n_karlo"}, {href:local("index.html#reviews"), k:"n_rev"}, {href:contact, k:"n_contact"}]},
   {k:"n_cr", pages:["creator.html", "constructor.html", "box.html"], items:[

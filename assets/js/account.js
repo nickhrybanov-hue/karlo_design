@@ -274,6 +274,11 @@ async function render(){
   cartBadge(); goTab(["profile", "certs", "games", "orders", "cart"].includes(tab) ? tab : "profile");
 }
 document.addEventListener("kda:change", render);
+/* came here from «My workshop» to sign in: go back there once signed in with a profile */
+document.addEventListener("kda:change", () => {
+  let next = ""; try{ next = localStorage.getItem("kd_next") || ""; }catch(e){}
+  if(next === "studio.html" && KDA.user && KDA.profile){ try{ localStorage.removeItem("kd_next"); }catch(e){} location.href = next; }
+});
 KD.onLang(() => { if(KDA && KDA.user && KDA.profile) goTab(tab); });
 if(!window.KDA) view("wait");
 })();

@@ -22,6 +22,23 @@ service cloud.firestore {
         && request.resource.data.get('address', {}) is map && request.resource.data.get('address', {}).size() <= 6;
       allow delete: if false;   // deleteAccount() does it
     }
+    // Workshop studio: the parent keeps the children's profiles (a nickname and age only);
+    // the stars for the classes are given by the master (admin) — nobody can award themselves
+    match /users/{uid}/kids/{kid} {
+      allow read: if me(uid) || admin();
+      allow create, update: if me(uid)
+        && request.resource.data.keys().hasOnly(['nick', 'age', 'progress', 'gone', 'updatedAt'])
+        && str(request.resource.data.nick, 16) && request.resource.data.age is int
+        && request.resource.data.progress is map && request.resource.data.progress.size() <= 12;
+      allow delete: if false;
+      match /stars/{id} {
+        allow read: if me(uid) || admin();
+        allow create: if admin() && request.resource.data.keys().hasOnly(['at', 'work', 'by', 'note'])
+          && str(request.resource.data.get('work', ''), 24) && str(request.resource.data.get('note', ''), 120);
+        allow delete: if admin();
+        allow update: if false;
+      }
+    }
     match /certs/{code} {
       allow read: if (signedIn() && resource.data.uid == request.auth.uid) || admin();
       allow update: if admin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'usedOrder', 'usedAt', 'usedBy']);

@@ -5,7 +5,7 @@
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
 const RU = {kick:"Karlo · Админка",h1:"Участники <em>и заказы</em>",
   wait:"Загружаем…",need:"Войдите в кабинет под аккаунтом владельца.",go:"Войти",deny:"У этого аккаунта нет доступа к админке.",
-  t_people:"Участники",t_orders:"Заказы",game:"Игра",all:"Все игры",from:"С",to:"По",q:"Код или e-mail",csv:"Скачать CSV (Excel)",
+  t_people:"Участники",t_orders:"Заказы",t_ws:"Workshop",ws_hint:"Ученики из «Моей мастерской». Звезду за занятие ставите только вы — родитель и ученик сами поставить её не могут.",star:"+ звезда",works:{lamp:"Светильник",box:"Ящик",bike:"Велосипед",house:"Домик"},wst:{doing:"делает",done:"готово"},game:"Игра",all:"Все игры",from:"С",to:"По",q:"Код или e-mail",csv:"Скачать CSV (Excel)",
   h:["Имя","E-mail","Телефон","Игра","Дата","Место","Код","Скидка","Статус","Заказ",""],
   st_active:"активен",st_used:"использован",st_expired:"истёк",none:"Ничего не найдено.",
   mark:"Отметить использованным",mark_q:"Номер заказа, в котором использован сертификат:",n:"Найдено: {n}",
@@ -36,7 +36,34 @@ async function load(){
   const games = [...new Set(rows.map(r => r.game))];
   $("#adGame").innerHTML = `<option value="">${esc(t("all"))}</option>` + games.map(g => `<option value="${esc(g)}">${esc(KDCert.gameName(g, "ru"))}</option>`).join("");
   table(); orderTable();
+  kids = (await Promise.all(users.map(async u => (await getDocs(collection(db, "users", u.id, "kids")).catch(() => ({docs:[]}))).docs
+    .map(d => Object.assign({id:d.id, uid:u.id, parent:u.email || u.name || ""}, d.data())).filter(k => !k.gone)))).flat();
+  await Promise.all(kids.map(async k => { k.stars = await KDA.kids.stars(k.id, k.uid).catch(() => []); }));
+  wsTable();
 }
+/* ---------- Workshop: stars for the classes (only the admin can write them — firestore.rules) ---------- */
+let kids = [];
+const W = () => t("works");
+function wsTable(){
+  const w = W();
+  $("#adWs tbody").innerHTML = kids.length ? kids.map((k, i) => `<tr><td><b>${esc(k.nick)}</b></td><td>${k.age || "—"}</td><td><small>${esc(k.parent)}</small></td>
+    <td>${"★".repeat(Math.min(10, k.stars.length))} ${k.stars.length}</td>
+    <td><small>${Object.entries(k.progress || {}).filter(([, v]) => v !== "none").map(([x, v]) => esc((w[x] || x) + " — " + (t("wst")[v] || v))).join("<br>") || "—"}</small></td>
+    <td><select data-kw="${i}">${Object.entries(w).map(([x, n]) => `<option value="${x}">${esc(n)}</option>`).join("")}</select>
+      <button type="button" class="lnk" data-star="${i}">${esc(t("star"))}</button></td></tr>`).join("")
+    : `<tr><td colspan="6">${esc(t("none"))}</td></tr>`;
+}
+$("#adWs").addEventListener("click", async e => {
+  const a = e.target.closest("[data-star]");
+  const {doc, setDoc, serverTimestamp} = KDA.fs, db = KDA.db();
+  if(a){
+    const k = kids[+a.dataset.star], work = $(`[data-kw="${a.dataset.star}"]`).value;
+    a.disabled = true;
+    await setDoc(doc(db, "users", k.uid, "kids", k.id, "stars", Date.now().toString(36)), {at:serverTimestamp(), work, by:"admin"});
+    k.stars = await KDA.kids.stars(k.id, k.uid); wsTable();
+  }
+
+});
 function filtered(){
   const g = $("#adGame").value, q = $("#adQ").value.trim().toLowerCase();
   const f = $("#adFrom").value ? new Date($("#adFrom").value).getTime() : 0, to = $("#adTo").value ? new Date($("#adTo").value).getTime() + 864e5 : Infinity;

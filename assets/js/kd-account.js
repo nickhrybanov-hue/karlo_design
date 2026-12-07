@@ -103,7 +103,26 @@ const KDA = window.KDA = {
   state: c => c.status === "used" ? "used" : (c.expiresAt && c.expiresAt.toMillis() < Date.now() ? "expired" : "active"),
   async activeCerts(){ return (await KDA.mine("certs")).filter(c => KDA.state(c) === "active"); },
   call: (name, data) => httpsCallable(fns, name)(data).then(r => r.data),
-  db:() => db, fs:{doc, getDoc, getDocs, collection, query, where, updateDoc, serverTimestamp}
+  db:() => db, fs:{doc, getDoc, getDocs, setDoc, collection, query, where, updateDoc, serverTimestamp},
+  /* Workshop studio (studio.html): the children of this account and the stars the master gave them.
+     users/{uid}/kids/{kid} — written by the parent; …/stars/{id} — written only by the admin (see firestore.rules). */
+  kids:{
+    async list(){
+      const u = auth && auth.currentUser; if(!u) return [];
+      const q = await getDocs(collection(db, "users", u.uid, "kids"));
+      return q.docs.map(d => Object.assign({id:d.id}, d.data())).filter(k => !k.gone);
+    },
+    async save(k){
+      const u = auth.currentUser; if(!u) throw new Error("auth");
+      const data = {nick:String(k.nick || "").slice(0, 16), age:Math.max(0, Math.min(18, k.age | 0)), progress:k.progress || {}, gone:!!k.gone, updatedAt:serverTimestamp()};
+      await setDoc(doc(db, "users", u.uid, "kids", k.id), data, {merge:true});
+    },
+    async stars(kid, uid){
+      const id = uid || (auth.currentUser && auth.currentUser.uid); if(!id) return [];
+      const q = await getDocs(collection(db, "users", id, "kids", kid, "stars"));
+      return q.docs.map(d => Object.assign({id:d.id}, d.data()));
+    }
+  }
 };
 KDA.ready = new Promise(res => {
   if(!configured){ res(); setTimeout(fire); return; }

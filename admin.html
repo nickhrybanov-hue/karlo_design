@@ -23,7 +23,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/site.css?v=qa6">
+<link rel="stylesheet" href="assets/css/site.css?v=st1">
 <script>document.documentElement.classList.add("js")</script>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"WebPage","name":"Karlo_design snake for three","url":"https://nickhrybanov-hue.github.io/karlo_design/admin.html",
@@ -93,7 +93,7 @@
     <p data-v="need" hidden><span data-i18n="need"></span> <a class="lnk" href="account.html" data-i18n="go">Sign in</a></p>
     <p data-v="deny" hidden data-i18n="deny"></p>
     <div data-v="ok" hidden>
-      <nav class="acc-tabs" role="tablist"><button type="button" data-tab="people" aria-selected="true" data-i18n="t_people">Players</button><button type="button" data-tab="orders" data-i18n="t_orders">Orders</button></nav>
+      <nav class="acc-tabs" role="tablist"><button type="button" data-tab="people" aria-selected="true" data-i18n="t_people">Players</button><button type="button" data-tab="orders" data-i18n="t_orders">Orders</button><button type="button" data-tab="ws" data-i18n="t_ws">Workshop</button></nav>
       <section data-pane="people">
         <div class="ad-bar">
           <label class="acc-f"><span data-i18n="game">Game</span><select id="adGame"></select></label>
@@ -107,6 +107,10 @@
       </section>
       <section data-pane="orders" hidden>
         <div class="ad-wrap"><table class="ad-t" id="adOrders"><thead><tr><th>Заказ</th><th>Дата</th><th>Клиент</th><th>Адрес</th><th>Состав</th><th>Сертификат</th><th>Скидка</th><th>Итого</th><th>Статус</th></tr></thead><tbody></tbody></table></div>
+      </section>
+      <section data-pane="ws" hidden>
+        <p class="ad-n" data-i18n="ws_hint"></p>
+        <div class="ad-wrap"><table class="ad-t" id="adWs"><thead><tr><th>Ученик</th><th>Возраст</th><th>Родитель</th><th>Звёзды</th><th>Отметки ученика</th><th>Поставить звезду</th></tr></thead><tbody></tbody></table></div>
       </section>
     </div>
   </div>
@@ -140,11 +144,11 @@
   </div>
 </footer>
 
-<script src="assets/js/site.js?v=qa6" defer></script>
-<script src="assets/js/joymenu.js?v=qa6" defer></script>
-<script type="module" src="assets/js/kd-account.js?v=qa6"></script>
+<script src="assets/js/site.js?v=st1" defer></script>
+<script src="assets/js/joymenu.js?v=st1" defer></script>
+<script type="module" src="assets/js/kd-account.js?v=st1"></script>
 <script src="assets/js/vendor/qrcode.js" defer></script>
-<script src="assets/js/cert.js?v=qa6" defer></script>
-<script src="assets/js/admin.js?v=qa6" defer></script>
+<script src="assets/js/cert.js?v=st1" defer></script>
+<script src="assets/js/admin.js?v=st1" defer></script>
 </body>
 </html>
