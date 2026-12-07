@@ -66,11 +66,12 @@ function extrude(loops, t){
   trash.push(g); return g;
 }
 /* (u, v) plane of each axis: 2 -> (X, Y), 1 -> (X, Z), 0 -> (Z, Y); the thickness goes along the axis from w0 */
-function place(mesh, axis, w0){
+function place(mesh, axis, w0, off){
   const m = mesh.matrix; mesh.matrixAutoUpdate = false;
   if(axis === 2) m.set(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, w0, 0, 0, 0, 1);
   else if(axis === 1) m.set(1, 0, 0, 0, 0, 0, 1, w0, 0, 1, 0, 0, 0, 0, 0, 1);
   else m.set(0, 0, 1, w0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1);
+  if(off){ const e = m.elements; e[12] += off[0]; e[13] += off[1]; e[14] += off[2]; }
 }
 
 /* the bent front: profile in (X, Z), extruded along Y */
@@ -81,7 +82,7 @@ function bent(p){
   arc(xr, r0, 0, Math.PI / 2); arc(xl, r0, Math.PI / 2, Math.PI); pts.push([B.x0 + t, B.z0]);
   const g = new THREE.ExtrudeGeometry(new THREE.Shape(pts.map(V2)), {depth:W, bevelEnabled:false}); trash.push(g);
   const mesh = new THREE.Mesh(g, [mWood, mEdge]); place(mesh, 1, B.y0); mesh.castShadow = mesh.receiveShadow = true;
-  const grp = new THREE.Group(); grp.add(mesh);
+  const grp = new THREE.Group(); grp.add(mesh); if(p.off) grp.position.set(...p.off);
   if(p.engrave && p.engrave.length){   // text on the front of the top: a thin decal over the flat part
     const b = {x0:p.top0, x1:p.top0 + p.top, y0:0, y1:W, w:p.top, h:W};
     const d = new THREE.Mesh(new THREE.PlaneGeometry(p.top, W), engravedMat(p.engrave, b, WOOD)); trash.push(d.geometry);
@@ -100,7 +101,7 @@ function build(model){
     const front = p.engrave && p.engrave.length ? engravedMat(p.engrave, b, base) : (p.dark ? mDark : mWood);
     const back = p.engraveBack && p.engraveBack.length ? engravedMat(p.engraveBack, b, base) : (p.dark ? mDark : mWood);
     const mesh = new THREE.Mesh(extrude(p.loops, p.t), [back, mEdge, front]);
-    place(mesh, p.axis, p.w0); mesh.castShadow = mesh.receiveShadow = true; root.add(mesh);
+    place(mesh, p.axis, p.w0, p.off); mesh.castShadow = mesh.receiveShadow = true; root.add(mesh);
   });
   scene.add(root);
   const box = new THREE.Box3().setFromObject(root), c = box.getCenter(new THREE.Vector3()), s = box.getSize(new THREE.Vector3());

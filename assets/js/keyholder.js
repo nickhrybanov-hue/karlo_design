@@ -11,7 +11,15 @@ const PHONE = "358405832066";
 const API = () => (window.KARLO_CFG && window.KARLO_CFG.api || "").replace(/\/$/, "");
 const SHEET_W = 600;                       /* laser bed width, mm (guess: change if the laser is smaller) */
 const HOOKS = {min:1, max:7, def:4, span:180, pitch:60};
-const FRONT = {min:-10, max:15, def:0};    /* bent front (part 7) height change, mm */
+const FRONT = {min:-15, max:15, def:0};    /* bent front (part 7) height change, mm */
+/* assembly: the owner's model is exploded; these moves (model mm: X, Y, Z) put every part where it sits.
+   Worked out from the joints: shelf = walls 3 (bottom) + 2 (top) stacked, their tab in the long slot of part 1;
+   hook flange in wall 2, neck in wall 3, tail in the rail 11 under the shelf; plate 12 closes the box under the shelf
+   between part 1 and the rail; ends 4/5 go down through the shelf and into the vertical slots of part 1;
+   the bent strip 7 wraps the shelf (its inner radius = the shelf corners); behind part 1: rear sheet 13, then hangers 14/15. */
+const ASM = {1:[0, 0, 18.464], 16:[0, 0, 18.464], 13:[0, .7, 31.736], 14:[0, 2, 51.327], 15:[0, .2, 51.327],
+  2:[0, -8.972, 0], 3:[0, 2.1, 0], 4:[0, -60.4, 0], 5:[0, -59.9, 0], 7:[4.1, -13.8, .5], 6:[0, 12.2, -2.7],
+  11:[0, 12.55, 5.1], 12:[0, 13.5, 8]};
 const MAX_CHARS = 30;
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
@@ -38,7 +46,7 @@ en:{kick:"Karlo Production · Key holder builder",h1:"Your own <em>key holder</e
  th_small:"Some details were too small to cut and were dropped.",th_empty:"The picture is empty: we need a dark drawing on a light background.",
  b_hooks:"Hooks",hooks_d:"evenly spaced on the rail",b_front:"Height of the front",front_d:"the bent front band",
  b_text:"Text",t_ph:"Team, name or a wish",t_hint:"Up to 30 characters. The text is sized to fit its place.",
- b_place:"Where",pl_cap:"On the top",pl_front:"Front band",pl_inside:"Inside",pl_back:"On the back",
+ b_place:"Where",pl_cap:"On the top",pl_front:"Front band",pl_inside:"Inside",pl_back:"Back cover",
  b_font:"Font",b_files:"Files",f_3:"Laser SVG, 3 mm",f_2:"Laser SVG, 2 mm",f_png:"Preview PNG",
  f_note:"Red 0.1 mm = cut, blue = living hinge (cut), black = engrave, green = engrave on the back side (turn the part over).",
  parts:"parts",n_order:"Order",
@@ -61,7 +69,7 @@ ru:{kick:"Karlo Production · Конструктор ключницы",h1:"Св�
  th_small:"Некоторые детали слишком мелкие для резки — мы их убрали.",th_empty:"Картинка пустая: нужен тёмный рисунок на светлом фоне.",
  b_hooks:"Крючки",hooks_d:"ровно по планке",b_front:"Высота передней стенки",front_d:"гнутая полоса спереди",
  b_text:"Надпись",t_ph:"Команда, имя или пожелание",t_hint:"До 30 символов. Размер подбирается под место.",
- b_place:"Где",pl_cap:"На шапке",pl_front:"Передняя полоса",pl_inside:"Внутри",pl_back:"Сзади",
+ b_place:"Где",pl_cap:"На шапке",pl_front:"Передняя полоса",pl_inside:"Внутри",pl_back:"Задняя крышка",
  b_font:"Шрифт",b_files:"Файлы",f_3:"SVG для лазера, 3 мм",f_2:"SVG для лазера, 2 мм",f_png:"Превью PNG",
  f_note:"Красный 0,1 мм — рез, синий — «гармошка» (рез), чёрный — гравировка, зелёный — гравировка с обратной стороны (деталь перевернуть).",
  parts:"деталей",n_order:"Заказать",
@@ -84,7 +92,7 @@ uk:{kick:"Karlo Production · Конструктор ключниці",h1:"Св�
  th_small:"Деякі деталі задрібні для різання — ми їх прибрали.",th_empty:"Малюнок порожній: потрібен темний малюнок на світлому тлі.",
  b_hooks:"Гачки",hooks_d:"рівно по планці",b_front:"Висота передньої стінки",front_d:"гнута смуга спереду",
  b_text:"Напис",t_ph:"Команда, ім'я або побажання",t_hint:"До 30 символів. Розмір підбирається під місце.",
- b_place:"Де",pl_cap:"На шапці",pl_front:"Передня смуга",pl_inside:"Всередині",pl_back:"Ззаду",
+ b_place:"Де",pl_cap:"На шапці",pl_front:"Передня смуга",pl_inside:"Всередині",pl_back:"Задня кришка",
  b_font:"Шрифт",b_files:"Файли",f_3:"SVG для лазера, 3 мм",f_2:"SVG для лазера, 2 мм",f_png:"Перегляд PNG",
  f_note:"Червоний 0,1 мм — різ, синій — «гармошка» (різ), чорний — гравіювання, зелений — гравіювання зі зворотного боку (деталь перевернути).",
  parts:"деталей",n_order:"Замовити",
@@ -107,7 +115,7 @@ fi:{kick:"Karlo Production · Avainteline",h1:"Oma <em>avainteline</em>",
  th_small:"Osa yksityiskohdista oli liian pieniä leikattaviksi, ne poistettiin.",th_empty:"Kuva on tyhjä: tarvitaan tumma piirros vaalealla pohjalla.",
  b_hooks:"Koukut",hooks_d:"tasaisesti listassa",b_front:"Etuosan korkeus",front_d:"taivutettu etunauha",
  b_text:"Teksti",t_ph:"Joukkue, nimi tai toive",t_hint:"Enintään 30 merkkiä. Koko sovitetaan paikkaan.",
- b_place:"Missä",pl_cap:"Yläosassa",pl_front:"Etunauha",pl_inside:"Sisällä",pl_back:"Takana",
+ b_place:"Missä",pl_cap:"Yläosassa",pl_front:"Etunauha",pl_inside:"Sisällä",pl_back:"Takakansi",
  b_font:"Fontti",b_files:"Tiedostot",f_3:"Laser-SVG, 3 mm",f_2:"Laser-SVG, 2 mm",f_png:"Esikatselu PNG",
  f_note:"Punainen 0,1 mm = leikkaus, sininen = taivutusviillot (leikkaus), musta = kaiverrus, vihreä = kaiverrus takapuolelle (käännä osa).",
  parts:"osaa",n_order:"Tilaa",
@@ -186,7 +194,7 @@ function fitText(loops, box, mirror){
 function buildModel(textGeo){
   const P = BASE.parts, byN = n => P.find(p => p.n === n), parts = [];
   const top13 = bboxOf([byN(13).loops[0]]).y1;
-  const add = (p, extra) => parts.push(Object.assign({engrave:[], engraveBack:[]}, p, extra || {}));
+  const add = (p, extra) => parts.push(Object.assign({engrave:[], engraveBack:[], off:ASM[p.n] || [0, 0, 0]}, p, extra || {}));
   P.forEach(p => {
     if([6, 8, 9, 10].includes(p.n)) return;                          // hooks: added below, as many as chosen
     if([2, 3, 11].includes(p.n)) return add(respaceSlots(p, S.hooks));
@@ -198,7 +206,7 @@ function buildModel(textGeo){
   hookPositions(S.hooks).forEach((x, i) => add(Object.assign({}, hook, {n:6, id:"hook" + (i + 1), w0:x - 1.5})));
   /* cap pieces: glued on the front of the rear sheet's cap */
   const p13 = byN(13), zFront = p13.w0 + 3;
-  if(cap) cap.pieces.forEach((pc, i) => add({n:20 + i, id:"cap" + (i + 1), name:"cap piece " + (i + 1), t:3, axis:2, w0:zFront,
+  if(cap) cap.pieces.forEach((pc, i) => add({n:20 + i, id:"cap" + (i + 1), name:"cap piece " + (i + 1), t:3, axis:2, w0:zFront, off:ASM[13],
     loops:[move(pc.cut[0], 0, top13)], engrave:pc.engrave.map(l => move(l, 0, top13))}));
   /* text */
   if(textGeo && textGeo.length){
@@ -206,7 +214,7 @@ function buildModel(textGeo){
     if(pl === "cap"){
       const tb = bboxOf(textGeo), h = 16, w = Math.min(240, Math.max(60, tb.w / tb.h * 10 + 16)), y = cap && cap.pieces.length ? 4 : 6;
       const plate = rrect(-w / 2, top13 + y, w, h, 4);
-      add({n:30, id:"plate", name:"name plate", t:3, axis:2, w0:zFront + (cap && cap.pieces.length ? 3 : 0), loops:[plate],
+      add({n:30, id:"plate", name:"name plate", t:3, axis:2, w0:zFront + (cap && cap.pieces.length ? 3 : 0), off:ASM[13], loops:[plate],
         engrave:fitText(textGeo, {x:-w / 2 + 6, y:top13 + y + 3, w:w - 12, h:h - 6})});
       if(!cap || !cap.back.length){   // no theme: the plate sits on a small back tab joined to the rear sheet
         const i = parts.findIndex(q => q.n === 13);
@@ -215,10 +223,10 @@ function buildModel(textGeo){
     }else if(pl === "front"){
       const p7 = parts.find(q => q.n === 7), W = 30 + S.front;
       p7.engrave = fitText(textGeo, {x:p7.top0 + 8, y:4, w:p7.top - 16, h:W - 8});
-    }else if(pl === "inside"){
+    }else if(pl === "back"){      // back cover = the 2 mm overlay 16 (owner)
       const p16 = parts.find(q => q.n === 16); p16.engrave = fitText(textGeo, {x:-100, y:-18, w:200, h:40});
-    }else if(pl === "back"){
-      const q = parts.find(q => q.n === 13); q.engraveBack = fitText(textGeo, {x:-82, y:-38, w:164, h:30}, true);
+    }else if(pl === "inside"){    // inside = the rear sheet 13 (owner)
+      const q = parts.find(q => q.n === 13); q.engrave = (q.engrave || []).concat(fitText(textGeo, {x:-82, y:-38, w:164, h:30}));
     }
   }
   return {parts, top13};

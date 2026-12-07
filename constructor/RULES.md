@@ -67,9 +67,12 @@ Flat laser files: `scripts/keyholder_flat.py <model.stp>` writes `output/keyhold
   `assets/js/kh-theme.js` (theme picture -> laser layers), `assets/data/keyholder_base.json` (body, from `scripts/keyholder_parts.py`),
   `assets/data/themes/` (themes: `index.json` + one picture each), fonts in `assets/fonts/` (10, Latin + Cyrillic, see FONTS.md).
 - The body never changes. The person changes: theme (cap), hooks 1–7 (slots in parts 2, 3, 11 are respaced evenly, max ±90 mm),
-  height of the bent front (part 7): 30 mm −10…+15, text (up to 30 characters) with its place and one of 10 fonts.
-- Text places: «cap» = name plate glued on the cap; «front» = front band of part 7; «inside» = part 16; «back» = back of part 13 (mirrored, engrave with the part turned over).
-  To be confirmed by the owner: are these the places he meant (inside / front lid / back lid)?
+  height of the bent front (part 7, the rim of the shelf): 30 mm ±15 (owner), text (up to 30 characters) with its place and one of 10 fonts.
+- Text places (owner): «cap» = name plate glued on the cap; «front» = the bent strip 7; «back cover» = the 2 mm overlay 16; «inside» = the rear sheet 13.
+- Assembly (worked out from the joints, `ASM` in keyholder.js): from the wall — hangers 14/15, rear sheet 13, main wall 1, overlay 16.
+  The shelf is walls 3 (bottom) + 2 (top) stacked, their 180 mm tab in the long slot of part 1 (5.8 mm = 2 × 2.9).
+  Hooks: flange in wall 2, neck in wall 3, tail in the rail 11 under the shelf. Plate 12 closes the box under the shelf between part 1 and the rail.
+  Side ends 4/5 go down through both shelf walls and with their tab into the vertical slots of part 1. The bent strip 7 wraps the shelf (inner radius 20 = shelf corners).
 - Laser SVG per thickness: red 0.1 mm = cut, blue = living hinge (cut), black = engrave, green = engrave on the back side. Sheet width 600 mm (`SHEET_W`).
 
 ## Theme template (the system for every theme)
