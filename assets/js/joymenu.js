@@ -149,7 +149,13 @@ root.innerHTML = `
         <pattern id="jmEdge" patternUnits="userSpaceOnUse" width="10" height="1.3"><rect width="10" height="1.3" fill="#e9d3a4"/><rect y=".78" width="10" height=".52" fill="#9a7448"/></pattern>
         <radialGradient id="jmSheen" cx="-30" cy="-60" r="150" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fff" stop-opacity=".34"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#3a2410" stop-opacity=".18"/></radialGradient>
         <radialGradient id="jmWell" cx="0" cy="0" r="34" gradientUnits="userSpaceOnUse"><stop offset=".55" stop-color="#1c130c"/><stop offset=".86" stop-color="#3b2716"/><stop offset="1" stop-color="#7a5a36"/></radialGradient>
+        <linearGradient id="jmChrome" gradientUnits="userSpaceOnUse" x1="-70" y1="0" x2="70" y2="0"><stop offset="0" stop-color="#fff"/><stop offset=".22" stop-color="#c9d1d6"/><stop offset=".38" stop-color="#fff"/><stop offset=".5" stop-color="#8d969c"/><stop offset=".62" stop-color="#fff"/><stop offset=".8" stop-color="#dfe5e8"/><stop offset="1" stop-color="#fff"/></linearGradient>
+        <filter id="jmBurn" x="-20%" y="-40%" width="140%" height="180%"><feGaussianBlur stdDeviation=".7"/></filter>
+        <filter id="jmGlow" x="-20%" y="-40%" width="140%" height="180%"><feGaussianBlur in="SourceAlpha" stdDeviation="1.4" result="b"/><feFlood flood-color="#fff" flood-opacity=".75"/><feComposite in2="b" operator="in" result="g"/><feMerge><feMergeNode in="g"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
       </defs><g class="jm-secs"></g><g class="jm-divs"></g><circle class="jm-track" r="33.2"/></svg>
+      <svg class="jm-wsvg" viewBox="-100 -100 200 200" aria-hidden="true"><defs><clipPath id="jmClip"></clipPath>
+        <radialGradient id="jmFilm" cx="0" cy="0" r="100" gradientUnits="userSpaceOnUse"><stop offset=".72" stop-color="#e6eef2" stop-opacity="0"/><stop offset=".9" stop-color="#eef4f6" stop-opacity=".22"/><stop offset="1" stop-color="#f6fafb" stop-opacity=".42"/></radialGradient></defs>
+        <g class="jm-wash" clip-path="url(#jmClip)"><path class="wet"/><path class="film"/><path class="foam"/></g></svg>
       <i class="jm-drift" aria-hidden="true"></i>
       <div class="jm-labels"></div>
       <div class="jm-knob" aria-hidden="true"><i class="jm-nub"></i><span></span></div>
@@ -181,13 +187,14 @@ SECTIONS.forEach((s, i) => {
   /* a plywood piece: its layered edge below, the birch face, the walnut veneer (shown when lit), a sheen of light */
   const g = document.createElementNS(SVGNS, "g"), d = arc(CENTER[i] - 45 + GAP, CENTER[i] + 45 - GAP);
   g.setAttribute("class", "jm-sec" + (i === CUR ? " here" : ""));
-  g.innerHTML = `<path class="e" d="${d}"/><g class="top"><path class="f" d="${d}"/><path class="w" d="${d}"/><path class="s" d="${d}"/></g>`;
+  g.innerHTML = `<path class="e" d="${d}"/><g class="top"><path class="f" d="${d}"/><path class="w" d="${d}"/><path class="s" d="${d}"/><g class="t"></g></g>`;
   secs.appendChild(g);
+  const c = document.createElementNS(SVGNS, "path"); c.setAttribute("d", d); $("#jmClip", root).appendChild(c);
   const b = document.createElement("button");
   b.type = "button"; b.className = "jm-lab" + (i === CUR ? " here" : ""); b.dataset.i = i;
   const [x, y] = P((R0 + R1) / 2 + 7, CENTER[i]);
   b.style.setProperty("--x", (x / 2) + "%"); b.style.setProperty("--y", (y / 2) + "%"); b.style.setProperty("--xn", x / 2); b.style.setProperty("--yn", y / 2);
-  b.innerHTML = `<small>0${i + 1}</small><b></b>${i === CUR ? '<em class="jm-now"></em>' : ""}`;
+  b.innerHTML = `<small>0${i + 1}</small><b></b>${i === CUR ? '<em class="jm-now"></em>' : ""}`;   /* hidden: the visible text is engraved in the SVG */
   labels.appendChild(b);
 });
 [0, 90, 180, 270].forEach(a => {                   /* visible dividers between the sections */
@@ -195,6 +202,40 @@ SECTIONS.forEach((s, i) => {
   l.setAttribute("x1", x0); l.setAttribute("y1", y0); l.setAttribute("x2", x1); l.setAttribute("y2", y1); divs.appendChild(l);
 });
 const secEls = Array.from(secs.children), labEls = Array.from(labels.children);
+
+/* ---------- engraving: each title is burnt into its plywood piece ----------
+   It sits in the wood (lifts with the piece, the grain shows through the burn). Four copies make the engraving:
+   a light lower lip, a soft scorched halo, the dark burn (multiplied with the grain) and a reflective white
+   inlay that appears when the piece turns walnut. */
+function split(t){
+  if(t.length <= 13 || !t.includes(" ")) return [t];
+  const w = t.split(" "); let best = [t], bd = 1e9;
+  for(let k = 1; k < w.length; k++){ const a = w.slice(0, k).join(" "), b = w.slice(k).join(" "), d = Math.abs(a.length - b.length); if(d < bd){ bd = d; best = [a, b]; } }
+  return best;
+}
+const ENG = ["hl", "halo", "bn", "cr"];
+function engrave(){
+  secEls.forEach((g, i) => {
+    const [cx, cy] = P((R0 + R1) / 2 + 6, CENTER[i]).map(Number), lines = split(t(SECTIONS[i].k));
+    const fs = lines.length === 1 ? 11.5 : 10.5, lh = fs * 1.02, top = cy - (lines.length - 1) * lh / 2;
+    const rows = lines.map((txt, k) => ({txt, x:cx, y:top + k * lh + fs * .33, cls:"jttl", fs}));
+    rows.push({txt:"0" + (i + 1), x:cx + 1, y:top - fs * .95, cls:"jnum", fs:4.4});
+    if(i === CUR) rows.push({txt:tx("now").toUpperCase(), x:cx, y:top + (lines.length - 1) * lh + fs * 1.25, cls:"jnow", fs:3.5});
+    /* drawn 4× larger and scaled down: browsers keep a minimum font size, which would blow up the small numbers */
+    $(".t", g).innerHTML = `<g transform="scale(.25)">` + rows.map(r => ENG.map(k => (r.cls === "jnow" && (k === "hl" || k === "halo")) ? "" :
+      `<text class="${k} ${r.cls}" x="${(r.x * 4).toFixed(1)}" y="${(r.y * 4).toFixed(1)}" font-size="${r.fs * 4}" text-anchor="middle">${KD.esc(r.txt)}</text>`).join("")).join("") + `</g>`;
+  });
+  fit();
+}
+/* shrink a title that would not fit across its piece (measured once the menu is visible) */
+function fit(){
+  if(root.hidden) return;
+  secEls.forEach(g => g.querySelectorAll(".bn.jttl").forEach(el => {
+    const w = el.getComputedTextLength(), max = 208, fs = +el.getAttribute("font-size");
+    if(w > max){ const y = el.getAttribute("y"); g.querySelectorAll(`text.jttl[y="${y}"]`).forEach(t2 => t2.setAttribute("font-size", (fs * max / w).toFixed(2))); }
+  }));
+}
+let shine = -30; const chromeEl = $("#jmChrome", root);                                   /* direction of the light on the inlay, follows the joystick */
 
 /* ---------- wood: birch plywood and walnut veneer, drawn once in a canvas (no image files) ---------- */
 function woodTex(kind){
@@ -239,9 +280,31 @@ function wood(){
    (wave equation). The joystick pushes the water — a bow wave runs off the board in the direction you push,
    and the swell turns to flow that way. Light from the top-left; the slope bends the background colour like
    looking through water. */
+/* ---------- the swell washes over the rim of the pieces ----------
+   A thin film of water creeps onto the outer edge of the board and slides back, with a foam line at its front
+   and the wood left darker where it was wet. It moves with the background swell; pushing the joystick
+   sends a bigger wave over the side you push toward. */
+const WN = 120, wetD = new Float32Array(WN);
+const washEl = {wet:$(".jm-wash .wet", root), film:$(".jm-wash .film", root), foam:$(".jm-wash .foam", root)};
+function wash(ph, push){
+  const pa = push ? Math.atan2(push.y, push.x) : 0, pm = push ? Math.min(1, push.m) : 0;
+  const pts = [], wpts = [];
+  for(let k = 0; k < WN; k++){
+    const a = k / WN * Math.PI * 2;
+    let d = -1.2 + 6 * Math.pow(.5 + .5 * Math.sin(3 * a - ph * 2.2 + Math.sin(a * 2 + ph) * .8), 3) * (.6 + .4 * Math.sin(a + ph * .7))
+          + 3.2 * Math.pow(Math.max(0, Math.sin(5 * a + ph * 3.1)), 2) * (.5 + .5 * Math.sin(ph * 1.7 + a * 2))
+          + .7 * Math.sin(17 * a - ph * 4.3) + .4 * Math.sin(29 * a + ph * 5.1);
+    if(pm) d += 13 * pm * Math.pow(Math.max(0, Math.cos(a - pa)), 3);
+    wetD[k] = Math.max(wetD[k] * .994 - .004, d + 1.2);
+    pts.push([(R1 - d) * Math.cos(a), (R1 - d) * Math.sin(a)]); wpts.push([(R1 - wetD[k]) * Math.cos(a), (R1 - wetD[k]) * Math.sin(a)]);
+  }
+  const ring = "M104 0A104 104 0 1 0 -104 0A104 104 0 1 0 104 0Z";
+  const poly = q => "M" + q.map(p => p[0].toFixed(1) + " " + p[1].toFixed(1)).join("L") + "Z";
+  washEl.film.setAttribute("d", ring + poly(pts)); washEl.wet.setAttribute("d", ring + poly(wpts)); washEl.foam.setAttribute("d", poly(pts));
+}
 const water = (() => {
   const cv = $(".jm-water", root), cx = cv.getContext("2d", {alpha:false});
-  const S = 6, STOPS = [[0, 22, 18, 15], [.1, 40, 32, 24], [.27, 112, 88, 62], [.43, 196, 173, 140], [.58, 232, 222, 204], [.75, 245, 240, 232], [1, 251, 248, 243]];
+  const S = 6, STOPS = [[0, 13, 11, 9], [.2, 20, 16, 13], [.42, 44, 35, 26], [.6, 112, 91, 66], [.76, 200, 184, 158], [.9, 238, 232, 221], [1, 248, 244, 237]];
   let W = 0, H = 0, A, B, HF, img, base, raf = 0, last = 0, ph = 0, run = false;
   let fx = .26, fy = .97, tx = .26, ty = .97, push = null, spd = 0;
   function size(){
@@ -301,6 +364,7 @@ const water = (() => {
       d[o + 3] = 255;
     }
     cx.putImageData(img, 0, 0);
+    wash(ph, push);
     if(run) raf = requestAnimationFrame(frame);
   }
   addEventListener("resize", () => { RC = null; if(run || !root.hidden) size(); });
@@ -314,7 +378,8 @@ const water = (() => {
 })();
 
 function texts(){
-  labEls.forEach((b, i) => { $("b", b).textContent = t(SECTIONS[i].k); const n = $(".jm-now", b); if(n) n.textContent = tx("now"); });
+  labEls.forEach((b, i) => { $("b", b).textContent = t(SECTIONS[i].k); const n = $(".jm-now", b); if(n) n.textContent = tx("now"); b.setAttribute("aria-label", t(SECTIONS[i].k) + (n ? " — " + tx("now") : "")); });
+  engrave();
   $(".jm-hint", root).textContent = tx("hint");
   $(".jm-back", root).setAttribute("aria-label", tx("back")); $(".jm-x", root).setAttribute("aria-label", tx("close"));
   stage.setAttribute("aria-label", tx("dlg"));
@@ -344,7 +409,7 @@ function track(e){
   if(Math.hypot(e.clientX - drag.x, e.clientY - drag.y) > 6) drag.moved = true;
   const onKnob = d < g.R * .2, m = Math.min(1, d / max);
   ring.style.setProperty("--kx", (dx / (d || 1)).toFixed(3)); ring.style.setProperty("--ky", (dy / (d || 1)).toFixed(3)); ring.style.setProperty("--km", m.toFixed(3));
-  ring.style.setProperty("--sh", ((deg + 180) / 3.6).toFixed(1) + "%");
+  ring.style.setProperty("--sh", ((deg + 180) / 3.6).toFixed(1) + "%"); shine = deg; chromeEl.setAttribute("gradientTransform", `rotate(${(deg * .6).toFixed(0)})`);
   water.push(dx / (d || 1), dy / (d || 1), m);
   select(onKnob ? -1 : sectorOf(deg));
 }
@@ -426,7 +491,7 @@ function open(){
   isOpen = true; busy = true; clearTimeout(closeT);
   lastFocus = document.activeElement;
   texts(); select(-1, true); wood();
-  root.hidden = false; root.classList.remove("out"); water.start();
+  root.hidden = false; root.classList.remove("out"); fit(); water.start();
   html.classList.add("jm-open"); document.body.classList.add("locked");
   hdr && hdr.classList.remove("hide");
   mbtn && mbtn.setAttribute("aria-expanded", "true");

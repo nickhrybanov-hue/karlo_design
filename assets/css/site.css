@@ -1662,7 +1662,7 @@ html.pd-lock{overflow:hidden}
    engraving catches the light like a reflective inlay. Illusions: the board floats and tilts toward the
    joystick (its shadow moves the other way), the lit piece rises out of the sheet, and the stepped
    dark→light ring around the knob seems to drift round by itself when you look at the labels (peripheral drift). */
-.jm-shade{background:linear-gradient(180deg,#16120f 0%,#282018 10%,#70583e 27%,#c4ad8c 43%,#e8decc 58%,#f5f0e8 75%,#fbf8f3)}
+.jm-shade{background:linear-gradient(180deg,#0d0b09 0%,#14100d 20%,#2c231a 42%,#705b42 60%,#c8b89e 76%,#eee8dd 90%,#f8f4ed)}
 .jm-water{position:absolute;inset:0;width:100%;height:100%;display:block;image-rendering:auto}
 .jm-shade::after{z-index:1}
 .jm-ring{perspective:1100px}
@@ -1758,3 +1758,40 @@ html.pd-lock{overflow:hidden}
 .tm-warn b{color:#f0c56a}
 @media(max-width:420px){.tm-bar{font-size:10px;white-space:normal;line-height:1.15}.tm{--tmh:34px}}
 @media print{.tm-bar{position:static;box-shadow:none}}
+
+/* ---- engraved titles (SVG text on the pieces) and the washing water ---- */
+.jm-lab>*{visibility:hidden}
+.jm-lab{opacity:1!important;translate:none!important;scale:1!important;width:34%;height:30%}
+.jm-sec .t{opacity:0;transition:opacity .6s}
+.jm.in .jm-sec .t{opacity:1;transition-delay:.75s}
+.jm.out .jm-sec .t{opacity:0;transition-delay:0s;transition-duration:.2s}
+.jm-sec text{font-family:var(--fd);font-weight:600;letter-spacing:.01em;transition:opacity .3s}
+.jm-sec text.jnum{font-family:var(--fb);font-weight:700;letter-spacing:.32em}
+.jm-sec text.jnow{font-family:var(--fb);font-weight:700;letter-spacing:.22em}
+.jm-sec .hl{fill:rgba(255,246,222,.85);transform:translateY(.5px)}
+.jm-sec .halo{fill:none;stroke:rgba(120,60,18,.4);stroke-width:1.5;filter:url(#jmBurn)}
+.jm-sec .bn{fill:#3e200b;mix-blend-mode:multiply;opacity:.9}
+.jm-sec .bn.jnum{fill:#7a4718}
+.jm-sec .bn.jnow{fill:#9a6420}
+.jm-sec .cr{fill:url(#jmChrome);opacity:0;filter:url(#jmGlow)}
+.jm-sec.on .hl,.jm-sec.on .halo,.jm-sec.on .bn{opacity:0}
+.jm-sec.on .cr{opacity:1}
+.jm-sec.on .cr.jnum,.jm-sec.on .cr.jnow{opacity:.85}
+.jm-wash{pointer-events:none}
+.jm-wash .wet{fill:rgba(46,24,8,.2);mix-blend-mode:multiply}
+.jm-wash .film{fill:url(#jmFilm)}
+.jm-wash .foam{fill:none;stroke:rgba(255,255,255,.75);stroke-width:.7;stroke-linejoin:round}
+@media(prefers-reduced-motion:reduce){.jm-sec .t{transition:none}}
+.jm-sec text{stroke:none}
+.jm-sec .halo{stroke:rgba(120,60,18,.38)}
+.jm-wsvg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;
+  rotate:calc(var(--ky) * -1) var(--kx) 0 calc(var(--km) * 9deg);transition:rotate .6s cubic-bezier(.3,1.5,.5,1);opacity:0}
+.jm.in .jm-wsvg{opacity:1;transition:rotate .6s cubic-bezier(.3,1.5,.5,1),opacity .8s .9s}
+.jm-ring.drag .jm-wsvg{transition:rotate .12s linear}
+.jm-sec .bn.jttl{fill:#3a1d09}
+@media(prefers-reduced-motion:reduce){.jm-wsvg{rotate:none!important}}
+.jm-sec .halo{stroke:rgba(120,60,18,.24);stroke-width:4}
+.jm-sec .hl{transform:translateY(2px)}
+.jm-wsvg{filter:blur(.6px)}
+.jm-wash .film{opacity:.8}
+.jm-wash .foam{stroke:rgba(255,255,255,.55);stroke-width:.5;stroke-dasharray:7 2 3 1.5 11 2.5}
