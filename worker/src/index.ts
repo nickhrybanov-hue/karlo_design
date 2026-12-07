@@ -66,12 +66,19 @@ async function route(req: Request, env: Env, ctx: ExecutionContext, url: URL): P
   if(p === "/api/chat" && req.method === "POST"){
     const b = await req.json<any>().catch(() => null);
     if(!b || !SID_RE.test(b.sid || "")) return json({error:"bad request"}, 400);
-    const lang = langOf(b.lang), text = clip(b.text, 2000), atts: string[] = Array.isArray(b.attachments) ? b.attachments.filter((x: any) => typeof x === "string").slice(0, 4) : [];
+    const lang = langOf(b.lang), text = clip(b.text, 2000);
+    let atts: string[] = Array.isArray(b.attachments) ? b.attachments.filter((x: any) => typeof x === "string").slice(0, 4) : [];
     if(!text && !atts.length && !b.resume) return json({error:"empty"}, 400);
     const ip = await ipHash(env, req);
     if(!await limit(env, "chat:ip10m:" + ip, 30, 600) || !await limit(env, "chat:ipday:" + ip, 250, 86400) || !await limit(env, "chat:sid:" + b.sid, 120, 86400)) return json({error:"rate"}, 429);
     const s = await settings(env);
     const conv = (await conversation(env, b.sid, {lang, page:clip(b.page, 60), ip}))!;
+    /* only this conversation's own uploads can be attached */
+    if(atts.length){
+      const own = new Set((await env.DB.prepare(`SELECT id FROM uploads WHERE conv_id = ? AND id IN (${atts.map(() => "?").join(",")})`).bind(conv.id, ...atts).all<{id:string}>()).results.map(r => r.id));
+      atts = atts.filter(id => own.has(id));
+      if(!text && !atts.length && !b.resume) return json({error:"empty"}, 400);
+    }
     if(I.turnstile && !conv.verified){
       if(!await turnstileOk(env, clip(b.turnstile, 3000), req.headers.get("CF-Connecting-IP"))) return json({error:"turnstile"}, 403);
       await env.DB.prepare("UPDATE conversations SET verified = 1 WHERE id = ?").bind(conv.id).run();
@@ -114,7 +121,10 @@ async function route(req: Request, env: Env, ctx: ExecutionContext, url: URL): P
     const out: any[] = [];
     for(const r of rows){
       const m = JSON.parse(r.ui); m.t = r.created;
-      if(m.uploads && m.uploads.length){ m.images = await Promise.all(m.uploads.map((id: string) => fileUrl(env, base, id, 7))); delete m.uploads; }
+      if(m.uploads && m.uploads.length){
+        const own = (await env.DB.prepare(`SELECT id FROM uploads WHERE conv_id = ? AND id IN (${m.uploads.map(() => "?").join(",")})`).bind(conv.id, ...m.uploads).all<{id:string}>()).results;
+        m.images = await Promise.all(own.map(r => fileUrl(env, base, r.id, 7))); delete m.uploads;
+      }
       if(m.order){ const o = await env.DB.prepare("SELECT id, number, data, photos FROM orders WHERE id = ? AND conv_id = ?").bind(m.order.id, conv.id).first<any>(); if(!o) continue; m.order = await orderCard(env, base, o); }
       out.push(m);
     }
@@ -232,6 +242,6 @@ export async function forget(env: Env, convId: number){
     env.DB.prepare("DELETE FROM unresolved WHERE conv_id = ?").bind(convId),
     env.DB.prepare("DELETE FROM orders WHERE conv_id = ? AND status = 'draft'").bind(convId),
     env.DB.prepare("DELETE FROM conversations WHERE id = ? AND NOT EXISTS (SELECT 1 FROM orders WHERE conv_id = ?)").bind(convId, convId),
-    env.DB.prepare("UPDATE conversations SET sid = 'forgotten-' || id, client_email = NULL WHERE id = ?").bind(convId),
+    env.DB.prepare("UPDATE conversations SET sid = ?, client_email = NULL WHERE id = ?").bind(randId("gone", 24) + "!", convId),   /* "!" never matches SID_RE: nobody can open it again */
   ]);
 }

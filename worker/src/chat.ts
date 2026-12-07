@@ -113,7 +113,7 @@ async function runTool(c: Ctx, name: string, inp: any): Promise<{content:string;
   }
   if(name === "estimate_complexity") return {content:JSON.stringify(complexity(inp))};
   if(name === "draft_order"){
-    const up = (await env.DB.prepare("SELECT id FROM uploads WHERE conv_id = ? ORDER BY created").bind(conv.id).all<{id:string}>()).results.map(u => u.id);
+    const up = (await env.DB.prepare("SELECT id FROM uploads WHERE conv_id = ? AND id NOT IN (SELECT value FROM orders, json_each(orders.photos) WHERE orders.conv_id = ?1 AND orders.status != 'draft') ORDER BY created").bind(conv.id).all<{id:string}>()).results.map(u => u.id);
     let row = await env.DB.prepare("SELECT id, number, data, photos FROM orders WHERE conv_id = ? AND status = 'draft' ORDER BY created DESC LIMIT 1").bind(conv.id).first<{id:string; number:string | null; data:string; photos:string | null}>();
     const prev = row ? JSON.parse(row.data) : {};
     const map: Record<string, string> = {what:"what", for_whom:"for", size:"size", material:"material", engraving:"engraving", text_or_image:"text", budget:"budget", date:"date", name:"name", contact:"contact", notes:"notes"};

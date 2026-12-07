@@ -148,7 +148,7 @@ console.log("13. GDPR: удаление и экспорт");
   ok((await fetch(W + "/admin/api/settings", {method:"POST", headers:{...ADMIN, "Content-Type":"application/json"}, body:"{}"})).status === 403, "POST без X-KA (CSRF) — 403"); }
 
 console.log("14. Голос: TTS с таймингами, STT, выключено по умолчанию");
-{ const s = sid(); await chat(s, "Привет");
+{ const s = sid(); await adm("settings", {voice_enabled:false, voice_id:""}); await chat(s, "Привет");
   const off = await fetch(W + "/api/tts", {method:"POST", headers:{"Content-Type":"application/json", Origin:ORIGIN}, body:JSON.stringify({sid:s, text:"Привет"})});
   ok(off.status === 503, "голос выключен, пока мастер не выбрал голос");
   await adm("settings", {voice_enabled:true, voice_id:"v1"});
