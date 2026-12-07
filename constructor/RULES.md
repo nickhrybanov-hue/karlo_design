@@ -3,7 +3,8 @@
 The constructor for laser-cut products. It will later be connected to the «Я создатель» section of the site.
 
 ## Material
-- Plywood 3 mm. Laser cutting and engraving.
+- Plywood 3 mm and 2 mm. Laser cutting and engraving.
+- Which part is cut from which thickness: to be confirmed by the owner (from the full 3D model of the key holder).
 
 ## First product: wall key holder
 - The base is always the same.
