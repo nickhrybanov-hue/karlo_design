@@ -112,7 +112,8 @@ function draw(now){
     ctx.beginPath(); ctx.arc(px, py, 3.4, 0, Math.PI * 2); ctx.fill(); ctx.restore();
   }
 }
-function frame(now){ draw(now); raf = visible && !reduce.matches ? requestAnimationFrame(frame) : 0; }
+function frame(now){ if(!document.documentElement.classList.contains("jm-open")) draw(now);   /* hidden under the open menu: rest */
+  raf = visible && !reduce.matches ? requestAnimationFrame(frame) : 0; }
 function start(){ if(!raf){ if(reduce.matches) draw(t0 + 4000); else raf = requestAnimationFrame(frame); } }
 size(); start();
 addEventListener("resize", () => { size(); if(!raf) draw(performance.now()); });

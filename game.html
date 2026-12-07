@@ -1,17 +1,17 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-kai-noffer>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Snake for three — play and win a discount · Karlo_design, Tampere</title>
-<meta name="description" content="A live game of snake for three players on three phones. 1st place gets a free keychain or box, 2nd −50 %, 3rd −30 %.">
+<meta name="description" content="A live game of snake for three players on three phones. 1st place gets −50 % on a keychain or a box, 2nd −30 %, 3rd −20 %.">
 <link rel="canonical" href="https://nickhrybanov-hue.github.io/karlo_design/game.html">
 <meta name="theme-color" content="#090909">
 <meta name="color-scheme" content="dark">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Karlo_design">
 <meta property="og:title" content="Karlo_design — snake for three">
-<meta property="og:description" content="Gather two friends, play live and win a free box or keychain.">
+<meta property="og:description" content="Gather two friends, play live and win a discount on a box or keychain.">
 <meta property="og:url" content="https://nickhrybanov-hue.github.io/karlo_design/game.html">
 <meta property="og:image" content="https://nickhrybanov-hue.github.io/karlo_design/og-image.jpg">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
@@ -22,8 +22,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/site.css?v=qa2">
-<link rel="stylesheet" href="assets/css/karlo-ai.css?v=qa2">
+<link rel="stylesheet" href="assets/css/site.css?v=qa3">
+<link rel="stylesheet" href="assets/css/karlo-ai.css?v=qa3">
 <script>document.documentElement.classList.add("js")</script>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"WebPage","name":"Karlo_design snake for three","url":"https://nickhrybanov-hue.github.io/karlo_design/game.html",
@@ -100,7 +100,7 @@
       <!-- start -->
       <div class="gm-scr gm-start" data-scr="start">
         <label class="gm-f"><span data-i18n="nm">Your name</span><input id="gmName" maxlength="16" autocomplete="nickname" data-i18n-attr="placeholder:nm_ph"></label>
-        <button type="button" class="btn pri" id="gmGo"><span>Create a game</span><span class="ar"></span></button>
+        <button type="button" class="btn pri" id="gmGo" data-kai-avoid><span>Create a game</span><span class="ar"></span></button>
         <p class="gm-msg" id="gmStartMsg" aria-live="polite"></p>
         <p class="gm-how" id="gmHow"></p>
         <div class="gm-ad"></div>
@@ -120,7 +120,7 @@
             <button type="button" class="btn" id="gmCopy"><span data-i18n="copy">Copy link</span></button>
           </div>
         </div>
-        <button type="button" class="btn pri" id="gmStart" hidden disabled><span data-i18n="start">Start the game</span><span class="ar"></span></button>
+        <button type="button" class="btn pri" id="gmStart" data-kai-avoid hidden disabled><span data-i18n="start">Start the game</span><span class="ar"></span></button>
         <p class="gm-state" id="gmHostNote" hidden></p>
         <p class="gm-msg" id="gmLobbyMsg" aria-live="polite"></p>
         <div class="gm-ad"></div>
@@ -133,7 +133,7 @@
           <div class="gm-count" id="gmCount" hidden></div>
           <div class="gm-out" id="gmOut" hidden data-i18n="out"></div>
         </div>
-        <div class="gm-pad" aria-hidden="true">
+        <div class="gm-pad" aria-hidden="true" data-kai-avoid>
           <button type="button" data-dir="u">↑</button><button type="button" data-dir="l">←</button><button type="button" data-dir="d">↓</button><button type="button" data-dir="r">→</button>
         </div>
         <div class="gm-ad gm-ad-s"></div>
@@ -185,11 +185,11 @@
   </div>
 </footer>
 
-<script src="assets/js/site.js?v=qa2" defer></script>
-<script src="assets/js/joymenu.js?v=qa2" defer></script>
-<script src="assets/js/game.js?v=qa2" defer></script>
-<script src="assets/js/karlo-config.js?v=qa2" defer></script>
-<script src="assets/js/karlo-face.js?v=qa2" defer></script>
-<script src="assets/js/karlo-ai.js?v=qa2" defer></script>
+<script src="assets/js/site.js?v=qa3" defer></script>
+<script src="assets/js/joymenu.js?v=qa3" defer></script>
+<script src="assets/js/game.js?v=qa3" defer></script>
+<script src="assets/js/karlo-config.js?v=qa3" defer></script>
+<script src="assets/js/karlo-face.js?v=qa3" defer></script>
+<script src="assets/js/karlo-ai.js?v=qa3" defer></script>
 </body>
 </html>

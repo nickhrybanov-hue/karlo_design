@@ -20,7 +20,7 @@ const $ = (s, r = document) => r.querySelector(s);
 const T = {
 en:{kick:"Karlo · Game",h1:"Snake <em>for three</em>",lead:"Gather two friends, play a live round of snake on your phones and win a discount on your order. Everyone who scores at least 5 points wins a prize.",
  p1:"1st place",p1d:"−50 % on a keychain or a box",p2:"2nd place",p2d:"−30 % on a keychain or a box",p3:"3rd place",p3d:"−20 % on a keychain or a box",
- nm:"Your name",nm_ph:"For example, Anna",create:"Create a game",join:"Join the game",joining:"Joining…",connecting:"Connecting…",
+ nm:"Your name",nm_ph:"A nickname, e.g. Anna — no surname",create:"Create a game",join:"Join the game",joining:"Joining…",connecting:"Connecting…",
  e_name:"Please write your name.",e_net:"Could not connect to the game server. Check the internet and try again.",
  room:"Room",inv_t:"Invite two friends",inv_d:"Send them this link. The game starts when all three are here.",share:"Share",copy:"Copy link",copied:"Copied",
  wa:"WhatsApp",tg:"Telegram",inv_msg:"Let's play snake for three — the winner gets −50 % on a box or keychain from Karlo_design:",
@@ -38,7 +38,7 @@ en:{kick:"Karlo · Game",h1:"Snake <em>for three</em>",lead:"Gather two friends,
  sb:"Box",kc:"Keychain"},
 fi:{kick:"Karlo · Peli",h1:"Matopeli <em>kolmelle</em>",lead:"Kokoa kaksi kaveria, pelatkaa matopeliä puhelimilla ja voita alennus tilaukseen. Palkinnon saa jokainen, joka saa vähintään 5 pistettä.",
  p1:"1. sija",p1d:"−50 % avaimenperästä tai rasiasta",p2:"2. sija",p2d:"−30 % avaimenperästä tai rasiasta",p3:"3. sija",p3d:"−20 % avaimenperästä tai rasiasta",
- nm:"Nimesi",nm_ph:"Esimerkiksi Anna",create:"Luo peli",join:"Liity peliin",joining:"Liitytään…",connecting:"Yhdistetään…",
+ nm:"Nimesi",nm_ph:"Lempinimi, esim. Anna — ei sukunimeä",create:"Luo peli",join:"Liity peliin",joining:"Liitytään…",connecting:"Yhdistetään…",
  e_name:"Kirjoita nimesi.",e_net:"Pelipalvelimeen ei saatu yhteyttä. Tarkista netti ja yritä uudelleen.",
  room:"Huone",inv_t:"Kutsu kaksi kaveria",inv_d:"Lähetä heille tämä linkki. Peli alkaa, kun kaikki kolme ovat paikalla.",share:"Jaa",copy:"Kopioi linkki",copied:"Kopioitu",
  wa:"WhatsApp",tg:"Telegram",inv_msg:"Pelataan matopeliä kolmistaan — voittaja saa −50 % rasiasta tai avaimenperästä Karlo_designilta:",
@@ -56,7 +56,7 @@ fi:{kick:"Karlo · Peli",h1:"Matopeli <em>kolmelle</em>",lead:"Kokoa kaksi kaver
  sb:"Rasia",kc:"Avaimenperä"},
 ru:{kick:"Karlo · Игра",h1:"Змейка <em>на троих</em>",lead:"Собери двух друзей, сыграйте вживую в змейку на телефонах и выиграй скидку на заказ. Приз получает каждый, кто наберёт хотя бы 5 очков.",
  p1:"1 место",p1d:"−50 % на брелок или коробочку",p2:"2 место",p2d:"−30 % на брелок или коробочку",p3:"3 место",p3d:"−20 % на брелок или коробочку",
- nm:"Твоё имя",nm_ph:"Например, Аня",create:"Создать игру",join:"Войти в игру",joining:"Входим…",connecting:"Подключаемся…",
+ nm:"Твоё имя",nm_ph:"Ник, например Аня — без фамилии",create:"Создать игру",join:"Войти в игру",joining:"Входим…",connecting:"Подключаемся…",
  e_name:"Напиши своё имя.",e_net:"Не удалось подключиться к игре. Проверь интернет и попробуй ещё раз.",
  room:"Комната",inv_t:"Позови двух друзей",inv_d:"Отправь им эту ссылку. Игра начнётся, когда соберутся все трое.",share:"Поделиться",copy:"Скопировать ссылку",copied:"Скопировано",
  wa:"WhatsApp",tg:"Telegram",inv_msg:"Давай сыграем в змейку на троих — победитель получит −50 % на коробочку или брелок от Karlo_design:",
@@ -74,7 +74,7 @@ ru:{kick:"Karlo · Игра",h1:"Змейка <em>на троих</em>",lead:"С
  sb:"Коробочка",kc:"Брелок"},
 uk:{kick:"Karlo · Гра",h1:"Змійка <em>на трьох</em>",lead:"Збери двох друзів, зіграйте наживо в змійку на телефонах і виграй знижку на замовлення. Приз отримує кожен, хто набере хоча б 5 очок.",
  p1:"1 місце",p1d:"−50 % на брелок або скриньку",p2:"2 місце",p2d:"−30 % на брелок або скриньку",p3:"3 місце",p3d:"−20 % на брелок або скриньку",
- nm:"Твоє ім’я",nm_ph:"Наприклад, Аня",create:"Створити гру",join:"Увійти в гру",joining:"Входимо…",connecting:"Підключаємося…",
+ nm:"Твоє ім’я",nm_ph:"Нік, наприклад Аня — без прізвища",create:"Створити гру",join:"Увійти в гру",joining:"Входимо…",connecting:"Підключаємося…",
  e_name:"Напиши своє ім’я.",e_net:"Не вдалося підключитися до гри. Перевір інтернет і спробуй ще раз.",
  room:"Кімната",inv_t:"Поклич двох друзів",inv_d:"Надішли їм це посилання. Гра почнеться, коли зберуться всі троє.",share:"Поділитися",copy:"Скопіювати посилання",copied:"Скопійовано",
  wa:"WhatsApp",tg:"Telegram",inv_msg:"Зіграймо в змійку на трьох — переможець отримає −50 % на скриньку або брелок від Karlo_design:",
@@ -161,7 +161,7 @@ function show(k){
   Object.keys(scr).forEach(n => { scr[n].hidden = n !== k; }); box.dataset.scr = k;
   /* bring the new screen into view (the board must be fully visible on a phone) */
   if(was && was !== k) requestAnimationFrame(() => { const r = box.getBoundingClientRect(), top = scrollY + r.top - (k === "play" ? 8 : 90);
-    if(r.top < 60 || r.top > innerHeight * .4) scrollTo({top, behavior:KD.reduce && KD.reduce.matches ? "auto" : "smooth"}); });
+    if(k === "play" || r.top < 60 || r.top > innerHeight * .4) scrollTo({top, behavior:KD.reduce && KD.reduce.matches ? "auto" : "smooth"}); });
 }
 const msg = (el, s, bad) => { el.textContent = s || ""; el.classList.toggle("bad", !!bad); };
 
@@ -474,8 +474,10 @@ let lastGid = "";
 function results(o){
   if(lastGid === o.gid) return; lastGid = o.gid;
   phase = "end"; clearInterval(tickT); stopDraw(); show("res");
-  const mine = o.res.find(r => r.id === ME);
-  $("#gmPod").innerHTML = o.res.map(r => `<li class="pl${r.place}${r.id === ME ? " me" : ""}" style="--c:${COLORS[r.i]}"><em>${r.place}</em><i></i><span>${esc(r.name)}${r.id === ME ? ` <small>${esc(t("you"))}</small>` : ""}</span><b>${r.score} ${esc(t("pts"))}</b>${r.gone ? `<small class="gone">${esc(t("left"))}</small>` : !r.pct ? `<small class="gone">—</small>` : `<strong>−${r.pct} %</strong>`}</li>`).join("");
+  const mine = o.res.find(r => r.id === ME), nowin = o.res.every(r => !r.pct);
+  /* nobody reached the minimum: no podium, just the scores */
+  $("#gmPod").classList.toggle("nowin", nowin);
+  $("#gmPod").innerHTML = o.res.map(r => `<li class="${nowin ? "pl0" : "pl" + r.place}${r.id === ME ? " me" : ""}" style="--c:${COLORS[r.i]}"><em>${nowin ? "·" : r.place}</em><i></i><span>${esc(r.name)}${r.id === ME ? ` <small>${esc(t("you"))}</small>` : ""}</span><b>${r.score} ${esc(t("pts"))}</b>${r.gone ? `<small class="gone">${esc(t("left"))}</small>` : !r.pct ? `<small class="gone">—</small>` : `<strong>−${r.pct} %</strong>`}</li>`).join("");
   const pz = $("#gmPrize");
   if(mine && mine.pct){
     const code = "KD" + mine.place + "-" + code5(6);

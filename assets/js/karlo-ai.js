@@ -419,7 +419,7 @@ function offer(){
   const touch = () => { last = performance.now(); };
   addEventListener("scroll", touch, {passive:true}); addEventListener("pointerdown", touch, {passive:true});
   const check = () => {
-    if(!P.hidden || SS("kai_quiet")) return;
+    if(!P.hidden || SS("kai_quiet") || document.querySelector("[data-kai-noffer]")) return;   /* e.g. the game: never pop up over the controls */
     if(performance.now() - last < 2500 || document.hidden){ setTimeout(check, 1200); return; }
     LS("kai_hi", "1"); HI.hidden = false; requestAnimationFrame(() => HI.classList.add("in")); mood("greet");
     setTimeout(() => mood("idle"), 1800);
