@@ -16,7 +16,8 @@ migrations_dir = "migrations"
 
 [[r2_buckets]]
 binding = "FILES"
-bucket_name = "karlo-ai-files"                          # `npx wrangler r2 bucket create karlo-ai-files --location=weur`
+bucket_name = "karlo-ai-files"                          # `npx wrangler r2 bucket create karlo-ai-files --jurisdiction eu`
+jurisdiction = "eu"                                     # files stay in the EU
 
 [triggers]
 crons = ["7 * * * *", "17 3 * * *"]                     # hourly: owner-answer timeouts; nightly: 90-day clean-up
