@@ -168,3 +168,5 @@
 body.bx-editor .kai{display:none}
 @media print{.kai{display:none}}
 @media(prefers-reduced-motion:reduce){.kai *,.kai *::after{animation:none!important;transition:none!important}}
+/* QA: fade away while a key button is under the launcher */
+.kai .kai-l.shy{opacity:0!important;transform:scale(.7)!important;pointer-events:none}

@@ -47,6 +47,7 @@ function draw(now){
   const t = (now - t0) / 1000, rot = t * .12;
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
   const cx = W / 2, cy = H / 2, R = Math.min(W, H) * .3;
+  if(R < 4) return;   /* canvas not laid out yet (hidden / zero size) */
   const orx = R * 1.62, ory = R * .42, orot = -.22;
 
   /* halo */

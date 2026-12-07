@@ -447,6 +447,11 @@ function place(){
     if(d.right > l.left - 6 && d.height) b = Math.max(b, innerHeight - d.top + 10);
   }
   root.style.setProperty("--kai-b", b + "px");
+  /* step aside (fade) while an important button sits right under the launcher, e.g. the planet links on the home page */
+  const l = L.getBoundingClientRect();
+  const under = [...document.querySelectorAll("[data-kai-avoid]")].some(el => { const r = el.getBoundingClientRect();
+    return r.width && r.right > l.left - 4 && r.left < l.right + 4 && r.bottom > l.top - 4 && r.top < l.bottom + 4; });
+  L.classList.toggle("shy", under && P.hidden);
 }
 function vv(){
   const v = window.visualViewport; if(!v) return;
@@ -456,6 +461,9 @@ function vv(){
 }
 addEventListener("resize", place); addEventListener("scroll", () => requestAnimationFrame(place), {passive:true});
 setInterval(place, 1500);
+/* the dock slides in after the loader: move out of its way at once, not on the next tick */
+document.addEventListener("transitionend", e => { if(e.target.classList && e.target.classList.contains("wdock")) place(); });
+[300, 900, 1800, 2600].forEach(t => setTimeout(place, t));
 if(window.visualViewport){ visualViewport.addEventListener("resize", vv); visualViewport.addEventListener("scroll", vv); }
 
 texts(); if(KD && KD.onLang) KD.onLang(texts);

@@ -1906,3 +1906,14 @@ html.pd-lock{overflow:hidden}
 /* ---------- QA: footer links big enough for a finger (same look, taller hit area) ---------- */
 .foot nav a{font-size:10.5px;padding:8px 2px;display:inline-block;line-height:1.2}
 @media(pointer:coarse){.foot nav{gap:2px 14px}.foot nav a{padding:13px 4px;font-size:11px}}
+/* QA: compact contacts — labels readable, long values wrap instead of «Keskustori 4, Tam…» */
+.ct-mini .contact-list span{font-size:10px;letter-spacing:.14em}
+.ct-mini .contact-list b{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
+.ct-mini .contact-list a{min-height:52px;align-content:center}
+/* QA: the gift chip folds to a round badge on phones (does not cover text) */
+.promo-chip .pr-chip-t{display:inline-block;max-width:220px;overflow:hidden;white-space:nowrap;transition:max-width .6s cubic-bezier(.4,0,.2,1),opacity .4s ease}
+@media(max-width:899px){
+  .promo-chip{transition:opacity .5s ease,transform .5s cubic-bezier(.2,.8,.2,1),padding .6s cubic-bezier(.4,0,.2,1),gap .6s ease}
+  .promo-chip.mini{padding:0 10px;gap:0;width:auto}
+  .promo-chip.mini .pr-chip-t{max-width:0;opacity:0}
+}

@@ -104,7 +104,13 @@ async function intro(){
 intro();
 
 /* dock as a chip when the picture is out of view; hide near contacts / footer */
-const showChip = () => chip.classList.toggle("on", !posterVisible && !hiddenZone && dlg.hidden);
+let miniT = 0;
+const showChip = () => {
+  const on = !posterVisible && !hiddenZone && dlg.hidden;
+  chip.classList.toggle("on", on);
+  /* on phones the label folds into a small round badge after a moment, so it never sits on top of text */
+  if(on && !miniT) miniT = setTimeout(() => chip.classList.add("mini"), 4500);
+};
 if("IntersectionObserver" in window){
   new IntersectionObserver(es => { posterVisible = es[0].isIntersecting; el.classList.toggle("paused", !posterVisible); showChip(); }, {threshold:.15}).observe(host);
   const zones = Array.from(document.querySelectorAll("#contact, .foot"));
