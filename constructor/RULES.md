@@ -16,7 +16,12 @@ The constructor for laser-cut products. It will later be connected to the «Я �
   `scripts/base_frames.py` cuts them.
 - The theme cap sits on top of the frames of parts 4 and 5 and changes with the theme:
   - royal: crown (part 1, engraved; the crown silhouette on part 4) and two lions (on part 5, engraving 2 and 3);
-  - farm: to be described by the owner (example picture: farmer, tractors, barn, windmill, field, fence).
+  - farm:
+    - part 4 (back, dark): one contour around the whole scene (about +4 mm), the barn engraved on it, its bottom hidden behind the field;
+    - part 5 (glued on 4): two tractors (mirrored), trees, field — contour + engraving with background, each with its own engraving file;
+      the farmer in the middle — contour + engraving; everything stays the same, only the face changes for every customer;
+      the windmill — silhouette with cut-outs;
+    - small parts cut separately and glued on the windmill (blades, hub, vane — to be confirmed).
 
 ## Where things live
 - Everything for the constructor is in `/constructor`:
