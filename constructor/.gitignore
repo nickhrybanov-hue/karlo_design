@@ -1,0 +1,22 @@
+# Karlo_design constructor: what never goes into the public repository
+
+# secrets: GEMINI_API_KEY lives only in the environment
+.env
+.env.*
+*.key
+secrets*
+
+# source DXF files: committed only after the owner confirms
+source/*.dxf
+source/*.DXF
+
+# temporary and working files
+tmp/
+*.tmp
+*.log
+.cache/
+__pycache__/
+*.pyc
+node_modules/
+.DS_Store
+Thumbs.db
