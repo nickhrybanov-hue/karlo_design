@@ -1,0 +1,8 @@
+The photo shows a laser-cut plywood key holder with a farm scene. Take ONLY the farmer in the centre (cowboy hat, beard, plaid shirt, overalls, arms crossed, cut at the hips by the fence).
+Redraw him straight from the front, flat, as a laser-cutting template:
+- pure black filled silhouette of the whole figure on a pure white background, no gray, no shading, no texture;
+- keep the exact pose and proportions from the photo, including the hat brim and crossed arms;
+- the outline must be smooth and closed, no thin parts narrower than 2 mm at 100 mm figure height;
+- the bottom edge is a straight horizontal line at the hips;
+- nothing else in the picture: no fence, no barn, no text, no frame.
+Square image, figure centred, about 80% of the image height.
