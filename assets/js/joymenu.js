@@ -505,6 +505,23 @@ panel.addEventListener("click", e => {
 const mbtn = document.getElementById("mbtn"), hdr = document.getElementById("hdr"), html = document.documentElement;
 if(mbtn){ mbtn.setAttribute("aria-controls", "jm"); mbtn.setAttribute("aria-expanded", "false"); }
 let lastFocus = null, closeT = 0;
+/* keyboard users: focus goes into the menu and stays there; the page underneath is inert while it is open */
+let kbd = false;
+addEventListener("keydown", e => { if(e.key === "Tab" || e.key === "Enter" || e.key === " ") kbd = true; }, true);
+addEventListener("pointerdown", () => { kbd = false; }, true);
+let inerted = [];
+function setInert(on){
+  if(on){ inerted = [...document.body.children].filter(el => el !== root && !(mbtn && el.contains(mbtn)) && !el.inert && el.tagName !== "SCRIPT"); inerted.forEach(el => { el.inert = true; }); }
+  else { inerted.forEach(el => { el.inert = false; }); inerted = []; }
+}
+const focusables = () => [mbtn, ...root.querySelectorAll("button, a[href]")].filter(el => el && !el.closest("[hidden]") && el.getClientRects().length);
+addEventListener("keydown", e => {
+  if(e.key !== "Tab" || !isOpen) return;
+  const f = focusables(); if(!f.length) return;
+  const i = f.indexOf(document.activeElement);
+  e.preventDefault();
+  f[(i < 0 ? 0 : i + (e.shiftKey ? -1 : 1) + f.length) % f.length].focus();
+});
 function open(){
   if(isOpen) return;
   isOpen = true; busy = true; clearTimeout(closeT);
@@ -517,6 +534,8 @@ function open(){
   mbtn && mbtn.setAttribute("aria-expanded", "true");
   requestAnimationFrame(() => requestAnimationFrame(() => root.classList.add("in")));
   setTimeout(() => { busy = false; }, reduce() ? 150 : 900);
+  setInert(true);
+  if(kbd) setTimeout(() => { if(isOpen && panel.hidden) labEls[Math.max(0, CUR)].focus({preventScroll:true}); }, reduce() ? 60 : 420);
 }
 /* closing: what floats over the water (the window or the board) turns into a light smoke that rises and thins out */
 function smoke(el){
@@ -536,7 +555,7 @@ function close(fast){
   isOpen = false; drag = null;
   if(!fast) smoke(openSec >= 0 ? panel : ring);
   root.classList.remove("in"); root.classList.add("out");
-  html.classList.remove("jm-open"); mbtn && mbtn.setAttribute("aria-expanded", "false");
+  html.classList.remove("jm-open"); mbtn && mbtn.setAttribute("aria-expanded", "false"); setInert(false);
   const d = reduce() || fast ? 250 : 1500;
   closeT = setTimeout(() => {
     water.stop(); root.hidden = true; root.classList.remove("out", "sub"); panel.classList.remove("in"); panel.hidden = true; openSec = -1;

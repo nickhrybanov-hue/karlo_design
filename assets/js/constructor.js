@@ -31,7 +31,7 @@ en:{sh_star:"Star",sh_bone:"Bone",sh_bear:"Teddy bear",sh_ginger:"Gingerbread",s
  o_pay:"Light birch 2 €, dark walnut 6 € (+4 €) per keychain. Payment via MobilePay right after you place the order.",o_send:"Continue to payment",o_sending:"Sending…",
  o_thanks:"The order is created — one step left: payment.",o_num:"Order number",o_again:"Design another one",
  o_price:"Price",o_each:"/ pc",o_total:"Total",p_amt:"Amount",p_to:"MobilePay to",p_msg:"Message with the payment",p_s1:"Open MobilePay on your phone.",p_s2:"Send the amount to the number below.",p_s3:"Write the order number in the message — that is how we find your payment.",p_after:"As soon as the payment arrives, we mark the order as paid and send you an e-mail. Then we start making it.",p_copy:"Copy",p_copied:"Copied",
- e_text:"Please write the text for the keychain.",e_req:"Please fill in all fields marked above.",e_email:"Please check your e-mail address.",
+ e_text:"Please write the text for the keychain.",e_req:"Please fill in this field.",e_email:"Please check your e-mail address.",
  e_consent:"Please confirm consent to data processing.",e_net:"Could not send the order. Please try again or write to us on WhatsApp: +358 40 583 2066.",
  e_off:"Online ordering is being set up. Please send us your design on WhatsApp: +358 40 583 2066.",wa_send:"Send via WhatsApp",
  wa_msg:"Hello! I would like to order a keychain."},
@@ -49,7 +49,7 @@ fi:{sh_star:"Tähti",sh_bone:"Luu",sh_bear:"Nalle",sh_ginger:"Piparkakku",sh_tre
  o_pay:"Vaalea koivu 2 €, tumma pähkinä 6 € (+4 €) / avaimenperä. Maksu MobilePaylla heti tilauksen jälkeen.",o_send:"Siirry maksamaan",o_sending:"Lähetetään…",
  o_thanks:"Tilaus on luotu — enää maksu puuttuu.",o_num:"Tilausnumero",o_again:"Suunnittele toinen",
  o_price:"Hinta",o_each:"/ kpl",o_total:"Yhteensä",p_amt:"Summa",p_to:"MobilePay numeroon",p_msg:"Viesti maksuun",p_s1:"Avaa MobilePay puhelimessasi.",p_s2:"Lähetä summa alla olevaan numeroon.",p_s3:"Kirjoita tilausnumero viestiin — niin tunnistamme maksusi.",p_after:"Kun maksu on saapunut, merkitsemme tilauksen maksetuksi ja lähetämme sinulle sähköpostin. Sitten aloitamme valmistuksen.",p_copy:"Kopioi",p_copied:"Kopioitu",
- e_text:"Kirjoita avaimenperän teksti.",e_req:"Täytä kaikki yllä olevat kentät.",e_email:"Tarkista sähköpostiosoite.",
+ e_text:"Kirjoita avaimenperän teksti.",e_req:"Täytä tämä kenttä.",e_email:"Tarkista sähköpostiosoite.",
  e_consent:"Vahvista suostumus tietojen käsittelyyn.",e_net:"Tilauksen lähetys epäonnistui. Yritä uudelleen tai kirjoita meille WhatsAppissa: +358 40 583 2066.",
  e_off:"Verkkotilaus otetaan pian käyttöön. Lähetä mallisi meille WhatsAppissa: +358 40 583 2066.",wa_send:"Lähetä WhatsAppissa",
  wa_msg:"Hei! Haluaisin tilata avaimenperän."},
@@ -67,7 +67,7 @@ ru:{sh_star:"Звезда",sh_bone:"Косточка",sh_bear:"Мишка",sh_gi
  o_pay:"Светлая берёза — 2 €, тёмный орех — 6 € (+4 €) за брелок. Оплата через MobilePay сразу после оформления заказа.",o_send:"Перейти к оплате",o_sending:"Отправляем…",
  o_thanks:"Заказ создан — остался один шаг: оплата.",o_num:"Номер заказа",o_again:"Создать ещё один",
  o_price:"Цена",o_each:"/ шт.",o_total:"Итого",p_amt:"Сумма",p_to:"MobilePay на номер",p_msg:"Сообщение к переводу",p_s1:"Откройте MobilePay в телефоне.",p_s2:"Переведите сумму на номер ниже.",p_s3:"В сообщении к переводу укажите номер заказа — по нему мы найдём вашу оплату.",p_after:"Как только оплата поступит, мы отметим заказ как оплаченный и пришлём вам письмо. После этого начинаем изготовление.",p_copy:"Копировать",p_copied:"Скопировано",
- e_text:"Напишите надпись для брелка.",e_req:"Заполните все поля выше.",e_email:"Проверьте адрес e-mail.",
+ e_text:"Напишите надпись для брелка.",e_req:"Заполните это поле.",e_email:"Проверьте адрес e-mail.",
  e_consent:"Подтвердите согласие на обработку данных.",e_net:"Не удалось отправить заказ. Попробуйте ещё раз или напишите нам в WhatsApp: +358 40 583 2066.",
  e_off:"Онлайн-заказ скоро заработает. Пока пришлите ваш дизайн нам в WhatsApp: +358 40 583 2066.",wa_send:"Отправить в WhatsApp",
  wa_msg:"Здравствуйте! Хочу заказать брелок."},
@@ -85,7 +85,7 @@ uk:{sh_star:"Зірка",sh_bone:"Кісточка",sh_bear:"Ведмедик",s
  o_pay:"Світла береза — 2 €, темний горіх — 6 € (+4 €) за брелок. Оплата через MobilePay одразу після оформлення замовлення.",o_send:"Перейти до оплати",o_sending:"Надсилаємо…",
  o_thanks:"Замовлення створено — залишився один крок: оплата.",o_num:"Номер замовлення",o_again:"Створити ще один",
  o_price:"Ціна",o_each:"/ шт.",o_total:"Разом",p_amt:"Сума",p_to:"MobilePay на номер",p_msg:"Повідомлення до переказу",p_s1:"Відкрийте MobilePay у телефоні.",p_s2:"Перекажіть суму на номер нижче.",p_s3:"У повідомленні до переказу вкажіть номер замовлення — за ним ми знайдемо вашу оплату.",p_after:"Щойно оплата надійде, ми позначимо замовлення як оплачене й надішлемо вам лист. Після цього починаємо виготовлення.",p_copy:"Копіювати",p_copied:"Скопійовано",
- e_text:"Напишіть напис для брелока.",e_req:"Заповніть усі поля вище.",e_email:"Перевірте адресу e-mail.",
+ e_text:"Напишіть напис для брелока.",e_req:"Заповніть це поле.",e_email:"Перевірте адресу e-mail.",
  e_consent:"Підтвердьте згоду на обробку даних.",e_net:"Не вдалося надіслати замовлення. Спробуйте ще раз або напишіть нам у WhatsApp: +358 40 583 2066.",
  e_off:"Онлайн-замовлення незабаром запрацює. Поки що надішліть ваш дизайн нам у WhatsApp: +358 40 583 2066.",wa_send:"Надіслати у WhatsApp",
  wa_msg:"Вітаю! Хочу замовити брелок."}
@@ -378,9 +378,7 @@ function waLink(){
   const t = KD.t("wa_msg") + "\n" + KD.t("sh_" + S.shape) + " · " + KD.t("f_" + S.font) + " · " + KD.t("w_" + S.wood) + "\n«" + lines + "»";
   return "https://wa.me/" + PHONE + "?text=" + encodeURIComponent(t);
 }
-function fail(msg, field){
-  err.innerHTML = msg; if(field) field.focus();
-}
+function fail(msg, field){ KD.fieldError(form, err, msg, field); }
 
 form.addEventListener("submit", async e => {
   e.preventDefault();
@@ -467,7 +465,7 @@ document.addEventListener("change", e => {
 });
 [["kcL1", "l1"], ["kcL2", "l2"]].forEach(([id, k]) => {
   const el = $("#" + id); el.value = S[k];
-  el.addEventListener("input", () => { S[k] = el.value; counters(); schedule(); });
+  el.addEventListener("input", () => { S[k] = KD.engraveText(el, $("#kcTextInfo")); counters(); schedule(); });
 });
 counters();
 if("ResizeObserver" in window) new ResizeObserver(schedule).observe(stage); else addEventListener("resize", schedule);

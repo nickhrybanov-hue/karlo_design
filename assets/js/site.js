@@ -58,6 +58,27 @@ const KD = window.KD = {
   get lang(){ return L; },
   t: k => (T[L] && T[L][k] !== undefined ? T[L][k] : T.en[k]),
   esc, reduce, onLang: f => hooks.push(f),
+  /* engraving fonts carry Latin and Cyrillic only: drop emoji and other scripts, say so once */
+  engraveText(el, note){
+    const v = el.value, c = v.replace(/[^\p{Script=Latin}\p{Script=Cyrillic}\p{Script=Common}\p{M}]|\p{Extended_Pictographic}|[\u200d\ufe0f\u20e3]/gu, "");
+    if(c !== v){ const c2 = c.replace(/ {2,}/g, " "); const pos = Math.max(0, (el.selectionStart || c.length) - (v.length - c.length)); el.value = c2; try{ el.setSelectionRange(Math.min(pos, c2.length), Math.min(pos, c2.length)); }catch(e){}
+      if(note){ note.textContent = ({ru:"Эмодзи и редкие символы выгравировать нельзя — мы их убрали.", uk:"Емодзі та рідкісні символи вигравіювати не можна — ми їх прибрали.", fi:"Emojeja ja harvinaisia merkkejä ei voi kaivertaa — poistimme ne.", en:"Emoji and rare symbols can't be engraved — we removed them."})[L] || ""; note.hidden = false;
+        clearTimeout(note._t); note._t = setTimeout(() => { note.textContent = ""; }, 6000); } }
+    return el.value;
+  },
+  /* a form error shown right under the field (and in the common line), cleared as soon as the person fixes it */
+  fieldError(form, err, msg, field){
+    err.innerHTML = msg;
+    form.querySelectorAll(".fld-err").forEach(x => x.remove()); form.querySelectorAll("[aria-invalid]").forEach(x => x.removeAttribute("aria-invalid"));
+    if(field && field.focus){
+      field.setAttribute("aria-invalid", "true");
+      const p = document.createElement("p"); p.className = "fld-err"; p.setAttribute("role", "alert"); p.innerHTML = msg;
+      const host = field.closest("label, .kc-check, .fld") || field; host.after(p);
+      field.focus({preventScroll:true}); field.scrollIntoView({behavior:reduce.matches ? "auto" : "smooth", block:"center"});
+    }
+    if(!form._fe){ form._fe = 1; const clr = () => { err.textContent = ""; form.querySelectorAll(".fld-err").forEach(x => x.remove()); form.querySelectorAll("[aria-invalid]").forEach(x => x.removeAttribute("aria-invalid")); form.querySelectorAll(".need").forEach(x => x.classList.remove("need")); };
+      form.addEventListener("input", clr); form.addEventListener("change", clr); }
+  },
   /* page scripts call KD.page(dict) to merge their texts and start */
   page(dict){
     T = {};
@@ -542,7 +563,7 @@ function rqDone(num){
 }
 function rqOpen(from){
   if(!rq) rqBuild();
-  rqFrom = from;
+  rqFrom = from; rqBack = document.activeElement;
   if(!$(".rq-done", rq).hidden){ $(".rq-form", rq).reset(); $(".rq-form", rq).hidden = false; $(".rq-done", rq).hidden = true;
     $(".rq-file", rq).hidden = true; rq.classList.remove("detail"); $(".rq-more", rq).inert = true; rqI18n(); }
   rq.hidden = false; document.body.classList.add("locked");
@@ -554,7 +575,10 @@ function rqClose(){
   rq.classList.remove("on"); document.body.classList.remove("locked");
   setTimeout(() => { rq.hidden = true; }, 300);
   const b = document.activeElement; if(b && rq.contains(b)) b.blur();
+  if(rqBack && rqBack.focus && document.contains(rqBack)) rqBack.focus({preventScroll:true});   /* back to the button that opened it */
+  rqBack = null;
 }
+let rqBack = null;
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-order]"); if(!b) return;
   e.preventDefault(); e.stopPropagation(); rqOpen(b.dataset.order);
@@ -642,7 +666,7 @@ document.body.insertBefore(bar, document.body.firstChild);
 /* at the top of each order form / payment block, and again next to the order button */
 const warn = (parent, before) => { const w = document.createElement("p"); w.className = "tm-warn"; w.setAttribute("role", "note"); parent.insertBefore(w, before); return w; };
 const warns = [];
-["#kcForm", "#kcPayBox", "#accCheckout"].forEach(q => { const el = document.querySelector(q); if(el) warns.push(warn(el, el.firstChild)); });
+["#kcForm", "#kcPayBox", "#accCheckout", "#kcDone"].forEach(q => { const el = document.querySelector(q); if(el) warns.push(warn(el, el.firstChild)); });
 document.querySelectorAll(".kc-pay").forEach(el => warns.push(warn(el.parentNode, el)));
 const txt = () => { bar.textContent = tt("bar"); warns.forEach(w => { w.innerHTML = tt("warn"); }); };
 txt(); KD.onLang(txt);

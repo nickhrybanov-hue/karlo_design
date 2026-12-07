@@ -1917,3 +1917,13 @@ html.pd-lock{overflow:hidden}
   .promo-chip.mini{padding:0 10px;gap:0;width:auto}
   .promo-chip.mini .pr-chip-t{max-width:0;opacity:0}
 }
+/* QA: anything marked hidden stays hidden (the order form showed under «Thank you» after sending) */
+[hidden]{display:none!important}
+/* QA: form fields show keyboard focus clearly (thicker gold underline, same look) */
+main input:not([type=checkbox]):not([type=radio]):not([type=range]):focus-visible,main textarea:focus-visible,main select:focus-visible{outline:none;box-shadow:0 2px 0 0 var(--gold)}
+/* QA: inline form errors right under the field */
+.fld-err{margin:6px 0 2px;font:500 13px/1.4 var(--fb);color:#f0a37a;animation:fldIn .35s ease both}
+@keyframes fldIn{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:none}}
+[aria-invalid=true]{box-shadow:0 2px 0 0 #f0a37a!important}
+.kc-tinfo:empty,.bx-tinfo:empty{display:none}
+.kc-tinfo,.bx-tinfo{color:#e9c47a}
