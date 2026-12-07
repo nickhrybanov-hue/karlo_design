@@ -1360,3 +1360,37 @@ body.bx-editor.bx-edhidden .bx-edshow{display:inline-flex!important;position:abs
 @media(min-width:701px){.kg-stage{aspect-ratio:16/11}.kg-stage figure img:not(.kg-bg){top:55%;max-height:80%}}
 @media(max-width:700px){.kg-stage{aspect-ratio:3/4}.kg-stage figure img:not(.kg-bg){top:53%;max-height:62%}
   .knob-gal .kg-count{top:auto;bottom:12px;left:10px;font-size:15px;padding:6px 11px}}
+/* ===== stars v2: one flowing path — three steps run along a gold thread into the finale and its prizes ===== */
+.stars .st-grid{gap:clamp(24px,4vw,60px)}
+.st-how-t{margin:0 0 14px;font:500 11px/1 var(--fb);letter-spacing:.32em;text-transform:uppercase;color:var(--gold);text-align:left}
+@media(max-width:959px){.stars .st-how .st-how-t{text-align:center}}
+.st-steps{position:relative;margin:0;gap:0}
+.st-steps::before{content:"";position:absolute;left:21px;top:22px;bottom:26px;width:1px;
+  background:linear-gradient(180deg,rgba(214,167,74,.85),rgba(214,167,74,.45) 70%,rgba(255,214,150,.95));box-shadow:0 0 8px rgba(214,167,74,.4)}
+.st-steps li{grid-template-columns:44px 1fr;gap:14px;padding:0 0 16px;border:0;border-radius:0;background:none;box-shadow:none;position:relative}
+.st-steps li:last-child{padding-bottom:0}
+.st-steps .st-star{width:44px;height:44px;background:radial-gradient(circle at 35% 30%,rgba(255,236,190,.3),#16110b 70%);position:relative;z-index:1}
+.st-steps .st-star svg{width:20px;height:20px}
+.st-steps b{font-size:clamp(19px,1.7vw,23px);padding-top:3px}
+.st-steps p{margin-top:3px;font-size:14px;line-height:1.5}
+.st-fin-node b{padding-top:9px;font-size:clamp(21px,2vw,27px)!important}
+.st-fin-node b em{font-family:"Great Vibes",cursive;font-style:normal;color:#e2b863;font-size:1.2em}
+.st-cup{width:52px!important;height:52px!important;margin-left:-4px;border-color:rgba(255,214,150,.7)!important;box-shadow:0 0 22px rgba(214,167,74,.45)}
+.st-cup svg{width:26px!important;height:26px!important;fill:none!important;color:#f3d998;animation:none!important}
+/* the prizes hang off the finale as one strip */
+.st-prizes{margin:14px 0 0;gap:0;grid-template-columns:repeat(3,1fr)!important;border:1px solid rgba(214,167,74,.28);border-radius:18px;overflow:hidden;
+  background:linear-gradient(180deg,rgba(214,167,74,.08),rgba(214,167,74,.02))}
+.st-prizes li{flex-direction:column!important;align-items:center!important;text-align:center!important;gap:4px!important;padding:14px 8px 12px!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important}
+.st-prizes li+li{border-left:1px solid rgba(214,167,74,.18)!important}
+.st-prizes i{width:40px!important;height:40px!important;margin:0 0 2px!important}
+.st-prizes i svg{width:34px;height:34px}
+.st-prizes b{font-size:clamp(16px,1.5vw,20px)}
+.st-prizes span{font-size:11.5px;line-height:1.3}
+.st-end{margin-top:16px;font-size:clamp(18px,1.8vw,24px);text-align:center}
+.stars.sec{padding-bottom:clamp(50px,7vw,100px)}
+.st-steps .st-star{background:radial-gradient(circle at 35% 30%,rgba(255,236,190,.3),transparent 70%),#16110b}
+.st-prizes span{text-align:center!important;align-self:center!important}
+.st-prizes span{display:none!important}
+/* nothing may widen the page on phones (rotating photos, glows) */
+.kg-stage{overflow:hidden}
+.ws-gal-sec,.stars,main{overflow-x:clip}

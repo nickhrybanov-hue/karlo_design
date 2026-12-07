@@ -26,7 +26,13 @@ const marks = Array.from(ticks.querySelectorAll(".big"));
         of the site. Coming back to the first photo adds a warm octave and fifth — the motif «comes home». */
 const RATE = 44100;
 const canVibrate = typeof navigator.vibrate === "function" && /Android/i.test(navigator.userAgent);
-const NOTES = [440, 493.88, 554.37, 659.26, 739.99];            /* A4 B4 C#5 E5 F#5 */
+/* The melody follows the number of photos by itself: up to 6 photos the notes climb the A-major pentatonic
+   (A B C# E F# A); with more photos one full turn becomes an arc — up to the middle photo and back down,
+   so the phrase always returns home to photo 1. */
+const DEG = [0, 2, 4, 7, 9];
+const noteOf = i => N <= 6 ? i : (i <= N / 2 ? i : N - i);
+const MAXK = Math.max(...Array.from({length:N}, (_, i) => noteOf(i)));
+const NOTES = Array.from({length:MAXK + 1}, (_, k) => 440 * Math.pow(2, (DEG[k % 5] + 12 * Math.floor(k / 5)) / 12));
 function tock(f, home, body, seed){
   const L = home ? .62 : .36, n = Math.floor(RATE * L), d = new Float32Array(n);
   let r = seed * 7919 + 104729; const rnd = () => (r = (r * 9301 + 49297) % 233280) / 233280 * 2 - 1;
@@ -126,7 +132,7 @@ const isIOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform 
 let hap = null, lastBuzz = 0;
 if(isIOS){
   hap = document.createElement("label"); hap.setAttribute("aria-hidden", "true");
-  hap.style.cssText = "position:fixed;left:-200px;top:0;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none";
+  hap.style.cssText = "position:fixed;left:0;top:0;display:block;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);opacity:0;pointer-events:none;z-index:-1";
   const i = document.createElement("input"); i.type = "checkbox"; i.setAttribute("switch", ""); i.tabIndex = -1; hap.appendChild(i); document.body.appendChild(hap);
 }
 function buzz(){
@@ -151,7 +157,7 @@ function frame(){
   rotor.style.transform = `rotate(${angle.toFixed(2)}deg)`;
   const s = Math.round(angle / STEP);
   const dir = Math.sign(s - step);
-  if(s !== step){ step = s; if(quiet === null) { click(((s % N) + N) % N % NOTES.length); buzz(); } }
+  if(s !== step){ step = s; if(quiet === null) { click(noteOf(((s % N) + N) % N)); buzz(); } }
   quiet = null;
   show(((step % N) + N) % N, dir);
   const l = ((step % marks.length) + marks.length) % marks.length;
