@@ -1406,3 +1406,26 @@ body.bx-editor.bx-edhidden .bx-edshow{display:inline-flex!important;position:abs
 .sch-box .cal-link{display:inline-block;margin-top:14px;justify-self:start}
 .sch-box .cal{margin-top:0;height:min(520px,68vh);border-radius:14px}
 .sch-box[hidden]{display:none}
+/* «Book» → «Schedule» + WhatsApp, the calendar unfolds below */
+.book-more{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .5s var(--ease),opacity .4s ease}
+.book-more.open{grid-template-rows:1fr;opacity:1}
+.book-more>div{min-height:0}
+.book-more[hidden]{display:none}
+.book-more{grid-template-rows:0fr 0fr}.book-more.open{grid-template-rows:auto auto}
+.bm-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;overflow:hidden}
+.bm-row .btn{margin:0}
+.bm-wa{border-color:rgba(120,200,120,.35)}
+@media(max-width:700px){.bm-row{display:grid;grid-template-columns:1fr 1fr}.bm-row .btn{justify-content:center;padding:14px 10px;font-size:10.5px;letter-spacing:.12em}}
+#workshop .sch-btn{margin-top:0}
+/* contacts, tiny version (Workshop): a heading line and four small chips */
+.ct-mini.sec{padding:clamp(28px,4vw,50px) 0 clamp(90px,10vw,120px)}
+.ct-mini .kick{display:none}
+.ct-mini .h2{font-size:clamp(22px,2.4vw,30px);text-align:center}
+.ct-mini .contact-list{margin-top:14px;border:0;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+@media(min-width:800px){.ct-mini .contact-list{grid-template-columns:repeat(4,1fr);max-width:900px;margin-left:auto;margin-right:auto}}
+.ct-mini .contact-list a{grid-template-columns:1fr auto!important;gap:2px 8px;padding:9px 12px;border:1px solid rgba(214,167,74,.22);border-radius:12px;background:rgba(214,167,74,.04)}
+.ct-mini .contact-list span{grid-column:1;font-size:8.5px;letter-spacing:.18em}
+.ct-mini .contact-list b{grid-column:1;font-size:14px;line-height:1.2;overflow-wrap:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ct-mini .contact-list .go{grid-column:2;grid-row:1 / span 2;width:24px;height:24px}
+.ct-mini .contact-list .go svg{width:10px;height:10px}
+.ct-mini .contact-list .go{width:20px!important;height:20px!important;min-width:0;padding:0}.ct-mini .contact-list b{font-size:13.5px}.ct-mini .contact-list a{padding:8px 10px}
