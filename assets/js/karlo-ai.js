@@ -420,7 +420,9 @@ function offer(){
   addEventListener("scroll", touch, {passive:true}); addEventListener("pointerdown", touch, {passive:true});
   const check = () => {
     if(!P.hidden || SS("kai_quiet") || document.querySelector("[data-kai-noffer]")) return;   /* e.g. the game: never pop up over the controls */
-    if(performance.now() - last < 2500 || document.hidden){ setTimeout(check, 1200); return; }
+    /* not while the person is filling in a form: wait until no form is on screen */
+    const formOnScreen = [...document.querySelectorAll("main form")].some(f => { const r = f.getBoundingClientRect(); return r.height && r.bottom > 0 && r.top < innerHeight; });
+    if(performance.now() - last < 2500 || document.hidden || formOnScreen || /^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName)){ setTimeout(check, 1200); return; }
     LS("kai_hi", "1"); HI.hidden = false; requestAnimationFrame(() => HI.classList.add("in")); mood("greet");
     setTimeout(() => mood("idle"), 1800);
     setTimeout(() => { if(!HI.hidden) quiet(); }, 16000);
@@ -449,7 +451,7 @@ function place(){
   root.style.setProperty("--kai-b", b + "px");
   /* step aside (fade) while an important button sits right under the launcher, e.g. the planet links on the home page */
   const l = L.getBoundingClientRect();
-  const under = [...document.querySelectorAll("[data-kai-avoid]")].some(el => { const r = el.getBoundingClientRect();
+  const under = [...document.querySelectorAll("[data-kai-avoid], main form button[type=submit], #kcAgain")].some(el => { const r = el.getBoundingClientRect();
     return r.width && r.right > l.left - 4 && r.left < l.right + 4 && r.bottom > l.top - 4 && r.top < l.bottom + 4; });
   L.classList.toggle("shy", under && P.hidden);
 }
