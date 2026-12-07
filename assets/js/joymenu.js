@@ -1,7 +1,7 @@
 /* Karlo_design — main menu as a joystick.
    The menu button (three dots) lowers a shade; a round joystick appears with four sections around it.
    Drag or turn the joystick (finger or mouse): the section under it lights up with a click sound and a short vibration
-   (no vibration on iOS — only the sound). Releasing on a section opens its window; a tap on a section does the same.
+   (iPhone: haptic tick via a hidden switch, iOS 18+). Releasing on a section opens its window; a tap on a section does the same.
    Esc, the menu button or a tap outside closes everything and the shade goes back up.
    Sounds are made with the Web Audio API — no files. Texts in EN / FI / RU / UK.
    Games: add an entry to GAMES and it appears as a card in the «Game» window. */
@@ -50,27 +50,55 @@ let ac = null, noise = null;
 function audio(){
   try{
     if(!ac){ const C = window.AudioContext || window.webkitAudioContext; if(!C) return null; ac = new C(); }
-    if(ac.state === "suspended") ac.resume();
-    if(!noise){ const n = Math.floor(ac.sampleRate * .014); noise = ac.createBuffer(1, n, ac.sampleRate); const d = noise.getChannelData(0); for(let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 5); }
+    if(ac.state !== "running"){ const r = ac.resume(); r && r.catch && r.catch(() => {}); }   /* "suspended" or iOS "interrupted" */
+    if(!noise){ const n = Math.floor(ac.sampleRate * .02); noise = ac.createBuffer(1, n, ac.sampleRate); const d = noise.getChannelData(0); for(let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 4); }
     return ac;
   }catch(e){ return null; }
 }
+/* the first real tap anywhere unlocks sound: iOS allows it only on touchend / click, not on touchstart */
+function unlock(){
+  const a = audio(); if(!a) return;
+  try{ const s = a.createBufferSource(); s.buffer = a.createBuffer(1, 1, 22050); s.connect(a.destination); s.start(0); }catch(e){}
+  if(a.state === "running") ["touchend", "click", "keydown"].forEach(t => removeEventListener(t, unlock, true));
+}
+["touchend", "click", "keydown"].forEach(t => addEventListener(t, unlock, {capture:true, passive:true}));
 /* a short dry «tock», like the iPhone keyboard / picker: a filtered noise burst plus a tiny falling tone */
+function play(a, hi){
+  const t0 = a.currentTime + .005;
+  const src = a.createBufferSource(); src.buffer = noise;
+  const bp = a.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.value = hi ? 3000 : 2200; bp.Q.value = 1.1;
+  const g = a.createGain(); g.gain.value = hi ? .9 : 1;
+  src.connect(bp); bp.connect(g); g.connect(a.destination); src.start(t0);
+  const o = a.createOscillator(), og = a.createGain();
+  o.type = "sine"; o.frequency.setValueAtTime(hi ? 1500 : 1000, t0); o.frequency.exponentialRampToValueAtTime(420, t0 + .035);
+  og.gain.setValueAtTime(hi ? .22 : .3, t0); og.gain.exponentialRampToValueAtTime(.0001, t0 + .04);
+  o.connect(og); og.connect(a.destination); o.start(t0); o.stop(t0 + .05);
+}
 function click(kind){
   const a = audio(); if(!a) return;
   try{
-    const t0 = a.currentTime + .002, hi = kind === "tick";
-    const src = a.createBufferSource(); src.buffer = noise;
-    const bp = a.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.value = hi ? 3400 : 2300; bp.Q.value = 1.4;
-    const g = a.createGain(); g.gain.value = hi ? .32 : .45;
-    src.connect(bp); bp.connect(g); g.connect(a.destination); src.start(t0);
-    const o = a.createOscillator(), og = a.createGain();
-    o.type = "sine"; o.frequency.setValueAtTime(hi ? 1700 : 1050, t0); o.frequency.exponentialRampToValueAtTime(380, t0 + .03);
-    og.gain.setValueAtTime(hi ? .08 : .12, t0); og.gain.exponentialRampToValueAtTime(.0001, t0 + .035);
-    o.connect(og); og.connect(a.destination); o.start(t0); o.stop(t0 + .045);
+    if(a.state === "running") play(a, kind === "tick");
+    else{ const r = a.resume(); r && r.then && r.then(() => { try{ play(a, kind === "tick"); }catch(e){} }, () => {}); }
   }catch(e){}
 }
-function buzz(){ try{ if(navigator.vibrate) navigator.vibrate(10); }catch(e){} }
+/* vibration: Android — navigator.vibrate; iPhone (iOS 18+) has no vibrate, but toggling a hidden
+   <input type="checkbox" switch> gives the system haptic tick */
+let hap = null;
+function buzz(){
+  try{
+    if(navigator.vibrate){ navigator.vibrate(15); return; }
+    if(!matchMedia("(pointer:coarse)").matches) return;
+    if(!hap){
+      hap = document.createElement("label");
+      hap.setAttribute("aria-hidden", "true");
+      hap.style.cssText = "position:fixed;left:-200px;top:0;width:1px;height:1px;overflow:hidden;opacity:0";
+      hap.innerHTML = '<input type="checkbox" switch tabindex="-1">';
+      document.body.appendChild(hap);
+    }
+    const f = document.activeElement; hap.click();
+    if(f && f !== document.activeElement && f.focus) f.focus({preventScroll:true});
+  }catch(e){}
+}
 
 /* ---------- markup ---------- */
 const SVGNS = "http://www.w3.org/2000/svg";
@@ -208,7 +236,7 @@ function fillPanel(i){
 }
 function openPanel(i){
   if(busy) return;
-  click("tap"); openSec = i; fillPanel(i);
+  click("tap"); buzz(); openSec = i; fillPanel(i);
   root.classList.add("sub"); panel.hidden = false;
   requestAnimationFrame(() => requestAnimationFrame(() => panel.classList.add("in")));
   setTimeout(() => { const f = $(".jm-opt, .jm-card", panel); f && f.focus({preventScroll:true}); }, reduce() ? 60 : 380);
@@ -262,7 +290,7 @@ function close(fast){
   }, d);
   if(!fast && lastFocus && lastFocus.focus) lastFocus.focus({preventScroll:true});
 }
-function toggle(){ click("tap"); isOpen ? close() : open(); }
+function toggle(){ click("tap"); buzz(); isOpen ? close() : open(); }
 /* tap outside the joystick and the window closes the menu */
 root.addEventListener("pointerdown", e => {
   if(!isOpen || busy) return;
