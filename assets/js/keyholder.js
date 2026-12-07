@@ -199,7 +199,7 @@ function buildModel(textGeo){
     if([6, 8, 9, 10].includes(p.n)) return;                          // hooks: added below, as many as chosen
     if([2, 3, 11].includes(p.n)) return add(respaceSlots(p, S.hooks));
     if(p.n === 7){ const st = strip(30 + S.front); return add(Object.assign({}, p, st, {size:[+st.L.toFixed(1), 30 + S.front]})); }
-    if(cap && cap.vec && cap.replace[p.n]) return add(Object.assign({}, p, {loops:cap.replace[p.n]}));
+    if(cap && cap.vec && cap.replace[p.n]) return add(Object.assign({}, p, {loops:cap.replace[p.n], dark:cap.dark.includes(p.n)}));
     if(p.n === 13 && cap && cap.back.length) return add(Object.assign({}, p, {loops:withCap(p, top13)}, {dark:true}));
     add(p, p.n === 13 ? {dark:true} : null);
   });
@@ -284,7 +284,8 @@ async function setTheme(id, img){
     const th = THEMES.find(t => t.id === id);
     if(!img && th && th.vec){   // a ready theme drawn by the owner: replaced outlines + pieces, already laser-ready
       const v = await (vecCache[th.vec] || (vecCache[th.vec] = fetch(th.vec).then(r => r.json())));
-      cap = {vec:true, replace:v.replace, pieces:v.pieces, back:[], warnings:[]};
+      cap = {vec:true, replace:v.replace, pieces:v.pieces, dark:v.dark || [], back:[], warnings:[]};
+      if(S.place === "cap"){ S.place = "back"; const r = document.querySelector('input[name="khPlace"][value="back"]'); if(r) r.checked = true; }   // the art fills the cap: text on the big front cover
       return rebuild();
     }
     const im = img || await loadImage(th.img);

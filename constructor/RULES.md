@@ -94,3 +94,7 @@ Flat laser files: `scripts/keyholder_flat.py <model.stp>` writes `output/keyhold
 - Crown piece (3 mm): contour cut with its windows + engraving of the owner's crown picture (traced, fitted to the windows, clipped to the piece). Glued on 13's crown, flush with wall 1.
 - Lions (3 mm): outer line cut, inner lines engraved. Glued on wall 1's lion silhouettes.
 - A theme with `vec` in index.json is a ready vector theme; the site does not trace it.
+
+## Farm theme (owner's mock-up)
+- `scripts/farm_theme.py MOCKUP.jpg` → `assets/data/themes/farm.json`: dark back (whole outline, joined to rear sheet 13, contour cut) + light piece 2.5 mm smaller (contour cut + engraving).
+- With a ready (vector) theme the text goes to the 2 mm front cover 16 by default; the cap is full of art.

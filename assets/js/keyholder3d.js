@@ -172,7 +172,9 @@ function glow(now){
     const on = pl === hover ? .34 : pl === sel ? .1 + .22 * pulse : (!tapped && (pl === "front" || pl === "back") ? .04 + .14 * pulse : 0);
     (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => { m.emissive.setRGB(.95, .64, .22); m.emissiveIntensity = on; });
   });
-  if(!tapped){   // the bubble over the bent front band
+  const typed = !!(window.KH && KH.S && KH.S.text.trim());
+  if(typed && !hint.hidden) hint.hidden = true;
+  if(!tapped && !typed){   // the bubble over the bent front band
     const f = []; root.traverse(o => { if(o.isMesh && o.userData.place === "front") f.push(o); });
     if(f.length){
       new THREE.Box3().setFromObject(f[0]).getCenter(v3); v3.project(camera);
