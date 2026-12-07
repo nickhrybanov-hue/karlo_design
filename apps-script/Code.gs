@@ -94,6 +94,7 @@ function doPost(e) {
     if (d.website) return json_({ok: true, order: ''});
     if (d.kind === 'request') return json_(request_(d));
     if (d.kind === 'game') return json_(gameCode_(d));
+    if (d.kind === 'face') return json_(face_(d));
     // из Firebase (Cloud Functions): только с общим секретом FN_SECRET (Свойства скрипта)
     if (d.kind === 'cert' || d.kind === 'order2') {
       var sec = PropertiesService.getScriptProperties().getProperty('FN_SECRET');
@@ -562,4 +563,36 @@ function mailClient_(d, num, pngBlob, amount) {
     replyTo: ownerEmail_(),
     inlineImages: {preview: pngBlob.copyBlob().setName('preview.png')}
   });
+}
+
+
+/* ---------- Ключница «Ферма»: лицо покупателя -> гравюра (ИИ Pollinations) ----------
+   Ключ ИИ лежит только здесь: Свойства скрипта -> POLLINATIONS_KEY (sk_...). На сайте его нет.
+   FACE_DAILY (Свойства скрипта, по умолчанию 40) — сколько лиц в сутки на весь сайт, чтобы не сжечь бесплатные кредиты. */
+var FACE_PROMPT = 'Redraw this exact person as a front-facing head-and-shoulders portrait in a bold black-and-white woodcut ' +
+  'engraving style for laser engraving. Keep the face clearly recognisable: same face shape, eyes, eyebrows, nose, mouth, ' +
+  'hair, beard or moustache, glasses if any, age and expression. If the photo is a side view, turn the head to face the viewer. ' +
+  'Bareheaded, no hat. The face is centred and fills the middle of the picture. Pure black lines and black shading hatching on ' +
+  'pure white, no gray, no colour, no background, no text, no frame.';
+
+function face_(d) {
+  var key = PropertiesService.getScriptProperties().getProperty('POLLINATIONS_KEY');
+  if (!key) return {ok: false, error: 'off'};
+  var photo = String(d.photo || '');
+  if (photo.length < 1000 || photo.length > 1500000) return {ok: false, error: 'photo'};
+  var lock = LockService.getScriptLock(); lock.waitLock(10000);
+  try {
+    var props = PropertiesService.getScriptProperties(), day = Utilities.formatDate(new Date(), 'Europe/Helsinki', 'yyyy-MM-dd');
+    var used = props.getProperty('FACE_DAY') === day ? Number(props.getProperty('FACE_USED') || 0) : 0;
+    if (used >= Number(props.getProperty('FACE_DAILY') || 40)) return {ok: false, error: 'limit'};
+    props.setProperties({FACE_DAY: day, FACE_USED: String(used + 1)});
+  } finally { lock.releaseLock(); }
+  var blob = Utilities.newBlob(Utilities.base64Decode(photo), 'image/jpeg', 'photo.jpg');
+  var r = UrlFetchApp.fetch('https://gen.pollinations.ai/v1/images/edits', {
+    method: 'post', headers: {Authorization: 'Bearer ' + key}, muteHttpExceptions: true,
+    payload: {model: 'kontext', prompt: FACE_PROMPT, image: blob}
+  });
+  if (r.getResponseCode() !== 200) return {ok: false, error: 'ai ' + r.getResponseCode()};
+  var j = JSON.parse(r.getContentText()), b = j && j.data && j.data[0] && j.data[0].b64_json;
+  return b ? {ok: true, image: 'data:image/jpeg;base64,' + b} : {ok: false, error: 'ai'};
 }

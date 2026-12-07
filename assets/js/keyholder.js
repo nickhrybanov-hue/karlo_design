@@ -38,7 +38,7 @@ const T = {
 en:{kick:"Karlo Production · Key holder builder",h1:"Your own <em>key holder</em>",
  lead:"The body is always the same, made of 3 mm plywood. The top changes: choose a theme, upload your own picture or let the AI draw one from a single word. Add hooks, a name and a font — we cut it in Tampere.",
  stage_alt:"3D preview of the key holder",tap_txt:"Tap where the text goes",v_3d:"3D",v_plan:"Laser sheets",loading:"Loading…",size:"Size",
- b_theme:"Theme",th_none:"No cap",th_upload:"Your picture",fc_t:"Your face",fc_d:"A photo of any size: we put the face on the farmer",fc_hint:"Move the photo with a finger so the face fills the oval. This is how the laser will engrave it.",fc_zoom:"Size",fc_light:"Brightness",fc_rm:"Remove the face",th_upload_d:"PNG, JPG or SVG: black drawing on white",
+ b_theme:"Theme",th_none:"No cap",th_upload:"Your picture",fc_ai:"Draw the face with AI",fc_ai_d:"AI turns any photo (colour, side view, blurry) into an engraving, facing forward",fc_wait:"AI is drawing… about 20 seconds",fc_err:"AI could not draw it now. The photo engraving above still works.",fc_lim:"AI has drawn enough faces for today. Try tomorrow, or keep the photo engraving.",fc_t:"Your face",fc_d:"A photo of any size: we put the face on the farmer",fc_hint:"Move the photo with a finger so the face fills the oval. This is how the laser will engrave it.",fc_zoom:"Size",fc_light:"Brightness",fc_rm:"Remove the face",th_upload_d:"PNG, JPG or SVG: black drawing on white",
  ai_l:"Theme in one word",ai_ph:"hockey, football, cats…",ai_go:"Draw",ai_wait:"The AI is drawing… about 20 seconds",
  ai_off:"AI drawing is being set up. Upload a black-on-white picture, or write to us — we will draw the theme for you.",
  ai_err:"The AI could not draw this time. Try another word or later.",ai_rate:"Too many drawings for now. Try again in an hour.",
@@ -61,7 +61,7 @@ en:{kick:"Karlo Production · Key holder builder",h1:"Your own <em>key holder</e
 ru:{kick:"Karlo Production · Конструктор ключницы",h1:"Своя <em>ключница</em>",
  lead:"Корпус всегда один и тот же, из фанеры 3 мм. Меняется верх: выберите тему, загрузите свою картинку или попросите ИИ нарисовать её по одному слову. Добавьте крючки, надпись и шрифт — мы вырежем её в Тампере.",
  stage_alt:"3D-превью ключницы",tap_txt:"Нажми, где будет текст",v_3d:"3D",v_plan:"Листы для лазера",loading:"Загрузка…",size:"Размер",
- b_theme:"Тема",th_none:"Без шапки",th_upload:"Своя картинка",fc_t:"Своё лицо",fc_d:"Фото любого размера: лицо встанет на фермера",fc_hint:"Подвинь фото пальцем, чтобы лицо заполнило овал. Так его и выгравирует лазер.",fc_zoom:"Размер",fc_light:"Яркость",fc_rm:"Убрать лицо",th_upload_d:"PNG, JPG или SVG: чёрный рисунок на белом",
+ b_theme:"Тема",th_none:"Без шапки",th_upload:"Своя картинка",fc_ai:"Нарисовать лицо ИИ",fc_ai_d:"ИИ сделает из любого фото (цветного, в профиль, мутного) гравюру анфас",fc_wait:"ИИ рисует… около 20 секунд",fc_err:"ИИ сейчас не смог. Гравировка по фото выше всё равно работает.",fc_lim:"На сегодня ИИ нарисовал достаточно лиц. Попробуйте завтра или оставьте гравировку по фото.",fc_t:"Своё лицо",fc_d:"Фото любого размера: лицо встанет на фермера",fc_hint:"Подвинь фото пальцем, чтобы лицо заполнило овал. Так его и выгравирует лазер.",fc_zoom:"Размер",fc_light:"Яркость",fc_rm:"Убрать лицо",th_upload_d:"PNG, JPG или SVG: чёрный рисунок на белом",
  ai_l:"Тема одним словом",ai_ph:"хоккей, футбол, коты…",ai_go:"Нарисовать",ai_wait:"ИИ рисует… около 20 секунд",
  ai_off:"Рисование ИИ скоро подключим. Загрузите чёрно-белую картинку или напишите нам — нарисуем тему сами.",
  ai_err:"ИИ не смог нарисовать в этот раз. Попробуйте другое слово или позже.",ai_rate:"Слишком много рисунков подряд. Попробуйте через час.",
@@ -84,7 +84,7 @@ ru:{kick:"Karlo Production · Конструктор ключницы",h1:"Св�
 uk:{kick:"Karlo Production · Конструктор ключниці",h1:"Своя <em>ключниця</em>",
  lead:"Корпус завжди однаковий, з фанери 3 мм. Змінюється верх: оберіть тему, завантажте свій малюнок або попросіть ШІ намалювати його за одним словом. Додайте гачки, напис і шрифт — ми виріжемо її в Тампере.",
  stage_alt:"3D-перегляд ключниці",tap_txt:"Натисни, де буде текст",v_3d:"3D",v_plan:"Листи для лазера",loading:"Завантаження…",size:"Розмір",
- b_theme:"Тема",th_none:"Без шапки",th_upload:"Свій малюнок",fc_t:"Своє обличчя",fc_d:"Фото будь-якого розміру: обличчя стане на фермера",fc_hint:"Посунь фото пальцем, щоб обличчя заповнило овал. Так його і вигравіює лазер.",fc_zoom:"Розмір",fc_light:"Яскравість",fc_rm:"Прибрати обличчя",th_upload_d:"PNG, JPG або SVG: чорний малюнок на білому",
+ b_theme:"Тема",th_none:"Без шапки",th_upload:"Свій малюнок",fc_ai:"Намалювати обличчя ШІ",fc_ai_d:"ШІ зробить з будь-якого фото (кольорового, у профіль, розмитого) гравюру анфас",fc_wait:"ШІ малює… близько 20 секунд",fc_err:"ШІ зараз не зміг. Гравіювання за фото вище все одно працює.",fc_lim:"На сьогодні ШІ намалював достатньо облич. Спробуйте завтра або залиште гравіювання за фото.",fc_t:"Своє обличчя",fc_d:"Фото будь-якого розміру: обличчя стане на фермера",fc_hint:"Посунь фото пальцем, щоб обличчя заповнило овал. Так його і вигравіює лазер.",fc_zoom:"Розмір",fc_light:"Яскравість",fc_rm:"Прибрати обличчя",th_upload_d:"PNG, JPG або SVG: чорний малюнок на білому",
  ai_l:"Тема одним словом",ai_ph:"хокей, футбол, коти…",ai_go:"Намалювати",ai_wait:"ШІ малює… близько 20 секунд",
  ai_off:"Малювання ШІ скоро підключимо. Завантажте чорно-білий малюнок або напишіть нам — намалюємо тему самі.",
  ai_err:"ШІ не зміг намалювати цього разу. Спробуйте інше слово або пізніше.",ai_rate:"Забагато малюнків поспіль. Спробуйте за годину.",
@@ -107,7 +107,7 @@ uk:{kick:"Karlo Production · Конструктор ключниці",h1:"Св�
 fi:{kick:"Karlo Production · Avainteline",h1:"Oma <em>avainteline</em>",
  lead:"Runko on aina sama, 3 mm vanerista. Yläosa vaihtuu: valitse teema, lataa oma kuva tai anna tekoälyn piirtää se yhdestä sanasta. Lisää koukut, teksti ja fontti — leikkaamme sen Tampereella.",
  stage_alt:"Avaintelineen 3D-esikatselu",tap_txt:"Napauta, mihin teksti tulee",v_3d:"3D",v_plan:"Laserlevyt",loading:"Ladataan…",size:"Koko",
- b_theme:"Teema",th_none:"Ei yläosaa",th_upload:"Oma kuva",fc_t:"Omat kasvot",fc_d:"Kuva missä koossa tahansa: kasvot tulevat maanviljelijälle",fc_hint:"Siirrä kuvaa sormella niin, että kasvot täyttävät soikion. Näin laser sen kaivertaa.",fc_zoom:"Koko",fc_light:"Kirkkaus",fc_rm:"Poista kasvot",th_upload_d:"PNG, JPG tai SVG: musta piirros valkoisella",
+ b_theme:"Teema",th_none:"Ei yläosaa",th_upload:"Oma kuva",fc_ai:"Piirrä kasvot tekoälyllä",fc_ai_d:"Tekoäly tekee mistä tahansa kuvasta (värikuva, sivukuva, epätarkka) kaiverruksen edestä päin",fc_wait:"Tekoäly piirtää… noin 20 sekuntia",fc_err:"Tekoäly ei nyt onnistunut. Yllä oleva kuvakaiverrus toimii silti.",fc_lim:"Tekoäly on piirtänyt tänään tarpeeksi kasvoja. Kokeile huomenna tai pidä kuvakaiverrus.",fc_t:"Omat kasvot",fc_d:"Kuva missä koossa tahansa: kasvot tulevat maanviljelijälle",fc_hint:"Siirrä kuvaa sormella niin, että kasvot täyttävät soikion. Näin laser sen kaivertaa.",fc_zoom:"Koko",fc_light:"Kirkkaus",fc_rm:"Poista kasvot",th_upload_d:"PNG, JPG tai SVG: musta piirros valkoisella",
  ai_l:"Teema yhdellä sanalla",ai_ph:"jääkiekko, jalkapallo, kissat…",ai_go:"Piirrä",ai_wait:"Tekoäly piirtää… noin 20 sekuntia",
  ai_off:"Tekoälypiirto otetaan pian käyttöön. Lataa mustavalkoinen kuva tai kirjoita meille — piirrämme teeman.",
  ai_err:"Tekoäly ei onnistunut tällä kertaa. Kokeile toista sanaa tai myöhemmin.",ai_rate:"Liian monta piirrosta. Kokeile tunnin päästä.",
@@ -440,7 +440,7 @@ Promise.all([fetch("assets/data/keyholder_base.json").then(r => r.json()), fetch
   .catch(e => { console.error(e); $("#khLoad").textContent = "Error"; });
 
 /* ---------- your face on the farmer: photo -> 1-bit engraving in the oval, all in the browser ---------- */
-const FACE = {img:null, ox:0, oy:0, sc:1, sc0:1, light:0, url:"", prev:null};
+const FACE = {img:null, photo:null, line:false, ox:0, oy:0, sc:1, sc0:1, light:0, url:"", prev:null};
 const FRES = 10, FVIEW = 20;   // engraving 10 px/mm (0.1 mm dots); the editor shows 20 px/mm
 const facePiece = () => cap && cap.pieces && cap.pieces.find(p => p.face);
 function faceBox(){ const box = $("#khFaceBox"); if(box) box.hidden = !facePiece(); }
@@ -462,7 +462,7 @@ function faceRender(){
   const out = x.createImageData(W, H), pv = document.createElement("canvas"); pv.width = W; pv.height = H;
   const px2 = pv.getContext("2d"), pd = px2.createImageData(W, H);
   for(let j = 0; j < H; j++) for(let i = 0; i < W; i++){   // Floyd–Steinberg: black dot = burn
-    const n = j * W + i, o = g[n], b = o < 128 ? 0 : 255, e = o - b;
+    const n = j * W + i, o = g[n], b = o < 128 ? 0 : 255, e = FACE.line ? 0 : o - b;   // AI drawing: clean lines, no dots
     if(i + 1 < W) g[n + 1] += e * 7 / 16;
     if(j + 1 < H){ if(i) g[n + W - 1] += e * 3 / 16; g[n + W] += e * 5 / 16; if(i + 1 < W) g[n + W + 1] += e / 16; }
     const burn = inE[n] && !b;
@@ -488,7 +488,7 @@ async function faceLoad(file){
   // big photos are scaled down once: enough for a 13 mm face
   const m = Math.min(1, 1600 / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement("canvas");
   c.width = Math.round(im.naturalWidth * m); c.height = Math.round(im.naturalHeight * m); c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
-  FACE.img = c; FACE.light = 0; $("#khFaceL").value = 0; $("#khFaceZ").value = 1;
+  FACE.img = FACE.photo = c; FACE.line = false; FACE.light = 0; $("#khFaceAiNote").textContent = ""; $("#khFaceL").value = 0; $("#khFaceZ").value = 1;
   const F = pc.face; let fx = c.width / 2, fy = c.height * .42, fw = Math.min(c.width, c.height) * .42;
   try{   // the browser's own face finder, where it has one (free, on the device)
     if("FaceDetector" in window){ const f = (await new window.FaceDetector({fastMode:true, maxDetectedFaces:1}).detect(c))[0];
@@ -497,10 +497,33 @@ async function faceLoad(file){
   FACE.ox = fx; FACE.oy = fy; FACE.sc0 = FACE.sc = fw / (2 * F.rx);
   $("#khFaceEd").hidden = false; faceSoon();
 }
+/* AI: the photo goes to our Apps Script (the AI key is kept there), back comes an engraving facing forward */
+async function faceAi(){
+  const pc = facePiece(), note = $("#khFaceAiNote"), btn = $("#khFaceAi"); if(!pc || !FACE.photo) return;
+  const ph = FACE.photo, m = Math.min(1, 768 / Math.max(ph.width, ph.height)), c = document.createElement("canvas");
+  c.width = Math.round(ph.width * m); c.height = Math.round(ph.height * m); c.getContext("2d").drawImage(ph, 0, 0, c.width, c.height);
+  btn.disabled = true; note.textContent = KD.t("fc_wait");
+  try{
+    const r = await fetch(ORDER_ENDPOINT, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"},
+      body:JSON.stringify({kind:"face", photo:c.toDataURL("image/jpeg", .85).split(",")[1]})});
+    const j = await r.json();
+    if(!j.ok) throw new Error(j.error || "ai");
+    const im = await loadImage(j.image), g = document.createElement("canvas");
+    g.width = im.naturalWidth; g.height = im.naturalHeight; g.getContext("2d").drawImage(im, 0, 0);
+    FACE.img = g; FACE.line = true; FACE.light = 0; $("#khFaceL").value = 0; $("#khFaceZ").value = 1;
+    let fx = g.width / 2, fy = g.height * .32, fw = g.width * .3;
+    try{ if("FaceDetector" in window){ const f = (await new window.FaceDetector({fastMode:true, maxDetectedFaces:1}).detect(g))[0];
+      if(f){ const bx = f.boundingBox; fx = bx.x + bx.width / 2; fy = bx.y + bx.height * .45; fw = bx.width * 1.05; } } }catch(e){}
+    FACE.ox = fx; FACE.oy = fy; FACE.sc0 = FACE.sc = fw / (2 * pc.face.rx);
+    note.textContent = ""; faceSoon();
+  }catch(e){ note.textContent = KD.t(String(e.message) === "limit" ? "fc_lim" : "fc_err"); }
+  finally{ btn.disabled = false; }
+}
 $("#khFace").addEventListener("change", e => { const f = e.target.files && e.target.files[0]; if(f) faceLoad(f).catch(() => {}); e.target.value = ""; });
+$("#khFaceAi").addEventListener("click", faceAi);
 $("#khFaceZ").addEventListener("input", e => { if(!FACE.img) return; FACE.sc = FACE.sc0 / +e.target.value; faceSoon(); });
 $("#khFaceL").addEventListener("input", e => { FACE.light = +e.target.value; faceSoon(); });
-$("#khFaceRm").addEventListener("click", () => { FACE.img = null; FACE.url = ""; FACE.prev = null; $("#khFaceEd").hidden = true; rebuild(); });
+$("#khFaceRm").addEventListener("click", () => { FACE.img = FACE.photo = null; FACE.line = false; FACE.url = ""; FACE.prev = null; $("#khFaceEd").hidden = true; rebuild(); });
 (() => {
   const cv = $("#khFaceCv"); let drag = null;
   cv.addEventListener("pointerdown", e => { if(!FACE.img) return; drag = {x:e.clientX, y:e.clientY}; cv.setPointerCapture(e.pointerId); });

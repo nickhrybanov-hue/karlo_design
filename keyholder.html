@@ -59,6 +59,7 @@
 .kh-face-ed{display:flex;gap:16px;align-items:flex-start;margin-top:14px}.kh-face-ed[hidden]{display:none}
 .kh-face-ed canvas{width:126px;height:auto;flex:none;touch-action:none;cursor:grab;border-radius:50%}
 .kh-face-ctl{flex:1;display:grid;gap:12px}.kh-face-ctl .note{margin:0}
+.kh-files .kh-ai-btn{border-color:var(--gold);color:var(--gold)}.kh-files button:disabled{opacity:.5;cursor:wait}
 .kh-face-ctl .kh-range span{min-width:5.5em;font-size:13px;color:var(--gray)}
 </style>
 <script>document.documentElement.classList.add("js")</script>
@@ -156,7 +157,9 @@
               <p class="note" data-i18n="fc_hint"></p>
               <label class="kh-range"><span data-i18n="fc_zoom">Size</span><input type="range" id="khFaceZ" min="0.4" max="4" step="0.01" value="1"></label>
               <label class="kh-range"><span data-i18n="fc_light">Brightness</span><input type="range" id="khFaceL" min="-60" max="60" step="1" value="0"></label>
-              <div class="kh-files"><button type="button" id="khFaceRm" data-i18n="fc_rm">Remove the face</button></div>
+              <div class="kh-files"><button type="button" id="khFaceAi" class="kh-ai-btn"><b data-i18n="fc_ai">Draw the face with AI</b></button><button type="button" id="khFaceRm" data-i18n="fc_rm">Remove the face</button></div>
+              <p class="note" data-i18n="fc_ai_d"></p>
+              <p class="note kh-msg" id="khFaceAiNote" aria-live="polite"></p>
             </div>
           </div>
         </div>
