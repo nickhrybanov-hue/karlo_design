@@ -8,7 +8,7 @@ import {callOwner, emailOwner, whatsappOwner} from "./notify";
 
 type Sse = (event: string, data: unknown) => Promise<void>;
 type Ctx = {env:Env; conv:Conv; lang:Lang; base:string; sse:Sse; s:Settings};
-export const MODEL_DEFAULT = "claude-opus-5-5";
+export const MODEL_DEFAULT = "claude-haiku-5-5";   /* the cheapest current model; set MODEL = "claude-opus-5-5" in wrangler.toml for the strongest */
 const MAX_ROUNDS = 6, MAX_ROWS = 160;
 
 /* ---------- knowledge base ---------- */
@@ -222,7 +222,7 @@ export async function chatTurn(c: Ctx, input: {text:string; attachments:string[]
     const stream = client.beta.messages.stream({
       model:env.MODEL || MODEL_DEFAULT, max_tokens:8000, system, tools:TOOLS, messages,
       output_config:{effort:"low"}, cache_control:{type:"ephemeral"},
-      betas:["server-side-fallback-2026-07-01"], fallbacks:"default",
+      ...((env.MODEL || MODEL_DEFAULT).startsWith("claude-opus") ? {betas:["server-side-fallback-2026-07-01"], fallbacks:"default"} : {}),
     } as any);
     let started = false;
     stream.on("text", (d: string) => { if(!started){ started = true; if(!first) sse("break", {}); sse("state", {face:"idle"}); } sse("text", {delta:d}); });

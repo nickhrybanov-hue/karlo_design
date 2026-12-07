@@ -36,9 +36,9 @@
 1. console.anthropic.com → войдите → Settings → Billing: пополните баланс (оплата по факту использования).
 2. Settings → API keys → Create key (название «karlo-ai»).
 3. `npx wrangler secret put ANTHROPIC_API_KEY` — вставьте ключ в терминал.
-4. Settings → Limits: поставьте месячный лимит расходов. Дневной лимит Карло (по умолчанию $5) меняется в админке → «Настройки».
+4. Settings → Limits: поставьте месячный лимит расходов. Дневной лимит Карло (по умолчанию $1) меняется в админке → «Настройки».
 
-Модель — `claude-opus-5-5` (`MODEL` в `wrangler.toml`).
+Модель — `claude-haiku-5-5`, самая дешёвая ($0.10 / $0.50 за 1 млн токенов на входе / выходе). Сильнее, но примерно в 40 раз дороже — `claude-opus-5-5` (`MODEL` в `wrangler.toml`).
 
 ## 3. Админ-панель — Cloudflare Access (обязательно, чтобы открыть /admin)
 

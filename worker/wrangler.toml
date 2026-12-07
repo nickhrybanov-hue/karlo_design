@@ -25,7 +25,7 @@ crons = ["7 * * * *", "17 3 * * *"]                     # hourly: owner-answer t
 [vars]
 ALLOWED_ORIGINS = "https://nickhrybanov-hue.github.io"
 SITE_URL = "https://nickhrybanov-hue.github.io/karlo_design/"
-MODEL = "claude-opus-5-5"
+MODEL = "claude-haiku-5-5"        # cheapest; "claude-opus-5-5" is stronger and ~40× more expensive
 MAIL_FROM = ""                    # e.g. "KARLO AI <karlo@your-domain.fi>" after the domain is verified in Resend
 TURNSTILE_SITEKEY = ""
 ACCESS_TEAM_DOMAIN = ""           # e.g. "karlo.cloudflareaccess.com"

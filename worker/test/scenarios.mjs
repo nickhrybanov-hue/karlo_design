@@ -30,7 +30,7 @@ console.log("1. Приветствие, стрим, CORS");
   ok(r.status === 200 && /Карло/.test(r.text), "ответ стримится"); ok(r.events.some(e => e.ev === "state"), "лицо меняет состояние (state)"); ok(r.cors === ORIGIN, "CORS только для сайта");
   ok(r.events.at(-1)?.ev === "done", "поток закрывается done");
   const req = sent().filter(l => l.path === "/v1/messages").at(-1);
-  ok(req.body.model === "claude-opus-5-5" && req.body.stream && req.body.output_config?.effort === "low", "модель, стрим, effort");
+  ok(req.body.model === "claude-haiku-5-5" && !req.beta && req.body.stream && req.body.output_config?.effort === "low", "модель, стрим, effort");
   ok(req.body.tools.every(t => t.strict && t.eager_input_streaming), "strict + eager_input_streaming у инструментов");
   ok(req.body.system[1].cache_control && /БАЗА ЗНАНИЙ/.test(req.body.system[1].text), "база знаний в system с кэшем");
   ok(req.body.messages.some(m => m.role === "system" && /Служебная заметка/.test(m.content)), "служебная заметка — mid-conversation system"); }
@@ -148,7 +148,7 @@ console.log("12. Защита: prompt-injection/отказ, неверный в�
   ok(st === 429, "лимит запросов с одного IP"); }
 
 { await adm("settings", {daily_budget_usd:0}); const ov = await adm("overview"); ok(ov.settings.daily_budget_usd === 0, "бюджет 0 сохраняется как 0");
-  const r = await chat(sid(), "Привет"); ok(/наговорился|WhatsApp/.test(r.text), "при бюджете 0 модель не вызывается", r.text); await adm("settings", {daily_budget_usd:5}); }
+  const r = await chat(sid(), "Привет"); ok(/наговорился|WhatsApp/.test(r.text), "при бюджете 0 модель не вызывается", r.text); await adm("settings", {daily_budget_usd:1}); }
 console.log("13. GDPR: удаление и экспорт");
 { const ex = await fetch(W + "/admin/api/conv/1/export", {headers:ADMIN}); ok(ex.ok && (await ex.json()).messages, "экспорт разговора (админ)");
   const r = await fetch(W + "/api/forget", {method:"POST", headers:{"Content-Type":"application/json", Origin:ORIGIN}, body:JSON.stringify({sid:S5})});

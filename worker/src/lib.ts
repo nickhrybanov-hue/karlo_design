@@ -129,7 +129,7 @@ export async function settings(env: Env): Promise<Settings>{
     mode:(["on", "standby", "off"].includes(m.mode) ? m.mode : "on") as Settings["mode"],
     voice_enabled:m.voice_enabled === "1", voice_id:m.voice_id || "", calls_enabled:m.calls_enabled === "1",
     work_hours:j(m.work_hours, {tz:"Europe/Helsinki", days:[1, 2, 3, 4, 5], from:"10:00", to:"18:00"}),
-    owner_timeout_min:+m.owner_timeout_min || 120, daily_budget_usd:m.daily_budget_usd != null && m.daily_budget_usd !== "" && isFinite(+m.daily_budget_usd) ? +m.daily_budget_usd : 5,
+    owner_timeout_min:+m.owner_timeout_min || 120, daily_budget_usd:m.daily_budget_usd != null && m.daily_budget_usd !== "" && isFinite(+m.daily_budget_usd) ? +m.daily_budget_usd : 1,
     contacts:j(m.contacts, {}),
   };
 }
@@ -146,7 +146,9 @@ export function localTime(s: Settings, t = new Date()){
 }
 
 /* ---------- token spend (rough, for the daily budget) ---------- */
-const PRICE = {input:4, output:20, cache_read:0.2, cache_write:5};   /* USD per 1M tokens, claude-opus-5-5 (cache write ≈ 1.25 × input) */
+/* USD per 1M tokens (prompts under 100K tokens); cache read = 0.1 × input, cache write = 1.25 × input */
+const PRICES: Record<string, {input:number; output:number}> = {"claude-haiku-5-5":{input:0.1, output:0.5}, "claude-sonnet-5-5":{input:3, output:15}, "claude-opus-5-5":{input:4, output:20}};
+const priceOf = (env: Env) => { const p = PRICES[env.MODEL || "claude-haiku-5-5"] || PRICES["claude-opus-5-5"]; return {...p, cache_read:p.input * 0.1, cache_write:p.input * 1.25}; };
 export async function addUsage(env: Env, u: {input_tokens?:number; output_tokens?:number; cache_read_input_tokens?:number | null; cache_creation_input_tokens?:number | null}){
   await env.DB.prepare("INSERT INTO usage(day, input, output, cache_read, cache_write, requests) VALUES (?1, ?2, ?3, ?4, ?5, 1) ON CONFLICT(day) DO UPDATE SET input = input + ?2, output = output + ?3, cache_read = cache_read + ?4, cache_write = cache_write + ?5, requests = requests + 1")
     .bind(day(), u.input_tokens || 0, u.output_tokens || 0, u.cache_read_input_tokens || 0, u.cache_creation_input_tokens || 0).run();
@@ -154,6 +156,7 @@ export async function addUsage(env: Env, u: {input_tokens?:number; output_tokens
 export async function spentToday(env: Env){
   const r = await env.DB.prepare("SELECT input, output, cache_read, cache_write FROM usage WHERE day = ?").bind(day()).first<{input:number; output:number; cache_read:number; cache_write:number}>();
   if(!r) return 0;
+  const PRICE = priceOf(env);
   return (r.input * PRICE.input + r.output * PRICE.output + r.cache_read * PRICE.cache_read + r.cache_write * PRICE.cache_write) / 1e6;
 }
 
