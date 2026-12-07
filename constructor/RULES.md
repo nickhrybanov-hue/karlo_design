@@ -8,6 +8,15 @@ The constructor for laser-cut products. It will later be connected to the «Я �
 ## First product: wall key holder
 - The base is always the same.
 - The top part (the «cap») changes with the theme.
+- Source: `source/keyholder_crown.dxf` (the «royal» version), split into 20 numbered parts by `scripts/dxf_parts.py`.
+
+### What is fixed and what changes
+- Fixed base: every part except 1, 2, 3 — the shelf, hooks, side ends, hinge strip, plaque with the text, and the frames of parts 4 and 5.
+- Parts 4 and 5 keep only their frame (270 × 90 mm, everything up to the top edge of the plaque, with its holes and slots).
+  `scripts/base_frames.py` cuts them.
+- The theme cap sits on top of the frames of parts 4 and 5 and changes with the theme:
+  - royal: crown (part 1, engraved; the crown silhouette on part 4) and two lions (on part 5, engraving 2 and 3);
+  - farm: to be described by the owner (example picture: farmer, tractors, barn, windmill, field, fence).
 
 ## Where things live
 - Everything for the constructor is in `/constructor`:

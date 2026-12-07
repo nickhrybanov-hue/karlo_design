@@ -22,4 +22,4 @@ node_modules/
 Thumbs.db
 
 # pictures and tables made from a source DXF: private until the owner confirms that DXF
-output/keyholder_parts*
+output/keyholder_*

@@ -4,7 +4,7 @@ import sys, json, math, ezdxf
 from shapely.geometry import Polygon, LineString
 from shapely.ops import linemerge, polygonize, unary_union
 
-src = sys.argv[1]
+src = sys.argv[1] if len(sys.argv) > 1 else "source/keyholder_crown.dxf"
 doc = ezdxf.readfile(src)
 TOL = 0.05
 segs = []
