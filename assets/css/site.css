@@ -1215,3 +1215,26 @@ body.bx-editor.bx-edhidden .bx-edshow{display:inline-flex!important;position:abs
 .stars .st-grid{margin-top:clamp(28px,4vw,56px)}
 @media(max-width:959px){.stars .st-how{margin-top:-6px}.stars .st-how .h3{text-align:center}}
 .st-head .kick{margin-bottom:0}
+
+/* the knob, restyled: a slice of a tree trunk (wood, ecology), an orbit with a satellite (planet), a glowing LED ring (technology) */
+.knob::before{content:"";position:absolute;inset:7%;border-radius:50%;border:1px dashed rgba(166,214,140,.28);pointer-events:none;
+  background:radial-gradient(circle at 50% 0,#d9f5c4 0 3px,rgba(160,220,130,.6) 4px,transparent 7px);animation:kOrbit 14s linear infinite}
+@keyframes kOrbit{to{transform:rotate(360deg)}}
+.knob-ticks i{background:rgba(166,214,140,.22)}
+.knob-ticks i.big{background:rgba(214,190,120,.5)}
+.knob-ticks i.lit{background:#d9f5c4;box-shadow:0 0 10px 3px rgba(150,220,120,.85),0 0 22px rgba(214,167,74,.5)}
+.knob-body{inset:17%;padding:5%;background:
+  radial-gradient(circle,transparent 62%,rgba(0,0,0,.35) 100%),
+  repeating-conic-gradient(from 3deg,#3b2a1a 0 3deg,#5a4128 3deg 5deg,#2e2014 5deg 8deg,#4b3620 8deg 11deg);
+  box-shadow:0 20px 44px rgba(0,0,0,.7),0 0 0 1px rgba(166,214,140,.25),0 0 46px rgba(120,190,100,.16),0 0 30px rgba(214,167,74,.14)}
+.knob-rotor{background:
+  radial-gradient(circle at 34% 26%,rgba(255,245,220,.38),transparent 38%),
+  radial-gradient(circle at 52% 48%,transparent 66%,rgba(60,35,15,.55) 100%),
+  repeating-radial-gradient(circle at 52% 48%,#d7ae73 0 2px,#c2955a 2px 4px,#b0824a 4px 5px,#d9b37b 5px 8px,#c89b60 8px 10px,#a97a42 10px 11px),
+  #c69a5e;
+  box-shadow:inset 0 2px 3px rgba(255,245,220,.45),inset 0 -8px 16px rgba(40,22,8,.55),0 0 0 3px #6b4a2a,0 0 0 4px rgba(214,167,74,.45),0 3px 0 4px rgba(0,0,0,.35)}
+.knob-rotor::after{inset:39%;background:radial-gradient(circle at 42% 38%,#eaffd9 0,#9fdc84 26%,#3f7a35 62%,#1d3a18 100%);
+  box-shadow:0 0 14px 3px rgba(150,220,120,.55),0 0 0 2px rgba(40,25,10,.6),inset 0 -2px 4px rgba(0,0,0,.4)}
+.knob-dot{top:6%;width:11px;height:17px;margin-left:-5.5px;border-radius:0 100% 0 100%;transform:rotate(45deg);
+  background:linear-gradient(135deg,#eaffd9,#8fd16f 60%,#4c8f3e);box-shadow:0 0 12px 3px rgba(150,220,120,.85)}
+@media(prefers-reduced-motion:reduce){.knob::before{animation:none}}
