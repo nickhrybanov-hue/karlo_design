@@ -1275,3 +1275,14 @@ body.bx-editor.bx-edhidden .bx-edshow{display:inline-flex!important;position:abs
 .ws-motto i{min-width:18px}
 @media(max-width:700px){.ws-motto{gap:10px}.ws-motto p{font-size:clamp(17px,5.2vw,24px)}}
 @media(max-width:700px){#workshop .btns{display:grid;grid-template-columns:1fr;gap:10px}#workshop .btns .btn{justify-content:center;padding:14px 18px;font-size:11px;letter-spacing:.16em}}
+/* workshop list: two compact columns of small cards */
+#workshop .services{display:grid;grid-template-columns:1fr 1fr;gap:8px;border-top:0;margin-top:20px}
+#workshop .services li{padding:10px 12px;gap:10px;border:1px solid rgba(214,167,74,.2);border-radius:12px;background:rgba(214,167,74,.04);font-size:clamp(15px,1.35vw,19px);line-height:1.2;align-items:center}
+#workshop .services li::before{color:#d6a74a;min-width:16px;font-size:10px}
+#workshop .services li::after{display:none}
+#workshop .services li:last-child:nth-child(odd){grid-column:1 / -1}
+@media(hover:hover){#workshop .services li:hover{padding-left:12px;border-color:rgba(214,167,74,.5)}}
+.ws-motto p{white-space:normal;min-width:0}
+#workshop{overflow-x:clip}
+@media(max-width:700px){#workshop .services li{flex-direction:column;align-items:flex-start;gap:5px;padding:10px 12px;font-size:15.5px}
+#workshop .services li:last-child:nth-child(odd){flex-direction:row;align-items:center;gap:10px}}
