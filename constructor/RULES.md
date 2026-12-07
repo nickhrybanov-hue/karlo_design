@@ -6,6 +6,23 @@ The constructor for laser-cut products. It will later be connected to the «Я �
 - Plywood 3 mm and 2 mm. Laser cutting and engraving.
 - Which part is cut from which thickness: to be confirmed by the owner (from the full 3D model of the key holder).
 
+## Base template from the owner's 3D model (`Шаблон_Ключница.stp`, Autodesk Inventor 2024)
+15 solids. Thickness measured between the two big faces; part roles are a first guess, to be confirmed by the owner.
+
+| # | Inventor name | Size, mm | Thickness | Guessed role |
+|---|---|---|---|---|
+| 1 | (Деталь14?) | 270 × 90 | 4.0 mm | back plate |
+| 2, 3 | (Деталь15, Деталь15_1?) | 250 × 60 | 2.9 mm | two parallel walls |
+| 4, 5 | Деталь16 ×2 | 54 × 47 | 2.9 mm | side ends |
+| 6, 8, 9, 10 | Деталь17 ×4 | 35 × 30 | 3.0 mm | hooks |
+| 7 | Деталь19 | 256 × 60, bent | 3.0 mm | bent strip over the walls (flexible / hinge cut?) |
+| 11 | (Деталь20?) | 201 × 18 | 3.0 mm | hook rail |
+| 12 | Деталь21 | 183 × 29 | 3.0 mm | plaque |
+| 13 | Деталь22 | 270 × 90 | 1.0 mm | thin sheet behind the back plate |
+| 14, 15 | Деталь23 ×2 | 45 × 25 | 3.0 mm | wall hangers |
+
+Open questions: no part is 2 mm in this model; part 1 is 4 mm and part 13 is 1 mm — real thicknesses or to be changed to 3 / 2 mm?
+
 ## First product: wall key holder
 - The base is always the same.
 - The top part (the «cap») changes with the theme.
