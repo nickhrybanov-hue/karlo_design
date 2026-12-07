@@ -5,13 +5,14 @@ import crypto from "node:crypto";
 const W = "http://127.0.0.1:8787", ORIGIN = "http://127.0.0.1:8080", ADMIN = {"X-Dev-Token":"dev-admin-token-local"};
 const LOG = new URL("./mock-log.jsonl", import.meta.url);
 const sent = () => fs.readFileSync(LOG, "utf8").trim().split("\n").filter(Boolean).map(l => JSON.parse(l));
+const RUN = crypto.randomInt(1, 250), IP = `10.${RUN}.${crypto.randomInt(1, 250)}.1`;   /* a fresh IP per run: the real per-IP limits stay on */
 const sid = () => "test_" + crypto.randomBytes(12).toString("hex");
 let pass = 0, fail = 0;
 const ok = (c, name, extra = "") => { c ? pass++ : fail++; console.log((c ? "  ✓ " : "  ✗ ") + name + (extra && !c ? " — " + extra : "")); };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 async function chat(s, text, extra = {}){
-  const r = await fetch(W + "/api/chat", {method:"POST", headers:{"Content-Type":"application/json", Origin:ORIGIN, "CF-Connecting-IP":extra.ip || "10.0.0.1"},
+  const r = await fetch(W + "/api/chat", {method:"POST", headers:{"Content-Type":"application/json", Origin:ORIGIN, "CF-Connecting-IP":extra.ip || IP},
     body:JSON.stringify({sid:s, text, lang:"ru", page:"index", turnstile:extra.turnstile ?? "good-token", attachments:extra.attachments || [], resume:!!extra.resume})});
   if(!r.ok) return {status:r.status, events:[], text:"", body:await r.text()};
   const raw = await r.text(), events = [];
@@ -134,7 +135,7 @@ console.log("12. Защита: prompt-injection/отказ, неверный в�
   ok((await chat(sid(), "Привет", {turnstile:"bad-token"})).status === 403, "без Turnstile — 403");
   const evil = await fetch(W + "/api/chat", {method:"POST", headers:{"Content-Type":"application/json", Origin:"https://evil.example"}, body:JSON.stringify({sid:sid(), text:"hi"})});
   ok(evil.status === 403, "чужой сайт — 403");
-  let st = 0; for(let i = 0; i < 32; i++){ const x = await fetch(W + "/api/chat", {method:"POST", headers:{"Content-Type":"application/json", Origin:ORIGIN, "CF-Connecting-IP":"10.9.9.9"}, body:JSON.stringify({sid:sid(), text:"hi", turnstile:"good-token"})}); st = x.status; await x.text(); if(st === 429) break; }
+  let st = 0; for(let i = 0; i < 32; i++){ const x = await fetch(W + "/api/chat", {method:"POST", headers:{"Content-Type":"application/json", Origin:ORIGIN, "CF-Connecting-IP":IP.replace(/1$/, "9")}, body:JSON.stringify({sid:sid(), text:"hi", turnstile:"good-token"})}); st = x.status; await x.text(); if(st === 429) break; }
   ok(st === 429, "лимит запросов с одного IP"); }
 
 console.log("13. GDPR: удаление и экспорт");
