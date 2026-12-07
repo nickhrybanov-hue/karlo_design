@@ -1238,3 +1238,4 @@ body.bx-editor.bx-edhidden .bx-edshow{display:inline-flex!important;position:abs
 .knob-dot{top:6%;width:11px;height:17px;margin-left:-5.5px;border-radius:0 100% 0 100%;transform:rotate(45deg);
   background:linear-gradient(135deg,#eaffd9,#8fd16f 60%,#4c8f3e);box-shadow:0 0 12px 3px rgba(150,220,120,.85)}
 @media(prefers-reduced-motion:reduce){.knob::before{animation:none}}
+.kg-stage figure{will-change:opacity,transform;contain:paint}.kg-stage figure img.kg-bg{will-change:transform}.knob-rotor{transform:translateZ(0)}

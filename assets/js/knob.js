@@ -1,6 +1,7 @@
 /* Karlo_design — the Workshop gallery turned by a rotary knob, like the volume knob in a car.
-   Drag it round (or scroll / arrow keys): every 30° it clicks, the phone buzzes and the next photo shows.
-   The click is synthesised with WebAudio (a short crackle of filtered noise and a little thump). */
+   Drag it round (or scroll / arrow keys): every 30° it clicks like a ratchet, the phone vibrates and the next photo shows.
+   Smooth when spun fast: the drag only stores the angle, the drawing happens once per frame, and the clicks are
+   limited to what an ear can hear (a fast spin gives a quick «trrr», not a jam of sounds). */
 (() => {
 "use strict";
 const root = document.querySelector(".knob-gal");
@@ -9,106 +10,135 @@ const knob = root.querySelector(".knob"), rotor = root.querySelector(".knob-roto
 const cur = root.querySelector(".kg-cur"), ticks = root.querySelector(".knob-ticks");
 const N = figs.length, STEP = 30, pad = n => String(n).padStart(2, "0");
 root.querySelector(".kg-all").textContent = pad(N);
-/* the ring of marks around the knob */
 for(let i = 0; i < 360 / STEP * 3; i++){
   const t = document.createElement("i"); t.style.transform = `rotate(${i * STEP / 3}deg)`; if(i % 3 === 0) t.className = "big"; ticks.appendChild(t);
 }
 const marks = Array.from(ticks.querySelectorAll(".big"));
-let angle = 0, step = 0, drag = null, snapT = 0;
 
-/* ---- sound ----
-   Short WAV files are synthesised here once and played through <audio> elements: that works in every browser
-   (Android, iPhone, computers), and on an iPhone <audio> plays even with the silent switch on.
-   Browsers allow sound only after a touch or a click, so the first touch «unlocks» every player silently. */
-const RATE = 22050;
-function wav(len, fn){
-  const n = Math.floor(RATE * len), buf = new ArrayBuffer(44 + n * 2), v = new DataView(buf);
-  const str = (o, t) => { for(let i = 0; i < t.length; i++) v.setUint8(o + i, t.charCodeAt(i)); };
-  str(0, "RIFF"); v.setUint32(4, 36 + n * 2, true); str(8, "WAVEfmt "); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
-  v.setUint32(24, RATE, true); v.setUint32(28, RATE * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); str(36, "data"); v.setUint32(40, n * 2, true);
-  for(let i = 0; i < n; i++){ const x = Math.max(-1, Math.min(1, fn(i / RATE, i / n))); v.setInt16(44 + i * 2, x * 32000, true); }
+/* ---------- the ratchet click ----------
+   A pawl snapping over a tooth: a sharp tick, a short woody ring and a tiny bounce 7 ms later.
+   Where a phone can vibrate the click is light; where it cannot (computers, iPhone) a soft low «tock»
+   is mixed in, so the hand still «feels» each step. Three variants keep it from sounding mechanical. */
+const RATE = 44100;
+const canVibrate = typeof navigator.vibrate === "function" && /Android/i.test(navigator.userAgent);
+function ratchet(seed, body){
+  const n = Math.floor(RATE * .045), d = new Float32Array(n);
+  let r = seed * 9301 + 49297; const rnd = () => (r = (r * 9301 + 49297) % 233280) / 233280 * 2 - 1;
+  const f1 = 2300 + seed * 260, f2 = 4100 + seed * 330, bounce = Math.floor(RATE * (.0065 + seed * .0008));
+  let lp = 0;
+  for(let i = 0; i < n; i++){
+    const t = i / RATE;
+    const hit = (k, a) => { if(i < k) return 0; const u = (i - k) / RATE;
+      const w = rnd(); lp += (w - lp) * .35;
+      return a * ((w - lp) * Math.exp(-u * 900) * .9 + Math.sin(2 * Math.PI * f1 * u) * Math.exp(-u * 260) * .55 + Math.sin(2 * Math.PI * f2 * u) * Math.exp(-u * 420) * .25); };
+    let x = hit(0, 1) + hit(bounce, .38);
+    if(body) x += Math.sin(2 * Math.PI * (210 - 90 * t / .045) * t) * Math.exp(-t * 75) * .55;
+    d[i] = x * .8;
+  }
+  return d;
+}
+const SOUNDS = [0, 1, 2].map(k => ratchet(k, !canVibrate));
+
+/* WebAudio: lowest latency. Fallback: <audio> players with the same sound as WAV. */
+let ac = null, bufs = null;
+function ctx(){
+  if(ac) return ac;
+  const A = window.AudioContext || window.webkitAudioContext; if(!A) return null;
+  try{ if(navigator.audioSession) navigator.audioSession.type = "playback"; }catch(e){}
+  try{ ac = new A({latencyHint:"interactive"}); }catch(e){ try{ ac = new A(); }catch(e2){ return null; } }
+  bufs = SOUNDS.map(d => { const b = ac.createBuffer(1, d.length, RATE); b.getChannelData(0).set(d); return b; });
+  return ac;
+}
+function wav(d){
+  const n = d.length, buf = new ArrayBuffer(44 + n * 2), v = new DataView(buf);
+  const s = (o, t) => { for(let i = 0; i < t.length; i++) v.setUint8(o + i, t.charCodeAt(i)); };
+  s(0, "RIFF"); v.setUint32(4, 36 + n * 2, true); s(8, "WAVEfmt "); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+  v.setUint32(24, RATE, true); v.setUint32(28, RATE * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); s(36, "data"); v.setUint32(40, n * 2, true);
+  for(let i = 0; i < n; i++) v.setInt16(44 + i * 2, Math.max(-1, Math.min(1, d[i])) * 32000, true);
   return URL.createObjectURL(new Blob([buf], {type:"audio/wav"}));
 }
-/* the click: a dry crackle (filtered noise) and a short wooden «tock» */
-let lp = 0;
-const CLICK = wav(.07, (t, p) => {
-  const w = Math.random() * 2 - 1; lp += (w - lp) * .55; const crack = (w - lp) * Math.exp(-t * 140) * 1.1;
-  const tock = Math.sin(2 * Math.PI * (900 - 500 * p) * t) * Math.exp(-t * 90) * .55;
-  return crack + tock;
-});
-/* the «vibration» for devices that cannot vibrate (computers, iPhone): a short buzzing rumble */
-const BUZZ = wav(.11, (t, p) => {
-  const env = Math.sin(Math.PI * p) * (1 - p * .3);
-  const f = 140, sq = Math.sign(Math.sin(2 * Math.PI * f * t)) * .35 + Math.sin(2 * Math.PI * f * t) * .4 + Math.sin(2 * Math.PI * f * 2 * t) * .2;
-  return sq * env * (.75 + .25 * Math.sin(2 * Math.PI * 32 * t)) * .7;
-});
-function pool(src, n){ return Array.from({length:n}, () => { const a = new Audio(src); a.preload = "auto"; a.setAttribute("playsinline", ""); return a; }); }
-const clicks = pool(CLICK, 6), buzzes = pool(BUZZ, 4); let ci = 0, bi = 0, unlocked = false;
-function play(list, i){ const a = list[i % list.length]; try{ a.currentTime = 0; const p = a.play(); if(p) p.catch(() => {}); }catch(e){} }
+const players = SOUNDS.map(wav).flatMap(u => [0, 1].map(() => { const a = new Audio(u); a.preload = "auto"; return a; }));
+let pi = 0, unlockedTags = false;
 function unlock(){
-  if(unlocked) return; unlocked = true;
-  try{ if(navigator.audioSession) navigator.audioSession.type = "playback"; }catch(e){}
-  clicks.concat(buzzes).forEach(a => { a.muted = true; const p = a.play(); const done = () => { a.pause(); a.currentTime = 0; a.muted = false; };
-    if(p && p.then) p.then(done, () => { a.muted = false; unlocked = false; }); else done(); });
+  const a = ctx();
+  if(a && a.state !== "running"){
+    a.resume().catch(() => {});
+    try{ const s = a.createBufferSource(); s.buffer = a.createBuffer(1, 1, 22050); s.connect(a.destination); s.start(0); }catch(e){}
+  }
+  if(!unlockedTags){ unlockedTags = true;
+    players.forEach(p => { p.muted = true; const r = p.play(); const done = () => { p.pause(); p.currentTime = 0; p.muted = false; };
+      r && r.then ? r.then(done, () => { p.muted = false; unlockedTags = false; }) : done(); });
+  }
 }
-["touchstart", "touchend", "pointerdown", "mousedown", "click", "keydown", "wheel"].forEach(ev => document.addEventListener(ev, unlock, {passive:true, capture:true}));
-const click = () => play(clicks, ci++);
+["touchstart", "touchend", "pointerdown", "pointerup", "mousedown", "click", "keydown"].forEach(ev => document.addEventListener(ev, unlock, {passive:true, capture:true}));
 
-/* vibration: Android vibrates; an iPhone (iOS 18+) gives a haptic tick when a «switch» checkbox is toggled;
-   where nothing can vibrate (computers, older iPhones) a short buzz sound plays instead */
-const canVibrate = typeof navigator.vibrate === "function" && /Android/i.test(navigator.userAgent);
+let lastClick = 0, variant = 0;
+function click(){
+  const now = performance.now(); if(now - lastClick < 38) return;      /* a fast spin: one click per 38 ms at most */
+  lastClick = now; variant = (variant + 1 + (Math.random() * 2 | 0)) % 3;
+  if(ac && ac.state === "running"){
+    const s = ac.createBufferSource(); s.buffer = bufs[variant]; s.playbackRate.value = .96 + Math.random() * .08;
+    s.connect(ac.destination); s.start(); return;
+  }
+  const p = players[(pi++) % players.length]; try{ p.currentTime = 0; const r = p.play(); r && r.catch && r.catch(() => {}); }catch(e){}
+}
+/* vibration: Android; an iPhone with iOS 18+ ticks when a «switch» checkbox flips */
 const isIOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-let hap = null;
+let hap = null, lastBuzz = 0;
 if(isIOS){
   hap = document.createElement("label"); hap.setAttribute("aria-hidden", "true");
   hap.style.cssText = "position:fixed;left:-200px;top:0;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none";
   const i = document.createElement("input"); i.type = "checkbox"; i.setAttribute("switch", ""); i.tabIndex = -1; hap.appendChild(i); document.body.appendChild(hap);
 }
 function buzz(){
-  if(canVibrate){ try{ navigator.vibrate(18); }catch(e){} return; }
-  if(hap) try{ hap.click(); }catch(e){}
-  play(buzzes, bi++);
+  const now = performance.now(); if(now - lastBuzz < 60) return; lastBuzz = now;
+  if(canVibrate){ try{ navigator.vibrate(10); }catch(e){} }
+  else if(hap){ try{ hap.click(); }catch(e){} }
 }
 
-/* ---- state ---- */
+/* ---------- state, drawn once per frame ---------- */
+let angle = 0, step = 0, shown = -1, lit = -1, raf = 0, drag = null, snapT = 0, center = null;
 function show(i){
-  figs.forEach((f, k) => { f.classList.toggle("on", k === i); f.setAttribute("aria-hidden", k !== i); });
-  cur.textContent = pad(i + 1);
-  knob.setAttribute("aria-valuenow", i + 1);
+  if(i === shown) return;
+  if(shown >= 0){ figs[shown].classList.remove("on"); figs[shown].setAttribute("aria-hidden", "true"); }
+  figs[i].classList.add("on"); figs[i].setAttribute("aria-hidden", "false");
+  shown = i; cur.textContent = pad(i + 1); knob.setAttribute("aria-valuenow", i + 1);
 }
-function render(){
-  rotor.style.transform = `rotate(${angle}deg)`;
+function frame(){
+  raf = 0;
+  rotor.style.transform = `rotate(${angle.toFixed(2)}deg)`;
   const s = Math.round(angle / STEP);
-  if(s !== step){
-    const dir = Math.sign(s - step); step = s;
-    show(((step % N) + N) % N); click(); buzz();
-    knob.classList.remove("hit"); void knob.offsetWidth; knob.classList.add("hit");
-  }
-  const lit = (((step % marks.length) + marks.length) % marks.length);
-  marks.forEach((m, k) => m.classList.toggle("lit", k === lit));
+  if(s !== step){ step = s; click(); buzz(); }
+  show(((step % N) + N) % N);
+  const l = ((step % marks.length) + marks.length) % marks.length;
+  if(l !== lit){ if(lit >= 0) marks[lit].classList.remove("lit"); marks[l].classList.add("lit"); lit = l; }
 }
+const draw = () => { if(!raf) raf = requestAnimationFrame(frame); };
 function snap(){
-  knob.classList.add("snap"); angle = Math.round(angle / STEP) * STEP; render();
+  knob.classList.add("snap"); angle = Math.round(angle / STEP) * STEP; draw();
   clearTimeout(snapT); snapT = setTimeout(() => knob.classList.remove("snap"), 260);
 }
-const turn = d => { knob.classList.remove("snap"); angle += d; render(); };
+const turn = d => { if(knob.classList.contains("snap")) knob.classList.remove("snap"); angle += d; draw(); };
 
-/* ---- drag round the centre ---- */
-const ang = e => { const r = knob.getBoundingClientRect(); return Math.atan2(e.clientY - (r.top + r.height / 2), e.clientX - (r.left + r.width / 2)) * 180 / Math.PI; };
+/* ---------- input ---------- */
+const ang = e => Math.atan2(e.clientY - center.y, e.clientX - center.x) * 180 / Math.PI;
 knob.addEventListener("pointerdown", e => {
-  unlock(); drag = {a:ang(e)}; knob.setPointerCapture(e.pointerId); knob.classList.add("grab"); e.preventDefault();
+  unlock(); const r = knob.getBoundingClientRect(); center = {x:r.left + r.width / 2, y:r.top + r.height / 2};
+  drag = {a:ang(e)}; knob.setPointerCapture(e.pointerId); knob.classList.add("grab"); e.preventDefault();
 });
 knob.addEventListener("pointermove", e => {
   if(!drag) return;
-  const a = ang(e); let d = a - drag.a; if(d > 180) d -= 360; if(d < -180) d += 360; drag.a = a; turn(d);
+  const list = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
+  for(const p of (list.length ? list : [e])){ const a = ang(p); let d = a - drag.a; if(d > 180) d -= 360; if(d < -180) d += 360; drag.a = a; angle += d; }
+  if(knob.classList.contains("snap")) knob.classList.remove("snap");
+  draw();
 });
 const end = () => { if(!drag) return; drag = null; knob.classList.remove("grab"); snap(); };
 knob.addEventListener("pointerup", end); knob.addEventListener("pointercancel", end);
-/* wheel and keys: one click each */
 knob.addEventListener("wheel", e => { e.preventDefault(); unlock(); turn(Math.sign(e.deltaY || e.deltaX) * STEP); snap(); }, {passive:false});
 knob.addEventListener("keydown", e => {
   const k = {ArrowRight:1, ArrowUp:1, ArrowLeft:-1, ArrowDown:-1}[e.key]; if(!k) return;
   e.preventDefault(); unlock(); turn(k * STEP); snap();
 });
-show(0); render();
+show(0); frame();
 })();
