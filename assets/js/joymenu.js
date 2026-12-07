@@ -103,6 +103,22 @@ function sound(note, home){
     else{ const r = a.resume(); r && r.then && r.then(() => { try{ go(); }catch(e){} }, () => {}); }
   }catch(e){}
 }
+/* a soft wave: filtered noise that swells and recedes, like water on a shore — under the menu and its windows */
+let waveBuf = null;
+function wave(strength, dur){
+  const a = audio(); if(!a) return;
+  const go = () => {
+    if(!waveBuf){ const n = Math.floor(a.sampleRate * 1.6), b = a.createBuffer(1, n, a.sampleRate), d = b.getChannelData(0); let lp = 0;
+      for(let i = 0; i < n; i++){ lp += ((Math.random() * 2 - 1) - lp) * .35; d[i] = lp; } waveBuf = b; }
+    const t0 = a.currentTime + .01, D = dur || 1.2, k = strength || 1;
+    const src = a.createBufferSource(); src.buffer = waveBuf;
+    const f = a.createBiquadFilter(); f.type = "lowpass"; f.Q.value = .7;
+    f.frequency.setValueAtTime(260, t0); f.frequency.exponentialRampToValueAtTime(1500, t0 + D * .35); f.frequency.exponentialRampToValueAtTime(320, t0 + D);
+    const g = a.createGain(); g.gain.setValueAtTime(.0001, t0); g.gain.exponentialRampToValueAtTime(.2 * k, t0 + D * .32); g.gain.exponentialRampToValueAtTime(.0001, t0 + D);
+    src.connect(f); f.connect(g); g.connect(a.destination); src.start(t0); src.stop(t0 + D + .05);
+  };
+  try{ if(a.state === "running") go(); else{ const r = a.resume(); r && r.then && r.then(() => { try{ go(); }catch(e){} }, () => {}); } }catch(e){}
+}
 /* kinds: "tick" — a section lit (its note); "open" — its window opens (the note, home); "tap" — menu / back / link */
 function click(kind, i){
   if(kind === "tick") sound(i, 0);
@@ -370,7 +386,7 @@ const water = (() => {
   addEventListener("resize", () => { RC = null; if(run || !root.hidden) size(); });
   return {
     start(){ RC = null; if(!W || cv.width !== Math.ceil(innerWidth / S) + 2) size(); run = !reduce(); last = 0; cancelAnimationFrame(raf);
-      if(run){ const c = ringC(); drop(c.x, c.y, 16, 4); raf = requestAnimationFrame(frame); } else frame(performance.now()); },
+      if(run){ const c = ringC(); drop(c.x, c.y, 10, 4); if(mbtn){ const b = mbtn.getBoundingClientRect(); drop((b.left + b.width / 2) / S + 1, (b.top + b.height / 2) / S + 1, 14, 3); } raf = requestAnimationFrame(frame); } else frame(performance.now()); },
     stop(){ run = false; cancelAnimationFrame(raf); push = null; },
     push(x, y, m){ push = m > 0 ? {x, y, m} : null; },
     kick(i){ if(!run || i < 0) return; const c = ringC(), a = CENTER[i] * Math.PI / 180; drop(c.x + Math.cos(a) * (c.R + 3), c.y + Math.sin(a) * (c.R + 3), 9, 3); }
@@ -454,18 +470,19 @@ function fillPanel(i){
       `<div class="jm-card soon" aria-hidden="true"><span class="jm-ic">+</span><p>${KD.esc(tx("more"))}</p></div></div>`;
   }else pb.innerHTML = `<div class="jm-opts">` + s.items.map((it, n) => opt(it.href, it.tk ? tx(it.tk) : t(it.k), n + 1, it.ml)).join("") + `</div>`;
 }
+let openedAt = 0;
 function openPanel(i){
   if(busy) return;
-  click("open", i); buzz(); openSec = i; fillPanel(i);
+  click("open", i); wave(.7, 1.1); buzz(); openSec = i; openedAt = performance.now(); fillPanel(i);
   root.classList.add("sub"); panel.hidden = false;
   requestAnimationFrame(() => requestAnimationFrame(() => panel.classList.add("in")));
-  setTimeout(() => { const f = $(".jm-opt, .jm-card", panel); f && f.focus({preventScroll:true}); }, reduce() ? 60 : 380);
+  setTimeout(() => { const f = $(".jm-opt, .jm-card", panel); f && f.focus({preventScroll:true}); }, reduce() ? 60 : 520);
 }
 function closePanel(){
   if(openSec < 0) return;
   const i = openSec; openSec = -1;
   panel.classList.remove("in"); root.classList.remove("sub"); select(-1, true);
-  setTimeout(() => { if(openSec < 0) panel.hidden = true; }, reduce() ? 120 : 420);
+  setTimeout(() => { if(openSec < 0) panel.hidden = true; }, reduce() ? 120 : 700);
   labEls[i] && labEls[i].focus({preventScroll:true});
 }
 $(".jm-back", root).addEventListener("click", () => { click("tick", 2); closePanel(); });
@@ -473,11 +490,13 @@ $(".jm-x", root).addEventListener("click", () => close());
 /* following a link: close the menu, then go (Media Lab keeps its camera-flash transition) */
 panel.addEventListener("click", e => {
   const a = e.target.closest("a[href]"); if(!a || e.metaKey || e.ctrlKey || e.shiftKey || e.button > 0) return;
+  if(performance.now() - openedAt < 500){ e.preventDefault(); return; }   /* the tap that opened the window must not press a link in it */
   e.preventDefault(); click("tap", 2);
   const href = a.getAttribute("href"), u = new URL(href, location.href);
   const samePage = u.pathname === location.pathname && u.hash;
-  close(true);
-  if(a.hasAttribute("data-jml") && KD.flashTo){ KD.flashTo(u.href, e.clientX, e.clientY); return; }
+  if(a.hasAttribute("data-jml") && KD.flashTo){ close(true); KD.flashTo(u.href, e.clientX, e.clientY); return; }
+  if(!samePage && KD.leave && !reduce()){ root.classList.add("go"); wave(.6, 1); setTimeout(() => KD.leave(u.href), 260); return; }   /* the window melts, the page curtain follows */
+  close(!samePage);
   if(samePage){ setTimeout(() => { const el = document.getElementById(u.hash.slice(1)); el ? el.scrollIntoView({behavior:reduce() ? "auto" : "smooth"}) : location.hash = u.hash; }, reduce() ? 80 : 450); return; }
   KD.leave ? KD.leave(u.href) : (location.href = u.href);
 });
@@ -491,7 +510,8 @@ function open(){
   isOpen = true; busy = true; clearTimeout(closeT);
   lastFocus = document.activeElement;
   texts(); select(-1, true); wood();
-  root.hidden = false; root.classList.remove("out"); fit(); water.start();
+  if(mbtn){ const b = mbtn.getBoundingClientRect(); root.style.setProperty("--ox", (b.left + b.width / 2) + "px"); root.style.setProperty("--oy", (b.top + b.height / 2) + "px"); }
+  root.hidden = false; root.classList.remove("out", "go"); fit(); water.start();
   html.classList.add("jm-open"); document.body.classList.add("locked");
   hdr && hdr.classList.remove("hide");
   mbtn && mbtn.setAttribute("aria-expanded", "true");
@@ -503,14 +523,14 @@ function close(fast){
   isOpen = false; drag = null;
   root.classList.remove("in"); root.classList.add("out");
   html.classList.remove("jm-open"); mbtn && mbtn.setAttribute("aria-expanded", "false");
-  const d = reduce() || fast ? 250 : 800;
+  const d = reduce() || fast ? 250 : 1150;
   closeT = setTimeout(() => {
     water.stop(); root.hidden = true; root.classList.remove("out", "sub"); panel.classList.remove("in"); panel.hidden = true; openSec = -1;
     document.body.classList.remove("locked");
   }, d);
   if(!fast && lastFocus && lastFocus.focus) lastFocus.focus({preventScroll:true});
 }
-function toggle(){ click("tap", isOpen ? 2 : 0); buzz(); isOpen ? close() : open(); }
+function toggle(){ click("tap", isOpen ? 2 : 0); wave(isOpen ? .6 : 1, isOpen ? 1 : 1.4); buzz(); isOpen ? close() : open(); }
 /* tap outside the joystick and the window closes the menu */
 root.addEventListener("pointerdown", e => {
   if(!isOpen || busy) return;

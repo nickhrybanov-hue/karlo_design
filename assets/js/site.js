@@ -629,10 +629,10 @@ KD.promo = () => {
 const TEST_MODE = true;
 if(!TEST_MODE || !window.KD) return;
 const TM = {
-  en:{bar:"Test mode — the website is being set up. Please do not order or pay anything.", warn:"<b>Test mode.</b> Orders are not accepted yet and nothing will be made or sent. Please do not pay or transfer money."},
-  fi:{bar:"Testitila — sivustoa rakennetaan. Älä tilaa tai maksa mitään.", warn:"<b>Testitila.</b> Tilauksia ei vielä oteta vastaan, eikä mitään valmisteta tai lähetetä. Älä maksa tai siirrä rahaa."},
-  ru:{bar:"Тестовый режим — сайт в разработке. Пожалуйста, ничего не заказывайте и не оплачивайте.", warn:"<b>Тестовый режим.</b> Заказы пока не принимаются, ничего не будет изготовлено и отправлено. Пожалуйста, не оплачивайте и не переводите деньги."},
-  uk:{bar:"Тестовий режим — сайт у розробці. Будь ласка, нічого не замовляйте й не оплачуйте.", warn:"<b>Тестовий режим.</b> Замовлення поки не приймаються, нічого не буде виготовлено чи надіслано. Будь ласка, не оплачуйте й не переказуйте гроші."}
+  en:{bar:"Test mode · please don’t order or pay", warn:"<b>Test mode.</b> Orders are not accepted yet and nothing will be made or sent. Please do not pay or transfer money."},
+  fi:{bar:"Testitila · älä tilaa tai maksa", warn:"<b>Testitila.</b> Tilauksia ei vielä oteta vastaan, eikä mitään valmisteta tai lähetetä. Älä maksa tai siirrä rahaa."},
+  ru:{bar:"Тестовый режим · не заказывайте и не оплачивайте", warn:"<b>Тестовый режим.</b> Заказы пока не принимаются, ничего не будет изготовлено и отправлено. Пожалуйста, не оплачивайте и не переводите деньги."},
+  uk:{bar:"Тестовий режим · не замовляйте й не оплачуйте", warn:"<b>Тестовий режим.</b> Замовлення поки не приймаються, нічого не буде виготовлено чи надіслано. Будь ласка, не оплачуйте й не переказуйте гроші."}
 };
 const tt = k => (TM[KD.lang] || TM.en)[k];
 document.documentElement.classList.add("tm");
