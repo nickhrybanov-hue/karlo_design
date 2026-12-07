@@ -22,7 +22,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Manrope:wght@400;500;600&family=Great+Vibes&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/site.css?v=st2">
+<link rel="stylesheet" href="assets/css/site.css?v=kn2">
 <script>document.documentElement.classList.add("js")</script>
 </head>
 <body data-world="workshop">
@@ -137,12 +137,22 @@
       <h3 class="h3 rv" data-i18n-html="ws_gal_t"></h3>
       <p class="lead rv d1" data-i18n="ws_gal_d"></p>
     </div>
-    <div class="grid">
-      <figure class="ph wide" data-lb="img/workshop/ws-03.webp"><img src="img/workshop/ws-03-600.webp" srcset="img/workshop/ws-03-600.webp 800w, img/workshop/ws-03.webp 1600w" sizes="(min-width:900px) 50vw, 100vw" width="800" height="500" loading="lazy" decoding="async" alt="" data-i18n-attr="alt:ws_gal_alt"></figure>
-      <figure class="ph" data-lb="img/workshop/ws-02.webp"><img src="img/workshop/ws-02-600.webp" srcset="img/workshop/ws-02-600.webp 600w, img/workshop/ws-02.webp 1200w" sizes="(min-width:900px) 25vw, 50vw" width="600" height="750" loading="lazy" decoding="async" alt="" data-i18n-attr="alt:ws_gal_alt"></figure>
-      <figure class="ph" data-lb="img/workshop/ws-05.webp"><img src="img/workshop/ws-05-600.webp" srcset="img/workshop/ws-05-600.webp 600w, img/workshop/ws-05.webp 1200w" sizes="(min-width:900px) 25vw, 50vw" width="600" height="750" loading="lazy" decoding="async" alt="" data-i18n-attr="alt:ws_gal_alt"></figure>
-      <figure class="ph" data-lb="img/workshop/ws-01.webp"><img src="img/workshop/ws-01-600.webp" srcset="img/workshop/ws-01-600.webp 600w, img/workshop/ws-01.webp 1200w" sizes="(min-width:900px) 25vw, 50vw" width="600" height="750" loading="lazy" decoding="async" alt="" data-i18n-attr="alt:ws_gal_alt"></figure>
-      <figure class="ph" data-lb="img/workshop/ws-04.webp"><img src="img/workshop/ws-04-600.webp" srcset="img/workshop/ws-04-600.webp 600w, img/workshop/ws-04.webp 1200w" sizes="(min-width:900px) 25vw, 50vw" width="600" height="750" loading="lazy" decoding="async" alt="" data-i18n-attr="alt:ws_gal_alt"></figure>
+    <div class="knob-gal">
+      <div class="kg-stage">
+        <figure data-lb="img/workshop/ws-03.webp"><img class="kg-bg" src="img/workshop/ws-03-600.webp" alt="" aria-hidden="true" loading="lazy"><img src="img/workshop/ws-03-600.webp" srcset="img/workshop/ws-03-600.webp 600w, img/workshop/ws-03.webp 1200w" sizes="(min-width:960px) 55vw, 92vw" loading="lazy" decoding="async" alt="" data-i18n-attr="alt:ws_gal_alt"></figure>
+        <figure data-lb="img/workshop/ws-02.webp"><img class="kg-bg" src="img/workshop/ws-02-600.webp" alt="" aria-hidden="true" loading="lazy"><img src="img/workshop/ws-02-600.webp" srcset="img/workshop/ws-02-600.webp 600w, img/workshop/ws-02.webp 1200w" sizes="(min-width:960px) 55vw, 92vw" loading="lazy" decoding="async" alt="" data-i18n-attr="alt:ws_gal_alt"></figure>
+        <figure data-lb="img/workshop/ws-05.webp"><img class="kg-bg" src="img/workshop/ws-05-600.webp" alt="" aria-hidden="true" loading="lazy"><img src="img/workshop/ws-05-600.webp" srcset="img/workshop/ws-05-600.webp 600w, img/workshop/ws-05.webp 1200w" sizes="(min-width:960px) 55vw, 92vw" loading="lazy" decoding="async" alt="" data-i18n-attr="alt:ws_gal_alt"></figure>
+        <figure data-lb="img/workshop/ws-01.webp"><img class="kg-bg" src="img/workshop/ws-01-600.webp" alt="" aria-hidden="true" loading="lazy"><img src="img/workshop/ws-01-600.webp" srcset="img/workshop/ws-01-600.webp 600w, img/workshop/ws-01.webp 1200w" sizes="(min-width:960px) 55vw, 92vw" loading="lazy" decoding="async" alt="" data-i18n-attr="alt:ws_gal_alt"></figure>
+        <figure data-lb="img/workshop/ws-04.webp"><img class="kg-bg" src="img/workshop/ws-04-600.webp" alt="" aria-hidden="true" loading="lazy"><img src="img/workshop/ws-04-600.webp" srcset="img/workshop/ws-04-600.webp 600w, img/workshop/ws-04.webp 1200w" sizes="(min-width:960px) 55vw, 92vw" loading="lazy" decoding="async" alt="" data-i18n-attr="alt:ws_gal_alt"></figure>
+      </div>
+      <div class="kg-ctrl">
+        <div class="knob" role="slider" tabindex="0" aria-valuemin="1" aria-valuemax="5" aria-valuenow="1" data-i18n-attr="aria-label:kg_aria" aria-label="Turn to change the photo">
+          <div class="knob-ticks" aria-hidden="true"></div>
+          <div class="knob-body" aria-hidden="true"><div class="knob-rotor"><i class="knob-dot"></i></div></div>
+        </div>
+        <div class="kg-count"><b class="kg-cur">01</b> / <span class="kg-all">05</span></div>
+        <p class="kg-hint" data-i18n="kg_hint">Turn the knob</p>
+      </div>
     </div>
   </div>
 </section>
@@ -232,7 +242,8 @@
   </div>
 </footer>
 
-<script src="assets/js/site.js?v=st2" defer></script>
-<script src="assets/js/home.js?v=st2" defer></script>
+<script src="assets/js/site.js?v=kn2" defer></script>
+<script src="assets/js/home.js?v=kn2" defer></script>
+<script src="assets/js/knob.js?v=kn2" defer></script>
 </body>
 </html>
