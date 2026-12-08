@@ -39,8 +39,8 @@ const SECTIONS = [
     {href:"workshop.html", k:"n_ws"}, {href:"studio.html", k:"n_st"}, {href:"medialab.html", k:"n_lab", ml:true}, {href:"production.html", k:"n_prod"}]},
   {k:"n_about", pages:["about.html"], items:[
     {href:"about.html#karlo", k:"n_karlo"}, {href:local("index.html#reviews"), k:"n_rev"}, {href:contact, k:"n_contact"}]},
-  {k:"n_cr", pages:["creator.html", "constructor.html", "box.html"], items:[
-    {href:"constructor.html", k:"dd_kc"}, {href:"box.html", k:"dd_box"}, {href:"creator.html", tk:"overview"}]},
+  {k:"n_cr", pages:["creator.html", "constructor.html", "box.html", "keyholder.html"], items:[
+    {href:"constructor.html", k:"dd_kc"}, {href:"box.html", k:"dd_box"}, {href:"keyholder.html", k:"n_kh"}, {href:"creator.html", tk:"overview"}]},
   {k:"n_game", pages:["game.html"], games:true},
 ];
 const CUR = SECTIONS.findIndex(s => s.pages.includes(here));

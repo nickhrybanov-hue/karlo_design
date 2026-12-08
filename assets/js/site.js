@@ -175,7 +175,8 @@ const GROUPS = [
   ]},
   {hub:"creator.html", k:"n_cr", gold:true, items:[
     {href:"constructor.html", k:"dd_kc"},
-    {href:"box.html", k:"dd_box"}
+    {href:"box.html", k:"dd_box"},
+    {href:"keyholder.html", k:"n_kh"}
   ]}
 ];
 (function groupMenus(){
