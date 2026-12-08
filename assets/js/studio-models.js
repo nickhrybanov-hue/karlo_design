@@ -108,6 +108,120 @@ function car(o){
   return {parts, extras, light:null, size:{w:L, h:by + H, d:n * t + 4 * t + 2}, cam:{y:(by + H) * .45, dist:L * 2.2}};
 }
 
+/* ======================= PLYWOOD MECHANISMS (shared with studio-kits.js as STM.mech) =======================
+   Plywood only, no round dowels. A shaft is a strip of one ply (AXW × t): parts fixed on it (wheels, hubs, a ladder) have a
+   rectangular hole the strip fits tightly, and it turns in round holes (diameter = the strip's diagonal + play) of the body.
+   A hinge is the box-lid hinge: a 5 mm × t tongue of the moving plate goes into a round hole of the fixed plate and turns there. */
+const AXW = 6, TONGUE = 5, WOOD = 4, LID_H = [-PI / 2, 0, 0];
+const shaftR = (t, w) => Math.hypot(w || AXW, t) / 2 + .3;
+const tongueR = t => Math.hypot(TONGUE, t) / 2 + .25;
+const knuckleR = t => tongueR(t) + WOOD;                                /* ≥ 4 mm of wood round every round hole */
+const hingeOff = t => Math.max(2.5 * t, tongueR(t) + WOOD);             /* how deep a hinged plate sits behind the edge it closes */
+const shaftHole = (t, w) => rect(-(w || AXW) / 2, -t / 2, w || AXW, t);
+/* a shaft strip along Z through (x, y), ±zEnd; an H plate (local x, −z), thickness +y */
+const shaft = (name, x, y, zEnd, t, move, w) => ({name, outer:rect(x - (w || AXW) / 2, -zEnd, w || AXW, 2 * zEnd), holes:[], t, pos:[0, y - t / 2, 0], rot:LID_H, mat:"wood2", move});
+const area = p => { let a = 0; for(let i = 0; i < p.length; i++){ const q = p[i], r = p[(i + 1) % p.length]; a += q[0] * r[1] - r[0] * q[1]; } return a / 2; };
+const PCL = () => window.polygonClipping;
+/* polygon-clipping result → the outer ring of its biggest piece, without the closing point */
+const biggest = mp => { let best = null, ba = 0; (mp || []).forEach(pg => { const r = pg[0].slice(0, -1), a = Math.abs(area(r)); if(a > ba){ ba = a; best = r; } }); return best; };
+/* clean a ring for the clipper: no near-duplicate points, no points on a straight run */
+function clean(poly){
+  let p = poly.map(([x, y]) => [Math.round(x * 1e4) / 1e4, Math.round(y * 1e4) / 1e4]);
+  for(let pass = 0; pass < 3; pass++){
+    const q = [];
+    p.forEach(pt => { const l = q[q.length - 1]; if(!l || Math.hypot(pt[0] - l[0], pt[1] - l[1]) > .05) q.push(pt); });
+    while(q.length > 3 && Math.hypot(q[0][0] - q[q.length - 1][0], q[0][1] - q[q.length - 1][1]) <= .05) q.pop();
+    p = q.filter((b, i) => { const a = q[(i - 1 + q.length) % q.length], c = q[(i + 1) % q.length];
+      return Math.abs((b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])) > 1e-3 * Math.hypot(c[0] - a[0], c[1] - a[1]); });
+  }
+  return p;
+}
+const clip = (op, ps, fb) => { const P = PCL(); if(!P) return fb; try { const r = biggest(P[op](...ps.map(q => [clean(q)]))); return r ? clean(r) : fb; } catch(e){ return fb; } };
+const union = (...ps) => clip("union", ps, ps[0]);
+const cut = (a, b) => clip("difference", [a, b], a);
+const meet = (a, b) => clip("intersection", [a, b], null);
+/* move every edge of a polygon inward by d (mitred corners); small d only */
+function inset(poly, d){
+  const p = poly.filter((q, i) => { const r = poly[(i + 1) % poly.length]; return Math.hypot(q[0] - r[0], q[1] - r[1]) > 1e-6; });
+  const sg = area(p) > 0 ? 1 : -1, n = p.length;
+  return p.map((q, i) => {
+    const a = p[(i - 1 + n) % n], b = p[(i + 1) % n];
+    const e1 = [q[0] - a[0], q[1] - a[1]], e2 = [b[0] - q[0], b[1] - q[1]], l1 = Math.hypot(...e1), l2 = Math.hypot(...e2);
+    const n1 = [-e1[1] / l1 * sg, e1[0] / l1 * sg], n2 = [-e2[1] / l2 * sg, e2[0] / l2 * sg], k = Math.max(.35, 1 + n1[0] * n2[0] + n1[1] * n2[1]);
+    return [q[0] + (n1[0] + n2[0]) * d / k, q[1] + (n1[1] + n2[1]) * d / k];
+  });
+}
+/* where a vertical line x meets a polygon's edges: the y values */
+const ysAt = (poly, x) => { const ys = []; for(let i = 0; i < poly.length; i++){ const a = poly[i], b = poly[(i + 1) % poly.length];
+  if(a[0] !== b[0] && (a[0] - x) * (b[0] - x) <= 0) ys.push(a[1] + (b[1] - a[1]) * (x - a[0]) / (b[0] - a[0])); else if(a[0] === x) ys.push(a[1]); } return ys; };
+/* lowest or highest y of a polygon over x0..x1 (sampled) */
+const spanY = (poly, x0, x1, f) => { let v = f === "min" ? Infinity : -Infinity; for(let x = x0; x <= x1 + 1e-9; x += .25){ const ys = ysAt(poly, x); if(ys.length) v = f === "min" ? Math.min(v, ...ys) : Math.max(v, ...ys); } return v; };
+/* where knuckle slots may go in a side panel: above the floor and the outline's bottom, below the plates under its top */
+function sideLimits(outline, floorTop, t){
+  const segD = (p, a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], l = dx * dx + dy * dy || 1, k = Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / l)); return Math.hypot(p[0] - a[0] - k * dx, p[1] - a[1] - k * dy); };
+  /* the outline's top and bottom edges (vertical ends left out): an edge is on top if nothing of the outline is above its middle */
+  const edges = outline.map((a, i) => [a, outline[(i + 1) % outline.length]]).filter(([a, b]) => Math.abs(b[0] - a[0]) > 1e-6);
+  const side = f => edges.filter(([a, b]) => { const xm = (a[0] + b[0]) / 2, ym = (a[1] + b[1]) / 2, ys = ysAt(outline, xm); return Math.abs((f > 0 ? Math.max(...ys) : Math.min(...ys)) - ym) < 1e-6; });
+  const topE = side(1), botE = side(-1);
+  const far = (x0, x1, y, D, es) => { for(let x = x0; x <= x1 + 1e-9; x += .5) for(const [a, b] of es) if(segD([x, y], a, b) < D) return false; return true; };
+  /* the slot's bottom edge: 4 mm over the floor slots and the outline's bottom */
+  const lo = (x0, x1) => { let v = floorTop + WOOD; for(let x = x0; x <= x1; x += .5){ const ys = ysAt(outline, x); if(ys.length) v = Math.max(v, Math.min(...ys) + WOOD); }
+    for(let n = 0; n < 200 && !far(x0, x1, v, WOOD, botE); n++) v += .25; return v; };
+  /* the slot's top edge: clear of the plates under the top edge (they take 2t) and 4 mm of wood, measured square to the edge */
+  const hi = (x0, x1) => { const D = Math.max(t, WOOD) + t + WOOD; let v = Infinity; for(let x = x0; x <= x1; x += .5){ const ys = ysAt(outline, x); if(ys.length) v = Math.min(v, Math.max(...ys) - D); }
+    for(let n = 0; n < 400 && !far(x0, x1, v, D, topE); n++) v -= .25; return v; };
+  return {lo, hi, floor:floorTop};
+}
+/* a polygon shrunk by d (the wood that must stay round a window): the polygon minus a band d wide along its edges */
+function erode(poly, d){
+  const P = PCL(); if(!P) return inset(poly, d);
+  poly = clean(poly);
+  const bands = poly.map((a, i) => { const b = poly[(i + 1) % poly.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = -(b[1] - a[1]) / l * d, ny = (b[0] - a[0]) / l * d;
+    return [[[a[0] + nx, a[1] + ny], [b[0] + nx, b[1] + ny], [b[0] - nx, b[1] - ny], [a[0] - nx, a[1] - ny]]]; });
+  poly.forEach(([x, y]) => bands.push([circle(x, y, d, 12)]));
+  try { const r = biggest(P.difference([poly], ...bands)); return r ? clean(r) : null; } catch(e){ return null; }
+}
+/* holes trimmed so that WOOD mm of the part stays round them (windows near an edge) */
+function keepIn(outer, holes){ const k = erode(outer, WOOD); return k ? holes.map(h => meet(h, k)).filter(h => h && Math.abs(area(h)) > 4) : holes; }
+/* a side door hinged near its front edge xh, the box-lid way: two small knuckle plates go through slots of the side panel
+   above and below the door, each with a round hole; the door has a tongue up and a tongue down that turn in them.
+   o: {hole (the opening in the right side panel), xh, t, hw, lim (sideLimits), win, marks, key, name, Lf, mx, mxMarks, parts, moves}.
+   Pushes both doors and four knuckles; returns the hole to cut in the right side panel (opening + tongue notches + knuckle slots). */
+function hingeDoor(o){
+  const {t, hw, xh, lim, parts, moves} = o, rT = tongueR(t), rk = knuckleR(t), xa = xh - .4 - rk, zc = hw - t / 2, big = 1e4;
+  const k0 = xa - rk, k1 = xa + rk;
+  /* room for a hinged door: else the door is only engraved on the side (the caller gets null) */
+  if(lim.hi(k0, k1) - t - 1 - (lim.lo(k0, k1) + t + 1) < 6) return null;
+  /* keep wood over the floor slots and under the plates of the top edge, all along the opening */
+  let h = cut(o.hole, rect(-big, -big, 2 * big, big + lim.floor + WOOD));
+  const xs = o.hole.map(p => p[0]), xl = Math.min(...xs) - 1, xr = Math.max(...xs) + 1, top = [], bot = [];
+  for(let x = xl; x <= xr + 1e-9; x += 1){ top.push([x, lim.hi(x, x)]); bot.push([x, lim.lo(x, x)]); }
+  if(top.every(p => isFinite(p[1]))) h = cut(h, [...top, [xr, big], [xl, big]]);
+  if(bot.every(p => isFinite(p[1]))) h = cut(h, [[xl, -big], [xr, -big], ...bot.reverse()]);
+  /* the top knuckle sits 1 mm above the opening; if that would reach the plates under the roof, the opening is cut lower there */
+  let kT = spanY(h, k0, k1, "max") + 1; const hiY = lim.hi(k0, k1);
+  if(kT + t > hiY){ kT = hiY - t; h = cut(h, rect(k0 - 1, kT - 1, 2 * rk + 2, big)); }
+  let kB = spanY(h, k0, k1, "min") - 1 - t; const loY = lim.lo(k0, k1);
+  if(kB < loY){ kB = loY; h = cut(h, rect(k0 - 1, -big, 2 * rk + 2, big + kB + t + 1)); }
+  const topH = spanY(h, xa - 3, xa + 3, "max"), botL = spanY(h, xa - 3, xa + 3, "min");
+  const sideHole = union(h, rect(xa - 3, topH - 1, 6, kT - topH + 1.1), rect(k0 - .1, kT, 2 * rk + .2, t), rect(xa - 3, kB + t - .1, 6, botL - kB - t + 1.1), rect(k0 - .1, kB, 2 * rk + .2, t));
+  const door = inset(h, .4);
+  const topT = spanY(h, xa - 2.5, xa + 2.5, "min"), botT = spanY(h, xa - 2.5, xa + 2.5, "max");
+  const outer = union(door, rect(xa - 2.5, topT - 2, 5, kT + t - topT + 2), rect(xa - 2.5, kB, 5, botT + 2 - kB));
+  const inner = erode(door, WOOD), win = o.win && inner ? meet(o.win, inner) : null;
+  const {key, Lf, mx, mxMarks, marks} = o, nm = o.name;
+  const kr = o.keyR || key + "r", kl = o.keyL || key + "l";
+  parts.push({name:nm + "r", outer, holes:win ? [win] : [], t, pos:[0, 0, hw - t], mat:"wood", marks, move:kr});
+  parts.push({name:nm + "l", outer:mx(outer, Lf), holes:win ? [mx(win, Lf)] : [], t, pos:[Lf, 0, -hw + t], rot:[0, PI, 0], mat:"wood", marks:mxMarks(marks, Lf), move:kl});
+  [[kT, "t"], [kB, "b"]].forEach(([y, w]) => [1, -1].forEach(sg => {
+    parts.push({name:"K" + nm + w + (sg > 0 ? "r" : "l"), outer:circle(xa, -sg * zc, rk, 28), holes:[circle(xa, -sg * zc, rT, 20)], t, pos:[0, y, 0], rot:LID_H, mat:"wood2"});
+  }));
+  moves[kr] = {origin:[xa, 0, zc], axis:"y", open:1.15};
+  moves[kl] = {origin:[xa, 0, -zc], axis:"y", open:-1.15};
+  return sideHole;
+}
+const mech = {AXW, TONGUE, WOOD, erode, keepIn, shaftR, tongueR, knuckleR, hingeOff, shaftHole, shaft, union, cut, meet, inset, ysAt, spanY, sideLimits, hingeDoor, area};
+
 /* ======================= FIRE TRUCK: a plywood box on tabs and slots, like the box and key holder builders =======================
    Model mm: X along the truck (0 = rear, front at Lf), Y up, Z across (+Z = right side).
    Every plate that meets a side panel goes through it with tabs, so the tab ends show on the sides, as on a real laser-cut kit.
@@ -132,17 +246,21 @@ function fire(o){
   };
   const swap = pts => pts.map(([a, b]) => [b, a]);
 
+  /* ---- the back plate is the hatch: it sits cOff deep, hinged at its top by two tongues in round holes of the sides ---- */
+  const M = mech, cOff = M.hingeOff(t), rT = M.tongueR(t), fx0 = cOff + t / 2 + .5;
+  const yHt = yD - 2 * t - .5, yHa = yHt - M.TONGUE / 2;        /* hatch top, its hinge axis */
+  const xT0 = Math.max(S(8), fx0 + 2), xD0 = Math.max(S(14), cOff + rT + 4);
+
   /* ---- where the plates go through the sides ---- */
-  const tFloor = [[S(8), S(18)], [S(80), S(96)], [S(112), S(126)], [S(184), S(190)]];
-  const tDeck = [[S(14), S(26)], [S(60), S(76)], [S(108), S(122)]];
+  const xT1 = Math.min(xT0 + S(10), ax[0] - ra - 4), tFloor = [...(xT1 - xT0 >= S(6) ? [[xT0, xT1]] : []), [S(80), S(96)], [S(112), S(126)], [S(184), S(190)]];
+  const tDeck = [[xD0, xD0 + S(12)], [S(60), S(76)], [S(108), S(122)]];
   const tRoof = [[S(144), S(156)], [S(170), S(182)]];
-  const tFront = [[S(30), S(40)], [S(66), S(78)]], tBack = [[S(32), S(44)], [S(56), S(68)]], tCab = [[S(32), S(42)], [S(58), S(70)], [yD + S(1), yD + S(5)]];
+  const tFront = [[S(30), S(40)], [S(66), S(78)]], tCab = [[S(32), S(42)], [S(58), S(70)], [yD + S(1), yD + S(5)]];
   const slots = [
     ...tFloor.map(([u, v]) => R(u, yF, v - u, t)),
     ...tDeck.map(([u, v]) => R(u, yD - 2 * t, v - u, t)),
     ...tRoof.map(([u, v]) => R(u, yR - 2 * t, v - u, t)),
     ...tFront.map(([u, v]) => R(Lf - 2 * t, u, t, v - u)),
-    ...tBack.map(([u, v]) => R(m, u, t, v - u)),
     ...tCab.map(([u, v]) => R(xc, u, t, v - u))
   ];
 
@@ -163,25 +281,21 @@ function fire(o){
   sideMarks.push({k:"text", text:o.text || "112", x:S(84), y:S(77.3), size:S(4.8)});
   sideMarks.push({k:"line", pts:[[xc + S(4), S(40)], [Lf - S(3), S(40)]], lw:.5});                  /* the step under the door */
   sideMarks.push({k:"circle", x:Lf - S(6), y:S(60), r:S(2.2)});                                     /* side marker light */
-  const sideHoles = [...slots, door];
+  /* ---- cab doors, hinged near the front edge like the box lid: knuckles with round holes above and below, tongues of the door turn in them ---- */
+  const dMarks = [{k:"rect", x:xd0 + S(3), y:S(60), w:S(8), h:S(1.8), r:S(.9), fill:true},
+    {k:"shield", x:(xd0 + xd1) / 2, y:S(56), r:S(6.5)}, {k:"line", pts:[[xd0 + S(3), S(66)], [xd1 - S(3), S(66)]], lw:.4}];
+  const doorHole = M.hingeDoor({hole:door, xh:xd1, t, hw, lim:M.sideLimits(side, yF + t, t), win, marks:dMarks, key:"door", keyR:"doorR", keyL:"doorL", name:"D", Lf, mx, mxMarks, parts, moves});
+  if(!doorHole) sideMarks.push({k:"poly", pts:door}, {k:"poly", pts:win}, ...dMarks);   /* too small to hinge: the door is engraved */
+  const sideHoles = [...slots, ...(doorHole ? [doorHole] : []), circle(cOff, yHa, rT, 20)];
   parts.push({name:"SR", outer:side, holes:sideHoles, t, pos:[0, 0, hw - t], mat:"wood", marks:sideMarks});
   parts.push({name:"SL", outer:mx(side, Lf), holes:sideHoles.map(h => mx(h, Lf)), t, pos:[Lf, 0, -hw + t], rot:[0, PI, 0], mat:"wood", marks:mxMarks(sideMarks, Lf)});
 
-  /* ---- cab doors, hinged at the front edge ---- */
-  const dOut = RR(xd0 + gap, yd0 + gap, xd1 - xd0 - 2 * gap, yd1 - yd0 - 2 * gap, S(4));
-  const dMarks = [{k:"rect", x:xd0 + S(3), y:S(60), w:S(8), h:S(1.8), r:S(.9), fill:true},
-    {k:"shield", x:(xd0 + xd1) / 2, y:S(56), r:S(6.5)}, {k:"line", pts:[[xd0 + S(3), S(66)], [xd1 - S(3), S(66)]], lw:.4}];
-  parts.push({name:"DR", outer:dOut, holes:[win], t, pos:[0, 0, hw - t], mat:"wood", marks:dMarks, move:"doorR"});
-  parts.push({name:"DL", outer:mx(dOut, Lf), holes:[mx(win, Lf)], t, pos:[Lf, 0, -hw + t], rot:[0, PI, 0], mat:"wood", marks:mxMarks(dMarks, Lf), move:"doorL"});
-  moves.doorR = {origin:[xd1, 0, hw], axis:"y", open:1.15};
-  moves.doorL = {origin:[xd1, 0, -hw], axis:"y", open:-1.15};
-
   /* ---- floor, body deck, cab roof: horizontal plates (u = X, v = −Z) ---- */
   const zb = hw - t - S(6);                       /* axle brackets hang under the floor, inside the sides */
-  const brTab = c => [c - S(4), c + S(4)];
+  const brTab = c => { const hb = Math.max(S(4), M.shaftR(t) + WOOD); return [c - hb, c + hb]; };   /* a wide tab: wood over the axle hole */
   const floorHoles = ax.flatMap(c => { const [u, v] = brTab(c); return [R(u, -zb, v - u, t), R(u, zb - t, v - u, t)]; });
   const H = [-PI / 2, 0, 0];
-  parts.push({name:"F", outer:tabbed(m + t, Lf - 2 * t, vh, tFloor), holes:floorHoles, t, pos:[0, yF, 0], rot:H, mat:"wood"});
+  parts.push({name:"F", outer:tabbed(fx0, Lf - 2 * t, vh, tFloor), holes:floorHoles, t, pos:[0, yF, 0], rot:H, mat:"wood"});
   const ttX = S(22), zcr = lad.z + t + .5;                  /* turntable and the ladder cradle */
   parts.push({name:"K", outer:tabbed(m, xc, vh, tDeck), holes:[], t, pos:[0, yD - 2 * t, 0], rot:H, mat:"wood",
     marks:[{k:"rect", x:S(40), y:-S(20), w:S(84), h:S(40), r:S(2)}, ...Array.from({length:9}, (_, i) => ({k:"line", pts:[[S(44 + i * 9.5), -S(17)], [S(44 + i * 9.5), S(17)]], lw:.35}))]});
@@ -207,22 +321,20 @@ function fire(o){
 
   /* ---- back plate with the hatch (u = +Z), the cab wall ---- */
   const B = [0, -PI / 2, 0];
-  const hO = [-S(20), S(32), S(40), S(42)], hatch = RR(hO[0], hO[1], hO[2], hO[3], S(2));
-  parts.push({name:"BK", outer:swap(tabbed(yb, yD - 2 * t, vh, tBack)), holes:[hatch], t, pos:[m + t, 0, 0], rot:B, mat:"wood",
-    marks:[...[-1, 1].flatMap(sg => [{k:"circle", x:sg * S(27), y:S(30), r:S(4)}, {k:"circle", x:sg * S(27), y:S(30), r:S(2), fill:true}]), {k:"line", pts:[[-S(32), S(24)], [S(32), S(24)]], lw:.5}]});
-  const hp = RR(hO[0] + gap, hO[1] + gap, hO[2] - 2 * gap, hO[3] - 2 * gap, S(2));
-  const hMarks = [{k:"rect", x:-S(6), y:S(35), w:S(12), h:S(2), r:S(1), fill:true}];
+  const hMarks = [...[-1, 1].flatMap(sg => [{k:"circle", x:sg * S(27), y:S(30), r:S(4)}, {k:"circle", x:sg * S(27), y:S(30), r:S(2), fill:true}]), {k:"line", pts:[[-S(32), S(24)], [S(32), S(24)]], lw:.5},
+    {k:"rect", x:-S(20), y:S(32), w:S(40), h:S(42), r:S(2)}, {k:"rect", x:-S(6), y:S(35), w:S(12), h:S(2), r:S(1), fill:true}];
   for(let y = S(40); y < S(72); y += S(3.6)) hMarks.push({k:"line", pts:[[-S(18), y], [S(18), y]], lw:.35});
-  parts.push({name:"HT", outer:hp, holes:[], t, pos:[m + t, 0, 0], rot:B, mat:"wood", marks:hMarks, move:"hatch"});
-  moves.hatch = {origin:[m, hO[1] + hO[3], 0], axis:"z", open:-1.75};
+  parts.push({name:"BK", outer:swap(tabbed(yb + .5, yHt, vh, [[yHt - M.TONGUE, yHt]])), holes:[], t, pos:[cOff + t / 2, 0, 0], rot:B, mat:"wood", marks:hMarks, move:"hatch"});
+  moves.hatch = {origin:[cOff, yHa, 0], axis:"z", open:-1.6};
   const cw = yR - 2 * t - (yD + S(3)), cabWin = cw > S(8) ? [RR(-S(14), yD + S(2), S(28), cw - S(2), S(2))] : [];
   parts.push({name:"CW", outer:swap(tabbed(yF + t, yR - 2 * t, vh, tCab)), holes:cabWin, t, pos:[xc, 0, 0], rot:V, mat:"wood"});
 
   /* ---- axle brackets under the floor ---- */
+  const rS = M.shaftR(t), abw = Math.max(S(8), rS + WOOD + 2), bb = ya - Math.max(S(8), rS + 4);
   ax.forEach((c, i) => [1, -1].forEach(sg => {
     const [u, v] = brTab(c);
-    const out = [[c - S(8), S(10)], [c + S(8), S(10)], [c + S(8), yF], [v, yF], [v, yF + t], [u, yF + t], [u, yF], [c - S(8), yF]];
-    parts.push({name:"AB" + (i + 1) + (sg > 0 ? "r" : "l"), outer:out, holes:[circle(c, ya, 2.6, 14)], t, pos:[0, 0, sg > 0 ? zb - t : -zb], mat:"wood"});
+    const out = [[c - abw, bb], [c + abw, bb], [c + abw, yF], [v, yF], [v, yF + t], [u, yF + t], [u, yF], [c - abw, yF]];
+    parts.push({name:"AB" + (i + 1) + (sg > 0 ? "r" : "l"), outer:out, holes:[circle(c, ya, rS, 20)], t, pos:[0, 0, sg > 0 ? zb - t : -zb], mat:"wood"});
   }));
 
   /* ---- wheels: tyre disc + hub disc each side; tread and bolts engraved ---- */
@@ -231,23 +343,25 @@ function fire(o){
   const hub = [{k:"circle", x:0, y:0, r:S(4.2)}, ...Array.from({length:6}, (_, i) => ({k:"circle", x:Math.cos(i * PI / 3) * S(6.8), y:Math.sin(i * PI / 3) * S(6.8), r:S(.9), fill:true}))];
   ax.forEach((c, i) => [1, -1].forEach(sg => {
     const z0 = hw + 1, key = "a" + (i + 1), rot = sg > 0 ? null : [0, PI, 0];
-    parts.push({name:"W" + (i + 1) + (sg > 0 ? "r" : "l"), outer:circle(0, 0, wr, 48), holes:[circle(0, 0, 2.6, 14)], t, pos:[c, ya, sg * z0], rot, mat:"wheel", marks:tread, move:key});
-    parts.push({name:"H" + (i + 1) + (sg > 0 ? "r" : "l"), outer:circle(0, 0, S(10), 36), holes:[circle(0, 0, 2.6, 14)], t, pos:[c, ya, sg * (z0 + t)], rot, mat:"wood2", marks:hub, move:key});
+    parts.push({name:"W" + (i + 1) + (sg > 0 ? "r" : "l"), outer:circle(0, 0, wr, 48), holes:[M.shaftHole(t)], t, pos:[c, ya, sg * z0], rot, mat:"wheel", marks:tread, move:key});
+    parts.push({name:"H" + (i + 1) + (sg > 0 ? "r" : "l"), outer:circle(0, 0, S(10), 36), holes:[M.shaftHole(t)], t, pos:[c, ya, sg * (z0 + t)], rot, mat:"wood2", marks:hub, move:key});
     moves[key] = {origin:[c, ya, 0], axis:"z", spin:true};
   }));
+  ax.forEach((c, i) => parts.push(M.shaft("AX" + (i + 1), c, ya, hw + 1 + 2 * t + 1.5, t, "a" + (i + 1))));
 
   /* ---- ladder: turntable, cradle, two rails with rungs through slots ---- */
   parts.push({name:"TT", outer:circle(0, 0, S(14), 40), holes:[-1, 1].map(sg => R(-S(4), sg > 0 ? -zcr - t : zcr, S(8), t)), t, pos:[ttX, yD - t, 0], rot:H, mat:"wood2",
     marks:[{k:"circle", x:0, y:0, r:S(11.5)}, ...Array.from({length:8}, (_, i) => ({k:"circle", x:Math.cos(i * PI / 4) * S(12.7), y:Math.sin(i * PI / 4) * S(12.7), r:S(.6), fill:true}))]});
-  const yp = yL0 + lad.h / 2;
-  const cradle = [[ttX - S(4), yD - t], [ttX + S(4), yD - t], [ttX + S(4), yD], [ttX + S(8), yD], ...arc(ttX, yp, S(8), 0, PI, 14), [ttX - S(8), yD], [ttX - S(4), yD]];
-  [1, -1].forEach(sg => parts.push({name:"LC" + (sg > 0 ? "r" : "l"), outer:cradle, holes:[circle(ttX, yp, 1.6, 12)], t, pos:[0, 0, sg > 0 ? zcr : -zcr - t], mat:"wood2"}));
+  const yp = yL0 + lad.h / 2, pw = 4, rP = M.shaftR(t, pw), rC = Math.max(S(8), rP + WOOD), rE = Math.max(lad.h / 2, rP + WOOD);
+  const cradle = [[ttX - S(4), yD - t], [ttX + S(4), yD - t], [ttX + S(4), yD], [ttX + rC, yD], ...arc(ttX, yp, rC, 0, PI, 14), [ttX - rC, yD], [ttX - S(4), yD]];
+  [1, -1].forEach(sg => parts.push({name:"LC" + (sg > 0 ? "r" : "l"), outer:cradle, holes:[circle(ttX, yp, rP, 16)], t, pos:[0, 0, sg > 0 ? zcr : -zcr - t], mat:"wood2"}));
   const rungX = []; for(let x = S(32); x < lad.x1 - S(6); x += S(13)) rungX.push(x);
-  const rail = [[lad.x0 + lad.h / 2, yL0], [lad.x1, yL0], [lad.x1, yL0 + lad.h], [lad.x0 + lad.h / 2, yL0 + lad.h], ...arc(lad.x0 + lad.h / 2, yp, lad.h / 2, PI / 2, PI * 1.5, 8)];
-  const railHoles = [circle(ttX, yp, 1.6, 12), ...rungX.map(x => R(x, yL0 + S(1.3), t, lad.h - S(2.6)))];
+  const rail = M.union([[lad.x0 + lad.h / 2, yL0], [lad.x1, yL0], [lad.x1, yL0 + lad.h], [lad.x0 + lad.h / 2, yL0 + lad.h], ...arc(lad.x0 + lad.h / 2, yp, lad.h / 2, PI / 2, PI * 1.5, 8)], circle(ttX, yp, rE, 28));
+  const railHoles = [M.shaftHole(t, pw).map(([x, y]) => [ttX + x, yp + y]), ...rungX.map(x => R(x, yL0 + S(1.3), t, lad.h - S(2.6)))];
   [1, -1].forEach(sg => parts.push({name:"LR" + (sg > 0 ? "r" : "l"), outer:rail, holes:railHoles, t, pos:[0, 0, sg > 0 ? lad.z : -lad.z - t], mat:"wood", move:"ladder"}));
   const rw = lad.z + t + S(1.5);
   rungX.forEach((x, i) => parts.push({name:"LG" + (i + 1), outer:R(-rw, yL0 + S(1.3), 2 * rw, lad.h - S(2.6)), holes:[], t, pos:[x, 0, 0], rot:V, mat:"wood", move:"ladder"}));
+  parts.push(M.shaft("LP", ttX, yp, zcr + t + 1, t, "ladder", pw));
   moves.ladder = {origin:[ttX, yp, 0], axis:"z", open:.62};
   /* ladder rest on the cab roof, the light bar */
   parts.push({name:"LS", outer:[[-S(15), yR - t], [S(15), yR - t], [S(15), yL0], [S(12), yL0], [S(12), yL0 - S(1.5)], [-S(12), yL0 - S(1.5)], [-S(12), yL0], [-S(15), yL0]], holes:[], t, pos:[S(170), 0, 0], rot:V, mat:"wood2"});
@@ -255,8 +369,7 @@ function fire(o){
   parts.push({name:"LB2", outer:RR(S(182.5), -S(14), S(7), S(28), S(3)), holes:[], t, pos:[0, yR, 0], rot:H, mat:"wood2",
     marks:[-1, 0, 1].map(k => ({k:"circle", x:S(186), y:k * S(9), r:S(2.4), fill:k !== 0}))});
 
-  const extras = [...ax.map(c => ({type:"axle", x:c, y:ya, len:2 * (hw + 1 + 2 * t) + 4, r:2.5})), {type:"axle", x:ttX, y:yp, len:2 * (zcr + t) + 3, r:1.5}];
-  return {parts, extras, moves, light:null, size:{w:Lf + t, h:yL0 + lad.h, d:2 * (hw + 1 + 2 * t)}, cam:{}};
+  return {parts, extras:[], moves, light:null, size:{w:Lf + t, h:yL0 + lad.h, d:2 * (hw + 1 + 2 * t)}, cam:{}};
 }
 
 /* ======================= MOTORCYCLE: a wheel-wide core between two side frames ======================= */
@@ -541,7 +654,7 @@ window.STM = {
   },
   defaults(kind){ const K = this.KINDS[kind], o = {}; for(const k in K){ const v = K[k]; o[k] = typeof v[0] === "number" ? v[2] : v[0]; } o.text = ""; return o; },
   build(kind, o){ const K = window.STK || {}; return (K[kind] ? K[kind] : ({lamp, car, moto, dino, plane, tree}[kind] || lamp))(o); },
-  T, fire,
+  T, fire, mech,
   geo:{arc, circle, rect, rrect, smooth, scale, capsule, star}
 };
 })();

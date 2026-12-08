@@ -46,6 +46,7 @@ Read this file first. Keep it up to date: add what you learn.
 - **Prices are hidden on the site for now** (owner): the block at the end of `site.css` and `SHOW_PRICES` in `studio.js`. Do not show any € amounts to visitors until the owner says so (e-mails to the owner still carry them).
 - Do not break: the 4 languages, the order flows (Apps Script `REQ_ENDPOINT`/`ENDPOINT`), the game codes, accounts/Firebase rules, AR, existing saved designs in `localStorage` (map old types to new ones).
 - Workshop plywood rules: sheet 300×300 (`SHEET_W/H` in `studio.js`), class 15 € incl. one sheet, +1.80 € per extra sheet with parent consent; biggest part ≤ sheet, smallest part ≥ 4 mm; **plywood only — no cylinders**: shafts are strips of one layer, parts fitted on them have rectangular holes, they turn in round holes; hinges like the box lid (square tongue in a round hole).
+- Plywood mechanisms are shared in `STM.mech` (`studio-models.js`): `shaft`/`shaftHole`/`shaftR` (one-ply axle strips), `hingeDoor`/`tongueR`/`knuckleR`/`hingeOff` (box-lid hinges), `keepIn` (trims holes so `WOOD` = 4 mm of wood stays round them). Car plate slots sit `E = max(t, 4)` from the side edges.
 - Commits: clear message, end with the attribution lines given in the session. Helpers commit on their own branch/worktree; the lead merges into `main`.
 - Teamwork: two helpers never edit the same file at the same time — split code into separate files and wire them in.
 
