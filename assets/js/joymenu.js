@@ -166,6 +166,8 @@ root.innerHTML = `
         <radialGradient id="jmSheen" cx="-30" cy="-60" r="150" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fff" stop-opacity=".34"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#3a2410" stop-opacity=".18"/></radialGradient>
         <radialGradient id="jmWell" cx="0" cy="0" r="34" gradientUnits="userSpaceOnUse"><stop offset=".55" stop-color="#1c130c"/><stop offset=".86" stop-color="#3b2716"/><stop offset="1" stop-color="#7a5a36"/></radialGradient>
         <linearGradient id="jmChrome" gradientUnits="userSpaceOnUse" x1="-70" y1="0" x2="70" y2="0"><stop offset="0" stop-color="#fff"/><stop offset=".22" stop-color="#c9d1d6"/><stop offset=".38" stop-color="#fff"/><stop offset=".5" stop-color="#8d969c"/><stop offset=".62" stop-color="#fff"/><stop offset=".8" stop-color="#dfe5e8"/><stop offset="1" stop-color="#fff"/></linearGradient>
+        <linearGradient id="jmSweep" gradientUnits="userSpaceOnUse" x1="-60" y1="-40" x2="60" y2="40"><stop offset="0" stop-color="#ffe9c4" stop-opacity="0"/><stop offset=".44" stop-color="#ffe9c4" stop-opacity="0"/><stop offset=".5" stop-color="#fff4de" stop-opacity=".34"/><stop offset=".56" stop-color="#ffe9c4" stop-opacity="0"/><stop offset="1" stop-color="#ffe9c4" stop-opacity="0"/>
+          <animateTransform class="jm-sweep" attributeName="gradientTransform" type="translate" values="-170 0;170 0;170 0" keyTimes="0;.62;1" calcMode="spline" keySplines=".45 0 .25 1;0 0 1 1" dur="4.4s" repeatCount="indefinite"/></linearGradient>
         <filter id="jmBurn" x="-20%" y="-40%" width="140%" height="180%"><feGaussianBlur stdDeviation=".7"/></filter>
         <filter id="jmGlow" x="-20%" y="-40%" width="140%" height="180%"><feGaussianBlur in="SourceAlpha" stdDeviation="1.4" result="b"/><feFlood flood-color="#fff" flood-opacity=".75"/><feComposite in2="b" operator="in" result="g"/><feMerge><feMergeNode in="g"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
       </defs><g class="jm-secs"></g><g class="jm-divs"></g><circle class="jm-track" r="33.2"/></svg>
@@ -203,7 +205,7 @@ SECTIONS.forEach((s, i) => {
   /* a plywood piece: its layered edge below, the birch face, the walnut veneer (shown when lit), a sheen of light */
   const g = document.createElementNS(SVGNS, "g"), d = arc(CENTER[i] - 45 + GAP, CENTER[i] + 45 - GAP);
   g.setAttribute("class", "jm-sec" + (i === CUR ? " here" : ""));
-  g.innerHTML = `<path class="e" d="${d}"/><g class="top"><path class="f" d="${d}"/><path class="w" d="${d}"/><path class="s" d="${d}"/><g class="t"></g></g>`;
+  g.innerHTML = `<path class="e" d="${d}"/><g class="top"><path class="f" d="${d}"/><path class="w" d="${d}"/><path class="s" d="${d}"/><path class="sw" d="${d}"/><g class="t"></g><path class="fr" d="${d}"/></g>`;
   secs.appendChild(g);
   const c = document.createElementNS(SVGNS, "path"); c.setAttribute("d", d); $("#jmClip", root).appendChild(c);
   const b = document.createElement("button");
@@ -223,33 +225,52 @@ const secEls = Array.from(secs.children), labEls = Array.from(labels.children);
    It sits in the wood (lifts with the piece, the grain shows through the burn). Four copies make the engraving:
    a light lower lip, a soft scorched halo, the dark burn (multiplied with the grain) and a reflective white
    inlay that appears when the piece turns walnut. */
-function split(t){
-  if(t.length <= 13 || !t.includes(" ")) return [t];
+/* typography: titles are laser-engraved capitals in Manrope with open tracking (sign-maker's lettering);
+   the number above is a Cormorant italic old-style figure between two hairlines — a quiet serif accent */
+const TRACK = .14;                                   /* letter-spacing of the titles, in em */
+function lines(raw){
+  const t = raw.replace(/'/g, "\u2019");
+  if(t.length <= 11 || !t.includes(" ")) return [t];
   const w = t.split(" "); let best = [t], bd = 1e9;
-  for(let k = 1; k < w.length; k++){ const a = w.slice(0, k).join(" "), b = w.slice(k).join(" "), d = Math.abs(a.length - b.length); if(d < bd){ bd = d; best = [a, b]; } }
+  for(let k = 1; k < w.length; k++){
+    const a = w.slice(0, k).join(" "), b = w.slice(k).join(" ");
+    if(/^[—–-]$/.test(w[k - 1]) || /^[—–-]$/.test(w[k])) continue;          /* never leave a dash hanging at a line end or start */
+    const d = Math.max(a.length, b.length); if(d < bd){ bd = d; best = [a, b]; }
+  }
   return best;
 }
 const ENG = ["hl", "halo", "bn", "cr"];
 function engrave(){
+  const loc = {uk:"uk", ru:"ru", fi:"fi"}[KD.lang] || "en";
   secEls.forEach((g, i) => {
-    const [cx, cy] = P((R0 + R1) / 2 + 6, CENTER[i]).map(Number), lines = split(t(SECTIONS[i].k));
-    const fs = lines.length === 1 ? 14 : 12.6, lh = fs * 1.0, top = cy - (lines.length - 1) * lh / 2;
-    const rows = lines.map((txt, k) => ({txt, x:cx, y:top + k * lh + fs * .33, cls:"jttl", fs}));
-    rows.push({txt:"0" + (i + 1), x:cx + 1, y:top - fs * .95, cls:"jnum", fs:5.2});
-    if(i === CUR) rows.push({txt:tx("now").toUpperCase(), x:cx, y:top + (lines.length - 1) * lh + fs * 1.25, cls:"jnow", fs:4});
+    const [cx, cy] = P((R0 + R1) / 2 + 6, CENTER[i]).map(Number), ln = lines(t(SECTIONS[i].k)).map(x => x.toLocaleUpperCase(loc));
+    const fs = ln.length === 1 ? 7.4 : 6.8, lh = fs * 1.32, top = cy - (ln.length - 1) * lh / 2 + (i === CUR ? -.6 : 2.4), ls = fs * TRACK;   /* «you are here» below: lift the block */
+    const rows = ln.map((txt, k) => ({txt, x:cx + ls / 2, y:top + k * lh + fs * .36, cls:"jttl", fs, ls}));
+    const ny = top - fs * 1.32;
+    rows.push({txt:"0" + (i + 1), x:cx, y:ny, cls:"jnum", fs:8.2});
+    if(i === CUR) rows.push({txt:tx("now").toLocaleUpperCase(loc), x:cx + .3, y:top + (ln.length - 1) * lh + fs * 1.5, cls:"jnow", fs:3.7, ls:.7});
     /* drawn 4× larger and scaled down: browsers keep a minimum font size, which would blow up the small numbers */
-    $(".t", g).innerHTML = `<g transform="scale(.25)">` + rows.map(r => ENG.map(k => (r.cls === "jnow" && (k === "hl" || k === "halo")) ? "" :
-      `<text class="${k} ${r.cls}" x="${(r.x * 4).toFixed(1)}" y="${(r.y * 4).toFixed(1)}" font-size="${r.fs * 4}" text-anchor="middle">${KD.esc(r.txt)}</text>`).join("")).join("") + `</g>`;
+    const rule = (x1, x2) => `<line class="jrule" x1="${(x1 * 4).toFixed(1)}" y1="${((ny - 2.6) * 4).toFixed(1)}" x2="${(x2 * 4).toFixed(1)}" y2="${((ny - 2.6) * 4).toFixed(1)}"/>`;
+    $(".t", g).innerHTML = `<g transform="scale(.25)">` + rule(cx - 13, cx - 6) + rule(cx + 6, cx + 13) + rows.map(r => ENG.map(k => (r.cls === "jnow" && (k === "hl" || k === "halo")) ? "" :
+      `<text class="${k} ${r.cls}" x="${(r.x * 4).toFixed(1)}" y="${(r.y * 4).toFixed(1)}" font-size="${r.fs * 4}"${r.ls ? ` style="letter-spacing:${(r.ls * 4).toFixed(2)}px"` : ""} text-anchor="middle">${KD.esc(r.txt)}</text>`).join("")).join("") + `</g>`;
   });
   fit();
 }
 /* shrink a title that would not fit across its piece (measured once the menu is visible) */
 function fit(){
   if(root.hidden) return;
-  secEls.forEach(g => g.querySelectorAll(".bn.jttl").forEach(el => {
-    const w = el.getComputedTextLength(), max = 214, fs = +el.getAttribute("font-size");
-    if(w > max){ const y = el.getAttribute("y"); g.querySelectorAll(`text.jttl[y="${y}"]`).forEach(t2 => t2.setAttribute("font-size", (fs * max / w).toFixed(2))); }
-  }));
+  secEls.forEach(g => {
+    let k = 1;
+    g.querySelectorAll(".bn.jttl").forEach(el => { const w = el.getComputedTextLength(), max = 196; if(w > max) k = Math.min(k, max / w); });
+    g.querySelectorAll(".bn.jnow").forEach(el => {                       /* «you are here» stays inside the piece too */
+      const w = el.getComputedTextLength(), max = 150;
+      if(w > max) g.querySelectorAll("text.jnow").forEach(t2 => { const f = +t2.getAttribute("font-size"); t2.setAttribute("font-size", (f * max / w).toFixed(2)); t2.style.letterSpacing = (parseFloat(t2.style.letterSpacing) * max / w).toFixed(2) + "px"; });
+    });
+    if(k < 1) g.querySelectorAll("text.jttl").forEach(t2 => {        /* one size for both lines of a piece */
+      const fs = +t2.dataset.fs || +t2.getAttribute("font-size"); t2.dataset.fs = fs;
+      t2.setAttribute("font-size", (fs * k).toFixed(2)); t2.style.letterSpacing = (fs * k * TRACK).toFixed(2) + "px";
+    });
+  });
 }
 let shine = -30; const chromeEl = $("#jmChrome", root);                                   /* direction of the light on the inlay, follows the joystick */
 
@@ -434,6 +455,7 @@ ring.addEventListener("pointerdown", e => {
   e.preventDefault();
   audio();                                           /* unlocks sound inside the gesture (iOS) */
   try{ ring.setPointerCapture(e.pointerId); }catch(x){}
+  hover(-1);
   drag = {id:e.pointerId, x:e.clientX, y:e.clientY, moved:false, g:geo()};
   ring.classList.add("drag"); track(e);
 });
@@ -449,8 +471,25 @@ ring.addEventListener("pointercancel", e => release(e, true));
 /* keyboard: Tab to a section and Enter; arrows turn the joystick */
 labEls.forEach(b => {
   b.addEventListener("click", e => { if(e.detail === 0){ select(+b.dataset.i, true); openPanel(+b.dataset.i); } });   /* keyboard «click» only */
-  b.addEventListener("focus", () => select(+b.dataset.i, true));
+  b.addEventListener("focus", () => { select(+b.dataset.i, true); if(b.matches(":focus-visible")) secEls[+b.dataset.i].classList.add("kf"); });
+  b.addEventListener("blur", () => secEls[+b.dataset.i].classList.remove("kf"));
 });
+/* mouse: hovering a piece lifts it slightly and leans the board a little toward it (no sound until it is chosen) */
+let hov = -1;
+function hover(i){
+  if(i === hov) return; hov = i;
+  secEls.forEach((p, j) => p.classList.toggle("hov", j === i));
+  if(reduce()) return;
+  if(i < 0){ ring.style.setProperty("--km", 0); return; }
+  const a = CENTER[i] * Math.PI / 180;
+  ring.style.setProperty("--kx", Math.cos(a).toFixed(3)); ring.style.setProperty("--ky", Math.sin(a).toFixed(3)); ring.style.setProperty("--km", .28);
+}
+ring.addEventListener("pointermove", e => {
+  if(drag || e.pointerType !== "mouse" || !isOpen) return;
+  const g = geo(), dx = e.clientX - g.cx, dy = e.clientY - g.cy, d = Math.hypot(dx, dy);
+  hover(d > g.R * R0 / 100 && d < g.R * R1 / 100 ? sectorOf(Math.atan2(dy, dx) * 180 / Math.PI) : -1);
+});
+ring.addEventListener("pointerleave", () => { if(!drag) hover(-1); });
 stage.addEventListener("keydown", e => {
   if(!panel.hidden || !isOpen) return;
   const m = {ArrowRight:1, ArrowDown:1, ArrowLeft:-1, ArrowUp:-1}[e.key];

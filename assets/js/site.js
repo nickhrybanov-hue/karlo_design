@@ -292,11 +292,17 @@ if(secLinks.length && "IntersectionObserver" in window){
 /* ---------- loader + page transitions ---------- */
 const curtain = $("#curtain");
 let seen = false; try{ seen = !!sessionStorage.getItem("kd_seen"); sessionStorage.setItem("kd_seen", "1"); }catch(e){}
+/* page enter: the content fades in and its first block rises a few pixels as the curtain lifts (CSS: .kd-enter) */
+function enter(){
+  const m = $("main"); if(!m || reduce.matches) return;
+  m.classList.add("kd-enter");
+  setTimeout(() => m.classList.remove("kd-enter"), 1300);
+}
 function lift(){
-  if(!curtain || reduce.matches){ startReveals(); return; }
+  if(!curtain || reduce.matches){ enter(); startReveals(); return; }
   if(seen) curtain.classList.add("quick");
   setTimeout(() => {
-    curtain.classList.add("out");
+    curtain.classList.add("out"); enter();
     startReveals();
     setTimeout(() => curtain.classList.add("done"), 950);
   }, seen ? 60 : 1150);
