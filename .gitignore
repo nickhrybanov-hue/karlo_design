@@ -1,3 +1,6 @@
 undefined/
 _qa/
 *-debug.log
+karlo-core-data/
+core/.wrangler/
+core/.dev.vars

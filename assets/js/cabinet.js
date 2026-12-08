@@ -1,7 +1,8 @@
 /* Karlo_design — Workshop student's cabinet (cabinet.html).
    «Become a student» (name, surname, e-mail or phone, password) or «Sign in»; then the student's card like a game
    profile (photo, level, stars on the medallion, stats, achievements) and the feed of class reports like Instagram.
-   Data: Firestore students/{uid} (+ posts, + stars written only by the master) through kd-account.js (window.KDA). */
+   Data: Karlo Core (kd-core.js, window.KDC — our own servers, several copies) when it is set up in core-config.js;
+   otherwise Firestore students/{uid} through kd-account.js (window.KDA). Both give the same calls. */
 (() => {
 "use strict";
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
@@ -79,6 +80,7 @@ const t = k => KD.t(k), esc = KD.esc;
 const fill = (s, o) => s.replace(/\{(\w+)\}/g, (_, k) => o[k] !== undefined ? o[k] : "");
 
 let me = null, posts = [], stars = [], busy = false;
+const B = () => (window.KDC && KDC.configured) ? KDC : window.KDA;
 const ACH = [
   {k:"post1", ok:() => posts.length >= 1, ic:"M5 19h14M7 19V9l5-4 5 4v10"},
   {k:"star1", ok:() => stars.length >= 1, ic:"M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"},
@@ -109,16 +111,17 @@ function errText(e){
 }
 
 async function route(){
-  if(!window.KDA){ show("cbWait"); return; }
-  if(!KDA.configured){ show("cbOff"); return; }
-  if(!KDA.user){ show("cbAuth"); tab(location.hash === "#join" ? "join" : "in"); return; }
+  if(!B()){ show("cbWait"); return; }
+  if(!B().configured){ show("cbOff"); return; }
+  if(!B().user){ show("cbAuth"); tab(location.hash === "#join" ? "join" : "in"); return; }
   show("cbWait");
   try{
-    me = await KDA.student.get();
+    me = await B().student.get();
     if(!me){ show("cbAuth"); tab("join"); joinForSignedIn(); return; }
-    [posts, stars] = await Promise.all([KDA.student.posts(), KDA.student.stars()]);
+    [posts, stars] = await Promise.all([B().student.posts(), B().student.stars()]);
   }catch(e){ show("cbAuth"); msg(esc(errText(e))); return; }
   renderCard(); show("cbCard");
+  master();
   if(location.hash) history.replaceState(null, "", location.pathname + location.search);
 }
 /* someone signed in another way (e.g. the shop account) who has no student card yet: only the names are asked */
@@ -133,23 +136,23 @@ $$(".cb-tabs [data-tab]").forEach(b => b.addEventListener("click", () => { tab(b
 $("#cbIn").addEventListener("submit", async e => {
   e.preventDefault(); if(busy) return;
   const f = e.target, c = f.elements.contact.value, p = f.elements.pw.value;
-  if(!KDA.login(c)){ msg(esc(t("e_contact"))); return; }
+  if(!B().login(c)){ msg(esc(t("e_contact"))); return; }
   busy = true; f.querySelector("button[type=submit]").disabled = true; msg("");
-  try{ await KDA.pw.login(c, p); }catch(err){ msg(esc(errText(err))); }
+  try{ await B().pw.login(c, p); }catch(err){ msg(esc(errText(err))); }
   busy = false; f.querySelector("button[type=submit]").disabled = false;
 });
 $("#cbForgot").addEventListener("click", async () => {
-  const c = $("#cbIn").elements.contact.value.trim(), l = KDA.login(c);
+  const c = $("#cbIn").elements.contact.value.trim(), l = B().login(c);
   if(!l){ msg(esc(t("r_need"))); return; }
-  if(l.kind === "phone"){ msg(`${esc(t("r_phone"))} <a class="lnk" href="https://wa.me/${PHONE}" target="_blank" rel="noopener">WhatsApp →</a>`); return; }
-  try{ await KDA.pw.reset(c); msg(esc(fill(t("r_sent"), {e:l.contact})), true); }catch(err){ msg(esc(errText(err))); }
+  if(l.kind === "phone" || B().core){ msg(`${esc(t("r_phone"))} <a class="lnk" href="https://wa.me/${PHONE}" target="_blank" rel="noopener">WhatsApp →</a>`); return; }
+  try{ await B().pw.reset(c); msg(esc(fill(t("r_sent"), {e:l.contact})), true); }catch(err){ msg(esc(errText(err))); }
 });
 $("#cbJoin").addEventListener("submit", async e => {
   e.preventDefault(); if(busy) return;
   const f = e.target, v = n => f.elements[n].value.trim(), signed = f.dataset.signed === "1";
   if(!v("first")){ msg(esc(t("e_first"))); return; }
   if(!signed){
-    if(!KDA.login(v("contact"))){ msg(esc(t("e_contact"))); return; }
+    if(!B().login(v("contact"))){ msg(esc(t("e_contact"))); return; }
     if(f.elements.pw.value.length < 6){ msg(esc(t("e_pw"))); return; }
     if(f.elements.pw.value !== f.elements.pw2.value){ msg(esc(t("e_pw2"))); return; }
   }
@@ -157,15 +160,15 @@ $("#cbJoin").addEventListener("submit", async e => {
   busy = true; f.querySelector("button[type=submit]").disabled = true; msg("");
   try{
     if(signed){
-      const {doc, setDoc, serverTimestamp} = KDA.fs;
+      const {doc, setDoc, serverTimestamp} = KDA.fs;   /* Firebase only: a shop account without a student card */
       await setDoc(doc(KDA.db(), "students", KDA.user.uid), {first:v("first").slice(0, 40), last:v("last").slice(0, 40),
         contact:(KDA.user.email || "").slice(0, 80), kind:"email", photo:"", lang:KD.lang || "en", consentAt:serverTimestamp(), createdAt:serverTimestamp()});
       await route();
-    }else await KDA.pw.join(v("contact"), f.elements.pw.value, v("first"), v("last"));
+    }else await B().pw.join(v("contact"), f.elements.pw.value, v("first"), v("last"));
   }catch(err){ msg(esc(errText(err))); }
   busy = false; f.querySelector("button[type=submit]").disabled = false;
 });
-$("#cbOut").addEventListener("click", () => KDA.signOut());
+$("#cbOut").addEventListener("click", () => B().signOut());
 
 /* ---------- the card ---------- */
 function medallion(n, level){
@@ -204,6 +207,30 @@ function renderCard(){
   $("#cbPostsN").textContent = posts.length + " " + (fm.length === 3 ? fm[pr === "one" ? 0 : pr === "few" ? 1 : 2] : fm[pr === "one" ? 0 : 1]);
   renderFeed();
 }
+/* ---------- the master (Karlo Core only): students, stars, passwords, the state of every core ---------- */
+let studs = [];
+async function master(){
+  const box = $("#cbMaster"), on = !!(B().core && KDC.admin); box.hidden = !on; if(!on) return;
+  try{ studs = await B().student.all(); }catch(err){ $("#cbMs").innerHTML = `<tr><td colspan="7">${esc(errText(err))}</td></tr>`; return; }
+  $("#cbMs").innerHTML = studs.map((x, i) => `<tr><td><b>${esc([x.first, x.last].filter(Boolean).join(" "))}</b></td><td><small>${esc(x.contact)}</small></td>
+    <td>L${1 + Math.floor(x.stars.length / PER_LEVEL)}</td><td>★ ${x.stars.length}</td><td>${x.posts}</td>
+    <td><input data-mn="${i}" placeholder="за что" maxlength="120" style="width:130px"> <button type="button" class="lnk" data-mg="${i}">+★</button>
+      ${x.stars.length ? `<button type="button" class="lnk" data-mt="${i}">−★</button>` : ""}</td>
+    <td><button type="button" class="lnk" data-mp="${i}">новый пароль</button></td></tr>`).join("") || `<tr><td colspan="7">—</td></tr>`;
+  const cores = await B().student.cores();
+  $("#cbCores").innerHTML = cores.map(c => `<div class="${c.up ? "up" : "down"}"><b>${esc(c.node || c.url)}</b><small>${esc(c.url)}</small>
+    <span>${c.up ? `работает · записей в журнале: ${c.seq} · учеников: ${c.accounts}` : "не отвечает"}</span></div>`).join("");
+}
+$("#cbMaster").addEventListener("click", async e => {
+  const g = e.target.closest("[data-mg]"), tk = e.target.closest("[data-mt]"), pw = e.target.closest("[data-mp]"), b = g || tk || pw; if(!b) return;
+  const x = studs[+(b.dataset.mg || b.dataset.mt || b.dataset.mp)];
+  try{
+    if(g) await B().student.give(x.id, $(`[data-mn="${g.dataset.mg}"]`).value);
+    if(tk) await B().student.take(x.id, x.stars[x.stars.length - 1].id);
+    if(pw){ const n = prompt("Новый пароль для " + x.first + " (не меньше 6 символов):"); if(!n) return; await B().student.password(x.id, n); alert("Готово. Скажите ученику новый пароль."); }
+  }catch(err){ alert(errText(err)); }
+  master();
+});
 function renderFeed(){
   const add = `<button type="button" class="cb-tile cb-add" id="cbAddTile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>${esc(t("feed_add"))}</span></button>`;
   $("#cbGrid").innerHTML = add + posts.map((p, i) => `<button type="button" class="cb-tile" data-post="${i}" aria-label="${esc(p.title || when(p.at))}"><img src="${esc(p.img)}" alt="" loading="lazy" decoding="async"></button>`).join("");
@@ -233,13 +260,13 @@ function shrink(im, max, square, limit){
 }
 $("#cbAvaFile").addEventListener("change", async e => {
   const f = e.target.files[0]; e.target.value = ""; if(!f) return;
-  try{ const d = shrink(await readImg(f), 320, true, 120000); if(!d) throw 0; await KDA.student.save({photo:d}); me.photo = d; renderCard(); }
+  try{ const d = shrink(await readImg(f), 320, true, 120000); if(!d) throw 0; await B().student.save({photo:d}); me.photo = d; renderCard(); }
   catch(err){ alert(t("p_big")); }
 });
 $("#cbMottoF").addEventListener("submit", async e => {
   e.preventDefault(); const v = $("#cbMotto").value.trim().slice(0, 120);
   const b = e.target.querySelector("button"); b.disabled = true;
-  try{ await KDA.student.save({motto:v}); me.motto = v; b.classList.add("done"); setTimeout(() => b.classList.remove("done"), 1400); }catch(err){ alert(errText(err)); }
+  try{ await B().student.save({motto:v}); me.motto = v; b.classList.add("done"); setTimeout(() => b.classList.remove("done"), 1400); }catch(err){ alert(errText(err)); }
   b.disabled = false;
 });
 
@@ -266,8 +293,8 @@ $("#cbNewF").addEventListener("submit", async e => {
   if(!pick){ $("#cbNewMsg").textContent = t("p_need"); return; }
   const f = e.target; busy = true; const b = f.querySelector("button[type=submit]"); b.disabled = true; $("#cbNewMsg").textContent = t("p_busy");
   try{
-    await KDA.student.addPost({img:pick, title:f.elements.title.value.trim(), text:f.elements.text.value.trim(), day:f.elements.day.value});
-    posts = await KDA.student.posts(); dlg.close(); renderCard();
+    await B().student.addPost({img:pick, title:f.elements.title.value.trim(), text:f.elements.text.value.trim(), day:f.elements.day.value});
+    posts = await B().student.posts(); dlg.close(); renderCard();
   }catch(err){ $("#cbNewMsg").textContent = errText(err); }
   busy = false; b.disabled = false;
 });
@@ -295,13 +322,14 @@ vd.addEventListener("touchend", e => { if(sx0 === null) return; const d = e.chan
 $("#cbVDel").addEventListener("click", async () => {
   if(!confirm(t("p_del_q"))) return;
   const p = posts[cur];
-  try{ await KDA.student.removePost(p.id); posts.splice(cur, 1); vd.close(); renderCard(); }catch(err){ alert(errText(err)); }
+  try{ await B().student.removePost(p.id); posts.splice(cur, 1); vd.close(); renderCard(); }catch(err){ alert(errText(err)); }
 });
 [dlg, vd].forEach(d => d.addEventListener("click", e => { if(e.target === d) d.close(); }));
 
 /* ---------- start ---------- */
-document.addEventListener("kda:change", route);
+document.addEventListener("kda:change", () => { if(B() === window.KDA) route(); });
+document.addEventListener("kdc:change", route);
 KD.onLang(() => { if(me && !$("#cbCard").hidden) renderCard(); });
 show("cbWait");
-if(window.KDA && KDA.ready) KDA.ready.then(route);
+if(B() && B().ready) B().ready.then(route);
 })();

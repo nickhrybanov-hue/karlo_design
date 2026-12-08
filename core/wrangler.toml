@@ -1,0 +1,24 @@
+# Karlo Core on Cloudflare. No secrets here: `npx wrangler secret put CORE_KEY`, `npx wrangler secret put TOKEN_KEY`.
+name = "karlo-core"
+main = "worker.mjs"
+compatibility_date = "2026-11-01"
+workers_dev = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "karlo-core"
+database_id = "00000000-0000-0000-0000-000000000000"   # replace after `npx wrangler d1 create karlo-core --location=weur`
+
+[[r2_buckets]]
+binding = "BLOBS"
+bucket_name = "karlo-core-photos"                       # `npx wrangler r2 bucket create karlo-core-photos --jurisdiction eu`
+jurisdiction = "eu"
+
+[triggers]
+crons = ["*/5 * * * *"]                                 # pull from the other cores every 5 minutes
+
+[vars]
+NODE_NAME = "cloudflare"
+ALLOWED_ORIGINS = "https://nickhrybanov-hue.github.io"
+PEERS = ""                                              # other cores, e.g. "https://core2.example.fi https://core3.example.fi"
+ADMINS = ""                                             # the master's e-mail or phone, e.g. "+358405832066"
