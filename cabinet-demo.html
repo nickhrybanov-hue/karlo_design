@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en" data-kai-noffer>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cabinet demo — Karlo Workshop</title>
+<meta name="description" content="Karlo Workshop student's cabinet: level, stars from the master, achievements and the feed of pieces made at the classes.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#090909">
+<meta name="color-scheme" content="dark">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Karlo_design">
+<meta property="og:title" content="Karlo Workshop — my cabinet">
+<meta property="og:description" content="Karlo Workshop student's cabinet: level, stars from the master, achievements and the feed of pieces made at the classes.">
+<meta property="og:url" content="https://nickhrybanov-hue.github.io/karlo_design/cabinet.html">
+<meta property="og:image" content="https://nickhrybanov-hue.github.io/karlo_design/og-image.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:locale" content="en_GB"><meta property="og:locale:alternate" content="fi_FI"><meta property="og:locale:alternate" content="ru_RU"><meta property="og:locale:alternate" content="uk_UA">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Manrope:wght@400;500;600&family=Great+Vibes&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/site.css?v=kc1">
+<link rel="stylesheet" href="assets/css/karlo-ai.css?v=st2">
+<script>document.documentElement.classList.add("js")</script>
+<style>.cb-demo{border:1px dashed var(--gold);border-radius:14px;padding:14px 18px;margin:0 0 24px;display:grid;gap:8px;color:var(--ww)}
+.cb-demo p{margin:0;font-size:14px}.cb-demo button{background:none;border:0;padding:0;color:var(--gold);font:500 14px/1.4 var(--fb);text-decoration:underline;text-underline-offset:3px;cursor:pointer}.cb-demo div{display:flex;flex-wrap:wrap;gap:16px}.cb-demo small{color:var(--gray);font-size:12px}</style>
+</head>
+<body data-world="workshop">
+<a class="skip" href="#main" data-i18n="skip">Skip to content</a>
+<div class="curtain" id="curtain" aria-hidden="true"><div class="cl"><span>Karlo</span><span><i>_</i>design</span></div><div class="bar"></div></div>
+<div class="flash" id="flash" aria-hidden="true"></div>
+
+<header class="hdr" id="hdr">
+  <div class="wrap">
+    <a class="logo" href="index.html" aria-label="Karlo_design — home">Karlo<i>_</i>design</a>
+    <nav class="nav" aria-label="Main">
+      <a href="index.html" data-i18n="home">Home</a>
+      <a href="creator.html" class="nav-cr" data-i18n="n_cr">I'm a creator</a>
+      <a href="constructor.html" data-i18n="n_kc">Keychain builder</a>
+      <a href="box.html" data-i18n="n_box">Box builder</a>
+      <a href="#contact" data-i18n="n_contact">Contact</a>
+    </nav>
+    <div class="tools">
+      <div class="langs" role="group" data-i18n-attr="aria-label:lang">
+        <button type="button" data-lang="en" lang="en">EN</button><button type="button" data-lang="fi" lang="fi">FI</button><button type="button" data-lang="ru" lang="ru">RU</button><button type="button" data-lang="uk" lang="uk">UA</button>
+      </div>
+      <div class="soc">
+        <a href="https://www.instagram.com/karlo_design/" target="_blank" rel="noopener" aria-label="Instagram @karlo_design"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".9" fill="currentColor"/></svg></a>
+        <a href="https://wa.me/358405832066" target="_blank" rel="noopener" aria-label="WhatsApp +358 40 583 2066"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M4 20l1.3-4A8 8 0 1 1 8.4 19z"/><path d="M9 8.5c0 3 2.6 6.4 6.2 6.5l1-1.4-2-1.1-1 .8c-1.1-.5-2-1.4-2.5-2.5l.8-1-1.1-2z" fill="currentColor" stroke="none"/></svg></a>
+      </div>
+    </div>
+    <button class="mbtn" id="mbtn" type="button" aria-controls="mnav" aria-expanded="false" data-i18n-attr="aria-label:menu" aria-label="Menu"><span></span></button>
+  </div>
+</header>
+<div class="mnav" id="mnav">
+  <ol>
+    <li><a href="index.html" data-i18n="home">Home</a></li>
+    <li><a href="creator.html" data-i18n="n_cr">I'm a creator</a></li>
+    <li><a href="constructor.html" data-i18n="n_kc">Keychain builder</a></li>
+    <li><a href="box.html" data-i18n="n_box">Box builder</a></li>
+    <li><a href="production.html" data-i18n="n_prod">Production</a></li>
+    <li><a href="medialab.html" data-ml data-i18n="n_lab">Media Lab</a></li>
+    <li><a href="#contact" data-i18n="n_contact">Contact</a></li>
+  </ol>
+  <div class="mfoot">
+    <div class="langs" role="group" data-i18n-attr="aria-label:lang">
+      <button type="button" data-lang="en" lang="en">EN</button><button type="button" data-lang="fi" lang="fi">FI</button><button type="button" data-lang="ru" lang="ru">RU</button><button type="button" data-lang="uk" lang="uk">UA</button>
+    </div>
+    <div class="soc">
+      <a href="https://www.instagram.com/karlo_design/" target="_blank" rel="noopener" aria-label="Instagram @karlo_design"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".9" fill="currentColor"/></svg></a>
+      <a href="https://wa.me/358405832066" target="_blank" rel="noopener" aria-label="WhatsApp +358 40 583 2066"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M4 20l1.3-4A8 8 0 1 1 8.4 19z"/><path d="M9 8.5c0 3 2.6 6.4 6.2 6.5l1-1.4-2-1.1-1 .8c-1.1-.5-2-1.4-2.5-2.5l.8-1-1.1-2z" fill="currentColor" stroke="none"/></svg></a>
+    </div>
+  </div>
+</div>
+
+<main id="main">
+<section class="sec pg-top cb-hero" id="top">
+  <div class="wrap">
+    <div class="kick" data-i18n="cb_kick">Karlo Workshop · student's cabinet</div>
+    <h1 class="h2" data-i18n-html="cb_h1">My <em>cabinet</em></h1>
+    <p class="lead" data-i18n="cb_lead"></p>
+  </div>
+</section>
+
+<section class="sec cb-sec">
+  <div class="wrap">
+<div class="cb-demo" role="note">
+  <p><b>Демо-кабинет.</b> Сервера ещё нет: всё хранится только в этом браузере и никуда не отправляется. Страница для настройки внешнего вида.</p>
+  <div><button type="button" class="lnk" data-demo="demo@karlo.fi">Войти как ученик</button><button type="button" class="lnk" data-demo="master@karlo.fi">Войти как мастер</button><button type="button" class="lnk" data-demo-reset>Сбросить демо</button></div>
+  <small>Ученик: demo@karlo.fi / demo123 · мастер: master@karlo.fi / master1 · можно и зарегистрироваться заново</small>
+</div>
+    <p class="cb-note" id="cbWait" role="status" data-i18n="wait">Loading…</p>
+    <div class="cb-note cb-off" id="cbOff" hidden><p data-i18n="off"></p><a class="btn magnetic" href="https://wa.me/358405832066" target="_blank" rel="noopener"><span>WhatsApp</span><span class="ar"></span></a></div>
+
+    <div class="cb-auth" id="cbAuth" hidden>
+      <div class="cb-tabs" role="tablist">
+        <button type="button" role="tab" data-tab="in" aria-selected="true" data-i18n="tab_in">Sign in</button>
+        <button type="button" role="tab" data-tab="join" aria-selected="false" data-i18n="tab_join">Become a student</button>
+      </div>
+      <form class="cb-form" id="cbIn" novalidate>
+        <label><span data-i18n="f_contact">E-mail or phone</span><input name="contact" autocomplete="username" required data-i18n-attr="placeholder:f_contact_ph"></label>
+        <label><span data-i18n="f_pw">Password</span><input name="pw" type="password" autocomplete="current-password" required></label>
+        <button class="btn pri magnetic" type="submit"><span data-i18n="b_in">Sign in</span><span class="ar"></span></button>
+        <button class="lnk cb-forgot" type="button" id="cbForgot" data-i18n="b_forgot">Forgot the password?</button>
+      </form>
+      <form class="cb-form" id="cbJoin" novalidate hidden>
+        <div class="cb-two">
+          <label><span data-i18n="f_first">First name</span><input name="first" autocomplete="given-name" maxlength="40" required></label>
+          <label><span data-i18n="f_last">Surname</span><input name="last" autocomplete="family-name" maxlength="40"></label>
+        </div>
+        <label><span data-i18n="f_contact">E-mail or phone</span><input name="contact" autocomplete="username" required data-i18n-attr="placeholder:f_contact_ph"></label>
+        <div class="cb-two">
+          <label><span data-i18n="f_pw">Password</span><input name="pw" type="password" autocomplete="new-password" minlength="6" required></label>
+          <label><span data-i18n="f_pw2">Repeat the password</span><input name="pw2" type="password" autocomplete="new-password" minlength="6" required></label>
+        </div>
+        <small class="cb-hint" data-i18n="f_pw_hint">At least 6 characters.</small>
+        <label class="cb-chk"><input type="checkbox" name="consent"><span data-i18n-html="f_consent"></span></label>
+        <button class="btn pri magnetic" type="submit"><span data-i18n="b_join">Create my cabinet</span><span class="ar"></span></button>
+      </form>
+      <p class="cb-msg" id="cbMsg" role="alert" aria-live="polite"></p>
+    </div>
+
+    <div class="cb-card" id="cbCard" hidden>
+      <article class="cb-id">
+        <div class="cb-idtop"><span class="cb-k" data-i18n="card_k">Student's card</span><button type="button" class="lnk" id="cbOut" data-i18n="b_out">Sign out</button></div>
+        <div class="cb-idrow">
+          <div class="cb-avawrap">
+            <div class="cb-ava" id="cbAva"></div>
+            <label class="cb-avabtn" id="cbAvaBtn"><input type="file" accept="image/*" id="cbAvaFile" hidden><span>Add a photo</span></label>
+          </div>
+          <div class="cb-who">
+            <div class="cb-lvrow"><b class="cb-lv" id="cbLv">L1</b><span class="cb-stars" id="cbStars"></span><span class="cb-starsn">★ <b id="cbStarsN">0</b></span></div>
+            <h2 class="cb-name" id="cbName"></h2>
+            <form class="cb-motto" id="cbMottoF"><input id="cbMotto" maxlength="120" data-i18n-attr="placeholder:motto_ph"><button type="submit" class="lnk" data-i18n="motto_save">Save</button></form>
+            <div class="cb-bar" id="cbBar"><i></i></div>
+            <small class="cb-next" id="cbNext"></small>
+          </div>
+          <div class="cb-med" id="cbMed"></div>
+        </div>
+        <div class="cb-stats" id="cbStats"></div>
+        <h3 class="cb-h" data-i18n="ach_t">Achievements</h3>
+        <ul class="cb-ach" id="cbAch"></ul>
+      </article>
+
+      <section class="cb-feed" aria-labelledby="cbFeedT">
+        <div class="cb-fhead">
+          <div><h3 class="cb-h" id="cbFeedT" data-i18n="feed_t">Class reports</h3><small id="cbPostsN"></small></div>
+          <button type="button" class="btn pri magnetic" id="cbFeedAdd"><span data-i18n="feed_add">Add a report</span><span class="ar"></span></button>
+        </div>
+        <p class="cb-fd" data-i18n="feed_d"></p>
+        <div class="cb-grid" id="cbGrid"></div>
+        <p class="cb-empty" id="cbEmpty" data-i18n="feed_empty"></p>
+      </section>
+
+      <section class="cb-master" id="cbMaster" hidden>
+        <h3 class="cb-h">Мастер · ученики</h3>
+        <div class="ad-wrap"><table class="ad-t"><thead><tr><th>Ученик</th><th>Контакт</th><th>Уровень</th><th>Звёзды</th><th>Отчёты</th><th>Звезда за занятие</th><th></th></tr></thead><tbody id="cbMs"></tbody></table></div>
+        <h3 class="cb-h">Ядра Карло</h3>
+        <div class="cb-cores" id="cbCores"></div>
+      </section>
+    </div>
+  </div>
+</section>
+</main>
+
+<dialog class="cb-dlg" id="cbNew">
+  <form class="cb-form" id="cbNewF" method="dialog" novalidate>
+    <label class="cb-pick"><input type="file" accept="image/*" id="cbNewFile" hidden><span class="cb-prev" id="cbPrev"></span><small data-i18n="p_photo">Photo of the piece</small></label>
+    <label><span data-i18n="p_title">Class</span><input name="title" maxlength="80" data-i18n-attr="placeholder:p_title_ph"></label>
+    <label><span data-i18n="p_day">Date</span><input name="day" type="date"></label>
+    <label><span data-i18n="p_text">A few words</span><textarea name="text" rows="3" maxlength="600" data-i18n-attr="placeholder:p_text_ph"></textarea></label>
+    <p class="cb-msg" id="cbNewMsg" role="alert"></p>
+    <div class="cb-dbtn"><button type="button" class="btn" data-close data-i18n="p_cancel">Cancel</button><button type="submit" class="btn pri"><span data-i18n="p_pub">Publish</span></button></div>
+  </form>
+</dialog>
+
+<dialog class="cb-dlg cb-view" id="cbView">
+  <div class="cb-vbox">
+    <div class="cb-vimg"><img id="cbViewImg" alt=""><button type="button" class="cb-vnav prev" id="cbVPrev" data-i18n-attr="aria-label:prev">‹</button><button type="button" class="cb-vnav next" id="cbVNext" data-i18n-attr="aria-label:next_p">›</button></div>
+    <div class="cb-vside">
+      <div class="cb-vwho"><span class="cb-ava sm" id="cbViewAva"></span><b id="cbViewWho"></b><button type="button" class="cb-x" data-close data-i18n-attr="aria-label:close">×</button></div>
+      <h4 id="cbViewT"></h4><small id="cbViewD"></small>
+      <p id="cbViewTx"></p>
+      <button type="button" class="lnk cb-del" id="cbVDel" data-i18n="p_del">Delete the report</button>
+    </div>
+  </div>
+</dialog>
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="big" aria-hidden="true"><div>Karlo<i>_</i>design</div></div>
+    <div class="row">
+      <nav aria-label="Footer">
+        <a href="index.html" data-i18n="home">Home</a><a href="creator.html" data-i18n="n_cr">I'm a creator</a><a href="production.html" data-i18n="n_prod">Production</a><a href="medialab.html" data-ml data-i18n="n_lab">Media Lab</a><a href="workshop.html" data-i18n="n_ws">Workshop</a><a href="game.html" data-i18n="n_game">Game</a><a href="account.html" data-i18n="n_acc">My account</a><a href="privacy.html" data-i18n="n_priv">Privacy</a><a href="index.html#reviews" data-i18n="n_rev">Reviews</a><a href="#contact" data-i18n="n_contact">Contact</a>
+      </nav>
+      <span><span data-i18n="foot_tag"></span> · Tampere · © <span id="yr"></span></span>
+      <button class="top" type="button" data-top data-i18n="to_top">Back to top</button>
+    </div>
+  </div>
+</footer>
+
+<script src="assets/js/site.js?v=ar1" defer></script>
+<script src="assets/js/joymenu.js?v=st11" defer></script>
+<script src="assets/js/kd-demo.js?v=dm1" defer></script>
+<script src="assets/js/cabinet.js?v=kc1" defer></script>
+<script>document.addEventListener("click", e => { const b = e.target.closest("[data-demo]"); if(b) KDC.as(b.dataset.demo); if(e.target.closest("[data-demo-reset]")) KDC.reset(); });</script>
+<script src="assets/js/karlo-config.js?v=st2" defer></script>
+<script src="assets/js/karlo-face.js?v=st2" defer></script>
+<script src="assets/js/karlo-ai.js?v=st2" defer></script>
+</body>
+</html>
