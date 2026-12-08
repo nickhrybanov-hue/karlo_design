@@ -6,7 +6,7 @@
 (() => {
 "use strict";
 const STM = window.STM; if(!STM) return;
-const {arc, circle, rect, rrect, smooth} = STM.geo, PI = Math.PI;
+const {arc, circle, rect, rrect, smooth} = STM.geo, PI = Math.PI, M = STM.mech;
 const RR = (x, y, w, h, r) => rrect(x, y, w, h, Math.max(.3, Math.min(r, w / 2 - .01, h / 2 - .01)));
 const swap = pts => pts.map(([a, b]) => [b, a]);
 const mx = (pts, L) => pts.map(([x, y]) => [L - x, y]);
@@ -30,16 +30,18 @@ const word = (k, o) => (WORD[k][o.lang] || WORD[k].en);
 /* an open box of plates on tabs (dump bed, cargo box, side cases): sides along X, floor, front and back between them.
    Returns parts in model coords; x0..x1, floor at y0, height h, half width hz, centred at z = zc */
 function openBox(x0, x1, y0, h, hz, t, opt){
-  opt = opt || {}; const zc = opt.zc || 0, out = [], vh = hz - t, mat = opt.mat || "wood", mv = opt.move;
-  const L = x1 - x0, tabsX = [[x0 + L * .25 - 4, x0 + L * .25 + 4], [x0 + L * .75 - 4, x0 + L * .75 + 4]], tabsY = [[y0 + h * .35, y0 + h * .65]];
-  const slots = [...tabsX.map(([u, v]) => rect(u, y0 + t, v - u, t)), ...tabsY.map(([u, v]) => rect(x0 + t, u, t, v - u)), ...tabsY.map(([u, v]) => rect(x1 - 2 * t, u, t, v - u))];
+  /* e: wood between the slots and the edges of the side walls (≥ 4 mm, as round every hole) */
+  opt = opt || {}; const zc = opt.zc || 0, out = [], vh = hz - t, mat = opt.mat || "wood", mv = opt.move, e = Math.max(t, M.WOOD);
+  const L = x1 - x0, tabsX = [[x0 + L * .25 - 4, x0 + L * .25 + 4], [x0 + L * .75 - 4, x0 + L * .75 + 4]], tabsY = [[y0 + e + t + (h - e - t) * .3, y0 + e + t + (h - e - t) * .6]];
+  const slots = [...tabsX.map(([u, v]) => rect(u, y0 + e, v - u, t)), ...tabsY.map(([u, v]) => rect(x0 + e, u, t, v - u)), ...tabsY.map(([u, v]) => rect(x1 - e - t, u, t, v - u))];
   const sideMarks = opt.sideMarks || [];
   out.push({name:"XR", outer:rect(x0, y0, L, h), holes:slots, t, pos:[0, 0, zc + hz - t], mat, marks:sideMarks, move:mv});
   out.push({name:"XL", outer:mx(rect(x0, y0, L, h), x1 + x0), holes:slots.map(q => mx(q, x1 + x0)), t, pos:[x1 + x0, 0, zc - hz + t], rot:FLIP, mat, marks:mxMarks(sideMarks, x1 + x0), move:mv});
-  out.push({name:"XF", outer:tabbed(x0 + t, x1 - t, vh, tabsX, t), holes:[], t, pos:[0, y0 + t, -zc], rot:H, mat, move:mv});
+  out.push({name:"XF", outer:tabbed(x0 + e, x1 - e, vh, tabsX, t), holes:[], t, pos:[0, y0 + e, -zc], rot:H, mat, move:mv});
   const endH = opt.frontH || h;
-  out.push({name:"XN", outer:swap(tabbed(y0 + 2 * t, y0 + endH, vh, tabsY, t)), holes:[], t, pos:[x1 - 2 * t, 0, zc], rot:V, mat, move:mv, marks:opt.frontMarks});
-  out.push({name:"XB", outer:swap(tabbed(y0 + 2 * t, y0 + h, vh, tabsY, t)), holes:[], t, pos:[x0 + 2 * t, 0, zc], rot:BK, mat, move:mv, marks:opt.backMarks});
+  out.push({name:"XN", outer:swap(tabbed(y0 + e + t, y0 + endH, vh, tabsY, t)), holes:[], t, pos:[x1 - e - t, 0, zc], rot:V, mat, move:mv, marks:opt.frontMarks});
+  out.push({name:"XB", outer:swap(tabbed(y0 + e + t, y0 + h, vh, tabsY, t)), holes:[], t, pos:[x0 + e + t, 0, zc], rot:BK, mat, move:mv, marks:opt.backMarks});
+  out.e = e;
   return out;
 }
 
@@ -52,63 +54,105 @@ function wheelSet(parts, moves, axles, z0, t, S, style){
     for(let j = 0; j < n; j++){ const q = j * PI * 2 / n, r0 = r - S(style === "lug" ? 4.5 : 2.2), q2 = style === "lug" ? q + .12 : q;
       tread.push({k:"line", pts:[[Math.cos(q) * r0, Math.sin(q) * r0], [Math.cos(q2) * (r - S(.6)), Math.sin(q2) * (r - S(.6))]], lw:style === "lug" ? 1.1 : .5}); }
     const hubR = r * .56, hub = [{k:"circle", x:0, y:0, r:hubR * .42}, ...Array.from({length:6}, (_, j) => ({k:"circle", x:Math.cos(j * PI / 3) * hubR * .68, y:Math.sin(j * PI / 3) * hubR * .68, r:S(.9), fill:true}))];
-    parts.push({name:"W" + (i + 1) + (sg > 0 ? "r" : "l"), outer:circle(0, 0, r, 48), holes:[circle(0, 0, 2.6, 14)], t, pos:[a.x, a.ya, sg * z0], rot, mat:"wheel", marks:tread, move:key});
-    parts.push({name:"H" + (i + 1) + (sg > 0 ? "r" : "l"), outer:circle(0, 0, hubR, 36), holes:[circle(0, 0, 2.6, 14)], t, pos:[a.x, a.ya, sg * (z0 + t)], rot, mat:"wood2", marks:hub, move:key});
+    parts.push({name:"W" + (i + 1) + (sg > 0 ? "r" : "l"), outer:circle(0, 0, r, 48), holes:[M.shaftHole(t)], t, pos:[a.x, a.ya, sg * z0], rot, mat:"wheel", marks:tread, move:key});
+    parts.push({name:"H" + (i + 1) + (sg > 0 ? "r" : "l"), outer:circle(0, 0, hubR, 36), holes:[M.shaftHole(t)], t, pos:[a.x, a.ya, sg * (z0 + t)], rot, mat:"wood2", marks:hub, move:key});
     moves[key] = {origin:[a.x, a.ya, 0], axis:"z", spin:true};
   }));
+  /* the shafts: one-ply strips through the wheels (rectangular holes) and the brackets or sides (round holes) */
+  axles.forEach((a, i) => parts.push(M.shaft("AX" + (i + 1), a.x, a.ya, z0 + 2 * t + 1.5, t, "a" + (i + 1))));
+}
+/* a strip of one ply instead of a rod: along Z (an H plate) or in the XY plane (a plate at z), w wide */
+function strip(name, a, b, w, t, mat, move){
+  if(Math.abs(a[2] - b[2]) > 1e-6) return {name, outer:rect(a[0] - w / 2, -Math.max(a[2], b[2]), w, Math.abs(b[2] - a[2])), holes:[], t, pos:[0, a[1] - t / 2, 0], rot:H, mat, move};
+  const l = Math.hypot(b[0] - a[0], b[1] - a[1]), d = [(b[0] - a[0]) / l, (b[1] - a[1]) / l], n = [-d[1] * w / 2, d[0] * w / 2];
+  return {name, outer:[[a[0] - n[0], a[1] - n[1]], [b[0] - n[0], b[1] - n[1]], [b[0] + n[0], b[1] + n[1]], [a[0] + n[0], a[1] + n[1]]], holes:[], t, pos:[0, 0, a[2] - t / 2], mat, move};
 }
 
 function kitCar(o, sp){
   const t = +o.ply || 3, s = o.L / 200, S = v => v * s, SP = pts => pts.map(([x, y]) => [S(x), S(y)]);
   const W = S(sp.W || 72), hw = W / 2, vh = hw - t;
   const prof = SP(sp.prof), Lf = prof[prof.length - 1][0], yb = prof[0][1], yF = S(sp.yF || sp.prof[0][1] + 4);
-  const parts = [], moves = {}, extras = [], sideHoles = [];
-  const ctx = {o, t, s, S, SP, W, hw, vh, Lf, yb, yF, parts, moves, extras, sideHoles, word:k => word(k, o)};
+  const parts = [], moves = {}, extras = [], sideHoles = [], ears = [];
+  const ctx = {o, t, s, S, SP, W, hw, vh, Lf, yb, yF, parts, moves, extras, sideHoles, ears, word:k => word(k, o)};
   const axles = sp.axles.map(a => ({x:S(a.x), r:S(a.r), ya:S(a.r), thru:a.thru}));
+  const cOff = M.hingeOff(t), rT = M.tongueR(t);
+  ctx.cOff = cOff;
+  const segOf = j => { if(j < 0 || j >= prof.length - 1) return null; const A = prof[j], B = prof[j + 1], l = Math.hypot(B[0] - A[0], B[1] - A[1]); return {d:[(B[0] - A[0]) / l, (B[1] - A[1]) / l], len:l}; };
+  const convex = (d1, d2) => !d1 || !d2 || d1.d[0] * d2.d[1] - d1.d[1] * d2.d[0] < 0;   /* the outline is clockwise: a right turn is an outer corner */
+  /* hinged plates of the profile: where they sit along their segment, their tongue, the hinge axis (a round hole in each side) */
+  const segCfg = i => (sp.seg && sp.seg[i]) || {};
+  const hingeOf = i => {
+    const A = prof[i], B = prof[i + 1], len = Math.hypot(B[0] - A[0], B[1] - A[1]), d = [(B[0] - A[0]) / len, (B[1] - A[1]) / len], n = [d[1], -d[0]], mv = segCfg(i).move, me = segOf(i);
+    const cs = convex(segOf(i - 1), me), ce = convex(me, segOf(i + 1)), st = mv.at === "start";
+    const hingeEnd = c => c ? Math.max(2 * t + .5, rT + 1) : Math.max(t, cOff - M.TONGUE / 2), freeEnd = c => c ? 2 * t + .5 : t;
+    const u0 = st ? hingeEnd(cs) : freeEnd(cs), u1 = len - (st ? freeEnd(ce) : hingeEnd(ce)), uc = st ? u0 + M.TONGUE / 2 : u1 - M.TONGUE / 2;
+    return {u0, u1, tabs:[st ? [u0, u0 + M.TONGUE] : [u1 - M.TONGUE, u1]], ax:[A[0] + d[0] * uc + n[0] * cOff, A[1] + d[1] * uc + n[1] * cOff]};
+  };
+  const hinges = [];
+  for(let i = 0; i < prof.length - 1; i++){ const c = segCfg(i), A = prof[i], B = prof[i + 1]; if(c.move && !c.open && Math.hypot(B[0] - A[0], B[1] - A[1]) >= 5 * t) hinges.push(hingeOf(i).ax); }
+  const keep = rT + M.WOOD;                                   /* wood round a hinge hole */
+  const clearOfHinges = h => hinges.reduce((q, [x, y]) => q && M.cut(q, circle(x, y, keep, 24)), h);
   /* the bottom edge, front to rear, with the wheel arches */
   const bottom = [];
   [...axles].sort((a, b) => b.x - a.x).forEach(a => {
-    if(a.thru){ sideHoles.push(circle(a.x, a.ya, 2.6, 14)); return; }
-    const R = a.r + S(4), dy = yb - a.ya; if(Math.abs(dy) >= R) return;
+    if(a.thru){ sideHoles.push(circle(a.x, a.ya, M.shaftR(t), 20)); ears.push(circle(a.x, a.ya, M.shaftR(t) + 4, 28)); return; }
+    const top = Math.min(...[-1, -.5, 0, .5, 1].map(k => Math.max(...M.ysAt(prof, a.x + k * (a.r + S(4))))));   /* keep wood (and the plate slots) above the arch */
+    const R = Math.min(a.r + S(4), top - 2 * t - 4 - a.ya, ...hinges.map(([x, y]) => Math.hypot(x - a.x, y - a.ya) - keep)), dy = yb - a.ya; if(R < a.r || Math.abs(dy) >= R) return;
     const a0 = Math.asin(dy / R); arc(a.x, a.ya, R, a0, PI - a0, 22).forEach(p => bottom.push(p));
   });
   const outline = [...prof, ...bottom];
 
-  /* plates along the profile: each segment becomes a plate inset by t, its tabs going through slots in both sides */
+  /* plates along the profile: each segment becomes a plate inset by t, its tabs going through slots in both sides.
+     A hinged plate (hood, trunk lid, tailgate, back hatch) has no tabs: it sits cOff deep, and two tongues at its hinge end
+     go into round holes of the sides and turn there, like the lid of the box. */
   for(let i = 0; i < prof.length - 1; i++){
     const A = prof[i], B = prof[i + 1], dx = B[0] - A[0], dy = B[1] - A[1], len = Math.hypot(dx, dy);
-    const cfg = (sp.seg && sp.seg[i]) || {};
+    const cfg = segCfg(i);
     if(cfg.open || len < 5 * t) continue;
     const d = [dx / len, dy / len], n = [d[1], -d[0]], mv = cfg.move;
-    const tabs = [];
-    if(!mv){ const k = Math.max(1, Math.round(len / S(38))), w = Math.min(S(10), (len - 4 * t) / (2 * k)); for(let j = 0; j < k; j++){ const c = (j + .5) / k * len; tabs.push([c - w / 2, c + w / 2]); } }
     const P = (u, off) => [A[0] + d[0] * u + n[0] * off, A[1] + d[1] * u + n[1] * off];
-    tabs.forEach(([u0, u1]) => sideHoles.push([P(u0, t), P(u1, t), P(u1, 2 * t), P(u0, 2 * t)]));
+    let u0 = t, u1 = len - t, off = 2 * t, tabs = [];
+    if(!mv){
+      const fr = cfg.tabs || (() => { const k = Math.max(1, Math.round(len / S(38))); return Array.from({length:k}, (_, j) => (j + .5) / k); })();
+      const w = Math.min(S(10), (len - 4 * t) / (2 * fr.length));
+      /* a tab keeps clear of the hinge holes: moved along a little, or left out */
+      const near = (a, b) => hinges.some(h => [a, (a + b) / 2, b].some(u => [t, 1.5 * t, 2 * t].some(o => Math.hypot(P(u, o)[0] - h[0], P(u, o)[1] - h[1]) < keep)));
+      fr.forEach(q => { for(const sh of [0, 2, -2, 4, -4, 6, -6, 8, -8]){ const a = q * len - w / 2 + sh, b = a + w; if(a >= 2 * t && b <= len - 2 * t && !near(a, b)){ tabs.push([a, b]); return; } } });
+      tabs.forEach(([a, b]) => sideHoles.push([P(a, t), P(b, t), P(b, 2 * t), P(a, 2 * t)]));
+    } else {
+      const hg = hingeOf(i), ax = hg.ax;
+      u0 = hg.u0; u1 = hg.u1; tabs = hg.tabs; off = cOff + t / 2;
+      sideHoles.push(circle(ax[0], ax[1], rT, 20));
+      moves[mv.key] = {origin:[ax[0], ax[1], 0], axis:"z", open:mv.open};
+    }
     const kind = Math.abs(dx) < 1e-6 ? (dy < 0 ? "down" : "up") : (Math.abs(dy) < 1e-6 && dx > 0 ? "flat" : "slope");
     let part;
-    if(kind === "down") part = {outer:swap(tabbed(B[1] + t, A[1] - t, vh, tabs.map(([u0, u1]) => [A[1] - u1, A[1] - u0]).reverse(), t)), pos:[A[0] - 2 * t, 0, 0], rot:V};
-    else if(kind === "up") part = {outer:swap(tabbed(A[1] + t, B[1] - t, vh, tabs.map(([u0, u1]) => [A[1] + u0, A[1] + u1]), t)), pos:[A[0] + 2 * t, 0, 0], rot:BK};
-    else if(kind === "flat") part = {outer:tabbed(A[0] + t, B[0] - t, vh, tabs.map(([u0, u1]) => [A[0] + u0, A[0] + u1]), t), pos:[0, A[1] - 2 * t, 0], rot:H};
-    else part = {outer:tabbed(t, len - t, vh, tabs, t), pos:[A[0] + n[0] * 2 * t, A[1] + n[1] * 2 * t, 0], rot:[-PI / 2, 0, Math.atan2(dy, dx)], rotOrder:"ZYX"};
+    if(kind === "down") part = {outer:swap(tabbed(A[1] - u1, A[1] - u0, vh, tabs.map(([a, b]) => [A[1] - b, A[1] - a]).reverse(), t)), pos:[A[0] - off, 0, 0], rot:V};
+    else if(kind === "up") part = {outer:swap(tabbed(A[1] + u0, A[1] + u1, vh, tabs.map(([a, b]) => [A[1] + a, A[1] + b]), t)), pos:[A[0] + off, 0, 0], rot:BK};
+    else if(kind === "flat") part = {outer:tabbed(A[0] + u0, A[0] + u1, vh, tabs.map(([a, b]) => [A[0] + a, A[0] + b]), t), pos:[0, A[1] - off, 0], rot:H};
+    else part = {outer:tabbed(u0, u1, vh, tabs, t), pos:[A[0] + n[0] * off, A[1] + n[1] * off, 0], rot:[-PI / 2, 0, Math.atan2(dy, dx)], rotOrder:"ZYX"};
     /* the plate's own frame for holes and engraving: down = (−Z, Y), up = (Z, Y), flat = (X, −Z), slope = (along, −Z) */
-    const f = {kind, A, B, len, y0:Math.min(A[1], B[1]) + t, y1:Math.max(A[1], B[1]) - t, x0:A[0] + t, x1:B[0] - t};
+    const f = {kind, A, B, d, n, len, off, y0:Math.min(A[1], B[1]) + t, y1:Math.max(A[1], B[1]) - t, x0:A[0] + t, x1:B[0] - t};
     Object.assign(part, {name:"P" + i, holes:cfg.holes ? cfg.holes(f, ctx) : [], t, mat:cfg.mat || "wood", marks:cfg.marks ? cfg.marks(f, ctx) : []});
-    if(mv){ const h = mv.at === "start" ? A : B; part.move = mv.key; moves[mv.key] = {origin:[h[0] + n[0] * t, h[1] + n[1] * t, 0], axis:"z", open:mv.open}; }
+    if(mv) part.move = mv.key;
     parts.push(part);
   }
 
   /* floor with tabs, and the axle brackets under it */
-  const busy = x => axles.some(a => !a.thru && Math.abs(x - a.x) < a.r + S(8)) || (sp.walls || []).some(w => Math.abs(x - S(w.x)) < S(8));
-  const fx0 = prof[0][0] + 2 * t, fx1 = Lf - 2 * t, fTabs = [];
+  const low = sideHoles.map(h => { const xs = h.map(p => p[0]), ys = h.map(p => p[1]); return [Math.min(...xs), Math.max(...xs), Math.min(...ys)]; }).filter(b => b[2] < yF + t + 4);   /* slots and holes low on the sides */
+  const busy = x => axles.some(a => !a.thru && Math.abs(x - a.x) < a.r + S(8)) || (sp.walls || []).some(w => Math.abs(x - S(w.x)) < S(8)) || low.some(b => x > b[0] - 4 && x < b[1] + 4);
+  const mvEnd = j => sp.seg && sp.seg[j] && sp.seg[j].move;
+  const fx0 = prof[0][0] + (mvEnd(0) ? cOff + t / 2 + .5 : 2 * t), fx1 = Lf - (mvEnd(prof.length - 2) ? cOff + t / 2 + .5 : 2 * t), fTabs = [];
   for(let x = fx0 + S(10); x < fx1 - S(12); x += S(6)){ if(!busy(x) && !busy(x + S(10)) && (!fTabs.length || x - fTabs[fTabs.length - 1][1] > S(26))){ fTabs.push([x, x + S(10)]); } }
   fTabs.forEach(([u, v]) => sideHoles.push(rect(u, yF, v - u, t)));
   const zb = hw - t - S(6), floorHoles = [];
+  const rS = M.shaftR(t), bw = Math.max(S(8), rS + 4), bd = Math.max(S(7), rS + 4);
   axles.forEach((a, i) => {
     if(a.thru || a.ya > yF - S(5)) return;
     const u = a.x - S(4), v = a.x + S(4);
     floorHoles.push(rect(u, -zb, v - u, t), rect(u, zb - t, v - u, t));
-    [1, -1].forEach(sg => parts.push({name:"AB" + (i + 1) + (sg > 0 ? "r" : "l"), outer:[[a.x - S(8), a.ya - S(7)], [a.x + S(8), a.ya - S(7)], [a.x + S(8), yF], [v, yF], [v, yF + t], [u, yF + t], [u, yF], [a.x - S(8), yF]],
-      holes:[circle(a.x, a.ya, 2.6, 14)], t, pos:[0, 0, sg > 0 ? zb - t : -zb], mat:"wood"}));
+    [1, -1].forEach(sg => parts.push({name:"AB" + (i + 1) + (sg > 0 ? "r" : "l"), outer:[[a.x - bw, a.ya - bd], [a.x + bw, a.ya - bd], [a.x + bw, yF], [v, yF], [v, yF + t], [u, yF + t], [u, yF], [a.x - bw, yF]],
+      holes:[circle(a.x, a.ya, rS, 20)], t, pos:[0, 0, sg > 0 ? zb - t : -zb], mat:"wood"}));
   });
   parts.push({name:"F", outer:tabbed(fx0, fx1, vh, fTabs, t), holes:floorHoles, t, pos:[0, yF, 0], rot:H, mat:"wood", marks:sp.floorMarks ? sp.floorMarks(ctx) : []});
 
@@ -119,21 +163,18 @@ function kitCar(o, sp){
     parts.push({name:"WL" + i, outer:swap(tabbed(y0, y1, vh, tb, t)), holes:w.holes ? w.holes(ctx) : [], t, pos:[x, 0, 0], rot:V, mat:"wood", marks:w.marks ? w.marks(ctx) : []});
   });
 
-  /* doors, hinged at the front edge */
+  /* doors, hinged near the front edge: knuckles with round holes above and below, tongues of the door turning in them */
   const sideMarks = sp.sideMarks ? sp.sideMarks(ctx) : [];
+  const lim = M.sideLimits(outline, yF + t, t);
   (sp.doors || []).forEach((dr, i) => {
     const pts = SP(dr.pts), win = dr.win ? SP(dr.win) : null;
-    sideHoles.push(pts);
-    const cx = pts.reduce((a, p) => a + p[0], 0) / pts.length, cy = pts.reduce((a, p) => a + p[1], 0) / pts.length;
-    const inset = pts.map(([x, y]) => { const l = Math.hypot(cx - x, cy - y) || 1; return [x + (cx - x) / l * .45, y + (cy - y) / l * .45]; });
     const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]), xh = Math.max(...xs), xl = Math.min(...xs), yl = Math.min(...ys), yh = Math.max(...ys);
     const dm = [{k:"rect", x:xl + S(3), y:yl + (yh - yl) * .45, w:S(7), h:S(1.6), r:S(.8), fill:true}, ...(dr.marks ? dr.marks(ctx, {xl, xh, yl, yh}) : [])];
-    const key = "d" + i;
-    parts.push({name:"D" + i + "r", outer:inset, holes:win ? [win] : [], t, pos:[0, 0, hw - t], mat:"wood", marks:dm, move:key + "r"});
-    parts.push({name:"D" + i + "l", outer:mx(inset, Lf), holes:win ? [mx(win, Lf)] : [], t, pos:[Lf, 0, -hw + t], rot:FLIP, mat:"wood", marks:mxMarks(dm, Lf), move:key + "l"});
-    moves[key + "r"] = {origin:[xh, 0, hw], axis:"y", open:1.15}; moves[key + "l"] = {origin:[xh, 0, -hw], axis:"y", open:-1.15};
+    const hole = M.hingeDoor({hole:clearOfHinges(pts) || pts, xh, t, hw, lim, win, marks:dm, key:"d" + i, name:"D" + i, Lf, mx, mxMarks, parts, moves});
+    if(hole) sideHoles.push(hole);
+    else sideMarks.push({k:"poly", pts}, ...(win ? [{k:"poly", pts:win}] : []), ...dm);   /* too small to hinge: the door is engraved */
   });
-  (sp.wins || []).forEach(w => sideHoles.push(SP(w)));
+  (sp.wins || []).forEach(w => { const h = clearOfHinges(SP(w)); if(h) sideHoles.push(h); });
 
   /* bumpers and headlights */
   if(sp.bumpF){ const bw = hw + S(2), [y, h] = sp.bumpF;
@@ -145,13 +186,13 @@ function kitCar(o, sp){
   (sp.lights || []).forEach(([u, y, r], i) => [-1, 1].forEach(sg => parts.push({name:"HL" + i + (sg < 0 ? "a" : "b"), outer:circle(sg * S(u), S(y), S(r), 32), holes:[], t, pos:[Lf - t, 0, 0], rot:V, mat:"wood2",
     marks:[{k:"circle", x:sg * S(u), y:S(y), r:S(r) * .68}, {k:"circle", x:sg * S(u), y:S(y), r:S(r) * .25, fill:true}]})));
 
-  /* the two sides */
-  parts.push({name:"SR", outer:outline, holes:sideHoles, t, pos:[0, 0, hw - t], mat:"wood", marks:sideMarks});
-  parts.push({name:"SL", outer:mx(outline, Lf), holes:sideHoles.map(h => mx(h, Lf)), t, pos:[Lf, 0, -hw + t], rot:FLIP, mat:"wood", marks:mxMarks(sideMarks, Lf)});
-
   wheelSet(parts, moves, axles, hw + 1, t, S, sp.tread);
-  axles.forEach(a => extras.push({type:"axle", x:a.x, y:a.ya, len:2 * (hw + 1 + 2 * t) + 4, r:2.5}));
   if(sp.extra) sp.extra(ctx);
+
+  /* the two sides (with any ears the extras added for their hinges) */
+  const side = ctx.ears.length ? M.union(outline, ...ctx.ears) : outline;
+  parts.push({name:"SR", outer:side, holes:sideHoles, t, pos:[0, 0, hw - t], mat:"wood", marks:sideMarks});
+  parts.push({name:"SL", outer:mx(side, Lf), holes:sideHoles.map(h => mx(h, Lf)), t, pos:[Lf, 0, -hw + t], rot:FLIP, mat:"wood", marks:mxMarks(sideMarks, Lf)});
   const top = Math.max(...prof.map(p => p[1]), ...(ctx.topY ? [ctx.topY] : []));
   return {parts, extras, moves, light:null, size:{w:Lf + t, h:top, d:2 * (hw + 1 + 2 * t)}, cam:{}};
 }
@@ -175,10 +216,11 @@ const lightBar = (ctx, x0, w, y, words) => {   /* a light bar on the roof: two l
 };
 
 /* ---- the ten cars ---- */
+const raceEx = c => Math.max(c.S(24), c.S(18) + c.t + 5);   /* height of the race car's exhaust strips */
 const SEDAN = [[0, 20], [0, 50], [34, 53], [58, 78], [116, 78], [140, 55], [190, 51], [197, 45], [197, 20]];
 const sedanDoors = [
-  {pts:[[60, 30], [97, 30], [97, 68], [64, 68], [60, 63]], win:[[65, 50], [93, 50], [93, 65], [66, 65]]},
-  {pts:[[99, 30], [134, 30], [134, 47], [120, 62], [99, 62]], win:[[103, 46], [128, 46], [117, 58], [103, 58]]}
+  {pts:[[60, 30], [94, 30], [94, 68], [64, 68], [60, 63]], win:[[65, 50], [90, 50], [90, 65], [66, 65]]},
+  {pts:[[102, 30], [134, 30], [134, 47], [120, 62], [102, 62]], win:[[106, 46], [128, 46], [117, 58], [106, 58]]}
 ];
 const sedanSeg = extra => Object.assign({
   0:{marks:(f, c) => [...tail(c, 42, 26), {k:"rect", x:-c.S(9), y:c.S(28), w:c.S(18), h:c.S(6), r:c.S(1)}]},
@@ -208,7 +250,8 @@ const CARS = {
   ambulance:{W:72, prof:[[0, 20], [0, 96], [146, 96], [164, 70], [192, 64], [197, 58], [197, 20]], axles:[{x:42, r:16}, {x:160, r:16}],
     doors:[{pts:[[130, 42], [166, 42], [166, 58], [152, 76], [130, 76]], win:[[134, 58], [160, 58], [149, 72], [134, 72]]}],
     wins:[[[18, 70], [44, 70], [44, 86], [18, 86]]],
-    seg:{0:{holes:(f, c) => [RR(-c.S(24), c.S(30), c.S(48), c.S(58), c.S(2))], marks:(f, c) => tail(c, 34, 30)},
+    seg:{0:{move:{key:"hatch", at:"end", open:-1.45}, marks:(f, c) => [...tail(c, 34, 30), {k:"line", pts:[[0, c.S(30)], [0, c.S(88)]], lw:.6},
+        ...[-1, 1].flatMap(sg => [{k:"rect", x:sg > 0 ? c.S(5) : -c.S(19), y:c.S(64), w:c.S(14), h:c.S(18), r:c.S(2)}, {k:"rect", x:sg * c.S(3) - c.S(1), y:c.S(54), w:c.S(2), h:c.S(7), r:c.S(1), fill:true}])]},
       1:{marks:(f, c) => [{k:"rect", x:c.S(40), y:-c.S(12), w:c.S(30), h:c.S(24), r:c.S(3)}]},
       2:{holes:(f, c) => plateWin(f, c, 4)},
       5:{marks:(f, c) => [...grille(-c.S(16), c.S(16), c.S(26), c.S(46), 7, c.S)]}},
@@ -220,13 +263,6 @@ const CARS = {
     extra:c => {
       const {S, t, parts, moves} = c;
       lightBar(c, 128, 12, S(96) - t);
-      /* the two rear doors, hinged at their outer edges */
-      [1, -1].forEach(sg => {
-        const u0 = sg > 0 ? .3 : -S(24), out = RR(u0, S(30.3), S(24) - .3, S(57.4), S(2));
-        parts.push({name:"RD" + (sg > 0 ? "r" : "l"), outer:out, holes:[RR(u0 + S(5), S(64), S(14), S(18), S(2))], t, pos:[2 * t, 0, 0], rot:BK, mat:"wood",
-          marks:[{k:"rect", x:sg > 0 ? S(2) : -S(5), y:S(56), w:S(3), h:S(8), r:S(1), fill:true}], move:"rd" + (sg > 0 ? "r" : "l")});
-        moves["rd" + (sg > 0 ? "r" : "l")] = {origin:[t, 0, sg * S(24)], axis:"y", open:sg * 1.35};
-      });
     }},
   bus:{W:76, prof:[[0, 20], [0, 94], [6, 100], [188, 100], [197, 92], [197, 20]], axles:[{x:40, r:15}, {x:150, r:15}],
     doors:[{pts:[[170, 26], [187, 26], [187, 90], [170, 90]], win:[[172.5, 50], [184.5, 50], [184.5, 87], [172.5, 87]]}],
@@ -238,10 +274,10 @@ const CARS = {
     bumpF:[14, 10], bumpR:[15, 9], lights:[[27, 33, 4.5]],
     sideMarks:c => [{k:"line", pts:[[c.S(3), c.S(54)], [c.S(166), c.S(54)]], lw:.7}, {k:"line", pts:[[c.S(3), c.S(56.5)], [c.S(166), c.S(56.5)]], lw:.4}]},
   jeep:{W:74, prof:[[0, 22], [0, 86], [124, 86], [138, 64], [194, 62], [197, 56], [197, 22]], axles:[{x:44, r:19}, {x:156, r:19}], tread:"lug",
-    doors:[{pts:[[70, 30], [100, 30], [100, 78], [70, 78]], win:[[74, 58], [96, 58], [96, 74], [74, 74]]},
-      {pts:[[102, 30], [130, 30], [130, 58], [118, 74], [102, 74]], win:[[106, 56], [126, 56], [116, 70], [106, 70]]}],
-    wins:[[[8, 58], [62, 58], [62, 78], [8, 78]]],
-    seg:{0:{holes:(f, c) => [RR(-c.S(22), c.S(34), c.S(44), c.S(46), c.S(3))], marks:(f, c) => tail(c, 40, 30)},
+    doors:[{pts:[[70, 30], [97, 30], [97, 78], [70, 78]], win:[[74, 58], [93, 58], [93, 74], [74, 74]]},
+      {pts:[[105, 30], [130, 30], [130, 58], [118, 74], [105, 74]], win:[[109, 56], [126, 56], [116, 70], [109, 70]]}],
+    wins:[[[18, 58], [62, 58], [62, 76], [18, 76]]],
+    seg:{0:{move:{key:"hatch", at:"end", open:-1.5}, marks:(f, c) => tail(c, 40, 30)},
       1:{},
       2:{holes:(f, c) => plateWin(f, c, 4)},
       3:{move:{key:"hood", at:"start", open:.85}},
@@ -249,23 +285,20 @@ const CARS = {
     bumpF:[18, 10], bumpR:[19, 9], lights:[[25, 42, 6]],
     sideMarks:c => [{k:"circle", x:c.S(20), y:c.S(50), r:c.S(2.6)}, {k:"line", pts:[[c.S(4), c.S(84)], [c.S(120), c.S(84)]], lw:.4}],
     extra:c => {
-      const {S, t, parts, moves, extras, vh} = c;
-      /* the rear hatch with the spare wheel, hinged at the top */
-      parts.push({name:"HT", outer:RR(-S(21.6), S(34.4), S(43.2), S(45.2), S(3)), holes:[], t, pos:[2 * t, 0, 0], rot:BK, mat:"wood", move:"hatch",
-        marks:[{k:"rect", x:-S(5), y:S(38), w:S(10), h:S(2), r:S(1), fill:true}]});
-      parts.push({name:"SPW", outer:circle(0, S(58), S(17), 44), holes:[], t, pos:[t, 0, 0], rot:BK, mat:"wheel", move:"hatch",
+      const {S, t, parts, vh} = c, xo = c.cOff - t / 2;
+      /* the spare wheel on the hatch (the whole back plate, hinged at the top) */
+      parts.push({name:"SPW", outer:circle(0, S(58), S(17), 44), holes:[], t, pos:[xo, 0, 0], rot:BK, mat:"wheel", move:"hatch",
         marks:[{k:"circle", x:0, y:S(58), r:S(14.5)}, ...Array.from({length:16}, (_, j) => { const q = j * PI / 8; return {k:"line", pts:[[Math.cos(q) * S(14.5), S(58) + Math.sin(q) * S(14.5)], [Math.cos(q) * S(16.5), S(58) + Math.sin(q) * S(16.5)]], lw:1}; })]});
-      parts.push({name:"SPH", outer:circle(0, S(58), S(9), 32), holes:[], t, pos:[0, 0, 0], rot:BK, mat:"wood2", move:"hatch", marks:[{k:"circle", x:0, y:S(58), r:S(3.5)}]});
-      moves.hatch = {origin:[t, S(80), 0], axis:"z", open:1.6};
-      /* roof rack: two rails and bars */
-      const y = S(86) - t;
-      [1, -1].forEach(sg => parts.push({name:"RK" + (sg > 0 ? "r" : "l"), outer:[[S(10), y], [S(112), y], [S(112), y + S(3)], [S(104), y + S(6)], [S(18), y + S(6)], [S(10), y + S(3)]],
-        holes:[S(30), S(60), S(90)].map(x => circle(x, y + S(4), 1.3, 10)), t, pos:[0, 0, sg > 0 ? vh - S(4) - t : -vh + S(4)], mat:"wood2"}));
-      [S(30), S(60), S(90)].forEach(x => extras.push({type:"rod", a:[x, y + S(4), -vh + S(2)], b:[x, y + S(4), vh - S(2)], r:1.2}));
-      c.topY = y + S(6);
+      parts.push({name:"SPH", outer:circle(0, S(58), S(9), 32), holes:[], t, pos:[xo - t, 0, 0], rot:BK, mat:"wood2", move:"hatch", marks:[{k:"circle", x:0, y:S(58), r:S(3.5)}]});
+      /* roof rack: two rails, three bars (one-ply strips through rectangular holes of the rails) */
+      const y = S(86) - t, hR = Math.max(S(6), t + 8), yb = y + hR / 2, bw = 4;
+      [1, -1].forEach(sg => parts.push({name:"RK" + (sg > 0 ? "r" : "l"), outer:[[S(10), y], [S(112), y], [S(112), y + hR / 2], [S(112) - hR, y + hR], [S(10) + hR, y + hR], [S(10), y + hR / 2]],
+        holes:[S(30), S(60), S(90)].map(x => rect(x - bw / 2 - .1, yb - t / 2 - .1, bw + .2, t + .2)), t, pos:[0, 0, sg > 0 ? vh - S(4) - t : -vh + S(4)], mat:"wood2"}));
+      [S(30), S(60), S(90)].forEach((x, i) => parts.push(strip("RB" + (i + 1), [x, yb, -vh + S(2)], [x, yb, vh - S(2)], bw, t, "wood2")));
+      c.topY = y + hR;
     }},
   pickup:{W:74, prof:[[0, 22], [0, 56], [84, 56], [84, 88], [126, 88], [140, 64], [194, 61], [197, 55], [197, 22]], axles:[{x:44, r:18}, {x:156, r:18}], tread:"lug",
-    doors:[{pts:[[92, 32], [124, 32], [124, 62], [112, 79], [92, 79]], win:[[96, 60], [120, 60], [110, 75], [96, 75]]}],
+    doors:[{pts:[[98, 32], [124, 32], [124, 62], [112, 79], [98, 79]], win:[[102, 60], [120, 60], [110, 75], [102, 75]]}],
     walls:[{x:84, dt:1, y1:c => c.S(88) - 2 * c.t, holes:c => [RR(-c.S(16), c.S(68), c.S(32), c.S(11), c.S(2))]}],
     seg:{0:{move:{key:"gate", at:"start", open:1.45}, marks:(f, c) => [...tail(c, 46, 28), {k:"text", text:c.o.text ? c.o.text.slice(0, 8) : "4×4", x:0, y:c.S(38), size:c.S(6)}]},
       1:{open:true}, 2:{open:true},
@@ -276,31 +309,43 @@ const CARS = {
     floorMarks:c => Array.from({length:6}, (_, i) => ({k:"line", pts:[[c.S(8), -c.vh + c.S(5) + i * (2 * c.vh - c.S(10)) / 5], [c.S(80), -c.vh + c.S(5) + i * (2 * c.vh - c.S(10)) / 5]], lw:.5})),
     sideMarks:c => [{k:"circle", x:c.S(74), y:c.S(46), r:c.S(2.6)}]},
   dump:{W:76, prof:[[0, 20], [0, 36], [134, 36], [134, 100], [194, 100], [197, 96], [197, 20]], axles:[{x:44, r:17}, {x:162, r:17}], tread:"lug",
-    doors:[{pts:[[142, 48], [186, 48], [186, 92], [142, 92]], win:[[146, 70], [182, 70], [182, 88], [146, 88]]}],
-    seg:{2:{holes:(f, c) => [RR(-c.S(16), c.S(72), c.S(32), c.S(18), c.S(2))]},
+    doors:[{pts:[[148, 48], [186, 48], [186, 92], [148, 92]], win:[[152, 70], [182, 70], [182, 88], [152, 88]]}],
+    seg:{1:{tabs:[.4, .78]}, 2:{holes:(f, c) => [RR(-c.S(16), c.S(72), c.S(32), c.S(18), c.S(2))]},
       5:{holes:(f, c) => [RR(-c.vh + c.S(5), c.S(62), 2 * (c.vh - c.S(5)), c.S(28), c.S(4))], marks:(f, c) => [...grille(-c.S(18), c.S(18), c.S(30), c.S(52), 8, c.S)]}},
     bumpF:[15, 12], lights:[[26, 40, 5.5]],
     sideMarks:c => [{k:"rect", x:c.S(98), y:c.S(22), w:c.S(28), h:c.S(11), r:c.S(4)}, {k:"line", pts:[[c.S(102), c.S(27.5)], [c.S(122), c.S(27.5)]], lw:.5}],
     extra:c => {
-      const {S, t, parts, moves, hw} = c, y0 = S(36) - t;
-      openBox(S(4), S(130), y0, S(30), hw, t, {move:"bed", frontH:S(40),
-        sideMarks:[...Array.from({length:5}, (_, i) => ({k:"line", pts:[[S(10) + i * S(26), y0 + S(3)], [S(10) + i * S(26), y0 + S(27)]], lw:.8}))]}).forEach(p => parts.push(p));
-      moves.bed = {origin:[S(4), y0, 0], axis:"z", open:.72};
+      const {S, t, parts, moves, hw} = c, y0 = S(36) - t, x0 = S(4), x1 = S(130), hz = hw - t - .5;
+      const box = openBox(x0, x1, y0, S(30), hz, t, {move:"bed", frontH:S(40),
+        sideMarks:[...Array.from({length:5}, (_, i) => ({k:"line", pts:[[S(10) + i * S(26), y0 + S(3)], [S(10) + i * S(26), y0 + S(27)]], lw:.8}))]});
+      /* the bed sits between the truck sides; its floor has a tongue each side at the rear, through the bed side into a round hole
+         of an ear on the truck side: the bed turns there */
+      const e = box.e, xa = x0 + e + M.TONGUE / 2, ya = y0 + e + t / 2, rT = M.tongueR(t), rk = M.knuckleR(t), slot = rect(x0 + e, y0 + e, M.TONGUE, t);
+      box.forEach(p => {
+        if(p.name === "XF") p.outer = M.union(p.outer, rect(x0 + e, -hw, M.TONGUE, 2 * hw));
+        if(p.name === "XR") p.holes.push(slot);
+        if(p.name === "XL") p.holes.push(mx(slot, x1 + x0));
+        parts.push(p);
+      });
+      c.ears.push(M.union(circle(xa, ya, rk, 28), rect(xa - rk, S(36) - 2, 2 * rk, ya - S(36) + 2)));
+      c.sideHoles.push(circle(xa, ya, rT, 20));
+      moves.bed = {origin:[xa, ya, 0], axis:"z", open:.72};
       c.topY = y0 + S(40);
     }},
   tractor:{W:70, yF:40, prof:[[0, 26], [0, 60], [16, 60], [16, 116], [92, 116], [92, 76], [194, 73], [197, 68], [197, 26]], axles:[{x:50, r:30, thru:true}, {x:162, r:17}], tread:"lug",
-    doors:[{pts:[[24, 64], [84, 64], [84, 108], [24, 108]], win:[[28, 68], [80, 68], [80, 104], [28, 104]]}],
+    doors:[{pts:[[30, 64], [78, 64], [78, 108], [30, 108]], win:[[34, 68], [74, 68], [74, 104], [34, 104]]}],
     seg:{0:{marks:(f, c) => [...tail(c, 50, 24), {k:"rect", x:-c.S(6), y:c.S(30), w:c.S(12), h:c.S(8), r:c.S(2)}]},
       2:{holes:(f, c) => [RR(-c.vh + c.S(5), c.S(72), 2 * (c.vh - c.S(5)), c.S(36), c.S(3))]},
       4:{holes:(f, c) => [RR(-c.vh + c.S(5), c.S(82), 2 * (c.vh - c.S(5)), c.S(28), c.S(3))]},
-      5:{move:{key:"hood", at:"start", open:.8}, marks:(f, c) => Array.from({length:6}, (_, i) => ({k:"line", pts:[[c.S(40) + i * c.S(6), -c.S(12)], [c.S(40) + i * c.S(6), c.S(12)]], lw:.7}))},
+      5:{move:{key:"hood", at:"start", open:.8}, holes:(f, c) => { const u = (c.S(150) - f.A[0]) / f.d[0]; return [rect(u - c.t / 2 - .3, -3.3, c.t + .6, 6.6)]; },
+        marks:(f, c) => Array.from({length:6}, (_, i) => ({k:"line", pts:[[c.S(40) + i * c.S(6), -c.S(12)], [c.S(40) + i * c.S(6), c.S(12)]], lw:.7}))},
       7:{marks:(f, c) => [...grille(-c.S(16), c.S(16), c.S(30), c.S(64), 9, c.S)]}},
     bumpF:[22, 9], lights:[[21, 58, 4.8]],
     sideMarks:c => [...Array.from({length:6}, (_, i) => ({k:"line", pts:[[c.S(110) + i * c.S(6), c.S(58)], [c.S(110) + i * c.S(6), c.S(68)]], lw:.8})),
       {k:"text", text:c.o.text ? c.o.text.slice(0, 8) : "KARLO", x:c.S(130), y:c.S(48), size:c.S(6.5)}],
     extra:c => {
-      const {S, t, parts, extras, hw} = c;
-      extras.push({type:"rod", a:[S(150), S(73) - t, 0], b:[S(150), S(108), 0], r:2.4, dark:true});
+      const {S, t, parts, hw} = c, yh = S(76) + (S(73) - S(76)) * (S(150) - S(92)) / (S(194) - S(92));   /* the hood line at the exhaust */
+      parts.push({name:"EX", outer:RR(-3, yh - c.cOff - t, 6, S(108) - yh + c.cOff + t, 1.5), holes:[], t, pos:[S(150) - t / 2, 0, 0], rot:V, mat:"wood2", move:"hood"});
       /* fenders over the big rear wheels */
       [1, -1].forEach(sg => parts.push({name:"FD" + (sg > 0 ? "r" : "l"), outer:ringSector(S(50), S(30), S(33), S(37), .25, PI - .25, 24), holes:[], t,
         pos:[0, 0, sg > 0 ? hw + 1 + t * .5 : -(hw + 1 + t * 1.5)], mat:"wood2"}));
@@ -308,16 +353,17 @@ const CARS = {
   race:{W:76, prof:[[0, 18], [0, 40], [54, 44], [74, 60], [108, 60], [138, 44], [194, 36], [197, 32], [197, 18]], axles:[{x:40, r:15}, {x:160, r:15}],
     doors:[{pts:[[74, 24], [114, 24], [114, 44], [106, 52], [80, 52], [74, 46]], win:[[80, 40], [108, 40], [102, 48], [82, 48]],
       marks:(c, b) => [{k:"circle", x:(b.xl + b.xh) / 2, y:c.S(32), r:c.S(6.5)}, {k:"text", text:c.o.text ? c.o.text.slice(0, 2) : "7", x:(b.xl + b.xh) / 2, y:c.S(32), size:c.S(7)}]}],
-    seg:{0:{marks:(f, c) => tail(c, 32, 28)}, 2:{holes:(f, c) => plateWin(f, c, 5)}, 4:{holes:(f, c) => plateWin(f, c, 4)},
+    seg:{0:{marks:(f, c) => tail(c, 32, 28), holes:(f, c) => [1, -1].map(sg => rect(sg * c.S(16) - 3.3, raceEx(c) - c.t / 2 - .2, 6.6, c.t + .4))}, 2:{holes:(f, c) => plateWin(f, c, 5)}, 4:{holes:(f, c) => plateWin(f, c, 4)},
       5:{move:{key:"hood", at:"start", open:.7}, marks:(f, c) => [{k:"line", pts:[[c.S(4), -c.S(5)], [f.len - c.S(4), -c.S(5)]], lw:2.2}, {k:"line", pts:[[c.S(4), c.S(5)], [f.len - c.S(4), c.S(5)]], lw:2.2}]}},
     bumpF:[14, 8],
     sideMarks:c => [{k:"line", pts:[[c.S(3), c.S(36)], [c.S(70), c.S(36)]], lw:1.6}, {k:"line", pts:[[c.S(118), c.S(36)], [c.S(194), c.S(32)]], lw:1.6}],
     extra:c => {
-      const {S, t, parts, extras, hw} = c;
+      const {S, t, parts, hw} = c;
       [1, -1].forEach(sg => parts.push({name:"WS" + (sg > 0 ? "r" : "l"), outer:[[S(6), S(38)], [S(16), S(38)], [S(14), S(60)], [S(4), S(60)]], holes:[], t, pos:[0, 0, sg > 0 ? S(12) : -S(12) - t], mat:"wood2"}));
       parts.push({name:"WG", outer:RR(-S(2), -hw - S(2), S(24), 2 * hw + S(4), S(3)), holes:[], t, pos:[0, S(60), 0], rot:H, mat:"wood2",
         marks:[{k:"line", pts:[[S(2), -hw], [S(2), hw]], lw:.5}]});
-      [1, -1].forEach(sg => extras.push({type:"rod", a:[S(2), S(24), sg * S(16)], b:[-S(6), S(24), sg * S(16)], r:2.4, dark:true}));
+      [1, -1].forEach(sg => { const y = raceEx(c), z = sg * S(16);   /* exhausts: strips through the back plate, glued */
+        parts.push({name:"EX" + (sg > 0 ? "r" : "l"), outer:rect(-S(6), -z - 3, S(6) + 2 * t, 6), holes:[], t, pos:[0, y - t / 2, 0], rot:H, mat:"wood2"}); });
       c.topY = S(60) + t;
     }}
 };
