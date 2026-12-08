@@ -55,6 +55,10 @@ try{
   const other = await api(1, "/api/join", {body:{first:"Оля", contact:"olya@karlo.fi", password:"secret2", consent:true}});
   ok((await fetch(url(1) + "/api/img/" + on2.j.posts[0].img + "?t=" + other.j.token)).status === 403, "another student cannot open someone's photo");
 
+  const fresh = await api(1, "/api/join", {body:{first:"Новый", contact:"new@karlo.fi", password:"secret9", consent:true}});
+  const ny = await api(2, "/api/me", {}, fresh.j.token);
+  ok(ny.status === 503 && ny.j.error === "not-yet", "a core that has not caught up says «not yet» (the site asks another) instead of signing out");
+
   console.log("2. Core 1 dies");
   await stop(1);
   ok((await api(2, "/api/login", {body:{contact:"+358 40 123 4567", password:"secret1"}})).status === 200, "the student signs in on core 2");

@@ -114,8 +114,12 @@ export function makeCore({store, blobs, env, log = console.log}){
   async function apply(type, d, at){
     switch(type){
       case "acc.new":
-        await store.run(`INSERT OR IGNORE INTO accounts(uid,login,first,last,contact,kind,lang,salt,pw,pw_at,created,ts) VALUES(?,?,?,?,?,?,?,?,?,?,?,'{}')`,
-          d.uid, d.login, d.first, d.last, d.contact, d.kind, d.lang || "", d.salt, d.pw, at, at); break;
+        await store.run(`INSERT OR IGNORE INTO accounts(uid,ts) VALUES(?,'{}')`, d.uid);   /* a later edit may have come first */
+        await store.run(`UPDATE accounts SET login=?, contact=?, kind=?, created=?,
+            first=CASE WHEN json_extract(ts,'$.first') IS NULL THEN ? ELSE first END, last=CASE WHEN json_extract(ts,'$.last') IS NULL THEN ? ELSE last END,
+            lang=CASE WHEN json_extract(ts,'$.lang') IS NULL THEN ? ELSE lang END,
+            salt=CASE WHEN pw_at<=? THEN ? ELSE salt END, pw=CASE WHEN pw_at<=? THEN ? ELSE pw END, pw_at=MAX(pw_at,?)
+          WHERE uid=? AND login IS NULL`, d.login, d.contact, d.kind, at, d.first, d.last, d.lang || "", at, d.salt, at, d.pw, at, d.uid); break;
       case "acc.set":{                          /* last writer wins, field by field */
         let row = await store.first("SELECT ts FROM accounts WHERE uid=?", d.uid);
         if(!row){ await store.run("INSERT OR IGNORE INTO accounts(uid,ts) VALUES(?,'{}')", d.uid); row = {ts:"{}"}; }
@@ -151,7 +155,7 @@ export function makeCore({store, blobs, env, log = console.log}){
     let o; try{ o = JSON.parse(unb64u(p)); }catch(e){ return null; }
     if(!o || o.exp < Date.now()) return null;
     const a = await store.first("SELECT * FROM accounts WHERE uid=?", o.uid);
-    if(!a || !a.login) return null;
+    if(!a || !a.login) return {notYet:true};      /* a real token, but this core has not received the account yet */
     return Object.assign(a, {admin:ADMINS.has(a.login)});
   }
 
@@ -164,6 +168,9 @@ export function makeCore({store, blobs, env, log = console.log}){
   }
 
   /* ----- replication: pull what peers have and we do not ----- */
+  /* the Google guardian (Apps Script) cannot read headers: it gets the key in the address (HTTPS only) */
+  const viaQuery = u => /\/macros\/s\/[^/]+\/exec$/.test(u);      /* Apps Script web-app addresses end in /macros/s/<id>/exec */
+  const peerUrl = (base, p) => base + p + (viaQuery(base) ? (p.includes("?") ? "&" : "?") + "k=" + encodeURIComponent(CORE_KEY) : "");
   async function syncOnce(){
     await init();
     const peers = await store.all("SELECT * FROM peers");
@@ -172,9 +179,10 @@ export function makeCore({store, blobs, env, log = console.log}){
       let got = 0;
       try{
         for(let round = 0; round < 50; round++){
-          const r = await fetch(`${p.url}/core/pull?after=${p.cursor}&limit=300`, {headers:{"x-core-key":CORE_KEY}, signal:AbortSignal.timeout(15000)});
+          const r = await fetch(peerUrl(p.url, `/core/pull?after=${p.cursor}&limit=300`), {headers:{"x-core-key":CORE_KEY}, signal:AbortSignal.timeout(15000)});
           if(!r.ok) throw new Error("pull " + r.status);
           const j = await r.json();
+          if(!Array.isArray(j.events)) throw new Error("pull " + (j.error || "bad answer"));
           for(const e of j.events){
             if(e.id !== await eventId(e)) throw new Error("bad event " + e.id);       /* changed on the way: stop */
             if(await append(e)) got++;
@@ -196,9 +204,13 @@ export function makeCore({store, blobs, env, log = console.log}){
     const need = await store.all(`SELECT img AS h FROM posts WHERE gone=0 AND img<>'' UNION SELECT photo AS h FROM accounts WHERE photo<>''`);
     for(const {h} of need){
       if(!/^[0-9a-f]{64}$/.test(h) || await blobs.has(h)) continue;
-      const r = await fetch(`${peer}/core/blob/${h}`, {headers:{"x-core-key":CORE_KEY}, signal:AbortSignal.timeout(20000)}).catch(() => null);
+      const r = await fetch(peerUrl(peer, `/core/blob/${h}`), {headers:{"x-core-key":CORE_KEY}, signal:AbortSignal.timeout(20000)}).catch(() => null);
       if(!r || !r.ok) continue;
-      const b = new Uint8Array(await r.arrayBuffer());
+      let b;
+      if(/json/.test(r.headers.get("content-type") || "")){        /* the guardian answers with base64 text */
+        const j = await r.json().catch(() => ({})); if(!j.b64) continue;
+        const bin = atob(j.b64); b = new Uint8Array(bin.length); for(let i = 0; i < bin.length; i++) b[i] = bin.charCodeAt(i);
+      }else b = new Uint8Array(await r.arrayBuffer());
       if(await sha(b) === h) await blobs.put(h, b);
     }
   }
@@ -282,7 +294,9 @@ export function makeCore({store, blobs, env, log = console.log}){
         a.admin = ADMINS.has(a.login);
         return json(req, {token:await token(a.uid), me:card(a)});
       }
-      const me = await who(req, url);
+      const me0 = await who(req, url);
+      if(me0 && me0.notYet) return fail(req, "not-yet", 503);   /* the site will ask another core */
+      const me = me0;
       const im = /^\/api\/img\/([0-9a-f]{64})$/.exec(path);
       if(im){                                    /* photos: only to their owner and to the master */
         if(!me) return fail(req, "auth", 401);

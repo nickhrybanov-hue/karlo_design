@@ -22,7 +22,7 @@ async function call(path, opt = {}){
       const r = await fetch(CORES[n] + path, {method:opt.method || (opt.body ? "POST" : "GET"),
         headers:Object.assign({"content-type":"application/json"}, tok ? {authorization:"Bearer " + tok} : {}),
         body:opt.body ? JSON.stringify(opt.body) : undefined, signal:AbortSignal.timeout(opt.slow ? 30000 : 8000)});
-      if(r.status >= 500) throw err("unavailable");
+      if(r.status >= 500) throw err("unavailable");          /* 503 «not-yet» too: this core has not caught up, try the next */
       if(n !== cur){ cur = n; try{ sessionStorage.setItem(CK, String(n)); }catch(e){} }
       const j = await r.json().catch(() => ({}));
       if(!r.ok){

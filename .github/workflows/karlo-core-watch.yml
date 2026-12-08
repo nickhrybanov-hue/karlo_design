@@ -1,0 +1,41 @@
+# Karlo Core — the watchdog. Every hour: is every core alive, is every journal chain intact; nudges the cores to sync.
+# When something is wrong it opens (or updates) one issue «Karlo Core alarm» — GitHub e-mails you about it.
+# Needs in Settings → Secrets and variables → Actions: secret CORE_KEY; optional variable GUARDIAN_URL (the Google guardian).
+# Without cores in assets/js/core-config.js it does nothing.
+name: Karlo Core watchdog
+on:
+  schedule:
+    - cron: "23 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+  issues: write
+concurrency: karlo-core-watch
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check the cores
+        id: check
+        env:
+          CORE_KEY: ${{ secrets.CORE_KEY }}
+          GUARDIAN_URL: ${{ vars.GUARDIAN_URL }}
+        run: |
+          set +e
+          node core/watchdog.mjs > report.md; code=$?
+          cat report.md >> "$GITHUB_STEP_SUMMARY"
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+      - name: Raise or clear the alarm
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          num=$(gh issue list --state open --search "Karlo Core alarm in:title" --json number --jq '.[0].number')
+          if [ "${{ steps.check.outputs.code }}" != "0" ]; then
+            if [ -n "$num" ]; then gh issue comment "$num" --body-file report.md; else gh issue create --title "Karlo Core alarm" --body-file report.md; fi
+          elif [ -n "$num" ]; then
+            gh issue close "$num" --comment "All cores are alive again."
+          fi
