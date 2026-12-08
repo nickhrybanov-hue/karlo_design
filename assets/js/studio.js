@@ -473,6 +473,15 @@ function partDims(kind, p){
   m.parts.forEach(q => { const b = bbox(q), nm = q.name + "#" + (seen[q.name] = (seen[q.name] || 0) + 1); out[nm] = [Math.max(b.w, b.h), Math.min(b.w, b.h)]; });
   return out;
 }
+/* every hole of every part at least MIN_PART mm from the edge and from the other holes (a little slack for arcs drawn as polygons) */
+function woodOk(m){
+  const W = MIN_PART - .15, seg = (p, a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], l = dx * dx + dy * dy || 1, k = Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / l)); return Math.hypot(p[0] - a[0] - k * dx, p[1] - a[1] - k * dy); };
+  const near = (A, B) => A.some(p => B.some((a, j) => seg(p, a, B[(j + 1) % B.length]) < W));
+  const box = h => { let a = 1e9, b = 1e9, c = -1e9, d = -1e9; h.forEach(([x, y]) => { a = Math.min(a, x); b = Math.min(b, y); c = Math.max(c, x); d = Math.max(d, y); }); return [a, b, c, d]; };
+  return m.parts.every(p => { const bs = p.holes.map(box);
+    return p.holes.every((h, i) => !near(h, p.outer) && p.holes.every((g, j) => { if(j <= i) return true; const A = bs[i], B = bs[j];
+      if(A[0] - B[2] >= W || B[0] - A[2] >= W || A[1] - B[3] >= W || B[1] - A[3] >= W) return true; return !near(h, g) && !near(g, h); })); });
+}
 function limits(kind, p){
   const sk = sizeKey(kind); if(!sk) return null;
   const key = kind + JSON.stringify(Object.assign({}, p, {text:"", [sk]:0}));
@@ -491,6 +500,8 @@ function limits(kind, p){
   const fits = v => Object.values(at(v)).every(d => d[0] <= LIM);
   while(hi > lo && !fits(hi)) hi -= step;
   if(lo > hi) lo = hi;
+  /* and no smaller than where every hole still keeps MIN_PART mm of wood round it (thinner plywood breaks) */
+  while(lo < hi && !woodOk(STM.build(kind, Object.assign({}, p, {[sk]:lo, lang:"en"})))) lo += step;
   /* the biggest size that still fits one sheet (the class price covers one sheet) */
   const one = v => layout(STM.build(kind, Object.assign({}, p, {[sk]:v, lang:"en"}))).sheets.length <= 1;
   let a1 = lo, b1 = hi, best = one(lo) ? lo : null;
