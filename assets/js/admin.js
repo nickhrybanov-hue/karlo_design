@@ -40,7 +40,31 @@ async function load(){
     .map(d => Object.assign({id:d.id, uid:u.id, parent:u.email || u.name || ""}, d.data())).filter(k => !k.gone)))).flat();
   await Promise.all(kids.map(async k => { k.stars = await KDA.kids.stars(k.id, k.uid).catch(() => []); }));
   wsTable();
+  studs = await KDA.student.all().catch(() => []);
+  await Promise.all(studs.map(async x => { x.stars = await KDA.student.stars(x.id).catch(() => []); }));
+  stTable();
 }
+/* ---------- Workshop students with a cabinet: students/{uid}/stars (10 stars = next level) ---------- */
+let studs = [];
+const day = ts => ts && ts.toDate ? ts.toDate().toLocaleDateString("ru-RU") : "—";
+function stTable(){
+  studs.sort((a, b) => (b.createdAt && b.createdAt.toMillis ? b.createdAt.toMillis() : 0) - (a.createdAt && a.createdAt.toMillis ? a.createdAt.toMillis() : 0));
+  $("#adSt tbody").innerHTML = studs.length ? studs.map((x, i) => `<tr><td><b>${esc([x.first, x.last].filter(Boolean).join(" "))}</b></td><td><small>${esc(x.contact || "")}</small></td>
+    <td>${day(x.createdAt)}</td><td>L${1 + Math.floor(x.stars.length / 10)}</td><td>★ ${x.stars.length}</td>
+    <td><input data-sn="${i}" placeholder="за что (необяз.)" maxlength="120" style="width:150px"> <button type="button" class="lnk" data-sgive="${i}">+★</button></td>
+    <td>${x.stars.length ? `<button type="button" class="lnk" data-stake="${i}">−★</button>` : ""}</td></tr>`).join("")
+    : `<tr><td colspan="7">${esc(t("none"))}</td></tr>`;
+}
+$("#adSt").addEventListener("click", async e => {
+  const g = e.target.closest("[data-sgive]"), r = e.target.closest("[data-stake]"), b = g || r; if(!b) return;
+  const x = studs[+(g ? g.dataset.sgive : r.dataset.stake)]; b.disabled = true;
+  try{
+    if(g) await KDA.student.give(x.id, $(`[data-sn="${g.dataset.sgive}"]`).value);
+    else{ const last = x.stars.slice().sort((p, q) => (q.at && q.at.toMillis ? q.at.toMillis() : 0) - (p.at && p.at.toMillis ? p.at.toMillis() : 0))[0]; if(last) await KDA.student.take(x.id, last.id); }
+    x.stars = await KDA.student.stars(x.id);
+  }catch(err){ alert("Не получилось: " + (err.code || err.message)); }
+  stTable();
+});
 /* ---------- Workshop: stars for the classes (only the admin can write them — firestore.rules) ---------- */
 let kids = [];
 const W = () => t("works");

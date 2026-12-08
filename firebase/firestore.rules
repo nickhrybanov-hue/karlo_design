@@ -39,6 +39,38 @@ service cloud.firestore {
         allow update: if false;
       }
     }
+    // Workshop students (cabinet.html): the student keeps their card and the feed of class reports;
+    // the stars and the level come only from the master (admin)
+    match /students/{uid} {
+      allow read: if me(uid) || admin();
+      allow list: if admin();
+      allow create: if me(uid)
+        && request.resource.data.keys().hasOnly(['first', 'last', 'contact', 'kind', 'photo', 'lang', 'consentAt', 'createdAt'])
+        && str(request.resource.data.first, 40) && request.resource.data.first.size() > 0 && str(request.resource.data.last, 40)
+        && str(request.resource.data.contact, 80) && request.resource.data.kind in ['email', 'phone']
+        && str(request.resource.data.photo, 300000) && request.resource.data.consentAt is timestamp;
+      allow update: if me(uid)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['first', 'last', 'photo', 'motto', 'updatedAt'])
+        && str(request.resource.data.first, 40) && request.resource.data.first.size() > 0 && str(request.resource.data.last, 40)
+        && str(request.resource.data.photo, 300000) && str(request.resource.data.get('motto', ''), 120);
+      allow delete: if false;
+      match /posts/{id} {
+        allow read: if me(uid) || admin();
+        allow create: if me(uid) && request.resource.data.keys().hasOnly(['img', 'title', 'text', 'day', 'at'])
+          && request.resource.data.img is string && request.resource.data.img.size() < 900000
+          && request.resource.data.img.matches('data:image/(jpeg|webp);base64,.*')
+          && str(request.resource.data.title, 80) && str(request.resource.data.text, 500) && str(request.resource.data.day, 10)
+          && request.resource.data.at == request.time;
+        allow delete: if me(uid) || admin();
+        allow update: if false;
+      }
+      match /stars/{id} {
+        allow read: if me(uid) || admin();
+        allow create: if admin() && request.resource.data.keys().hasOnly(['at', 'note', 'by']) && str(request.resource.data.get('note', ''), 120);
+        allow delete: if admin();
+        allow update: if false;
+      }
+    }
     match /certs/{code} {
       allow read: if (signedIn() && resource.data.uid == request.auth.uid) || admin();
       allow update: if admin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'usedOrder', 'usedAt', 'usedBy']);

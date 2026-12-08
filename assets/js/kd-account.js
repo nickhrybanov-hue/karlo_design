@@ -6,7 +6,8 @@
 import cfg from "./fb-config.js";
 import {initializeApp, getAuth, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, sendSignInLinkToEmail, isSignInWithEmailLink,
   signInWithEmailLink, signOut, connectAuthEmulator, getFirestore, doc, getDoc, setDoc, updateDoc, collection, query, where, getDocs,
-  serverTimestamp, connectFirestoreEmulator, getFunctions, httpsCallable, connectFunctionsEmulator} from "./vendor/firebase.js";
+  serverTimestamp, connectFirestoreEmulator, getFunctions, httpsCallable, connectFunctionsEmulator,
+  createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail, updateProfile, addDoc, deleteDoc, orderBy} from "./vendor/firebase.js?v=cb1";
 
 const local = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
 try{ if(local && new URLSearchParams(location.search).get("emu") === "1") sessionStorage.setItem("kd_emu", "1"); }catch(e){}
@@ -106,6 +107,70 @@ const KDA = window.KDA = {
   db:() => db, fs:{doc, getDoc, getDocs, setDoc, collection, query, where, updateDoc, serverTimestamp},
   /* Workshop studio (studio.html): the children of this account and the stars the master gave them.
      users/{uid}/kids/{kid} — written by the parent; …/stars/{id} — written only by the admin (see firestore.rules). */
+  /* ---------- Workshop students: sign-up / sign-in with e-mail or phone + password ----------
+     A phone number becomes a technical login address (no e-mail is ever sent to it); the real contact is kept in the profile. */
+  login(contact){
+    const c = String(contact || "").trim();
+    if(c.includes("@")) return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c) ? {email:c.toLowerCase(), kind:"email", contact:c.toLowerCase()} : null;
+    let d = c.replace(/[^\d+]/g, "");
+    if(d.startsWith("+")) d = d.slice(1); else if(d.startsWith("00")) d = d.slice(2); else if(d.startsWith("0")) d = "358" + d.slice(1);
+    if(!/^\d{8,15}$/.test(d)) return null;
+    return {email:"t" + d + "@tel.karlo-design.fi", kind:"phone", contact:"+" + d};
+  },
+  pw:{
+    async join(contact, password, first, last){
+      const l = KDA.login(contact); if(!l) throw Object.assign(new Error("contact"), {code:"kd/contact"});
+      const cr = await createUserWithEmailAndPassword(auth, l.email, password);
+      await updateProfile(cr.user, {displayName:(first + " " + last).trim().slice(0, 80)}).catch(() => {});
+      await setDoc(doc(db, "students", cr.user.uid), {first:String(first).slice(0, 40), last:String(last).slice(0, 40), contact:l.contact, kind:l.kind,
+        photo:"", lang:(window.KD && KD.lang) || "en", consentAt:serverTimestamp(), createdAt:serverTimestamp()});
+      await KDA.reload();
+    },
+    async login(contact, password){
+      const l = KDA.login(contact); if(!l) throw Object.assign(new Error("contact"), {code:"kd/contact"});
+      await signInWithEmailAndPassword(auth, l.email, password);
+    },
+    async reset(contact){
+      const l = KDA.login(contact); if(!l || l.kind !== "email") throw Object.assign(new Error("contact"), {code:"kd/reset-phone"});
+      await sendPasswordResetEmail(auth, l.email);
+    }
+  },
+  /* students/{uid} — the student's card; …/posts — the class reports (photo inside the document, compressed in the browser);
+     …/stars — written only by the master (admin), see firestore.rules */
+  student:{
+    async get(uid){
+      const id = uid || (auth.currentUser && auth.currentUser.uid); if(!id) return null;
+      const s = await getDoc(doc(db, "students", id)); return s.exists() ? Object.assign({id}, s.data()) : null;
+    },
+    async save(p){
+      const u = auth.currentUser; if(!u) throw new Error("auth");
+      const d = {updatedAt:serverTimestamp()};
+      if(p.photo !== undefined) d.photo = String(p.photo).slice(0, 300000);
+      if(p.first !== undefined) d.first = String(p.first).slice(0, 40);
+      if(p.last !== undefined) d.last = String(p.last).slice(0, 40);
+      if(p.motto !== undefined) d.motto = String(p.motto).slice(0, 120);
+      await updateDoc(doc(db, "students", u.uid), d);
+    },
+    async posts(uid){
+      const id = uid || (auth.currentUser && auth.currentUser.uid); if(!id) return [];
+      const q = await getDocs(query(collection(db, "students", id, "posts"), orderBy("at", "desc")));
+      return q.docs.map(d => Object.assign({id:d.id}, d.data()));
+    },
+    async addPost(p){
+      const u = auth.currentUser; if(!u) throw new Error("auth");
+      return (await addDoc(collection(db, "students", u.uid, "posts"), {img:p.img, title:String(p.title || "").slice(0, 80),
+        text:String(p.text || "").slice(0, 500), day:String(p.day || "").slice(0, 10), at:serverTimestamp()})).id;
+    },
+    async removePost(id, uid){ const o = uid || auth.currentUser.uid; await deleteDoc(doc(db, "students", o, "posts", id)); },
+    async stars(uid){
+      const id = uid || (auth.currentUser && auth.currentUser.uid); if(!id) return [];
+      const q = await getDocs(collection(db, "students", id, "stars"));
+      return q.docs.map(d => Object.assign({id:d.id}, d.data())).sort((a, b) => (a.at ? a.at.toMillis() : 0) - (b.at ? b.at.toMillis() : 0));
+    },
+    async all(){ const q = await getDocs(collection(db, "students")); return q.docs.map(d => Object.assign({id:d.id}, d.data())); },
+    async give(uid, note){ await setDoc(doc(db, "students", uid, "stars", Date.now().toString(36)), {at:serverTimestamp(), note:String(note || "").slice(0, 120), by:"admin"}); },
+    async take(uid, id){ await deleteDoc(doc(db, "students", uid, "stars", id)); }
+  },
   kids:{
     async list(){
       const u = auth && auth.currentUser; if(!u) return [];
