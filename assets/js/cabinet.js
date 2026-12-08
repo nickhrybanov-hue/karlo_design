@@ -25,7 +25,8 @@ a_star1:"First star",a_star1_d:"The master gave a star",a_star3:"Three stars",a_
 feed_t:"Class reports",feed_d:"After every class take a photo of your piece and add it here.",feed_add:"Add a report",feed_empty:"No reports yet — add the first piece from a class.",
 p_photo:"Photo of the piece",p_pick:"Choose a photo",p_title:"Class",p_title_ph:"E.g. Night light",p_day:"Date",p_text:"A few words",p_text_ph:"What you made, what was hard, what you liked",
 p_pub:"Publish",p_cancel:"Cancel",p_need:"Choose a photo first.",p_big:"This picture could not be read. Try another photo.",p_busy:"Publishing…",p_del:"Delete the report",p_del_q:"Delete this report?",
-med_alt:"Medallion: {n} of {m} stars",close:"Close",prev:"Previous",next_p:"Next",posts_n:"report|reports",locked:"Not yet"},
+med_alt:"Medallion: {n} of {m} stars",close:"Close",prev:"Previous",next_p:"Next",posts_n:"report|reports",locked:"Not yet",
+fx_star:"A new star from the master!",fx_stars:"{n} new stars from the master!",fx_lv:"Level {n}! The medallion is full — well done!",fx_ach:"New achievement: {a}",fx_hi:"Welcome back, {n}!",fx_new:"Welcome to the workshop, {n}!"},
 fi:{cb_kick:"Karlo Workshop · oppilaan kabinetti",cb_h1:"Oma <em>kabinetti</em>",cb_lead:"Tasosi, mestarin tähdet, saavutukset ja syöte kaikesta, mitä olet tehnyt kursseilla.",
 tab_in:"Kirjaudu",tab_join:"Ryhdy oppilaaksi",f_first:"Etunimi",f_last:"Sukunimi",f_contact:"Sähköposti tai puhelin",f_contact_ph:"nimi@mail.com tai +358 40 …",f_pw:"Salasana",f_pw2:"Toista salasana",
 f_pw_hint:"Vähintään 6 merkkiä.",f_consent:"Hyväksyn, että Karlo_design säilyttää nimeni, yhteystietoni ja kuvani Workshop-kabinettia varten (<a class=\"lnk\" href=\"privacy.html\">tietosuoja</a>). Alle 15-vuotiaan oppilaan rekisteröi huoltaja.",
@@ -41,7 +42,8 @@ a_star1:"Ensimmäinen tähti",a_star1_d:"Mestari antoi tähden",a_star3:"Kolme t
 feed_t:"Kurssiraportit",feed_d:"Ota jokaisen kurssin jälkeen kuva työstäsi ja lisää se tänne.",feed_add:"Lisää raportti",feed_empty:"Ei vielä raportteja — lisää ensimmäinen työ kurssilta.",
 p_photo:"Kuva työstä",p_pick:"Valitse kuva",p_title:"Kurssi",p_title_ph:"Esim. Yövalo",p_day:"Päivä",p_text:"Muutama sana",p_text_ph:"Mitä teit, mikä oli vaikeaa, mistä pidit",
 p_pub:"Julkaise",p_cancel:"Peruuta",p_need:"Valitse ensin kuva.",p_big:"Kuvaa ei voitu lukea. Kokeile toista kuvaa.",p_busy:"Julkaistaan…",p_del:"Poista raportti",p_del_q:"Poistetaanko tämä raportti?",
-med_alt:"Mitali: {n}/{m} tähteä",close:"Sulje",prev:"Edellinen",next_p:"Seuraava",posts_n:"raportti|raporttia",locked:"Ei vielä"},
+med_alt:"Mitali: {n}/{m} tähteä",close:"Sulje",prev:"Edellinen",next_p:"Seuraava",posts_n:"raportti|raporttia",locked:"Ei vielä",
+fx_star:"Uusi tähti mestarilta!",fx_stars:"{n} uutta tähteä mestarilta!",fx_lv:"Taso {n}! Mitali on täynnä — hienoa!",fx_ach:"Uusi saavutus: {a}",fx_hi:"Tervetuloa takaisin, {n}!",fx_new:"Tervetuloa työpajaan, {n}!"},
 ru:{cb_kick:"Karlo Workshop · кабинет ученика",cb_h1:"Мой <em>кабинет</em>",cb_lead:"Твой уровень, звёзды от мастера, достижения и лента всего, что ты сделал на мастер-классах.",
 tab_in:"Войти в кабинет",tab_join:"Стать учеником",f_first:"Имя",f_last:"Фамилия",f_contact:"Почта или телефон",f_contact_ph:"name@mail.com или +358 40 …",f_pw:"Пароль",f_pw2:"Повторите пароль",
 f_pw_hint:"Не меньше 6 символов.",f_consent:"Я согласен(на), что Karlo_design хранит моё имя, контакт и фотографии для кабинета Workshop (<a class=\"lnk\" href=\"privacy.html\">конфиденциальность</a>). Ученика младше 15 лет регистрирует родитель.",
@@ -57,7 +59,8 @@ a_star1:"Первая звезда",a_star1_d:"Мастер поставил з�
 feed_t:"Отчёты с мастер-классов",feed_d:"После каждого мастер-класса сфотографируй своё изделие и добавь сюда.",feed_add:"Добавить отчёт",feed_empty:"Пока нет отчётов — добавь первое изделие с занятия.",
 p_photo:"Фото изделия",p_pick:"Выбрать фото",p_title:"Мастер-класс",p_title_ph:"Например, Ночник",p_day:"Дата",p_text:"Пара слов",p_text_ph:"Что сделал, что было сложно, что понравилось",
 p_pub:"Опубликовать",p_cancel:"Отмена",p_need:"Сначала выберите фото.",p_big:"Не получилось прочитать картинку. Попробуйте другое фото.",p_busy:"Публикуем…",p_del:"Удалить отчёт",p_del_q:"Удалить этот отчёт?",
-med_alt:"Медальон: {n} из {m} звёзд",close:"Закрыть",prev:"Предыдущий",next_p:"Следующий",posts_n:"отчёт|отчёта|отчётов",locked:"Пока нет"},
+med_alt:"Медальон: {n} из {m} звёзд",close:"Закрыть",prev:"Предыдущий",next_p:"Следующий",posts_n:"отчёт|отчёта|отчётов",locked:"Пока нет",
+fx_star:"Новая звезда от мастера!",fx_stars:"Новых звёзд от мастера: {n}!",fx_lv:"Уровень {n}! Медальон собран — молодец!",fx_ach:"Новое достижение: {a}",fx_hi:"С возвращением, {n}!",fx_new:"Добро пожаловать в мастерскую, {n}!"},
 uk:{cb_kick:"Karlo Workshop · кабінет учня",cb_h1:"Мій <em>кабінет</em>",cb_lead:"Твій рівень, зірки від майстра, досягнення і стрічка всього, що ти зробив на майстер-класах.",
 tab_in:"Увійти в кабінет",tab_join:"Стати учнем",f_first:"Ім'я",f_last:"Прізвище",f_contact:"Пошта або телефон",f_contact_ph:"name@mail.com або +358 40 …",f_pw:"Пароль",f_pw2:"Повторіть пароль",
 f_pw_hint:"Не менше 6 символів.",f_consent:"Я погоджуюсь, що Karlo_design зберігає моє ім'я, контакт і фотографії для кабінету Workshop (<a class=\"lnk\" href=\"privacy.html\">конфіденційність</a>). Учня до 15 років реєструє батько чи мати.",
@@ -73,7 +76,8 @@ a_star1:"Перша зірка",a_star1_d:"Майстер поставив зі�
 feed_t:"Звіти з майстер-класів",feed_d:"Після кожного майстер-класу сфотографуй свій виріб і додай сюди.",feed_add:"Додати звіт",feed_empty:"Поки немає звітів — додай перший виріб із заняття.",
 p_photo:"Фото виробу",p_pick:"Вибрати фото",p_title:"Майстер-клас",p_title_ph:"Наприклад, Нічник",p_day:"Дата",p_text:"Кілька слів",p_text_ph:"Що зробив, що було складно, що сподобалось",
 p_pub:"Опублікувати",p_cancel:"Скасувати",p_need:"Спершу виберіть фото.",p_big:"Не вдалося прочитати зображення. Спробуйте інше фото.",p_busy:"Публікуємо…",p_del:"Видалити звіт",p_del_q:"Видалити цей звіт?",
-med_alt:"Медальйон: {n} з {m} зірок",close:"Закрити",prev:"Попередній",next_p:"Наступний",posts_n:"звіт|звіти|звітів",locked:"Поки ні"}
+med_alt:"Медальйон: {n} з {m} зірок",close:"Закрити",prev:"Попередній",next_p:"Наступний",posts_n:"звіт|звіти|звітів",locked:"Поки ні",
+fx_star:"Нова зірка від майстра!",fx_stars:"Нових зірок від майстра: {n}!",fx_lv:"Рівень {n}! Медальйон зібрано — молодець!",fx_ach:"Нове досягнення: {a}",fx_hi:"З поверненням, {n}!",fx_new:"Ласкаво просимо до майстерні, {n}!"}
 };
 KD.page(D);
 const t = k => KD.t(k), esc = KD.esc;
@@ -90,6 +94,42 @@ const ACH = [
   {k:"lvl2", ok:() => stars.length >= PER_LEVEL, ic:"M12 2a7 7 0 1 1 0 14 7 7 0 0 1 0-14zM8 15l-2 7 6-3 6 3-2-7"},
   {k:"post10", ok:() => posts.length >= 10, ic:"M3 21l6-6M14 4l6 6-9 9H5v-6z"}
 ];
+
+/* ---------- small celebrations (look: fx-learn.css): a welcome, a new star, a new level, a new achievement ---------- */
+const calm = () => KD.reduce.matches;
+const toastEl = document.createElement("div"); toastEl.className = "fx-toast"; toastEl.setAttribute("role", "status"); document.body.appendChild(toastEl);
+let toastQ = [], toastT = 0;
+function toast(list){
+  toastQ = toastQ.concat(list); if(toastT || !toastQ.length) return;
+  const next = () => {
+    if(!toastQ.length){ toastEl.classList.remove("in"); toastT = 0; return; }
+    toastEl.innerHTML = `<i aria-hidden="true">★</i><span>${esc(toastQ.shift())}</span>`;
+    toastEl.classList.remove("in"); void toastEl.offsetWidth; toastEl.classList.add("in");
+    toastT = setTimeout(next, 3200);
+  };
+  next();
+}
+let wasOut = false, joined = false, fx = {fresh:0, ach:[], up:false}, lastMed = [0, 1, 0];
+/* what is new since this device last showed the card: kept per student in this browser; the first visit only remembers */
+function celebrate(){
+  const u = (B().user && B().user.uid) || me.uid || "", key = "kd_cb_seen_" + u, ok = ACH.filter(a => a.ok()).map(a => a.k);
+  let seen = null; try{ seen = JSON.parse(localStorage.getItem(key) || "null"); localStorage.setItem(key, JSON.stringify({s:stars.length, a:ok})); }catch(e){}
+  const q = []; fx = {fresh:0, ach:[], up:false};
+  if(wasOut && me.first) q.push(fill(t(joined ? "fx_new" : "fx_hi"), {n:me.first}));
+  wasOut = joined = false;
+  if(seen){
+    const d = stars.length - (seen.s || 0);
+    if(d > 0){
+      q.push(d > 1 ? fill(t("fx_stars"), {n:d}) : t("fx_star"));
+      fx.up = Math.floor(stars.length / PER_LEVEL) > Math.floor((seen.s || 0) / PER_LEVEL);
+      if(fx.up) q.push(fill(t("fx_lv"), {n:1 + Math.floor(stars.length / PER_LEVEL)}));
+      fx.fresh = Math.min(d, stars.length % PER_LEVEL);
+    }
+    fx.ach = ok.filter(k => !(seen.a || []).includes(k));
+    fx.ach.forEach(k => q.push(fill(t("fx_ach"), {a:t("a_" + k)})));
+  }
+  if(q.length) setTimeout(() => toast(q), calm() ? 0 : 500);
+}
 
 /* ---------- views ---------- */
 function show(v){ ["cbOff", "cbWait", "cbAuth", "cbCard"].forEach(id => { $("#" + id).hidden = id !== v; }); }
@@ -113,14 +153,14 @@ function errText(e){
 async function route(){
   if(!B()){ show("cbWait"); return; }
   if(!B().configured){ show("cbOff"); return; }
-  if(!B().user){ show("cbAuth"); tab(location.hash === "#join" ? "join" : "in"); return; }
+  if(!B().user){ wasOut = true; show("cbAuth"); tab(location.hash === "#join" ? "join" : "in"); return; }
   show("cbWait");
   try{
     me = await B().student.get();
     if(!me){ show("cbAuth"); tab("join"); joinForSignedIn(); return; }
     [posts, stars] = await Promise.all([B().student.posts(), B().student.stars()]);
   }catch(e){ show("cbAuth"); msg(esc(errText(e))); return; }
-  renderCard(); show("cbCard");
+  celebrate(); renderCard(); show("cbCard");
   master();
   if(location.hash) history.replaceState(null, "", location.pathname + location.search);
 }
@@ -163,27 +203,34 @@ $("#cbJoin").addEventListener("submit", async e => {
       const {doc, setDoc, serverTimestamp} = KDA.fs;   /* Firebase only: a shop account without a student card */
       await setDoc(doc(KDA.db(), "students", KDA.user.uid), {first:v("first").slice(0, 40), last:v("last").slice(0, 40),
         contact:(KDA.user.email || "").slice(0, 80), kind:"email", photo:"", lang:KD.lang || "en", consentAt:serverTimestamp(), createdAt:serverTimestamp()});
-      await route();
-    }else await B().pw.join(v("contact"), f.elements.pw.value, v("first"), v("last"));
+      joined = true; await route();
+    }else{ joined = true; await B().pw.join(v("contact"), f.elements.pw.value, v("first"), v("last")); }
   }catch(err){ msg(esc(errText(err))); }
   busy = false; f.querySelector("button[type=submit]").disabled = false;
 });
 $("#cbOut").addEventListener("click", () => B().signOut());
 
 /* ---------- the card ---------- */
-function medallion(n, level){
-  const R = 80, slots = [];
+/* fresh = how many of the n stars are new since the last visit: they come in last, with a ring and rays */
+function medallion(n, level, fresh){
+  const R = 80, slots = [], fxs = []; fresh = calm() ? 0 : fresh || 0;
   for(let i = 0; i < PER_LEVEL; i++){
-    const a = -Math.PI / 2 + i * Math.PI * 2 / PER_LEVEL, x = Math.cos(a) * 62, y = Math.sin(a) * 62, on = i < n;
+    const a = -Math.PI / 2 + i * Math.PI * 2 / PER_LEVEL, x = Math.cos(a) * 62, y = Math.sin(a) * 62, on = i < n, nu = on && i >= n - fresh;
     const pts = []; for(let j = 0; j < 10; j++){ const r = j % 2 ? 4.6 : 10.5, b = -Math.PI / 2 + j * Math.PI / 5; pts.push((x + Math.cos(b) * r).toFixed(1) + "," + (y + Math.sin(b) * r).toFixed(1)); }
-    slots.push(`<polygon class="${on ? "on" : ""}" points="${pts.join(" ")}" style="--d:${(i * .07).toFixed(2)}s"/>`);
+    const d = nu ? (n - fresh) * .07 + .6 + (i - n + fresh) * .35 : i * .07;
+    slots.push(`<polygon class="${on ? "on" : ""}${nu ? " fresh" : ""}${i === n ? " nx" : ""}" points="${pts.join(" ")}" style="--d:${d.toFixed(2)}s"/>`);
+    if(nu) fxs.push(`<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})" style="--d:${(d + .25).toFixed(2)}s"><circle class="fx-ring" r="11"/><g class="fx-rays">${
+      Array.from({length:8}, (_, j) => { const c = Math.cos(j * Math.PI / 4), s = Math.sin(j * Math.PI / 4); return `<line x1="${(c * 14).toFixed(1)}" y1="${(s * 14).toFixed(1)}" x2="${(c * 20).toFixed(1)}" y2="${(s * 20).toFixed(1)}"/>`; }).join("")}</g></g>`);
   }
   return `<svg viewBox="-100 -100 200 200" role="img" aria-label="${esc(fill(t("med_alt"), {n, m:PER_LEVEL}))}">
-    <defs><radialGradient id="cbMg" cx="-.3" cy="-.4" r="1.2"><stop offset="0" stop-color="#d9b27a"/><stop offset=".7" stop-color="#9c6b3c"/><stop offset="1" stop-color="#6e4724"/></radialGradient></defs>
+    <defs><radialGradient id="cbMg" cx="-.3" cy="-.4" r="1.2"><stop offset="0" stop-color="#d9b27a"/><stop offset=".7" stop-color="#9c6b3c"/><stop offset="1" stop-color="#6e4724"/></radialGradient>
+    <linearGradient id="cbSh"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff6dc" stop-opacity=".38"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+    <clipPath id="cbClip"><circle r="${R + 12}"/></clipPath></defs>
     <circle r="${R + 12}" fill="url(#cbMg)"/><circle r="${R + 12}" fill="none" stroke="#3b2414" stroke-width="1.4"/>
     <circle r="40" fill="#e6cfa2"/><circle r="40" fill="none" stroke="#7a5230" stroke-width="1"/>
     <text y="-2" text-anchor="middle" class="cb-ml">L${level}</text><text y="18" text-anchor="middle" class="cb-ms">Papa Karlo</text>
-    <circle cy="-${R + 2}" r="5" fill="#16110c"/>${slots.join("")}</svg>`;
+    <circle cy="-${R + 2}" r="5" fill="#16110c"/>${slots.join("")}${fxs.join("")}
+    <g clip-path="url(#cbClip)" aria-hidden="true"><g transform="rotate(22)"><rect class="fx-sheen" x="-30" y="-130" width="44" height="260" fill="url(#cbSh)"/></g></g></svg>`;
 }
 const when = ts => { const d = ts && ts.toDate ? ts.toDate() : (ts ? new Date(ts) : null); return d ? d.toLocaleDateString(KD.lang === "uk" ? "uk-UA" : KD.lang || "en", {day:"numeric", month:"long", year:"numeric"}) : "—"; };
 function renderCard(){
@@ -193,19 +240,25 @@ function renderCard(){
   $("#cbAvaBtn span").textContent = t(me.photo ? "photo_ch" : "photo_add");
   $("#cbName").textContent = name;
   $("#cbLv").textContent = fill(t("lv_short"), {n:level});
-  $("#cbStars").innerHTML = Array.from({length:5}, (_, i) => `<i class="${i < Math.min(5, inLv) ? "on" : ""}" aria-hidden="true">★</i>`).join("");
+  $("#cbStars").innerHTML = Array.from({length:5}, (_, i) => `<i class="${i < Math.min(5, inLv) ? "on" : ""}" style="--i:${i}" aria-hidden="true">★</i>`).join("");
   $("#cbStarsN").textContent = n;
   $("#cbMotto").value = me.motto || "";
-  $("#cbMed").innerHTML = medallion(inLv, level);
-  $("#cbBar").style.setProperty("--p", (inLv / PER_LEVEL * 100).toFixed(1) + "%");
+  lastMed = [inLv, level, fx.fresh];
+  $("#cbMed").innerHTML = medallion(...lastMed);
+  /* the bar fills from empty each time the card is drawn */
+  const bar = $("#cbBar"), p = (inLv / PER_LEVEL * 100).toFixed(1) + "%";
+  if(calm()) bar.style.setProperty("--p", p);
+  else{ bar.style.setProperty("--p", "0%"); requestAnimationFrame(() => requestAnimationFrame(() => bar.style.setProperty("--p", p))); }
+  $("#cbLv").classList.toggle("up", fx.up && !calm());
   $("#cbNext").textContent = fill(t("next"), {n:left, l:level + 1});
   $("#cbStats").innerHTML = [[t("lvl"), "L" + level], [t("stars"), n], [t("classes"), posts.length], [t("since"), when(me.createdAt)]]
     .map(([k, v]) => `<div><small>${esc(k)}</small><b>${esc(String(v))}</b></div>`).join("");
-  $("#cbAch").innerHTML = ACH.map(a => { const ok = a.ok(); return `<li class="${ok ? "ok" : ""}" title="${esc(ok ? t("a_" + a.k + "_d") : t("locked") + " · " + t("a_" + a.k + "_d"))}">
+  $("#cbAch").innerHTML = ACH.map((a, i) => { const ok = a.ok(); return `<li class="${ok ? "ok" : ""}${ok && fx.ach.includes(a.k) && !calm() ? " fresh" : ""}" style="--i:${i}" title="${esc(ok ? t("a_" + a.k + "_d") : t("locked") + " · " + t("a_" + a.k + "_d"))}">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="${a.ic}"/></svg><b>${esc(t("a_" + a.k))}</b><small>${esc(t("a_" + a.k + "_d"))}</small></li>`; }).join("");
   const fm = t("posts_n").split("|"), pr = new Intl.PluralRules(KD.lang || "en").select(posts.length);
   $("#cbPostsN").textContent = posts.length + " " + (fm.length === 3 ? fm[pr === "one" ? 0 : pr === "few" ? 1 : 2] : fm[pr === "one" ? 0 : 1]);
   renderFeed();
+  fx = {fresh:0, ach:[], up:false};
 }
 /* ---------- the master (Karlo Core only): students, stars, passwords, the state of every core ---------- */
 let studs = [];
@@ -233,7 +286,7 @@ $("#cbMaster").addEventListener("click", async e => {
 });
 function renderFeed(){
   const add = `<button type="button" class="cb-tile cb-add" id="cbAddTile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>${esc(t("feed_add"))}</span></button>`;
-  $("#cbGrid").innerHTML = add + posts.map((p, i) => `<button type="button" class="cb-tile" data-post="${i}" aria-label="${esc(p.title || when(p.at))}"><img src="${esc(p.img)}" alt="" loading="lazy" decoding="async"></button>`).join("");
+  $("#cbGrid").innerHTML = add + posts.map((p, i) => `<button type="button" class="cb-tile" style="--i:${i + 1}" data-post="${i}" aria-label="${esc(p.title || when(p.at))}"><img src="${esc(p.img)}" alt="" loading="lazy" decoding="async"></button>`).join("");
   $("#cbEmpty").hidden = posts.length > 0;
 }
 
@@ -260,7 +313,7 @@ function shrink(im, max, square, limit){
 }
 $("#cbAvaFile").addEventListener("change", async e => {
   const f = e.target.files[0]; e.target.value = ""; if(!f) return;
-  try{ const d = shrink(await readImg(f), 320, true, 120000); if(!d) throw 0; await B().student.save({photo:d}); me.photo = d; renderCard(); }
+  try{ const d = shrink(await readImg(f), 320, true, 120000); if(!d) throw 0; await B().student.save({photo:d}); me.photo = d; celebrate(); renderCard(); }
   catch(err){ alert(t("p_big")); }
 });
 $("#cbMottoF").addEventListener("submit", async e => {
@@ -294,7 +347,7 @@ $("#cbNewF").addEventListener("submit", async e => {
   const f = e.target; busy = true; const b = f.querySelector("button[type=submit]"); b.disabled = true; $("#cbNewMsg").textContent = t("p_busy");
   try{
     await B().student.addPost({img:pick, title:f.elements.title.value.trim(), text:f.elements.text.value.trim(), day:f.elements.day.value});
-    posts = await B().student.posts(); dlg.close(); renderCard();
+    posts = await B().student.posts(); dlg.close(); celebrate(); renderCard();
   }catch(err){ $("#cbNewMsg").textContent = errText(err); }
   busy = false; b.disabled = false;
 });
@@ -322,7 +375,7 @@ vd.addEventListener("touchend", e => { if(sx0 === null) return; const d = e.chan
 $("#cbVDel").addEventListener("click", async () => {
   if(!confirm(t("p_del_q"))) return;
   const p = posts[cur];
-  try{ await B().student.removePost(p.id); posts.splice(cur, 1); vd.close(); renderCard(); }catch(err){ alert(errText(err)); }
+  try{ await B().student.removePost(p.id); posts.splice(cur, 1); vd.close(); celebrate(); renderCard(); }catch(err){ alert(errText(err)); }
 });
 [dlg, vd].forEach(d => d.addEventListener("click", e => { if(e.target === d) d.close(); }));
 
@@ -332,4 +385,9 @@ document.addEventListener("kdc:change", route);
 KD.onLang(() => { if(me && !$("#cbCard").hidden) renderCard(); });
 show("cbWait");
 if(B() && B().ready) B().ready.then(route);
+/* on a phone the medallion is below the fold: its stars come in when it is first seen */
+if(!calm() && "IntersectionObserver" in window){
+  const io = new IntersectionObserver(es => es.forEach(e => { if(e.isIntersecting && me){ io.unobserve(e.target); e.target.innerHTML = medallion(...lastMed); } }), {rootMargin:"0px 0px -12% 0px"});
+  io.observe($("#cbMed"));
+}
 })();
