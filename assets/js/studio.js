@@ -312,11 +312,14 @@ $("#stProg").addEventListener("keydown", e => {
 /* ---------- the builders ---------- */
 let kindNow = "lamp", P = STM.defaults("lamp"), model = null, editing = null;
 const KINDS = STM.KINDS;
+/* the studio works only with 3 mm plywood: the thickness choice is gone, old 2 mm designs open as 3 mm */
+for(const k in KINDS) if(KINDS[k].ply) KINDS[k].ply = ["3"];
 const OPT = {scene:"sc_", wood:"wd_", wheel:"wd_", light:"lt_", type:"ty_", wheels:"wh_", rims:"rm_", style:"sy_", ply:"pl_"};
 function controls(){
   const K = KINDS[kindNow], box = $("#stCtl");
   box.innerHTML = Object.keys(K).map(k => {
     const v = K[k];
+    if(typeof v[0] !== "number" && v.length < 2) return "";   /* nothing to choose */
     if(typeof v[0] === "number"){
       const step = v[3] || 1;
       return `<label class="st-f st-r" data-f="${k}"><span>${esc(t(k === sizeKey(kindNow) ? "o_size" : "o_" + k))} <output>${P[k]}</output></span><input type="range" name="${k}" min="${v[0]}" max="${v[1]}" step="${step}" value="${P[k]}"></label>`;

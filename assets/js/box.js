@@ -1040,7 +1040,7 @@ function buildOptions(){
     `<label class="kc-opt">${radio("form", k, S.form)}<span class="box"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="${d}"/></svg><span data-i18n="f_${k}"></span></span></label>`).join("");
   $("#bxDrs").innerHTML = [2, 3].map(v =>
     `<label class="kc-opt bx-pos">${radio("drawers", String(v), String(S.drawers))}<span class="box"><span data-i18n="dr${v}"></span></span></label>`).join("");
-  $("#bxPly").innerHTML = [2, 3].map(v =>
+  $("#bxPly").innerHTML = [3].map(v =>
     `<label class="kc-opt bx-ply">${radio("t", String(v), String(S.t))}<span class="box"><i style="height:${v * 3}px"></i><span data-i18n="ply${v}"></span></span></label>`).join("");
   $("#bxWoods").innerHTML = Object.keys(WOODS).map(k =>
     `<label class="kc-opt kc-wood">${radio("wood", k, S.wood)}<span class="box"><i class="sw sw-${k}"></i><span data-i18n="w_${k}"></span></span></label>`).join("");
@@ -1539,7 +1539,7 @@ setTimeout(() => Object.keys(FONTS).forEach(k => loadFont(k).catch(() => {})), 1
 /* for testing from the console */
 window.BX = {svg:() => current && laserSVG(current.M), plan:() => current && planSVG(current.M), png:() => current && pngData(),
   state:S, model:() => current && current.M, params, cparams, buildParts, chestParts, lidArt, PATTERNS, CORNER, FULL, offsetPoly, layout, setView, setCount,
-  set:(o) => { Object.assign(S, o); applyType(); compInputs(); if(view === "in") renderInside(); return update(); }};
+  set:(o) => { Object.assign(S, o); S.t = 3; applyType(); compInputs(); if(view === "in") renderInside(); return update(); }};
 })();
 
 /* builders polish (assets/css/fx-make.css): a short pulse on the option just chosen, numbers that tick
