@@ -22,7 +22,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Manrope:wght@400;500;600&family=Great+Vibes&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/site.css?v=cb1">
+<link rel="stylesheet" href="assets/css/site.css?v=ar1">
 <link rel="stylesheet" href="assets/css/karlo-ai.css?v=st2">
 <script>document.documentElement.classList.add("js")</script>
 </head>
@@ -212,7 +212,20 @@
   </div>
 </footer>
 
-<script src="assets/js/site.js?v=cb1" defer></script>
+<aside class="cbt" id="cbt">
+  <button type="button" class="cbt-btn" id="cbtBtn" aria-expanded="false" aria-controls="cbtPop">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="6"/><path d="M12 5.6l1 2.1 2.3.3-1.7 1.6.4 2.3-2-1.1-2 1.1.4-2.3-1.7-1.6 2.3-.3zM8.5 14l-1.8 7 5.3-2.6 5.3 2.6-1.8-7"/></svg>
+    <span data-i18n="n_cb_tab">My achievements</span>
+  </button>
+  <div class="cbt-pop" id="cbtPop" hidden>
+    <b data-i18n="n_cb_tab">My achievements</b>
+    <small data-i18n="n_cb_tab_d"></small>
+    <a class="btn pri" href="cabinet.html#login"><span data-i18n="n_cb_in">Sign in to the cabinet</span><span class="ar"></span></a>
+    <a class="btn" href="cabinet.html#join"><span data-i18n="n_cb_join">Become a student</span><span class="ar"></span></a>
+  </div>
+</aside>
+<script src="assets/js/site.js?v=ar1" defer></script>
+<script src="assets/js/cabtab.js?v=ar1" defer></script>
 <script src="assets/js/joymenu.js?v=st11" defer></script>
 <script src="assets/js/home.js?v=st2" defer></script>
 <script src="assets/js/knob.js?v=st2" defer></script>

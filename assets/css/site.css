@@ -2188,3 +2188,22 @@ html:not(.kh-master) .kh-master-only{display:none}
 }
 @media (max-width:480px){.cb-idrow{grid-template-columns:1fr;justify-items:center;text-align:center}.cb-lvrow,.cb-motto{justify-content:center;margin-inline:auto}.cb-bar{margin-inline:auto}}
 @media (prefers-reduced-motion:reduce){.cb-med polygon.on{animation:none}}
+/* admin: the archive tab */
+.ad-arc{max-width:720px}.ad-arc .ad-n{font-size:14px;line-height:1.6}
+.ad-arc-last{margin:0 0 14px;font-size:15px;color:var(--ww)}.ad-arc-last.warn{color:#ffb27a}
+/* Workshop: side tab «My achievements» → the student's cabinet */
+.cbt{position:fixed;left:0;top:50%;z-index:95;transform:translate(-110%,-50%);transition:transform .8s var(--ease)}
+.cbt.in{transform:translate(0,-50%)}
+.cbt-btn{display:flex;flex-direction:column;align-items:center;gap:10px;padding:16px 10px 18px;border:1px solid rgba(217,164,65,.5);border-left:0;border-radius:0 16px 16px 0;
+  background:linear-gradient(180deg,rgba(29,25,21,.94),rgba(21,18,15,.94));backdrop-filter:blur(8px);color:var(--ww);cursor:pointer;box-shadow:6px 10px 30px -12px rgba(0,0,0,.8);transition:background .3s,padding .3s}
+.cbt-btn svg{width:26px;height:26px;fill:none;stroke:var(--gold);stroke-width:1.4;stroke-linejoin:round;animation:cbtGlow 3.2s ease-in-out infinite}
+.cbt-btn span{writing-mode:vertical-rl;transform:rotate(180deg);font:600 10.5px/1 var(--fb);letter-spacing:.2em;text-transform:uppercase;white-space:nowrap}
+.cbt-btn:hover,.cbt.open .cbt-btn{padding-left:16px;background:linear-gradient(180deg,#2a2017,#1d1711)}
+@keyframes cbtGlow{0%,100%{filter:drop-shadow(0 0 0 rgba(217,164,65,0))}50%{filter:drop-shadow(0 0 6px rgba(217,164,65,.8))}}
+.cbt-pop{position:absolute;left:calc(100% + 12px);top:50%;transform:translateY(-50%);width:min(290px,calc(100vw - 80px));display:flex;flex-direction:column;gap:10px;padding:20px;
+  border:1px solid rgba(217,164,65,.45);border-radius:18px;background:var(--wb);box-shadow:0 24px 60px -20px rgba(0,0,0,.9);animation:cbtPop .35s var(--ease)}
+.cbt-pop b{font:400 24px/1.1 var(--fd);color:var(--ww)}.cbt-pop small{color:var(--gray);font-size:13px;line-height:1.45;margin-bottom:6px}
+.cbt-pop .btn{min-height:48px;padding:0 20px;font-size:11px;justify-content:space-between}
+@keyframes cbtPop{from{opacity:0;transform:translate(-8px,-50%)}}
+@media (max-width:600px){.cbt-btn{padding:12px 7px 14px;gap:8px}.cbt-btn svg{width:22px;height:22px}.cbt-btn span{font-size:9.5px}}
+@media (prefers-reduced-motion:reduce){.cbt,.cbt-btn svg,.cbt-pop{transition:none;animation:none}}

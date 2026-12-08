@@ -2,15 +2,18 @@ rules_version = '2';
 // Karlo_design: accounts, certificates, games, orders.
 // Everything that gives a discount (certificates, plays, orders) is written only by Cloud Functions (functions/index.js).
 // The owner is an admin when a document admins/{uid} exists (create it by hand in the Firebase console).
+// restore(): the admin may put back documents from the «Karlo archive» (admin.html) — only new ones, never overwriting.
 service cloud.firestore {
   match /databases/{database}/documents {
     function signedIn() { return request.auth != null; }
     function me(uid) { return signedIn() && request.auth.uid == uid; }
     function admin() { return signedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)); }
     function str(v, n) { return v is string && v.size() <= n; }
+    function restore() { return admin() && resource == null; }
 
     // the profile: the person edits it; consent is required to create it
     match /users/{uid} {
+      allow create: if restore();
       allow read: if me(uid) || admin();
       allow create: if me(uid)
         && request.resource.data.keys().hasOnly(['name', 'phone', 'email', 'address', 'lang', 'consentAt', 'createdAt', 'updatedAt'])
@@ -25,6 +28,7 @@ service cloud.firestore {
     // Workshop studio: the parent keeps the children's profiles (a nickname and age only);
     // the stars for the classes are given by the master (admin) — nobody can award themselves
     match /users/{uid}/kids/{kid} {
+      allow create: if restore();
       allow read: if me(uid) || admin();
       allow create, update: if me(uid)
         && request.resource.data.keys().hasOnly(['nick', 'age', 'progress', 'gone', 'updatedAt'])
@@ -32,6 +36,7 @@ service cloud.firestore {
         && request.resource.data.progress is map && request.resource.data.progress.size() <= 12;
       allow delete: if false;
       match /stars/{id} {
+        allow create: if restore();
         allow read: if me(uid) || admin();
         allow create: if admin() && request.resource.data.keys().hasOnly(['at', 'work', 'by', 'note'])
           && str(request.resource.data.get('work', ''), 24) && str(request.resource.data.get('note', ''), 120);
@@ -42,6 +47,7 @@ service cloud.firestore {
     // Workshop students (cabinet.html): the student keeps their card and the feed of class reports;
     // the stars and the level come only from the master (admin)
     match /students/{uid} {
+      allow create: if restore();
       allow read: if me(uid) || admin();
       allow list: if admin();
       allow create: if me(uid)
@@ -55,6 +61,7 @@ service cloud.firestore {
         && str(request.resource.data.photo, 300000) && str(request.resource.data.get('motto', ''), 120);
       allow delete: if false;
       match /posts/{id} {
+      allow create: if restore();
         allow read: if me(uid) || admin();
         allow create: if me(uid) && request.resource.data.keys().hasOnly(['img', 'title', 'text', 'day', 'at'])
           && request.resource.data.img is string && request.resource.data.img.size() < 900000
@@ -65,6 +72,7 @@ service cloud.firestore {
         allow update: if false;
       }
       match /stars/{id} {
+        allow create: if restore();
         allow read: if me(uid) || admin();
         allow create: if admin() && request.resource.data.keys().hasOnly(['at', 'note', 'by']) && str(request.resource.data.get('note', ''), 120);
         allow delete: if admin();
@@ -72,15 +80,18 @@ service cloud.firestore {
       }
     }
     match /certs/{code} {
+      allow create: if restore();
       allow read: if (signedIn() && resource.data.uid == request.auth.uid) || admin();
       allow update: if admin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'usedOrder', 'usedAt', 'usedBy']);
       allow create, delete: if false;
     }
     match /plays/{id} {
+      allow create: if restore();
       allow read: if (signedIn() && resource.data.uid == request.auth.uid) || admin();
       allow write: if false;
     }
     match /orders/{id} {
+      allow create: if restore();
       allow read: if (signedIn() && resource.data.uid == request.auth.uid) || admin();
       allow update: if admin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'statusAt', 'total']);
       allow create, delete: if false;

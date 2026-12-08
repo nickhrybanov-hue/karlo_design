@@ -225,13 +225,15 @@ function shrink(im, max, square, limit){
   else{ const k = Math.min(1, max / Math.max(w, h)); w = Math.round(w * k); h = Math.round(h * k); }
   const c = document.createElement("canvas"); c.width = w; c.height = h;
   const g = c.getContext("2d"); g.fillStyle = "#15120f"; g.fillRect(0, 0, w, h); g.drawImage(im, sx, sy, sw, sh, 0, 0, w, h);
-  let q = .86, out = c.toDataURL("image/jpeg", q);
-  while(out.length > limit && q > .4){ q -= .08; out = c.toDataURL("image/jpeg", q); }
+  /* WebP is 2–3 times lighter than JPEG at the same look; browsers that cannot write it (old Safari) fall back to JPEG */
+  const type = c.toDataURL("image/webp", .5).startsWith("data:image/webp") ? "image/webp" : "image/jpeg";
+  let q = type === "image/webp" ? .8 : .84, out = c.toDataURL(type, q);
+  while(out.length > limit && q > .4){ q -= .08; out = c.toDataURL(type, q); }
   return out.length > limit ? null : out;
 }
 $("#cbAvaFile").addEventListener("change", async e => {
   const f = e.target.files[0]; e.target.value = ""; if(!f) return;
-  try{ const d = shrink(await readImg(f), 320, true, 290000); if(!d) throw 0; await KDA.student.save({photo:d}); me.photo = d; renderCard(); }
+  try{ const d = shrink(await readImg(f), 320, true, 120000); if(!d) throw 0; await KDA.student.save({photo:d}); me.photo = d; renderCard(); }
   catch(err){ alert(t("p_big")); }
 });
 $("#cbMottoF").addEventListener("submit", async e => {
@@ -255,7 +257,7 @@ $("#cbGrid").addEventListener("click", e => {
 $("#cbFeedAdd").addEventListener("click", openNew);
 $("#cbNewFile").addEventListener("change", async e => {
   const f = e.target.files[0]; if(!f) return;
-  try{ pick = shrink(await readImg(f), 1080, false, 850000); if(!pick) throw 0;
+  try{ pick = shrink(await readImg(f), 1080, false, 400000); if(!pick) throw 0;
     $("#cbPrev").innerHTML = `<img src="${pick}" alt="">`; $("#cbNewMsg").textContent = ""; }
   catch(err){ pick = null; $("#cbNewMsg").textContent = t("p_big"); }
 });

@@ -23,7 +23,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/site.css?v=cb1">
+<link rel="stylesheet" href="assets/css/site.css?v=ar1">
 <script>document.documentElement.classList.add("js")</script>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"WebPage","name":"Karlo_design snake for three","url":"https://nickhrybanov-hue.github.io/karlo_design/admin.html",
@@ -93,7 +93,7 @@
     <p data-v="need" hidden><span data-i18n="need"></span> <a class="lnk" href="account.html" data-i18n="go">Sign in</a></p>
     <p data-v="deny" hidden data-i18n="deny"></p>
     <div data-v="ok" hidden>
-      <nav class="acc-tabs" role="tablist"><button type="button" data-tab="people" aria-selected="true" data-i18n="t_people">Players</button><button type="button" data-tab="orders" data-i18n="t_orders">Orders</button><button type="button" data-tab="ws" data-i18n="t_ws">Workshop</button></nav>
+      <nav class="acc-tabs" role="tablist"><button type="button" data-tab="people" aria-selected="true" data-i18n="t_people">Players</button><button type="button" data-tab="orders" data-i18n="t_orders">Orders</button><button type="button" data-tab="ws" data-i18n="t_ws">Workshop</button><button type="button" data-tab="arc">Архив</button></nav>
       <section data-pane="people">
         <div class="ad-bar">
           <label class="acc-f"><span data-i18n="game">Game</span><select id="adGame"></select></label>
@@ -113,6 +113,17 @@
         <div class="ad-wrap"><table class="ad-t" id="adWs"><thead><tr><th>Ученик</th><th>Возраст</th><th>Родитель</th><th>Звёзды</th><th>Отметки ученика</th><th>Поставить звезду</th></tr></thead><tbody></tbody></table></div>
         <h3 class="ad-n" style="margin-top:28px">Ученики с кабинетом (cabinet.html)</h3>
         <div class="ad-wrap"><table class="ad-t" id="adSt"><thead><tr><th>Ученик</th><th>Контакт</th><th>С нами с</th><th>Уровень</th><th>Звёзды</th><th>Звезда за занятие</th><th></th></tr></thead><tbody></tbody></table></div>
+      </section>
+      <section data-pane="arc" hidden>
+        <div class="ad-arc">
+          <p class="ad-arc-last" id="adArcLast"></p>
+          <p class="ad-n">Один файл со всем, что есть в базе: ученики, их фото и отчёты, звёзды, дети из «Моей мастерской», клиенты, заказы, сертификаты. Файл открывается в любом браузере без интернета. Храните его минимум в двух местах — например, на Google Диске и на компьютере или флешке. Делайте копию раз в месяц и после каждого мастер-класса.</p>
+          <button type="button" class="btn pri" id="adArcMake"><span>Скачать архив</span><span class="ar"></span></button>
+          <h3 class="ad-n" style="margin-top:30px">Восстановить из архива</h3>
+          <p class="ad-n">Возвращает в базу всё, чего в ней нет. Существующие записи не трогаются и не перезаписываются — восстанавливать можно сколько угодно раз.</p>
+          <label class="btn" style="cursor:pointer"><input type="file" id="adArcFile" accept=".html,.json,text/html,application/json" hidden><span>Выбрать файл архива</span></label>
+          <p class="ad-n" id="adArcMsg" role="status" style="margin-top:14px"></p>
+        </div>
       </section>
     </div>
   </div>
@@ -146,11 +157,11 @@
   </div>
 </footer>
 
-<script src="assets/js/site.js?v=cb1" defer></script>
+<script src="assets/js/site.js?v=ar1" defer></script>
 <script src="assets/js/joymenu.js?v=st11" defer></script>
 <script type="module" src="assets/js/kd-account.js?v=cb1"></script>
 <script src="assets/js/vendor/qrcode.js" defer></script>
 <script src="assets/js/cert.js?v=st2" defer></script>
-<script src="assets/js/admin.js?v=cb1" defer></script>
+<script src="assets/js/admin.js?v=ar1" defer></script>
 </body>
 </html>

@@ -137,6 +137,83 @@ $$(".acc-tabs [data-tab]").forEach(b => b.addEventListener("click", () => {
   $$(".acc-tabs [data-tab]").forEach(x => x.setAttribute("aria-selected", x === b));
   $$("[data-pane]").forEach(p => { p.hidden = p.dataset.pane !== b.dataset.tab; });
 }));
+/* ---------- «Karlo archive»: one self-contained file with all the data, and restoring from it ----------
+   The file is HTML: the data sits inside as JSON, archive-view.js shows it without internet.
+   Timestamps are kept as {__ts: milliseconds}. Restoring writes only documents that are missing (rules: restore()). */
+const ARC_KEY = "kd_arc_last";
+const TREE = [["users", [["kids", [["stars", []]]]]], ["students", [["posts", []], ["stars", []]]], ["certs", []], ["plays", []], ["orders", []]];
+function pack(v){
+  if(v && typeof v.toMillis === "function") return {__ts:v.toMillis()};
+  if(Array.isArray(v)) return v.map(pack);
+  if(v && typeof v === "object"){ const o = {}; for(const k in v) o[k] = pack(v[k]); return o; }
+  return v;
+}
+function unpack(v){
+  if(v && typeof v === "object" && !Array.isArray(v) && typeof v.__ts === "number" && Object.keys(v).length === 1) return new Date(v.__ts);
+  if(Array.isArray(v)) return v.map(unpack);
+  if(v && typeof v === "object"){ const o = {}; for(const k in v) o[k] = unpack(v[k]); return o; }
+  return v;
+}
+async function walk(path, sub, out, note){
+  const {collection, getDocs} = KDA.fs, db = KDA.db();
+  const snap = await getDocs(collection(db, ...path));
+  for(const d of snap.docs){
+    out[[...path, d.id].join("/")] = pack(d.data());
+    for(const [name, deeper] of sub) await walk([...path, d.id, name], deeper, out, note);
+  }
+  note(Object.keys(out).length);
+}
+function arcLast(){
+  const t = +localStorage.getItem(ARC_KEY) || 0, el = $("#adArcLast"); if(!el) return;
+  const days = t ? Math.floor((Date.now() - t) / 864e5) : null;
+  el.textContent = t ? `Последний архив: ${new Date(t).toLocaleDateString("ru-RU")} (${days} дн. назад)` : "Архив ещё не скачивали на этом устройстве.";
+  el.classList.toggle("warn", !t || days > 30);
+}
+$("#adArcMake").addEventListener("click", async e => {
+  const b = e.currentTarget, m = $("#adArcMsg"); b.disabled = true;
+  try{
+    const docs = {};
+    for(const [name, sub] of TREE) await walk([name], sub, docs, n => { m.textContent = `Собираем… документов: ${n}`; });
+    const viewer = await (await fetch("assets/js/archive-view.js", {cache:"no-store"})).text();
+    const made = Date.now(), json = JSON.stringify({karlo:"archive", v:1, made, site:location.origin + location.pathname.replace(/[^/]*$/, ""), docs}).replace(/</g, "\\u003c");
+    const html = `<!DOCTYPE html><html lang="ru"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Karlo_design · архив ${new Date(made).toLocaleDateString("ru-RU")}</title>
+<style>body{margin:0;padding:24px;background:#0d0b09;color:#f5f1e9;font:15px/1.5 system-ui,sans-serif}h1{font-weight:400;margin:0}h2{margin:36px 0 12px;color:#d9a441;font-size:14px;letter-spacing:.2em;text-transform:uppercase}
+.m,small{color:#a7a29b}.st{border:1px solid #3a2f24;border-radius:16px;padding:16px;margin:12px 0}.id{display:flex;gap:14px;align-items:center}.ava{width:64px;height:64px;border-radius:50%;object-fit:cover;display:grid;place-items:center;background:#704323;font-size:26px}
+.lv{background:#d9a441;color:#000;border-radius:5px;padding:0 6px;font-weight:700}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px;margin-top:12px}figure{margin:0}figure img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px}
+figcaption{font-size:13px}table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-top:1px solid #2a231c;padding:6px 8px;text-align:left}th{color:#d9a441}</style></head>
+<body><div id="app">Откройте этот файл в браузере.</div><script type="application/json" id="karlo-data">${json}</script><script>${viewer.replace(/<\/script/gi, "<\\/script")}</script></body></html>`;
+    const a = document.createElement("a"), url = URL.createObjectURL(new Blob([html], {type:"text/html"}));
+    a.href = url; a.download = `karlo-archive-${new Date(made).toISOString().slice(0, 10)}.html`; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 5000);
+    localStorage.setItem(ARC_KEY, String(made)); arcLast();
+    m.textContent = `Готово: ${Object.keys(docs).length} документов, ${(html.length / 1048576).toFixed(1)} МБ. Сохраните файл на Google Диск и на компьютер.`;
+  }catch(err){ m.textContent = "Не получилось собрать архив: " + (err.code || err.message); }
+  b.disabled = false;
+});
+$("#adArcFile").addEventListener("change", async e => {
+  const f = e.target.files[0], m = $("#adArcMsg"); e.target.value = ""; if(!f) return;
+  let A;
+  try{
+    const text = await f.text();
+    const raw = /^\s*\{/.test(text) ? text : (new DOMParser().parseFromString(text, "text/html").getElementById("karlo-data") || {}).textContent;
+    A = JSON.parse(raw); if(!A || A.karlo !== "archive" || typeof A.docs !== "object") throw 0;
+  }catch(err){ m.textContent = "Это не файл архива Karlo."; return; }
+  const paths = Object.keys(A.docs).sort((a, b) => a.split("/").length - b.split("/").length);
+  if(!confirm(`Архив от ${new Date(A.made).toLocaleString("ru-RU")}: ${paths.length} документов. Вернуть в базу всё, чего в ней нет?`)) return;
+  const {doc, getDoc, setDoc} = KDA.fs, db = KDA.db();
+  let added = 0, kept = 0, failed = 0;
+  for(let i = 0; i < paths.length; i++){
+    const ref = doc(db, ...paths[i].split("/"));
+    try{
+      if((await getDoc(ref)).exists()) kept++;
+      else{ await setDoc(ref, unpack(A.docs[paths[i]])); added++; }
+    }catch(err){ failed++; console.warn(paths[i], err.code || err); }
+    if(i % 10 === 0) m.textContent = `Восстанавливаем… ${i + 1} из ${paths.length}`;
+  }
+  m.textContent = `Готово. Возвращено: ${added}, уже были: ${kept}` + (failed ? `, не получилось: ${failed} (подробности в консоли браузера)` : "") + ".";
+  load().catch(() => {});
+});
+arcLast();
 document.addEventListener("kda:change", () => {
   if(!KDA.configured || !KDA.user){ view("need"); return; }
   if(!KDA.admin){ view("deny"); return; }
