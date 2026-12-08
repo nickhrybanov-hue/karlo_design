@@ -577,7 +577,23 @@ a.cr-card:hover .cr-img.live img{transform:none}
 .kh-live .fl{inset:7% 8%;filter:drop-shadow(0 18px 24px rgba(0,0,0,.6));animation:khTilt 8s ease-in-out infinite;transform-style:preserve-3d}
 @keyframes crFloat{0%,100%{transform:translateY(0) rotate(-.6deg)}50%{transform:translateY(-9px) rotate(.6deg)}}
 @keyframes khTilt{0%,100%{transform:perspective(900px) rotateY(-6deg) translateY(0)}50%{transform:perspective(900px) rotateY(6deg) translateY(-6px)}}
-@media(prefers-reduced-motion:reduce){.kc-live .kc,.cr-img.live .fl,.cr-img.live::after{animation:none}}
+/* the box: stretches smoothly, snaps narrow, springs back — and the lid turns into shelves */
+.box-live .fl{animation:none}
+.box-live .bx{position:absolute;inset:0;display:block;transform-origin:50% 84%;animation:bxMorph 9s cubic-bezier(.45,0,.25,1) infinite}
+.box-live .bx img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.box-live .bx .bx-open{opacity:0;animation:bxOpen 9s ease-in-out infinite}
+@keyframes bxMorph{
+  0%,16%{transform:scale(1,1)}
+  30%{transform:scale(1.13,.93);animation-timing-function:cubic-bezier(.7,0,.9,.4)}
+  33%{transform:scale(.9,1.07)}
+  38%{transform:scale(1.03,.98)}
+  43%,64%{transform:scale(1,1)}
+  76%{transform:scale(1.13,.93);animation-timing-function:cubic-bezier(.7,0,.9,.4)}
+  79%{transform:scale(.9,1.07)}
+  84%{transform:scale(1.03,.98)}
+  89%,100%{transform:scale(1,1)}}
+@keyframes bxOpen{0%,31%{opacity:0}36%,77%{opacity:1}82%,100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){.kc-live .kc,.cr-img.live .fl,.cr-img.live::after,.box-live .bx,.box-live .bx .bx-open{animation:none}}
 .cr-soon{border-style:dashed}
 .cr-soon .cr-img{display:grid;place-items:center}
 .cr-soon svg{width:30%;fill:none;stroke:rgba(217,164,65,.6);stroke-width:1.2}
