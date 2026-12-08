@@ -540,7 +540,8 @@ window.STM = {
     tree:{style:["balls", "stars", "snow"], H:[120, 240, 180, 10], tiers:[3, 6, 4], wood:["birch", "walnut"], light:["warm", "moon", "rose", "mint"], ply:["3", "2"]}
   },
   defaults(kind){ const K = this.KINDS[kind], o = {}; for(const k in K){ const v = K[k]; o[k] = typeof v[0] === "number" ? v[2] : v[0]; } o.text = ""; return o; },
-  build(kind, o){ return ({lamp, car, moto, dino, plane, tree}[kind] || lamp)(o); },
-  T
+  build(kind, o){ const K = window.STK || {}; return (K[kind] ? K[kind] : ({lamp, car, moto, dino, plane, tree}[kind] || lamp))(o); },
+  T, fire,
+  geo:{arc, circle, rect, rrect, smooth, scale, capsule, star}
 };
 })();

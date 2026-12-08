@@ -160,7 +160,7 @@ function show(model, look){
   const moves = model.moves || {};
   for(const k in moves){
     const mv = moves[k], g = new THREE.Group(); g.position.set(...mv.origin); group.add(g);
-    pivots[k] = Object.assign({cur:0, on:false}, mv, sameModel && keep[k] ? keep[k] : {}, {g, axis:AX[mv.axis || "y"]});
+    pivots[k] = Object.assign({cur:0, on:false}, mv, sameModel && keep[k] ? keep[k] : {}, {g, axis:Array.isArray(mv.axis) ? new THREE.Vector3(...mv.axis).normalize() : AX[mv.axis || "y"]});
   }
   model.parts.forEach(p => {
     const kind = p.mat === "wheel" ? look.wheel || "walnut" : p.mat === "wood2" ? (look.wood === "birch" ? "walnut" : "birch") : look.wood || "birch";
@@ -169,15 +169,23 @@ function show(model, look){
     mesh.castShadow = true; mesh.receiveShadow = true;
     const holder = new THREE.Group(); holder.add(mesh);
     const pv = p.move && pivots[p.move];
-    holder.position.set(...p.pos); if(p.rot) holder.rotation.set(...p.rot);
+    holder.position.set(...p.pos); if(p.rot) holder.rotation.set(p.rot[0], p.rot[1], p.rot[2], p.rotOrder || "XYZ");
     if(pv){ holder.position.sub(pv.g.position); pv.g.add(holder); mesh.userData.move = p.move; }
     else group.add(holder);
   });
+  /* wooden dowels: axles across the model, or rods from a to b (exhausts, posts, handles); a rod may move with a group */
   (model.extras || []).forEach(x => {
-    if(x.type !== "axle") return;
-    const ax = new THREE.Mesh(new THREE.CylinderGeometry(x.r, x.r, x.len, 18), new THREE.MeshStandardMaterial({color:0xd8b27c, roughness:.6}));
-    ax.material.userData.own = true;
-    ax.rotation.x = Math.PI / 2; ax.position.set(x.x, x.y, 0); ax.castShadow = true; group.add(ax);
+    let a, b;
+    if(x.type === "axle"){ a = new THREE.Vector3(x.x, x.y, -x.len / 2); b = new THREE.Vector3(x.x, x.y, x.len / 2); }
+    else if(x.type === "rod"){ a = new THREE.Vector3(...x.a); b = new THREE.Vector3(...x.b); }
+    else return;
+    const len = a.distanceTo(b); if(len < .01) return;
+    const ax = new THREE.Mesh(new THREE.CylinderGeometry(x.r, x.r, len, 18), new THREE.MeshStandardMaterial({color:x.dark ? 0x6b4426 : 0xd8b27c, roughness:.6}));
+    ax.material.userData.own = true; ax.castShadow = true;
+    ax.position.copy(a).add(b).multiplyScalar(.5);
+    ax.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), b.clone().sub(a).normalize());
+    const pv = x.move && pivots[x.move];
+    if(pv){ ax.position.sub(pv.g.position); pv.g.add(ax); ax.userData.move = x.move; } else group.add(ax);
   });
   if(model.light){
     glowLight = new THREE.PointLight(model.light.color, lightOn ? 2.2 : 0, model.size.h * 3, 1.4);
