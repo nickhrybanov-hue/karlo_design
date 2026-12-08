@@ -336,6 +336,7 @@ function tick(now){
 requestAnimationFrame(tick);
 
 window.BX3D = {
+  root(){ return root; },
   show(M, img, wood){
     const key = [M.p.type, M.p.W, M.p.D, M.p.H].join();
     const typeChanged = !model || model.p.type !== M.p.type;

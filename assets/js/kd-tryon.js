@@ -34,9 +34,12 @@ const t = k => ((T[(window.KD && KD.lang) || "en"] || T.en)[k]) || T.en[k];
 const info = () => Object.assign({angles:true, name:"karlo"}, window.KDTryInfo || {});
 
 const css = `
-.kt-btn{position:absolute;right:12px;bottom:12px;z-index:5;display:inline-flex;align-items:center;gap:8px;padding:10px 14px;border-radius:999px;border:1px solid var(--gold,#d9a441);
-  background:rgba(12,10,8,.78);color:var(--gold,#d9a441);font:500 13px/1 var(--fb,system-ui);cursor:pointer;backdrop-filter:blur(6px)}
-.kt-btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6}
+.kt-btn{position:absolute;right:10px;top:10px;z-index:6;display:inline-flex;align-items:center;gap:5px;height:34px;padding:0 11px 0 9px;border-radius:999px;border:1px solid rgba(217,164,65,.75);
+  background:rgba(12,10,8,.62);color:var(--gold,#d9a441);font:600 12px/1 var(--fb,system-ui);letter-spacing:.08em;cursor:pointer;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+#bxStage .bx3-tog{top:104px}
+.kt-btn:hover{background:rgba(12,10,8,.85)}
+.kt-btn svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.6}
+.kt-ar{height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--gold,#d9a441);background:rgba(0,0,0,.4);color:var(--gold,#d9a441);font:600 12px/1 var(--fb,system-ui);cursor:pointer;margin-left:auto;margin-right:8px}
 .kt{position:fixed;inset:0;z-index:1000;background:#000;color:#f3ece2;display:flex;flex-direction:column;font:14px/1.4 var(--fb,system-ui)}
 .kt[hidden]{display:none}
 .kt-view{position:relative;flex:1;overflow:hidden;touch-action:none;background:#111}
@@ -67,10 +70,10 @@ const st = document.createElement("style"); st.textContent = css; document.head.
 /* ---------- the button on the preview ---------- */
 const btn = document.createElement("button");
 btn.type = "button"; btn.className = "kt-btn";
-btn.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V5h3M17 5h3v3M20 16v3h-3M7 19H4v-3"/><rect x="8" y="8" width="8" height="8" rx="1.5"/></svg><span></span>`;
+btn.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V5h3M17 5h3v3M20 16v3h-3M7 19H4v-3"/><path d="M8.5 10.5h7l1.5 3.5H7z"/><circle cx="12" cy="10" r="1"/></svg><span>VR</span>`;
 if(getComputedStyle(stage).position === "static") stage.style.position = "relative";
 stage.appendChild(btn);
-const label = () => { btn.querySelector("span").textContent = t("btn"); };
+const label = () => { btn.title = t("btn"); btn.setAttribute("aria-label", t("btn")); };
 label(); if(window.KD && KD.onLang) KD.onLang(label);
 
 /* ---------- the try-on screen ---------- */
@@ -78,7 +81,7 @@ const box = document.createElement("div");
 box.className = "kt"; box.hidden = true; box.setAttribute("role", "dialog"); box.setAttribute("aria-modal", "true");
 box.innerHTML = `<div class="kt-view"><video playsinline muted autoplay></video><img class="kt-wall" alt="" hidden>
   <div class="kt-a4" hidden><span>A4</span></div><div class="kt-item"><img alt=""></div>
-  <div class="kt-top"><b></b><button type="button" class="kt-x" aria-label="">×</button></div><p class="kt-msg"></p>
+  <div class="kt-top"><b></b><button type="button" class="kt-ar" hidden>AR 3D</button><button type="button" class="kt-x" aria-label="">×</button></div><p class="kt-msg"></p>
   <div class="kt-prev" hidden><img alt=""><div class="kt-btns"><button type="button" class="kt-again"></button><button type="button" class="kt-go kt-save"></button></div></div></div>
   <div class="kt-ctl">
     <label class="kt-row"><span data-k="size"></span><input type="range" class="kt-size" min="10" max="300" value="100"></label>
@@ -211,11 +214,14 @@ function open(){
   texts(); box.hidden = false; document.documentElement.style.overflow = "hidden";
   box.querySelectorAll(".kt-ang").forEach(e => { e.hidden = !info().angles; });
   P.src = null; P.yaw = 0; P.pitch = 0; $(".kt-yaw").value = 0; $(".kt-pitch").value = 0; $(".kt-prev").hidden = true;
+  $(".kt-ar").hidden = !window.KDARopen;
   camera(); picture();
 }
 function close(){ stop(); box.hidden = true; document.documentElement.style.overflow = ""; }
 btn.addEventListener("click", open);
 $(".kt-x").addEventListener("click", close);
+/* the true AR (kd-ar.js, model-viewer): a 3D model fixed to the wall by the phone itself */
+$(".kt-ar").addEventListener("click", () => { if(window.KDARopen){ close(); KDARopen(); } });
 document.addEventListener("keydown", e => { if(e.key === "Escape" && !box.hidden) close(); });
 addEventListener("resize", () => { if(!box.hidden && P.src) place(); });
 })();

@@ -424,6 +424,7 @@ form.addEventListener("submit", async e => {
 /* for the cart (assets/js/kd-shop.js): this design, ready to be ordered later */
 /* «try it on» (kd-tryon.js): the keychain picture is drawn at 12 px per mm (pngData: 768 px for the 64 mm scene) */
 window.KDTryInfo = {angles:false, name:"keychain"};
+window.KDAr = {place:"wall", name:"Karlo keychain", get:() => window.KDTrySrc && KDTrySrc()};
 window.KDTrySrc = () => current ? {url:pngData(), px:1 / Math.min(768 / SCENE.w, 1008 / SCENE.h)} : null;
 window.KDBuild = {kind:"keychain", ready:() => !!(current && current.text.d), item:() => ({
   kind:"keychain", wood:S.wood, title:`${KD.t("sh_" + S.shape)} · ${[S.l1.trim(), S.l2.trim()].filter(Boolean).join(" / ")}`,

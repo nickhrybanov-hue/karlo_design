@@ -393,6 +393,7 @@ function summary(){
 
 /* ---------- «try it on the wall» (kd-tryon.js) ---------- */
 window.KDTryInfo = {angles:true, name:"keyholder"};
+window.KDAr = {place:"wall", name:"Karlo key holder", get:() => window.KH3D && KH3D.root()};
 window.KDTrySrc = (yaw, pitch) => window.KH3D && KH3D.cutout ? KH3D.cutout(yaw, pitch) : null;
 
 /* ---------- files ---------- */

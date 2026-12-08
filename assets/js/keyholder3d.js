@@ -200,6 +200,7 @@ controls.addEventListener("change", () => { needs = true; });
 
 window.KH3D = {
   show(m){ build(m); },
+  root(){ return root; },
   snapshot(){ renderer.render(scene, camera); try{ return cv.toDataURL("image/png"); }catch(e){ return ""; } },
   /* for «try it on the wall» (kd-tryon.js): the key holder alone on a transparent background, seen from `yaw` (radians)
      and `pitch`, with its own shadow on the wall; `px` = mm per output pixel, so the picture knows its real size */
