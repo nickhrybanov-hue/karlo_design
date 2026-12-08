@@ -12,6 +12,9 @@ const API = () => (window.KARLO_CFG && window.KARLO_CFG.api || "").replace(/\/$/
 const SHEET_W = 600;                       /* laser bed width, mm (guess: change if the laser is smaller) */
 const HOOKS = {min:1, max:7, def:4, span:180, pitch:60};
 const FRONT = {min:-15, max:15, def:0};    /* bent front (part 7) height change, mm */
+const WIDTH = {base:270, min:-30, max:30, def:0};   /* shelf width change, mm: the body is stretched from its middle, the joints stay */
+const DEPTH = {base:60, min:0, max:30, def:0};      /* shelf depth change, mm (deeper only: the hooks and the rail move forward with the front) */
+const FSIZE = {min:4, max:30};                      /* letter height, mm; 0 = as large as fits */
 /* assembly: the owner's model is exploded; these moves (model mm: X, Y, Z) put every part where it sits.
    Worked out from the joints: shelf = walls 3 (bottom) + 2 (top) stacked, their tab in the long slot of part 1;
    hook flange in wall 2, neck in wall 3, tail in the rail 11 under the shelf; plate 12 closes the box under the shelf
@@ -44,7 +47,7 @@ en:{kick:"Karlo Production · Key holder builder",h1:"Your own <em>key holder</e
  ai_err:"The AI could not draw this time. Try another word or later.",ai_rate:"Too many drawings for now. Try again in an hour.",
  th_hint:"Every dark area becomes engraving. Each separate figure is cut out and glued on a dark back that follows the outline.",
  th_small:"Some details were too small to cut and were dropped.",th_empty:"The picture is empty: we need a dark drawing on a light background.",
- b_hooks:"Hooks",hooks_d:"evenly spaced on the rail",b_front:"Height of the front",front_d:"the bent front band",
+ b_shelf:"Shelf",sh_w:"Width",sh_d:"Depth",sh_note:"The width changes by up to 30 mm either way, the depth by up to 30 mm deeper; the hooks move with the front.",b_layers:"Layers in one hook",ly_1:"1 layer · 3 mm",ly_2:"2 layers · 6 mm",layers_d:"two layers glued together make a stronger hook",b_fsize:"Font size",fs_auto:"auto",fs_auto_b:"As large as fits",fs_d:"the height of the letters",fs_cut:"Only {n} mm fits here — the text is made smaller.",b_hooks:"Hooks",hooks_d:"evenly spaced on the rail",b_front:"Height of the front",front_d:"the bent front band",
  b_text:"Text",t_ph:"Team, name or a wish",t_hint:"Up to 30 characters. The text is sized to fit its place.",
  b_place:"Where",pl_cap:"On the top",pl_front:"Front band",pl_inside:"Inside",pl_back:"Back cover",
  b_font:"Font",b_files:"Files",f_3:"Laser SVG, 3 mm",f_2:"Laser SVG, 2 mm",f_png:"Preview PNG",
@@ -67,7 +70,7 @@ ru:{kick:"Karlo Production · Конструктор ключницы",h1:"Св�
  ai_err:"ИИ не смог нарисовать в этот раз. Попробуйте другое слово или позже.",ai_rate:"Слишком много рисунков подряд. Попробуйте через час.",
  th_hint:"Всё тёмное станет гравировкой. Каждая отдельная фигура вырезается и клеится на тёмную подложку, которая повторяет контур.",
  th_small:"Некоторые детали слишком мелкие для резки — мы их убрали.",th_empty:"Картинка пустая: нужен тёмный рисунок на светлом фоне.",
- b_hooks:"Крючки",hooks_d:"ровно по планке",b_front:"Высота передней стенки",front_d:"гнутая полоса спереди",
+ b_shelf:"Полка",sh_w:"Ширина",sh_d:"Глубина",sh_note:"Ширину можно изменить на 30 мм в обе стороны, глубину — до 30 мм глубже; крючки переезжают вперёд вместе с краем.",b_layers:"Слоёв в одном крючке",ly_1:"1 слой · 3 мм",ly_2:"2 слоя · 6 мм",layers_d:"два слоя, склеенные вместе, — крючок крепче",b_fsize:"Размер шрифта",fs_auto:"авто",fs_auto_b:"Как можно крупнее",fs_d:"высота букв",fs_cut:"Здесь помещается только {n} мм — надпись уменьшена.",b_hooks:"Крючки",hooks_d:"ровно по планке",b_front:"Высота передней стенки",front_d:"гнутая полоса спереди",
  b_text:"Надпись",t_ph:"Команда, имя или пожелание",t_hint:"До 30 символов. Размер подбирается под место.",
  b_place:"Где",pl_cap:"На шапке",pl_front:"Передняя полоса",pl_inside:"Внутри",pl_back:"Задняя крышка",
  b_font:"Шрифт",b_files:"Файлы",f_3:"SVG для лазера, 3 мм",f_2:"SVG для лазера, 2 мм",f_png:"Превью PNG",
@@ -90,7 +93,7 @@ uk:{kick:"Karlo Production · Конструктор ключниці",h1:"Св�
  ai_err:"ШІ не зміг намалювати цього разу. Спробуйте інше слово або пізніше.",ai_rate:"Забагато малюнків поспіль. Спробуйте за годину.",
  th_hint:"Усе темне стане гравіюванням. Кожна окрема фігура вирізається й клеїться на темну підкладку, що повторює контур.",
  th_small:"Деякі деталі задрібні для різання — ми їх прибрали.",th_empty:"Малюнок порожній: потрібен темний малюнок на світлому тлі.",
- b_hooks:"Гачки",hooks_d:"рівно по планці",b_front:"Висота передньої стінки",front_d:"гнута смуга спереду",
+ b_shelf:"Полиця",sh_w:"Ширина",sh_d:"Глибина",sh_note:"Ширину можна змінити на 30 мм в обидва боки, глибину — до 30 мм глибше; гачки переїжджають уперед разом із краєм.",b_layers:"Шарів в одному гачку",ly_1:"1 шар · 3 мм",ly_2:"2 шари · 6 мм",layers_d:"два шари, склеєні разом, — гачок міцніший",b_fsize:"Розмір шрифту",fs_auto:"авто",fs_auto_b:"Якомога більше",fs_d:"висота літер",fs_cut:"Тут вміщується лише {n} мм — напис зменшено.",b_hooks:"Гачки",hooks_d:"рівно по планці",b_front:"Висота передньої стінки",front_d:"гнута смуга спереду",
  b_text:"Напис",t_ph:"Команда, ім'я або побажання",t_hint:"До 30 символів. Розмір підбирається під місце.",
  b_place:"Де",pl_cap:"На шапці",pl_front:"Передня смуга",pl_inside:"Всередині",pl_back:"Задня кришка",
  b_font:"Шрифт",b_files:"Файли",f_3:"SVG для лазера, 3 мм",f_2:"SVG для лазера, 2 мм",f_png:"Перегляд PNG",
@@ -113,7 +116,7 @@ fi:{kick:"Karlo Production · Avainteline",h1:"Oma <em>avainteline</em>",
  ai_err:"Tekoäly ei onnistunut tällä kertaa. Kokeile toista sanaa tai myöhemmin.",ai_rate:"Liian monta piirrosta. Kokeile tunnin päästä.",
  th_hint:"Kaikki tumma kaiverretaan. Jokainen erillinen hahmo leikataan ja liimataan tummalle taustalle, joka seuraa ääriviivaa.",
  th_small:"Osa yksityiskohdista oli liian pieniä leikattaviksi, ne poistettiin.",th_empty:"Kuva on tyhjä: tarvitaan tumma piirros vaalealla pohjalla.",
- b_hooks:"Koukut",hooks_d:"tasaisesti listassa",b_front:"Etuosan korkeus",front_d:"taivutettu etunauha",
+ b_shelf:"Hylly",sh_w:"Leveys",sh_d:"Syvyys",sh_note:"Leveyttä voi muuttaa 30 mm kumpaankin suuntaan, syvyyttä enintään 30 mm syvemmäksi; koukut siirtyvät reunan mukana eteen.",b_layers:"Kerroksia koukussa",ly_1:"1 kerros · 3 mm",ly_2:"2 kerrosta · 6 mm",layers_d:"kaksi yhteen liimattua kerrosta tekevät koukusta vahvemman",b_fsize:"Fonttikoko",fs_auto:"auto",fs_auto_b:"Niin suuri kuin mahtuu",fs_d:"kirjainten korkeus",fs_cut:"Tähän mahtuu vain {n} mm — tekstiä on pienennetty.",b_hooks:"Koukut",hooks_d:"tasaisesti listassa",b_front:"Etuosan korkeus",front_d:"taivutettu etunauha",
  b_text:"Teksti",t_ph:"Joukkue, nimi tai toive",t_hint:"Enintään 30 merkkiä. Koko sovitetaan paikkaan.",
  b_place:"Missä",pl_cap:"Yläosassa",pl_front:"Etunauha",pl_inside:"Sisällä",pl_back:"Takakansi",
  b_font:"Fontti",b_files:"Tiedostot",f_3:"Laser-SVG, 3 mm",f_2:"Laser-SVG, 2 mm",f_png:"Esikatselu PNG",
@@ -130,7 +133,7 @@ fi:{kick:"Karlo Production · Avainteline",h1:"Oma <em>avainteline</em>",
 };
 
 /* ---------- state ---------- */
-const S = {theme:"none", hooks:HOOKS.def, front:FRONT.def, text:"", place:"cap", font:"russo", view:"3d"};
+const S = {theme:"none", hooks:HOOKS.def, front:FRONT.def, width:WIDTH.def, depth:DEPTH.def, layers:1, fsize:0, text:"", place:"cap", font:"russo", view:"3d"};
 let BASE = null, THEMES = [], cap = null, model = null, sheets = {};
 const imgCache = {}, fontCache = {}, vecCache = {};
 
@@ -146,18 +149,38 @@ const rrect = (x0, y0, w, h, r) => { const p = []; const c = [[x0 + w - r, y0 + 
   c.forEach(([cx, cy, a0]) => { for(let i = 0; i <= 6; i++){ const a = (a0 + i * 15) * Math.PI / 180; p.push([cx + r * Math.cos(a), cy + r * Math.sin(a)]); } }); return p; };
 
 /* hook slots: holes centred on the old hook positions are moved to the new ones */
-function hookPositions(n){ const pitch = n > 1 ? Math.min(HOOKS.pitch, HOOKS.span / (n - 1)) : 0; return Array.from({length:n}, (_, i) => (i - (n - 1) / 2) * pitch); }
+const hookSpan = () => HOOKS.span + S.width;
+const hookMax = () => Math.min(9, 1 + Math.floor(hookSpan() / 30));
+function hookPositions(n){ const pitch = n > 1 ? Math.min(HOOKS.pitch, hookSpan() / (n - 1)) : 0; return Array.from({length:n}, (_, i) => (i - (n - 1) / 2) * pitch); }
+/* (the base part is stretched first: its old slots are then at ±(30|90) + half the width change).
+   Two-layer hooks are 6 mm thick: their slots are twice as wide, around the same centre. */
 function respaceSlots(part, n){
-  const old = [-90, -30, 30, 90], holes = part.loops.slice(1), keep = [], slots = [];
+  const h2 = S.width / 2, old = [-90 - h2, -30 - h2, 30 + h2, 90 + h2], holes = part.loops.slice(1), keep = [], slots = [];
   holes.forEach(h => { const b = bboxOf([h]), cx = (b.x0 + b.x1) / 2; (b.w < 4.5 && old.some(o => Math.abs(o - cx) < 2.5) ? slots : keep).push(h); });
   if(!slots.length) return part;
-  const tpl = slots[0], tb = bboxOf([tpl]), tcx = (tb.x0 + tb.x1) / 2;
+  let tpl = slots[0]; const tb = bboxOf([tpl]), tcx = (tb.x0 + tb.x1) / 2;
+  if(S.layers === 2) tpl = tpl.map(([x, y]) => [tcx + (x - tcx) * 2, y]);
   return Object.assign({}, part, {loops:[part.loops[0]].concat(keep, hookPositions(n).map(x => move(tpl, x - tcx, 0)))});
+}
+/* wider/narrower: every point left of the middle moves left by half the change, right of it — right.
+   Slots, tabs and hangers move whole, so the joints still fit; long edges and the long slot get longer.
+   A cap above the body (y over `top`) keeps its drawing. */
+function widen(loops, top){
+  const h = S.width / 2; if(!h) return loops;
+  return loops.map(l => l.map(([x, y]) => [top != null && y > top + .5 ? x : x + Math.sign(x) * h, y]));
+}
+/* deeper: in the shelf walls (2, 3) everything in front of the side-end notches (y > 36) moves forward —
+   the rounded front and the hook slots; the plate under the shelf (12) grows to the rail that moves with the hooks */
+function deepen(part){
+  const d = S.depth; if(!d) return part;
+  if(part.n === 2 || part.n === 3) return Object.assign({}, part, {loops:part.loops.map((l, i) => i ? move(l, 0, d) : l.map(([x, y]) => [x, y > 36 ? y + d : y]))});
+  if(part.n === 12) return Object.assign({}, part, {loops:part.loops.map(l => l.map(([x, y]) => [x, y > 10 ? y + d : y]))});
+  return part;
 }
 
 /* the bent front (part 7): unfolded strip with living-hinge kerfs over each bend + 10 mm */
 function strip(width){
-  const t = 3, rin = 20, legs = 37, top = 210.2, arc = Math.PI / 2 * (rin + t / 2), L = 2 * legs + 2 * arc + top;
+  const t = 3, rin = 20, legs = 37 + S.depth, top = 210.2 + S.width, arc = Math.PI / 2 * (rin + t / 2), L = 2 * legs + 2 * arc + top;
   const bends = [[legs, legs + arc], [legs + arc + top, legs + 2 * arc + top]], hinge = [], B = 3, P = 2, E = 10;
   bends.forEach(([a, b]) => { const s = a - E, e = b + E, n = Math.floor((e - s) / P); let x = s + ((e - s) - n * P) / 2;
     for(let i = 0; i <= n; i++, x += P){ if(i % 2 === 0) hinge.push([[x, B], [x, width - B]]); else hinge.push([[x, 0], [x, width / 2 - B / 2]], [[x, width / 2 + B / 2], [x, width]]); } });
@@ -183,9 +206,11 @@ function textLoops(font, text){
   return loops.map(open);
 }
 /* fit text loops (font units = 1 mm at size 1) into a box, centred; mirror for the back side */
+let textH = 0, textCut = false;   /* the letter height that really went in, and whether the chosen one did not fit */
 function fitText(loops, box, mirror){
   if(!loops.length) return [];
-  const b = bboxOf(loops), s = Math.min(box.w / b.w, box.h / b.h);
+  const b = bboxOf(loops), fit = Math.min(box.w / b.w, box.h / b.h), s = S.fsize ? Math.min(fit, S.fsize / b.h) : fit;
+  textH = Math.max(textH, b.h * s); if(S.fsize && S.fsize / b.h > fit + 1e-6) textCut = true;
   const cx = box.x + box.w / 2, cy = box.y + box.h / 2;
   return loops.map(l => l.map(([x, y]) => { const X = (x - (b.x0 + b.x1) / 2) * s; return [cx + (mirror ? -X : X), cy + (y - (b.y0 + b.y1) / 2) * s]; }));
 }
@@ -193,18 +218,33 @@ function fitText(loops, box, mirror){
 /* ---------- the model: every part with its flat outline, engraving and place ---------- */
 function buildModel(textGeo){
   const P = BASE.parts, byN = n => P.find(p => p.n === n), parts = [];
-  const top13 = bboxOf([byN(13).loops[0]]).y1;
+  const top13 = bboxOf([byN(13).loops[0]]).y1, h2 = S.width / 2;
+  textH = 0; textCut = false;
   const add = (p, extra) => parts.push(Object.assign({engrave:[], engraveBack:[], off:ASM[p.n] || [0, 0, 0]}, p, extra || {}));
-  P.forEach(p => {
-    if([6, 8, 9, 10].includes(p.n)) return;                          // hooks: added below, as many as chosen
+  /* the shelf size: stretched outlines; the side ends move out, the rail moves forward */
+  const sized = p => {
+    if(p.axis === 0) return p.n === 4 || p.n === 5 ? Object.assign({}, p, {w0:p.w0 + Math.sign(p.w0) * h2}) : p;
+    if(p.n === 7) return p;
+    const q = deepen(Object.assign({}, p, {loops:widen(p.loops, p.axis === 2 && [1, 13, 16].includes(p.n) ? top13 : null)}));
+    if(p.n === 11 && S.depth){ const o = ASM[11]; return Object.assign({}, q, {off:[o[0], o[1], o[2] + S.depth]}); }
+    return q;
+  };
+  P.forEach(p0 => {
+    if([6, 8, 9, 10].includes(p0.n)) return;
+    const p = sized(p0);                          // hooks: added below, as many as chosen
     if([2, 3, 11].includes(p.n)) return add(respaceSlots(p, S.hooks));
-    if(p.n === 7){ const st = strip(30 + S.front); return add(Object.assign({}, p, st, {size:[+st.L.toFixed(1), 30 + S.front]})); }
-    if(cap && cap.vec && cap.replace[p.n]) return add(Object.assign({}, p, {loops:cap.replace[p.n], dark:cap.dark.includes(p.n)}));
+    if(p.n === 7){ const st = strip(30 + S.front), B = p.bent;
+      return add(Object.assign({}, p, st, {size:[+st.L.toFixed(1), 30 + S.front], bent:Object.assign({}, B, {x0:B.x0 - h2, x1:B.x1 + h2, z1:B.z1 + S.depth})})); }
+    if(cap && cap.vec && cap.replace[p.n]) return add(Object.assign({}, p, {loops:widen(cap.replace[p.n], top13), dark:cap.dark.includes(p.n)}));
     if(p.n === 13 && cap && cap.back.length) return add(Object.assign({}, p, {loops:withCap(p, top13)}, {dark:true}));
     add(p, p.n === 13 ? {dark:true} : null);
   });
-  const hook = byN(6);
-  hookPositions(S.hooks).forEach((x, i) => add(Object.assign({}, hook, {n:6, id:"hook" + (i + 1), w0:x - 1.5})));
+  /* hooks: one 3 mm layer, or two glued side by side (6 mm); they move forward with a deeper shelf */
+  const hook = Object.assign({}, byN(6)); if(S.depth) hook.loops = hook.loops.map(l => move(l, S.depth, 0));
+  hookPositions(S.hooks).forEach((x, i) => {
+    if(S.layers === 2){ add(Object.assign({}, hook, {n:6, id:"hook" + (i + 1) + "a", w0:x - 3})); add(Object.assign({}, hook, {n:6, id:"hook" + (i + 1) + "b", w0:x})); }
+    else add(Object.assign({}, hook, {n:6, id:"hook" + (i + 1), w0:x - 1.5}));
+  });
   /* cap pieces: glued on the front of the rear sheet's cap */
   const p13 = byN(13), zFront = p13.w0 + 3;
   if(cap && cap.vec) cap.pieces.forEach((pc, i) => { const on = byN(pc.on);
@@ -217,7 +257,7 @@ function buildModel(textGeo){
   if(textGeo && textGeo.length){
     const pl = S.place;
     if(pl === "cap"){
-      const tb = bboxOf(textGeo), h = 16, w = Math.min(240, Math.max(60, tb.w / tb.h * 10 + 16)), y = cap && cap.pieces.length ? 4 : 6;
+      const tb = bboxOf(textGeo), lh = S.fsize || 10, h = Math.max(16, lh + 6), w = Math.min(240 + S.width, Math.max(60, tb.w / tb.h * lh + 16)), y = cap && cap.pieces.length ? 4 : 6;
       const plate = rrect(-w / 2, top13 + y, w, h, 4);
       add({n:30, id:"plate", name:"name plate", t:3, axis:2, w0:zFront + (cap && cap.pieces.length ? 3 : 0), off:ASM[13], loops:[plate],
         engrave:fitText(textGeo, {x:-w / 2 + 6, y:top13 + y + 3, w:w - 12, h:h - 6})});
@@ -229,9 +269,9 @@ function buildModel(textGeo){
       const p7 = parts.find(q => q.n === 7), W = 30 + S.front;
       p7.engrave = fitText(textGeo, {x:p7.top0 + 8, y:4, w:p7.top - 16, h:W - 8});
     }else if(pl === "back"){      // back cover = the 2 mm overlay 16 (owner)
-      const p16 = parts.find(q => q.n === 16); p16.engrave = fitText(textGeo, {x:-100, y:-18, w:200, h:40});
+      const p16 = parts.find(q => q.n === 16); p16.engrave = fitText(textGeo, {x:-100 - h2, y:-18, w:200 + S.width, h:40});
     }else if(pl === "inside"){    // inside = the rear sheet 13 (owner)
-      const q = parts.find(q => q.n === 13); q.engrave = (q.engrave || []).concat(fitText(textGeo, {x:-82, y:-38, w:164, h:30}));
+      const q = parts.find(q => q.n === 13); q.engrave = (q.engrave || []).concat(fitText(textGeo, {x:-82 - h2, y:-38, w:164 + S.width, h:30}));
     }
   }
   return {parts, top13};
@@ -338,6 +378,7 @@ async function rebuild(){
   sheets = {3:sheetSVG(model.parts, 3), 2:sheetSVG(model.parts, 2)};
   if(window.KH3D) KH3D.show(model);
   renderPlan(); summary();
+  const fn = $("#khFsNote"); if(fn) fn.textContent = S.text.trim() && textCut ? KD.t("fs_cut").replace("{n}", Math.round(textH)) : "";
   const all = bboxOf(model.parts.filter(p => p.axis === 2 && p.n !== 16).flatMap(p => p.loops));
   $("#khSize").textContent = `${Math.round(all.w)} × ${Math.round(all.h)} mm`;
 }
@@ -347,7 +388,7 @@ function renderPlan(){
 }
 function summary(){
   const L = KD.lang, th = S.theme === "none" ? KD.t("th_none") : S.theme === "custom" ? KD.t("th_custom") : S.theme === "ai" ? KD.t("th_ai") + " · " + (S.aiTopic || "") : (THEMES.find(t => t.id === S.theme) || {name:{}}).name[L] || S.theme;
-  $("#khSum").innerHTML = `<b>${KD.esc(th)}</b><span>${KD.esc(KD.t("b_hooks"))}: ${S.hooks} · ${KD.esc(KD.t("b_front"))}: ${30 + S.front} mm${S.text.trim() ? ` · «${KD.esc(S.text.trim())}» · ${KD.esc(KD.t("pl_" + S.place))} · ${FONTS[S.font].name}` : ""}</span>`;
+  $("#khSum").innerHTML = `<b>${KD.esc(th)}</b><span>${KD.esc(KD.t("b_hooks"))}: ${S.hooks} · ${KD.esc(KD.t("ly_" + S.layers))} · ${KD.esc(KD.t("sh_w"))}: ${WIDTH.base + S.width} mm · ${KD.esc(KD.t("sh_d"))}: ${DEPTH.base + S.depth} mm · ${KD.esc(KD.t("b_front"))}: ${30 + S.front} mm${S.text.trim() ? ` · «${KD.esc(S.text.trim())}» · ${KD.esc(KD.t("pl_" + S.place))} · ${FONTS[S.font].name} · ${KD.esc(KD.t("b_fsize"))}: ${textH ? Math.round(textH) + " mm" : KD.esc(KD.t("fs_auto"))}` : ""}</span>`;
 }
 
 /* ---------- files ---------- */
@@ -378,7 +419,7 @@ form.addEventListener("submit", async e => {
   try{
     const th = $("#khSum b").textContent;
     const body = {name:val("name"), phone:val("phone"), email:val("email"), street:val("street"), zip:val("zip"), city:val("city"), country:val("country"),
-      qty:Math.max(1, Math.min(500, parseInt(val("qty"), 10) || 1)), comment:[val("comment"), `Крючков: ${S.hooks}, передняя стенка ${30 + S.front} мм, надпись: ${S.text.trim() ? "«" + S.text.trim() + "» (" + S.place + ")" : "нет"}${FACE.url ? ", своё лицо на фермере (растровая гравировка в SVG)" : ""}`].filter(Boolean).join("\n"),
+      qty:Math.max(1, Math.min(500, parseInt(val("qty"), 10) || 1)), comment:[val("comment"), `Крючков: ${S.hooks} (${S.layers === 2 ? "2 слоя, 6 мм" : "1 слой, 3 мм"}), полка ${WIDTH.base + S.width} × ${DEPTH.base + S.depth} мм (ширина × глубина), передняя стенка ${30 + S.front} мм, надпись: ${S.text.trim() ? "«" + S.text.trim() + "» (" + S.place + ", высота букв " + (textH ? Math.round(textH) + " мм" : "—") + (S.fsize ? "" : ", авто") + ")" : "нет"}${FACE.url ? ", своё лицо на фермере (растровая гравировка в SVG)" : ""}`].filter(Boolean).join("\n"),
       shape:"keyholder", shape_name:"Ключница · " + th, font:S.font, font_name:FONTS[S.font].name, wood:"birch", wood_name:"Фанера 3 мм + 2 мм",
       line1:S.text.trim() || th, line2:"", size_mm:$("#khSize").textContent, svg:bothSheets(), png:pngData(), lang:KD.lang, page:location.href, website:val("website") || ""};
     const r = await fetch(ORDER_ENDPOINT, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body:JSON.stringify(body)});
@@ -414,8 +455,21 @@ document.addEventListener("change", e => { if(e.target.name === "khTheme" && (e.
 $("#khAiGo").addEventListener("click", aiDraw);
 $("#khAi").addEventListener("keydown", e => { if(e.key === "Enter"){ e.preventDefault(); aiDraw(); } });
 $$("[data-cnt]").forEach(b => b.addEventListener("click", () => {
-  S.hooks = Math.max(HOOKS.min, Math.min(HOOKS.max, S.hooks + +b.dataset.cnt)); $("#khHooks").textContent = S.hooks; soon();
+  S.hooks = Math.max(HOOKS.min, Math.min(hookMax(), S.hooks + +b.dataset.cnt)); $("#khHooks").textContent = S.hooks; soon();
 }));
+$$("[data-layers]").forEach(b => b.addEventListener("click", () => {
+  S.layers = +b.dataset.layers; $$("[data-layers]").forEach(x => x.setAttribute("aria-pressed", x === b)); soon();
+}));
+const mm = v => v + " mm";
+$("#khWidth").addEventListener("input", e => {
+  S.width = +e.target.value; $("#khWidthV").textContent = mm(WIDTH.base + S.width);
+  if(S.hooks > hookMax()){ S.hooks = hookMax(); $("#khHooks").textContent = S.hooks; }
+  soon();
+});
+$("#khDepth").addEventListener("input", e => { S.depth = +e.target.value; $("#khDepthV").textContent = mm(DEPTH.base + S.depth); soon(); });
+function fsOut(){ $("#khFsizeV").textContent = S.fsize ? mm(S.fsize) : KD.t("fs_auto"); $("#khFsAuto").setAttribute("aria-pressed", !S.fsize); }
+$("#khFsize").addEventListener("input", e => { S.fsize = +e.target.value; fsOut(); soon(); });
+$("#khFsAuto").addEventListener("click", () => { S.fsize = 0; $("#khFsize").value = 12; fsOut(); soon(); });
 $("#khFront").addEventListener("input", e => { S.front = +e.target.value; $("#khFrontV").textContent = (30 + S.front) + " mm"; soon(); });
 $("#khText").addEventListener("input", e => { S.text = KD.engraveText(e.target, $("#khTextNote")).slice(0, MAX_CHARS); $("#khCnt").textContent = S.text.length + "/" + MAX_CHARS; soon(); });
 $$(".kh-views button").forEach(b => b.addEventListener("click", () => {
@@ -426,7 +480,7 @@ $("#khF3").addEventListener("click", () => download("karlo-keyholder-3mm.svg", s
 $("#khF2").addEventListener("click", () => download("karlo-keyholder-2mm.svg", sheets[2].svg, "image/svg+xml"));
 $("#khFp").addEventListener("click", () => { const d = pngData(); if(d) download("karlo-keyholder.png", d); });
 
-KD.onLang(() => { controls(); themeCards(); summary(); if(!form.elements.country.value || Object.values(T).some(d => d.country_def === form.elements.country.value)) form.elements.country.value = KD.t("country_def"); });
+KD.onLang(() => { controls(); themeCards(); summary(); fsOut(); if(!form.elements.country.value || Object.values(T).some(d => d.country_def === form.elements.country.value)) form.elements.country.value = KD.t("country_def"); });
 KD.page(T);
 
 /* ---------- start ---------- */

@@ -61,6 +61,10 @@
 .kh-face-ctl{flex:1;display:grid;gap:12px}.kh-face-ctl .note{margin:0}
 .kh-files .kh-ai-btn{border-color:var(--gold);color:var(--gold)}.kh-files button:disabled{opacity:.5;cursor:wait}
 .kh-face-ctl .kh-range span{min-width:5.5em;font-size:13px;color:var(--gray)}
+.kh-rl{display:grid;grid-template-columns:5.5em 1fr;align-items:center;gap:10px;margin-bottom:10px}.kh-rl>span{font-size:14px;color:var(--ww)}
+.kh-seg{display:flex;flex-wrap:wrap;gap:10px;margin-top:4px}
+.kh-seg button{font:500 13px/1 var(--fb);color:var(--ww);background:none;border:1px solid var(--line2);border-radius:999px;padding:11px 16px;cursor:pointer;transition:border-color .3s,color .3s}
+.kh-seg button:hover,.kh-seg button[aria-pressed="true"]{border-color:var(--gold);color:var(--gold)}
 </style>
 <script>document.documentElement.classList.add("js")</script>
 <script>/* the laser-sheet view is for the workshop: open it with ?master */if(/[?&]master\b/.test(location.search))document.documentElement.classList.add("kh-master")</script>
@@ -180,6 +184,17 @@
         </div>
       </fieldset>
       <fieldset class="kc-f">
+        <legend data-i18n="b_layers">Layers in one hook</legend>
+        <div class="kh-seg" role="group" data-i18n-attr="aria-label:b_layers"><button type="button" data-layers="1" aria-pressed="true" data-i18n="ly_1">1 layer</button><button type="button" data-layers="2" aria-pressed="false" data-i18n="ly_2">2 layers</button></div>
+        <p class="note" data-i18n="layers_d"></p>
+      </fieldset>
+      <fieldset class="kc-f">
+        <legend data-i18n="b_shelf">Shelf</legend>
+        <div class="kh-rl"><span data-i18n="sh_w">Width</span><div class="kh-range"><input type="range" id="khWidth" min="-30" max="30" step="1" value="0" data-i18n-attr="aria-label:sh_w"><output id="khWidthV">270 mm</output></div></div>
+        <div class="kh-rl"><span data-i18n="sh_d">Depth</span><div class="kh-range"><input type="range" id="khDepth" min="0" max="30" step="1" value="0" data-i18n-attr="aria-label:sh_d"><output id="khDepthV">60 mm</output></div></div>
+        <p class="note" data-i18n="sh_note"></p>
+      </fieldset>
+      <fieldset class="kc-f">
         <legend data-i18n="b_front">Height of the front</legend>
         <div class="kh-range"><input type="range" id="khFront" min="-15" max="15" step="1" value="0" data-i18n-attr="aria-label:b_front"><output id="khFrontV">30 mm</output></div>
         <p class="note" data-i18n="front_d"></p>
@@ -203,6 +218,13 @@
       <fieldset class="kc-f">
         <legend data-i18n="b_font">Font</legend>
         <div class="kc-opts kc-2" id="khFonts"></div>
+      </fieldset>
+      <fieldset class="kc-f">
+        <legend data-i18n="b_fsize">Font size</legend>
+        <div class="kh-range"><input type="range" id="khFsize" min="4" max="30" step="1" value="12" data-i18n-attr="aria-label:b_fsize"><output id="khFsizeV">auto</output></div>
+        <div class="kh-seg"><button type="button" id="khFsAuto" aria-pressed="true" data-i18n="fs_auto_b">As large as fits</button></div>
+        <p class="note" data-i18n="fs_d"></p>
+        <p class="note kh-msg" id="khFsNote" aria-live="polite"></p>
       </fieldset>
         <div class="bx-step"><button type="button" class="bx-prev" data-go="-1"><span data-i18n="tb_prev"></span></button><span class="bx-dots"></span><button type="button" class="bx-next" data-go="1"><span data-i18n="n_order"></span></button></div>
       </section>
@@ -294,7 +316,7 @@
 <script src="assets/js/vendor/polygon-clipping.umd.min.js" defer></script>
 <script src="assets/js/kh-theme.js?v=kh1" defer></script>
 <script src="assets/js/kh-steps.js?v=kh2" defer></script>
-<script src="assets/js/keyholder.js?v=kh3" defer></script>
+<script src="assets/js/keyholder.js?v=kh4" defer></script>
 <script type="module" src="assets/js/keyholder3d.js?v=kh1"></script>
 <script src="assets/js/karlo-config.js?v=st2" defer></script>
 <script src="assets/js/karlo-face.js?v=st2" defer></script>
