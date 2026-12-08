@@ -93,6 +93,42 @@ wa_msg:"Вітаю! Це {n} з Workshop. Моя модель у констру�
 saved_local:"Збережено на цьому пристрої.",
 pr_n:"Зроблено: {n} з {m}",fx_done:"Молодець! «{w}» — готово. Покажи майстрові.",fx_star:"Нова зірка від майстра!",fx_stars:"Нових зірок від майстра: {n}!"}
 };
+/* the class order: choose a piece, the master cuts it for the next class; one sheet is in the class price, each extra sheet costs more */
+const D2 = {
+en:{i_one:"On one sheet: up to {v} mm.",b_pick:"Choose for the class",b_dxf:"Cut file (DXF)",i_lim:"Size {a}–{b} mm: the biggest part fits a {s} sheet, the smallest is at least {m} mm.",
+i_sheets:"Plywood: {n} × {s}",pr_class:"Class: {c} €",pr_extra:"Extra sheets: {k} × {p} € = {x} €",pr_total:"To bring to the class: {t} €",pr_one:"Fits one sheet — nothing extra to pay.",
+pk_t:"Choose «{k}» for the next class",pk_d:"The master gets the drawing and the cut files, cuts the parts and brings them to the class. {n} assembles it there.",
+pk_extra:"This piece needs {n} sheets of plywood. The class price covers one sheet; each extra sheet is {p} €.",
+pk_ok:"I am the parent: I agree to bring {x} € more for the extra plywood (total {t} €).",pk_name:"Parent's name",pk_phone:"Phone",pk_email:"E-mail (optional)",
+pk_send:"Choose",pk_cancel:"Cancel",pk_sending:"Sending…",pk_done:"Chosen! «{k}» is in «My works» — in progress. Order {n}.",
+pk_err:"Could not send. Please check the connection, or send it to the master on WhatsApp.",pk_need:"Please write the parent's name and phone.",pk_need_ok:"Please tick the parent's consent.",
+wk_doing:"In progress",wk_order:"Order {n}",wk_pay:"Pay at the class: {t} €",o_size:"Size, mm"},
+fi:{i_one:"Yhdelle levylle: enintään {v} mm.",b_pick:"Valitse tunnille",b_dxf:"Leikkaustiedosto (DXF)",i_lim:"Koko {a}–{b} mm: suurin osa mahtuu {s}-levylle, pienin on vähintään {m} mm.",
+i_sheets:"Vaneria: {n} × {s}",pr_class:"Tunti: {c} €",pr_extra:"Lisälevyt: {k} × {p} € = {x} €",pr_total:"Tunnille mukaan: {t} €",pr_one:"Mahtuu yhdelle levylle — ei lisämaksua.",
+pk_t:"Valitse «{k}» seuraavalle tunnille",pk_d:"Ohjaaja saa piirroksen ja leikkaustiedostot, leikkaa osat ja tuo ne tunnille. {n} kokoaa sen siellä.",
+pk_extra:"Tähän tarvitaan {n} vanerilevyä. Tunnin hintaan kuuluu yksi levy; jokainen lisälevy maksaa {p} €.",
+pk_ok:"Olen vanhempi: tuon {x} € lisää lisävanerista (yhteensä {t} €).",pk_name:"Vanhemman nimi",pk_phone:"Puhelin",pk_email:"Sähköposti (vapaaehtoinen)",
+pk_send:"Valitse",pk_cancel:"Peruuta",pk_sending:"Lähetetään…",pk_done:"Valittu! «{k}» on «Omissa töissä» — työn alla. Tilaus {n}.",
+pk_err:"Lähetys ei onnistunut. Tarkista yhteys tai lähetä ohjaajalle WhatsAppissa.",pk_need:"Kirjoita vanhemman nimi ja puhelin.",pk_need_ok:"Rastita vanhemman suostumus.",
+wk_doing:"Työn alla",wk_order:"Tilaus {n}",wk_pay:"Maksu tunnilla: {t} €",o_size:"Koko, mm"},
+ru:{i_one:"На один лист — до {v} мм.",b_pick:"Выбрать",b_dxf:"Файл для резки (DXF)",i_lim:"Размер {a}–{b} мм: самая большая деталь помещается на лист {s}, самая маленькая — не меньше {m} мм.",
+i_sheets:"Фанера: {n} × {s}",pr_class:"Мастер-класс: {c} €",pr_extra:"Доп. листы: {k} × {p} € = {x} €",pr_total:"Принести на мастер-класс: {t} €",pr_one:"Помещается на один лист — доплаты нет.",
+pk_t:"Выбрать «{k}» на следующий мастер-класс",pk_d:"Мастеру придут эскиз и файлы для резки: он вырежет детали и принесёт на мастер-класс. {n} соберёт изделие там.",
+pk_extra:"На это изделие нужно {n} листа фанеры. В цену мастер-класса входит один лист, каждый следующий — {p} €.",
+pk_ok:"Я родитель: согласен(на) принести ещё {x} € за дополнительную фанеру (всего {t} €).",pk_name:"Имя родителя",pk_phone:"Телефон",pk_email:"E-mail (необязательно)",
+pk_send:"Выбрать",pk_cancel:"Отмена",pk_sending:"Отправляем…",pk_done:"Выбрано! «{k}» в «Моих работах» — в процессе. Заказ {n}.",
+pk_err:"Не получилось отправить. Проверьте связь или отправьте мастеру в WhatsApp.",pk_need:"Напишите имя и телефон родителя.",pk_need_ok:"Поставьте галочку согласия родителя.",
+wk_doing:"В процессе",wk_order:"Заказ {n}",wk_pay:"Оплата на мастер-классе: {t} €",o_size:"Размер, мм"},
+uk:{i_one:"На один аркуш — до {v} мм.",b_pick:"Обрати",b_dxf:"Файл для різання (DXF)",i_lim:"Розмір {a}–{b} мм: найбільша деталь вміщується на аркуш {s}, найменша — не менше {m} мм.",
+i_sheets:"Фанера: {n} × {s}",pr_class:"Майстер-клас: {c} €",pr_extra:"Дод. аркуші: {k} × {p} € = {x} €",pr_total:"Принести на майстер-клас: {t} €",pr_one:"Вміщується на один аркуш — доплати немає.",
+pk_t:"Обрати «{k}» на наступний майстер-клас",pk_d:"Майстрові прийдуть ескіз і файли для різання: він виріже деталі й принесе на майстер-клас. {n} збере виріб там.",
+pk_extra:"На цей виріб потрібно {n} аркуші фанери. У ціну майстер-класу входить один аркуш, кожен наступний — {p} €.",
+pk_ok:"Я батько/мати: згоден(на) принести ще {x} € за додаткову фанеру (усього {t} €).",pk_name:"Ім'я батька/матері",pk_phone:"Телефон",pk_email:"E-mail (необов'язково)",
+pk_send:"Обрати",pk_cancel:"Скасувати",pk_sending:"Надсилаємо…",pk_done:"Обрано! «{k}» у «Моїх роботах» — у процесі. Замовлення {n}.",
+pk_err:"Не вдалося надіслати. Перевірте зв'язок або надішліть майстрові у WhatsApp.",pk_need:"Напишіть ім'я і телефон батьків.",pk_need_ok:"Поставте позначку згоди батьків.",
+wk_doing:"У процесі",wk_order:"Замовлення {n}",wk_pay:"Оплата на майстер-класі: {t} €",o_size:"Розмір, мм"}
+};
+Object.keys(D2).forEach(l => { if(D[l]) Object.assign(D[l], D2[l]); });
 KD.page(D);
 const t = k => KD.t(k), esc = KD.esc;
 const fill = (s, o) => s.replace(/\{(\w+)\}/g, (_, k) => o[k] !== undefined ? o[k] : "");
@@ -259,7 +295,7 @@ function controls(){
     const v = K[k];
     if(typeof v[0] === "number"){
       const step = v[3] || 1;
-      return `<label class="st-f st-r" data-f="${k}"><span>${esc(t("o_" + k))} <output>${P[k]}</output></span><input type="range" name="${k}" min="${v[0]}" max="${v[1]}" step="${step}" value="${P[k]}"></label>`;
+      return `<label class="st-f st-r" data-f="${k}"><span>${esc(t(k === sizeKey(kindNow) ? "o_size" : "o_" + k))} <output>${P[k]}</output></span><input type="range" name="${k}" min="${v[0]}" max="${v[1]}" step="${step}" value="${P[k]}"></label>`;
     }
     return `<fieldset class="st-f" data-f="${k}"><legend>${esc(t("o_" + k))}</legend><div class="st-chips">${v.map(o => `<label><input type="radio" name="${k}" value="${o}"${P[k] === o ? " checked" : ""}><span>${esc(t(OPT[k] + o))}</span></label>`).join("")}</div></fieldset>`;
   }).join("") + `<label class="st-f"><span>${esc(t("o_text"))} <output id="stTc">${P.text.length}/12</output></span><input type="text" name="text" maxlength="12" autocomplete="off" spellcheck="false" placeholder="${esc(t("o_text_ph"))}" value="${esc(P.text)}"><p class="note kc-tinfo" id="stTn" aria-live="polite"></p></label>`;
@@ -272,7 +308,7 @@ $("#stCtl").addEventListener("input", e => {
   const el = e.target; if(!el.name) return;
   if(el.name === "text"){ P.text = KD.engraveText(el, $("#stTn")).slice(0, 12); $("#stTc").textContent = P.text.length + "/12"; }
   else if(el.type === "range"){ P[el.name] = +el.value; const o = el.parentElement.querySelector("output"); if(o) o.textContent = el.value; }
-  else if(el.type === "radio" && el.checked){ P[el.name] = el.value; fieldsFor(); }
+  else if(el.type === "radio" && el.checked){ P[el.name] = el.value; fieldsFor(); if(el.name === "type" || el.name === "scene" || el.name === "style") fitOne(); applyLim(); }
   schedule();
 });
 $$(".st-tab").forEach(b => b.addEventListener("click", () => pick(b.dataset.k)));
@@ -284,6 +320,7 @@ let picked = false;
 function pick(k, params){
   if(picked && k !== kindNow){ play($("#stCtl"), "sw", 800); play($("#stStage"), "sw", 700); }
   picked = true; kindNow = k; P = Object.assign(STM.defaults(k), params || {}); editing = params ? editing : null;
+  if(!params) fitOne();
   $$(".st-tab").forEach(b => { const on = b.dataset.k === k; b.setAttribute("aria-selected", on); b.tabIndex = on ? 0 : -1; b.classList.toggle("on", on); });
   controls(); build(); $("#stSave").textContent = t("b_save");
 }
@@ -291,56 +328,172 @@ let tmr = 0;
 const schedule = () => { clearTimeout(tmr); tmr = setTimeout(build, 90); $("#stSave").textContent = t("b_save"); };
 
 /* sheets: a simple shelf layout of the part outlines on 300×300 mm plywood (3 mm gaps) */
-const SHEET = 300, GAP = 3;
+/* the plywood sheet of the classes (300×400 later: change SHEET_H), prices of the class and of each extra sheet */
+const SHEET_W = 300, SHEET_H = 300, GAP = 3, MIN_PART = 4, PRICE_CLASS = 15, PRICE_SHEET = 80;
+const SHEET_TXT = SHEET_W + "×" + SHEET_H;
+const ENDPOINT = "https://script.google.com/macros/s/AKfycbxRxy6rg3FuSNiE-lkOuybJczjOaHNdUdxenjx7NTnuYr3cEXYwpQUIsiIVgT-pBc8/exec";
 function bbox(p){ let a = 1e9, b = 1e9, c = -1e9, d = -1e9; p.outer.forEach(([x, y]) => { a = Math.min(a, x); b = Math.min(b, y); c = Math.max(c, x); d = Math.max(d, y); }); return {x:a, y:b, w:c - a, h:d - b}; }
 function layout(m){
-  const items = m.parts.map(p => ({p, b:bbox(p)})).sort((u, v) => v.b.h - u.b.h);
+  /* MaxRects on each sheet (best short side fit), a part may turn by 90°; parts keep a GAP between them and from the edge */
+  const items = m.parts.map(p => ({p, b:bbox(p)})).sort((u, v) => Math.max(v.b.w, v.b.h) - Math.max(u.b.w, u.b.h) || v.b.w * v.b.h - u.b.w * u.b.h);
   const sheets = []; let big = false;
+  const newSheet = () => ({free:[{x:GAP, y:GAP, w:SHEET_W - GAP, h:SHEET_H - GAP}], place:[]});
+  const find = (sh, w, h) => {
+    let best = null;
+    sh.free.forEach(f => [false, true].forEach(rot => {
+      const ww = (rot ? h : w) + GAP, hh = (rot ? w : h) + GAP;
+      if(ww <= f.w + 1e-6 && hh <= f.h + 1e-6){ const sc = Math.min(f.w - ww, f.h - hh); if(!best || sc < best.sc) best = {x:f.x, y:f.y, ww, hh, rot, sc}; }
+    }));
+    return best;
+  };
+  const use = (sh, r) => {
+    const out = [];
+    sh.free.forEach(f => {
+      if(r.x >= f.x + f.w || r.x + r.ww <= f.x || r.y >= f.y + f.h || r.y + r.hh <= f.y){ out.push(f); return; }
+      if(r.x > f.x) out.push({x:f.x, y:f.y, w:r.x - f.x, h:f.h});
+      if(r.x + r.ww < f.x + f.w) out.push({x:r.x + r.ww, y:f.y, w:f.x + f.w - r.x - r.ww, h:f.h});
+      if(r.y > f.y) out.push({x:f.x, y:f.y, w:f.w, h:r.y - f.y});
+      if(r.y + r.hh < f.y + f.h) out.push({x:f.x, y:r.y + r.hh, w:f.w, h:f.y + f.h - r.y - r.hh});
+    });
+    sh.free = out.filter((a, i) => !out.some((b, j) => j !== i && a.x >= b.x && a.y >= b.y && a.x + a.w <= b.x + b.w && a.y + a.h <= b.y + b.h && (j < i || a.x !== b.x || a.y !== b.y || a.w !== b.w || a.h !== b.h)));
+  };
   items.forEach(it => {
-    let {w, h} = it.b; if(w > SHEET - 2 * GAP || h > SHEET - 2 * GAP){ big = true; }
-    let s = sheets.find(s => { const sh = s.shelves[s.shelves.length - 1]; return (sh && sh.x + w + GAP <= SHEET - GAP && sh.y + h + GAP <= SHEET) || s.top + h + GAP <= SHEET - GAP; });
-    if(!s){ s = {shelves:[], top:GAP, place:[]}; sheets.push(s); }
-    let sh = s.shelves[s.shelves.length - 1];
-    if(!sh || sh.x + w + GAP > SHEET - GAP || sh.y + h + GAP > SHEET){ sh = {x:GAP, y:s.top, h}; s.shelves.push(sh); s.top += h + GAP; }
-    s.place.push({p:it.p, b:it.b, x:sh.x, y:sh.y}); sh.x += w + GAP;
+    const {w, h} = it.b;
+    if(Math.min(w, h) > Math.min(SHEET_W, SHEET_H) - 2 * GAP || Math.max(w, h) > Math.max(SHEET_W, SHEET_H) - 2 * GAP) big = true;
+    let sh = null, r = null;
+    for(const s of sheets){ r = find(s, w, h); if(r){ sh = s; break; } }
+    if(!r){ sh = newSheet(); sheets.push(sh); r = find(sh, w, h) || {x:GAP, y:GAP, ww:w + GAP, hh:h + GAP, rot:false}; }
+    use(sh, r); sh.place.push({p:it.p, b:it.b, x:r.x, y:r.y, rot:r.rot});
   });
   return {sheets, big};
 }
+/* a part's own mm → the sheet (SVG: y down from the top edge); a turned part goes 90° counter-clockwise */
+function sheetTf(q, ox){
+  const b = q.b, H = q.rot ? b.w : b.h;
+  return pts => pts.map(([x, y]) => { const u = x - b.x, v = y - b.y, U = q.rot ? b.h - v : u, Vv = q.rot ? u : v; return [ox + q.x + U, q.y + H - Vv]; });
+}
 /* engraving of a part (part.marks, in the outline's own mm) as black SVG: the laser engraves, it does not cut */
-function marksSvg(marks, tr){
+function marksSvg(marks, tr, rot){
   const P = pts => tr(pts).map(([x, y]) => x.toFixed(2) + "," + y.toFixed(2)).join(" ");
   return marks.map(k => {
     const fill = k.fill ? `fill="#000" stroke="none"` : `fill="none" stroke="#000" stroke-width="${k.lw || .8}"`;
     if(k.k === "line") return `<polyline points="${P(k.pts)}" fill="none" stroke="#000" stroke-width="${k.lw || .8}"/>`;
     if(k.k === "poly") return `<polygon points="${P(k.pts)}" ${fill}/>`;
     if(k.k === "circle" || k.k === "shield"){ const [[x, y]] = tr([[k.x, k.y]]); return `<circle cx="${x.toFixed(2)}" cy="${y.toFixed(2)}" r="${k.r.toFixed(2)}" ${fill}/>`; }
+    if(k.k === "rect" && rot) return `<polygon points="${P([[k.x, k.y], [k.x + k.w, k.y], [k.x + k.w, k.y + k.h], [k.x, k.y + k.h]])}" ${fill}/>`;
     if(k.k === "rect"){ const [[x, y]] = tr([[k.x, k.y + k.h]]); return `<rect x="${x.toFixed(2)}" y="${y.toFixed(2)}" width="${k.w.toFixed(2)}" height="${k.h.toFixed(2)}" rx="${(k.r || 0).toFixed(2)}" ${fill}/>`; }
-    if(k.k === "text"){ const [[x, y]] = tr([[k.x, k.y]]); return `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" font-family="Arial" font-weight="700" font-size="${k.size.toFixed(1)}" text-anchor="middle" dominant-baseline="middle" fill="#000">${esc(k.text)}</text>`; }
+    if(k.k === "text"){ const [[x, y]] = tr([[k.x, k.y]]); return `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" font-family="Arial" font-weight="700" font-size="${k.size.toFixed(1)}" text-anchor="middle" dominant-baseline="middle" fill="#000"${rot ? ` transform="rotate(-90 ${x.toFixed(1)} ${y.toFixed(1)})"` : ""}>${esc(k.text)}</text>`; }
     return "";
   }).join("");
 }
 function svgFile(m){
-  const L = layout(m), W = L.sheets.length * (SHEET + 20);
+  const L = layout(m), W = L.sheets.length * (SHEET_W + 20);
   const path = pts => "M" + pts.map(([x, y]) => x.toFixed(2) + " " + y.toFixed(2)).join("L") + "Z";
   const body = L.sheets.map((s, i) => {
-    const ox = i * (SHEET + 20);
-    return `<g transform="translate(${ox} 0)"><rect width="${SHEET}" height="${SHEET}" fill="none" stroke="#999" stroke-width=".2" stroke-dasharray="2 2"/>` + s.place.map(q => {
-      /* flip y: the outlines are drawn with y up */
-      const tx = q.x - q.b.x, ty = q.y + q.b.h + q.b.y;
-      const tr = pts => pts.map(([x, y]) => [x + tx, ty - y]);
+    const ox = i * (SHEET_W + 20);
+    return `<g><rect x="${ox}" width="${SHEET_W}" height="${SHEET_H}" fill="none" stroke="#999" stroke-width=".2" stroke-dasharray="2 2"/>` + s.place.map(q => {
+      const tr = sheetTf(q, ox);
       let g = `<path d="${path(tr(q.p.outer))}${(q.p.holes || []).map(h => path(tr(h))).join("")}" fill="none" stroke="#ff0000" stroke-width=".1"/>`;
-      if(q.p.engrave) g += `<text x="${(q.p.engrave.x + tx).toFixed(1)}" y="${(ty - q.p.engrave.y).toFixed(1)}" font-family="Arial" font-size="${q.p.engrave.size.toFixed(1)}" text-anchor="middle" dominant-baseline="middle" fill="#000">${esc(q.p.engrave.text)}</text>`;
-      g += marksSvg(q.p.marks || [], tr);
-      return g + `<text x="${(q.x + 2).toFixed(1)}" y="${(q.y + 5).toFixed(1)}" font-family="Arial" font-size="3" fill="#0000ff">${esc(q.p.name)}</text>`;
+      if(q.p.engrave){ const [[x, y]] = tr([[q.p.engrave.x, q.p.engrave.y]]);
+        g += `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" font-family="Arial" font-size="${q.p.engrave.size.toFixed(1)}" text-anchor="middle" dominant-baseline="middle" fill="#000"${q.rot ? ` transform="rotate(-90 ${x.toFixed(1)} ${y.toFixed(1)})"` : ""}>${esc(q.p.engrave.text)}</text>`; }
+      g += marksSvg(q.p.marks || [], tr, q.rot);
+      return g + `<text x="${(ox + q.x + 2).toFixed(1)}" y="${(q.y + 5).toFixed(1)}" font-family="Arial" font-size="3" fill="#0000ff">${esc(q.p.name)}</text>`;
     }).join("") + `</g>`;
   }).join("");
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<!-- Karlo_design Workshop · ${kindNow} · red = cut, black = engrave, blue = part names (do not cut). Plywood ${P.ply || 3} mm; slots = plywood thickness. -->\n<svg xmlns="http://www.w3.org/2000/svg" width="${W}mm" height="${SHEET}mm" viewBox="0 0 ${W} ${SHEET}">${body}</svg>`;
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<!-- Karlo_design Workshop · ${kindNow} · red = cut, black = engrave, blue = part names (do not cut). Plywood ${P.ply || 3} mm; slots = plywood thickness. -->\n<svg xmlns="http://www.w3.org/2000/svg" width="${W}mm" height="${SHEET_H}mm" viewBox="0 0 ${W} ${SHEET_H}">${body}</svg>`;
 }
+/* the same layout as DXF for the laser: mm, layer CUT (red) — outlines and holes, layer ENGRAVE (blue) — the engraving */
+function dxfFile(m){
+  const L = layout(m), out = ["0", "SECTION", "2", "HEADER", "9", "$ACADVER", "1", "AC1009", "9", "$INSUNITS", "70", "4", "0", "ENDSEC",
+    "0", "SECTION", "2", "TABLES", "0", "TABLE", "2", "LAYER", "70", "2",
+    "0", "LAYER", "2", "CUT", "70", "0", "62", "1", "6", "CONTINUOUS",
+    "0", "LAYER", "2", "ENGRAVE", "70", "0", "62", "5", "6", "CONTINUOUS", "0", "ENDTAB", "0", "ENDSEC",
+    "0", "SECTION", "2", "ENTITIES"];
+  const n = v => (Math.round(v * 1000) / 1000).toString();
+  const poly = (pts, layer, closed) => {
+    out.push("0", "POLYLINE", "8", layer, "66", "1", "70", closed ? "1" : "0", "10", "0", "20", "0", "30", "0");
+    pts.forEach(([x, y]) => out.push("0", "VERTEX", "8", layer, "10", n(x), "20", n(y), "30", "0"));
+    out.push("0", "SEQEND", "8", layer);
+  };
+  L.sheets.forEach((sh, i) => {
+    const ox = i * (SHEET_W + 20);
+    sh.place.forEach(q => {
+      /* the same place as in the SVG, with y up */
+      const tf = sheetTf(q, ox), tr = pts => tf(pts).map(([x, y]) => [x, SHEET_H - y]), ang = q.rot ? "90" : "0";
+      poly(tr(q.p.outer), "CUT", true); (q.p.holes || []).forEach(h => poly(tr(h), "CUT", true));
+      (q.p.marks || []).forEach(k => {
+        if(k.k === "line") poly(tr(k.pts), "ENGRAVE", false);
+        else if(k.k === "poly") poly(tr(k.pts), "ENGRAVE", true);
+        else if(k.k === "circle" || k.k === "shield"){ const [[x, y]] = tr([[k.x, k.y]]); out.push("0", "CIRCLE", "8", "ENGRAVE", "10", n(x), "20", n(y), "30", "0", "40", n(k.r)); }
+        else if(k.k === "rect") poly(tr([[k.x, k.y], [k.x + k.w, k.y], [k.x + k.w, k.y + k.h], [k.x, k.y + k.h]]), "ENGRAVE", true);
+        else if(k.k === "text"){ const [[x, y]] = tr([[k.x, k.y]]); out.push("0", "TEXT", "8", "ENGRAVE", "10", n(x), "20", n(y), "30", "0", "40", n(k.size * .7), "1", String(k.text), "50", ang, "72", "1", "73", "2", "11", n(x), "21", n(y), "31", "0"); }
+      });
+      if(q.p.engrave){ const e = q.p.engrave, [[x, y]] = tr([[e.x, e.y]]); out.push("0", "TEXT", "8", "ENGRAVE", "10", n(x), "20", n(y), "30", "0", "40", n(e.size * .7), "1", String(e.text), "50", ang, "72", "1", "73", "2", "11", n(x), "21", n(y), "31", "0"); }
+    });
+  });
+  out.push("0", "ENDSEC", "0", "EOF");
+  return out.join("\n") + "\n";
+}
+
+/* scaling: the whole piece grows or shrinks; the biggest part must fit the sheet, the smallest part stays big enough for the laser.
+   Parts grow linearly with the size (the plywood thickness does not), so two builds give each part's slope. */
+const sizeKey = k => ["L", "W", "H"].find(x => KINDS[k][x]);
+const limCache = {};
+function partDims(kind, p){
+  const m = STM.build(kind, Object.assign({}, p, {lang:"en"})), seen = {}, out = {};
+  m.parts.forEach(q => { const b = bbox(q), nm = q.name + "#" + (seen[q.name] = (seen[q.name] || 0) + 1); out[nm] = [Math.max(b.w, b.h), Math.min(b.w, b.h)]; });
+  return out;
+}
+function limits(kind, p){
+  const sk = sizeKey(kind); if(!sk) return null;
+  const key = kind + JSON.stringify(Object.assign({}, p, {text:"", [sk]:0}));
+  if(limCache[key]) return limCache[key];
+  const LIM = Math.min(SHEET_W, SHEET_H) - 2 * GAP, step = KINDS[kind][sk][3] || 10;
+  const at = v => partDims(kind, Object.assign({}, p, {[sk]:v}));
+  const a = at(200), b = at(400);
+  let hi = 3000, lo = 40;
+  for(const nm in a){
+    if(!b[nm]) continue;
+    const sM = (b[nm][0] - a[nm][0]) / 200, sm = (b[nm][1] - a[nm][1]) / 200;
+    if(sM > .05) hi = Math.min(hi, 200 + (LIM - a[nm][0]) / sM);
+    if(sm > .02) lo = Math.max(lo, 200 + (MIN_PART - a[nm][1]) / sm);
+  }
+  hi = Math.floor(hi / step) * step; lo = Math.max(60, Math.ceil(lo / step) * step);
+  const fits = v => Object.values(at(v)).every(d => d[0] <= LIM);
+  while(hi > lo && !fits(hi)) hi -= step;
+  if(lo > hi) lo = hi;
+  /* the biggest size that still fits one sheet (the class price covers one sheet) */
+  const one = v => layout(STM.build(kind, Object.assign({}, p, {[sk]:v, lang:"en"}))).sheets.length <= 1;
+  let a1 = lo, b1 = hi, best = one(lo) ? lo : null;
+  if(best !== null){ while(b1 - a1 > step){ const mid = Math.round((a1 + b1) / 2 / step) * step; if(mid <= a1 || mid >= b1) break; if(one(mid)){ a1 = mid; best = mid; } else b1 = mid; } if(one(b1)) best = b1; }
+  return (limCache[key] = {sk, lo, hi, one:best});
+}
+/* a new model starts at the kind's usual size, or smaller if that needs more than one sheet */
+function fitOne(){
+  const L = limits(kindNow, P); if(!L) return;
+  const d = STM.defaults(kindNow)[L.sk];
+  P[L.sk] = L.one !== null ? Math.min(d, L.one) : L.lo;
+  const el = $(`#stCtl input[name="${L.sk}"]`); if(el){ el.value = P[L.sk]; const o = el.parentElement.querySelector("output"); if(o) o.textContent = P[L.sk]; }
+}
+/* the size slider follows the limits of the model chosen now */
+function applyLim(){
+  const L = limits(kindNow, P); if(!L) return null;
+  P[L.sk] = Math.max(L.lo, Math.min(L.hi, P[L.sk]));
+  const el = $(`#stCtl input[name="${L.sk}"]`);
+  if(el){ el.min = L.lo; el.max = L.hi; el.value = P[L.sk]; const o = el.parentElement.querySelector("output"); if(o) o.textContent = P[L.sk]; }
+  return L;
+}
+const money = v => (Math.round(v * 100) / 100).toString();
+function cost(m){ const n = layout(m).sheets.length, k = Math.max(0, n - 1); return {n, k, extra:k * PRICE_SHEET, total:PRICE_CLASS + k * PRICE_SHEET}; }
 function build(){
+  const lim = applyLim();
   model = STM.build(kindNow, Object.assign({}, P, {lang:KD.lang}));
-  const L = layout(model), s = model.size;
-  $("#stInfo").innerHTML = [fill(t("i_parts"), {n:model.parts.length}), fill(t("i_sheets"), {n:L.sheets.length}), fill(t("i_size"), {w:Math.round(s.w), h:Math.round(s.h), d:Math.round(s.d)})].map(x => `<span>${esc(x)}</span>`).join("")
-    + (L.big ? `<span class="warn">${esc(t("i_big"))}</span>` : "");
+  const L = layout(model), s = model.size, c = cost(model);
+  $("#stInfo").innerHTML = [fill(t("i_parts"), {n:model.parts.length}), fill(t("i_sheets"), {n:L.sheets.length, s:SHEET_TXT}), fill(t("i_size"), {w:Math.round(s.w), h:Math.round(s.h), d:Math.round(s.d)})].map(x => `<span>${esc(x)}</span>`).join("")
+    + (L.big ? `<span class="warn">${esc(t("i_big"))}</span>` : "")
+    + (lim ? `<span class="st-lim">${esc(fill(t("i_lim"), {a:lim.lo, b:lim.hi, s:SHEET_TXT, m:MIN_PART}))}${lim.one !== null ? " " + esc(fill(t("i_one"), {v:lim.one})) : ""}</span>` : "");
+  $("#stPrice").innerHTML = `<span>${esc(fill(t("pr_class"), {c:PRICE_CLASS}))}</span>` + (c.k ? `<span class="warn">${esc(fill(t("pr_extra"), {k:c.k, p:PRICE_SHEET, x:c.extra}))}</span>` : `<span>${esc(t("pr_one"))}</span>`)
+    + `<b>${esc(fill(t("pr_total"), {t:money(c.total)}))}</b>`;
   if(window.ST3D) ST3D.show(model, {wood:P.wood, wheel:P.wheel, alt:fill(t("gl_alt"), {k:t("k_" + kindNow)}), tap:t("tap")});
   openBtn();
 }
@@ -360,6 +513,90 @@ $("#stSvg").addEventListener("click", () => {
   a.href = url; a.download = `karlo-${kindNow}-${(P.text || "model").replace(/[^\p{L}\p{N}]+/gu, "-").toLowerCase()}.svg`;
   document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 4000);
 });
+$("#stDxf").addEventListener("click", () => {
+  if(!model) return;
+  const a = document.createElement("a"), url = URL.createObjectURL(new Blob([dxfFile(model)], {type:"application/dxf"}));
+  a.href = url; a.download = `karlo-${kindNow}-${(P.text || "model").replace(/[^\p{L}\p{N}]+/gu, "-").toLowerCase()}.dxf`;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 4000);
+});
+/* the description for the master, always in Russian (the workshop's language), whatever language the page is in */
+const ru = k => (D.ru && D.ru[k]) || KD.t(k);
+const describeRu = () => {
+  const K = KINDS[kindNow];
+  return ru("k_" + kindNow) + ": " + Object.keys(K).map(k => typeof K[k][0] === "number" ? `${ru(k === sizeKey(kindNow) ? "o_size" : "o_" + k)} ${P[k]}` : `${ru("o_" + k)} — ${ru(OPT[k] + P[k])}`).join("; ") + (P.text ? `; ${ru("o_text")} «${P.text}»` : "");
+};
+const title = (d, tr) => { const ty = d.params && d.params.type ? " · " + tr("ty_" + d.params.type) : ""; return tr("k_" + d.kind) + ty; };
+
+/* «Choose»: the piece goes to the master for the next class and into «My works» as «in progress» */
+const PK = "kd_studio_parent";
+let pk = null;
+function pickDialog(){
+  if(pk) return pk;
+  pk = document.createElement("dialog"); pk.className = "st-pk";
+  pk.innerHTML = `<form method="dialog" class="st-pkf" novalidate>
+    <h3 class="h3" id="pkT"></h3><div class="st-pki"><img alt="" id="pkImg"><div><p id="pkD"></p><p class="st-price" id="pkP"></p></div></div>
+    <p class="note warn" id="pkX" hidden></p>
+    <div class="kc-row"><label class="field"><span id="pkLn"></span><input name="name" maxlength="80" autocomplete="name" required></label>
+    <label class="field"><span id="pkLp"></span><input name="phone" type="tel" maxlength="40" autocomplete="tel" required></label></div>
+    <label class="field"><span id="pkLe"></span><input name="email" type="email" maxlength="120" autocomplete="email"></label>
+    <label class="st-pkok" id="pkOkW"><input type="checkbox" name="ok"><span id="pkOk"></span></label>
+    <input name="website" tabindex="-1" autocomplete="off" class="hp" aria-hidden="true">
+    <p class="note" id="pkMsg" aria-live="polite"></p>
+    <div class="st-acts"><button type="submit" class="btn pri" id="pkGo"></button><button type="button" class="btn" id="pkNo"></button><button type="button" class="btn" id="pkWa" hidden></button></div></form>`;
+  document.body.appendChild(pk);
+  $("#pkNo", pk).addEventListener("click", () => pk.close());
+  $("#pkWa", pk).addEventListener("click", () => $("#stWa").click());
+  $(".st-pkf", pk).addEventListener("submit", e => { e.preventDefault(); sendPick(); });
+  return pk;
+}
+let pickNow = null;
+$("#stPick").addEventListener("click", () => {
+  const k = kid(), msg = $("#stSaveMsg");
+  if(!k){ msg.textContent = t("need_kid"); $("#cab").scrollIntoView({behavior:KD.reduce.matches ? "auto" : "smooth"}); return; }
+  if(!model) return;
+  const d = pickDialog(), c = cost(model), f = $(".st-pkf", d), mem = (() => { try{ return JSON.parse(localStorage.getItem(PK) || "{}"); }catch(e){ return {}; } })();
+  const nm = title({kind:kindNow, params:P}, t);
+  pickNow = {c, img:window.ST3D ? ST3D.snap(720) : ""};
+  $("#pkT", d).textContent = fill(t("pk_t"), {k:nm});
+  $("#pkImg", d).src = pickNow.img || ""; $("#pkImg", d).hidden = !pickNow.img;
+  $("#pkD", d).textContent = fill(t("pk_d"), {n:k.nick});
+  $("#pkP", d).innerHTML = $("#stPrice").innerHTML;
+  $("#pkX", d).hidden = !c.k; $("#pkX", d).textContent = fill(t("pk_extra"), {n:c.n, p:PRICE_SHEET});
+  $("#pkOkW", d).hidden = !c.k; $("#pkOk", d).textContent = fill(t("pk_ok"), {x:c.extra, t:money(c.total)});
+  $("#pkLn", d).textContent = t("pk_name"); $("#pkLp", d).textContent = t("pk_phone"); $("#pkLe", d).textContent = t("pk_email");
+  $("#pkGo", d).textContent = t("pk_send"); $("#pkNo", d).textContent = t("pk_cancel"); $("#pkWa", d).textContent = t("b_wa"); $("#pkWa", d).hidden = true;
+  f.elements.name.value = mem.name || (window.KDA && KDA.user && KDA.user.displayName) || ""; f.elements.phone.value = mem.phone || "";
+  f.elements.email.value = mem.email || (window.KDA && KDA.user && KDA.user.email) || ""; f.elements.ok.checked = false; $("#pkMsg", d).textContent = "";
+  d.showModal(); (f.elements.name.value ? f.elements.phone.value ? $("#pkGo", d) : f.elements.phone : f.elements.name).focus();
+});
+async function sendPick(){
+  const d = pk, f = $(".st-pkf", d), k = kid(), m = $("#pkMsg", d), c = pickNow.c;
+  const v = n => f.elements[n].value.trim();
+  if(f.elements.website.value) return;
+  if(!v("name") || v("phone").replace(/\D/g, "").length < 6){ m.textContent = t("pk_need"); (v("name") ? f.elements.phone : f.elements.name).focus(); return; }
+  if(c.k && !f.elements.ok.checked){ m.textContent = t("pk_need_ok"); f.elements.ok.focus(); return; }
+  try{ localStorage.setItem(PK, JSON.stringify({name:v("name"), phone:v("phone"), email:v("email")})); }catch(e){}
+  const s = model.size, go = $("#pkGo", d);
+  const payload = {kind:"studio", website:"", lang:KD.lang, page:location.href,
+    kid:k.nick, age:k.age || "", parent:v("name"), phone:v("phone"), email:v("email"),
+    item:title({kind:kindNow, params:P}, ru), desc:describeRu(), size_mm:`${Math.round(s.w)}×${Math.round(s.h)}×${Math.round(s.d)}`,
+    parts:model.parts.length, sheets:c.n, sheet:SHEET_TXT, consent:!!(c.k && f.elements.ok.checked),
+    svg:svgFile(model), dxf:dxfFile(model), png:pickNow.img};
+  go.disabled = true; go.textContent = t("pk_sending"); m.textContent = "";
+  try{
+    const r = await fetch(ENDPOINT, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body:JSON.stringify(payload)});
+    const j = await r.json(); if(!j.ok) throw new Error(j.error || "error");
+    /* into «My works», in progress, with the order number and what to bring */
+    const w = {id:editing || uid(), kid:k.id, kind:kindNow, params:Object.assign({}, P), img:window.ST3D ? ST3D.snap(320) : "", at:Date.now(), status:"doing", order:j.order || "", pay:c.total};
+    const i = S.designs.findIndex(x => x.id === w.id);
+    if(i >= 0) S.designs[i] = w; else S.designs.unshift(w);
+    if(!save()){ w.img = ""; save(); }
+    editing = w.id; fresh = w.id; renderWorks(); d.close();
+    $("#stSaveMsg").textContent = fill(t("pk_done"), {k:title(w, t), n:j.order || ""}); toast(fill(t("pk_done"), {k:title(w, t), n:j.order || ""}));
+    play($("#stWorks"), "intro", 1200);
+  }catch(e){ m.textContent = t("pk_err"); $("#pkWa", d).hidden = false; }
+  finally{ go.disabled = false; go.textContent = t("pk_send"); }
+}
 const describe = () => {
   const K = KINDS[kindNow];
   return t("k_" + kindNow) + ": " + Object.keys(K).map(k => typeof K[k][0] === "number" ? `${t("o_" + k)} ${P[k]}` : `${t("o_" + k)} — ${t(OPT[k] + P[k])}`).join("; ") + (P.text ? `; ${t("o_text")} «${P.text}»` : "");
@@ -373,6 +610,7 @@ $("#stSave").addEventListener("click", () => {
   if(!k){ msg.textContent = t("need_kid"); $("#cab").scrollIntoView({behavior:KD.reduce.matches ? "auto" : "smooth"}); return; }
   const img = window.ST3D ? ST3D.snap(320) : "";
   const d = {id:editing || uid(), kid:k.id, kind:kindNow, params:Object.assign({}, P), img, at:Date.now()};
+  const was = S.designs.find(x => x.id === d.id); if(was && was.status){ d.status = was.status; d.order = was.order; d.pay = was.pay; }
   const i = S.designs.findIndex(x => x.id === d.id);
   if(i < 0 && S.designs.filter(x => x.kid === k.id).length >= MAXW){ msg.textContent = fill(t("full"), {n:MAXW}); return; }
   if(i >= 0) S.designs[i] = d; else S.designs.unshift(d);
@@ -385,7 +623,8 @@ let fresh = "";                /* the work just saved: it pops in with a little 
 function renderWorks(){
   const k = kid(), list = k ? S.designs.filter(d => d.kid === k.id) : [];
   $("#stWorks").innerHTML = list.map((d, i) => `<li class="st-card${d.id === fresh && !calm() ? " fresh" : ""}" style="--i:${i}"><div class="st-thumb">${d.img ? `<img src="${d.img}" alt="${esc(t("k_" + d.kind))}" loading="lazy">` : ""}</div>
-    <b>${esc(t("k_" + d.kind))}${d.params.text ? " · «" + esc(d.params.text) + "»" : ""}</b><small>${new Date(d.at).toLocaleDateString(KD.lang === "uk" ? "uk-UA" : KD.lang)}</small>
+    <b>${esc(title(d, t))}${d.params.text ? " · «" + esc(d.params.text) + "»" : ""}</b><small>${new Date(d.at).toLocaleDateString(KD.lang === "uk" ? "uk-UA" : KD.lang)}</small>
+    ${d.status === "doing" ? `<em class="st-doing">${esc(t("wk_doing"))}${d.order ? " · " + esc(fill(t("wk_order"), {n:d.order})) : ""}</em>${d.pay ? `<small>${esc(fill(t("wk_pay"), {t:money(d.pay)}))}</small>` : ""}` : ""}
     <div class="st-ca"><button type="button" class="lnk" data-open="${esc(d.id)}">${esc(t("wk_open"))}</button><button type="button" class="lnk mute" data-rm="${esc(d.id)}">${esc(t("wk_rm"))}</button></div></li>`).join("");
   $("#stWorksEmpty").hidden = list.length > 0;
   fresh = "";

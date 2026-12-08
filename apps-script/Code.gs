@@ -95,6 +95,7 @@ function doPost(e) {
     if (d.kind === 'request') return json_(request_(d));
     if (d.kind === 'game') return json_(gameCode_(d));
     if (d.kind === 'face') return json_(face_(d));
+    if (d.kind === 'studio') return json_(studio_(d));
     // из Firebase (Cloud Functions): только с общим секретом FN_SECRET (Свойства скрипта)
     if (d.kind === 'cert' || d.kind === 'order2') {
       var sec = PropertiesService.getScriptProperties().getProperty('FN_SECRET');
@@ -222,6 +223,135 @@ function getRequestSheet_() {
     sh.getRange(1, 1, 1, REQ_HEADERS.length).setFontWeight('bold');
   }
   return sh;
+}
+
+/* ---------------- Мастерская (studio.html): ребёнок выбирает изделие на следующий мастер-класс ----------------
+ * Каждый выбор: строка на листе «Мастер-класс», файлы (SVG, DXF, PNG) в папке, письмо вам с файлами и
+ * ПОЛНЫМ списком того, что готовить, и кто сколько приносит. Цена: мастер-класс 15 €, в неё входит один лист фанеры
+ * 300×300; каждый следующий лист — 80 € (только с согласием родителя). Когда изделие выдано, поставьте в «Статус»
+ * «Выдано» — оно уйдёт из списка. Список можно получить и вручную: запустите sendClassList(). */
+
+var CLASS_PRICE = 15, SHEET_PRICE = 80;
+var CLASS_HEADERS = ['Дата', 'Номер', 'Ученик', 'Возраст', 'Родитель', 'Телефон', 'E-mail', 'Изделие', 'Параметры', 'Размер, мм',
+  'Деталей', 'Листов', 'Мастер-класс, €', 'Доп. листы, €', 'Итого, €', 'Согласие родителя', 'SVG', 'DXF', 'PNG', 'Статус'];
+var CLASS_STATUSES = ['В процессе', 'Вырезано', 'Выдано', 'Отменено'];
+var C_STATUS = 20;
+
+function getClassSheet_() {
+  var ss = getSheet_().getParent();
+  var sh = ss.getSheetByName('Мастер-класс');
+  if (!sh) {
+    sh = ss.insertSheet('Мастер-класс');
+    sh.appendRow(CLASS_HEADERS);
+    sh.setFrozenRows(1);
+    sh.getRange(1, 1, 1, CLASS_HEADERS.length).setFontWeight('bold');
+    sh.getRange(2, C_STATUS, sh.getMaxRows() - 1, 1).setDataValidation(
+      SpreadsheetApp.newDataValidation().requireValueInList(CLASS_STATUSES, true).setAllowInvalid(true).build());
+  }
+  return sh;
+}
+
+function nextClassNumber_() {
+  var lock = LockService.getScriptLock();
+  lock.waitLock(30000);
+  try {
+    var props = PropertiesService.getScriptProperties();
+    var n = Number(props.getProperty('classCounter') || 0) + 1;
+    props.setProperty('classCounter', String(n));
+    var s = String(n);
+    while (s.length < 3) s = '0' + s;
+    return 'M-' + s;
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function studio_(d) {
+  var cut = function (v, n) { return String(v === undefined || v === null ? '' : v).slice(0, n).trim(); };
+  var kid = cut(d.kid, 40), parent = cut(d.parent, 80), phone = cut(d.phone, 40), email = cut(d.email, 120);
+  if (!kid) return {ok: false, error: 'kid'};
+  if (!parent) return {ok: false, error: 'name'};
+  if (phone.replace(/\D/g, '').length < 6) return {ok: false, error: 'phone'};
+  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return {ok: false, error: 'email'};
+  if (typeof d.svg !== 'string' || d.svg.indexOf('<svg') < 0 || d.svg.length > 8000000) return {ok: false, error: 'svg'};
+  var sheets = Math.max(1, Math.min(50, Math.floor(Number(d.sheets) || 1)));
+  var extraSheets = sheets - 1;
+  if (extraSheets && !d.consent) return {ok: false, error: 'consent'};
+  var extra = extraSheets * SHEET_PRICE, total = CLASS_PRICE + extra;
+  var num = nextClassNumber_(), folder = getFolder_(), blobs = [], urls = {svg: '', dxf: '', png: ''};
+  var base = num + ' ' + kid.replace(/[^\wА-Яа-яЁёÄÖÅäöåІіЇїЄє-]+/g, '_');
+  var sf = folder.createFile(Utilities.newBlob(d.svg, 'image/svg+xml', base + '.svg')); urls.svg = sf.getUrl(); blobs.push(sf.getBlob());
+  if (typeof d.dxf === 'string' && d.dxf.indexOf('ENTITIES') > 0 && d.dxf.length < 8000000) {
+    var df = folder.createFile(Utilities.newBlob(d.dxf, 'application/dxf', base + '.dxf')); urls.dxf = df.getUrl(); blobs.push(df.getBlob());
+  }
+  var png = null;
+  if (typeof d.png === 'string' && /^data:image\/(png|jpeg);base64,/.test(d.png) && d.png.length < 6000000) {
+    var mime = d.png.indexOf('image/jpeg') > 0 ? 'image/jpeg' : 'image/png';
+    png = Utilities.newBlob(Utilities.base64Decode(d.png.split(',')[1]), mime, base + (mime === 'image/png' ? '.png' : '.jpg'));
+    urls.png = folder.createFile(png).getUrl(); blobs.unshift(png);
+  }
+  getClassSheet_().appendRow([new Date(), num, t_(kid), t_(cut(d.age, 3)), t_(parent), t_(phone), t_(email), t_(cut(d.item, 120)),
+    t_(cut(d.desc, 1500)), t_(cut(d.size_mm, 40)), Number(d.parts) || '', sheets, CLASS_PRICE, extra, total,
+    extraSheets ? 'да, +' + extra + ' €' : 'не нужно', urls.svg, urls.dxf, urls.png, 'В процессе']);
+
+  var rows = [['Ученик', kid + (d.age ? ', ' + cut(d.age, 3) + ' лет' : '')], ['Изделие', cut(d.item, 120)], ['Параметры', cut(d.desc, 1500)],
+    ['Размер', cut(d.size_mm, 40) + ' мм'], ['Фанера', sheets + ' × ' + cut(d.sheet, 12) + (extraSheets ? ' (доп. листов: ' + extraSheets + ')' : '')],
+    ['К оплате на мастер-классе', total + ' € (мастер-класс ' + CLASS_PRICE + ' €' + (extra ? ' + фанера ' + extra + ' €, родитель согласен' : '') + ')'],
+    ['Родитель', parent], ['Телефон', phone], ['E-mail', email || '—']];
+  var html = '<div style="font-family:Arial,sans-serif;font-size:14px;color:#222">' +
+    '<h2 style="margin:0 0 12px">Мастер-класс: ' + esc_(kid) + ' выбрал(а) «' + esc_(cut(d.item, 120)) + '» — ' + esc_(num) + '</h2>' +
+    (png ? '<p><img src="cid:sketch" style="max-width:420px;border-radius:10px"></p>' : '') +
+    '<table cellpadding="6" style="border-collapse:collapse">' + rows.map(function (r) {
+      return '<tr><td style="color:#777;border-bottom:1px solid #eee;vertical-align:top">' + esc_(r[0]) + '</td>' +
+             '<td style="border-bottom:1px solid #eee;white-space:pre-wrap"><b>' + esc_(r[1]) + '</b></td></tr>';
+    }).join('') + '</table>' +
+    '<p>Файлы для резки во вложении (DXF: слой CUT — резать, ENGRAVE — гравировать) и в папке «' + esc_(FOLDER_NAME) + '».</p>' +
+    classListHtml_() + '</div>';
+  var mail = {to: ownerEmail_(), subject: '🪵 Мастер-класс ' + num + ': ' + kid + ' — ' + cut(d.item, 80) + (extra ? ' (+' + extra + ' € фанера)' : ''),
+    htmlBody: html, name: SHOP_NAME + ' мастерская', attachments: blobs};
+  if (png) mail.inlineImages = {sketch: png};
+  if (email) mail.replyTo = email;
+  MailApp.sendEmail(mail);
+  return {ok: true, order: num, total: total};
+}
+
+/** Всё, что «В процессе»/«Вырезано»: что готовить и сколько кто приносит (по ребёнку: 15 € один раз + доп. листы). */
+function classListHtml_() {
+  var sh = getClassSheet_(), n = sh.getLastRow();
+  if (n < 2) return '';
+  var vals = sh.getRange(2, 1, n - 1, CLASS_HEADERS.length).getValues();
+  var open = vals.filter(function (r) { var st = String(r[C_STATUS - 1]); return st === 'В процессе' || st === 'Вырезано'; });
+  if (!open.length) return '';
+  var clean = function (v) { return String(v).replace(/^'/, ''); };
+  var items = open.map(function (r, i) {
+    return '<tr><td>' + (i + 1) + '</td><td>' + esc_(r[1]) + '</td><td>' + esc_(clean(r[2])) + '</td><td>' + esc_(clean(r[7])) + '</td><td>' + esc_(clean(r[9])) +
+      '</td><td style="text-align:center">' + esc_(r[11]) + '</td><td>' + esc_(r[19]) + '</td><td>' + (r[16] ? '<a href="' + r[16] + '">SVG</a>' : '') + (r[17] ? ' · <a href="' + r[17] + '">DXF</a>' : '') + '</td></tr>';
+  }).join('');
+  var pay = {}, order = [];
+  open.forEach(function (r) {
+    var key = clean(r[2]) + '|' + clean(r[5]).replace(/\D/g, '');
+    if (!pay[key]) { pay[key] = {kid: clean(r[2]), parent: clean(r[4]), phone: clean(r[5]), n: 0, extra: 0}; order.push(key); }
+    pay[key].n++; pay[key].extra += Number(r[13]) || 0;
+  });
+  var sum = 0, sheetsAll = open.reduce(function (a, r) { return a + (Number(r[11]) || 0); }, 0);
+  var payRows = order.map(function (k) { var p = pay[k], tot = CLASS_PRICE + p.extra; sum += tot;
+    return '<tr><td>' + esc_(p.kid) + '</td><td>' + esc_(p.parent) + '</td><td>' + esc_(p.phone) + '</td><td style="text-align:center">' + p.n +
+      '</td><td style="text-align:right">' + CLASS_PRICE + ' €' + (p.extra ? ' + ' + p.extra + ' €' : '') + '</td><td style="text-align:right"><b>' + tot + ' €</b></td></tr>'; }).join('');
+  var th = function (a) { return '<tr style="background:#f4efe6">' + a.map(function (x) { return '<th style="text-align:left;padding:6px">' + x + '</th>'; }).join('') + '</tr>'; };
+  var tb = 'border-collapse:collapse;font-size:13px;margin:6px 0 18px';
+  return '<h3 style="margin:22px 0 4px">Что готовить на мастер-класс (' + open.length + ' изд., листов фанеры: ' + sheetsAll + ')</h3>' +
+    '<table cellpadding="5" border="1" style="' + tb + ';border-color:#e6dccb">' + th(['#', 'Номер', 'Ученик', 'Изделие', 'Размер', 'Листов', 'Статус', 'Файлы']) + items + '</table>' +
+    '<h3 style="margin:0 0 4px">Кто сколько приносит</h3>' +
+    '<table cellpadding="5" border="1" style="' + tb + ';border-color:#e6dccb">' + th(['Ученик', 'Родитель', 'Телефон', 'Изделий', 'Расчёт', 'Итого']) + payRows +
+    '<tr><td colspan="5" style="text-align:right">Всего</td><td style="text-align:right"><b>' + sum + ' €</b></td></tr></table>' +
+    '<p style="color:#777;font-size:12px">Когда изделие выдано, поставьте в листе «Мастер-класс» статус «Выдано» — оно уйдёт из списка.</p>';
+}
+
+/** Запустите вручную (или повесьте на еженедельный триггер): письмо со списком на ближайший мастер-класс. */
+function sendClassList() {
+  var html = classListHtml_();
+  MailApp.sendEmail({to: ownerEmail_(), subject: '🪵 Список на мастер-класс — ' + Utilities.formatDate(new Date(), 'Europe/Helsinki', 'dd.MM.yyyy'),
+    htmlBody: '<div style="font-family:Arial,sans-serif;font-size:14px;color:#222">' + (html || '<p>Сейчас нет изделий «В процессе».</p>') + '</div>', name: SHOP_NAME + ' мастерская'});
 }
 
 /* ---------------- игра «Змейка на троих» (game.html): коды скидок ---------------- */

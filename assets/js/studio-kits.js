@@ -369,7 +369,8 @@ function twoWheel(o, sp){
   const wheel = (name, c, rr, z, key, front) => {
     const m = [], hs = [circle(0, 0, 2.6, 14)];
     if(sp.spokes){   /* a bicycle wheel: the spokes are what is left between the cut windows */
-      const n = sp.spokes, r0 = Math.max(S(5), rr * .2), r1 = rr - S(sp.tyre || 3.4), gap = S(1.1) / 2;
+      /* spokes and the tyre ring stay at least 4 mm wide, whatever the scale: thinner wood burns or breaks under the laser */
+      const n = sp.spokes, r0 = Math.max(S(5), rr * .2), r1 = rr - Math.max(S(sp.tyre || 3.4), 4), gap = Math.max(S(1.1), 2) / 2;
       for(let i = 0; i < n; i++){ const a0 = i * 2 * PI / n + gap / r1 * 2, a1 = (i + 1) * 2 * PI / n - gap / r1 * 2; hs.push(ringSector(0, 0, r0 + S(1), r1, a0 + S(.9) / r0, a1 - S(.9) / r0, 10)); }
       m.push({k:"circle", x:0, y:0, r:rr - S(1)});
     }else{
@@ -427,11 +428,11 @@ function twoWheel(o, sp){
   (sp.seats || []).forEach((q, i) => {
     const [x, y, len, wz, post] = q, a = SP([[x, y]])[0];
     if(post) extras.push({type:"rod", a:[a[0] + S(len) * .45, a[1], 0], b:[a[0] + S(len) * .45 + S(post[0]), a[1] - S(post[1]), 0], r:2});
-    parts.push({name:"ST" + i, outer:[[a[0], a[1] + S(1)], [a[0] + S(len) * .7, a[1]], [a[0] + S(len), a[1] + S(.5)], [a[0] + S(len), a[1] + S(2.6)], [a[0] + S(len) * .6, a[1] + S(3.6)], [a[0] + S(2), a[1] + S(4.6)], [a[0], a[1] + S(3.6)]],
+    parts.push({name:"ST" + i, outer:[[a[0], a[1] + S(1.6)], [a[0] + S(len) * .7, a[1]], [a[0] + S(len), a[1] + S(1)], [a[0] + S(len), a[1] + S(4.6)], [a[0] + S(len) * .6, a[1] + S(6.4)], [a[0] + S(2), a[1] + S(8)], [a[0], a[1] + S(6.4)]],
       holes:[], t, pos:[0, 0, -t / 2], mat:"wood2"});
     const tw = S(wz);
     parts.push({name:"SS" + i, outer:[...arc(a[0] + tw, a[1] * 0, tw, PI / 2, PI * 1.5, 12).map(([xx, yy]) => [xx, yy]), [a[0] + S(len), -S(2.2)], [a[0] + S(len), S(2.2)]],
-      holes:[], t, pos:[0, a[1] + S(3.6), 0], rot:H, mat:"wood2", marks:[{k:"line", pts:[[a[0] + S(3), 0], [a[0] + S(len) - S(3), 0]], lw:.5}]});
+      holes:[], t, pos:[0, a[1] + S(6.4), 0], rot:H, mat:"wood2", marks:[{k:"line", pts:[[a[0] + S(3), 0], [a[0] + S(len) - S(3), 0]], lw:.5}]});
   });
   if(sp.pedals){
     sp.pedals.forEach((bb, i) => {
@@ -440,7 +441,7 @@ function twoWheel(o, sp){
         t, pos:[B[0], B[1], zc], mat:"wood2", move:key});
       [1, -1].forEach(sg => {
         const z = sg > 0 ? zc + t : -(zc + t) - t, q = sg > 0 ? -PI / 2.6 : PI - PI / 2.6, end = [Math.cos(q) * cl, Math.sin(q) * cl];
-        parts.push({name:"CA" + i + (sg > 0 ? "r" : "l"), outer:capsule([0, 0], end, S(2.4)), holes:[], t, pos:[B[0], B[1], z], mat:"wood2", move:key});
+        parts.push({name:"CA" + i + (sg > 0 ? "r" : "l"), outer:capsule([0, 0], end, S(3)), holes:[], t, pos:[B[0], B[1], z], mat:"wood2", move:key});
         parts.push({name:"PD" + i + (sg > 0 ? "r" : "l"), outer:RR(B[0] + end[0] - S(4), -S(6), S(8), S(12), S(1.5)), holes:[], t,
           pos:[0, B[1] + end[1] - t / 2, sg > 0 ? z + t + S(6) : z - S(6)], rot:H, mat:"wood", move:key});
       });
@@ -613,7 +614,7 @@ const BIKES = {
       const {S, t, parts, moves, extras, F, R, zf2} = c;
       [1, -1].forEach(sg => {
         const z = sg > 0 ? zf2 + .6 : -(zf2 + .6) - t, q = sg > 0 ? -PI / 2 : PI / 2, end = [Math.cos(q) * S(12), Math.sin(q) * S(12)];
-        parts.push({name:"TC" + (sg > 0 ? "r" : "l"), outer:capsule([0, 0], end, S(2.4)), holes:[], t, pos:[F[0], F[1], z], mat:"wood2", move:"steer"});
+        parts.push({name:"TC" + (sg > 0 ? "r" : "l"), outer:capsule([0, 0], end, S(3)), holes:[], t, pos:[F[0], F[1], z], mat:"wood2", move:"steer"});
         parts.push({name:"TP" + (sg > 0 ? "r" : "l"), outer:RR(F[0] + end[0] - S(4), -S(5), S(8), S(10), S(1.5)), holes:[], t, pos:[0, F[1] + end[1] - t / 2, sg > 0 ? z + t + S(5) : z - S(5)], rot:H, mat:"wood", move:"steer"});
       });
       const zr = S(24);
