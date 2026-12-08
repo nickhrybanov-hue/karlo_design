@@ -341,3 +341,46 @@ if(sb && box){
 /* FAQ «Как записаться?» → opens the booking buttons */
 (() => { const g = document.getElementById("fqGo"), b = document.getElementById("bookBtn"); if(!g || !b) return;
   g.addEventListener("click", () => { b.scrollIntoView({behavior:"smooth", block:"center"}); if(b.getAttribute("aria-expanded") !== "true") setTimeout(() => b.click(), 400); }); })();
+
+/* Home motion: hero scroll-out depth (--hp), a warm lamp under the pointer, review cards lit where the cursor is,
+   and a progress line + edge fade for the swipeable reviews on phones. Transform / opacity only; still for reduced motion. */
+(() => {
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)"), fine = matchMedia("(hover: hover) and (pointer: fine)");
+  const hero = document.querySelector(".hero");
+  if(hero){
+    let heroOn = true, tick = false;
+    const upd = () => { tick = false;
+      const h = hero.offsetHeight || 1, p = Math.min(1, Math.max(0, scrollY / h));
+      hero.style.setProperty("--hp", p.toFixed(3)); };
+    const req = () => { if(heroOn && !tick && !reduce.matches){ tick = true; requestAnimationFrame(upd); } };
+    addEventListener("scroll", req, {passive: true}); addEventListener("resize", req);
+    if("IntersectionObserver" in window) new IntersectionObserver(es => { heroOn = es[0].isIntersecting; if(heroOn) req(); else hero.style.setProperty("--hp", 1); }).observe(hero);
+    req();
+    const lamp = hero.querySelector(".fx-lamp");
+    if(lamp && fine.matches && !reduce.matches){
+      let raf = 0, x = 0, y = 0;
+      hero.addEventListener("pointermove", e => {
+        const r = hero.getBoundingClientRect(); x = e.clientX - r.left; y = e.clientY - r.top;
+        if(!raf) raf = requestAnimationFrame(() => { raf = 0; lamp.style.setProperty("--lx", x + "px"); lamp.style.setProperty("--ly", y + "px"); hero.classList.add("fx-lit"); });
+      }, {passive: true});
+      hero.addEventListener("pointerleave", () => hero.classList.remove("fx-lit"));
+    }
+  }
+  /* review cards: the light follows the cursor */
+  if(fine.matches) document.querySelectorAll(".rvw").forEach(c => c.addEventListener("pointermove", e => {
+    const r = c.getBoundingClientRect();
+    c.style.setProperty("--mx", (e.clientX - r.left).toFixed(0) + "px"); c.style.setProperty("--my", (e.clientY - r.top).toFixed(0) + "px");
+  }, {passive: true}));
+  /* phones: swipe progress under the reviews */
+  const rv = document.querySelector(".rvws"), bar = document.querySelector(".rv-prog i");
+  if(rv && bar){
+    let t = false;
+    const sync = () => { t = false;
+      const max = rv.scrollWidth - rv.clientWidth, k = max > 4 ? rv.scrollLeft / max : 1;
+      const n = rv.children.length || 1;
+      bar.style.transform = "scaleX(" + Math.max(1 / n, Math.min(1, 1 / n + k * (1 - 1 / n))).toFixed(3) + ")";
+      rv.classList.toggle("fx-end", max <= 4 || rv.scrollLeft >= max - 6); };
+    rv.addEventListener("scroll", () => { if(!t){ t = true; requestAnimationFrame(sync); } }, {passive: true});
+    addEventListener("resize", sync); sync();
+  }
+})();
