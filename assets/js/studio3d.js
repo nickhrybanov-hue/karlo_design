@@ -2,7 +2,7 @@
    Each part is its laser outline (studio-models.js) extruded by the plywood thickness: a real birch photo on the faces,
    laser-burnt edges with the ply layers, engraving burnt into the face itself (part.marks: lines, rings, plates, text).
    Parts with part.move belong to a moving group of model.moves: doors and hatches swing open, a ladder lifts,
-   wheels turn — tap them. Turn the model with a finger or the mouse, pinch to zoom. studio.js calls ST3D.show(model, look). */
+   wheels turn — tap them. Only flat parts: nothing round is added (model.extras are ignored). Turn the model with a finger or the mouse, pinch to zoom. studio.js calls ST3D.show(model, look). */
 import * as THREE from "./vendor/three.module.min.js";
 import {OrbitControls} from "./vendor/OrbitControls.js";
 import {RoomEnvironment} from "./vendor/RoomEnvironment.js";
@@ -142,7 +142,7 @@ function extrude(p){
 }
 
 /* ---------- the model ---------- */
-let group = null, glowLight = null, lightOn = true, current = null, pivots = {}, hint = null;
+let warned = false, group = null, glowLight = null, lightOn = true, current = null, pivots = {}, hint = null;
 function clear(){
   if(!group) return;
   group.traverse(o => {
@@ -173,20 +173,8 @@ function show(model, look){
     if(pv){ holder.position.sub(pv.g.position); pv.g.add(holder); mesh.userData.move = p.move; }
     else group.add(holder);
   });
-  /* wooden dowels: axles across the model, or rods from a to b (exhausts, posts, handles); a rod may move with a group */
-  (model.extras || []).forEach(x => {
-    let a, b;
-    if(x.type === "axle"){ a = new THREE.Vector3(x.x, x.y, -x.len / 2); b = new THREE.Vector3(x.x, x.y, x.len / 2); }
-    else if(x.type === "rod"){ a = new THREE.Vector3(...x.a); b = new THREE.Vector3(...x.b); }
-    else return;
-    const len = a.distanceTo(b); if(len < .01) return;
-    const ax = new THREE.Mesh(new THREE.CylinderGeometry(x.r, x.r, len, 18), new THREE.MeshStandardMaterial({color:x.dark ? 0x6b4426 : 0xd8b27c, roughness:.6}));
-    ax.material.userData.own = true; ax.castShadow = true;
-    ax.position.copy(a).add(b).multiplyScalar(.5);
-    ax.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), b.clone().sub(a).normalize());
-    const pv = x.move && pivots[x.move];
-    if(pv){ ax.position.sub(pv.g.position); pv.g.add(ax); ax.userData.move = x.move; } else group.add(ax);
-  });
+  /* no volumes (the owner's standard): shafts are plywood strips among the parts; old round extras are ignored */
+  if(model.extras && model.extras.length && !warned && /^(localhost|127\.|0\.0\.0\.0|\[::1\])/.test(location.hostname)){ warned = true; console.warn("ST3D: model.extras ignored (no cylinders) — make shafts with STM.mech.axle"); }
   if(model.light){
     glowLight = new THREE.PointLight(model.light.color, lightOn ? 2.2 : 0, model.size.h * 3, 1.4);
     glowLight.position.set(...model.light.pos); group.add(glowLight);

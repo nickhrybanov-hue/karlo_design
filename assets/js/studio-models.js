@@ -1,7 +1,7 @@
 /* Karlo_design — Workshop studio: the layered plywood models (plain JS, no 3D here).
    Every part is a flat outline in millimetres — exactly what goes to the laser — plus where it sits in the assembled piece.
    studio3d.js extrudes the outlines for the 3D view; studio.js lays them out on sheets for the cut file.
-   window.STM.build(kind, params) → {parts, extras, light, size}. */
+   window.STM.build(kind, params) → {parts, moves, light, size} (outer corners already rounded: mech.round). */
 (() => {
 "use strict";
 const PI = Math.PI;
@@ -220,7 +220,92 @@ function hingeDoor(o){
   moves[kl] = {origin:[xa, 0, -zc], axis:"y", open:-1.15};
   return sideHole;
 }
-const mech = {AXW, TONGUE, WOOD, erode, keepIn, shaftR, tongueR, knuckleR, hingeOff, shaftHole, shaft, union, cut, meet, inset, ysAt, spanY, sideLimits, hingeDoor, area};
+/* THE STANDARD ROTATING JOINT (the owner's standard, CLAUDE.md): a shaft of plywood strips along Z through (x, y);
+   at every bearing plate a round HUB (a disc with the shaft's rectangular cut-out, pressed on the shaft) turns in a round hole of
+   the plate (hub radius + FIT_TURN); a bigger round RETAINER (hole + ≥ WOOD, same cut-out) sits on the shaft on one side of the plate,
+   the wheel (or the caller's own part) closes the other side. 1 strip (AXW × t) for small hubs, 2 strips face to face
+   (AXW2 × 2t) from HUB_BIG up. GLUE-FREE: every rectangular cut-out is drawn FIT_PRESS per side under the strip size, so after the
+   kerf the hub, retainer and wheel are a press fit and hold by friction (a strip 6–8 mm wide has no room for a key slot with 4 mm of wood).
+   o: {name, key, x, y, t, hubR, strips, w, gap (.5 mm between plate and retainer/wheel), fit (= FIT_PRESS), bearings:[{z, ret:±1, wheel:{r | outer, layers, mat, marks, name}}], z0, z1, moves}
+     z = the bearing plate's pos z (the plate fills z..z+t); ret = the side of the plate the retainer goes (default: towards z = 0),
+     the wheel goes on the other side; z0/z1 stretch the shaft (default: flush with the outermost part).
+   → {parts (shaft strips, hubs, retainers, wheels; all move with key), hole (cut it in every bearing plate), plateR (the plate
+     needs wood to this radius round (x, y)), move:{key, spec} (also written to o.moves), hubR, holeR, retR, strips, w, cutout, z0, z1} */
+/* fits for 3 mm plywood (mm): KERF = the beam's cut width (≈ .15; each cut edge moves KERF / 2), FIT_PRESS = how much smaller per side
+   a hole is drawn than the part that goes into it (press fit, no glue: tabs in slots, hubs on shafts), FIT_TURN = radial play of a
+   round part turning in a round hole (drawn; the kerf adds a little more) */
+const KERF = .15, FIT_PRESS = .1, FIT_TURN = .25, AXW2 = 8, HUB_BIG = 10, PLAY = FIT_TURN;
+function axle(o){
+  const t = o.t || 3, x = o.x, y = o.y, nm = o.name || "AX", key = o.key || "spin" + nm, g = o.gap === undefined ? .5 : o.gap;
+  const n = o.strips || ((o.hubR || 0) >= HUB_BIG ? 2 : 1), w = o.w || (n > 1 ? AXW2 : AXW);
+  const hubR = Math.max(o.hubR || 0, Math.hypot(w, n * t) / 2 + WOOD), holeR = hubR + PLAY, retR = Math.max(o.retR || 0, holeR + WOOD);
+  const fp = o.fit === undefined ? FIT_PRESS : o.fit, cutout = rect(x - w / 2 + fp, y - n * t / 2 + fp, w - 2 * fp, n * t - 2 * fp), parts = [];
+  const disc = (name, r, z, extra) => parts.push(Object.assign({name, outer:circle(x, y, r, Math.max(28, Math.ceil(r * 2.4))), holes:[cutout.map(q => q.slice())], t, pos:[0, 0, z], mat:"wood2", move:key, sharp:true}, extra));
+  (o.bearings || []).forEach((b, i) => {
+    const s = b.ret || (b.z + t / 2 > 0 ? -1 : 1), id = nm + (i + 1);
+    disc(id + "h", hubR, b.z);
+    disc(id + "r", retR, s < 0 ? b.z - g - t : b.z + t + g, {marks:[{k:"circle", x, y, r:retR - 1.6, lw:.5}]});
+    const wh = b.wheel; if(!wh) return;
+    for(let j = 0; j < (wh.layers || 1); j++){
+      const z = s < 0 ? b.z + t + g + j * t : b.z - g - t - j * t;
+      parts.push({name:(wh.name || id + "w") + (j + 1), outer:wh.outer ? wh.outer.map(q => q.slice()) : circle(x, y, wh.r, Math.max(32, Math.ceil(wh.r * 1.5))), holes:[cutout.map(q => q.slice())],
+        t, pos:[0, 0, z], mat:wh.mat || "wheel", marks:wh.marks, move:key, sharp:!wh.outer});
+    }
+  });
+  let z0 = Infinity, z1 = -Infinity; parts.forEach(p => { z0 = Math.min(z0, p.pos[2]); z1 = Math.max(z1, p.pos[2] + t); });
+  if(o.z0 !== undefined) z0 = Math.min(z0, o.z0); if(o.z1 !== undefined) z1 = Math.max(z1, o.z1);
+  if(!isFinite(z0)){ z0 = -10; z1 = 10; }
+  for(let j = 0; j < n; j++) parts.push({name:nm + "s" + (j + 1), outer:rect(x - w / 2, -z1, w, z1 - z0), holes:[], t, pos:[0, y - n * t / 2 + j * t, 0], rot:LID_H, mat:"wood2", move:key, sharp:true});
+  const spec = {origin:[x, y, 0], axis:"z", spin:true};
+  if(o.moves) o.moves[key] = spec;
+  return {parts, hole:circle(x, y, holeR, Math.max(28, Math.ceil(holeR * 2.4))), plateR:holeR + WOOD, move:{key, spec}, hubR, holeR, retR, strips:n, w, cutout, z0, z1};
+}
+/* ROUNDED CORNERS: fillet the convex corners of an outer contour with radius r. A corner is left square when an edge next to it
+   is shorter than max(3r, 8 mm) (tabs, finger joints, shaft ends, polygonised arcs), when it hardly turns (< 12°), or when the
+   fillet would bring the outline closer than WOOD to a hole (or another vertex) that was not that close before. Holes never change.
+   round(poly, r, holes?) → a new ring (the input is not touched); r ≤ 0 or a bad result → a copy of poly. */
+function round(poly, r, holes){
+  if(!(r > 0) || !poly || poly.length < 3) return poly ? poly.map(q => q.slice()) : poly;
+  const p = poly.filter((q, i) => { const s = poly[(i + 1) % poly.length]; return Math.hypot(q[0] - s[0], q[1] - s[1]) > 1e-6; }), n = p.length;
+  if(n < 3) return poly.map(q => q.slice());
+  const sg = area(p) > 0 ? 1 : -1, minL = Math.max(3 * r, 8), hp = [].concat(...(holes || []));
+  const sd = (q, a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], l = dx * dx + dy * dy || 1, k = Math.max(0, Math.min(1, ((q[0] - a[0]) * dx + (q[1] - a[1]) * dy) / l)); return Math.hypot(q[0] - a[0] - k * dx, q[1] - a[1] - k * dy); };
+  const inTri = (q, a, b, c) => { const s1 = (b[0] - a[0]) * (q[1] - a[1]) - (b[1] - a[1]) * (q[0] - a[0]), s2 = (c[0] - b[0]) * (q[1] - b[1]) - (c[1] - b[1]) * (q[0] - b[0]), s3 = (a[0] - c[0]) * (q[1] - c[1]) - (a[1] - c[1]) * (q[0] - c[0]); return (s1 >= 0 && s2 >= 0 && s3 >= 0) || (s1 <= 0 && s2 <= 0 && s3 <= 0); };
+  const out = [];
+  for(let i = 0; i < n; i++){
+    const a = p[(i - 1 + n) % n], q = p[i], b = p[(i + 1) % n];
+    const e1 = [q[0] - a[0], q[1] - a[1]], e2 = [b[0] - q[0], b[1] - q[1]], l1 = Math.hypot(...e1), l2 = Math.hypot(...e2);
+    const cr = (e1[0] * e2[1] - e1[1] * e2[0]) * sg, phi = Math.acos(Math.max(-1, Math.min(1, (e1[0] * e2[0] + e1[1] * e2[1]) / (l1 * l2))));
+    let arcPts = null;
+    if(cr > 0 && l1 >= minL && l2 >= minL && phi > .21 && phi < PI - .05){
+      const u1 = [e1[0] / l1, e1[1] / l1], u2 = [e2[0] / l2, e2[1] / l2], nn = [-u1[1] * sg, u1[0] * sg];   /* nn: inward normal of edge 1 */
+      for(let rr = Math.min(r, .4 * Math.min(l1, l2) / Math.tan(phi / 2)); rr >= r * .3 && !arcPts; rr *= .6){
+        const d = rr * Math.tan(phi / 2), A = [q[0] - u1[0] * d, q[1] - u1[1] * d], B = [q[0] + u2[0] * d, q[1] + u2[1] * d], C = [A[0] + nn[0] * rr, A[1] + nn[1] * rr];
+        const a0 = Math.atan2(A[1] - C[1], A[0] - C[0]), k = Math.max(2, Math.ceil(phi / (PI / 12))), pts = [];
+        for(let j = 0; j <= k; j++){ const an = a0 + sg * phi * j / k; pts.push([C[0] + rr * Math.cos(an), C[1] + rr * Math.sin(an)]); }
+        if(pts.some(v => !isFinite(v[0]) || !isFinite(v[1]))) break;
+        /* nothing (hole or other part of the outline) may lie in the cut-off corner or get closer than WOOD to the new arc */
+        const R2 = d + WOOD + 1, bad = v => Math.hypot(v[0] - q[0], v[1] - q[1]) < R2 && (inTri(v, A, q, B) ||
+          pts.some((s, j) => j && sd(v, pts[j - 1], s) < WOOD - 1e-6 && sd(v, pts[j - 1], s) < Math.min(sd(v, a, q), sd(v, q, b)) - 1e-6));
+        if(hp.some(bad) || p.some((v, j) => j !== i && j !== (i + 1) % n && j !== (i - 1 + n) % n && Math.hypot(v[0] - q[0], v[1] - q[1]) < R2 && inTri(v, A, q, B))) continue;
+        arcPts = pts;
+      }
+    }
+    if(arcPts) out.push(...arcPts); else out.push(q.slice());
+  }
+  return out.every(v => isFinite(v[0]) && isFinite(v[1])) && out.length >= 3 ? out : poly.map(q => q.slice());
+}
+/* the studio's default fillet for a part: 3 mm, smaller on small parts (≈ 8 % of the short side, ≥ 1 mm) */
+const roundR = p => { let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; p.outer.forEach(([x, y]) => { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }); return Math.min(3, Math.max(1, Math.min(x1 - x0, y1 - y0) * .08)); };
+/* every part of a built model gets rounded outer corners, unless part.sharp; part.round = its own radius */
+function finish(m){
+  (m && m.parts || []).forEach(p => {
+    if(p.sharp || !p.outer || p.outer.length < 3 || p.rounded) return;
+    p.outer = round(p.outer, p.round !== undefined ? p.round : roundR(p), p.holes); p.rounded = true;
+  });
+  return m;
+}
+const mech = {KERF, FIT_PRESS, FIT_TURN, AXW, AXW2, HUB_BIG, PLAY, TONGUE, WOOD, erode, keepIn, shaftR, tongueR, knuckleR, hingeOff, shaftHole, shaft, axle, round, roundR, finish, union, cut, meet, inset, ysAt, spanY, sideLimits, hingeDoor, area};
 
 /* ======================= FIRE TRUCK: a plywood box on tabs and slots, like the box and key holder builders =======================
    Model mm: X along the truck (0 = rear, front at Lf), Y up, Z across (+Z = right side).
@@ -664,7 +749,9 @@ window.STM = {
     tree:{style:["balls", "stars", "snow"], H:[120, 240, 180, 10], tiers:[3, 6, 4], wood:["birch", "walnut"], light:["warm", "moon", "rose", "mint"], ply:["3", "2"]}
   },
   defaults(kind){ const K = this.KINDS[kind], o = {}; for(const k in K){ const v = K[k]; o[k] = typeof v[0] === "number" ? v[2] : v[0]; } o.text = ""; return o; },
-  build(kind, o){ const K = window.STK || {}; return (K[kind] ? K[kind] : ({lamp, car, moto, dino, plane, tree}[kind] || lamp))(o); },
+  /* raw: the kit as drawn; build: + the studio finish (rounded outer corners, see mech.round) — layout, SVG/DXF and 3D all use it */
+  raw(kind, o){ const K = window.STK || {}; return (K[kind] ? K[kind] : ({lamp, car, moto, dino, plane, tree}[kind] || lamp))(o); },
+  build(kind, o){ return finish(this.raw(kind, o)); },
   T, fire, mech,
   geo:{arc, circle, rect, rrect, smooth, scale, capsule, star}
 };
