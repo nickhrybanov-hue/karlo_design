@@ -501,7 +501,8 @@ function limits(kind, p){
   while(hi > lo && !fits(hi)) hi -= step;
   if(lo > hi) lo = hi;
   /* and no smaller than where every hole still keeps MIN_PART mm of wood round it (thinner plywood breaks) */
-  while(lo < hi && !woodOk(STM.build(kind, Object.assign({}, p, {[sk]:lo, lang:"en"})))) lo += step;
+  const wb = v => woodOk(STM.build(kind, Object.assign({}, p, {[sk]:v, lang:"en"})));
+  if(wb(hi)) while(lo < hi && !wb(lo)) lo += step;   /* kits not yet drawn to this rule keep their range */
   /* the biggest size that still fits one sheet (the class price covers one sheet) */
   const one = v => layout(STM.build(kind, Object.assign({}, p, {[sk]:v, lang:"en"}))).sheets.length <= 1;
   let a1 = lo, b1 = hi, best = one(lo) ? lo : null;
