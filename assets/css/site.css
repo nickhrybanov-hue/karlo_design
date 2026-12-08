@@ -2048,6 +2048,9 @@ main input:not([type=checkbox]):not([type=radio]):not([type=range]):focus-visibl
 .st-gl{position:absolute;inset:0;width:100%;height:100%;display:block;outline:none}
 .st-load{position:absolute;inset:auto 0 16px;text-align:center;color:var(--mut);font-size:13px;transition:opacity .5s}
 .st-stage.ready .st-load{opacity:0}
+.st-tap{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);z-index:2;padding:7px 12px;border-radius:999px;background:rgba(13,11,9,.66);border:1px solid var(--line2);
+  color:var(--gold);font:600 11px/1.2 var(--fb);letter-spacing:.06em;text-align:center;pointer-events:none;transition:opacity .6s;max-width:90%}
+.st-tap.gone{opacity:0}.st-tap[hidden]{display:none}
 .st-stage.fail .st-load{opacity:1;padding:0 20px;color:#f0a37a}
 .st-info{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:10px;font-size:13px;color:var(--mut)}
 .st-info .warn{color:#f0a37a}

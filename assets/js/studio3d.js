@@ -1,8 +1,11 @@
-/* Karlo_design — Workshop studio: the 3D view of a layered plywood model (three.js).
-   Each part is its laser outline (studio-models.js) extruded by the plywood thickness; the cut edges are darker,
-   like real laser-burnt plywood. Turn with a finger or the mouse, pinch to zoom. studio.js calls ST3D.show(model, look). */
+/* Karlo_design — Workshop studio: the 3D view of a plywood model (three.js).
+   Each part is its laser outline (studio-models.js) extruded by the plywood thickness: a real birch photo on the faces,
+   laser-burnt edges with the ply layers, engraving burnt into the face itself (part.marks: lines, rings, plates, text).
+   Parts with part.move belong to a moving group of model.moves: doors and hatches swing open, a ladder lifts,
+   wheels turn — tap them. Turn the model with a finger or the mouse, pinch to zoom. studio.js calls ST3D.show(model, look). */
 import * as THREE from "./vendor/three.module.min.js";
 import {OrbitControls} from "./vendor/OrbitControls.js";
+import {RoomEnvironment} from "./vendor/RoomEnvironment.js";
 
 const stage = document.getElementById("stStage");
 let renderer = null;
@@ -17,125 +20,234 @@ if(!renderer || !stage){
 stage.appendChild(cv);
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.1;
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
 
 const scene = new THREE.Scene();
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), .04).texture;   /* soft studio reflections, no hard plastic look */
+scene.environmentIntensity = .55;
 const camera = new THREE.PerspectiveCamera(30, 1, 5, 6000);
-const hemi = new THREE.HemisphereLight(0xfff1dc, 0x3a2614, 1.35); scene.add(hemi);
-const sun = new THREE.DirectionalLight(0xffe4bf, 2.4);
-sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024); sun.shadow.bias = -.0005; sun.shadow.normalBias = .5; sun.shadow.radius = 4;
+const hemi = new THREE.HemisphereLight(0xfff3e2, 0x4a3220, .8); scene.add(hemi);
+const sun = new THREE.DirectionalLight(0xfff0dc, 2.3);
+sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -.0004; sun.shadow.normalBias = .4; sun.shadow.radius = 5;
 scene.add(sun, sun.target);
-const fill = new THREE.DirectionalLight(0xbfd0ff, .5); scene.add(fill);
-const ground = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.ShadowMaterial({opacity:.45}));
+const fill = new THREE.DirectionalLight(0xc9d6ff, .45); scene.add(fill);
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.ShadowMaterial({opacity:.42}));
 ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
 
 cv.addEventListener("wheel", e => { if(!e.ctrlKey) e.stopImmediatePropagation(); }, {capture:true});   /* the wheel scrolls the page */
 const controls = new OrbitControls(camera, cv);
 controls.enablePan = false; controls.enableDamping = true; controls.dampingFactor = .09; controls.rotateSpeed = .8;
-controls.minPolarAngle = .15; controls.maxPolarAngle = 1.5;
+controls.minPolarAngle = .15; controls.maxPolarAngle = 1.52;
 controls.autoRotate = true; controls.autoRotateSpeed = .7;
 controls.addEventListener("start", () => { controls.autoRotate = false; wake(); });
 
-/* ---------- plywood textures, drawn once ---------- */
-const texCache = {};
+/* ---------- plywood: the birch photo (walnut = the same grain, stained), burnt edges with the ply layers ---------- */
+const birch = new Image(); let birchOK = false;
+birch.onload = () => { birchOK = true; Object.values(mats).forEach(m => m.dispose()); for(const k in mats) delete mats[k]; for(const k in faceTex) delete faceTex[k]; if(current) show(current.model, Object.assign({}, current.look, {keepCam:true})); };
+birch.src = "assets/img/birch.webp";
+const MM = .11;                                   /* mm per photo pixel */
+const TONE = {birch:null, walnut:"rgba(70,36,14,.62)"};
+const BASE = {birch:"#dcc39a", walnut:"#6b4426"};
+const faceTex = {};
 function woodTex(kind){
-  if(texCache[kind]) return texCache[kind];
-  const c = document.createElement("canvas"); c.width = c.height = 512; const g = c.getContext("2d");
-  const base = kind === "walnut" ? [92, 60, 36] : [226, 196, 150];
-  g.fillStyle = `rgb(${base})`; g.fillRect(0, 0, 512, 512);
-  let s = kind === "walnut" ? 7 : 3; const r = () => ((s = (s * 16807) % 2147483647) / 2147483647);
-  for(let i = 0; i < 140; i++){
-    const y = r() * 512, a = .04 + r() * .09, d = kind === "walnut" ? -28 : -34, w = 1 + r() * 3;
-    g.strokeStyle = `rgba(${base[0] + d},${base[1] + d},${base[2] + d},${a})`; g.lineWidth = w; g.beginPath();
-    for(let x = 0; x <= 512; x += 16) g.lineTo(x, y + Math.sin(x / 70 + i) * 6 + Math.sin(x / 23 + i * 3) * 1.5);
-    g.stroke();
-  }
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1 / 160, 1 / 160);
-  t.anisotropy = 4; return (texCache[kind] = t);
+  if(faceTex[kind]) return faceTex[kind];
+  const c = document.createElement("canvas");
+  if(birchOK){ c.width = birch.naturalWidth; c.height = birch.naturalHeight; } else { c.width = c.height = 64; }
+  const g = c.getContext("2d"); g.fillStyle = BASE[kind] || BASE.birch; g.fillRect(0, 0, c.width, c.height);
+  if(birchOK){ g.drawImage(birch, 0, 0); if(TONE[kind]){ g.globalCompositeOperation = "multiply"; g.fillStyle = TONE[kind]; g.fillRect(0, 0, c.width, c.height); g.globalCompositeOperation = "source-over"; } }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.repeat.set(1 / (c.width * MM), 1 / (c.height * MM)); t.anisotropy = 8;
+  return (faceTex[kind] = t);
 }
-const edgeMat = new THREE.MeshStandardMaterial({color:0x3b2414, roughness:.9});
+const edgeTex = {};
+function edgeMat(t){
+  const key = "e" + t; if(mats[key]) return mats[key];
+  const c = document.createElement("canvas"); c.width = 16; c.height = 96; const g = c.getContext("2d");
+  const plies = t <= 2 ? 3 : 3, h = 96 / plies;
+  for(let i = 0; i < plies; i++){
+    const gr = g.createLinearGradient(0, i * h, 0, (i + 1) * h);
+    gr.addColorStop(0, "#3a200f"); gr.addColorStop(.18, "#6e4424"); gr.addColorStop(.5, "#7b4e2a"); gr.addColorStop(.82, "#6a4122"); gr.addColorStop(1, "#3a200f");
+    g.fillStyle = gr; g.fillRect(0, i * h, 16, h);
+  }
+  const tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace; tx.wrapS = tx.wrapT = THREE.RepeatWrapping; tx.repeat.set(1 / 8, 1 / t);
+  edgeTex[key] = tx;
+  return (mats[key] = new THREE.MeshStandardMaterial({map:tx, roughness:.92, metalness:0}));
+}
 const mats = {};
 function faceMat(kind, glow){
   const key = kind + (glow ? "g" + glow : "");
   if(mats[key]) return mats[key];
-  const m = new THREE.MeshStandardMaterial({map:woodTex(kind), roughness:.78, metalness:0});
+  const m = new THREE.MeshStandardMaterial({map:woodTex(kind), roughness:.72, metalness:0});
   if(glow){ m.emissive = new THREE.Color(glow); m.emissiveIntensity = .55; m.emissiveMap = woodTex(kind); }
   return (mats[key] = m);
 }
-/* engraving: dark burnt letters on a transparent decal */
-function engraveMesh(e, depthZ){
-  const px = 8, c = document.createElement("canvas"), fs = e.size * px;
-  const g0 = c.getContext("2d"); g0.font = `600 ${fs}px Manrope, Arial, sans-serif`;
-  const w = Math.ceil(g0.measureText(e.text).width + fs * .6), h = Math.ceil(fs * 1.5);
-  c.width = w; c.height = h; const g = c.getContext("2d");
-  g.font = `600 ${fs}px Manrope, Arial, sans-serif`; g.textAlign = "center"; g.textBaseline = "middle";
-  g.fillStyle = "rgba(48,26,10,.92)"; g.fillText(e.text, w / 2, h / 2 + fs * .05);
-  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
-  const m = new THREE.Mesh(new THREE.PlaneGeometry(w / px, h / px), new THREE.MeshStandardMaterial({map:tex, transparent:true, roughness:.95, depthWrite:false}));
-  m.position.set(e.x, e.y, depthZ + .06); return m;
+
+/* ---------- engraving: drawn into the face texture, in the part's own mm ---------- */
+function burnt(g, k){
+  g.strokeStyle = "rgba(58,28,8,.9)"; g.fillStyle = "rgba(58,28,8,.9)";
+  g.shadowColor = "rgba(120,60,15,.45)"; g.shadowBlur = Math.max(1, .5 * k);
+}
+function drawMarks(g, marks, X, Y, k){
+  burnt(g, k);
+  marks.forEach(m => {
+    g.lineWidth = Math.max(.7, (m.lw || .55) * 1.45) * k; g.lineCap = "round"; g.lineJoin = "round";
+    if(m.k === "line" || m.k === "poly"){ g.beginPath(); m.pts.forEach(([x, y], i) => i ? g.lineTo(X(x), Y(y)) : g.moveTo(X(x), Y(y))); if(m.k === "poly") g.closePath(); m.fill ? g.fill() : g.stroke(); }
+    else if(m.k === "circle"){ g.beginPath(); g.arc(X(m.x), Y(m.y), m.r * k, 0, Math.PI * 2); m.fill ? g.fill() : g.stroke(); }
+    else if(m.k === "rect"){
+      const r = Math.min(m.r || 0, m.w / 2, m.h / 2) * k, x = X(m.x), y = Y(m.y + m.h), w = m.w * k, h = m.h * k;
+      g.beginPath(); g.roundRect ? g.roundRect(x, y, w, h, r) : g.rect(x, y, w, h); m.fill ? g.fill() : g.stroke();
+    }else if(m.k === "shield"){   /* a fire-brigade badge: shield, cross, ring */
+      const x = X(m.x), y = Y(m.y), r = m.r * k;
+      g.beginPath(); g.moveTo(x - r * .85, y - r); g.lineTo(x + r * .85, y - r); g.lineTo(x + r * .85, y - r * .1);
+      g.quadraticCurveTo(x + r * .8, y + r * .75, x, y + r * 1.1); g.quadraticCurveTo(x - r * .8, y + r * .75, x - r * .85, y - r * .1); g.closePath(); g.stroke();
+      g.lineWidth = r * .22; g.beginPath(); g.moveTo(x, y - r * .65); g.lineTo(x, y + r * .55); g.moveTo(x - r * .5, y - r * .1); g.lineTo(x + r * .5, y - r * .1); g.stroke();
+    }else if(m.k === "text"){
+      const fs = m.size * k; g.font = `700 ${fs}px Manrope, Arial, sans-serif`; g.textAlign = "center"; g.textBaseline = "middle";
+      g.fillText(m.text, X(m.x), Y(m.y) + fs * .04);
+    }
+  });
+}
+function markedMat(p, kind, glow){
+  const marks = [...(p.marks || [])];
+  if(p.engrave) marks.push({k:"text", text:p.engrave.text, x:p.engrave.x, y:p.engrave.y, size:p.engrave.size});
+  if(p.hub) marks.push({k:"circle", x:0, y:0, r:4.8, lw:.7});
+  if(!marks.length) return faceMat(kind, glow);
+  let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; p.outer.forEach(([x, y]) => { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); });
+  const w = x1 - x0, h = y1 - y0, k = Math.max(3, Math.min(12, 1400 / Math.max(w, h)));
+  const c = document.createElement("canvas"); c.width = Math.ceil(w * k); c.height = Math.ceil(h * k);
+  const g = c.getContext("2d"); g.fillStyle = BASE[kind] || BASE.birch; g.fillRect(0, 0, c.width, c.height);
+  if(birchOK){   /* the same grain as the plain faces: the photo at the same scale, shifted to the part's mm */
+    const src = woodTex(kind).image, pat = g.createPattern(src, "repeat");
+    if(pat.setTransform) pat.setTransform(new DOMMatrix().translate(-x0 * k, y1 * k).scale(MM * k, MM * k));
+    g.fillStyle = pat; g.fillRect(0, 0, c.width, c.height);
+  }
+  drawMarks(g, marks, x => (x - x0) * k, y => (y1 - y) * k, k);
+  const tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = 8;
+  tx.repeat.set(1 / w, 1 / h); tx.offset.set(-x0 / w, -y0 / h);
+  const m = new THREE.MeshStandardMaterial({map:tx, roughness:.72, metalness:0});
+  if(glow){ m.emissive = new THREE.Color(glow); m.emissiveIntensity = .55; m.emissiveMap = tx; }
+  m.userData.own = true; return m;
 }
 const shapeOf = p => {
   const sh = new THREE.Shape(p.outer.map(([x, y]) => new THREE.Vector2(x, y)));
   (p.holes || []).forEach(h => sh.holes.push(new THREE.Path(h.map(([x, y]) => new THREE.Vector2(x, y)))));
   return sh;
 };
+function extrude(p){
+  const g = new THREE.ExtrudeGeometry(shapeOf(p), {depth:p.t, bevelEnabled:false, curveSegments:10});
+  const [caps, sides] = g.groups, half = caps.count / 2;
+  g.clearGroups(); g.addGroup(0, half, 0); g.addGroup(half, half, 2); g.addGroup(sides.start, sides.count, 1);   /* 0 back, 2 front (engraved), 1 edges */
+  return g;
+}
 
-let group = null, glowLight = null, lightOn = true, current = null;
+/* ---------- the model ---------- */
+let group = null, glowLight = null, lightOn = true, current = null, pivots = {}, hint = null;
 function clear(){
   if(!group) return;
-  const shared = Object.values(texCache);
   group.traverse(o => {
     if(o.geometry) o.geometry.dispose();
-    const m = o.material; if(!m || Array.isArray(m)) return;           /* wood materials are shared and cached */
-    if(m.map && !shared.includes(m.map)){ m.map.dispose(); m.dispose(); }   /* engraving decals */
-    else if(!Object.values(mats).includes(m) && m !== edgeMat) m.dispose();
+    (Array.isArray(o.material) ? o.material : o.material ? [o.material] : []).forEach(m => { if(m.userData.own){ m.map && m.map.dispose(); m.dispose(); } });
   });
-  scene.remove(group); group = null; glowLight = null;
+  scene.remove(group); group = null; glowLight = null; pivots = {};
 }
+const AX = {x:new THREE.Vector3(1, 0, 0), y:new THREE.Vector3(0, 1, 0), z:new THREE.Vector3(0, 0, 1)};
 function show(model, look){
+  const keep = {}; for(const k in pivots) keep[k] = {on:pivots[k].on, cur:pivots[k].cur};
+  const sameModel = current && current.model && model.moves && current.model.moves && Object.keys(model.moves).join() === Object.keys(current.model.moves).join();
   clear(); current = {model, look};
   group = new THREE.Group();
+  const moves = model.moves || {};
+  for(const k in moves){
+    const mv = moves[k], g = new THREE.Group(); g.position.set(...mv.origin); group.add(g);
+    pivots[k] = Object.assign({cur:0, on:false}, mv, sameModel && keep[k] ? keep[k] : {}, {g, axis:AX[mv.axis || "y"]});
+  }
   model.parts.forEach(p => {
-    const geo = new THREE.ExtrudeGeometry(shapeOf(p), {depth:p.t, bevelEnabled:false, curveSegments:8});
     const kind = p.mat === "wheel" ? look.wheel || "walnut" : p.mat === "wood2" ? (look.wood === "birch" ? "walnut" : "birch") : look.wood || "birch";
     const glow = p.mat === "glow" && lightOn ? model.light && model.light.color : 0;
-    const mesh = new THREE.Mesh(geo, [faceMat(kind, glow), edgeMat]);
+    const mesh = new THREE.Mesh(extrude(p), [faceMat(kind, glow), edgeMat(p.t), markedMat(p, kind, glow)]);
     mesh.castShadow = true; mesh.receiveShadow = true;
     const holder = new THREE.Group(); holder.add(mesh);
-    if(p.engrave) holder.add(engraveMesh(p.engrave, p.t));
-    if(p.hub){ const ring = new THREE.Mesh(new THREE.RingGeometry(4.5, 5.2, 28), new THREE.MeshBasicMaterial({color:0x2a1608, transparent:true, opacity:.7}));
-      ring.position.z = p.t + .05; holder.add(ring); }
+    const pv = p.move && pivots[p.move];
     holder.position.set(...p.pos); if(p.rot) holder.rotation.set(...p.rot);
-    group.add(holder);
+    if(pv){ holder.position.sub(pv.g.position); pv.g.add(holder); mesh.userData.move = p.move; }
+    else group.add(holder);
   });
   (model.extras || []).forEach(x => {
     if(x.type !== "axle") return;
-    const ax = new THREE.Mesh(new THREE.CylinderGeometry(x.r, x.r, x.len, 16), new THREE.MeshStandardMaterial({color:0xd9b27a, roughness:.7}));
+    const ax = new THREE.Mesh(new THREE.CylinderGeometry(x.r, x.r, x.len, 18), new THREE.MeshStandardMaterial({color:0xd8b27c, roughness:.6}));
+    ax.material.userData.own = true;
     ax.rotation.x = Math.PI / 2; ax.position.set(x.x, x.y, 0); ax.castShadow = true; group.add(ax);
   });
   if(model.light){
     glowLight = new THREE.PointLight(model.light.color, lightOn ? 2.2 : 0, model.size.h * 3, 1.4);
     glowLight.position.set(...model.light.pos); group.add(glowLight);
   }
-  /* sit the model on the floor, centred */
+  for(const k in pivots) pose(pivots[k]);
+  /* sit the model on the floor, centred (measured closed, so opening a door does not move it) */
+  const opened = {}; for(const k in pivots){ opened[k] = pivots[k].cur; pivots[k].cur = 0; pose(pivots[k]); }
+  group.updateMatrixWorld(true);
   const bb = new THREE.Box3().setFromObject(group), c = bb.getCenter(new THREE.Vector3());
+  for(const k in pivots){ pivots[k].cur = opened[k]; pose(pivots[k]); }
   group.position.set(-c.x, -bb.min.y, -c.z);
   scene.add(group);
   const sz = bb.getSize(new THREE.Vector3()), R = Math.max(sz.x, sz.y, sz.z);
-  ground.scale.set(R * 6, R * 6, 1);
-  sun.position.set(R * 1.2, R * 2.2, R * 1.6); sun.target.position.set(0, 0, 0);
-  const sc = sun.shadow.camera; sc.left = sc.bottom = -R; sc.right = sc.top = R; sc.near = 1; sc.far = R * 6; sc.updateProjectionMatrix();
+  ground.scale.set(R * 8, R * 8, 1);
+  sun.position.set(R * 1.1, R * 2.4, R * 1.5); sun.target.position.set(0, 0, 0);
+  const sc = sun.shadow.camera; sc.left = sc.bottom = -R * 1.3; sc.right = sc.top = R * 1.3; sc.near = 1; sc.far = R * 6; sc.updateProjectionMatrix();
   fill.position.set(-R, R * .6, -R);
   if(!look.keepCam){
-    controls.target.set(0, sz.y * .45, 0);
-    camera.position.set(R * 1.25, sz.y * .45 + R * .55, R * 1.9);
-    controls.minDistance = R * .9; controls.maxDistance = R * 5;
+    controls.target.set(0, sz.y * .42, 0);
+    camera.position.set(R * 1.3, sz.y * .42 + R * .5, R * 1.75);
+    controls.minDistance = R * .7; controls.maxDistance = R * 5;
   }
   cv.setAttribute("aria-label", look.alt || "");
-  hemi.intensity = model.light && lightOn ? .75 : 1.35;
+  const lit = model.light && lightOn;
+  hemi.intensity = lit ? .35 : .8; sun.intensity = lit ? 1.1 : 2.3; scene.environmentIntensity = lit ? .25 : .55;
+  if(!hint){ hint = document.createElement("div"); hint.className = "st-tap"; stage.appendChild(hint); }
+  hint.textContent = look.tap || ""; hint.hidden = !(model.moves && look.tap);
   wake();
 }
 function setLight(on){ lightOn = on; if(current) show(current.model, Object.assign({}, current.look, {keepCam:true})); }
+
+/* ---------- moving parts ---------- */
+const q = new THREE.Quaternion();
+function pose(p){ p.g.quaternion.copy(q.setFromAxisAngle(p.axis, p.cur)); }
+function animate(dt){
+  let busy = false;
+  for(const k in pivots){
+    const p = pivots[k];
+    if(p.spin){ if(p.on){ p.cur -= dt * 4.2; pose(p); busy = true; } continue; }
+    const to = p.on ? p.open : 0, d = to - p.cur;
+    if(Math.abs(d) > .002){ p.cur += d * Math.min(1, dt * 6); pose(p); busy = true; }
+    else if(p.cur !== to){ p.cur = to; pose(p); }
+  }
+  return busy;
+}
+function toggle(key){
+  const p = pivots[key]; if(!p) return;
+  if(p.spin){ const on = !p.on; for(const k in pivots) if(pivots[k].spin) pivots[k].on = on; }
+  else p.on = !p.on;
+  if(hint) hint.classList.add("gone");
+  controls.autoRotate = false; wake();
+}
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+let down = null;
+cv.addEventListener("pointerdown", e => { down = [e.clientX, e.clientY]; });
+cv.addEventListener("pointerup", e => {
+  if(!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 6 || !group) return;
+  const r = cv.getBoundingClientRect(); ndc.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1);
+  ray.setFromCamera(ndc, camera);
+  const hit = ray.intersectObject(group, true).find(h => h.object.isMesh);
+  if(hit && hit.object.userData.move) toggle(hit.object.userData.move);
+});
+cv.addEventListener("pointermove", e => {
+  if(e.pointerType !== "mouse" || !group || !Object.keys(pivots).length) return;
+  const r = cv.getBoundingClientRect(); ndc.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1);
+  ray.setFromCamera(ndc, camera);
+  const hit = ray.intersectObject(group, true).find(h => h.object.isMesh);
+  cv.style.cursor = hit && hit.object.userData.move ? "pointer" : "";
+});
 
 /* ---------- size & loop (sleeps when nothing moves or the view is off screen) ---------- */
 function resize(){
@@ -143,15 +255,16 @@ function resize(){
   renderer.setSize(r.width, r.height, false); camera.aspect = r.width / r.height; camera.updateProjectionMatrix(); wake();
 }
 new ResizeObserver(resize).observe(stage);
-let raf = 0, idle = 0, visible = true;
+let raf = 0, idle = 0, visible = true, last = 0;
 const reduce = matchMedia("(prefers-reduced-motion: reduce)");
 if(reduce.matches) controls.autoRotate = false;
-function loop(){
+function loop(now){
   raf = 0;
-  const moved = controls.update();
+  const dt = Math.min(.05, last ? (now - last) / 1000 : .016); last = now;
+  const moved = controls.update(), anim = animate(dt);
   renderer.render(scene, camera);
-  if(moved || controls.autoRotate) idle = 0; else idle++;
-  if(visible && !document.hidden && idle < 30) raf = requestAnimationFrame(loop);
+  if(moved || anim || controls.autoRotate) idle = 0; else idle++;
+  if(visible && !document.hidden && idle < 30) raf = requestAnimationFrame(loop); else last = 0;
 }
 function wake(){ idle = 0; if(!raf && visible) raf = requestAnimationFrame(loop); }
 new IntersectionObserver(es => { visible = es[0].isIntersecting; if(visible) wake(); }).observe(stage);
@@ -160,6 +273,10 @@ resize();
 
 window.ST3D = {
   show, setLight, get lightOn(){ return lightOn; },
+  /* open or close every moving part at once (doors, hatch, ladder); wheels keep their own state */
+  openAll(on){ for(const k in pivots) if(!pivots[k].spin) pivots[k].on = on; wake(); },
+  toggle,
+  get moving(){ return Object.keys(pivots).length > 0; },
   /* a small picture of the current view for «My works» */
   snap(w){
     renderer.render(scene, camera);

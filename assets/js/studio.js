@@ -24,7 +24,7 @@ mk_k:"Builders",mk_t:"Design a piece <em>before the class</em>",mk_d:"Put a mode
 k_lamp:"Night light",k_car:"Car",k_moto:"Motorcycle",k_lamp_d:"A layered scene, lit from behind",k_car_d:"Glued side profiles, wheels on axles",k_moto_d:"Frame, tank and spoked wheels",
 k_dino:"Dinosaur",k_plane:"Airplane",k_tree:"Christmas tree",k_dino_d:"A slot-together skeleton: spine, ribs, legs",k_plane_d:"Wings slide through the body, wheels on an axle",k_tree_d:"Two halves on a slot, a star on top, light inside",o_ribs:"Ribs",o_tiers:"Tiers",o_H:"Height, mm",o_style:"Ornaments",sy_balls:"Baubles",sy_stars:"Stars",sy_snow:"Snowflakes",o_ply:"Plywood thickness",pl_3:"3 mm",pl_2:"2 mm",ty_rex:"T. rex",ty_trike:"Triceratops",ty_stego:"Stegosaurus",ty_brachio:"Brachiosaurus",ty_bi:"Biplane",ty_mono:"Monoplane",ty_jet:"Jet",
 o_scene:"Scene",sc_mountains:"Mountains",sc_forest:"Forest",sc_sea:"Sea",sc_city:"City",o_layers:"Layers",o_W:"Width, mm",o_L:"Length, mm",o_wood:"Plywood",wd_birch:"Birch",wd_walnut:"Walnut",
-o_light:"Light",lt_warm:"Warm",lt_moon:"Moonlight",lt_rose:"Pink",lt_mint:"Mint",o_type:"Model",ty_sedan:"Sedan",ty_jeep:"Jeep",ty_bus:"Bus",ty_race:"Racer",ty_sport:"Sport",ty_chopper:"Chopper",ty_cross:"Motocross",
+o_light:"Light",lt_warm:"Warm",lt_moon:"Moonlight",lt_rose:"Pink",lt_mint:"Mint",o_type:"Model",ty_fire:"Fire truck",tap:"Tap a door, the back hatch, the ladder or a wheel",b_open:"Open everything",b_close:"Close everything",ty_sedan:"Sedan",ty_jeep:"Jeep",ty_bus:"Bus",ty_race:"Racer",ty_sport:"Sport",ty_chopper:"Chopper",ty_cross:"Motocross",
 o_wheels:"Wheels",wh_S:"Small",wh_M:"Medium",wh_L:"Big",o_wheel:"Wheels made of",o_rims:"Rims",rm_spokes:"Spokes",rm_solid:"Solid",o_text:"Engraving",o_text_ph:"A name or a word",
 i_parts:"Parts: {n}",i_sheets:"Sheets 300×300: about {n}",i_size:"Size: {w}×{h}×{d} mm",i_big:"Does not fit a 300×300 sheet — talk to the master.",
 b_save:"Save to my works",b_saved:"Saved ✓",b_svg:"Cut file (SVG)",b_wa:"Show the master",b_light_on:"Light on",b_light_off:"Light off",need_kid:"Add a student first — the work is saved to their room.",
@@ -43,7 +43,7 @@ mk_k:"Suunnittelu",mk_t:"Suunnittele työ <em>ennen tuntia</em>",mk_d:"Kokoa mal
 k_lamp:"Yövalo",k_car:"Auto",k_moto:"Moottoripyörä",k_lamp_d:"Kerroksellinen maisema, valo takana",k_car_d:"Liimatut sivuprofiilit, pyörät akseleilla",k_moto_d:"Runko, tankki ja pinnapyörät",
 k_dino:"Dinosaurus",k_plane:"Lentokone",k_tree:"Joulukuusi",k_dino_d:"Uritettava luuranko: selkäranka, kylkiluut, jalat",k_plane_d:"Siivet rungon läpi, pyörät akselilla",k_tree_d:"Kaksi puoliskoa uralla, tähti latvassa, valo sisällä",o_ribs:"Kylkiluita",o_tiers:"Oksakerroksia",o_H:"Korkeus, mm",o_style:"Koristeet",sy_balls:"Pallot",sy_stars:"Tähdet",sy_snow:"Lumihiutaleet",o_ply:"Vanerin paksuus",pl_3:"3 mm",pl_2:"2 mm",ty_rex:"T. rex",ty_trike:"Triceratops",ty_stego:"Stegosaurus",ty_brachio:"Brachiosaurus",ty_bi:"Kaksitaso",ty_mono:"Yksitaso",ty_jet:"Suihkukone",
 o_scene:"Maisema",sc_mountains:"Vuoret",sc_forest:"Metsä",sc_sea:"Meri",sc_city:"Kaupunki",o_layers:"Kerroksia",o_W:"Leveys, mm",o_L:"Pituus, mm",o_wood:"Vaneri",wd_birch:"Koivu",wd_walnut:"Pähkinä",
-o_light:"Valo",lt_warm:"Lämmin",lt_moon:"Kuunvalo",lt_rose:"Vaaleanpunainen",lt_mint:"Minttu",o_type:"Malli",ty_sedan:"Sedan",ty_jeep:"Maastoauto",ty_bus:"Bussi",ty_race:"Kilpa-auto",ty_sport:"Urheilu",ty_chopper:"Chopper",ty_cross:"Crossi",
+o_light:"Valo",lt_warm:"Lämmin",lt_moon:"Kuunvalo",lt_rose:"Vaaleanpunainen",lt_mint:"Minttu",o_type:"Malli",ty_fire:"Paloauto",tap:"Napauta ovea, takaluukkua, tikkaita tai pyörää",b_open:"Avaa kaikki",b_close:"Sulje kaikki",ty_sedan:"Sedan",ty_jeep:"Maastoauto",ty_bus:"Bussi",ty_race:"Kilpa-auto",ty_sport:"Urheilu",ty_chopper:"Chopper",ty_cross:"Crossi",
 o_wheels:"Pyörät",wh_S:"Pienet",wh_M:"Keskikoko",wh_L:"Isot",o_wheel:"Pyörien puu",o_rims:"Vanteet",rm_spokes:"Pinnat",rm_solid:"Umpinaiset",o_text:"Kaiverrus",o_text_ph:"Nimi tai sana",
 i_parts:"Osia: {n}",i_sheets:"Levyjä 300×300: noin {n}",i_size:"Koko: {w}×{h}×{d} mm",i_big:"Ei mahdu 300×300-levylle — kysy ohjaajalta.",
 b_save:"Tallenna töihini",b_saved:"Tallennettu ✓",b_svg:"Leikkaustiedosto (SVG)",b_wa:"Näytä ohjaajalle",b_light_on:"Valo päälle",b_light_off:"Valo pois",need_kid:"Lisää ensin oppilas — työ tallentuu hänen huoneeseensa.",
@@ -62,7 +62,7 @@ mk_k:"Конструкторы",mk_t:"Придумай изделие <em>до �
 k_lamp:"Ночник",k_car:"Машинка",k_moto:"Мотоцикл",k_lamp_d:"Сцена из слоёв со светом сзади",k_car_d:"Склеенные профили, колёса на осях",k_moto_d:"Рама, бак и колёса со спицами",
 k_dino:"Динозавр",k_plane:"Самолёт",k_tree:"Ёлка",k_dino_d:"Скелет на пазах: хребет, рёбра, лапы",k_plane_d:"Крылья сквозь корпус, колёса на оси",k_tree_d:"Две половинки на пазу, звезда на макушке, свет внутри",o_ribs:"Рёбер",o_tiers:"Ярусов",o_H:"Высота, мм",o_style:"Игрушки",sy_balls:"Шарики",sy_stars:"Звёзды",sy_snow:"Снежинки",o_ply:"Толщина фанеры",pl_3:"3 мм",pl_2:"2 мм",ty_rex:"Тираннозавр",ty_trike:"Трицератопс",ty_stego:"Стегозавр",ty_brachio:"Брахиозавр",ty_bi:"Биплан",ty_mono:"Моноплан",ty_jet:"Реактивный",
 o_scene:"Сцена",sc_mountains:"Горы",sc_forest:"Лес",sc_sea:"Море",sc_city:"Город",o_layers:"Слоёв",o_W:"Ширина, мм",o_L:"Длина, мм",o_wood:"Фанера",wd_birch:"Берёза",wd_walnut:"Орех",
-o_light:"Свет",lt_warm:"Тёплый",lt_moon:"Лунный",lt_rose:"Розовый",lt_mint:"Мятный",o_type:"Модель",ty_sedan:"Седан",ty_jeep:"Джип",ty_bus:"Автобус",ty_race:"Гоночная",ty_sport:"Спорт",ty_chopper:"Чоппер",ty_cross:"Кросс",
+o_light:"Свет",lt_warm:"Тёплый",lt_moon:"Лунный",lt_rose:"Розовый",lt_mint:"Мятный",o_type:"Модель",ty_fire:"Пожарная",tap:"Нажми на дверь, задний люк, лестницу или колесо",b_open:"Открыть всё",b_close:"Закрыть всё",ty_sedan:"Седан",ty_jeep:"Джип",ty_bus:"Автобус",ty_race:"Гоночная",ty_sport:"Спорт",ty_chopper:"Чоппер",ty_cross:"Кросс",
 o_wheels:"Колёса",wh_S:"Маленькие",wh_M:"Средние",wh_L:"Большие",o_wheel:"Колёса из",o_rims:"Диски",rm_spokes:"Со спицами",rm_solid:"Сплошные",o_text:"Гравировка",o_text_ph:"Имя или слово",
 i_parts:"Деталей: {n}",i_sheets:"Листов 300×300: около {n}",i_size:"Размер: {w}×{h}×{d} мм",i_big:"Не помещается на лист 300×300 — обсудите с мастером.",
 b_save:"Сохранить в мои работы",b_saved:"Сохранено ✓",b_svg:"Файл для резки (SVG)",b_wa:"Показать мастеру",b_light_on:"Включить свет",b_light_off:"Выключить свет",need_kid:"Сначала добавьте ученика — работа сохранится в его кабинет.",
@@ -81,7 +81,7 @@ mk_k:"Конструктори",mk_t:"Придумай виріб <em>до за�
 k_lamp:"Нічник",k_car:"Машинка",k_moto:"Мотоцикл",k_lamp_d:"Сцена з шарів зі світлом позаду",k_car_d:"Склеєні профілі, колеса на осях",k_moto_d:"Рама, бак і колеса зі спицями",
 k_dino:"Динозавр",k_plane:"Літак",k_tree:"Ялинка",k_dino_d:"Скелет на пазах: хребет, ребра, лапи",k_plane_d:"Крила крізь корпус, колеса на осі",k_tree_d:"Дві половинки на пазу, зірка на верхівці, світло всередині",o_ribs:"Ребер",o_tiers:"Ярусів",o_H:"Висота, мм",o_style:"Іграшки",sy_balls:"Кульки",sy_stars:"Зірки",sy_snow:"Сніжинки",o_ply:"Товщина фанери",pl_3:"3 мм",pl_2:"2 мм",ty_rex:"Тиранозавр",ty_trike:"Трицератопс",ty_stego:"Стегозавр",ty_brachio:"Брахіозавр",ty_bi:"Біплан",ty_mono:"Моноплан",ty_jet:"Реактивний",
 o_scene:"Сцена",sc_mountains:"Гори",sc_forest:"Ліс",sc_sea:"Море",sc_city:"Місто",o_layers:"Шарів",o_W:"Ширина, мм",o_L:"Довжина, мм",o_wood:"Фанера",wd_birch:"Береза",wd_walnut:"Горіх",
-o_light:"Світло",lt_warm:"Тепле",lt_moon:"Місячне",lt_rose:"Рожеве",lt_mint:"М'ятне",o_type:"Модель",ty_sedan:"Седан",ty_jeep:"Джип",ty_bus:"Автобус",ty_race:"Гоночна",ty_sport:"Спорт",ty_chopper:"Чопер",ty_cross:"Крос",
+o_light:"Світло",lt_warm:"Тепле",lt_moon:"Місячне",lt_rose:"Рожеве",lt_mint:"М'ятне",o_type:"Модель",ty_fire:"Пожежна",tap:"Натисни на двері, задній люк, драбину чи колесо",b_open:"Відкрити все",b_close:"Закрити все",ty_sedan:"Седан",ty_jeep:"Джип",ty_bus:"Автобус",ty_race:"Гоночна",ty_sport:"Спорт",ty_chopper:"Чопер",ty_cross:"Крос",
 o_wheels:"Колеса",wh_S:"Маленькі",wh_M:"Середні",wh_L:"Великі",o_wheel:"Колеса з",o_rims:"Диски",rm_spokes:"Зі спицями",rm_solid:"Суцільні",o_text:"Гравіювання",o_text_ph:"Ім'я або слово",
 i_parts:"Деталей: {n}",i_sheets:"Аркушів 300×300: близько {n}",i_size:"Розмір: {w}×{h}×{d} мм",i_big:"Не вміщується на аркуш 300×300 — обговоріть із майстром.",
 b_save:"Зберегти в мої роботи",b_saved:"Збережено ✓",b_svg:"Файл для різання (SVG)",b_wa:"Показати майстрові",b_light_on:"Увімкнути світло",b_light_off:"Вимкнути світло",need_kid:"Спершу додайте учня — робота збережеться в його кабінет.",
@@ -210,17 +210,20 @@ function controls(){
     const v = K[k];
     if(typeof v[0] === "number"){
       const step = v[3] || 1;
-      return `<label class="st-f st-r"><span>${esc(t("o_" + k))} <output>${P[k]}</output></span><input type="range" name="${k}" min="${v[0]}" max="${v[1]}" step="${step}" value="${P[k]}"></label>`;
+      return `<label class="st-f st-r" data-f="${k}"><span>${esc(t("o_" + k))} <output>${P[k]}</output></span><input type="range" name="${k}" min="${v[0]}" max="${v[1]}" step="${step}" value="${P[k]}"></label>`;
     }
-    return `<fieldset class="st-f"><legend>${esc(t("o_" + k))}</legend><div class="st-chips">${v.map(o => `<label><input type="radio" name="${k}" value="${o}"${P[k] === o ? " checked" : ""}><span>${esc(t(OPT[k] + o))}</span></label>`).join("")}</div></fieldset>`;
+    return `<fieldset class="st-f" data-f="${k}"><legend>${esc(t("o_" + k))}</legend><div class="st-chips">${v.map(o => `<label><input type="radio" name="${k}" value="${o}"${P[k] === o ? " checked" : ""}><span>${esc(t(OPT[k] + o))}</span></label>`).join("")}</div></fieldset>`;
   }).join("") + `<label class="st-f"><span>${esc(t("o_text"))} <output id="stTc">${P.text.length}/12</output></span><input type="text" name="text" maxlength="12" autocomplete="off" spellcheck="false" placeholder="${esc(t("o_text_ph"))}" value="${esc(P.text)}"><p class="note kc-tinfo" id="stTn" aria-live="polite"></p></label>`;
   $("#stLight").hidden = !K.light;
+  fieldsFor();
 }
+/* the fire truck is a box on tabs: the glued-layer settings of the other cars do not apply to it */
+function fieldsFor(){ $$("[data-f]", $("#stCtl")).forEach(f => { f.hidden = kindNow === "car" && P.type === "fire" && (f.dataset.f === "layers" || f.dataset.f === "wheels"); }); }
 $("#stCtl").addEventListener("input", e => {
   const el = e.target; if(!el.name) return;
   if(el.name === "text"){ P.text = KD.engraveText(el, $("#stTn")).slice(0, 12); $("#stTc").textContent = P.text.length + "/12"; }
   else if(el.type === "range"){ P[el.name] = +el.value; const o = el.parentElement.querySelector("output"); if(o) o.textContent = el.value; }
-  else if(el.type === "radio" && el.checked) P[el.name] = el.value;
+  else if(el.type === "radio" && el.checked){ P[el.name] = el.value; fieldsFor(); }
   schedule();
 });
 $$(".st-tab").forEach(b => b.addEventListener("click", () => pick(b.dataset.k)));
@@ -252,6 +255,19 @@ function layout(m){
   });
   return {sheets, big};
 }
+/* engraving of a part (part.marks, in the outline's own mm) as black SVG: the laser engraves, it does not cut */
+function marksSvg(marks, tr){
+  const P = pts => tr(pts).map(([x, y]) => x.toFixed(2) + "," + y.toFixed(2)).join(" ");
+  return marks.map(k => {
+    const fill = k.fill ? `fill="#000" stroke="none"` : `fill="none" stroke="#000" stroke-width="${k.lw || .8}"`;
+    if(k.k === "line") return `<polyline points="${P(k.pts)}" fill="none" stroke="#000" stroke-width="${k.lw || .8}"/>`;
+    if(k.k === "poly") return `<polygon points="${P(k.pts)}" ${fill}/>`;
+    if(k.k === "circle" || k.k === "shield"){ const [[x, y]] = tr([[k.x, k.y]]); return `<circle cx="${x.toFixed(2)}" cy="${y.toFixed(2)}" r="${k.r.toFixed(2)}" ${fill}/>`; }
+    if(k.k === "rect"){ const [[x, y]] = tr([[k.x, k.y + k.h]]); return `<rect x="${x.toFixed(2)}" y="${y.toFixed(2)}" width="${k.w.toFixed(2)}" height="${k.h.toFixed(2)}" rx="${(k.r || 0).toFixed(2)}" ${fill}/>`; }
+    if(k.k === "text"){ const [[x, y]] = tr([[k.x, k.y]]); return `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" font-family="Arial" font-weight="700" font-size="${k.size.toFixed(1)}" text-anchor="middle" dominant-baseline="middle" fill="#000">${esc(k.text)}</text>`; }
+    return "";
+  }).join("");
+}
 function svgFile(m){
   const L = layout(m), W = L.sheets.length * (SHEET + 20);
   const path = pts => "M" + pts.map(([x, y]) => x.toFixed(2) + " " + y.toFixed(2)).join("L") + "Z";
@@ -263,6 +279,7 @@ function svgFile(m){
       const tr = pts => pts.map(([x, y]) => [x + tx, ty - y]);
       let g = `<path d="${path(tr(q.p.outer))}${(q.p.holes || []).map(h => path(tr(h))).join("")}" fill="none" stroke="#ff0000" stroke-width=".1"/>`;
       if(q.p.engrave) g += `<text x="${(q.p.engrave.x + tx).toFixed(1)}" y="${(ty - q.p.engrave.y).toFixed(1)}" font-family="Arial" font-size="${q.p.engrave.size.toFixed(1)}" text-anchor="middle" dominant-baseline="middle" fill="#000">${esc(q.p.engrave.text)}</text>`;
+      g += marksSvg(q.p.marks || [], tr);
       return g + `<text x="${(q.x + 2).toFixed(1)}" y="${(q.y + 5).toFixed(1)}" font-family="Arial" font-size="3" fill="#0000ff">${esc(q.p.name)}</text>`;
     }).join("") + `</g>`;
   }).join("");
@@ -273,11 +290,17 @@ function build(){
   const L = layout(model), s = model.size;
   $("#stInfo").innerHTML = [fill(t("i_parts"), {n:model.parts.length}), fill(t("i_sheets"), {n:L.sheets.length}), fill(t("i_size"), {w:Math.round(s.w), h:Math.round(s.h), d:Math.round(s.d)})].map(x => `<span>${esc(x)}</span>`).join("")
     + (L.big ? `<span class="warn">${esc(t("i_big"))}</span>` : "");
-  if(window.ST3D) ST3D.show(model, {wood:P.wood, wheel:P.wheel, alt:fill(t("gl_alt"), {k:t("k_" + kindNow)})});
+  if(window.ST3D) ST3D.show(model, {wood:P.wood, wheel:P.wheel, alt:fill(t("gl_alt"), {k:t("k_" + kindNow)}), tap:t("tap")});
+  openBtn();
 }
 document.addEventListener("st3d:ready", () => { $("#stStage").classList.add("ready"); build(); });
 document.addEventListener("st3d:fail", () => { $("#stStage").classList.add("fail"); $("#stGlMsg").textContent = t("gl_fail"); });
 $("#stLight").addEventListener("click", () => { if(!window.ST3D) return; ST3D.setLight(!ST3D.lightOn); lightBtn(); });
+/* «open everything»: doors, hatch, ladder of a model with moving parts */
+const ob = document.createElement("button"); ob.type = "button"; ob.className = "btn"; ob.id = "stOpen"; ob.hidden = true;
+$("#stLight").after(ob); let opened = false;
+function openBtn(){ ob.hidden = !(model && model.moves); ob.textContent = t(opened ? "b_close" : "b_open"); }
+ob.addEventListener("click", () => { if(!window.ST3D) return; opened = !opened; ST3D.openAll(opened); openBtn(); });
 const lightBtn = () => { $("#stLight").textContent = t(window.ST3D && !ST3D.lightOn ? "b_light_on" : "b_light_off"); };
 
 $("#stSvg").addEventListener("click", () => {

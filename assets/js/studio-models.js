@@ -78,6 +78,7 @@ const CARS = {
   race:{h:.26, top:[[0, .25], [0, .38], [.12, .45], [.4, .55], [.5, .95], [.62, .95], [.68, .62], [.92, .7], [1, .95], [1, .25]], win:[[.47, .62], [.58, .62], [.58, .86], [.5, .86]], win2:null, wh:[.2, .8]}
 };
 function car(o){
+  if(o.type === "fire") return fire(o);
   const t = +o.ply || 3, L = o.L, P = CARS[o.type] || CARS.sedan, H = L * P.h, n = o.layers, wr = H * ({S:.26, M:.32, L:.4}[o.wheels] || .32);
   const by = wr * .55;                      /* body bottom above the axle line */
   const top = P.top.map(([x, y]) => [x * L, by + y * H]);
@@ -105,6 +106,157 @@ function car(o){
   }));
   const extras = cx.map(c => ({type:"axle", x:c - L / 2, y:by, len:n * t + 4 * t + 6, r:2.5}));
   return {parts, extras, light:null, size:{w:L, h:by + H, d:n * t + 4 * t + 2}, cam:{y:(by + H) * .45, dist:L * 2.2}};
+}
+
+/* ======================= FIRE TRUCK: a plywood box on tabs and slots, like the box and key holder builders =======================
+   Model mm: X along the truck (0 = rear, front at Lf), Y up, Z across (+Z = right side).
+   Every plate that meets a side panel goes through it with tabs, so the tab ends show on the sides, as on a real laser-cut kit.
+   Moving parts: both cab doors (hinged at the front edge), the rear hatch (hinged at the top), the ladder (lifts on its pivot),
+   the wheels (turn on the axles). Engraving (marks): bumper, headlights, grille, roller shutters, door handles, number band. */
+function fire(o){
+  const t = +o.ply || 3, s = o.L / 200, S = v => v * s;
+  const Lf = S(197), W = S(74), hw = W / 2, vh = hw - t;                 /* outer width; plates between the sides are W − 2t */
+  const yb = S(20), yF = S(24), yD = S(88), yR = S(102), xc = S(134), m = S(3);
+  const wr = S(18), ya = S(18), ra = S(22), ax = [S(45), S(160)];          /* wheels, axle height, arches */
+  const xd0 = S(150), xd1 = S(186), yd0 = S(46), yd1 = S(92);              /* cab door */
+  const yL0 = yR + S(4), lad = {x0:S(14), x1:S(178), h:S(6), z:S(10)};     /* ladder rails: bottom, length, height, inner half-gap */
+  const gap = .4, parts = [], moves = {};
+  const R = (x, y, w, h) => rect(x, y, w, h), RR = (x, y, w, h, r) => rrect(x, y, w, h, Math.min(r, w / 2, h / 2));
+  const mx = (pts, L) => pts.map(([x, y]) => [L - x, y]);
+  const mxMarks = (ms, L) => ms.map(k => Object.assign({}, k, k.pts ? {pts:mx(k.pts, L)} : {}, k.x !== undefined ? {x:L - k.x - (k.k === "rect" ? k.w : 0)} : {}));
+  /* a plate with tabs on its two long edges: (a along the plate, b across; tabs reach b = ±(bh + t)) */
+  const tabbed = (a0, a1, bh, tabs) => {
+    const p = [[a0, -bh]]; tabs.forEach(([u, v]) => p.push([u, -bh], [u, -bh - t], [v, -bh - t], [v, -bh]));
+    p.push([a1, -bh], [a1, bh]); [...tabs].reverse().forEach(([u, v]) => p.push([v, bh], [v, bh + t], [u, bh + t], [u, bh]));
+    p.push([a0, bh]); return p;
+  };
+  const swap = pts => pts.map(([a, b]) => [b, a]);
+
+  /* ---- where the plates go through the sides ---- */
+  const tFloor = [[S(8), S(18)], [S(80), S(96)], [S(112), S(126)], [S(184), S(190)]];
+  const tDeck = [[S(14), S(26)], [S(60), S(76)], [S(108), S(122)]];
+  const tRoof = [[S(144), S(156)], [S(170), S(182)]];
+  const tFront = [[S(30), S(40)], [S(66), S(78)]], tBack = [[S(32), S(44)], [S(56), S(68)]], tCab = [[S(32), S(42)], [S(58), S(70)], [yD + S(1), yD + S(5)]];
+  const slots = [
+    ...tFloor.map(([u, v]) => R(u, yF, v - u, t)),
+    ...tDeck.map(([u, v]) => R(u, yD - 2 * t, v - u, t)),
+    ...tRoof.map(([u, v]) => R(u, yR - 2 * t, v - u, t)),
+    ...tFront.map(([u, v]) => R(Lf - 2 * t, u, t, v - u)),
+    ...tBack.map(([u, v]) => R(m, u, t, v - u)),
+    ...tCab.map(([u, v]) => R(xc, u, t, v - u))
+  ];
+
+  /* ---- side panels ---- */
+  const side = [[0, yb]];
+  ax.forEach(c => { side.push([c - ra, yb]); arc(c, yb, ra, PI, 0, 18).forEach(p => side.push(p)); });
+  side.push([Lf, yb], [Lf, yR], [xc - S(3), yR], [xc - S(3), yD], [0, yD]);
+  const door = RR(xd0, yd0, xd1 - xd0, yd1 - yd0, S(4));
+  const win = [[xd0 + S(4), S(68)], [xd1 - S(4), S(68)], [xd1 - S(4), S(80)], [xd1 - S(11), S(88)], [xd0 + S(4), S(88)]];
+  const sideMarks = [];
+  /* three roller-shutter compartments on the body */
+  [[S(4), S(17)], [S(70), S(28)], [S(101), S(29)]].forEach(([x, w]) => {
+    sideMarks.push({k:"rect", x, y:S(44), w, h:S(28), r:S(2)});
+    for(let y = S(47.5); y < S(70.5); y += S(3.3)) sideMarks.push({k:"line", pts:[[x + S(1.5), y], [x + w - S(1.5), y]], lw:.35});
+    sideMarks.push({k:"rect", x:x + w / 2 - S(4), y:S(45.5), w:S(8), h:S(1.6), r:S(.8), fill:true});
+  });
+  sideMarks.push({k:"line", pts:[[S(2), S(74)], [xc - S(5), S(74)]], lw:.5}, {k:"line", pts:[[S(2), S(80.5)], [xc - S(5), S(80.5)]], lw:.5});
+  sideMarks.push({k:"text", text:o.text || "112", x:S(84), y:S(77.3), size:S(4.8)});
+  sideMarks.push({k:"line", pts:[[xc + S(4), S(40)], [Lf - S(3), S(40)]], lw:.5});                  /* the step under the door */
+  sideMarks.push({k:"circle", x:Lf - S(6), y:S(60), r:S(2.2)});                                     /* side marker light */
+  const sideHoles = [...slots, door];
+  parts.push({name:"SR", outer:side, holes:sideHoles, t, pos:[0, 0, hw - t], mat:"wood", marks:sideMarks});
+  parts.push({name:"SL", outer:mx(side, Lf), holes:sideHoles.map(h => mx(h, Lf)), t, pos:[Lf, 0, -hw + t], rot:[0, PI, 0], mat:"wood", marks:mxMarks(sideMarks, Lf)});
+
+  /* ---- cab doors, hinged at the front edge ---- */
+  const dOut = RR(xd0 + gap, yd0 + gap, xd1 - xd0 - 2 * gap, yd1 - yd0 - 2 * gap, S(4));
+  const dMarks = [{k:"rect", x:xd0 + S(3), y:S(60), w:S(8), h:S(1.8), r:S(.9), fill:true},
+    {k:"shield", x:(xd0 + xd1) / 2, y:S(56), r:S(6.5)}, {k:"line", pts:[[xd0 + S(3), S(66)], [xd1 - S(3), S(66)]], lw:.4}];
+  parts.push({name:"DR", outer:dOut, holes:[win], t, pos:[0, 0, hw - t], mat:"wood", marks:dMarks, move:"doorR"});
+  parts.push({name:"DL", outer:mx(dOut, Lf), holes:[mx(win, Lf)], t, pos:[Lf, 0, -hw + t], rot:[0, PI, 0], mat:"wood", marks:mxMarks(dMarks, Lf), move:"doorL"});
+  moves.doorR = {origin:[xd1, 0, hw], axis:"y", open:1.15};
+  moves.doorL = {origin:[xd1, 0, -hw], axis:"y", open:-1.15};
+
+  /* ---- floor, body deck, cab roof: horizontal plates (u = X, v = −Z) ---- */
+  const zb = hw - t - S(6);                       /* axle brackets hang under the floor, inside the sides */
+  const brTab = c => [c - S(4), c + S(4)];
+  const floorHoles = ax.flatMap(c => { const [u, v] = brTab(c); return [R(u, -zb, v - u, t), R(u, zb - t, v - u, t)]; });
+  const H = [-PI / 2, 0, 0];
+  parts.push({name:"F", outer:tabbed(m + t, Lf - 2 * t, vh, tFloor), holes:floorHoles, t, pos:[0, yF, 0], rot:H, mat:"wood"});
+  const ttX = S(22), zcr = lad.z + t + .5;                  /* turntable and the ladder cradle */
+  parts.push({name:"K", outer:tabbed(m, xc, vh, tDeck), holes:[], t, pos:[0, yD - 2 * t, 0], rot:H, mat:"wood",
+    marks:[{k:"rect", x:S(40), y:-S(20), w:S(84), h:S(40), r:S(2)}, ...Array.from({length:9}, (_, i) => ({k:"line", pts:[[S(44 + i * 9.5), -S(17)], [S(44 + i * 9.5), S(17)]], lw:.35}))]});
+  parts.push({name:"R", outer:tabbed(xc + t, Lf - t, vh, tRoof), holes:[], t, pos:[0, yR - 2 * t, 0], rot:H, mat:"wood"});
+
+  /* ---- front: the cab face with the windscreen; bumper and headlights glued on (u = −Z) ---- */
+  const V = [0, PI / 2, 0];
+  const fMarks = [
+    {k:"rect", x:-S(17), y:S(30), w:S(34), h:S(22), r:S(2)}, ...Array.from({length:7}, (_, i) => ({k:"line", pts:[[-S(13) + i * S(4.33), S(32)], [-S(13) + i * S(4.33), S(50)]], lw:.6})),
+    ...[-1, 1].flatMap(sg => [{k:"circle", x:sg * S(26), y:S(42), r:S(8)}, {k:"rect", x:sg * S(26) - S(3), y:S(52), w:S(6), h:S(2.6), r:S(1), fill:true}]),
+    {k:"line", pts:[[-S(27), S(58)], [S(27), S(58)]], lw:.45},
+    {k:"line", pts:[[-S(18), S(60)], [-S(4), S(64)]], lw:.5}, {k:"line", pts:[[S(4), S(60)], [S(18), S(64)]], lw:.5}   /* wipers */
+  ];
+  const ws = RR(-S(27), S(62), S(54), S(29), S(4));
+  parts.push({name:"FR", outer:swap(tabbed(yb, yR - 2 * t, vh, tFront)), holes:[ws], t, pos:[Lf - 2 * t, 0, 0], rot:V, mat:"wood", marks:fMarks});
+  const bw = hw + S(2);
+  parts.push({name:"BU", outer:RR(-bw, S(15), 2 * bw, S(12), S(3)), holes:[], t, pos:[Lf, 0, 0], rot:V, mat:"wood2",
+    marks:[{k:"rect", x:-S(10), y:S(17), w:S(20), h:S(8), r:S(1)}, {k:"text", text:o.text ? o.text.slice(0, 6) : "01", x:0, y:S(21), size:S(5)},
+      ...[-1, 1].flatMap(sg => [{k:"circle", x:sg * (bw - S(4)), y:S(21), r:S(1.2), fill:true}, {k:"circle", x:sg * (bw - S(12)), y:S(21), r:S(1.2), fill:true}]),
+      {k:"line", pts:[[-bw + S(2), S(25.5)], [bw - S(2), S(25.5)]], lw:.4}]});
+  [-1, 1].forEach(sg => parts.push({name:"HL" + (sg < 0 ? "a" : "b"), outer:circle(sg * S(26), S(42), S(6), 32), holes:[], t, pos:[Lf - t, 0, 0], rot:V, mat:"wood2",
+    marks:[{k:"circle", x:sg * S(26), y:S(42), r:S(4.2)}, {k:"circle", x:sg * S(26), y:S(42), r:S(1.6), fill:true}]}));
+
+  /* ---- back plate with the hatch (u = +Z), the cab wall ---- */
+  const B = [0, -PI / 2, 0];
+  const hO = [-S(20), S(32), S(40), S(42)], hatch = RR(hO[0], hO[1], hO[2], hO[3], S(2));
+  parts.push({name:"BK", outer:swap(tabbed(yb, yD - 2 * t, vh, tBack)), holes:[hatch], t, pos:[m + t, 0, 0], rot:B, mat:"wood",
+    marks:[...[-1, 1].flatMap(sg => [{k:"circle", x:sg * S(27), y:S(30), r:S(4)}, {k:"circle", x:sg * S(27), y:S(30), r:S(2), fill:true}]), {k:"line", pts:[[-S(32), S(24)], [S(32), S(24)]], lw:.5}]});
+  const hp = RR(hO[0] + gap, hO[1] + gap, hO[2] - 2 * gap, hO[3] - 2 * gap, S(2));
+  const hMarks = [{k:"rect", x:-S(6), y:S(35), w:S(12), h:S(2), r:S(1), fill:true}];
+  for(let y = S(40); y < S(72); y += S(3.6)) hMarks.push({k:"line", pts:[[-S(18), y], [S(18), y]], lw:.35});
+  parts.push({name:"HT", outer:hp, holes:[], t, pos:[m + t, 0, 0], rot:B, mat:"wood", marks:hMarks, move:"hatch"});
+  moves.hatch = {origin:[m, hO[1] + hO[3], 0], axis:"z", open:-1.75};
+  const cw = yR - 2 * t - (yD + S(3)), cabWin = cw > S(8) ? [RR(-S(14), yD + S(2), S(28), cw - S(2), S(2))] : [];
+  parts.push({name:"CW", outer:swap(tabbed(yF + t, yR - 2 * t, vh, tCab)), holes:cabWin, t, pos:[xc, 0, 0], rot:V, mat:"wood"});
+
+  /* ---- axle brackets under the floor ---- */
+  ax.forEach((c, i) => [1, -1].forEach(sg => {
+    const [u, v] = brTab(c);
+    const out = [[c - S(8), S(10)], [c + S(8), S(10)], [c + S(8), yF], [v, yF], [v, yF + t], [u, yF + t], [u, yF], [c - S(8), yF]];
+    parts.push({name:"AB" + (i + 1) + (sg > 0 ? "r" : "l"), outer:out, holes:[circle(c, ya, 2.6, 14)], t, pos:[0, 0, sg > 0 ? zb - t : -zb], mat:"wood"});
+  }));
+
+  /* ---- wheels: tyre disc + hub disc each side; tread and bolts engraved ---- */
+  const tread = [{k:"circle", x:0, y:0, r:wr - S(2.2)}];
+  for(let a = 0; a < 24; a++){ const q = a * PI / 12; tread.push({k:"line", pts:[[Math.cos(q) * (wr - S(2.2)), Math.sin(q) * (wr - S(2.2))], [Math.cos(q) * (wr - S(.6)), Math.sin(q) * (wr - S(.6))]], lw:.5}); }
+  const hub = [{k:"circle", x:0, y:0, r:S(4.2)}, ...Array.from({length:6}, (_, i) => ({k:"circle", x:Math.cos(i * PI / 3) * S(6.8), y:Math.sin(i * PI / 3) * S(6.8), r:S(.9), fill:true}))];
+  ax.forEach((c, i) => [1, -1].forEach(sg => {
+    const z0 = hw + 1, key = "a" + (i + 1), rot = sg > 0 ? null : [0, PI, 0];
+    parts.push({name:"W" + (i + 1) + (sg > 0 ? "r" : "l"), outer:circle(0, 0, wr, 48), holes:[circle(0, 0, 2.6, 14)], t, pos:[c, ya, sg * z0], rot, mat:"wheel", marks:tread, move:key});
+    parts.push({name:"H" + (i + 1) + (sg > 0 ? "r" : "l"), outer:circle(0, 0, S(10), 36), holes:[circle(0, 0, 2.6, 14)], t, pos:[c, ya, sg * (z0 + t)], rot, mat:"wood2", marks:hub, move:key});
+    moves[key] = {origin:[c, ya, 0], axis:"z", spin:true};
+  }));
+
+  /* ---- ladder: turntable, cradle, two rails with rungs through slots ---- */
+  parts.push({name:"TT", outer:circle(0, 0, S(14), 40), holes:[-1, 1].map(sg => R(-S(4), sg > 0 ? -zcr - t : zcr, S(8), t)), t, pos:[ttX, yD - t, 0], rot:H, mat:"wood2",
+    marks:[{k:"circle", x:0, y:0, r:S(11.5)}, ...Array.from({length:8}, (_, i) => ({k:"circle", x:Math.cos(i * PI / 4) * S(12.7), y:Math.sin(i * PI / 4) * S(12.7), r:S(.6), fill:true}))]});
+  const yp = yL0 + lad.h / 2;
+  const cradle = [[ttX - S(4), yD - t], [ttX + S(4), yD - t], [ttX + S(4), yD], [ttX + S(8), yD], ...arc(ttX, yp, S(8), 0, PI, 14), [ttX - S(8), yD], [ttX - S(4), yD]];
+  [1, -1].forEach(sg => parts.push({name:"LC" + (sg > 0 ? "r" : "l"), outer:cradle, holes:[circle(ttX, yp, 1.6, 12)], t, pos:[0, 0, sg > 0 ? zcr : -zcr - t], mat:"wood2"}));
+  const rungX = []; for(let x = S(32); x < lad.x1 - S(6); x += S(13)) rungX.push(x);
+  const rail = [[lad.x0 + lad.h / 2, yL0], [lad.x1, yL0], [lad.x1, yL0 + lad.h], [lad.x0 + lad.h / 2, yL0 + lad.h], ...arc(lad.x0 + lad.h / 2, yp, lad.h / 2, PI / 2, PI * 1.5, 8)];
+  const railHoles = [circle(ttX, yp, 1.6, 12), ...rungX.map(x => R(x, yL0 + S(1.3), t, lad.h - S(2.6)))];
+  [1, -1].forEach(sg => parts.push({name:"LR" + (sg > 0 ? "r" : "l"), outer:rail, holes:railHoles, t, pos:[0, 0, sg > 0 ? lad.z : -lad.z - t], mat:"wood", move:"ladder"}));
+  const rw = lad.z + t + S(1.5);
+  rungX.forEach((x, i) => parts.push({name:"LG" + (i + 1), outer:R(-rw, yL0 + S(1.3), 2 * rw, lad.h - S(2.6)), holes:[], t, pos:[x, 0, 0], rot:V, mat:"wood", move:"ladder"}));
+  moves.ladder = {origin:[ttX, yp, 0], axis:"z", open:.62};
+  /* ladder rest on the cab roof, the light bar */
+  parts.push({name:"LS", outer:[[-S(15), yR - t], [S(15), yR - t], [S(15), yL0], [S(12), yL0], [S(12), yL0 - S(1.5)], [-S(12), yL0 - S(1.5)], [-S(12), yL0], [-S(15), yL0]], holes:[], t, pos:[S(170), 0, 0], rot:V, mat:"wood2"});
+  parts.push({name:"LB1", outer:RR(S(181), -S(17), S(10), S(34), S(2)), holes:[], t, pos:[0, yR - t, 0], rot:H, mat:"wood2"});
+  parts.push({name:"LB2", outer:RR(S(182.5), -S(14), S(7), S(28), S(3)), holes:[], t, pos:[0, yR, 0], rot:H, mat:"wood2",
+    marks:[-1, 0, 1].map(k => ({k:"circle", x:S(186), y:k * S(9), r:S(2.4), fill:k !== 0}))});
+
+  const extras = [...ax.map(c => ({type:"axle", x:c, y:ya, len:2 * (hw + 1 + 2 * t) + 4, r:2.5})), {type:"axle", x:ttX, y:yp, len:2 * (zcr + t) + 3, r:1.5}];
+  return {parts, extras, moves, light:null, size:{w:Lf + t, h:yL0 + lad.h, d:2 * (hw + 1 + 2 * t)}, cam:{}};
 }
 
 /* ======================= MOTORCYCLE: a wheel-wide core between two side frames ======================= */
@@ -381,7 +533,7 @@ function tree(o){
 window.STM = {
   KINDS:{
     lamp:{scene:["mountains", "forest", "sea", "city"], layers:[3, 7, 5], W:[120, 200, 150, 10], wood:["birch", "walnut"], light:["warm", "moon", "rose", "mint"], ply:["3", "2"]},
-    car:{type:["sedan", "jeep", "bus", "race"], L:[100, 200, 150, 10], layers:[4, 8, 6], wheels:["S", "M", "L"], wood:["birch", "walnut"], wheel:["walnut", "birch"], ply:["3", "2"]},
+    car:{type:["fire", "sedan", "jeep", "bus", "race"], L:[140, 260, 200, 10], layers:[4, 8, 6], wheels:["S", "M", "L"], wood:["birch", "walnut"], wheel:["walnut", "birch"], ply:["3", "2"]},
     moto:{type:["sport", "chopper", "cross"], L:[120, 220, 170, 10], rims:["spokes", "solid"], wood:["birch", "walnut"], wheel:["walnut", "birch"], ply:["3", "2"]},
     dino:{type:["rex", "trike", "stego", "brachio"], L:[140, 260, 200, 10], ribs:[2, 5, 3], wood:["birch", "walnut"], ply:["3", "2"]},
     plane:{type:["bi", "mono", "jet"], L:[140, 260, 200, 10], wood:["birch", "walnut"], wheel:["walnut", "birch"], ply:["3", "2"]},
