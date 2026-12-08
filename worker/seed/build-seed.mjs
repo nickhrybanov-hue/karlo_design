@@ -24,7 +24,7 @@ const add = (section, title, body, o = {}) => items.push({section, title:strip(t
 /* about */
 add("about", "Karlo_design — творческая студия в Тампере", [H.ab_d, H.man_d, "Направления: " + H.ab_wood + " " + H.ab_media + " " + H.ab_edu].join(" "), {tags:"о студии мастерская тампере кто вы", url:SITE + "about.html"});
 add("about", "Кто такой Карло", [H.kr_d, H.kr_d2, H.kr1_d, H.kr2_d, H.kr3_d, H.kr4_d].filter(Boolean).join(" "), {tags:"карло коля грибанов основатель мастер инженер", url:SITE + "about.html"});
-add("contacts", "Контакты и адрес", "Телефон и WhatsApp: +358 40 583 2066. Instagram: @karlo_design. Адрес студии: Keskustori 4, 33100 Tampere (центр Тампере). Запись на занятия — Маргарита (тот же номер).", {tags:"контакты телефон адрес whatsapp instagram где"});
+add("contacts", "Контакты и адрес", "Телефон и WhatsApp: +358 41 577 8406. Instagram: @karlo_design. Адрес студии: Keskustori 4, 33100 Tampere (центр Тампере). Запись на занятия — по тому же номеру.", {tags:"контакты телефон адрес whatsapp instagram где"});
 add("contacts", "Часы работы", "Нет данных на сайте — уточнить у мастера.", {tags:"часы работы время открыто", verified:false});
 
 /* production */

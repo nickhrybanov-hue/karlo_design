@@ -8,7 +8,7 @@
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
 const SLOTS = 10;              /* star slots on the level-1 medallion (as on the medallion in the Workshop photos) */
 const WORKS = ["lamp", "box", "bike", "house"];
-const PHONE = "358405832066";
+const PHONE = "358415778406";
 const KEY = "kd_studio_v1", MAXW = 24;
 
 const D = {

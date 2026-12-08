@@ -13,6 +13,7 @@ Read this file first. Keep it up to date: add what you learn.
   - **«I'm a creator»** (`creator.html`) — hub of builders: keychain `constructor.html`, box `box.html`, key holder `keyholder.html`.
   - **«Game — win a discount»** (`game.html`) — snake for three; codes checked by the Apps Script.
   - Also: `account.html`, `admin.html`, `privacy.html`, `karlo-ai-demo.html`, `index.html` (home).
+- **Contact phone / WhatsApp: +358 41 577 8406** (wa.me/358415778406) — the only number on the site; the label is just «Запись / Bookings» (no names).
 - **Schedule:** Google Calendar «Karlo Schedule», id in `CAL_ID` in `assets/js/home.js`; time zone **Europe/Helsinki**. Media Lab sessions 1.5 h, Workshop 2 h.
 
 ## Languages — always all four

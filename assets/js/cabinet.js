@@ -7,7 +7,7 @@
 "use strict";
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
 const PER_LEVEL = 10;                      /* stars on one medallion — a full medallion opens the next level */
-const PHONE = "358405832066";
+const PHONE = "358415778406";
 
 const D = {
 en:{cb_kick:"Karlo Workshop · student's cabinet",cb_h1:"My <em>cabinet</em>",cb_lead:"Your level, the stars from the master, achievements and the feed of everything you have made at the classes.",

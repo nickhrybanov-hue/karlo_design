@@ -22,4 +22,4 @@ crons = ["*/5 * * * *"]                                 # pull from the other co
 NODE_NAME = "cloudflare"
 ALLOWED_ORIGINS = "https://nickhrybanov-hue.github.io"
 PEERS = ""                                              # other cores, e.g. "https://core2.example.fi https://core3.example.fi"
-ADMINS = ""                                             # the master's e-mail or phone, e.g. "+358405832066"
+ADMINS = ""                                             # the master's e-mail or phone, e.g. "+358415778406"

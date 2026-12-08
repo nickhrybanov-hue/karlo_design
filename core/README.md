@@ -76,7 +76,7 @@
 Cloudflare: `cd core && npx wrangler d1 create karlo-core`, `npx wrangler r2 bucket create karlo-core-photos --jurisdiction eu`,
 вписать id базы в `wrangler.toml`, задать ключи, `npx wrangler deploy`.
 
-Сервер или компьютер: `CORE_KEY=… TOKEN_KEY=… NODE_NAME=workshop PEERS="https://karlo-core.….workers.dev" ADMINS=+358405832066 node core/node.mjs`
+Сервер или компьютер: `CORE_KEY=… TOKEN_KEY=… NODE_NAME=workshop PEERS="https://karlo-core.….workers.dev" ADMINS=+358415778406 node core/node.mjs`
 (нужен публичный HTTPS-адрес, например через Cloudflare Tunnel).
 
 Сайт: вписать адреса ядер в `assets/js/core-config.js` — кабинет начинает работать через ядра.

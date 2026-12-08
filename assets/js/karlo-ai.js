@@ -9,7 +9,7 @@
 (() => {
 "use strict";
 if(window.KarloAI) return;
-const CFG = Object.assign({api:"", whatsapp:"358405832066", privacy:"privacy.html#karlo"}, window.KARLO_CFG || {});
+const CFG = Object.assign({api:"", whatsapp:"358415778406", privacy:"privacy.html#karlo"}, window.KARLO_CFG || {});
 const API = String(CFG.api || "").replace(/\/+$/, "");
 const KD = window.KD;
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
