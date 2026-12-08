@@ -233,10 +233,10 @@ const ENG = ["hl", "halo", "bn", "cr"];
 function engrave(){
   secEls.forEach((g, i) => {
     const [cx, cy] = P((R0 + R1) / 2 + 6, CENTER[i]).map(Number), lines = split(t(SECTIONS[i].k));
-    const fs = lines.length === 1 ? 11.5 : 10.5, lh = fs * 1.02, top = cy - (lines.length - 1) * lh / 2;
+    const fs = lines.length === 1 ? 14 : 12.6, lh = fs * 1.0, top = cy - (lines.length - 1) * lh / 2;
     const rows = lines.map((txt, k) => ({txt, x:cx, y:top + k * lh + fs * .33, cls:"jttl", fs}));
-    rows.push({txt:"0" + (i + 1), x:cx + 1, y:top - fs * .95, cls:"jnum", fs:4.4});
-    if(i === CUR) rows.push({txt:tx("now").toUpperCase(), x:cx, y:top + (lines.length - 1) * lh + fs * 1.25, cls:"jnow", fs:3.5});
+    rows.push({txt:"0" + (i + 1), x:cx + 1, y:top - fs * .95, cls:"jnum", fs:5.2});
+    if(i === CUR) rows.push({txt:tx("now").toUpperCase(), x:cx, y:top + (lines.length - 1) * lh + fs * 1.25, cls:"jnow", fs:4});
     /* drawn 4× larger and scaled down: browsers keep a minimum font size, which would blow up the small numbers */
     $(".t", g).innerHTML = `<g transform="scale(.25)">` + rows.map(r => ENG.map(k => (r.cls === "jnow" && (k === "hl" || k === "halo")) ? "" :
       `<text class="${k} ${r.cls}" x="${(r.x * 4).toFixed(1)}" y="${(r.y * 4).toFixed(1)}" font-size="${r.fs * 4}" text-anchor="middle">${KD.esc(r.txt)}</text>`).join("")).join("") + `</g>`;
@@ -247,7 +247,7 @@ function engrave(){
 function fit(){
   if(root.hidden) return;
   secEls.forEach(g => g.querySelectorAll(".bn.jttl").forEach(el => {
-    const w = el.getComputedTextLength(), max = 208, fs = +el.getAttribute("font-size");
+    const w = el.getComputedTextLength(), max = 214, fs = +el.getAttribute("font-size");
     if(w > max){ const y = el.getAttribute("y"); g.querySelectorAll(`text.jttl[y="${y}"]`).forEach(t2 => t2.setAttribute("font-size", (fs * max / w).toFixed(2))); }
   }));
 }
