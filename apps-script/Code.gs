@@ -228,10 +228,11 @@ function getRequestSheet_() {
 /* ---------------- Мастерская (studio.html): ребёнок выбирает изделие на следующий мастер-класс ----------------
  * Каждый выбор: строка на листе «Мастер-класс», файлы (SVG, DXF, PNG) в папке, письмо вам с файлами и
  * ПОЛНЫМ списком того, что готовить, и кто сколько приносит. Цена: мастер-класс 15 €, в неё входит один лист фанеры
- * 300×300; каждый следующий лист — 80 € (только с согласием родителя). Когда изделие выдано, поставьте в «Статус»
+ * 300×300; каждый следующий лист — 1,80 € (только с согласием родителя). Когда изделие выдано, поставьте в «Статус»
  * «Выдано» — оно уйдёт из списка. Список можно получить и вручную: запустите sendClassList(). */
 
-var CLASS_PRICE = 15, SHEET_PRICE = 80;
+var CLASS_PRICE = 15, SHEET_PRICE = 1.8;
+function eur_(v) { var r = Math.round(v * 100) / 100; return (r % 1 ? r.toFixed(2) : String(r)).replace('.', ','); }
 var CLASS_HEADERS = ['Дата', 'Номер', 'Ученик', 'Возраст', 'Родитель', 'Телефон', 'E-mail', 'Изделие', 'Параметры', 'Размер, мм',
   'Деталей', 'Листов', 'Мастер-класс, €', 'Доп. листы, €', 'Итого, €', 'Согласие родителя', 'SVG', 'DXF', 'PNG', 'Статус'];
 var CLASS_STATUSES = ['В процессе', 'Вырезано', 'Выдано', 'Отменено'];
@@ -277,7 +278,7 @@ function studio_(d) {
   var sheets = Math.max(1, Math.min(50, Math.floor(Number(d.sheets) || 1)));
   var extraSheets = sheets - 1;
   if (extraSheets && !d.consent) return {ok: false, error: 'consent'};
-  var extra = extraSheets * SHEET_PRICE, total = CLASS_PRICE + extra;
+  var extra = Math.round(extraSheets * SHEET_PRICE * 100) / 100, total = Math.round((CLASS_PRICE + extra) * 100) / 100;
   var num = nextClassNumber_(), folder = getFolder_(), blobs = [], urls = {svg: '', dxf: '', png: ''};
   var base = num + ' ' + kid.replace(/[^\wА-Яа-яЁёÄÖÅäöåІіЇїЄє-]+/g, '_');
   var sf = folder.createFile(Utilities.newBlob(d.svg, 'image/svg+xml', base + '.svg')); urls.svg = sf.getUrl(); blobs.push(sf.getBlob());
@@ -292,11 +293,11 @@ function studio_(d) {
   }
   getClassSheet_().appendRow([new Date(), num, t_(kid), t_(cut(d.age, 3)), t_(parent), t_(phone), t_(email), t_(cut(d.item, 120)),
     t_(cut(d.desc, 1500)), t_(cut(d.size_mm, 40)), Number(d.parts) || '', sheets, CLASS_PRICE, extra, total,
-    extraSheets ? 'да, +' + extra + ' €' : 'не нужно', urls.svg, urls.dxf, urls.png, 'В процессе']);
+    extraSheets ? 'да, +' + eur_(extra) + ' €' : 'не нужно', urls.svg, urls.dxf, urls.png, 'В процессе']);
 
   var rows = [['Ученик', kid + (d.age ? ', ' + cut(d.age, 3) + ' лет' : '')], ['Изделие', cut(d.item, 120)], ['Параметры', cut(d.desc, 1500)],
     ['Размер', cut(d.size_mm, 40) + ' мм'], ['Фанера', sheets + ' × ' + cut(d.sheet, 12) + (extraSheets ? ' (доп. листов: ' + extraSheets + ')' : '')],
-    ['К оплате на мастер-классе', total + ' € (мастер-класс ' + CLASS_PRICE + ' €' + (extra ? ' + фанера ' + extra + ' €, родитель согласен' : '') + ')'],
+    ['К оплате на мастер-классе', eur_(total) + ' € (мастер-класс ' + CLASS_PRICE + ' €' + (extra ? ' + фанера ' + eur_(extra) + ' €, родитель согласен' : '') + ')'],
     ['Родитель', parent], ['Телефон', phone], ['E-mail', email || '—']];
   var html = '<div style="font-family:Arial,sans-serif;font-size:14px;color:#222">' +
     '<h2 style="margin:0 0 12px">Мастер-класс: ' + esc_(kid) + ' выбрал(а) «' + esc_(cut(d.item, 120)) + '» — ' + esc_(num) + '</h2>' +
@@ -307,7 +308,7 @@ function studio_(d) {
     }).join('') + '</table>' +
     '<p>Файлы для резки во вложении (DXF: слой CUT — резать, ENGRAVE — гравировать) и в папке «' + esc_(FOLDER_NAME) + '».</p>' +
     classListHtml_() + '</div>';
-  var mail = {to: ownerEmail_(), subject: '🪵 Мастер-класс ' + num + ': ' + kid + ' — ' + cut(d.item, 80) + (extra ? ' (+' + extra + ' € фанера)' : ''),
+  var mail = {to: ownerEmail_(), subject: '🪵 Мастер-класс ' + num + ': ' + kid + ' — ' + cut(d.item, 80) + (extra ? ' (+' + eur_(extra) + ' € фанера)' : ''),
     htmlBody: html, name: SHOP_NAME + ' мастерская', attachments: blobs};
   if (png) mail.inlineImages = {sketch: png};
   if (email) mail.replyTo = email;
@@ -336,14 +337,14 @@ function classListHtml_() {
   var sum = 0, sheetsAll = open.reduce(function (a, r) { return a + (Number(r[11]) || 0); }, 0);
   var payRows = order.map(function (k) { var p = pay[k], tot = CLASS_PRICE + p.extra; sum += tot;
     return '<tr><td>' + esc_(p.kid) + '</td><td>' + esc_(p.parent) + '</td><td>' + esc_(p.phone) + '</td><td style="text-align:center">' + p.n +
-      '</td><td style="text-align:right">' + CLASS_PRICE + ' €' + (p.extra ? ' + ' + p.extra + ' €' : '') + '</td><td style="text-align:right"><b>' + tot + ' €</b></td></tr>'; }).join('');
+      '</td><td style="text-align:right">' + CLASS_PRICE + ' €' + (p.extra ? ' + ' + eur_(p.extra) + ' €' : '') + '</td><td style="text-align:right"><b>' + eur_(tot) + ' €</b></td></tr>'; }).join('');
   var th = function (a) { return '<tr style="background:#f4efe6">' + a.map(function (x) { return '<th style="text-align:left;padding:6px">' + x + '</th>'; }).join('') + '</tr>'; };
   var tb = 'border-collapse:collapse;font-size:13px;margin:6px 0 18px';
   return '<h3 style="margin:22px 0 4px">Что готовить на мастер-класс (' + open.length + ' изд., листов фанеры: ' + sheetsAll + ')</h3>' +
     '<table cellpadding="5" border="1" style="' + tb + ';border-color:#e6dccb">' + th(['#', 'Номер', 'Ученик', 'Изделие', 'Размер', 'Листов', 'Статус', 'Файлы']) + items + '</table>' +
     '<h3 style="margin:0 0 4px">Кто сколько приносит</h3>' +
     '<table cellpadding="5" border="1" style="' + tb + ';border-color:#e6dccb">' + th(['Ученик', 'Родитель', 'Телефон', 'Изделий', 'Расчёт', 'Итого']) + payRows +
-    '<tr><td colspan="5" style="text-align:right">Всего</td><td style="text-align:right"><b>' + sum + ' €</b></td></tr></table>' +
+    '<tr><td colspan="5" style="text-align:right">Всего</td><td style="text-align:right"><b>' + eur_(sum) + ' €</b></td></tr></table>' +
     '<p style="color:#777;font-size:12px">Когда изделие выдано, поставьте в листе «Мастер-класс» статус «Выдано» — оно уйдёт из списка.</p>';
 }
 

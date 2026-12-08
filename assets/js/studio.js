@@ -329,7 +329,7 @@ const schedule = () => { clearTimeout(tmr); tmr = setTimeout(build, 90); $("#stS
 
 /* sheets: a simple shelf layout of the part outlines on 300×300 mm plywood (3 mm gaps) */
 /* the plywood sheet of the classes (300×400 later: change SHEET_H), prices of the class and of each extra sheet */
-const SHEET_W = 300, SHEET_H = 300, GAP = 3, MIN_PART = 4, PRICE_CLASS = 15, PRICE_SHEET = 80;
+const SHEET_W = 300, SHEET_H = 300, GAP = 3, MIN_PART = 4, PRICE_CLASS = 15, PRICE_SHEET = 1.8;
 const SHEET_TXT = SHEET_W + "×" + SHEET_H;
 const ENDPOINT = "https://script.google.com/macros/s/AKfycbxRxy6rg3FuSNiE-lkOuybJczjOaHNdUdxenjx7NTnuYr3cEXYwpQUIsiIVgT-pBc8/exec";
 function bbox(p){ let a = 1e9, b = 1e9, c = -1e9, d = -1e9; p.outer.forEach(([x, y]) => { a = Math.min(a, x); b = Math.min(b, y); c = Math.max(c, x); d = Math.max(d, y); }); return {x:a, y:b, w:c - a, h:d - b}; }
@@ -483,7 +483,7 @@ function applyLim(){
   if(el){ el.min = L.lo; el.max = L.hi; el.value = P[L.sk]; const o = el.parentElement.querySelector("output"); if(o) o.textContent = P[L.sk]; }
   return L;
 }
-const money = v => (Math.round(v * 100) / 100).toString();
+const money = v => { const r = Math.round(v * 100) / 100, x = r % 1 ? r.toFixed(2) : String(r); return KD.lang === "en" ? x : x.replace(".", ","); };
 function cost(m){ const n = layout(m).sheets.length, k = Math.max(0, n - 1); return {n, k, extra:k * PRICE_SHEET, total:PRICE_CLASS + k * PRICE_SHEET}; }
 function build(){
   const lim = applyLim();
@@ -492,7 +492,7 @@ function build(){
   $("#stInfo").innerHTML = [fill(t("i_parts"), {n:model.parts.length}), fill(t("i_sheets"), {n:L.sheets.length, s:SHEET_TXT}), fill(t("i_size"), {w:Math.round(s.w), h:Math.round(s.h), d:Math.round(s.d)})].map(x => `<span>${esc(x)}</span>`).join("")
     + (L.big ? `<span class="warn">${esc(t("i_big"))}</span>` : "")
     + (lim ? `<span class="st-lim">${esc(fill(t("i_lim"), {a:lim.lo, b:lim.hi, s:SHEET_TXT, m:MIN_PART}))}${lim.one !== null ? " " + esc(fill(t("i_one"), {v:lim.one})) : ""}</span>` : "");
-  $("#stPrice").innerHTML = `<span>${esc(fill(t("pr_class"), {c:PRICE_CLASS}))}</span>` + (c.k ? `<span class="warn">${esc(fill(t("pr_extra"), {k:c.k, p:PRICE_SHEET, x:c.extra}))}</span>` : `<span>${esc(t("pr_one"))}</span>`)
+  $("#stPrice").innerHTML = `<span>${esc(fill(t("pr_class"), {c:PRICE_CLASS}))}</span>` + (c.k ? `<span class="warn">${esc(fill(t("pr_extra"), {k:c.k, p:money(PRICE_SHEET), x:money(c.extra)}))}</span>` : `<span>${esc(t("pr_one"))}</span>`)
     + `<b>${esc(fill(t("pr_total"), {t:money(c.total)}))}</b>`;
   if(window.ST3D) ST3D.show(model, {wood:P.wood, wheel:P.wheel, alt:fill(t("gl_alt"), {k:t("k_" + kindNow)}), tap:t("tap")});
   openBtn();
@@ -561,7 +561,7 @@ $("#stPick").addEventListener("click", () => {
   $("#pkImg", d).src = pickNow.img || ""; $("#pkImg", d).hidden = !pickNow.img;
   $("#pkD", d).textContent = fill(t("pk_d"), {n:k.nick});
   $("#pkP", d).innerHTML = $("#stPrice").innerHTML;
-  $("#pkX", d).hidden = !c.k; $("#pkX", d).textContent = fill(t("pk_extra"), {n:c.n, p:PRICE_SHEET});
+  $("#pkX", d).hidden = !c.k; $("#pkX", d).textContent = fill(t("pk_extra"), {n:c.n, p:money(PRICE_SHEET)});
   $("#pkOkW", d).hidden = !c.k; $("#pkOk", d).textContent = fill(t("pk_ok"), {x:c.extra, t:money(c.total)});
   $("#pkLn", d).textContent = t("pk_name"); $("#pkLp", d).textContent = t("pk_phone"); $("#pkLe", d).textContent = t("pk_email");
   $("#pkGo", d).textContent = t("pk_send"); $("#pkNo", d).textContent = t("pk_cancel"); $("#pkWa", d).textContent = t("b_wa"); $("#pkWa", d).hidden = true;
