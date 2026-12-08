@@ -168,7 +168,7 @@ function sideLimits(outline, floorTop, t){
   const lo = (x0, x1) => { let v = floorTop + WOOD; for(let x = x0; x <= x1; x += .5){ const ys = ysAt(outline, x); if(ys.length) v = Math.max(v, Math.min(...ys) + WOOD); }
     for(let n = 0; n < 200 && !far(x0, x1, v, WOOD, botE); n++) v += .25; return v; };
   /* the slot's top edge: clear of the plates under the top edge (they take 2t) and 4 mm of wood, measured square to the edge */
-  const hi = (x0, x1) => { const D = 2 * t + WOOD; let v = Infinity; for(let x = x0; x <= x1; x += .5){ const ys = ysAt(outline, x); if(ys.length) v = Math.min(v, Math.max(...ys) - D); }
+  const hi = (x0, x1) => { const D = Math.max(t, WOOD) + t + WOOD; let v = Infinity; for(let x = x0; x <= x1; x += .5){ const ys = ysAt(outline, x); if(ys.length) v = Math.min(v, Math.max(...ys) - D); }
     for(let n = 0; n < 400 && !far(x0, x1, v, D, topE); n++) v -= .25; return v; };
   return {lo, hi, floor:floorTop};
 }
@@ -181,6 +181,8 @@ function erode(poly, d){
   poly.forEach(([x, y]) => bands.push([circle(x, y, d, 12)]));
   try { const r = biggest(P.difference([poly], ...bands)); return r ? clean(r) : null; } catch(e){ return null; }
 }
+/* holes trimmed so that WOOD mm of the part stays round them (windows near an edge) */
+function keepIn(outer, holes){ const k = erode(outer, WOOD); return k ? holes.map(h => meet(h, k)).filter(h => h && Math.abs(area(h)) > 4) : holes; }
 /* a side door hinged near its front edge xh, the box-lid way: two small knuckle plates go through slots of the side panel
    above and below the door, each with a round hole; the door has a tongue up and a tongue down that turn in them.
    o: {hole (the opening in the right side panel), xh, t, hw, lim (sideLimits), win, marks, key, name, Lf, mx, mxMarks, parts, moves}.
@@ -189,7 +191,7 @@ function hingeDoor(o){
   const {t, hw, xh, lim, parts, moves} = o, rT = tongueR(t), rk = knuckleR(t), xa = xh - .4 - rk, zc = hw - t / 2, big = 1e4;
   const k0 = xa - rk, k1 = xa + rk;
   /* room for a hinged door: else the door is only engraved on the side (the caller gets null) */
-  if(lim.hi(k0, k1) - t - 1 - (lim.lo(k0, k1) + t + 1) < 8) return null;
+  if(lim.hi(k0, k1) - t - 1 - (lim.lo(k0, k1) + t + 1) < 6) return null;
   /* keep wood over the floor slots and under the plates of the top edge, all along the opening */
   let h = cut(o.hole, rect(-big, -big, 2 * big, big + lim.floor + WOOD));
   const xs = o.hole.map(p => p[0]), xl = Math.min(...xs) - 1, xr = Math.max(...xs) + 1, top = [], bot = [];
@@ -218,7 +220,7 @@ function hingeDoor(o){
   moves[kl] = {origin:[xa, 0, -zc], axis:"y", open:-1.15};
   return sideHole;
 }
-const mech = {AXW, TONGUE, WOOD, shaftR, tongueR, knuckleR, hingeOff, shaftHole, shaft, union, cut, meet, inset, ysAt, spanY, sideLimits, hingeDoor, area};
+const mech = {AXW, TONGUE, WOOD, erode, keepIn, shaftR, tongueR, knuckleR, hingeOff, shaftHole, shaft, union, cut, meet, inset, ysAt, spanY, sideLimits, hingeDoor, area};
 
 /* ======================= FIRE TRUCK: a plywood box on tabs and slots, like the box and key holder builders =======================
    Model mm: X along the truck (0 = rear, front at Lf), Y up, Z across (+Z = right side).
@@ -290,7 +292,7 @@ function fire(o){
 
   /* ---- floor, body deck, cab roof: horizontal plates (u = X, v = −Z) ---- */
   const zb = hw - t - S(6);                       /* axle brackets hang under the floor, inside the sides */
-  const brTab = c => [c - S(4), c + S(4)];
+  const brTab = c => { const hb = Math.max(S(4), M.shaftR(t) + WOOD); return [c - hb, c + hb]; };   /* a wide tab: wood over the axle hole */
   const floorHoles = ax.flatMap(c => { const [u, v] = brTab(c); return [R(u, -zb, v - u, t), R(u, zb - t, v - u, t)]; });
   const H = [-PI / 2, 0, 0];
   parts.push({name:"F", outer:tabbed(fx0, Lf - 2 * t, vh, tFloor), holes:floorHoles, t, pos:[0, yF, 0], rot:H, mat:"wood"});
@@ -328,7 +330,7 @@ function fire(o){
   parts.push({name:"CW", outer:swap(tabbed(yF + t, yR - 2 * t, vh, tCab)), holes:cabWin, t, pos:[xc, 0, 0], rot:V, mat:"wood"});
 
   /* ---- axle brackets under the floor ---- */
-  const rS = M.shaftR(t), abw = Math.max(S(8), rS + 4), bb = ya - Math.max(S(8), rS + 4);
+  const rS = M.shaftR(t), abw = Math.max(S(8), rS + WOOD + 2), bb = ya - Math.max(S(8), rS + 4);
   ax.forEach((c, i) => [1, -1].forEach(sg => {
     const [u, v] = brTab(c);
     const out = [[c - abw, bb], [c + abw, bb], [c + abw, yF], [v, yF], [v, yF + t], [u, yF + t], [u, yF], [c - abw, yF]];
