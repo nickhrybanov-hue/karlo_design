@@ -70,9 +70,9 @@
   .js .kr-photo::before,.js .kr-photo::after{opacity:0;transition:opacity .8s,transform 1.2s var(--ease) .5s}
   .js .kr-photo::before{transform:translate(-18px,-18px)}
   .js .kr-photo::after{transform:translate(18px,18px)}
-  .js .kr-photo:has(.kr-img.vis)::before,.js .kr-photo:has(.kr-img.vis)::after{opacity:1;transform:none}
+  .js .kr-photo:has(.kr-img.vis,.kr-video.vis)::before,.js .kr-photo:has(.kr-img.vis,.kr-video.vis)::after{opacity:1;transform:none}
   .js .kr-sign{opacity:0;transition:opacity 1.2s var(--ease) .9s}
-  .js .kr-photo:has(.kr-img.vis) .kr-sign{opacity:1}
+  .js .kr-photo:has(.kr-img.vis,.kr-video.vis) .kr-sign{opacity:1}
 }}
 @media (prefers-reduced-motion:no-preference){
   /* "How Karlo works" pills follow one another */

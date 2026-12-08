@@ -35,7 +35,7 @@ en:{fq_t:"Questions &amp; <em>answers</em>",fq_go:"Book",fq1_q:"What age are the
  ws_b:"Book a workshop",sch:"Schedule",
  how_k:"Three steps",how_t:"How to <em>sign up</em>",
  s1_t:"Choose a session",s1_d:"Check the schedule and pick a programme: Media Lab or Workshop.",
- s2_t:"Message Margarita",s2_d:"Fill in the form — it opens WhatsApp or SMS. Margarita will reply and confirm the time.",
+ s2_t:"Message us",s2_d:"Fill in the form — it opens WhatsApp or SMS. We will reply and confirm the time.",
  s3_t:"Come and <em>create</em>",s3_d:"Come to the studio at Keskustori 4, Tampere — we'll do the rest together.",
  sch_t:"Upcoming <em>sessions</em>",sch_d:"The schedule updates automatically.",open_cal:"Open the calendar separately ↗",
  ab_t:"An independent creative studio <em>in Finland</em>",
@@ -72,7 +72,7 @@ fi:{fq_t:"Kysymykset ja <em>vastaukset</em>",fq_go:"Ilmoittaudu",fq1_q:"Minkä i
  ws_b:"Varaa työpaja",sch:"Aikataulu",
  how_k:"Kolme vaihetta",how_t:"Näin <em>ilmoittaudut</em>",
  s1_t:"Valitse tunti",s1_d:"Katso aikataulu ja valitse ohjelma: Media Lab tai Workshop.",
- s2_t:"Kirjoita Margaritalle",s2_d:"Täytä lomake – se avaa WhatsAppin tai tekstiviestin. Margarita vastaa ja vahvistaa ajan.",
+ s2_t:"Kirjoita meille",s2_d:"Täytä lomake – se avaa WhatsAppin tai tekstiviestin. Vastaamme ja vahvistamme ajan.",
  s3_t:"Tule ja <em>luo</em>",s3_d:"Tule studiolle osoitteeseen Keskustori 4, Tampere – loput teemme yhdessä.",
  sch_t:"Tulevat <em>tunnit</em>",sch_d:"Aikataulu päivittyy automaattisesti.",open_cal:"Avaa kalenteri erikseen ↗",
  ab_t:"Itsenäinen luova studio <em>Suomessa</em>",
@@ -109,7 +109,7 @@ ru:{fq_t:"Вопросы и <em>ответы</em>",fq_go:"Записаться",
  ws_b:"Записаться на мастер-класс",sch:"Расписание",
  how_k:"Три шага",how_t:"Как <em>записаться</em>",
  s1_t:"Выберите занятие",s1_d:"Посмотрите расписание и выберите направление: Media Lab или Workshop.",
- s2_t:"Напишите Маргарите",s2_d:"Заполните форму — откроется WhatsApp или SMS. Маргарита ответит и подтвердит время.",
+ s2_t:"Напишите нам",s2_d:"Заполните форму — откроется WhatsApp или SMS. Мы ответим и подтвердим время.",
  s3_t:"Приходите и <em>творите</em>",s3_d:"Приходите в студию на Keskustori 4 в Тампере — дальше всё делаем вместе.",
  sch_t:"Ближайшие <em>занятия</em>",sch_d:"Расписание обновляется автоматически.",open_cal:"Открыть календарь отдельно ↗",
  ab_t:"Независимая творческая студия <em>в Финляндии</em>",
@@ -146,7 +146,7 @@ uk:{fq_t:"Питання та <em>відповіді</em>",fq_go:"Записат
  ws_b:"Записатися на майстер-клас",sch:"Розклад",
  how_k:"Три кроки",how_t:"Як <em>записатися</em>",
  s1_t:"Оберіть заняття",s1_d:"Перегляньте розклад і оберіть напрям: Media Lab або Workshop.",
- s2_t:"Напишіть Маргариті",s2_d:"Заповніть форму — відкриється WhatsApp або SMS. Маргарита відповість і підтвердить час.",
+ s2_t:"Напишіть нам",s2_d:"Заповніть форму — відкриється WhatsApp або SMS. Ми відповімо й підтвердимо час.",
  s3_t:"Приходьте й <em>творіть</em>",s3_d:"Приходьте до студії на Keskustori 4 у Тампере — далі все робимо разом.",
  sch_t:"Найближчі <em>заняття</em>",sch_d:"Розклад оновлюється автоматично.",open_cal:"Відкрити календар окремо ↗",
  ab_t:"Незалежна творча студія <em>у Фінляндії</em>",
@@ -173,7 +173,7 @@ const sb = document.getElementById("schBtn"), box = document.getElementById("sch
 if(bb && bm){
   bb.addEventListener("click", e => { e.preventDefault(); fold(bm, bb, bb.getAttribute("aria-expanded") !== "true"); });
   const wa = document.getElementById("bkWa");
-  const setWa = () => { if(wa) wa.href = "https://wa.me/358405832066?text=" + encodeURIComponent(KD.t("bk_msg")); };
+  const setWa = () => { if(wa) wa.href = "https://wa.me/358415778406?text=" + encodeURIComponent(KD.t("bk_msg")); };
   KD.onLang(setWa); setWa(); if(wa) wa.addEventListener("pointerdown", setWa);
 }
 if(sb && box){

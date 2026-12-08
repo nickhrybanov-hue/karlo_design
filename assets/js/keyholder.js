@@ -7,7 +7,7 @@
 "use strict";
 
 const ORDER_ENDPOINT = "https://script.google.com/macros/s/AKfycbxRxy6rg3FuSNiE-lkOuybJczjOaHNdUdxenjx7NTnuYr3cEXYwpQUIsiIVgT-pBc8/exec";
-const PHONE = "358405832066";
+const PHONE = "358415778406";
 const API = () => (window.KARLO_CFG && window.KARLO_CFG.api || "").replace(/\/$/, "");
 const SHEET_W = 600;                       /* laser bed width, mm (guess: change if the laser is smaller) */
 const HOOKS = {min:1, max:7, def:4, span:180, pitch:60};
@@ -59,7 +59,7 @@ en:{kick:"Karlo Production · Key holder builder",h1:"Your own <em>key holder</e
  o_pay:"The price depends on the theme. We confirm it before we start.",o_send:"Send the order",o_sending:"Sending…",
  o_thanks:"Thank you! We will write to you with the price and the date.",o_num:"Order number",o_again:"Design another one",
  e_req:"Please fill in this field.",e_email:"Please check your e-mail address.",e_consent:"Please confirm consent to data processing.",
- e_net:"Could not send the order. Please try again or write to us on WhatsApp: +358 40 583 2066.",wa_send:"Send via WhatsApp",
+ e_net:"Could not send the order. Please try again or write to us on WhatsApp: +358 41 577 8406.",wa_send:"Send via WhatsApp",
  wa_msg:"Hello! I would like to order a key holder.",th_custom:"Own picture",th_ai:"AI"},
 ru:{kick:"Karlo Production · Конструктор ключницы",h1:"Своя <em>ключница</em>",
  lead:"Создайте свою ключницу — тёплую, именную, только вашу. Выберите тему и количество крючков, добавьте имя — и удивите своих близких подарком, который встречает их у самой двери.",tb_prev:"Назад",tb_next:"Далее",b_steps:"Конструктор",
@@ -82,7 +82,7 @@ ru:{kick:"Karlo Production · Конструктор ключницы",h1:"Св�
  o_pay:"Цена зависит от темы. Мы подтвердим её до начала работы.",o_send:"Отправить заказ",o_sending:"Отправляем…",
  o_thanks:"Спасибо! Мы напишем вам цену и срок.",o_num:"Номер заказа",o_again:"Сделать ещё одну",
  e_req:"Заполните это поле.",e_email:"Проверьте адрес e-mail.",e_consent:"Подтвердите согласие на обработку данных.",
- e_net:"Не получилось отправить заказ. Попробуйте ещё раз или напишите в WhatsApp: +358 40 583 2066.",wa_send:"Отправить в WhatsApp",
+ e_net:"Не получилось отправить заказ. Попробуйте ещё раз или напишите в WhatsApp: +358 41 577 8406.",wa_send:"Отправить в WhatsApp",
  wa_msg:"Здравствуйте! Хочу заказать ключницу.",th_custom:"Своя картинка",th_ai:"ИИ"},
 uk:{kick:"Karlo Production · Конструктор ключниці",h1:"Своя <em>ключниця</em>",
  lead:"Створіть свою ключницю — теплу, іменну, тільки вашу. Оберіть тему й кількість гачків, додайте ім'я — і здивуйте своїх близьких подарунком, що зустрічає їх біля самих дверей.",tb_prev:"Назад",tb_next:"Далі",b_steps:"Конструктор",
@@ -105,7 +105,7 @@ uk:{kick:"Karlo Production · Конструктор ключниці",h1:"Св�
  o_pay:"Ціна залежить від теми. Ми підтвердимо її до початку роботи.",o_send:"Надіслати замовлення",o_sending:"Надсилаємо…",
  o_thanks:"Дякуємо! Ми напишемо вам ціну й термін.",o_num:"Номер замовлення",o_again:"Зробити ще одну",
  e_req:"Заповніть це поле.",e_email:"Перевірте адресу e-mail.",e_consent:"Підтвердьте згоду на обробку даних.",
- e_net:"Не вдалося надіслати замовлення. Спробуйте ще раз або напишіть у WhatsApp: +358 40 583 2066.",wa_send:"Надіслати у WhatsApp",
+ e_net:"Не вдалося надіслати замовлення. Спробуйте ще раз або напишіть у WhatsApp: +358 41 577 8406.",wa_send:"Надіслати у WhatsApp",
  wa_msg:"Вітаю! Хочу замовити ключницю.",th_custom:"Свій малюнок",th_ai:"ШІ"},
 fi:{kick:"Karlo Production · Avainteline",h1:"Oma <em>avainteline</em>",
  lead:"Luo oma avaintelineesi — lämmin, henkilökohtainen ja juuri sinun. Valitse teema ja koukkujen määrä, lisää nimi — ja yllätä läheisesi lahjalla, joka toivottaa heidät tervetulleiksi heti ovella.",tb_prev:"Takaisin",tb_next:"Seuraava",b_steps:"Suunnittelija",
@@ -128,7 +128,7 @@ fi:{kick:"Karlo Production · Avainteline",h1:"Oma <em>avainteline</em>",
  o_pay:"Hinta riippuu teemasta. Vahvistamme sen ennen aloitusta.",o_send:"Lähetä tilaus",o_sending:"Lähetetään…",
  o_thanks:"Kiitos! Kerromme hinnan ja ajan.",o_num:"Tilausnumero",o_again:"Suunnittele toinen",
  e_req:"Täytä tämä kenttä.",e_email:"Tarkista sähköpostiosoite.",e_consent:"Vahvista suostumus tietojen käsittelyyn.",
- e_net:"Tilauksen lähetys epäonnistui. Yritä uudelleen tai kirjoita WhatsAppissa: +358 40 583 2066.",wa_send:"Lähetä WhatsAppissa",
+ e_net:"Tilauksen lähetys epäonnistui. Yritä uudelleen tai kirjoita WhatsAppissa: +358 41 577 8406.",wa_send:"Lähetä WhatsAppissa",
  wa_msg:"Hei! Haluaisin tilata avaintelineen.",th_custom:"Oma kuva",th_ai:"Tekoäly"}
 };
 

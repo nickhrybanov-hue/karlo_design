@@ -50,4 +50,4 @@ INSERT INTO settings(key, value) VALUES
   ('mode', 'on'), ('voice_enabled', '0'), ('voice_id', ''), ('calls_enabled', '0'),
   ('work_hours', '{"tz":"Europe/Helsinki","days":[1,2,3,4,5],"from":"10:00","to":"18:00"}'),
   ('owner_timeout_min', '120'), ('daily_budget_usd', '1'),
-  ('contacts', '{"phone":"+358 40 583 2066","whatsapp":"+358405832066","instagram":"@karlo_design","address":"Keskustori 4, Tampere"}');
+  ('contacts', '{"phone":"+358 41 577 8406","whatsapp":"+358415778406","instagram":"@karlo_design","address":"Keskustori 4, Tampere"}');

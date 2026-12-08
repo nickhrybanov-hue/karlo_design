@@ -64,7 +64,7 @@
 3. Постоянный токен: Business Settings → System users → создайте пользователя → Generate token (права `whatsapp_business_messaging`).
 4. Секреты:
    - `WA_TOKEN` — токен; `WA_PHONE_ID` — Phone number ID;
-   - `OWNER_WHATSAPP` — ваш личный номер, только цифры (`358405832066`);
+   - `OWNER_WHATSAPP` — ваш личный номер, только цифры (`358415778406`);
    - `WA_APP_SECRET` — App settings → Basic → App secret;
    - `WA_VERIFY_TOKEN` — придумайте любую строку.
 5. WhatsApp → Configuration → Webhook: URL `https://karlo-ai.…workers.dev/wa/webhook`, Verify token — тот же, что в `WA_VERIFY_TOKEN`; подпишитесь на поле `messages`.
