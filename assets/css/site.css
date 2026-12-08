@@ -229,6 +229,8 @@ body::after{content:"";position:fixed;inset:-50%;z-index:150;pointer-events:none
 .media .main img,.media .inset img{width:100%;height:100%;object-fit:cover}
 .media .inset{position:absolute;width:46%;aspect-ratio:1;right:-4%;bottom:-8%;border-radius:4px;box-shadow:0 30px 80px rgba(0,0,0,.6);outline:8px solid var(--bk)}
 .sec.wb .media .inset{outline-color:var(--wb)}
+/* a photo that melts into the page: soft edges instead of a hard frame */
+.media .main.blend{border-radius:0;-webkit-mask-image:linear-gradient(to right,transparent,#000 16%,#000 84%,transparent),linear-gradient(to bottom,transparent,#000 12%,#000 86%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(to right,transparent,#000 16%,#000 84%,transparent),linear-gradient(to bottom,transparent,#000 12%,#000 86%,transparent);mask-composite:intersect}
 .media .tagline{position:absolute;left:-1px;top:28px;background:var(--bk);padding:10px 16px 10px 0;font:500 10.5px/1 var(--fb);letter-spacing:.24em;text-transform:uppercase;color:var(--gray)}
 @media(max-width:959px){.media .inset{right:4%;bottom:-6%;width:44%}}
 .services{list-style:none;margin-top:44px;border-top:1px solid var(--line);counter-reset:s}
