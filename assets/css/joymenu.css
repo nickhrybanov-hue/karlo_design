@@ -450,3 +450,15 @@
   .jm-dv.lit .sp,.jm-sec.pop .t,.jm-knob.tk,.jm-panel.in .jm-pq path.on{animation:none}
   .jm-fx{display:none}
 }
+/* readable engraving (owner: «вообще не видно что написано»): deep dark burn, crisp edges, the water stays light */
+.jm-wsvg{filter:none}
+.jm-wash .film{opacity:.35}
+.jm-wash .wet{fill:rgba(46,24,8,.1)}
+.jm-sec text{font-weight:800}
+.jm-sec .bn{mix-blend-mode:normal;opacity:1}
+.jm-sec .bn.jttl{fill:#2b1405}
+.jm-sec .bn.jnum{fill:#6b3a10}
+.jm-sec .bn.jnow{fill:#7a4612}
+.jm-sec .halo{stroke:rgba(90,45,12,.32);stroke-width:2.2}
+.jm-sec .hl{fill:rgba(255,248,230,.95);transform:translateY(1.4px)}
+.jm-sec.on .cr{filter:url(#jmGlow) drop-shadow(0 0 1.5px rgba(0,0,0,.9))}
