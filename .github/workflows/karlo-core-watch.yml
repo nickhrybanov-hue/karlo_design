@@ -1,6 +1,6 @@
 # Karlo Core — the watchdog. Every hour: is every core alive, is every journal chain intact; nudges the cores to sync.
 # When something is wrong it opens (or updates) one issue «Karlo Core alarm» — GitHub e-mails you about it.
-# Needs in Settings → Secrets and variables → Actions: secret CORE_KEY; optional variable GUARDIAN_URL (the Google guardian).
+# Needs in Settings → Secrets and variables → Actions: secret CORE_KEY; optional variable GUARDIAN_URL (one more core to watch).
 # Without cores in assets/js/core-config.js it does nothing.
 name: Karlo Core watchdog
 on:

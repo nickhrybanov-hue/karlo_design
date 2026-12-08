@@ -13,20 +13,32 @@ let tok = ""; try{ tok = localStorage.getItem(TK) || ""; }catch(e){}
 const err = code => Object.assign(new Error(code), {code});
 const MAP = {exists:"auth/email-already-in-use", "bad-login":"auth/invalid-credential", "too-many":"auth/too-many-requests",
   "weak-password":"auth/weak-password", contact:"kd/contact", auth:"kd/auth"};
+/* Google cores (Apps Script web apps, address …/macros/s/<id>/exec) cannot read headers or answer with a status code:
+   the token goes in the address or the body, a DELETE becomes POST …/delete, errors come as {"error":…} */
+const isGas = u => /\/macros\/s\/[^/]+\/exec$/.test(u);
+const RETRY = {"not-yet":1, busy:1, server:1, unavailable:1};   /* this core cannot help right now: ask the next one */
 /* one call, tried on every core in turn, starting with the one that answered last */
 async function call(path, opt = {}){
   let last = null;
+  const method = opt.method || (opt.body ? "POST" : "GET");
   for(let i = 0; i < CORES.length; i++){
-    const n = (cur + i) % CORES.length;
+    const n = (cur + i) % CORES.length, base = CORES[n], gas = isGas(base);
     try{
-      const r = await fetch(CORES[n] + path, {method:opt.method || (opt.body ? "POST" : "GET"),
-        headers:Object.assign({"content-type":"application/json"}, tok ? {authorization:"Bearer " + tok} : {}),
-        body:opt.body ? JSON.stringify(opt.body) : undefined, signal:AbortSignal.timeout(opt.slow ? 30000 : 8000)});
+      let r;
+      if(gas){
+        const p = method === "DELETE" ? path + "/delete" : path;
+        r = method === "GET"
+          ? await fetch(base + p + (p.includes("?") ? "&" : "?") + "t=" + encodeURIComponent(tok), {signal:AbortSignal.timeout(30000)})
+          : await fetch(base + p, {method:"POST", headers:{"content-type":"text/plain;charset=utf-8"},   /* a «simple» request: no preflight */
+              body:JSON.stringify(Object.assign({}, opt.body || {}, {t:tok})), signal:AbortSignal.timeout(45000)});
+      }else r = await fetch(base + path, {method, headers:Object.assign({"content-type":"application/json"}, tok ? {authorization:"Bearer " + tok} : {}),
+          body:opt.body ? JSON.stringify(opt.body) : undefined, signal:AbortSignal.timeout(opt.slow ? 30000 : 8000)});
       if(r.status >= 500) throw err("unavailable");          /* 503 «not-yet» too: this core has not caught up, try the next */
-      if(n !== cur){ cur = n; try{ sessionStorage.setItem(CK, String(n)); }catch(e){} }
       const j = await r.json().catch(() => ({}));
-      if(!r.ok){
-        if(r.status === 401 && j.error === "auth" && tok){ setTok(""); KDC.user = null; fire(); }
+      if(j.error && RETRY[j.error]) throw err("unavailable");
+      if(n !== cur){ cur = n; try{ sessionStorage.setItem(CK, String(n)); }catch(e){} }
+      if(!r.ok || j.error){
+        if(j.error === "auth" && tok){ setTok(""); KDC.user = null; fire(); }
         throw Object.assign(err(MAP[j.error] || "kd/" + (j.error || r.status)), {final:true});
       }
       return j;
@@ -35,8 +47,28 @@ async function call(path, opt = {}){
   throw err(last && last.code === "unavailable" ? "unavailable" : "auth/network-request-failed");
 }
 function setTok(t){ tok = t; try{ t ? localStorage.setItem(TK, t) : localStorage.removeItem(TK); }catch(e){} }
-const img = h => h && /^[0-9a-f]{64}$/.test(h) ? `${CORES[cur]}/api/img/${h}?t=${encodeURIComponent(tok)}` : (h || "");
-const pub = me => me ? Object.assign({}, me, {photo:img(me.photo)}) : null;
+/* photos: fetched with the token (never in the address of a normal core) and shown from memory */
+const pics = new Map();
+async function picture(h){
+  if(!h || !/^[0-9a-f]{64}$/.test(h)) return h || "";
+  if(pics.has(h)) return pics.get(h);
+  for(let i = 0; i < CORES.length; i++){
+    const base = CORES[(cur + i) % CORES.length];
+    try{
+      let url = "";
+      if(isGas(base)){
+        const j = await (await fetch(`${base}/api/img/${h}?t=${encodeURIComponent(tok)}`, {signal:AbortSignal.timeout(30000)})).json();
+        if(j.b64) url = `data:${j.type || "image/jpeg"};base64,${j.b64}`;
+      }else{
+        const r = await fetch(`${base}/api/img/${h}`, {headers:{authorization:"Bearer " + tok}, signal:AbortSignal.timeout(15000)});
+        if(r.ok) url = URL.createObjectURL(await r.blob());
+      }
+      if(url){ pics.set(h, url); return url; }
+    }catch(e){}
+  }
+  return "";
+}
+const pub = async me => me ? Object.assign({}, me, {photo:await picture(me.photo)}) : null;
 let cache = null;                               /* /api/me answer, so one page load asks once */
 async function mine(force){ if(!cache || force) cache = await call("/api/me"); return cache; }
 
@@ -65,16 +97,16 @@ const KDC = window.KDC = {
   student:{
     async get(){ return pub((await mine()).me); },
     async save(d){ const o = {}; ["first", "last", "motto", "photo"].forEach(k => { if(k in d) o[k] = d[k]; }); await call("/api/me", {body:o, slow:"photo" in o}); cache = null; },
-    async posts(){ return (await mine()).posts.map(p => Object.assign({}, p, {img:img(p.img)})); },
+    async posts(){ return Promise.all((await mine()).posts.map(async p => Object.assign({}, p, {img:await picture(p.img)}))); },
     async stars(){ return (await mine()).stars; },
     async addPost(p){ await call("/api/posts", {body:p, slow:true}); cache = null; },
     async removePost(id){ await call("/api/posts/" + id, {method:"DELETE"}); cache = null; },
     /* the master */
-    async all(){ return (await call("/api/admin/students")).students.map(s => Object.assign(pub(s), {id:s.uid})); },
+    async all(){ return (await call("/api/admin/students")).students.map(s => Object.assign({}, s, {id:s.uid})); },
     async give(uid, note){ await call("/api/admin/star", {body:{uid, note}}); },
     async take(uid, id){ await call("/api/admin/star/" + id, {method:"DELETE"}); },
     async password(uid, password){ await call("/api/admin/password", {body:{uid, password}}); },
-    async cores(){ return Promise.all(CORES.map(async u => { try{ const r = await fetch(u + "/core/health", {signal:AbortSignal.timeout(6000)}); return Object.assign({url:u, up:r.ok}, await r.json()); }catch(e){ return {url:u, up:false}; } })); }
+    async cores(){ return Promise.all(CORES.map(async u => { try{ const r = await fetch(u + "/core/health", {signal:AbortSignal.timeout(isGas(u) ? 30000 : 6000)}); const j = await r.json(); return Object.assign({url:u, up:r.ok && !j.error}, j); }catch(e){ return {url:u, up:false}; } })); }
   }
 };
 KDC.ready = (async () => {
