@@ -1,0 +1,53 @@
+# CLAUDE.md — what every helper must know about Karlo_design
+
+Read this file first. Keep it up to date: add what you learn.
+
+## The project
+- **Karlo_design** — creative studio of Mykola (Kolya) Hrybanov «Karlo», Tampere, Finland (Keskustori 4). Wood, media, education.
+- Site: plain HTML + CSS + JS, **no build step**, served by **GitHub Pages** from `main` (repo `karlo_design`). Public repository.
+- Sections (the «3 worlds» + more):
+  - **Karlo Production** (`production.html`) — laser cutting/engraving to order.
+  - **Karlo Media Lab** (`medialab.html`) — media classes for children, **1.5 h**.
+  - **Karlo Workshop** (`workshop.html`) — woodworking classes for children, **2 h**; star medallion programme; student room `studio.html` (3D plywood kit builders, «Choose for the class»), cabinet `cabinet.html`.
+  - **About** (`about.html`) — Karlo, his 3D models (knob gallery with the neural-net knob), reviews, contacts.
+  - **«I'm a creator»** (`creator.html`) — hub of builders: keychain `constructor.html`, box `box.html`, key holder `keyholder.html`.
+  - **«Game — win a discount»** (`game.html`) — snake for three; codes checked by the Apps Script.
+  - Also: `account.html`, `admin.html`, `privacy.html`, `karlo-ai-demo.html`, `index.html` (home).
+- **Schedule:** Google Calendar «Karlo Schedule», id in `CAL_ID` in `assets/js/home.js`; time zone **Europe/Helsinki**. Media Lab sessions 1.5 h, Workshop 2 h.
+
+## Languages — always all four
+- **ru, fi, uk, en** (`LANGS` in `assets/js/site.js`; English is the default; `?lang=` and `localStorage.lang`).
+- Shared texts: `COMMON` in `site.js`. Page texts: the dictionary of each page script, registered with `KD.page(dict)`; HTML uses `data-i18n`, `data-i18n-html`, `data-i18n-attr="attr:key"`, `data-list`.
+- **Any new visible text must be added in all 4 languages.** Scripts that render text call `KD.t(key)` and re-render in `KD.onLang(fn)`.
+- Texts for the master/owner (e-mails, Apps Script, descriptions sent to the workshop) are in **Russian**.
+
+## Style (the bar is «бомба»)
+- Modern, simple, with illustrations; dark warm background, gold accent (`--gold`), wood textures. Fonts: Cormorant Garamond (display), Manrope (UI). Buttons: `.btn`, `.btn.pri`, `.lnk` — one style everywhere; 44 px touch targets; visible focus rings.
+- Motion is welcome but must respect `prefers-reduced-motion` (`KD.reduce`). Sounds are generated with Web Audio (no audio files), unlocked on the first tap; vibration: Android `navigator.vibrate`, iPhone haptic tick via a hidden `<input type=checkbox switch>` (see `knob.js`, `joymenu.js`).
+- **Children's faces in photos must be blurred** before a photo goes into the repo.
+- Phones first: test at 390×844 (iPhone) and desktop 1280+.
+
+## Files
+- `assets/css/site.css` — the shared design system (big; append new rules near their section, or use a separate CSS file). Page-effect CSS: `fx-home.css`, `fx-make.css`, `fx-learn.css`, `fx-pages.css`; AI widget: `karlo-ai.css`.
+- `assets/js/site.js` — KD core: languages, header, menu button `#mbtn`, transitions (`KD.leave`), reveals (`.rv`), order window, promo.
+- `assets/js/joymenu.js` — the main menu as a **joystick** (shade, 4 sectors, windows per section, GAMES list, sounds and haptics). `window.KDJoy.toggle()` is called by `#mbtn`.
+- `assets/js/knob.js` — rotary-knob galleries (`.knob-gal`, several per page); `neuro-knob.js` — the neural-net knob face.
+- Builders: `constructor.js` (keychain), `box.js` + `box3d.js`, `keyholder*.js`, `kh-*.js`; AR/try-on `kd-ar.js`, `kd-tryon.js`.
+- Workshop studio: `studio.js` (UI, sheets/prices, DXF/SVG, «Choose»), `studio-models.js` (STM: kinds, fire truck, geo helpers), `studio-kits.js` (STK: cars, motos, bikes), `studio3d.js` (three.js renderer, moves, hinges).
+- Accounts: `kd-account.js` (Firebase), `firebase/` (rules, functions), `core/` (Karlo core server), `worker/` (Karlo AI Cloudflare Worker), `apps-script/Code.gs` (orders, requests, game codes, class orders — the owner redeploys it by hand).
+- Vendored libraries in `assets/js/vendor/` (three.js r170, model-viewer, opentype, polygon-clipping, firebase) — do not update them casually.
+- Cache busting: every `<script>`/`<link>` has `?v=...`; **bump the version on every page that loads a file you changed.**
+
+## Rules of the house
+- Never put keys or secrets in JS, HTML, the repo or session env (GEMINI_API_KEY only from the environment, never logged). The owner enters service keys himself. Never ask for a key in chat.
+- Do not commit source DXF files without the owner's OK. Temporary files go to the scratchpad, not the repo.
+- Do not fake features, prices or sizes. Do not hack or bypass services.
+- Do not break: the 4 languages, the order flows (Apps Script `REQ_ENDPOINT`/`ENDPOINT`), the game codes, accounts/Firebase rules, AR, existing saved designs in `localStorage` (map old types to new ones).
+- Workshop plywood rules: sheet 300×300 (`SHEET_W/H` in `studio.js`), class 15 € incl. one sheet, +80 € per extra sheet with parent consent; biggest part ≤ sheet, smallest part ≥ 4 mm; **plywood only — no cylinders**: shafts are strips of one layer, parts fitted on them have rectangular holes, they turn in round holes; hinges like the box lid (square tongue in a round hole).
+- Commits: clear message, end with the attribution lines given in the session. Helpers commit on their own branch/worktree; the lead merges into `main`.
+- Teamwork: two helpers never edit the same file at the same time — split code into separate files and wire them in.
+
+## Testing
+- Serve the repo: `python3 -m http.server <port>` from the repo root; Playwright + Chromium are preinstalled (`require('playwright')`), WebGL via `--use-gl=swiftshader`.
+- Check: phone (iPhone 13 profile) and desktop, all 4 languages, no console errors, reduced motion.
+- Same-document hash links do not reload the page: click the UI instead.
