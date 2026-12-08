@@ -34,7 +34,7 @@ Read this file first. Keep it up to date: add what you learn.
 - `assets/js/joymenu.js` — the main menu as a **joystick** (shade, 4 sectors, windows per section, GAMES list, sounds and haptics). `window.KDJoy.toggle()` is called by `#mbtn`.
 - `assets/js/knob.js` — rotary-knob galleries (`.knob-gal`, several per page); `neuro-knob.js` — the neural-net knob face.
 - Builders: `constructor.js` (keychain), `box.js` + `box3d.js`, `keyholder*.js`, `kh-*.js`; AR/try-on `kd-ar.js`, `kd-tryon.js`.
-- Workshop studio: `studio.js` (UI, sheets/prices, DXF/SVG, «Choose»), `studio-models.js` (STM: kinds, fire truck, geo helpers), `studio-kits.js` (STK: cars, motos, bikes), `studio3d.js` (three.js renderer, moves, hinges).
+- Workshop studio: `studio.js` (UI, sheets/prices, DXF/SVG, «Choose»), `studio-models.js` (STM: kinds, fire truck, geo helpers), `studio-kits.js` (STK: cars, motos, bikes), `studio-kits2.js` (adds to STK: night lights, dinos, planes, trees; robust polygon ops; `STM.legacy` maps old saved option values), `studio3d.js` (three.js renderer, moves, hinges).
 - Accounts: `kd-account.js` (Firebase), `firebase/` (rules, functions), `core/` (Karlo core server), `worker/` (Karlo AI Cloudflare Worker), `apps-script/Code.gs` (orders, requests, game codes, class orders — the owner redeploys it by hand).
 - Vendored libraries in `assets/js/vendor/` (three.js r170, model-viewer, opentype, polygon-clipping, firebase) — do not update them casually.
 - Cache busting: every `<script>`/`<link>` has `?v=...`; **bump the version on every page that loads a file you changed.**

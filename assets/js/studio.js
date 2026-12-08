@@ -129,6 +129,30 @@ pk_err:"Не вдалося надіслати. Перевірте зв'язок
 wk_doing:"У процесі",wk_order:"Замовлення {n}",wk_pay:"Оплата на майстер-класі: {t} €",o_size:"Розмір, мм"}
 };
 Object.keys(D2).forEach(l => { if(D[l]) Object.assign(D[l], D2[l]); });
+/* the ten kits each of night lights, dinosaurs, planes and trees (studio-kits2.js) */
+const D3 = {
+en:{k_lamp_d:"Scene layers in a frame on a stand, a name board on hinges",k_dino_d:"Legs, jaw and tail turn on plywood strips",k_plane_d:"Wings through the body, a turning propeller, wheels on a strip",k_tree_d:"Two halves on a slot, turning in a box stand, a star on top",
+sc_space:"Space",sc_castle:"Castle",sc_farm:"Farm",sc_winter:"Winter",sc_safari:"Safari",sc_dino:"Dinosaurs",
+ty_tricera:"Triceratops",ty_raptor:"Velociraptor",ty_ptero:"Pterodactyl",ty_ankylo:"Ankylosaurus",ty_spino:"Spinosaurus",ty_parasaur:"Parasaurolophus",ty_diplo:"Diplodocus",
+ty_liner:"Airliner",ty_sea:"Seaplane",ty_glider:"Glider",ty_heli:"Helicopter",ty_freighter:"Cargo plane",ty_fighter:"Fighter",ty_stunt:"Stunt plane",
+sy_spiral:"Spiral",sy_pine:"Pine",sy_modern:"Modern",sy_hearts:"Hearts",sy_garland:"Garland",sy_candles:"Candles",sy_deer:"Reindeer"},
+fi:{k_lamp_d:"Maisemakerrokset kehyksessä jalustalla, saranoitu nimikyltti",k_dino_d:"Jalat, leuka ja häntä kääntyvät vaneriliuskoilla",k_plane_d:"Siivet rungon läpi, pyörivä potkuri, pyörät liuskalla",k_tree_d:"Kaksi puoliskoa uralla, kääntyy laatikkojalustassa, tähti latvassa",
+sc_space:"Avaruus",sc_castle:"Linna",sc_farm:"Maatila",sc_winter:"Talvi",sc_safari:"Safari",sc_dino:"Dinosaurukset",
+ty_tricera:"Triceratops",ty_raptor:"Velociraptor",ty_ptero:"Pterodaktyyli",ty_ankylo:"Ankylosaurus",ty_spino:"Spinosaurus",ty_parasaur:"Parasaurolophus",ty_diplo:"Diplodocus",
+ty_liner:"Matkustajakone",ty_sea:"Vesitaso",ty_glider:"Purjekone",ty_heli:"Helikopteri",ty_freighter:"Rahtikone",ty_fighter:"Hävittäjä",ty_stunt:"Taitolentokone",
+sy_spiral:"Spiraali",sy_pine:"Mänty",sy_modern:"Moderni",sy_hearts:"Sydämet",sy_garland:"Köynnös",sy_candles:"Kynttilät",sy_deer:"Porot"},
+ru:{k_lamp_d:"Слои сцены в рамке на подставке, табличка с именем на петлях",k_dino_d:"Лапы, челюсть и хвост поворачиваются на фанерных планках",k_plane_d:"Крылья сквозь корпус, крутится пропеллер, колёса на планке",k_tree_d:"Две половинки на пазу, вращается в подставке-коробке, звезда на макушке",
+sc_space:"Космос",sc_castle:"Замок",sc_farm:"Ферма",sc_winter:"Зима",sc_safari:"Сафари",sc_dino:"Динозавры",
+ty_tricera:"Трицератопс",ty_raptor:"Велоцираптор",ty_ptero:"Птеродактиль",ty_ankylo:"Анкилозавр",ty_spino:"Спинозавр",ty_parasaur:"Паразауролоф",ty_diplo:"Диплодок",
+ty_liner:"Лайнер",ty_sea:"Гидроплан",ty_glider:"Планер",ty_heli:"Вертолёт",ty_freighter:"Грузовой",ty_fighter:"Истребитель",ty_stunt:"Пилотажный",
+sy_spiral:"Спираль",sy_pine:"Сосна",sy_modern:"Модерн",sy_hearts:"Сердечки",sy_garland:"Гирлянда",sy_candles:"Свечи",sy_deer:"Олени"},
+uk:{k_lamp_d:"Шари сцени в рамці на підставці, табличка з іменем на петлях",k_dino_d:"Лапи, щелепа й хвіст повертаються на фанерних планках",k_plane_d:"Крила крізь корпус, крутиться пропелер, колеса на планці",k_tree_d:"Дві половинки на пазу, обертається в підставці-коробці, зірка на верхівці",
+sc_space:"Космос",sc_castle:"Замок",sc_farm:"Ферма",sc_winter:"Зима",sc_safari:"Сафарі",sc_dino:"Динозаври",
+ty_tricera:"Трицератопс",ty_raptor:"Велоцираптор",ty_ptero:"Птеродактиль",ty_ankylo:"Анкілозавр",ty_spino:"Спінозавр",ty_parasaur:"Паразауролоф",ty_diplo:"Диплодок",
+ty_liner:"Лайнер",ty_sea:"Гідроплан",ty_glider:"Планер",ty_heli:"Гелікоптер",ty_freighter:"Вантажний",ty_fighter:"Винищувач",ty_stunt:"Пілотажний",
+sy_spiral:"Спіраль",sy_pine:"Сосна",sy_modern:"Модерн",sy_hearts:"Сердечка",sy_garland:"Гірлянда",sy_candles:"Свічки",sy_deer:"Олені"}
+};
+Object.keys(D3).forEach(l => { if(D[l]) Object.assign(D[l], D3[l]); });
 KD.page(D);
 const t = k => KD.t(k), esc = KD.esc;
 const fill = (s, o) => s.replace(/\{(\w+)\}/g, (_, k) => o[k] !== undefined ? o[k] : "");
@@ -319,7 +343,9 @@ $(".st-tabs").addEventListener("keydown", e => {
 let picked = false;
 function pick(k, params){
   if(picked && k !== kindNow){ play($("#stCtl"), "sw", 800); play($("#stStage"), "sw", 700); }
-  picked = true; kindNow = k; P = Object.assign(STM.defaults(k), params || {}); editing = params ? editing : null;
+  picked = true; kindNow = k; P = Object.assign(STM.defaults(k), params || {});
+  const lg = (STM.legacy || {})[k]; if(lg) for(const f in lg) if(lg[f][P[f]]) P[f] = lg[f][P[f]];
+  for(const f in KINDS[k]) if(typeof KINDS[k][f][0] !== "number" && !KINDS[k][f].includes(P[f])) P[f] = KINDS[k][f][0]; editing = params ? editing : null;
   if(!params) fitOne();
   $$(".st-tab").forEach(b => { const on = b.dataset.k === k; b.setAttribute("aria-selected", on); b.tabIndex = on ? 0 : -1; b.classList.toggle("on", on); });
   controls(); build(); $("#stSave").textContent = t("b_save");
@@ -525,7 +551,7 @@ const describeRu = () => {
   const K = KINDS[kindNow];
   return ru("k_" + kindNow) + ": " + Object.keys(K).map(k => typeof K[k][0] === "number" ? `${ru(k === sizeKey(kindNow) ? "o_size" : "o_" + k)} ${P[k]}` : `${ru("o_" + k)} — ${ru(OPT[k] + P[k])}`).join("; ") + (P.text ? `; ${ru("o_text")} «${P.text}»` : "");
 };
-const title = (d, tr) => { const ty = d.params && d.params.type ? " · " + tr("ty_" + d.params.type) : ""; return tr("k_" + d.kind) + ty; };
+const title = (d, tr) => { const lg = ((STM.legacy || {})[d.kind] || {}).type || {}, tp = d.params && d.params.type, ty = tp ? " · " + tr("ty_" + (lg[tp] || tp)) : ""; return tr("k_" + d.kind) + ty; };
 
 /* «Choose»: the piece goes to the master for the next class and into «My works» as «in progress» */
 const PK = "kd_studio_parent";
