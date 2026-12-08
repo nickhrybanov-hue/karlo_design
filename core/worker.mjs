@@ -10,10 +10,15 @@ function get(env){
     all: async (sql, ...a) => (await env.DB.prepare(sql).bind(...a).all()).results || [],
     first: async (sql, ...a) => (await env.DB.prepare(sql).bind(...a).first()) || null
   };
-  const blobs = {
+  /* photos in R2 when it is connected; otherwise right in D1 (free, no bank card needed; 5 GB ≈ 40 000 report photos) */
+  const blobs = env.BLOBS ? {
     has: async h => !!(await env.BLOBS.head(h)),
     get: async h => { const o = await env.BLOBS.get(h); return o ? new Uint8Array(await o.arrayBuffer()) : null; },
     put: async (h, b) => { await env.BLOBS.put(h, b); }
+  } : {
+    has: async h => { await store.run("CREATE TABLE IF NOT EXISTS blobs(h TEXT PRIMARY KEY, b BLOB)"); return !!(await store.first("SELECT 1 AS x FROM blobs WHERE h=?", h)); },
+    get: async h => { const r = await store.first("SELECT b FROM blobs WHERE h=?", h).catch(() => null); return r ? new Uint8Array(r.b) : null; },
+    put: async (h, b) => { await store.run("CREATE TABLE IF NOT EXISTS blobs(h TEXT PRIMARY KEY, b BLOB)"); await store.run("INSERT OR IGNORE INTO blobs(h,b) VALUES(?,?)", h, b); }
   };
   return core = makeCore({store, blobs, env});
 }

@@ -9,10 +9,11 @@ binding = "DB"
 database_name = "karlo-core"
 database_id = "00000000-0000-0000-0000-000000000000"   # replace after `npx wrangler d1 create karlo-core --location=weur`
 
-[[r2_buckets]]
-binding = "BLOBS"
-bucket_name = "karlo-core-photos"                       # `npx wrangler r2 bucket create karlo-core-photos --jurisdiction eu`
-jurisdiction = "eu"
+# Photos are kept in D1 (free, no card). Later, to keep them in R2 instead, uncomment:
+# [[r2_buckets]]
+# binding = "BLOBS"
+# bucket_name = "karlo-core-photos"                     # `npx wrangler r2 bucket create karlo-core-photos --jurisdiction eu`
+# jurisdiction = "eu"
 
 [triggers]
 crons = ["*/5 * * * *"]                                 # pull from the other cores every 5 minutes
