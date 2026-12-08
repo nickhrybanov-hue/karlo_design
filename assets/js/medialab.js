@@ -114,11 +114,29 @@ uk:{n_concept:"Концепція",n_proj:"Проєкти",n_vid:"Ролики",
 };
 
 const CAM = '<svg viewBox="0 0 56 56" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="16" width="44" height="30" rx="6"/><path d="M20 16l3-6h10l3 6"/><circle cx="28" cy="31" r="8"/></svg>';
+/* soft staggered entrance for the rendered gallery and film cards (CSS: .fx / .fx-on in fx-pages.css) */
+const fxIO = "IntersectionObserver" in window && !KD.reduce.matches
+  ? new IntersectionObserver(es => es.forEach(e => {
+      if(!e.isIntersecting) return;
+      const el = e.target; fxIO.unobserve(el);
+      el.style.transitionDelay = (Number(el.dataset.fxi) % 3) * .1 + "s";
+      el.classList.add("fx-on");
+      el.addEventListener("transitionend", () => { el.style.transitionDelay = ""; }, {once: true});
+    }), {rootMargin: "0px 0px -8% 0px", threshold: .08})
+  : null;
+function fx(els, seen){
+  els.forEach((el, i) => {
+    el.classList.add("fx"); el.dataset.fxi = i;
+    if(seen || !fxIO) el.classList.add("fx-on"); else fxIO.observe(el);
+  });
+}
 function gallery(){
   const g = document.getElementById("grid");
+  const seen = !!g.querySelector(".fx-on");
   g.innerHTML = GALLERY.length
     ? GALLERY.map(n => '<figure class="ph" data-lb="img/medialab/' + n + '.webp"><img src="img/medialab/' + n + '-600.webp" srcset="img/medialab/' + n + '-600.webp 600w, img/medialab/' + n + '.webp 1200w" sizes="(min-width:900px) 25vw, 50vw" width="600" height="750" alt="' + esc(KD.t("gal_alt")) + '" loading="lazy" decoding="async"></figure>').join("")
     : Array.from({length: PLACEHOLDERS}, () => '<div class="ph empty"><div>' + CAM + '<span>' + esc(KD.t("ph")) + '</span></div></div>').join("");
+  fx(Array.from(g.children), seen);
 }
 /* ---------- videos ---------- */
 const IG_URL = "https://www.instagram.com/karlo_design/";
@@ -234,6 +252,7 @@ function videos(){
     card.appendChild(body);
     wrap.appendChild(card);
   });
+  fx(Array.from(wrap.children), false);
   videoText();
 }
 function videoText(){
