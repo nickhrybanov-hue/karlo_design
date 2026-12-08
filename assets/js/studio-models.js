@@ -234,12 +234,14 @@ function hingeDoor(o){
 /* fits for 3 mm plywood (mm): KERF = the beam's cut width (≈ .15; each cut edge moves KERF / 2), FIT_PRESS = how much smaller per side
    a hole is drawn than the part that goes into it (press fit, no glue: tabs in slots, hubs on shafts), FIT_TURN = radial play of a
    round part turning in a round hole (drawn; the kerf adds a little more) */
-const KERF = .15, FIT_PRESS = .1, FIT_TURN = .25, AXW2 = 8, HUB_BIG = 10, PLAY = FIT_TURN;
+/* across the strip WIDTH both edges of the cut-out are cut, so it needs more: FIT_PRESS_W (docs/plywood-construction.md §0);
+   gears turn with less play: FIT_TURN_GEAR; toothpick dowels: Ø TOOTHPICK_D, drawn hole TOOTHPICK_HOLE */
+const KERF = .15, FIT_PRESS = .1, FIT_PRESS_W = .175, FIT_TURN = .25, FIT_TURN_GEAR = .075, TOOTHPICK_D = 1.8, TOOTHPICK_HOLE = 1.7, AXW2 = 8, HUB_BIG = 10, PLAY = FIT_TURN;
 function axle(o){
   const t = o.t || 3, x = o.x, y = o.y, nm = o.name || "AX", key = o.key || "spin" + nm, g = o.gap === undefined ? .5 : o.gap;
   const n = o.strips || ((o.hubR || 0) >= HUB_BIG ? 2 : 1), w = o.w || (n > 1 ? AXW2 : AXW);
   const hubR = Math.max(o.hubR || 0, Math.hypot(w, n * t) / 2 + WOOD), holeR = hubR + PLAY, retR = Math.max(o.retR || 0, holeR + WOOD);
-  const fp = o.fit === undefined ? FIT_PRESS : o.fit, cutout = rect(x - w / 2 + fp, y - n * t / 2 + fp, w - 2 * fp, n * t - 2 * fp), parts = [];
+  const fp = o.fit === undefined ? FIT_PRESS : o.fit, fw = o.fit === undefined ? FIT_PRESS_W : o.fit, cutout = rect(x - w / 2 + fw, y - n * t / 2 + fp, w - 2 * fw, n * t - 2 * fp), parts = [];
   const disc = (name, r, z, extra) => parts.push(Object.assign({name, outer:circle(x, y, r, Math.max(28, Math.ceil(r * 2.4))), holes:[cutout.map(q => q.slice())], t, pos:[0, 0, z], mat:"wood2", move:key, sharp:true}, extra));
   (o.bearings || []).forEach((b, i) => {
     const s = b.ret || (b.z + t / 2 > 0 ? -1 : 1), id = nm + (i + 1);
@@ -305,7 +307,7 @@ function finish(m){
   });
   return m;
 }
-const mech = {KERF, FIT_PRESS, FIT_TURN, AXW, AXW2, HUB_BIG, PLAY, TONGUE, WOOD, erode, keepIn, shaftR, tongueR, knuckleR, hingeOff, shaftHole, shaft, axle, round, roundR, finish, union, cut, meet, inset, ysAt, spanY, sideLimits, hingeDoor, area};
+const mech = {KERF, FIT_PRESS, FIT_PRESS_W, FIT_TURN, FIT_TURN_GEAR, TOOTHPICK_D, TOOTHPICK_HOLE, AXW, AXW2, HUB_BIG, PLAY, TONGUE, WOOD, erode, keepIn, shaftR, tongueR, knuckleR, hingeOff, shaftHole, shaft, axle, round, roundR, finish, union, cut, meet, inset, ysAt, spanY, sideLimits, hingeDoor, area};
 
 /* ======================= FIRE TRUCK: a plywood box on tabs and slots, like the box and key holder builders =======================
    Model mm: X along the truck (0 = rear, front at Lf), Y up, Z across (+Z = right side).
