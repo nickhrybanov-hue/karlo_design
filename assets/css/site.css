@@ -1569,30 +1569,34 @@ html.pd-lock{overflow:hidden}
 .fq-i p{margin:0;padding:0 14px 11px;font-size:13.5px;line-height:1.45;opacity:.78}
 .fq-go{margin-left:6px;padding:4px 12px;border-radius:99px;border:0;background:#d6a74a;color:#1a140c;font:inherit;font-size:12px;letter-spacing:.06em;cursor:pointer}
 
-/* ================= menu button: three living dots ================= */
+/* ================= menu button: three shining lines + a small caption ================= */
 .mbtn{display:block;overflow:visible;transition:border-color .4s var(--ease),transform .25s var(--ease),background-color .4s}
 .mbtn:hover{border-color:rgba(217,164,65,.55)}
 .mbtn:active{transform:scale(.92)}
-.mbtn span,.mbtn span::before,.mbtn span::after{position:absolute;top:50%;left:50%;width:4px;height:4px;margin:-2px 0 0 -2px;right:auto;border-radius:50%;background:var(--ww);
-  transition:transform .5s var(--ease),background-color .4s,opacity .3s}
+.mbtn span,.mbtn span::before,.mbtn span::after{position:absolute;top:50%;left:50%;width:18px;height:1.5px;margin:-.75px 0 0 -9px;right:auto;border-radius:2px;
+  background:linear-gradient(90deg,var(--ww) 0 38%,#ffe3a6 46%,var(--gold) 50%,#ffe3a6 54%,var(--ww) 62% 100%);background-size:320% 100%;background-position:100% 0;
+  box-shadow:0 0 0 rgba(217,164,65,0);transition:transform .5s var(--ease),width .4s var(--ease),opacity .3s;animation:mbShine 3.6s ease-in-out infinite}
 .mbtn span::before,.mbtn span::after{content:"";top:0;left:0;margin:0}
-.mbtn span{animation:mbDot 3.4s var(--ease) infinite .2s}
-.mbtn span::before{transform:translateX(-9px);animation:mbDotL 3.4s var(--ease) infinite}
-.mbtn span::after{transform:translateX(9px);animation:mbDotR 3.4s var(--ease) infinite .4s}
-@keyframes mbDot{0%,58%,100%{translate:0 0}66%{translate:0 -3px}76%{translate:0 0}}
-@keyframes mbDotL{0%,58%,100%{transform:translateX(-9px)}66%{transform:translate(-9px,-3px)}76%{transform:translateX(-9px)}}
-@keyframes mbDotR{0%,58%,100%{transform:translateX(9px)}66%{transform:translate(9px,-3px)}76%{transform:translateX(9px)}}
-.mbtn::after{content:"";position:absolute;inset:-1px;border-radius:50%;border:1px solid var(--gold);opacity:0;animation:mbRing 3.4s var(--ease) infinite}
-@keyframes mbRing{0%,55%{opacity:0;transform:scale(1)}65%{opacity:.5}90%,100%{opacity:0;transform:scale(1.28)}}
+.mbtn span::before{transform:translateY(-6px);animation-delay:-.25s}
+.mbtn span{width:12px;margin-left:-3px;animation-delay:0s}
+.mbtn span::before,.mbtn span::after{width:18px}
+.mbtn span::before{left:-6px}.mbtn span::after{left:-6px;transform:translateY(6px);animation-delay:.25s}
+@keyframes mbShine{0%,45%{background-position:100% 0;box-shadow:0 0 0 rgba(217,164,65,0)}70%{box-shadow:0 0 6px rgba(217,164,65,.75)}95%,100%{background-position:0 0;box-shadow:0 0 0 rgba(217,164,65,0)}}
+.mbtn::after{content:"";position:absolute;inset:-1px;border-radius:50%;border:1px solid var(--gold);opacity:0;animation:mbRing 3.6s var(--ease) infinite}
+@keyframes mbRing{0%,55%{opacity:0;transform:scale(1)}68%{opacity:.45}92%,100%{opacity:0;transform:scale(1.25)}}
+/* caption under the button: the same word as its aria-label, so it follows the language */
+.mbtn::before{content:attr(aria-label);position:absolute;left:50%;top:calc(100% + 3px);transform:translateX(-50%);white-space:nowrap;pointer-events:none;
+  font:600 8.5px/1 var(--fb);letter-spacing:.26em;text-indent:.26em;text-transform:uppercase;color:rgba(217,164,65,.85);transition:opacity .3s}
 @media(hover:hover){
-  .mbtn:hover span,.mbtn:hover span::before,.mbtn:hover span::after{background:var(--gold);animation-play-state:paused}
-  .mbtn:hover span::before{transform:translateX(-11px) scale(1.15)}.mbtn:hover span::after{transform:translateX(11px) scale(1.15)}.mbtn:hover span{scale:1.15}
+  .mbtn:hover span{width:18px;margin-left:-9px}
+  .mbtn:hover span,.mbtn:hover span::before,.mbtn:hover span::after{animation-duration:1.4s}
 }
 /* open: the dots turn into a cross */
 .jm-open .mbtn{border-color:rgba(217,164,65,.6)}
 .jm-open .mbtn::after{animation:none;opacity:0}
-.jm-open .mbtn span{animation:none;width:20px;height:1.5px;margin:-.75px 0 0 -10px;border-radius:1px;transform:rotate(45deg);background:var(--ww)}
-.jm-open .mbtn span::before{animation:none;width:20px;height:1.5px;border-radius:1px;transform:rotate(-90deg);background:var(--ww)}
+.jm-open .mbtn::before{opacity:0}
+.jm-open .mbtn span{animation:none;background:var(--ww);box-shadow:none;width:20px;height:1.5px;margin:-.75px 0 0 -10px;border-radius:1px;transform:rotate(45deg);background:var(--ww)}
+.jm-open .mbtn span::before{animation:none;box-shadow:none;left:0;width:20px;height:1.5px;border-radius:1px;transform:rotate(-90deg);background:var(--ww)}
 .jm-open .mbtn span::after{animation:none;opacity:0;transform:none}
 .jm-open .hdr{background:transparent!important;border-color:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 .jm-open .hdr .nav,.jm-open .hdr .tools{opacity:.35;pointer-events:none}
