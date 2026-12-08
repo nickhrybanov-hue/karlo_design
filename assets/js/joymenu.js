@@ -13,10 +13,22 @@ const here = location.pathname.split("/").pop() || "index.html";
 const reduce = () => KD.reduce && KD.reduce.matches;
 
 const TX = {
-  en:{hint:"Drag the joystick to a section — or tap it", back:"Back", close:"Close menu", overview:"Overview", more:"More games are coming", play:"Play", now:"You are here", dlg:"Main menu"},
-  fi:{hint:"Vedä ohjain osioon — tai napauta sitä", back:"Takaisin", close:"Sulje valikko", overview:"Yleiskatsaus", more:"Lisää pelejä on tulossa", play:"Pelaa", now:"Olet täällä", dlg:"Päävalikko"},
-  ru:{hint:"Потяните джойстик к разделу — или нажмите на него", back:"Назад", close:"Закрыть меню", overview:"Обзор", more:"Скоро будут новые игры", play:"Играть", now:"Вы здесь", dlg:"Главное меню"},
-  uk:{hint:"Потягніть джойстик до розділу — або натисніть на нього", back:"Назад", close:"Закрити меню", overview:"Огляд", more:"Незабаром будуть нові ігри", play:"Грати", now:"Ви тут", dlg:"Головне меню"},
+  en:{hint:"Turn the joystick — release on a section, or tap it", back:"Back", close:"Close menu", overview:"Overview", more:"More games are coming", play:"Play", now:"You are here", dlg:"Main menu",
+    d_ws:"Woodworking classes for children · 2 h", d_st:"Student room: 3D plywood kits", d_lab:"Media classes for children · 1.5 h", d_prod:"Laser cutting and engraving to order",
+    d_karlo:"Who makes it all — and his 3D models", d_rev:"What parents and clients say", d_contact:"Keskustori 4, Tampere",
+    d_kc:"Design your own keychain", d_box:"Design a box with a lid", d_kh:"Design a key holder", d_ov:"All builders in one place"},
+  fi:{hint:"Käännä ohjainta — päästä irti osion kohdalla tai napauta sitä", back:"Takaisin", close:"Sulje valikko", overview:"Yleiskatsaus", more:"Lisää pelejä on tulossa", play:"Pelaa", now:"Olet täällä", dlg:"Päävalikko",
+    d_ws:"Puutyökurssit lapsille · 2 h", d_st:"Oppilaan huone: 3D-vanerisarjat", d_lab:"Mediakurssit lapsille · 1,5 h", d_prod:"Laserleikkaus ja -kaiverrus tilauksesta",
+    d_karlo:"Kuka kaiken tekee — ja hänen 3D-mallinsa", d_rev:"Mitä vanhemmat ja asiakkaat sanovat", d_contact:"Keskustori 4, Tampere",
+    d_kc:"Suunnittele oma avaimenperä", d_box:"Suunnittele kannellinen laatikko", d_kh:"Suunnittele avainteline", d_ov:"Kaikki suunnittelutyökalut yhdessä paikassa"},
+  ru:{hint:"Крутите джойстик — отпустите на разделе или нажмите на него", back:"Назад", close:"Закрыть меню", overview:"Обзор", more:"Скоро будут новые игры", play:"Играть", now:"Вы здесь", dlg:"Главное меню",
+    d_ws:"Столярные занятия для детей · 2 ч", d_st:"Комната ученика: 3D-наборы из фанеры", d_lab:"Медиа-занятия для детей · 1,5 ч", d_prod:"Лазерная резка и гравировка на заказ",
+    d_karlo:"Кто всё делает — и его 3D-модели", d_rev:"Что говорят родители и клиенты", d_contact:"Keskustori 4, Тампере",
+    d_kc:"Создайте свой брелок", d_box:"Создайте коробочку с крышкой", d_kh:"Создайте ключницу", d_ov:"Все конструкторы в одном месте"},
+  uk:{hint:"Крутіть джойстик — відпустіть на розділі або натисніть на нього", back:"Назад", close:"Закрити меню", overview:"Огляд", more:"Незабаром будуть нові ігри", play:"Грати", now:"Ви тут", dlg:"Головне меню",
+    d_ws:"Столярні заняття для дітей · 2 год", d_st:"Кімната учня: 3D-набори з фанери", d_lab:"Медіа-заняття для дітей · 1,5 год", d_prod:"Лазерне різання та гравіювання на замовлення",
+    d_karlo:"Хто все робить — і його 3D-моделі", d_rev:"Що кажуть батьки та клієнти", d_contact:"Keskustori 4, Тампере",
+    d_kc:"Створіть свій брелок", d_box:"Створіть коробочку з кришкою", d_kh:"Створіть ключницю", d_ov:"Усі конструктори в одному місці"},
 };
 const tx = k => (TX[KD.lang] || TX.en)[k];
 const t = k => KD.t(k) || k;
@@ -30,11 +42,11 @@ const local = h => here === "index.html" && h.indexOf("index.html#") === 0 ? h.s
 /* the four sections, clockwise from the top left */
 const SECTIONS = [
   {k:"n_3w", pages:["production.html", "medialab.html", "workshop.html", "studio.html"], items:[
-    {href:"workshop.html", k:"n_ws"}, {href:"studio.html", k:"n_st"}, {href:"medialab.html", k:"n_lab", ml:true}, {href:"production.html", k:"n_prod"}]},
+    {href:"workshop.html", k:"n_ws", d:"ws"}, {href:"studio.html", k:"n_st", d:"st"}, {href:"medialab.html", k:"n_lab", d:"lab", ml:true}, {href:"production.html", k:"n_prod", d:"prod"}]},
   {k:"n_about", pages:["about.html"], items:[
-    {href:"about.html#karlo", k:"n_karlo"}, {href:local("index.html#reviews"), k:"n_rev"}, {href:contact, k:"n_contact"}]},
+    {href:"about.html#karlo", k:"n_karlo", d:"karlo"}, {href:local("index.html#reviews"), k:"n_rev", d:"rev"}, {href:contact, k:"n_contact", d:"contact"}]},
   {k:"n_cr", pages:["creator.html", "constructor.html", "box.html", "keyholder.html"], items:[
-    {href:"constructor.html", k:"dd_kc"}, {href:"box.html", k:"dd_box"}, {href:"keyholder.html", k:"n_kh"}, {href:"creator.html", tk:"overview"}]},
+    {href:"constructor.html", k:"dd_kc", d:"kc"}, {href:"box.html", k:"dd_box", d:"box"}, {href:"keyholder.html", k:"n_kh", d:"kh"}, {href:"creator.html", tk:"overview", d:"ov"}]},
   {k:"n_game", pages:["game.html"], games:true},
 ];
 const CUR = SECTIONS.findIndex(s => s.pages.includes(here));
@@ -149,7 +161,7 @@ const ICON = {
 const root = document.createElement("div");
 root.className = "jm"; root.id = "jm"; root.hidden = true;
 root.innerHTML = `
-<div class="jm-shade"><canvas class="jm-water" aria-hidden="true"></canvas></div>
+<div class="jm-shade"><canvas class="jm-water" aria-hidden="true"></canvas><i class="jm-rail" aria-hidden="true"></i></div>
 <div class="jm-stage" role="dialog" aria-modal="true">
   <div class="jm-pad">
     <div class="jm-ring">
@@ -169,13 +181,14 @@ root.innerHTML = `
         <radialGradient id="jmFilm" cx="0" cy="0" r="100" gradientUnits="userSpaceOnUse"><stop offset=".72" stop-color="#e6eef2" stop-opacity="0"/><stop offset=".9" stop-color="#eef4f6" stop-opacity=".22"/><stop offset="1" stop-color="#f6fafb" stop-opacity=".42"/></radialGradient></defs>
         <g class="jm-wash" clip-path="url(#jmClip)"><path class="wet"/><path class="film"/><path class="foam"/></g></svg>
       <i class="jm-drift" aria-hidden="true"></i>
+      <div class="jm-fx" aria-hidden="true"></div>
       <div class="jm-labels"></div>
       <div class="jm-knob" aria-hidden="true"><i class="jm-nub"></i><span></span></div>
     </div>
     <p class="jm-hint"></p>
   </div>
   <div class="jm-panel" hidden>
-    <div class="jm-ph"><button type="button" class="jm-ib jm-back">${ICON.back}</button><h2 class="jm-pt"></h2><button type="button" class="jm-ib jm-x">${ICON.close}</button></div>
+    <div class="jm-ph"><button type="button" class="jm-ib jm-back">${ICON.back}</button><h2 class="jm-pt"><svg class="jm-pq" viewBox="-10 -10 20 20" aria-hidden="true"></svg><span></span></h2><button type="button" class="jm-ib jm-x">${ICON.close}</button></div>
     <div class="jm-pb"></div>
   </div>
   <div class="jm-foot"></div>
@@ -209,10 +222,17 @@ SECTIONS.forEach((s, i) => {
   b.innerHTML = `<small>0${i + 1}</small><b></b>${i === CUR ? '<em class="jm-now"></em>' : ""}`;   /* hidden: the visible text is engraved in the SVG */
   labels.appendChild(b);
 });
-[0, 90, 180, 270].forEach(a => {                   /* visible dividers between the sections */
-  const l = document.createElementNS(SVGNS, "line"), [x0, y0] = P(R0 + 2, a), [x1, y1] = P(R1 + 2, a);
-  l.setAttribute("x1", x0); l.setAttribute("y1", y0); l.setAttribute("x2", x1); l.setAttribute("y2", y1); divs.appendChild(l);
+/* visible dividers: a burnt groove with a light lip, a brass pin at the outer end and a spark that runs
+   along the two grooves around the lit piece. Groove k lies between sections k-1 and k (clockwise). */
+const DIV = [-90, 0, 90, 180];
+DIV.forEach((a, k) => {
+  const g = document.createElementNS(SVGNS, "g"), [x0, y0] = P(R0 + 1, a), [x1, y1] = P(R1 - 1, a), [px, py] = P(R1 - 5, a);
+  g.setAttribute("class", "jm-dv");
+  const ln = c => `<line class="${c}" x1="${x0}" y1="${y0}" x2="${x1}" y2="${y1}"/>`;
+  g.innerHTML = ln("g") + ln("l") + ln("sp") + `<circle class="rv" cx="${px}" cy="${py}" r="1.9"/><circle class="rh" cx="${(+px - .5).toFixed(2)}" cy="${(+py - .55).toFixed(2)}" r=".6"/>`;
+  divs.appendChild(g);
 });
+const divEls = Array.from(divs.children);
 const secEls = Array.from(secs.children), labEls = Array.from(labels.children);
 
 /* ---------- engraving: each title is burnt into its plywood piece ----------
@@ -424,7 +444,46 @@ function select(i, quiet){
   sel = i;
   secEls.forEach((p, j) => p.classList.toggle("on", j === i));
   labEls.forEach((b, j) => b.classList.toggle("on", j === i));
-  if(i >= 0 && !quiet){ click("tick", i); buzz(); water.kick(i); }
+  divEls.forEach((d, k) => d.classList.toggle("lit", i >= 0 && (k === i || k === (i + 3) % 4)));
+  ring.classList.toggle("has", i >= 0);
+  if(i >= 0){ restart(secEls[i], "pop"); secEls.forEach(p => p.classList.remove("pk")); }
+  if(i >= 0 && !quiet){ click("tick", i); buzz(); water.kick(i); restart(knob, "tk"); dust(i); }
+}
+/* re-run a one-shot CSS animation */
+function restart(el, c){ el.classList.remove(c); void el.getBoundingClientRect(); el.classList.add(c); }
+/* sawdust and a few sparks fly off the outer edge of the piece that just clicked in */
+const fx = $(".jm-fx", root);
+function dust(i){
+  if(reduce()) return;
+  const a0 = CENTER[i];
+  for(let k = 0; k < 9; k++){
+    const a = (a0 + (Math.random() - .5) * 70) * Math.PI / 180, r = R1 - 2 - Math.random() * 8;
+    const p = document.createElement("i"), spark = k < 3;
+    p.className = spark ? "sk" : "ds";
+    const out = 14 + Math.random() * 26;
+    p.style.cssText = `left:${(50 + r * Math.cos(a) / 2).toFixed(2)}%;top:${(50 + r * Math.sin(a) / 2).toFixed(2)}%;`
+      + `--dx:${(Math.cos(a) * out).toFixed(1)}px;--dy:${(Math.sin(a) * out + (spark ? -6 : 10)).toFixed(1)}px;--r:${(Math.random() * 360).toFixed(0)}deg;animation-delay:${(Math.random() * .06).toFixed(2)}s`;
+    fx.appendChild(p); setTimeout(() => p.remove(), 1000);
+  }
+}
+/* point the joystick at a section without a finger (keyboard, wheel): the knob leans that way */
+function aim(i){
+  if(i < 0 || reduce()) return;
+  const a = CENTER[i] * Math.PI / 180;
+  ring.style.setProperty("--kx", Math.cos(a).toFixed(3)); ring.style.setProperty("--ky", Math.sin(a).toFixed(3)); ring.style.setProperty("--km", .45);
+  knob.style.setProperty("--a", (CENTER[i] + 90) + "deg");
+  knob.style.transform = `translate(${(Math.cos(a) * 9).toFixed(1)}px, ${(Math.sin(a) * 9).toFixed(1)}px)`;
+  clearTimeout(aim.t); aim.t = setTimeout(() => { if(!drag){ knob.style.transform = ""; ring.style.setProperty("--km", 0); } }, 650);
+}
+/* while nobody touches it, the pieces lift one after another — «turn me» */
+let invT = 0, invK = 0;
+function invite(on){
+  clearInterval(invT); secEls.forEach(p => p.classList.remove("pk"));
+  if(!on || reduce()) return;
+  invT = setInterval(() => {
+    if(!isOpen || drag || sel >= 0 || !panel.hidden){ secEls.forEach(p => p.classList.remove("pk")); return; }
+    secEls.forEach((p, j) => p.classList.toggle("pk", j === invK)); invK = (invK + 1) % 4;
+  }, 900);
 }
 const sectorOf = deg => Math.floor((((deg + 180) % 360) + 360) % 360 / 90) % 4;
 
@@ -484,24 +543,43 @@ ring.addEventListener("pointermove", e => {
   hover(d > g.R * R0 / 100 && d < g.R * R1 / 100 ? sectorOf(Math.atan2(dy, dx) * 180 / Math.PI) : -1);
 });
 ring.addEventListener("pointerleave", () => { if(!drag) hover(-1); });
+/* mouse wheel / trackpad: turning the wheel turns the joystick one click per notch */
+let wAcc = 0, wT = 0;
+ring.addEventListener("wheel", e => {
+  if(!isOpen || busy || !panel.hidden) return;
+  e.preventDefault();
+  wAcc += Math.abs(e.deltaY) > Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
+  clearTimeout(wT); wT = setTimeout(() => { wAcc = 0; }, 220);
+  if(Math.abs(wAcc) < 40) return;
+  const m = wAcc > 0 ? 1 : -1; wAcc = 0;
+  const i = ((sel < 0 ? (m > 0 ? -1 : 0) : sel) + m + 4) % 4; select(i); aim(i); labEls[i].focus({preventScroll:true});
+}, {passive:false});
 stage.addEventListener("keydown", e => {
   if(!panel.hidden || !isOpen) return;
   const m = {ArrowRight:1, ArrowDown:1, ArrowLeft:-1, ArrowUp:-1}[e.key];
-  if(m){ e.preventDefault(); const i = ((sel < 0 ? (m > 0 ? -1 : 0) : sel) + m + 4) % 4; select(i); labEls[i].focus(); }
+  if(m){ e.preventDefault(); const i = ((sel < 0 ? (m > 0 ? -1 : 0) : sel) + m + 4) % 4; select(i); aim(i); labEls[i].focus(); }
 });
 
 /* ---------- windows ---------- */
-function opt(href, title, n, ml){
-  return `<a class="jm-opt" href="${KD.esc(href)}"${ml ? " data-jml" : ""}${href.split("#")[0] === here && href.indexOf("#") < 0 ? ' aria-current="page"' : ""}><small>0${n}</small><b>${KD.esc(title)}</b><i>${ICON.arrow}</i></a>`;
+function opt(href, title, n, ml, desc){
+  return `<a class="jm-opt" href="${KD.esc(href)}"${ml ? " data-jml" : ""}${href.split("#")[0] === here && href.indexOf("#") < 0 ? ' aria-current="page"' : ""}><small>0${n}</small>`
+    + `<span class="jm-ot"><b>${KD.esc(title)}</b>${desc ? `<em>${KD.esc(desc)}</em>` : ""}</span><i>${ICON.arrow}</i></a>`;
+}
+/* the little joystick in the window's title: which of the four sections this window belongs to */
+function quad(i){
+  const q = (r, d) => { const a = d * Math.PI / 180; return (r * Math.cos(a)).toFixed(2) + " " + (r * Math.sin(a)).toFixed(2); };
+  return CENTER.map((c, j) => { const a0 = c - 45 + 7, a1 = c + 45 - 7;
+    return `<path class="${j === i ? "on" : ""}" d="M${q(9, a0)}A9 9 0 0 1 ${q(9, a1)}L${q(3.8, a1)}A3.8 3.8 0 0 0 ${q(3.8, a0)}Z"/>`; }).join("") + `<circle r="2.2"/>`;
 }
 function fillPanel(i){
   const s = SECTIONS[i], L = KD.lang;
-  $(".jm-pt", root).textContent = t(s.k);
+  $(".jm-pt span", root).textContent = t(s.k); $(".jm-pq", root).innerHTML = quad(i);
+  panel.dataset.i = i;
   if(s.games){
-    pb.innerHTML = `<div class="jm-cards">` + GAMES.map(g => `<a class="jm-card" href="${KD.esc(g.href)}"><span class="jm-ic">${ICON[g.icon] || ""}</span>
+    pb.innerHTML = `<div class="jm-cards">` + GAMES.map(g => `<a class="jm-card" href="${KD.esc(g.href)}"><span class="jm-ic">${g.svg || ICON[g.icon] || ""}</span>
       <b>${KD.esc(g.title[L] || g.title.en)}</b><p>${KD.esc(g.desc[L] || g.desc.en)}</p><span class="jm-play">${KD.esc(tx("play"))} ${ICON.arrow}</span></a>`).join("") +
       `<div class="jm-card soon" aria-hidden="true"><span class="jm-ic">+</span><p>${KD.esc(tx("more"))}</p></div></div>`;
-  }else pb.innerHTML = `<div class="jm-opts">` + s.items.map((it, n) => opt(it.href, it.tk ? tx(it.tk) : t(it.k), n + 1, it.ml)).join("") + `</div>`;
+  }else pb.innerHTML = `<div class="jm-opts">` + s.items.map((it, n) => opt(it.href, it.tk ? tx(it.tk) : t(it.k), n + 1, it.ml, it.d ? tx("d_" + it.d) : "")).join("") + `</div>`;
 }
 let openedAt = 0;
 function openPanel(i){
@@ -567,7 +645,7 @@ function open(){
   mbtn && mbtn.setAttribute("aria-expanded", "true");
   requestAnimationFrame(() => requestAnimationFrame(() => root.classList.add("in")));
   setTimeout(() => { busy = false; }, reduce() ? 150 : 900);
-  setInert(true);
+  setInert(true); invite(true);
   if(kbd) setTimeout(() => { if(isOpen && panel.hidden) labEls[Math.max(0, CUR)].focus({preventScroll:true}); }, reduce() ? 60 : 420);
 }
 /* closing: what floats over the water (the window or the board) turns into a light smoke that rises and thins out */
@@ -585,7 +663,7 @@ function smoke(el){
 }
 function close(fast){
   if(!isOpen) return;
-  isOpen = false; drag = null;
+  isOpen = false; drag = null; invite(false);
   if(!fast) smoke(openSec >= 0 ? panel : ring);
   root.classList.remove("in"); root.classList.add("out");
   html.classList.remove("jm-open"); mbtn && mbtn.setAttribute("aria-expanded", "false"); setInert(false);
