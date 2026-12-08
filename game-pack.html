@@ -3,15 +3,15 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Plywood packing — a puzzle game · Karlo_design, Tampere</title>
-<meta name="description" content="Fit the parts on a 300×300 plywood sheet; full rows are cut out by the laser. A free two-minute puzzle.">
+<title>Plywood packing — a falling-parts puzzle · Karlo_design, Tampere</title>
+<meta name="description" content="Laser-cut parts fall onto a plywood sheet 300 mm wide; stack them tight and the laser cuts off full rows. A free puzzle with a joystick.">
 <link rel="canonical" href="https://nickhrybanov-hue.github.io/karlo_design/game-pack.html">
 <meta name="theme-color" content="#090909">
 <meta name="color-scheme" content="dark">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Karlo_design">
 <meta property="og:title" content="Karlo_design — plywood packing game">
-<meta property="og:description" content="Fit the parts on a 300×300 plywood sheet; full rows are cut out by the laser. A free two-minute puzzle.">
+<meta property="og:description" content="Laser-cut parts fall onto a plywood sheet 300 mm wide; stack them tight and the laser cuts off full rows. A free puzzle with a joystick.">
 <meta property="og:url" content="https://nickhrybanov-hue.github.io/karlo_design/game-pack.html">
 <meta property="og:image" content="https://nickhrybanov-hue.github.io/karlo_design/og-image.jpg">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
@@ -26,7 +26,7 @@
 <link rel="stylesheet" href="assets/css/menu-btn.css?v=mb2">
 <link rel="stylesheet" href="assets/css/joymenu.css?v=jm2">
 <link rel="stylesheet" href="assets/css/fx-pages.css?v=fx1">
-<link rel="stylesheet" href="assets/css/arcade.css?v=ar1">
+<link rel="stylesheet" href="assets/css/arcade.css?v=ar2">
 <link rel="stylesheet" href="assets/css/karlo-ai.css?v=st2">
 <script>document.documentElement.classList.add("js")</script>
 <script type="application/ld+json">
@@ -95,15 +95,16 @@
 
 <section class="sec ar-sec" id="play">
   <div class="wrap">
-    <div class="ar-game" data-game="pack">
+    <div class="ar-game ar-fall" data-game="pack">
       <div class="ar-hud">
         <span class="ar-score"><span data-i18n="g_score">Score</span><b>0</b></span>
-        <span class="ar-time"><span data-i18n="g_time">Time</span><b>—</b></span>
+        <span class="ar-time"><span data-i18n="lvl">Level</span><b>1</b></span>
         <span class="ar-best"><span data-i18n="g_best">Best</span><b>0</b></span>
+        <button type="button" class="ar-pz" data-i18n-attr="aria-label:pz" aria-label="Pause"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6.5" y="5" width="3.6" height="14" rx="1"/><rect x="13.9" y="5" width="3.6" height="14" rx="1"/></svg></button>
         <button type="button" class="ar-mute" aria-pressed="true" aria-label="Sound"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="w" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="x" d="M17 9l5 6M22 9l-5 6"/></svg></button>
       </div>
       <div class="ar-stage" data-kai-avoid>
-        <canvas role="img" aria-label="Plywood sheet grid and three parts"></canvas>
+        <canvas role="img" data-i18n-attr="aria-label:cv" aria-label="Plywood sheet with falling parts"></canvas>
         <div class="ar-panel ar-intro">
           <h2 data-i18n-html="h1">Plywood <em>packing</em></h2>
           <ul class="ar-rules"><li data-i18n="r1"></li><li data-i18n="r2"></li><li data-i18n="r3"></li><li data-i18n="r4"></li></ul>
@@ -120,6 +121,16 @@
           <p class="ar-note" data-i18n="g_nodisc"></p>
         </div>
         <div class="ar-panel ar-pause" hidden><h2 data-i18n="g_paused">Paused</h2></div>
+      </div>
+      <div class="ar-pad">
+        <div class="ar-joy" aria-hidden="true">
+          <svg class="ar-joy-marks" viewBox="0 0 100 100"><path d="M13 50l7-6v12zM87 50l-7-6v12zM50 87l-6-7h12z"/><path d="M45 25a7 7 0 1 1 10 0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M53 22h5v-5z"/></svg>
+          <div class="ar-joy-knob"><span></span></div>
+        </div>
+        <div class="ar-pad-btns">
+          <button type="button" class="ar-rot" data-i18n-attr="aria-label:rot" aria-label="Turn the part"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12a7 7 0 1 1-2.1-5"/><path d="M17.5 3v4.2h-4.2"/></svg></button>
+          <button type="button" class="ar-drop" data-i18n-attr="aria-label:drop" aria-label="Drop the part"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M6 20h12"/></svg></button>
+        </div>
       </div>
       <p class="ar-help" data-i18n="help"></p>
       <h2 class="kick" style="text-align:center;margin-top:40px" data-i18n="g_all">All games</h2>
@@ -157,11 +168,11 @@
 </footer>
 
 <script src="assets/js/site.js?v=jm3" defer></script>
-<script src="assets/js/games.js?v=g2" defer></script>
+<script src="assets/js/games.js?v=g3" defer></script>
 <script src="assets/js/menu-btn.js?v=mb2" defer></script>
 <script src="assets/js/joymenu.js?v=jm2" defer></script>
-<script src="assets/js/games/arcade.js?v=ar1" defer></script>
-<script src="assets/js/games/pack.js?v=ar1" defer></script>
+<script src="assets/js/games/arcade.js?v=ar2" defer></script>
+<script src="assets/js/games/pack.js?v=ar2" defer></script>
 <script src="assets/js/karlo-config.js?v=st2" defer></script>
 <script src="assets/js/karlo-face.js?v=st2" defer></script>
 <script src="assets/js/karlo-ai.js?v=st2" defer></script>

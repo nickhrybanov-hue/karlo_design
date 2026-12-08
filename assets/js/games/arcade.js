@@ -103,11 +103,11 @@ window.KDArcade = {
       if(G.resize) G.resize(W, H);
     }
     new ResizeObserver(() => { size(); if(!S.on && G.draw) G.draw(); }).observe(stage);
-    const show = () => { hud.score.textContent = S.score; hud.best.textContent = best; hud.time.textContent = G.time ? Math.max(0, Math.ceil(S.left)) : "—"; };
+    const show = () => { hud.score.textContent = S.score; hud.best.textContent = best; hud.time.textContent = G.time ? Math.max(0, Math.ceil(S.left)) : (G.stat ? G.stat() : "—"); };
     const api = {
       g, get W(){ return W; }, get H(){ return H; }, cv, stage, S, t, reduce, SND, buzz, note,
       add(n){ S.score = Math.max(0, S.score + n); show(); if(n > 0){ hud.score.parentElement.classList.remove("pop"); void hud.score.offsetWidth; hud.score.parentElement.classList.add("pop"); } },
-      over: finish,
+      over: finish, pause: on => pause(on),
       /* floating «+3» labels in the stage */
       float(x, y, txt, cls){ const el = document.createElement("i"); el.className = "ar-float " + (cls || ""); el.textContent = txt; el.style.left = x + "px"; el.style.top = y + "px"; stage.appendChild(el); setTimeout(() => el.remove(), 900); },
       shake(){ if(reduce()) return; stage.classList.remove("shake"); void stage.offsetWidth; stage.classList.add("shake"); }
@@ -122,21 +122,21 @@ window.KDArcade = {
       raf = requestAnimationFrame(loop);
     }
     function begin(){
-      S.score = 0; S.left = G.time || 0; S.on = true; S.paused = false;
+      S.score = 0; S.left = G.time || 0; S.on = true; S.paused = false; root.classList.remove("paused");
       intro.hidden = true; over.hidden = true; pauseEl.hidden = true; root.classList.add("playing");
       G.begin(); show(); SND.start(); buzz(15);
       last = performance.now(); if(!raf) raf = requestAnimationFrame(loop);
       cv.focus({preventScroll:true});
     }
     function finish(){
-      if(!S.on) return; S.on = false; root.classList.remove("playing"); if(G.end) G.end();
+      if(!S.on) return; S.on = false; root.classList.remove("playing", "paused"); if(G.end) G.end();
       const nb = S.score > best; if(nb){ best = S.score; try{ localStorage.setItem(KEY, String(best)); }catch(e){} }
       $(".ar-nb", over).hidden = !nb; overTxt();
       over.hidden = false; show(); nb ? SND.win() : SND.knock(); buzz(nb ? 40 : 20);
       setTimeout(() => { const b = $(".ar-again", over); b && b.focus({preventScroll:true}); }, 60);
     }
     function pause(on){
-      if(!S.on || S.paused === on) return; S.paused = on; pauseEl.hidden = !on;
+      if(!S.on || S.paused === on) return; S.paused = on; pauseEl.hidden = !on; root.classList.toggle("paused", on); if(G.pause) G.pause(on);
       if(!on){ last = performance.now(); if(!raf) raf = requestAnimationFrame(loop); }
     }
     $(".ar-go", root).addEventListener("click", begin);

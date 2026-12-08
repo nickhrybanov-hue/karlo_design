@@ -47,3 +47,43 @@
   .ar-panel{gap:10px;padding:18px 16px}.ar-panel p{font-size:14px}.ar-rules li{font-size:13.5px}
   .ar-snake{padding:10px 14px}.ar-snake .lnk{margin-top:4px}
 }
+/* «Plywood packing» (game-pack): a tall sheet, the joystick pad, full screen on phones while a round runs */
+.ar-fall{max-width:560px}
+.ar-fall .ar-stage{aspect-ratio:auto;height:min(60vh,600px);max-height:none}
+.ar-pz{display:none;width:44px;height:44px;border-radius:50%;border:1px solid var(--line2);background:none;color:var(--ww);cursor:pointer;place-items:center;flex:none}
+.ar-pz svg{width:18px;height:18px}
+.ar-fall.playing .ar-pz{display:grid;margin-left:auto}.ar-fall.playing .ar-pz+.ar-mute{margin-left:0}
+.ar-pad{display:flex;align-items:center;justify-content:space-between;gap:16px;max-width:440px;margin:14px auto 0;padding:0 8px;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;transition:opacity .3s}
+.ar-fall:not(.playing) .ar-pad{opacity:.55}
+.ar-joy{position:relative;flex:none;width:132px;height:132px;border-radius:50%;touch-action:none;cursor:grab;
+  background:radial-gradient(circle closest-side,#241b13 0 73%,#3a2a1b 74%,transparent 75%),repeating-radial-gradient(circle,#c79c63 0 3px,#a87b45 3px 4px,#d8b47e 4px 6px);
+  border:1px solid rgba(217,164,65,.7);box-shadow:0 14px 30px rgba(0,0,0,.5),inset 0 2px 3px rgba(255,235,200,.35)}
+.ar-joy.drag{cursor:grabbing}
+.ar-joy-marks{position:absolute;inset:0;width:100%;height:100%;fill:var(--gold);color:var(--gold);opacity:.7;pointer-events:none}
+.ar-joy-knob{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle at 36% 30%,rgba(255,225,180,.35),transparent 42%),repeating-radial-gradient(circle,#6d4527 0 2px,#5a371d 2px 3.5px,#7a4f2d 3.5px 5px),#5a371d;
+  border:1px solid #c9963e;box-shadow:0 10px 20px rgba(20,12,6,.6),inset 0 -3px 6px rgba(0,0,0,.35),inset 0 2px 2px rgba(255,230,190,.25);
+  transition:transform .32s cubic-bezier(.3,1.6,.5,1),box-shadow .2s}
+.ar-joy.drag .ar-joy-knob{transition:none;box-shadow:0 14px 24px rgba(20,12,6,.6),inset 0 -3px 6px rgba(0,0,0,.35),inset 0 2px 2px rgba(255,230,190,.25),0 0 0 8px rgba(217,164,65,.2)}
+.ar-joy-knob span{position:absolute;inset:26%;border-radius:50%;border:1px solid rgba(255,220,160,.55);background:radial-gradient(circle at 40% 35%,#f3d58c,#c9963e 55%,#8a6223)}
+.ar-pad-btns{display:flex;align-items:center;gap:12px}
+.ar-rot,.ar-drop{display:grid;place-items:center;flex:none;padding:0;border-radius:50%;cursor:pointer;touch-action:none;-webkit-tap-highlight-color:transparent;transition:transform .12s}
+.ar-rot{width:76px;height:76px;border:1px solid #c9963e;color:#2a1a0c;background:radial-gradient(circle at 40% 32%,#f6dc98,#d2a24c 55%,#8a6223);box-shadow:0 12px 24px rgba(0,0,0,.45),inset 0 2px 2px rgba(255,245,215,.6)}
+.ar-rot svg{width:34px;height:34px}
+.ar-drop{width:56px;height:56px;border:1px solid rgba(217,164,65,.6);color:var(--ww);background:radial-gradient(circle at 36% 30%,rgba(255,225,180,.3),transparent 45%),repeating-radial-gradient(circle,#6d4527 0 2px,#5a371d 2px 3.5px,#7a4f2d 3.5px 5px);box-shadow:0 10px 20px rgba(0,0,0,.45)}
+.ar-drop svg{width:24px;height:24px}
+.ar-rot.on,.ar-drop.on{transform:scale(.9)}
+.ar-rot:focus-visible,.ar-drop:focus-visible,.ar-pz:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+@media(prefers-reduced-motion:reduce){.ar-joy-knob,.ar-rot,.ar-drop{transition:none}}
+@media(max-width:600px){.ar-pz{width:40px;height:40px}}
+@media(max-width:700px){
+  .ar-fall .ar-stage{height:min(66vh,560px)}
+  html:has(.ar-fall.playing:not(.paused)){overflow:hidden}
+  .ar-fall.playing:not(.paused){position:fixed;inset:0;z-index:110;max-width:none;margin:0;display:flex;flex-direction:column;gap:8px;
+    padding:calc(env(safe-area-inset-top) + 8px) 10px calc(env(safe-area-inset-bottom) + 8px);background:radial-gradient(ellipse at 50% 20%,#1d1711,#090909 70%)}
+  .ar-fall.playing:not(.paused) .ar-hud{margin:0;flex:none}
+  .ar-fall.playing:not(.paused) .ar-stage{flex:1 1 0;min-height:0;height:auto;width:100%;border-radius:16px}
+  .ar-fall.playing:not(.paused) .ar-pad{flex:none;margin:0 auto;width:100%;max-width:420px}
+  .ar-fall.playing:not(.paused)>:is(.ar-help,.ar-more,h2){display:none}
+  .ar-joy{width:124px;height:124px}
+}
