@@ -577,6 +577,16 @@ a.cr-card:hover .cr-img.live img{transform:none}
 .kh-live .fl{inset:7% 8%;filter:drop-shadow(0 18px 24px rgba(0,0,0,.6));animation:khTilt 8s ease-in-out infinite;transform-style:preserve-3d}
 @keyframes crFloat{0%,100%{transform:translateY(0) rotate(-.6deg)}50%{transform:translateY(-9px) rotate(.6deg)}}
 @keyframes khTilt{0%,100%{transform:perspective(900px) rotateY(-6deg) translateY(0)}50%{transform:perspective(900px) rotateY(6deg) translateY(-6px)}}
+/* key holder: a laser line passes over it and the royal top becomes a farm, then back */
+.kh-live .fl img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.kh-live .kh-a{animation:khA 11s linear infinite}
+.kh-live .kh-b{clip-path:inset(0 100% 0 0);animation:khB 11s linear infinite}
+@keyframes khA{0%,26%{clip-path:inset(0 0 0 0)}42%{clip-path:inset(0 0 0 100%)}71.9%{clip-path:inset(0 0 0 100%)}72%{clip-path:inset(0 100% 0 0)}88%,100%{clip-path:inset(0 0 0 0)}}
+@keyframes khB{0%,26%{clip-path:inset(0 100% 0 0)}42%{clip-path:inset(0 0 0 0)}71.9%{clip-path:inset(0 0 0 0)}72%{clip-path:inset(0 0 0 0)}88%,100%{clip-path:inset(0 0 0 100%)}}
+.kh-live .kh-beam{position:absolute;top:-4%;bottom:-4%;left:0;width:2px;margin-left:-1px;display:block;opacity:0;pointer-events:none;border-radius:2px;
+  background:linear-gradient(180deg,transparent,#ffe7b0 15%,#fff6e0 50%,#ffe7b0 85%,transparent);box-shadow:0 0 10px 2px rgba(255,190,90,.85),0 0 28px 6px rgba(217,164,65,.45);animation:khBeam 11s linear infinite}
+@keyframes khBeam{0%,25.5%{left:0;opacity:0}26%{left:0;opacity:1}42%{left:100%;opacity:1}42.5%,71.5%{left:100%;opacity:0}71.6%{left:0;opacity:0}72%{left:0;opacity:1}88%{left:100%;opacity:1}88.5%,100%{left:100%;opacity:0}}
+@media(prefers-reduced-motion:reduce){.kh-live .kh-a,.kh-live .kh-b,.kh-live .kh-beam{animation:none}.kh-live .kh-b,.kh-live .kh-beam{display:none}}
 /* the box: stretches smoothly, snaps narrow, springs back — and the lid turns into shelves */
 .box-live .fl{animation:none}
 .box-live .bx{position:absolute;inset:0;display:block;transform-origin:50% 84%;animation:bxMorph 9s cubic-bezier(.45,0,.25,1) infinite}
