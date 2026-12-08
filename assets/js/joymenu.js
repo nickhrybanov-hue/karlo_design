@@ -22,14 +22,8 @@ const tx = k => (TX[KD.lang] || TX.en)[k];
 const t = k => KD.t(k) || k;
 
 /* games shown as cards; add new ones here */
-const GAMES = [
-  {href:"game.html#play", icon:"snake",
-   title:{en:"Snake for three", fi:"Matopeli kolmelle", ru:"Змейка на троих", uk:"Змійка на трьох"},
-   desc:{en:"Gather two friends, play a live round of snake on your phones and win a discount on your order.",
-         fi:"Kokoa kaksi kaveria, pelatkaa matopeliä puhelimilla ja voita alennus tilaukseen.",
-         ru:"Собери двух друзей, сыграйте вживую в змейку на телефонах и выиграй скидку на заказ.",
-         uk:"Збери двох друзів, зіграйте наживо в змійку на телефонах і виграй знижку на замовлення."}},
-];
+/* the games list lives in games.js (window.KD_GAMES): a new game is one entry there */
+const GAMES = window.KD_GAMES || [];
 
 const contact = document.getElementById("contact") ? "#contact" : "about.html#contact";
 const local = h => here === "index.html" && h.indexOf("index.html#") === 0 ? h.slice(10) : h;
