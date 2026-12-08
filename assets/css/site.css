@@ -2075,3 +2075,6 @@ main input:not([type=checkbox]):not([type=radio]):not([type=range]):focus-visibl
 
 /* key holder builder: clients see only the 3D view; the laser sheets stay for the workshop (?master) */
 html:not(.kh-master) .kh-views{display:none}
+/* key holder builder: the workshop-only file buttons */
+html:not(.kh-master) .kh-master-only{display:none}
+.kh-master-only{margin-top:26px}
