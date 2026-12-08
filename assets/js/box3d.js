@@ -356,21 +356,22 @@ window.BX3D = {
     const sph = new THREE.Box3().setFromObject(root).getBoundingSphere(new THREE.Sphere());
     const vf = THREE.MathUtils.degToRad(camera.fov) / 2, dist = sph.radius / Math.sin(vf) * .98;
     camera.near = dist / 50; camera.far = dist * 10; camera.updateProjectionMatrix();
-    const bg = scene.background; scene.background = new THREE.Color(opt.bg === undefined ? 0xf6f1e8 : opt.bg);
+    const bg = scene.background; scene.background = opt.bg === "none" ? null : new THREE.Color(opt.bg === undefined ? 0xf6f1e8 : opt.bg);
     const hiMat = new Map(), hi = m => { if(!hiMat.has(m)){ const c = m.clone(); c.emissive = new THREE.Color(.95, .6, .15); c.emissiveIntensity = .38; hiMat.set(m, c); } return hiMat.get(m); };
     const meshes = []; root.traverse(o => { if(o.isMesh) meshes.push([o, o.userData.m0 || o.material]); });
     const out = steps.map(st => {
       meshes.forEach(([o, m]) => { o.visible = st.show === "all" || st.show.includes(o.userData.tag); o.material = (st.hi || []).includes(o.userData.tag) ? m.map(hi) : m; });
       if(lid) lid.rotation.x = -(st.lid || 0) * LID_MAX;
       drawers.forEach(g => { g.position.y = -(st.dr || 0) * g.userData.max; });
-      const th = st.th === undefined ? .62 : st.th, ph = .98, bx = new THREE.Box3();
+      const th = st.th === undefined ? .62 : st.th, ph = st.ph === undefined ? .98 : st.ph, bx = new THREE.Box3();
       root.updateMatrixWorld(true);
       meshes.forEach(([o]) => { if(o.visible){ o.geometry.computeBoundingBox(); bx.union(o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld)); } });
       const c = bx.isEmpty() ? sph.center : bx.getCenter(new THREE.Vector3());
       camera.position.copy(c).addScaledVector(new THREE.Vector3(Math.sin(ph) * Math.sin(th), Math.cos(ph), Math.sin(ph) * Math.cos(th)), dist);
       camera.lookAt(c);
       renderer.render(scene, camera);
-      return cv.toDataURL(opt.type || "image/jpeg", .86);
+      const url = cv.toDataURL(opt.type || "image/jpeg", .86);
+      return opt.px ? {url, px:2 * dist * Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2) / H} : url;
     });
     hiMat.forEach(m => m.dispose());
     meshes.forEach(([o, m]) => { o.visible = true; o.material = m; }); applySel();

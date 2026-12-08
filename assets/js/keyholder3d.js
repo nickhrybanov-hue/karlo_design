@@ -200,7 +200,27 @@ controls.addEventListener("change", () => { needs = true; });
 
 window.KH3D = {
   show(m){ build(m); },
-  snapshot(){ renderer.render(scene, camera); try{ return cv.toDataURL("image/png"); }catch(e){ return ""; } }
+  snapshot(){ renderer.render(scene, camera); try{ return cv.toDataURL("image/png"); }catch(e){ return ""; } },
+  /* for «try it on the wall» (kd-tryon.js): the key holder alone on a transparent background, seen from `yaw` (radians)
+     and `pitch`, with its own shadow on the wall; `px` = mm per output pixel, so the picture knows its real size */
+  cutout(yaw = 0, pitch = 0){
+    if(!root) return null;
+    const S = 1400, pr = renderer.getPixelRatio(), keep = {pos:camera.position.clone(), t:controls.target.clone(), a:camera.aspect, n:camera.near, f:camera.far};
+    const off = []; root.traverse(o => { if(o.isMesh) (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => { off.push([m, m.emissiveIntensity]); m.emissiveIntensity = 0; }); });
+    root.updateMatrixWorld(true);
+    const bx = new THREE.Box3().setFromObject(root), c = bx.getCenter(new THREE.Vector3()), sph = bx.getBoundingSphere(new THREE.Sphere());
+    const dist = sph.radius / Math.sin(camera.fov * Math.PI / 360) * 1.02;
+    renderer.setPixelRatio(1); renderer.setSize(S, S, false); camera.aspect = 1;
+    camera.position.set(c.x + Math.sin(yaw) * Math.cos(pitch) * dist, c.y + Math.sin(pitch) * dist, c.z + Math.cos(yaw) * Math.cos(pitch) * dist);
+    camera.near = dist / 50; camera.far = dist * 10; camera.lookAt(c); camera.updateProjectionMatrix();
+    hint.hidden = true; renderer.render(scene, camera);
+    let url = ""; try{ url = cv.toDataURL("image/png"); }catch(e){}
+    const px = 2 * dist * Math.tan(camera.fov * Math.PI / 360) / S;
+    off.forEach(([m, v]) => { m.emissiveIntensity = v; });
+    renderer.setPixelRatio(pr); camera.position.copy(keep.pos); controls.target.copy(keep.t); camera.near = keep.n; camera.far = keep.f; camera.lookAt(keep.t);
+    resize();
+    return url ? {url, px} : null;
+  }
 };
 if(window.KH && window.KH.model) build(window.KH.model);
 }

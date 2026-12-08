@@ -391,6 +391,10 @@ function summary(){
   $("#khSum").innerHTML = `<b>${KD.esc(th)}</b><span>${KD.esc(KD.t("b_hooks"))}: ${S.hooks} · ${KD.esc(KD.t("ly_" + S.layers))} · ${KD.esc(KD.t("sh_w"))}: ${WIDTH.base + S.width} mm · ${KD.esc(KD.t("sh_d"))}: ${DEPTH.base + S.depth} mm · ${KD.esc(KD.t("b_front"))}: ${30 + S.front} mm${S.text.trim() ? ` · «${KD.esc(S.text.trim())}» · ${KD.esc(KD.t("pl_" + S.place))} · ${FONTS[S.font].name} · ${KD.esc(KD.t("b_fsize"))}: ${textH ? Math.round(textH) + " mm" : KD.esc(KD.t("fs_auto"))}` : ""}</span>`;
 }
 
+/* ---------- «try it on the wall» (kd-tryon.js) ---------- */
+window.KDTryInfo = {angles:true, name:"keyholder"};
+window.KDTrySrc = (yaw, pitch) => window.KH3D && KH3D.cutout ? KH3D.cutout(yaw, pitch) : null;
+
 /* ---------- files ---------- */
 function download(name, data, type){
   const a = document.createElement("a"); a.href = typeof data === "string" && data.startsWith("data:") ? data : URL.createObjectURL(new Blob([data], {type}));

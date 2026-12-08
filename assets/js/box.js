@@ -1350,6 +1350,9 @@ form.addEventListener("submit", async e => {
   }
 });
 /* for the cart (assets/js/kd-shop.js): this box, ready to be ordered later (the assembly choice is taken from the form) */
+/* «try it on» (kd-tryon.js): the box alone, transparent, from the chosen angle; model units are mm */
+window.KDTryInfo = {angles:true, name:"box"};
+window.KDTrySrc = (yaw, pitch) => (window.BX3D && BX3D.snap && current) ? BX3D.snap(current.M, current.img, S.wood, [{show:"all", th:.62 + yaw, ph:.98 - pitch}], {w:1200, h:1200, bg:"none", type:"image/png", px:true})[0] : null;
 window.KDBuild = {kind:"box", ready:() => !!current,
   check:() => { if(form.elements.asm.value) return ""; $(".bx-asm").classList.add("need"); $(".bx-asm").scrollIntoView({behavior:"smooth", block:"center"}); return KD.t("e_asm"); },
   item:() => {
