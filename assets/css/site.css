@@ -1963,3 +1963,6 @@ html:not(.kh-master) .kh-master-only{display:none}
 .kr-ig svg{width:18px;height:18px}
 .kr-ig:hover{border-color:var(--gold)}
 @media (prefers-reduced-motion:reduce){.kr-play::before{animation:none}.kr-reel img{transition:none}}
+
+/* PRICES HIDDEN FOR NOW (owner's request). Delete this block — and set SHOW_PRICES = true in studio.js — to show them again. */
+.kc-price,.bx-price,.bx-prnote,.kc-pay,.kc-wprice,#stPrice,#pkP,#pkX,div:has(>dd>#kcAmt){display:none!important}

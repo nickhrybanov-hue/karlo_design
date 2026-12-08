@@ -99,7 +99,7 @@ en:{i_one:"On one sheet: up to {v} mm.",b_pick:"Choose for the class",b_dxf:"Cut
 i_sheets:"Plywood: {n} × {s}",pr_class:"Class: {c} €",pr_extra:"Extra sheets: {k} × {p} € = {x} €",pr_total:"To bring to the class: {t} €",pr_one:"Fits one sheet — nothing extra to pay.",
 pk_t:"Choose «{k}» for the next class",pk_d:"The master gets the drawing and the cut files, cuts the parts and brings them to the class. {n} assembles it there.",
 pk_extra:"This piece needs {n} sheets of plywood. The class price covers one sheet; each extra sheet is {p} €.",
-pk_ok:"I am the parent: I agree to bring {x} € more for the extra plywood (total {t} €).",pk_name:"Parent's name",pk_phone:"Phone",pk_email:"E-mail (optional)",
+pk_ok0:"I am the parent: I agree that this piece needs {n} sheets of plywood and I will pay for the extra plywood.",pk_ok:"I am the parent: I agree to bring {x} € more for the extra plywood (total {t} €).",pk_name:"Parent's name",pk_phone:"Phone",pk_email:"E-mail (optional)",
 pk_send:"Choose",pk_cancel:"Cancel",pk_sending:"Sending…",pk_done:"Chosen! «{k}» is in «My works» — in progress. Order {n}.",
 pk_err:"Could not send. Please check the connection, or send it to the master on WhatsApp.",pk_need:"Please write the parent's name and phone.",pk_need_ok:"Please tick the parent's consent.",
 wk_doing:"In progress",wk_order:"Order {n}",wk_pay:"Pay at the class: {t} €",o_size:"Size, mm"},
@@ -107,7 +107,7 @@ fi:{i_one:"Yhdelle levylle: enintään {v} mm.",b_pick:"Valitse tunnille",b_dxf:
 i_sheets:"Vaneria: {n} × {s}",pr_class:"Tunti: {c} €",pr_extra:"Lisälevyt: {k} × {p} € = {x} €",pr_total:"Tunnille mukaan: {t} €",pr_one:"Mahtuu yhdelle levylle — ei lisämaksua.",
 pk_t:"Valitse «{k}» seuraavalle tunnille",pk_d:"Ohjaaja saa piirroksen ja leikkaustiedostot, leikkaa osat ja tuo ne tunnille. {n} kokoaa sen siellä.",
 pk_extra:"Tähän tarvitaan {n} vanerilevyä. Tunnin hintaan kuuluu yksi levy; jokainen lisälevy maksaa {p} €.",
-pk_ok:"Olen vanhempi: tuon {x} € lisää lisävanerista (yhteensä {t} €).",pk_name:"Vanhemman nimi",pk_phone:"Puhelin",pk_email:"Sähköposti (vapaaehtoinen)",
+pk_ok0:"Olen vanhempi: hyväksyn, että tähän tarvitaan {n} vanerilevyä, ja maksan lisävanerin.",pk_ok:"Olen vanhempi: tuon {x} € lisää lisävanerista (yhteensä {t} €).",pk_name:"Vanhemman nimi",pk_phone:"Puhelin",pk_email:"Sähköposti (vapaaehtoinen)",
 pk_send:"Valitse",pk_cancel:"Peruuta",pk_sending:"Lähetetään…",pk_done:"Valittu! «{k}» on «Omissa töissä» — työn alla. Tilaus {n}.",
 pk_err:"Lähetys ei onnistunut. Tarkista yhteys tai lähetä ohjaajalle WhatsAppissa.",pk_need:"Kirjoita vanhemman nimi ja puhelin.",pk_need_ok:"Rastita vanhemman suostumus.",
 wk_doing:"Työn alla",wk_order:"Tilaus {n}",wk_pay:"Maksu tunnilla: {t} €",o_size:"Koko, mm"},
@@ -115,7 +115,7 @@ ru:{i_one:"На один лист — до {v} мм.",b_pick:"Выбрать",b_
 i_sheets:"Фанера: {n} × {s}",pr_class:"Мастер-класс: {c} €",pr_extra:"Доп. листы: {k} × {p} € = {x} €",pr_total:"Принести на мастер-класс: {t} €",pr_one:"Помещается на один лист — доплаты нет.",
 pk_t:"Выбрать «{k}» на следующий мастер-класс",pk_d:"Мастеру придут эскиз и файлы для резки: он вырежет детали и принесёт на мастер-класс. {n} соберёт изделие там.",
 pk_extra:"На это изделие нужно {n} листа фанеры. В цену мастер-класса входит один лист, каждый следующий — {p} €.",
-pk_ok:"Я родитель: согласен(на) принести ещё {x} € за дополнительную фанеру (всего {t} €).",pk_name:"Имя родителя",pk_phone:"Телефон",pk_email:"E-mail (необязательно)",
+pk_ok0:"Я родитель: согласен(на), что на изделие нужно {n} листа фанеры, и оплачу дополнительную фанеру.",pk_ok:"Я родитель: согласен(на) принести ещё {x} € за дополнительную фанеру (всего {t} €).",pk_name:"Имя родителя",pk_phone:"Телефон",pk_email:"E-mail (необязательно)",
 pk_send:"Выбрать",pk_cancel:"Отмена",pk_sending:"Отправляем…",pk_done:"Выбрано! «{k}» в «Моих работах» — в процессе. Заказ {n}.",
 pk_err:"Не получилось отправить. Проверьте связь или отправьте мастеру в WhatsApp.",pk_need:"Напишите имя и телефон родителя.",pk_need_ok:"Поставьте галочку согласия родителя.",
 wk_doing:"В процессе",wk_order:"Заказ {n}",wk_pay:"Оплата на мастер-классе: {t} €",o_size:"Размер, мм"},
@@ -123,7 +123,7 @@ uk:{i_one:"На один аркуш — до {v} мм.",b_pick:"Обрати",b_
 i_sheets:"Фанера: {n} × {s}",pr_class:"Майстер-клас: {c} €",pr_extra:"Дод. аркуші: {k} × {p} € = {x} €",pr_total:"Принести на майстер-клас: {t} €",pr_one:"Вміщується на один аркуш — доплати немає.",
 pk_t:"Обрати «{k}» на наступний майстер-клас",pk_d:"Майстрові прийдуть ескіз і файли для різання: він виріже деталі й принесе на майстер-клас. {n} збере виріб там.",
 pk_extra:"На цей виріб потрібно {n} аркуші фанери. У ціну майстер-класу входить один аркуш, кожен наступний — {p} €.",
-pk_ok:"Я батько/мати: згоден(на) принести ще {x} € за додаткову фанеру (усього {t} €).",pk_name:"Ім'я батька/матері",pk_phone:"Телефон",pk_email:"E-mail (необов'язково)",
+pk_ok0:"Я батько/мати: згоден(на), що на виріб потрібно {n} аркуші фанери, і оплачу додаткову фанеру.",pk_ok:"Я батько/мати: згоден(на) принести ще {x} € за додаткову фанеру (усього {t} €).",pk_name:"Ім'я батька/матері",pk_phone:"Телефон",pk_email:"E-mail (необов'язково)",
 pk_send:"Обрати",pk_cancel:"Скасувати",pk_sending:"Надсилаємо…",pk_done:"Обрано! «{k}» у «Моїх роботах» — у процесі. Замовлення {n}.",
 pk_err:"Не вдалося надіслати. Перевірте зв'язок або надішліть майстрові у WhatsApp.",pk_need:"Напишіть ім'я і телефон батьків.",pk_need_ok:"Поставте позначку згоди батьків.",
 wk_doing:"У процесі",wk_order:"Замовлення {n}",wk_pay:"Оплата на майстер-класі: {t} €",o_size:"Розмір, мм"}
@@ -329,7 +329,7 @@ const schedule = () => { clearTimeout(tmr); tmr = setTimeout(build, 90); $("#stS
 
 /* sheets: a simple shelf layout of the part outlines on 300×300 mm plywood (3 mm gaps) */
 /* the plywood sheet of the classes (300×400 later: change SHEET_H), prices of the class and of each extra sheet */
-const SHEET_W = 300, SHEET_H = 300, GAP = 3, MIN_PART = 4, PRICE_CLASS = 15, PRICE_SHEET = 1.8;
+const SHEET_W = 300, SHEET_H = 300, GAP = 3, MIN_PART = 4, PRICE_CLASS = 15, PRICE_SHEET = 1.8, SHOW_PRICES = false;   /* prices hidden for now (see the end of site.css) */
 const SHEET_TXT = SHEET_W + "×" + SHEET_H;
 const ENDPOINT = "https://script.google.com/macros/s/AKfycbxRxy6rg3FuSNiE-lkOuybJczjOaHNdUdxenjx7NTnuYr3cEXYwpQUIsiIVgT-pBc8/exec";
 function bbox(p){ let a = 1e9, b = 1e9, c = -1e9, d = -1e9; p.outer.forEach(([x, y]) => { a = Math.min(a, x); b = Math.min(b, y); c = Math.max(c, x); d = Math.max(d, y); }); return {x:a, y:b, w:c - a, h:d - b}; }
@@ -562,7 +562,7 @@ $("#stPick").addEventListener("click", () => {
   $("#pkD", d).textContent = fill(t("pk_d"), {n:k.nick});
   $("#pkP", d).innerHTML = $("#stPrice").innerHTML;
   $("#pkX", d).hidden = !c.k; $("#pkX", d).textContent = fill(t("pk_extra"), {n:c.n, p:money(PRICE_SHEET)});
-  $("#pkOkW", d).hidden = !c.k; $("#pkOk", d).textContent = fill(t("pk_ok"), {x:c.extra, t:money(c.total)});
+  $("#pkOkW", d).hidden = !c.k; $("#pkOk", d).textContent = SHOW_PRICES ? fill(t("pk_ok"), {x:money(c.extra), t:money(c.total)}) : fill(t("pk_ok0"), {n:c.n});
   $("#pkLn", d).textContent = t("pk_name"); $("#pkLp", d).textContent = t("pk_phone"); $("#pkLe", d).textContent = t("pk_email");
   $("#pkGo", d).textContent = t("pk_send"); $("#pkNo", d).textContent = t("pk_cancel"); $("#pkWa", d).textContent = t("b_wa"); $("#pkWa", d).hidden = true;
   f.elements.name.value = mem.name || (window.KDA && KDA.user && KDA.user.displayName) || ""; f.elements.phone.value = mem.phone || "";
