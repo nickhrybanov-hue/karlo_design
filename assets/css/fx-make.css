@@ -1,0 +1,96 @@
+/* Builders polish (keyholder, box, keychain): soft feedback when a step or an option changes,
+   numbers that tick when they update, clear keyboard focus, roomier controls on a phone.
+   Linked only from keyholder.html, box.html and constructor.html, after site.css. */
+
+/* ---------- options: chosen mark, swatch ring, press feedback ---------- */
+.kc-opt .box{position:relative}
+.kc-opt .box::after{content:"";position:absolute;top:8px;right:8px;width:6px;height:6px;border-radius:50%;background:var(--gold);
+  box-shadow:0 0 0 3px rgba(217,164,65,.16);transform:scale(0);opacity:0;transition:transform .35s var(--ease),opacity .25s}
+.kc-opt input:checked+.box::after{transform:scale(1);opacity:1}
+.kh-th .box::after{top:auto;bottom:9px}
+.kc-opt input:focus-visible+.box{outline:2px solid var(--gold);outline-offset:3px}
+.kc-opt input:checked+.box{box-shadow:inset 0 0 0 .5px var(--gold),0 6px 22px -12px rgba(217,164,65,.55)}
+.kc-wood .sw,.bx-ply i{transition:box-shadow .35s var(--ease),transform .35s var(--ease)}
+.kc-wood input:checked+.box .sw{box-shadow:inset 0 0 0 1px rgba(0,0,0,.25),0 0 0 2px #15120f,0 0 0 3.5px var(--gold)}
+.kc-font input:checked+.box b{color:var(--gold)}
+.kc-font .box b{transition:color .3s}
+.kc-wprice{white-space:nowrap;flex:none;font-variant-numeric:tabular-nums}
+
+/* ---------- chips, counters, segmented buttons ---------- */
+.bx-fc,.kh-seg button,.kh-files button,.bx-cnt button,.bx-step button,.bx-views button,.bx-tabs button{-webkit-tap-highlight-color:transparent}
+.bx-fc,.kh-seg button,.kh-files button,.bx-cnt button{transition:border-color .3s,color .3s,background-color .3s,transform .18s var(--ease)}
+.kh-seg button[aria-pressed="true"]{background:rgba(217,164,65,.08)}
+.bx-step .bx-next::after,.bx-step .bx-prev::before{display:inline-block;transition:transform .3s var(--ease)}
+@media(hover:hover){.bx-step .bx-next:hover::after{transform:translateX(3px)}.bx-step .bx-prev:hover::before{transform:translateX(-3px)}}
+
+/* ---------- keyboard focus: one clear gold ring everywhere in the panel ---------- */
+.bx-step button:focus-visible,.kh-seg button:focus-visible,.kh-files button:focus-visible,.bx-cnt button:focus-visible,
+.bx-views button:focus-visible,.bx-edopen:focus-visible,.bx-edbar button:focus-visible,.bx-i:focus-visible,.bx-fc:focus-visible,
+.kc-ctrl>.btn:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.bx-tabs button:focus-visible{outline:2px solid var(--gold);outline-offset:-3px}
+.kh-up{transition:border-color .3s,background-color .3s}
+.kh-up:focus-within{border-color:var(--gold);background:rgba(217,164,65,.05)}
+.kh-up:has(input:focus-visible){outline:2px solid var(--gold);outline-offset:3px}
+/* text fields: the gold underline grows from the middle */
+.kc-f.form label::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:1px;background:var(--gold);transform:scaleX(0);transition:transform .45s var(--ease)}
+.kc-f.form label:focus-within::after{transform:scaleX(1)}
+
+/* ---------- sliders: the key holder ranges match the box ones ---------- */
+.kh-range input[type=range]{-webkit-appearance:none;appearance:none;height:28px;background:transparent;cursor:pointer;--p:50%;min-width:0}
+.kh-range input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:linear-gradient(90deg,var(--gold) var(--p),var(--line2) var(--p))}
+.kh-range input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:linear-gradient(90deg,var(--gold) var(--p),var(--line2) var(--p))}
+.kh-range input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:-9px;border-radius:50%;background:var(--ww);border:5px solid var(--gold);box-shadow:0 2px 10px rgba(0,0,0,.5);transition:transform .2s var(--ease),box-shadow .2s}
+.kh-range input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:var(--ww);border:5px solid var(--gold)}
+.kh-range input[type=range]:disabled{opacity:.35}
+.kh-range input[type=range]:active::-webkit-slider-thumb,.bx-range:active::-webkit-slider-thumb{transform:scale(1.12)}
+.kh-range input[type=range]:focus-visible,.bx-range:focus-visible{outline:none}
+.kh-range input[type=range]:focus-visible::-webkit-slider-thumb,.bx-range:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 4px rgba(217,164,65,.35),0 2px 10px rgba(0,0,0,.5)}
+.kh-range input[type=range]:focus-visible::-moz-range-thumb,.bx-range:focus-visible::-moz-range-thumb{box-shadow:0 0 0 4px rgba(217,164,65,.35)}
+
+/* ---------- numbers that change: size, price, counters ---------- */
+.kc-size b,.bx-cnt output,.kh-range output{display:inline-block;transition:color .35s}
+.kc-price b{transition:color .35s}
+.fx-live{color:var(--gold)!important}
+
+/* ---------- phone: roomier touch targets, calmer text ---------- */
+@media(max-width:959px){
+  .kc-f legend{margin-bottom:16px}
+  .kc-f .note{line-height:1.55}
+  .bx-cnt button{width:44px;height:44px}
+  .bx-fc{min-height:44px}
+  .kh-seg button,.kh-files button{min-height:44px}
+  .bx-step{padding-top:12px}
+  .bx-step button{min-height:44px;padding-inline:20px}
+  .kh-rl{grid-template-columns:4.8em 1fr}
+}
+/* keychain shapes and box patterns scroll sideways on a phone: let the edge fade say so */
+@media(max-width:599px){
+  #kcShapes,#bxPats{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 26px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 26px),transparent)}
+  #kcShapes.fx-end,#bxPats.fx-end{-webkit-mask-image:none;mask-image:none}
+}
+
+/* ---------- motion (only when the person has not asked for less) ---------- */
+@media(prefers-reduced-motion:no-preference){
+  /* a new step settles in under the tabs; the pane's own fade is in site.css */
+  .bx-pane:not([inert])>*{animation:fxRise .5s var(--ease) both}
+  .bx-pane:not([inert])>:nth-child(2){animation-delay:.05s}
+  .bx-pane:not([inert])>:nth-child(3){animation-delay:.1s}
+  .bx-pane:not([inert])>:nth-child(n+4){animation-delay:.14s}
+  .bx-tabs button[aria-selected="true"] svg{animation:fxTab .5s var(--ease)}
+  .bx-tabs button:active,.bx-fc:active,.kh-seg button:active,.kh-files button:active,.bx-step button:active{transform:scale(.96)}
+  .bx-cnt button:active{transform:scale(.9)}
+  .kc-opt:active .box{transform:scale(.97)}
+  .kc-opt .box{transition:border-color .3s,background-color .3s,color .3s,box-shadow .35s,transform .18s var(--ease)}
+  .kc-opt.fx-pick .box{animation:fxPick .45s var(--ease)}
+  .kc-opt.fx-pick .box::before{content:"";position:absolute;inset:-1px;border:1px solid var(--gold);border-radius:inherit;pointer-events:none;animation:fxRing .6s var(--ease) forwards}
+  .kc-opt.fx-pick .sw,.kc-opt.fx-pick .bx-ply i{animation:fxSw .5s var(--ease)}
+  .fx-tick{animation:fxTick .45s var(--ease)}
+  .fx-fade{animation:fxFade .5s var(--ease)}
+}
+@keyframes fxRise{from{transform:translateY(10px)}}
+@keyframes fxTab{0%{transform:none}40%{transform:translateY(-3px) scale(1.08)}100%{transform:none}}
+@keyframes fxPick{40%{transform:scale(.975)}}
+@keyframes fxRing{from{opacity:.9;transform:none}to{opacity:0;transform:scale(1.06,1.1)}}
+@keyframes fxSw{40%{transform:scale(1.12)}}
+@keyframes fxTick{from{opacity:0;transform:translateY(.45em);color:var(--gold)}60%{color:var(--gold)}}
+@keyframes fxFade{from{opacity:.25}}

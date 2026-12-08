@@ -1541,3 +1541,46 @@ window.BX = {svg:() => current && laserSVG(current.M), plan:() => current && pla
   state:S, model:() => current && current.M, params, cparams, buildParts, chestParts, lidArt, PATTERNS, CORNER, FULL, offsetPoly, layout, setView, setCount,
   set:(o) => { Object.assign(S, o); applyType(); compInputs(); if(view === "in") renderInside(); return update(); }};
 })();
+
+/* builders polish (assets/css/fx-make.css): a short pulse on the option just chosen, numbers that tick
+   when they change, slider fill for the key holder ranges, an edge fade on rows that scroll sideways.
+   The same block sits in constructor.js, box.js and kh-steps.js; whichever runs first does the work. */
+(function(){
+  "use strict";
+  if(window.KDfx) return; window.KDfx = 1;
+  const root = document.getElementById("build"); if(!root) return;
+  const mq = matchMedia("(prefers-reduced-motion: reduce)"), still = () => (window.KD && KD.reduce || mq).matches;
+  const replay = (el, cls) => { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); };
+  root.addEventListener("change", e => {
+    const i = e.target; if(!i || i.type !== "radio" || !i.closest(".kc-opt") || still()) return;
+    const sel = `input[name="${CSS.escape(i.name)}"][value="${CSS.escape(i.value)}"]`;
+    requestAnimationFrame(() => {   /* the list may have been redrawn: find the option again */
+      const o = (root.querySelector(sel) || i).closest(".kc-opt"); if(!o) return;
+      replay(o, "fx-pick"); clearTimeout(o._fx); o._fx = setTimeout(() => o.classList.remove("fx-pick"), 700);
+    });
+  });
+  /* one change: the number rolls in; many in a row (a slider): it just glows gold until it settles */
+  const watch = (el, cls, live) => {
+    let prev = el.textContent, last = 0, t = 0;
+    new MutationObserver(() => {
+      const v = el.textContent; if(v === prev) return; prev = v;
+      const now = performance.now(), fast = now - last < 260; last = now;
+      if(fast){ if(live) el.classList.add("fx-live"); }
+      else if(!still()) replay(el, cls);
+      clearTimeout(t); t = setTimeout(() => el.classList.remove("fx-live", cls), 650);
+    }).observe(el, {childList:true, characterData:true, subtree:true});
+  };
+  root.querySelectorAll(".kc-size b, .bx-cnt output").forEach(el => watch(el, "fx-tick", true));
+  document.querySelectorAll(".kc-price b").forEach(el => watch(el, "fx-tick", true));
+  ["kcSum", "bxSum", "khSum"].forEach(id => { const el = document.getElementById(id); if(el) watch(el, "fx-fade", false); });
+  /* key holder sliders: gold up to the thumb, like the box ones */
+  const ranges = root.querySelectorAll(".kh-range input[type=range]");
+  if(ranges.length){
+    const fill = () => ranges.forEach(r => r.style.setProperty("--p", ((r.value - r.min) / ((r.max - r.min) || 1) * 100) + "%"));
+    fill(); root.addEventListener("input", fill); root.addEventListener("click", () => requestAnimationFrame(fill));
+  }
+  /* rows that scroll sideways on a phone fade at the right edge until the end is reached */
+  ["kcShapes", "bxPats"].forEach(id => { const sh = document.getElementById(id); if(!sh) return;
+    const end = () => sh.classList.toggle("fx-end", sh.scrollLeft + sh.clientWidth >= sh.scrollWidth - 4);
+    sh.addEventListener("scroll", end, {passive:true}); addEventListener("resize", end); addEventListener("load", end); end(); });
+})();
