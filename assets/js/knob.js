@@ -4,8 +4,9 @@
    limited to what an ear can hear (a fast spin gives a quick «trrr», not a jam of sounds). */
 (() => {
 "use strict";
-const root = document.querySelector(".knob-gal");
-if(!root) return;
+/* every knob gallery on the page (Workshop photos, Karlo's 3D models) works the same way */
+document.querySelectorAll(".knob-gal").forEach(init);
+function init(root){
 const knob = root.querySelector(".knob"), rotor = root.querySelector(".knob-rotor"), figs = Array.from(root.querySelectorAll(".kg-stage figure"));
 const cur = root.querySelector(".kg-cur"), ticks = root.querySelector(".knob-ticks");
 const N = figs.length, STEP = 30, pad = n => String(n).padStart(2, "0");
@@ -202,4 +203,5 @@ knob.addEventListener("keydown", e => {
   if(!matchMedia("(prefers-reduced-motion: reduce)").matches){ addEventListener("scroll", onScroll, {passive:true}); onScroll(); }
 })();
 show(0); frame();
+}
 })();

@@ -2275,3 +2275,25 @@ html:not(.kh-master) .kh-master-only{display:none}
   .jm-sec .sw{display:none}
   .js main.kd-enter,.js main.kd-enter>:first-child{animation:none}
 }
+
+/* ===== Karlo's 3D gallery (about.html): the same knob gallery; the knob is a living neural net (neuro-knob.js) ===== */
+.kr-gal .knob-gal{margin-top:clamp(20px,3vw,36px)}
+/* the 3D renders sit on black: no blurred copy, the black melts into a dark stage with a warm glow */
+.kg-neuro .kg-stage{background:radial-gradient(ellipse at 50% 45%,rgba(214,167,74,.16),rgba(130,215,255,.05) 45%,transparent 70%)}
+.kg-neuro .kg-stage figure img.kg-bg{display:none}
+.kg-neuro .kg-stage figure img:not(.kg-bg){width:94%;height:84%;max-width:none;max-height:none;object-fit:contain;mix-blend-mode:lighten;filter:contrast(1.05) brightness(1.05)}
+.kg-stage figcaption{position:absolute;left:50%;top:clamp(12px,3%,26px);transform:translateX(-50%);z-index:2;padding:7px 16px;border-radius:999px;white-space:nowrap;max-width:86%;overflow:hidden;text-overflow:ellipsis;
+  background:rgba(12,9,6,.62);border:1px solid rgba(214,167,74,.35);color:#f5e6c8;font:500 clamp(12px,1.4vw,15px)/1.2 var(--fb);letter-spacing:.04em;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+@media(max-width:700px){.kg-stage figcaption{white-space:normal;text-align:center;width:max-content;max-width:88%}}
+.kg-neuro .knob::before{border-color:rgba(130,215,255,.3);background:radial-gradient(circle at 50% 0,#e6f7ff 0 3px,rgba(130,215,255,.65) 4px,transparent 7px);animation-duration:9s}
+.kg-neuro .knob-ticks i{background:rgba(130,215,255,.2)}
+.kg-neuro .knob-ticks i.big{background:rgba(255,205,130,.5)}
+.kg-neuro .knob-ticks i.lit{background:#fff3d6;box-shadow:0 0 10px 3px rgba(255,205,130,.9),0 0 24px rgba(130,215,255,.55)}
+.kg-neuro .knob-body{background:radial-gradient(circle,#15110c 60%,#0a0806 100%);
+  box-shadow:0 20px 44px rgba(0,0,0,.7),0 0 0 1px rgba(130,215,255,.25),0 0 46px rgba(130,215,255,.16),0 0 34px rgba(255,205,130,.18);animation:nrBreath 4.5s ease-in-out infinite}
+@keyframes nrBreath{50%{box-shadow:0 20px 44px rgba(0,0,0,.7),0 0 0 1px rgba(130,215,255,.4),0 0 60px rgba(130,215,255,.26),0 0 44px rgba(255,205,130,.28)}}
+.kg-neuro .knob-rotor{background:#0b0907;box-shadow:inset 0 0 0 1px rgba(255,205,130,.35),0 0 0 3px #1c150e,0 0 0 4px rgba(130,215,255,.3),0 3px 0 4px rgba(0,0,0,.35);overflow:hidden}
+.kg-neuro .knob-rotor::after{display:none}
+.knob-net{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;display:block}
+.kg-neuro .knob-dot{width:9px;height:9px;margin-left:-4.5px;border-radius:50%;transform:none;background:#fff6e0;box-shadow:0 0 12px 4px rgba(255,205,130,.9),0 0 22px rgba(130,215,255,.6)}
+@media(prefers-reduced-motion:reduce){.kg-neuro .knob-body{animation:none}}
