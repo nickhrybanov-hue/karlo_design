@@ -5,3 +5,4 @@ karlo-core-data/
 core/.wrangler/
 core/.dev.vars
 .claude/
+KARLO_DESIGN/

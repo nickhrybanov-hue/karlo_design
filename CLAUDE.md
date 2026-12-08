@@ -39,6 +39,8 @@ Read this file first. Keep it up to date: add what you learn.
 - Vendored libraries in `assets/js/vendor/` (three.js r170, model-viewer, opentype, polygon-clipping, firebase) — do not update them casually.
 - Cache busting: every `<script>`/`<link>` has `?v=...`; **bump the version on every page that loads a file you changed.**
 
+**Owner's design brief: `docs/karlo-designer-brief.md`** (industrial designer + engineer role, recognisable originals, RANDOM 10, full project package per item). Read it before any product work.
+
 ## Rules of the house
 - Never put keys or secrets in JS, HTML, the repo or session env (GEMINI_API_KEY only from the environment, never logged). The owner enters service keys himself. Never ask for a key in chat.
 - Do not commit source DXF files without the owner's OK. Temporary files go to the scratchpad, not the repo.
