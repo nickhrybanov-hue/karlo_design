@@ -255,6 +255,21 @@ export function makeCore({store, blobs, env, log = console.log}){
         const bm = /^\/core\/blob\/([0-9a-f]{64})$/.exec(path);
         if(bm){ const b = await blobs.get(bm[1]); return b ? new Response(b, {headers:{"content-type":imgType(b)}}) : fail(req, "no-blob", 404); }
         if(path === "/core/sync" && m === "POST") return json(req, {sync:await syncOnce()});
+        /* the sleeping lizard (core/sleeper.mjs) wakes a new or emptied core: checked records + photos, in batches */
+        if(path === "/core/import" && m === "POST"){
+          const b = await body(req); let got = 0, pics = 0;
+          for(const e of Array.isArray(b.events) ? b.events : []){
+            const ev = {at:+e.at, node:String(e.node), type:String(e.type), data:String(e.data), nonce:String(e.nonce)};
+            ev.id = await eventId(ev); if(ev.id !== e.id) return fail(req, "bad-event");
+            if(await append(ev)) got++;
+          }
+          for(const [h, b64] of Object.entries(b.blobs || {})){
+            if(!/^[0-9a-f]{64}$/.test(h) || await blobs.has(h)) continue;
+            const bin = atob(String(b64)), u = new Uint8Array(bin.length); for(let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+            if(await sha(u) === h){ await blobs.put(h, u); pics++; }
+          }
+          return json(req, {ok:true, got, pics});
+        }
         if(path === "/core/verify"){            /* walk the whole chain: every id and every link */
           let prev = "genesis", n = 0, after = 0;
           for(;;){

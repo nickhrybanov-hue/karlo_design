@@ -187,6 +187,7 @@ function route_(m, e, b){
       }
       var bm = /^\/core\/blob\/([0-9a-f]{64})$/.exec(path); if(bm) return photoOut_(bm[1]);
       if(path === "/core/sync" && m === "POST") return out_({sync:sync()});
+      if(path === "/core/import" && m === "POST") return out_(import_(b));
       if(path === "/core/verify"){
         var prev = "genesis", rows = rows_(sheet_());
         for(var i = 0; i < rows.length; i++){ var r = rows[i];
@@ -336,6 +337,29 @@ function sync(){
   }finally{ lock.releaseLock(); }
   P_().setProperty("LAST_SYNC", new Date().toISOString() + " " + JSON.stringify(report));
   return report;
+}
+
+/* the sleeping lizard (core/sleeper.mjs) wakes this core when it is new or emptied: checked records + photos */
+function import_(b){
+  var lock = LockService.getScriptLock(); if(!lock.tryLock(25000)) return {error:"busy"};
+  try{
+    var ctx = open_(), fresh = [], pics = 0, list = b.events instanceof Array ? b.events : [];
+    for(var i = 0; i < list.length; i++){
+      var x = list[i], e = {at:+x.at, node:String(x.node), type:String(x.type), data:String(x.data), nonce:String(x.nonce)};
+      e.id = eventId_(e); if(e.id !== x.id) return {error:"bad-event"};
+      if(!ctx.S.ids[e.id]) fresh.push(e);
+    }
+    ctx.last = append_(ctx.sh, ctx.S, ctx.last, fresh);
+    var f = photos_(), bl = b.blobs || {};
+    Object.keys(bl).forEach(function(h){
+      if(!/^[0-9a-f]{64}$/.test(h) || f.getFilesByName(h).hasNext()) return;
+      var bytes = Utilities.base64Decode(String(bl[h]));
+      if(sha_(bytes) !== h) return;
+      var jpeg = (bytes[0] & 255) === 0xff && (bytes[1] & 255) === 0xd8;
+      f.createFile(Utilities.newBlob(bytes, jpeg ? "image/jpeg" : "image/webp", h)); pics++;
+    });
+    return {ok:true, got:fresh.length, pics:pics};
+  }finally{ lock.releaseLock(); }
 }
 
 /* run once by hand after pasting the code: creates the journal and the photo folder, starts the 5-minute sync */

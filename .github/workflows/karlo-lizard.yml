@@ -1,0 +1,64 @@
+# Karlo Core — the sleeping lizard (method «Lizard»). Every hour:
+#   - takes the last sleeping lizard (an encrypted snapshot of the whole journal + photos, kept as an artifact of this workflow);
+#   - wakes it in every live core that has fewer records (a new or emptied core gets everything back);
+#   - when no core answers at all, opens the issue «Karlo Core: спящая ящерица ждёт» (GitHub e-mails you) with the wake-up steps;
+#   - once a day and right after a wake-up a new lizard falls asleep (a fresh snapshot). A smaller one never replaces it.
+# Needs in Settings → Secrets and variables → Actions: secrets CORE_KEY and LIZARD_KEY (your own long password).
+# The snapshot is encrypted (AES-256-GCM) with LIZARD_KEY: without the key the file is noise. Without the secrets it does nothing.
+name: Karlo Core sleeping lizard
+on:
+  schedule:
+    - cron: "41 * * * *"
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "Put a new lizard to sleep now"
+        type: boolean
+        default: false
+permissions:
+  contents: read
+  actions: read
+  issues: write
+concurrency: karlo-lizard
+jobs:
+  lizard:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Find the sleeping lizard
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p prev
+          for id in $(gh run list --workflow karlo-lizard.yml --status success --limit 60 --json databaseId --jq '.[].databaseId'); do
+            if gh run download "$id" --name lizard --dir prev 2>/dev/null; then echo "Sleeping lizard from run $id"; break; fi
+          done
+      - name: Wake, watch, put a new lizard to sleep
+        id: cycle
+        env:
+          CORE_KEY: ${{ secrets.CORE_KEY }}
+          LIZARD_KEY: ${{ secrets.LIZARD_KEY }}
+        run: node core/sleeper.mjs cycle --prev prev/lizard.bin --out out --force "${{ inputs.force && 'yes' || 'no' }}" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Keep the new lizard
+        if: steps.cycle.outputs.snap == '1'
+        uses: actions/upload-artifact@v4
+        with:
+          name: lizard
+          path: out/lizard.bin
+          retention-days: 90
+          if-no-files-found: error
+      - name: Raise or clear the alarm
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          title="Karlo Core: спящая ящерица ждёт"
+          num=$(gh issue list --state open --search "\"$title\" in:title" --json number --jq '.[0].number')
+          if [ -f out/alarm.md ]; then
+            if [ -n "$num" ]; then gh issue comment "$num" --body-file out/alarm.md; else gh issue create --title "$title" --body-file out/alarm.md; fi
+          elif [ -n "$num" ]; then
+            gh issue close "$num" --comment "🦎 Ящерица проснулась: ядра снова живы."
+          fi
