@@ -1,0 +1,239 @@
+/* Karlo_design — the learning pages come alive (workshop, studio, cabinet, cabinet demo, account).
+   Small, warm motion: stars that pop into the medallion, a sliding switch in the programme, kid chips, builder tabs,
+   «My works» cards, the cabinet card assembling itself and a little toast for real moments (a new star, a level, a piece done).
+   Only transform / opacity are animated; everything is switched off for prefers-reduced-motion. Linked after site.css. */
+
+/* ================= shared ================= */
+@keyframes fxIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes fxFade{from{opacity:0}to{opacity:1}}
+@keyframes fxPop{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.08);opacity:1}100%{transform:none;opacity:1}}
+
+/* the toast: one line, top centre, under the header — for a new star, a new level, a piece done */
+.fx-toast{position:fixed;left:50%;top:calc(var(--hdr,72px) + 28px);z-index:130;display:flex;align-items:center;gap:12px;max-width:min(460px,calc(100vw - 28px));
+  padding:10px 18px 10px 10px;border:1px solid rgba(217,164,65,.55);border-radius:999px;background:linear-gradient(160deg,#2a2017,#16110c);
+  box-shadow:0 18px 50px -18px rgba(0,0,0,.95),0 0 0 6px rgba(217,164,65,.07);color:var(--ww);font:500 14px/1.35 var(--fb);
+  transform:translate(-50%,-14px) scale(.96);opacity:0;pointer-events:none;transition:transform .5s var(--ease),opacity .4s var(--ease)}
+.fx-toast.in{transform:translate(-50%,0);opacity:1}
+.fx-toast i{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;font-style:normal;font-size:18px;line-height:1;color:#16110c;
+  background:radial-gradient(circle at 35% 30%,#ffe9a8,#e0ad4c 70%);box-shadow:0 0 18px rgba(255,200,110,.55)}
+.fx-toast.in i{animation:fxToastStar .9s var(--ease) .1s both}
+@keyframes fxToastStar{0%{transform:scale(.3) rotate(-140deg)}65%{transform:scale(1.18) rotate(12deg)}100%{transform:none}}
+
+/* ================= the medallion (studio + cabinet) ================= */
+.st-mdl polygon.on,.cb-med polygon.on{animation:fxStarIn .8s cubic-bezier(.34,1.56,.64,1) var(--d,0s) both}
+@keyframes fxStarIn{0%{transform:scale(0) rotate(-150deg);opacity:0}70%{transform:scale(1.22) rotate(8deg);opacity:1}100%{transform:none;opacity:1}}
+/* a star that is new since the last visit: a bigger entrance, a ring and rays */
+.st-mdl polygon.fresh,.cb-med polygon.fresh{animation:fxStarNew 1.3s cubic-bezier(.34,1.56,.64,1) var(--d,0s) both}
+@keyframes fxStarNew{0%{transform:scale(0) rotate(-220deg);opacity:0}45%{transform:scale(1.8) rotate(20deg);opacity:1}70%{transform:scale(.9) rotate(-4deg)}100%{transform:none}}
+.fx-ring{fill:none;stroke:#ffe6a3;stroke-width:1.6;transform-box:fill-box;transform-origin:center;opacity:0;animation:fxRing 1.1s var(--ease) var(--d,0s) both}
+@keyframes fxRing{0%{transform:scale(.3);opacity:.95}100%{transform:scale(2.4);opacity:0}}
+.fx-rays{stroke:#fff0c2;stroke-width:1.4;stroke-linecap:round;transform-box:fill-box;transform-origin:center;opacity:0;animation:fxRays 1s var(--ease) var(--d,0s) both}
+@keyframes fxRays{0%{transform:scale(.4) rotate(0);opacity:1}100%{transform:scale(1.7) rotate(25deg);opacity:0}}
+/* the next empty slot breathes — «empty slots are waiting» */
+.st-mdl polygon.nx,.cb-med polygon.nx{animation:fxWait 2.6s ease-in-out 1.2s infinite}
+@keyframes fxWait{0%,100%{stroke-opacity:.5}50%{stroke:#ffe1a0;stroke-opacity:1}}
+/* a soft light sweeping across the medallion when it appears */
+.fx-sheen{transform:translateX(-170px);animation:fxSheen 1.6s var(--ease) .5s both}
+@keyframes fxSheen{to{transform:translateX(190px)}}
+.st-mdl svg,.cb-med svg{transition:transform .6s var(--ease)}
+.st-mdl{cursor:pointer;-webkit-tap-highlight-color:transparent}
+@media (hover:hover){.st-mdl:hover svg,.cb-med:hover svg{transform:rotate(-5deg) scale(1.03)}}
+/* Cormorant has old-style figures: «L1» read as «LI» — use lining figures where a level is written */
+.st-ml,.cb-stats b,.st-mn,.st-pn{font-variant-numeric:lining-nums}
+
+/* ================= studio: students ================= */
+.st-kid{position:relative;transition:border-color .3s,background .3s,transform .35s var(--ease),box-shadow .35s var(--ease)}
+.st-kid i{background:var(--kh,#2a2017);transition:transform .45s cubic-bezier(.34,1.56,.64,1),box-shadow .35s}
+.st-kid.on i{box-shadow:0 0 0 2px #16110c,0 0 0 3.5px var(--gold),0 0 16px rgba(217,164,65,.45)}
+.st-kid.on{box-shadow:0 10px 26px -16px rgba(217,164,65,.7)}
+.st-kid.pop i{animation:fxPop .55s cubic-bezier(.34,1.56,.64,1)}
+.st-kid:active{transform:scale(.97)}
+@media (hover:hover){.st-kid:hover{transform:translateY(-2px);border-color:rgba(217,164,65,.6)}.st-kid:hover i{transform:rotate(-8deg) scale(1.06)}}
+.st-kid.add i{background:none;color:var(--gold)}
+.st-kid.add:hover i{transform:rotate(90deg)}
+.st-kids.intro .st-kid{animation:fxIn .55s var(--ease) both}
+.st-kids.intro .st-kid:nth-child(2){animation-delay:.06s}.st-kids.intro .st-kid:nth-child(3){animation-delay:.12s}
+.st-kids.intro .st-kid:nth-child(4){animation-delay:.18s}.st-kids.intro .st-kid:nth-child(n+5){animation-delay:.24s}
+.st-kidf:not([hidden]){animation:fxIn .45s var(--ease) both}
+.st-kh{align-items:center}
+
+/* ================= studio: medallion card + programme ================= */
+.st-med,.st-pr{transition:border-color .4s}
+.st-mn{font-size:16px;letter-spacing:.02em}
+.st-pn{display:flex;align-items:center;gap:12px;margin:12px 0 2px;font:600 11px/1 var(--fb);letter-spacing:.16em;text-transform:uppercase;color:var(--mut)}
+.st-pn b{flex:1;height:6px;border-radius:99px;background:rgba(245,241,233,.08);overflow:hidden}
+.st-pn b i{display:block;height:100%;width:var(--p,0%);border-radius:inherit;background:linear-gradient(90deg,#9c6b3c,var(--gold));transition:width .8s var(--ease)}
+.st-pn span{color:var(--gold);white-space:nowrap}
+.st-prog.intro .st-w{animation:fxIn .55s var(--ease) both}
+.st-prog.intro .st-w:nth-child(2){animation-delay:.07s}.st-prog.intro .st-w:nth-child(3){animation-delay:.14s}.st-prog.intro .st-w:nth-child(4){animation-delay:.21s}
+.st-w{position:relative;transition:border-color .4s,background .4s}
+.st-w b{display:flex;align-items:center;gap:10px}
+/* a small status mark before the name: an empty ring, a working dot, a gold tick */
+.st-w b::before{content:"";flex:none;width:18px;height:18px;border-radius:50%;border:1.5px solid var(--line2);box-sizing:border-box;transition:background .35s,border-color .35s}
+.st-w[data-v=doing] b::before{border-color:var(--gold);background:radial-gradient(circle,var(--gold) 0 3.5px,transparent 4px)}
+.st-w[data-v=done] b::before{border-color:var(--gold);background:var(--gold) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M5 9.4l2.6 2.6L13 6.4' fill='none' stroke='%2316110c' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/100% no-repeat}
+.st-w[data-v=done]{border-color:rgba(217,164,65,.38);background:linear-gradient(100deg,rgba(217,164,65,.08),rgba(255,255,255,.012) 60%)}
+.st-w[data-v=doing] b::before{animation:fxDot 1.8s ease-in-out infinite}
+@keyframes fxDot{50%{box-shadow:0 0 0 4px rgba(217,164,65,.18)}}
+.st-w.cheer b::before{animation:fxPop .6s cubic-bezier(.34,1.56,.64,1)}
+.st-w.cheer{animation:fxGlow 1.1s var(--ease)}
+@keyframes fxGlow{0%{box-shadow:0 0 0 0 rgba(217,164,65,.5)}100%{box-shadow:0 0 0 14px rgba(217,164,65,0)}}
+/* the segmented switch: three equal parts and a gold thumb that slides */
+.st-seg{position:relative;display:inline-grid;grid-template-columns:repeat(3,1fr);isolation:isolate}
+.st-seg button{position:relative;z-index:1;white-space:nowrap}
+.st-seg button[aria-checked=true]{background:none;color:#16110c}
+.st-seg .st-th{position:absolute;z-index:0;top:0;bottom:0;left:0;width:calc(100% / 3);border-radius:999px;background:var(--gold);
+  transform:translateX(calc(var(--i,0) * 100%));box-shadow:0 4px 14px -6px rgba(217,164,65,.8)}
+.st-seg .st-th.mv{animation:fxThumb .42s var(--ease) both}
+@keyframes fxThumb{from{transform:translateX(calc(var(--f,0) * 100%))}}
+.st-seg button:disabled{cursor:default}
+.st-seg button:not([aria-checked=true]):not(:disabled):hover{color:var(--ww)}
+.st-seg button+button{border-left:0}
+.st-seg::after{content:"";position:absolute;inset:8px 33.333%;border-left:1px solid var(--line);border-right:1px solid var(--line);pointer-events:none;z-index:-1}
+.st-w em.st-star{display:inline-flex;align-items:center;gap:6px;animation:fxFade .5s both}
+
+/* ================= studio: builder tabs + builder ================= */
+.st-tab{position:relative;overflow:hidden;transition:border-color .35s,background .35s,transform .35s var(--ease),box-shadow .35s}
+.st-tab::after{content:"";position:absolute;left:16px;right:16px;bottom:0;height:2px;border-radius:2px 2px 0 0;background:var(--gold);transform:scaleX(0);transition:transform .45s var(--ease)}
+.st-tab.on::after{transform:scaleX(1)}
+.st-tab.on{box-shadow:0 14px 30px -20px rgba(217,164,65,.8)}
+.st-tab b{transition:color .3s}
+.st-tab.on b{color:#fff3d6}
+.st-tab:active{transform:scale(.97)}
+@media (hover:hover){.st-tab:not(.on):hover{transform:translateY(-2px);border-color:rgba(217,164,65,.5)}}
+.st-ctl.sw>*{animation:fxIn .45s var(--ease) both}
+.st-ctl.sw>:nth-child(2){animation-delay:.04s}.st-ctl.sw>:nth-child(3){animation-delay:.08s}.st-ctl.sw>:nth-child(4){animation-delay:.12s}
+.st-ctl.sw>:nth-child(5){animation-delay:.16s}.st-ctl.sw>:nth-child(n+6){animation-delay:.2s}
+/* the 3D stage: a short warm veil while the model is changed */
+.st-stage::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;opacity:0;background:radial-gradient(ellipse at 50% 40%,rgba(42,32,23,.55),rgba(15,11,8,.9) 75%)}
+.st-stage.sw::after{animation:fxVeil .6s var(--ease)}
+@keyframes fxVeil{0%{opacity:.9}100%{opacity:0}}
+.st-chips span{transition:border-color .3s,background .3s,transform .25s var(--ease),color .3s}
+.st-chips label:active span{transform:scale(.95)}
+@media (hover:hover){.st-chips input:not(:checked)+span:hover{border-color:rgba(217,164,65,.55)}}
+.st-chips input:checked+span{animation:fxChip .4s cubic-bezier(.34,1.56,.64,1)}
+@keyframes fxChip{0%{transform:scale(.94)}100%{transform:none}}
+#stSave.ok{animation:fxSaved .7s var(--ease)}
+@keyframes fxSaved{0%{box-shadow:0 0 0 0 rgba(217,164,65,.6)}100%{box-shadow:0 0 0 16px rgba(217,164,65,0)}}
+
+/* ================= studio: «My works» ================= */
+.st-card{position:relative;transition:transform .45s var(--ease),border-color .35s,box-shadow .45s var(--ease)}
+.st-thumb{position:relative}
+.st-thumb img{transition:transform .7s var(--ease)}
+.st-thumb:empty::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 40%,#2a2017,#16110c 70%)}
+@media (hover:hover){
+  .st-card:hover{transform:translateY(-4px);border-color:rgba(217,164,65,.5);box-shadow:0 22px 40px -24px rgba(0,0,0,.95),0 0 0 1px rgba(217,164,65,.12)}
+  .st-card:hover .st-thumb img{transform:scale(1.06)}
+}
+.st-card:focus-within{border-color:rgba(217,164,65,.5)}
+.st-wl.intro .st-card{animation:fxIn .55s var(--ease) both;animation-delay:calc(min(var(--i,0),8) * 60ms)}
+.st-card.fresh{animation:fxPop .7s cubic-bezier(.34,1.56,.64,1) both;border-color:var(--gold);box-shadow:0 0 0 4px rgba(217,164,65,.14)}
+.st-card.fresh::after{content:"★";position:absolute;top:-10px;right:-8px;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#ffe9a8,#e0ad4c 70%);color:#16110c;font-size:14px;box-shadow:0 0 16px rgba(255,200,110,.6);animation:fxToastStar .9s var(--ease) .2s both}
+.st-ca .lnk{min-height:40px}
+
+/* ================= studio: phone rhythm ================= */
+@media (max-width:760px){
+  .st-make,.st-works{padding-top:clamp(56px,14vw,80px)}
+  .st-cab{padding-bottom:clamp(48px,12vw,72px)}
+  .st-works{padding-bottom:clamp(64px,16vw,96px)}
+  .st-mode{font-size:14px;padding:12px 16px}
+  .st-med .note{font-size:14px}
+  .st-wl{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .st-card{padding:8px 8px 6px;border-radius:16px}
+  .st-card b{font-size:17px}
+  .st-ca{gap:14px}
+  .st-tabs{gap:8px}
+  .st-acts .btn{flex:1 1 auto;justify-content:center}
+}
+@media (max-width:520px){
+  .st-w{padding:12px}
+  .st-seg button{padding:0 4px;font-size:12px}
+}
+
+/* ================= cabinet (cabinet.html, cabinet-demo.html) ================= */
+/* views appear softly: sign-in, the card, the loading line */
+#cbAuth:not([hidden]),#cbOff:not([hidden]){animation:fxIn .6s var(--ease) both}
+#cbWait:not([hidden]){animation:fxFade .5s .15s both}
+.cb-form:not([hidden]){animation:fxFade .45s var(--ease) both}
+/* the sign-in switch: a gold pill that slides between the two tabs */
+@supports selector(:has(a)){
+  .cb-tabs{position:relative;isolation:isolate}
+  .cb-tabs::before{content:"";position:absolute;z-index:-1;top:4px;bottom:4px;left:4px;width:calc(50% - 6px);border-radius:999px;background:var(--gold);transition:transform .5s var(--ease)}
+  .cb-tabs:has([data-tab=join][aria-selected=true])::before{transform:translateX(calc(100% + 4px))}
+  .cb-tabs button[aria-selected=true]{background:transparent}
+}
+/* the consent line is a sentence, not a field caption (site.css styles every «label>span» as a caption) */
+.cb-form .cb-chk>span{display:inline;font:400 13px/1.55 var(--fb);letter-spacing:0;text-transform:none;color:var(--mut)}
+/* the card assembles itself */
+.cb-card:not([hidden])>.cb-id{animation:fxCard .8s var(--ease) both}
+@keyframes fxCard{from{opacity:0;transform:translateY(24px) scale(.985)}to{opacity:1;transform:none}}
+.cb-card:not([hidden]) .cb-ava{animation:fxPop .7s cubic-bezier(.34,1.56,.64,1) .2s both}
+.cb-card:not([hidden]) .cb-who>*{animation:fxIn .6s var(--ease) both}
+.cb-card:not([hidden]) .cb-who>:nth-child(2){animation-delay:.08s}.cb-card:not([hidden]) .cb-who>:nth-child(3){animation-delay:.14s}
+.cb-card:not([hidden]) .cb-who>:nth-child(n+4){animation-delay:.2s}
+.cb-card:not([hidden]) .cb-stats{animation:fxIn .6s var(--ease) .25s both}
+.cb-card:not([hidden]) .cb-feed{animation:fxIn .7s var(--ease) .35s both}
+.cb-stars i{display:inline-block}
+.cb-stars i.on{animation:fxStarIn .7s cubic-bezier(.34,1.56,.64,1) both;animation-delay:calc(.35s + var(--i,0) * 90ms)}
+.cb-lv{transition:transform .4s var(--ease)}
+.cb-lv.up{animation:fxLv 1s cubic-bezier(.34,1.56,.64,1)}
+@keyframes fxLv{0%{transform:skew(-8deg) scale(.5)}60%{transform:skew(-8deg) scale(1.25)}100%{transform:skew(-8deg)}}
+.cb-bar i{position:relative;overflow:hidden}
+.cb-bar i::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,240,200,.55),transparent);transform:translateX(-100%);animation:fxBar 1.4s var(--ease) 1.1s both}
+@keyframes fxBar{to{transform:translateX(100%)}}
+/* achievements */
+.cb-ach li{transition:transform .4s var(--ease),border-color .35s,opacity .35s,filter .35s}
+.cb-card:not([hidden]) .cb-ach li{animation:fxIn .5s var(--ease) both;animation-delay:calc(.3s + var(--i,0) * 50ms)}
+.cb-ach li.ok svg{transition:transform .5s cubic-bezier(.34,1.56,.64,1)}
+@media (hover:hover){.cb-ach li.ok:hover{transform:translateY(-3px);border-color:var(--gold)}.cb-ach li.ok:hover svg{transform:rotate(-10deg) scale(1.15)}}
+.cb-ach li.fresh{border-color:var(--gold);box-shadow:0 0 0 0 rgba(217,164,65,.6);animation:fxPop .7s cubic-bezier(.34,1.56,.64,1) .5s both,fxGlow 1.2s var(--ease) 1.1s}
+/* the class reports */
+.cb-tile{border-radius:4px}
+.cb-card:not([hidden]) .cb-grid>*{animation:fxFade .6s var(--ease) both;animation-delay:calc(.4s + min(var(--i,0),9) * 60ms)}
+.cb-tile:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.cb-add{transition:color .3s,border-color .3s,background .3s}
+.cb-add svg{transition:transform .5s var(--ease)}
+.cb-add:hover svg{transform:rotate(90deg) scale(1.1)}
+.cb-add:hover{background:rgba(217,164,65,.05)}
+/* dialogs open with a small lift */
+.cb-dlg[open]{animation:fxIn .4s var(--ease) both}
+.cb-dlg[open]::backdrop{animation:fxFade .35s both}
+.cb-motto button.done{animation:fxPop .5s cubic-bezier(.34,1.56,.64,1)}
+/* cabinet on a phone: calmer numbers, tidier stats */
+@media (max-width:760px){
+  .cb-stats div{padding:12px 14px}
+  .cb-stats b{font-size:21px}
+  .cb-ach{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .cb-fhead{align-items:center}
+}
+@media (max-width:480px){
+  .cb-id{padding:20px 16px;border-radius:24px}
+  .cb-stats b{font-size:clamp(17px,4.8vw,20px)}
+  .cb-ach li{padding:12px}
+  .cb-fhead .btn{width:100%;justify-content:space-between}
+  .cb-fd{margin:8px 0 14px;font-size:15px}
+  .cb-name{font-size:clamp(28px,8.4vw,36px)}
+}
+
+/* ================= account: soft view and tab changes ================= */
+.acc [data-v]:not([hidden]),.acc [data-pane]:not([hidden]){animation:fxIn .5s var(--ease) both}
+.acc-tabs button{transition:background .35s,color .35s}
+
+/* ================= workshop: the motivation steps light up one by one ================= */
+.stars .st-steps li.vis .st-star{animation:fxNode .9s cubic-bezier(.34,1.56,.64,1) .25s both}
+.stars .st-steps li.d1.vis .st-star{animation-delay:.4s}.stars .st-steps li.d2.vis .st-star{animation-delay:.55s}
+@keyframes fxNode{0%{transform:scale(.4);box-shadow:0 0 0 0 rgba(217,164,65,0)}60%{transform:scale(1.12);box-shadow:0 0 0 8px rgba(217,164,65,.18)}100%{transform:none;box-shadow:0 0 0 0 rgba(217,164,65,0)}}
+.st-prizes li{transition:background .4s}
+@media (hover:hover){.st-prizes li:hover{background:rgba(217,164,65,.06)!important}.st-prizes li:hover i{transform:translateY(-3px) rotate(-6deg)}.st-prizes i{transition:transform .45s var(--ease)}}
+
+/* ================= reduced motion: everything still, nothing hidden ================= */
+@media (prefers-reduced-motion:reduce){
+  .fx-toast,.fx-toast i,.st-mdl polygon,.cb-med polygon,.fx-ring,.fx-rays,.fx-sheen,.st-mdl svg,.cb-med svg,
+  .st-kid,.st-kid i,.st-kids .st-kid,.st-kidf,.st-w,.st-w b::before,.st-seg .st-th,.st-pn b i,.st-tab,.st-tab::after,.st-ctl>*,.st-stage::after,
+  .st-chips span,#stSave,.st-card,.st-card::after,.st-thumb img,.st-w em.st-star,
+  #cbAuth,#cbOff,#cbWait,.cb-form,.cb-card *,.cb-dlg,.cb-dlg::backdrop,.acc [data-v],.acc [data-pane],.stars .st-steps .st-star,.st-prizes i{animation:none!important;transition:none!important}
+  .fx-toast{transform:translate(-50%,0)}
+  .fx-ring,.fx-rays,.fx-sheen{display:none}
+  .cb-tabs::before{transition:none}
+}

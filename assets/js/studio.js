@@ -30,7 +30,8 @@ i_parts:"Parts: {n}",i_sheets:"Sheets 300×300: about {n}",i_size:"Size: {w}×{h
 b_save:"Save to my works",b_saved:"Saved ✓",b_svg:"Cut file (SVG)",b_wa:"Show the master",b_light_on:"Light on",b_light_off:"Light off",need_kid:"Add a student first — the work is saved to their room.",
 wk_t:"My <em>works</em>",wk_empty:"Saved models will appear here.",wk_open:"Open",wk_rm:"Delete",wk_rm_q:"Delete this work?",full:"Up to {n} works can be kept here — delete an old one first.",
 wa_msg:"Hello! This is {n} from Workshop. My model in the builder:",gl_fail:"3D does not start in this browser — the settings are still saved.",gl_alt:"3D model: {k}",loading:"Loading 3D…",
-saved_local:"Saved on this device."},
+saved_local:"Saved on this device.",
+pr_n:"Made: {n} of {m}",fx_done:"Well done! «{w}» is made — show it to the master.",fx_star:"A new star from the master!",fx_stars:"{n} new stars from the master!"},
 fi:{st_kick:"Karlo Workshop · oppilaan huone",st_h1:"Oma <em>työpaja</em>",st_lead:"Oppilaan oma paikka: tuntien työt, mitalin tähdet ja suunnittelutyökalut — suunnittele työ ennen tuntia ja näytä se ohjaajalle.",
 m_local:"Toistaiseksi huone toimii tällä laitteella: kaikki tallentuu vain tähän selaimeen. Tähdet antaa ohjaaja tunnilla — ne näkyvät täällä, kun huone yhdistetään pilveen.",
 m_out:"Kirjaudu, niin oppilaat ja tähdet näkyvät kaikilla laitteillasi.",m_in:"Kirjautunut: {e}. Suunnitelmat tallentuvat tälle laitteelle.",sign:"Kirjaudu",cloud_err:"Tietoja ei saatu pilvestä. Tarkista yhteys.",
@@ -49,7 +50,8 @@ i_parts:"Osia: {n}",i_sheets:"Levyjä 300×300: noin {n}",i_size:"Koko: {w}×{h}
 b_save:"Tallenna töihini",b_saved:"Tallennettu ✓",b_svg:"Leikkaustiedosto (SVG)",b_wa:"Näytä ohjaajalle",b_light_on:"Valo päälle",b_light_off:"Valo pois",need_kid:"Lisää ensin oppilas — työ tallentuu hänen huoneeseensa.",
 wk_t:"Omat <em>työt</em>",wk_empty:"Tallennetut mallit näkyvät täällä.",wk_open:"Avaa",wk_rm:"Poista",wk_rm_q:"Poistetaanko tämä työ?",full:"Täällä voi säilyttää {n} työtä — poista ensin vanha.",
 wa_msg:"Hei! Tässä {n} Workshopista. Malli suunnittelutyökalussa:",gl_fail:"3D ei käynnisty tässä selaimessa — asetukset tallentuvat silti.",gl_alt:"3D-malli: {k}",loading:"Ladataan 3D…",
-saved_local:"Tallennettu tälle laitteelle."},
+saved_local:"Tallennettu tälle laitteelle.",
+pr_n:"Valmiina: {n}/{m}",fx_done:"Hienoa! «{w}» on valmis — näytä se ohjaajalle.",fx_star:"Uusi tähti ohjaajalta!",fx_stars:"{n} uutta tähteä ohjaajalta!"},
 ru:{st_kick:"Karlo Workshop · кабинет ученика",st_h1:"Моя <em>мастерская</em>",st_lead:"Своё место ученика: работы с занятий, звёзды на медальоне и конструкторы — придумай изделие до урока и покажи мастеру.",
 m_local:"Пока кабинет работает на этом устройстве: всё хранится только в этом браузере. Звёзды ставит мастер на занятии — они появятся здесь, когда кабинет подключат к облаку.",
 m_out:"Войдите, чтобы ученики и их звёзды были на всех ваших устройствах.",m_in:"Вы вошли: {e}. Модели из конструкторов хранятся на этом устройстве.",sign:"Войти",cloud_err:"Не удалось загрузить данные из облака. Проверьте интернет.",
@@ -68,7 +70,8 @@ i_parts:"Деталей: {n}",i_sheets:"Листов 300×300: около {n}",i
 b_save:"Сохранить в мои работы",b_saved:"Сохранено ✓",b_svg:"Файл для резки (SVG)",b_wa:"Показать мастеру",b_light_on:"Включить свет",b_light_off:"Выключить свет",need_kid:"Сначала добавьте ученика — работа сохранится в его кабинет.",
 wk_t:"Мои <em>работы</em>",wk_empty:"Здесь появятся сохранённые модели.",wk_open:"Открыть",wk_rm:"Удалить",wk_rm_q:"Удалить эту работу?",full:"Здесь помещается {n} работ — сначала удалите старую.",
 wa_msg:"Здравствуйте! Это {n} из Workshop. Моя модель в конструкторе:",gl_fail:"3D не запускается в этом браузере — настройки всё равно сохраняются.",gl_alt:"3D-модель: {k}",loading:"Загружаем 3D…",
-saved_local:"Сохранено на этом устройстве."},
+saved_local:"Сохранено на этом устройстве.",
+pr_n:"Сделано: {n} из {m}",fx_done:"Молодец! «{w}» — готово. Покажи мастеру.",fx_star:"Новая звезда от мастера!",fx_stars:"Новых звёзд от мастера: {n}!"},
 uk:{st_kick:"Karlo Workshop · кабінет учня",st_h1:"Моя <em>майстерня</em>",st_lead:"Своє місце учня: роботи з занять, зірки на медальйоні й конструктори — придумай виріб до уроку й покажи майстрові.",
 m_local:"Поки що кабінет працює на цьому пристрої: усе зберігається лише в цьому браузері. Зірки ставить майстер на занятті — вони з'являться тут, коли кабінет підключать до хмари.",
 m_out:"Увійдіть, щоб учні та їхні зірки були на всіх ваших пристроях.",m_in:"Ви увійшли: {e}. Моделі з конструкторів зберігаються на цьому пристрої.",sign:"Увійти",cloud_err:"Не вдалося завантажити дані з хмари. Перевірте інтернет.",
@@ -87,7 +90,8 @@ i_parts:"Деталей: {n}",i_sheets:"Аркушів 300×300: близько 
 b_save:"Зберегти в мої роботи",b_saved:"Збережено ✓",b_svg:"Файл для різання (SVG)",b_wa:"Показати майстрові",b_light_on:"Увімкнути світло",b_light_off:"Вимкнути світло",need_kid:"Спершу додайте учня — робота збережеться в його кабінет.",
 wk_t:"Мої <em>роботи</em>",wk_empty:"Тут з'являться збережені моделі.",wk_open:"Відкрити",wk_rm:"Видалити",wk_rm_q:"Видалити цю роботу?",full:"Тут уміщується {n} робіт — спершу видаліть стару.",
 wa_msg:"Вітаю! Це {n} з Workshop. Моя модель у конструкторі:",gl_fail:"3D не запускається в цьому браузері — налаштування все одно зберігаються.",gl_alt:"3D-модель: {k}",loading:"Завантажуємо 3D…",
-saved_local:"Збережено на цьому пристрої."}
+saved_local:"Збережено на цьому пристрої.",
+pr_n:"Зроблено: {n} з {m}",fx_done:"Молодець! «{w}» — готово. Покажи майстрові.",fx_star:"Нова зірка від майстра!",fx_stars:"Нових зірок від майстра: {n}!"}
 };
 KD.page(D);
 const t = k => KD.t(k), esc = KD.esc;
@@ -101,6 +105,21 @@ const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 
 const cloud = () => !!(window.KDA && KDA.configured && KDA.user);
 let stars = {};                 /* kid id → [{work, at}] from the cloud */
 const kid = () => S.kids.find(k => k.id === S.active) || null;
+
+/* ---------- small celebrations (look: fx-learn.css): only for real moments — a new star, a piece made, a save ---------- */
+const calm = () => KD.reduce.matches;
+const toastEl = document.createElement("div"); toastEl.className = "fx-toast"; toastEl.setAttribute("role", "status"); document.body.appendChild(toastEl);
+let toastT = 0;
+function toast(s){
+  toastEl.innerHTML = `<i aria-hidden="true">★</i><span>${esc(s)}</span>`;
+  toastEl.classList.remove("in"); void toastEl.offsetWidth; toastEl.classList.add("in");
+  clearTimeout(toastT); toastT = setTimeout(() => toastEl.classList.remove("in"), 3800);
+}
+/* replay a CSS entrance: add the class, take it away when it is done (so a re-render does not replay it) */
+function play(el, cls, ms){ if(!el || calm()) return; el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); clearTimeout(el["_" + cls]); el["_" + cls] = setTimeout(() => el.classList.remove(cls), ms || 900); }
+/* a warm tint for each student's initial, from the nickname */
+const TINT = ["#3b2a1b", "#2b3424", "#3b2531", "#22303b", "#3b3320", "#2f2539"];
+const tint = s => TINT[Array.from(s || "").reduce((a, c) => a + c.codePointAt(0), 0) % TINT.length];
 
 /* ---------- mode line ---------- */
 function modeLine(){
@@ -129,13 +148,14 @@ async function syncCloud(){
 function renderKids(){
   const box = $("#stKids");
   box.innerHTML = S.kids.map(k => `<button type="button" class="st-kid${k.id === S.active ? " on" : ""}" data-kid="${esc(k.id)}" aria-pressed="${k.id === S.active}">
-      <i aria-hidden="true">${esc((k.nick || "?").slice(0, 1).toUpperCase())}</i><span>${esc(k.nick)}${k.age ? `<small>${k.age}</small>` : ""}</span></button>`).join("")
+      <i aria-hidden="true" style="--kh:${tint(k.nick)}">${esc((k.nick || "?").slice(0, 1).toUpperCase())}</i><span>${esc(k.nick)}${k.age ? `<small>${k.age}</small>` : ""}</span></button>`).join("")
     + `<button type="button" class="st-kid add" id="stAdd" aria-expanded="false"><i aria-hidden="true">+</i><span>${esc(t("kid_add"))}</span></button>`;
   $("#stKidEmpty").hidden = S.kids.length > 0;
 }
 $("#stKids").addEventListener("click", e => {
   const b = e.target.closest("[data-kid]");
-  if(b){ S.active = b.dataset.kid; save(); renderKids(); renderCab(); renderWorks(); return; }
+  if(b){ const same = S.active === b.dataset.kid; S.active = b.dataset.kid; save(); renderKids(); renderCab(); if(!same){ play($("#stWorks"), "intro", 1200); play($("#stProg"), "intro", 900); }
+    renderWorks(); const nb = $(`[data-kid="${CSS.escape(S.active)}"]`); if(nb){ nb.focus(); play(nb, "pop", 600); } return; }
   if(e.target.closest("#stAdd")){ const f = $("#stKidForm"); f.hidden = false; $("#stAdd").setAttribute("aria-expanded", "true"); f.elements.nick.focus(); }
 });
 $("#stKidForm").addEventListener("submit", async e => {
@@ -146,6 +166,7 @@ $("#stKidForm").addEventListener("submit", async e => {
   if(cloud()){ try{ await KDA.kids.save(k); }catch(x){ $("#stKidErr").textContent = t("cloud_err"); return; } }
   S.kids.push(k); S.active = k.id; save();
   f.reset(); f.hidden = true; renderKids(); renderCab(); renderWorks();
+  play($(`[data-kid="${CSS.escape(k.id)}"]`), "pop", 600);
 });
 $("#stKidCancel").addEventListener("click", () => { $("#stKidForm").hidden = true; $("#stKidForm").reset(); const a = $("#stAdd"); if(a){ a.setAttribute("aria-expanded", "false"); a.focus(); } });
 $("#stKidRm").addEventListener("click", async () => {
@@ -156,41 +177,69 @@ $("#stKidRm").addEventListener("click", async () => {
 });
 
 /* ---------- medallion + programme ---------- */
-function medallion(n){
-  const R = 80, slots = [];
+/* fresh = how many of the n stars are new since the last visit: they come in last, with a ring and rays */
+function medallion(n, fresh){
+  const R = 80, slots = [], fx = [];
   for(let i = 0; i < SLOTS; i++){
-    const a = -Math.PI / 2 + i * Math.PI * 2 / SLOTS, x = Math.cos(a) * 62, y = Math.sin(a) * 62, on = i < n;
+    const a = -Math.PI / 2 + i * Math.PI * 2 / SLOTS, x = Math.cos(a) * 62, y = Math.sin(a) * 62, on = i < n, nu = on && i >= n - (fresh || 0);
     const pts = []; for(let j = 0; j < 10; j++){ const r = j % 2 ? 4.6 : 10.5, b = -Math.PI / 2 + j * Math.PI / 5; pts.push((x + Math.cos(b) * r).toFixed(1) + "," + (y + Math.sin(b) * r).toFixed(1)); }
-    slots.push(`<polygon class="${on ? "on" : ""}" points="${pts.join(" ")}" style="--d:${(i * .07).toFixed(2)}s"/>`);
+    const d = nu ? (n - fresh) * .07 + .4 + (i - n + fresh) * .35 : i * .07;
+    slots.push(`<polygon class="${on ? "on" : ""}${nu ? " fresh" : ""}${i === n ? " nx" : ""}" points="${pts.join(" ")}" style="--d:${d.toFixed(2)}s"/>`);
+    if(nu) fx.push(`<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})" style="--d:${(d + .25).toFixed(2)}s"><circle class="fx-ring" r="11"/><g class="fx-rays">${
+      Array.from({length:8}, (_, j) => { const c = Math.cos(j * Math.PI / 4), s = Math.sin(j * Math.PI / 4); return `<line x1="${(c * 14).toFixed(1)}" y1="${(s * 14).toFixed(1)}" x2="${(c * 20).toFixed(1)}" y2="${(s * 20).toFixed(1)}"/>`; }).join("")}</g></g>`);
   }
   return `<svg viewBox="-100 -100 200 200" role="img" aria-label="${esc(fill(t("med_alt"), {n, m:SLOTS}))}">
-    <defs><radialGradient id="stMg" cx="-.3" cy="-.4" r="1.2"><stop offset="0" stop-color="#d9b27a"/><stop offset=".7" stop-color="#9c6b3c"/><stop offset="1" stop-color="#6e4724"/></radialGradient></defs>
+    <defs><radialGradient id="stMg" cx="-.3" cy="-.4" r="1.2"><stop offset="0" stop-color="#d9b27a"/><stop offset=".7" stop-color="#9c6b3c"/><stop offset="1" stop-color="#6e4724"/></radialGradient>
+    <linearGradient id="stSh"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff6dc" stop-opacity=".38"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+    <clipPath id="stClip"><circle r="${R + 12}"/></clipPath></defs>
     <circle r="${R + 12}" fill="url(#stMg)"/><circle r="${R + 12}" fill="none" stroke="#3b2414" stroke-width="1.4"/>
     <circle r="40" fill="#e6cfa2"/><circle r="40" fill="none" stroke="#7a5230" stroke-width="1"/>
     <text y="-2" text-anchor="middle" class="st-ml">L1</text><text y="18" text-anchor="middle" class="st-ms">Papa Karlo</text>
-    <circle cy="-${R + 2}" r="5" fill="#16110c"/>${slots.join("")}</svg>`;
+    <circle cy="-${R + 2}" r="5" fill="#16110c"/>${slots.join("")}${fx.join("")}
+    <g clip-path="url(#stClip)" aria-hidden="true"><g transform="rotate(22)"><rect class="fx-sheen" x="-30" y="-130" width="44" height="260" fill="url(#stSh)"/></g></g></svg>`;
 }
+/* stars the master gave since this device last showed them (cloud only: without the cloud there are no stars yet) */
+function freshStars(k, n){
+  if(!k || !Array.isArray(stars[k.id])) return 0;
+  const key = "kd_st_seen_" + k.id; let seen = null;
+  try{ seen = localStorage.getItem(key); localStorage.setItem(key, String(n)); }catch(e){ return 0; }
+  if(seen === null) return 0;
+  const f = Math.max(0, Math.min(n, SLOTS) - Math.min(+seen || 0, SLOTS));
+  if(f) toast(f > 1 ? fill(t("fx_stars"), {n:f}) : t("fx_star"));
+  return f;
+}
+let lastMed = [0, 0];
+let moved = null;              /* {w, from} — the programme switch whose thumb should slide */
 function renderCab(){
   const k = kid(), on = !!k;
   $("#stCab").classList.toggle("off", !on); $("#stKidRm").hidden = !on;
   const st = on ? (stars[k.id] || []) : [];
-  $("#stMed").innerHTML = medallion(Math.min(SLOTS, st.length));
+  lastMed = [Math.min(SLOTS, st.length), freshStars(k, st.length)];
+  $("#stMed").innerHTML = medallion(...lastMed);
   $("#stMedN").textContent = fill(t("med_n"), {n:st.length, m:SLOTS});
   $("#stMedW").hidden = st.length > 0;
-  const pr = on ? k.progress || {} : {};
+  const pr = on ? k.progress || {} : {}, ST = ["none", "doing", "done"];
   $("#stProg").innerHTML = WORKS.map(w => {
-    const v = pr[w] || "none", star = st.some(s => s.work === w);
-    return `<li class="st-w${star ? " star" : ""}" data-w="${w}"><b>${esc(t("w_" + w))}</b>
-      <div class="st-seg" role="radiogroup" aria-label="${esc(t("w_" + w))}">${["none", "doing", "done"].map(s =>
+    const v = pr[w] || "none", star = st.some(s => s.work === w), mv = moved && moved.w === w && moved.from !== ST.indexOf(v);
+    return `<li class="st-w${star ? " star" : ""}" data-w="${w}" data-v="${v}"><b>${esc(t("w_" + w))}</b>
+      <div class="st-seg" role="radiogroup" aria-label="${esc(t("w_" + w))}"><span class="st-th${mv ? " mv" : ""}" aria-hidden="true" style="--i:${ST.indexOf(v)};--f:${mv ? moved.from : 0}"></span>${ST.map(s =>
         `<button type="button" role="radio" aria-checked="${v === s}" data-s="${s}"${on ? "" : " disabled"}>${esc(t("s_" + s))}</button>`).join("")}</div>
       ${star ? `<em class="st-star">★ ${esc(t("s_star"))}</em>` : v !== "none" ? `<em class="st-self">${esc(t("s_self"))}</em>` : ""}</li>`;
   }).join("");
+  moved = null;
+  const done = WORKS.filter(w => pr[w] === "done").length;
+  $("#stPn span").textContent = fill(t("pr_n"), {n:done, m:WORKS.length});
+  $("#stPn i").style.setProperty("--p", (done / WORKS.length * 100) + "%");
 }
+$("#stMed").addEventListener("click", () => { if(calm()) return; const k = kid(), st = k ? (stars[k.id] || []) : []; $("#stMed").innerHTML = medallion(Math.min(SLOTS, st.length), 0); });
 $("#stProg").addEventListener("click", async e => {
   const b = e.target.closest("[data-s]"), k = kid(); if(!b || !k) return;
-  const w = b.closest("[data-w]").dataset.w;
+  const w = b.closest("[data-w]").dataset.w, was = (k.progress || {})[w] || "none";
+  if(was === b.dataset.s) return;
+  moved = calm() ? null : {w, from:["none", "doing", "done"].indexOf(was)};
   k.progress = Object.assign({}, k.progress, {[w]:b.dataset.s}); save(); renderCab();
   const nb = $(`[data-w="${w}"] [data-s="${b.dataset.s}"]`); nb && nb.focus();
+  if(b.dataset.s === "done"){ play($(`.st-w[data-w="${w}"]`), "cheer", 1200); toast(fill(t("fx_done"), {w:t("w_" + w)})); }
   if(cloud()) KDA.kids.save(k).catch(() => { $("#stMode").textContent = t("cloud_err"); });
 });
 /* arrow keys move between the three states, like real radio buttons */
@@ -231,8 +280,10 @@ $(".st-tabs").addEventListener("keydown", e => {
   const m = {ArrowRight:1, ArrowLeft:-1}[e.key]; if(!m) return;
   const all = $$(".st-tab"), i = (all.findIndex(b => b.dataset.k === kindNow) + m + all.length) % all.length; pick(all[i].dataset.k); all[i].focus();
 });
+let picked = false;
 function pick(k, params){
-  kindNow = k; P = Object.assign(STM.defaults(k), params || {}); editing = params ? editing : null;
+  if(picked && k !== kindNow){ play($("#stCtl"), "sw", 800); play($("#stStage"), "sw", 700); }
+  picked = true; kindNow = k; P = Object.assign(STM.defaults(k), params || {}); editing = params ? editing : null;
   $$(".st-tab").forEach(b => { const on = b.dataset.k === k; b.setAttribute("aria-selected", on); b.tabIndex = on ? 0 : -1; b.classList.toggle("on", on); });
   controls(); build(); $("#stSave").textContent = t("b_save");
 }
@@ -326,16 +377,18 @@ $("#stSave").addEventListener("click", () => {
   if(i < 0 && S.designs.filter(x => x.kid === k.id).length >= MAXW){ msg.textContent = fill(t("full"), {n:MAXW}); return; }
   if(i >= 0) S.designs[i] = d; else S.designs.unshift(d);
   if(!save()){ S.designs = S.designs.filter(x => x !== d); d.img = ""; S.designs.unshift(d); save(); }   /* storage full: keep it without the picture */
-  editing = d.id; $("#stSave").textContent = t("b_saved"); msg.textContent = t("saved_local"); renderWorks();
+  editing = d.id; $("#stSave").textContent = t("b_saved"); msg.textContent = t("saved_local"); fresh = d.id; renderWorks(); play($("#stSave"), "ok", 800);
 });
 
 /* ---------- my works ---------- */
+let fresh = "";                /* the work just saved: it pops in with a little star */
 function renderWorks(){
   const k = kid(), list = k ? S.designs.filter(d => d.kid === k.id) : [];
-  $("#stWorks").innerHTML = list.map(d => `<li class="st-card"><div class="st-thumb">${d.img ? `<img src="${d.img}" alt="${esc(t("k_" + d.kind))}" loading="lazy">` : ""}</div>
+  $("#stWorks").innerHTML = list.map((d, i) => `<li class="st-card${d.id === fresh && !calm() ? " fresh" : ""}" style="--i:${i}"><div class="st-thumb">${d.img ? `<img src="${d.img}" alt="${esc(t("k_" + d.kind))}" loading="lazy">` : ""}</div>
     <b>${esc(t("k_" + d.kind))}${d.params.text ? " · «" + esc(d.params.text) + "»" : ""}</b><small>${new Date(d.at).toLocaleDateString(KD.lang === "uk" ? "uk-UA" : KD.lang)}</small>
     <div class="st-ca"><button type="button" class="lnk" data-open="${esc(d.id)}">${esc(t("wk_open"))}</button><button type="button" class="lnk mute" data-rm="${esc(d.id)}">${esc(t("wk_rm"))}</button></div></li>`).join("");
   $("#stWorksEmpty").hidden = list.length > 0;
+  fresh = "";
 }
 $("#stWorks").addEventListener("click", e => {
   const o = e.target.closest("[data-open]"), r = e.target.closest("[data-rm]");
@@ -349,5 +402,15 @@ function all(){ modeLine(); renderKids(); renderCab(); renderWorks(); controls()
 KD.onLang(all);
 const h = (location.hash.match(/make=(lamp|car|moto|dino|plane|tree)/) || [])[1];
 pick(h || "lamp"); all();
+/* entrances play when a part first comes into view (on a phone the medallion and the works are below the fold) */
+if(!calm() && "IntersectionObserver" in window){
+  play($("#stKids"), "intro", 1200);
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if(!e.isIntersecting) return; io.unobserve(e.target);
+    if(e.target.id === "stMed") e.target.innerHTML = medallion(...lastMed);
+    else play(e.target, "intro", 1400);
+  }), {rootMargin:"0px 0px -12% 0px"});
+  ["#stMed", "#stProg", "#stWorks"].forEach(s => io.observe($(s)));
+}
 document.addEventListener("kda:change", () => { modeLine(); syncCloud(); });
 })();
