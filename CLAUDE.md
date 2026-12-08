@@ -43,6 +43,7 @@ Read this file first. Keep it up to date: add what you learn.
 - Never put keys or secrets in JS, HTML, the repo or session env (GEMINI_API_KEY only from the environment, never logged). The owner enters service keys himself. Never ask for a key in chat.
 - Do not commit source DXF files without the owner's OK. Temporary files go to the scratchpad, not the repo.
 - Do not fake features, prices or sizes. Do not hack or bypass services.
+- **Prices are hidden on the site for now** (owner): the block at the end of `site.css` and `SHOW_PRICES` in `studio.js`. Do not show any € amounts to visitors until the owner says so (e-mails to the owner still carry them).
 - Do not break: the 4 languages, the order flows (Apps Script `REQ_ENDPOINT`/`ENDPOINT`), the game codes, accounts/Firebase rules, AR, existing saved designs in `localStorage` (map old types to new ones).
 - Workshop plywood rules: sheet 300×300 (`SHEET_W/H` in `studio.js`), class 15 € incl. one sheet, +1.80 € per extra sheet with parent consent; biggest part ≤ sheet, smallest part ≥ 4 mm; **plywood only — no cylinders**: shafts are strips of one layer, parts fitted on them have rectangular holes, they turn in round holes; hinges like the box lid (square tongue in a round hole).
 - Commits: clear message, end with the attribution lines given in the session. Helpers commit on their own branch/worktree; the lead merges into `main`.
