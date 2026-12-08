@@ -1,0 +1,49 @@
+/* Karlo_design — the small single-player games (game-laser, game-pack, game-catch): stage, HUD, panels */
+.ar-sec{padding-top:clamp(28px,4vw,48px)}
+.ar-game{position:relative;max-width:760px;margin:0 auto}
+.ar-hud{display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.ar-hud>span{display:flex;align-items:baseline;gap:8px;padding:8px 14px;border-radius:999px;background:var(--wb);border:1px solid var(--line);font:600 11px/1 var(--fb);letter-spacing:.14em;text-transform:uppercase;color:var(--mut)}
+.ar-hud b{font:400 22px/1 var(--fd);letter-spacing:0;color:var(--ww);min-width:1.4em;text-align:right;font-variant-numeric:tabular-nums}
+.ar-hud .ar-score b{color:var(--gold)}
+.ar-hud .pop b{animation:arPop .35s var(--ease)}
+@keyframes arPop{40%{transform:scale(1.35);color:#ffe3a8}}
+.ar-mute{margin-left:auto;width:44px;height:44px;border-radius:50%;border:1px solid var(--line2);background:none;color:var(--ww);cursor:pointer;display:grid;place-items:center}
+.ar-mute svg{width:20px;height:20px}.ar-mute .x{display:none}.ar-mute.off .w{display:none}.ar-mute.off .x{display:block}.ar-mute.off{color:var(--mut)}
+.ar-mute:focus-visible,.ar-stage canvas:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.ar-stage{position:relative;aspect-ratio:1/1;max-height:min(78vh,760px);margin:0 auto;border-radius:26px;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;
+  background:radial-gradient(ellipse at 50% 30%,#241b12,#0e0b08 75%);box-shadow:0 30px 70px rgba(0,0,0,.55),0 0 0 1px rgba(214,167,74,.3)}
+.ar-stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;outline:none}
+.ar-stage.shake{animation:arShake .32s ease}
+@keyframes arShake{20%{transform:translate(-5px,2px)}40%{transform:translate(4px,-3px)}60%{transform:translate(-3px,1px)}80%{transform:translate(2px,0)}}
+.ar-panel{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:14px;padding:24px;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;text-align:center;
+  background:radial-gradient(ellipse at 50% 40%,rgba(20,15,10,.78),rgba(9,7,5,.93));-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);animation:arIn .45s var(--ease)}
+.ar-panel[hidden]{display:none}
+@keyframes arIn{from{opacity:0}}
+.ar-panel h2{font:400 clamp(28px,5vw,42px)/1.05 var(--fd);margin:0}.ar-panel h2 em{color:var(--gold)}
+.ar-panel p{margin:0;max-width:440px;color:var(--mut);font-size:15px;line-height:1.5}
+.ar-panel .ar-res{font:400 clamp(30px,6vw,48px)/1 var(--fd);color:var(--ww)}
+.ar-nb{color:#ffe3a8!important;font-weight:600;animation:arGlow 1.6s ease-in-out infinite}
+@keyframes arGlow{50%{text-shadow:0 0 18px rgba(255,200,110,.8)}}
+.ar-rules{display:grid;gap:8px;text-align:left;margin:0;padding:0;list-style:none;max-width:420px}
+.ar-rules li{position:relative;padding-left:26px;color:var(--ww);font-size:14px;line-height:1.45}
+.ar-rules li::before{content:"";position:absolute;left:4px;top:.45em;width:9px;height:9px;border-radius:2px;background:var(--gold);transform:rotate(45deg)}
+.ar-btns{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.ar-snake{margin-top:6px;padding:14px 16px;border-radius:18px;border:1px solid rgba(214,167,74,.35);background:rgba(214,167,74,.07);max-width:460px}
+.ar-snake b{display:block;color:var(--gold);font:600 14px/1.3 var(--fb);margin-bottom:4px}
+.ar-snake p{font-size:13px}
+.ar-snake .lnk{display:inline-block;margin-top:8px;color:var(--gold);font:600 13px/1 var(--fb);padding:8px 0}
+.ar-note{font-size:12px!important;opacity:.8}
+.ar-float{position:absolute;z-index:2;pointer-events:none;font:700 16px/1 var(--fb);color:#ffe3a8;text-shadow:0 0 10px rgba(255,190,90,.8);transform:translate(-50%,-50%);animation:arFloat .9s ease-out forwards}
+.ar-float.bad{color:#ff8f7a;text-shadow:0 0 10px rgba(255,90,60,.7)}
+@keyframes arFloat{to{opacity:0;transform:translate(-50%,-160%)}}
+.ar-help{margin-top:12px;text-align:center;color:var(--mut);font-size:13px}
+.ar-more{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:28px}
+@media(prefers-reduced-motion:reduce){.ar-panel,.ar-float,.ar-hud .pop b,.ar-nb{animation:none}.ar-float{display:none}}
+@media(max-width:600px){
+  .ar-stage{border-radius:18px;aspect-ratio:4/5}
+  .ar-hud{flex-wrap:nowrap;gap:6px}
+  .ar-hud>span{flex:1 1 0;min-width:0;justify-content:space-between;padding:7px 10px;font-size:9.5px;letter-spacing:.08em}
+  .ar-hud b{font-size:19px}.ar-mute{width:40px;height:40px;flex:none}
+  .ar-panel{gap:10px;padding:18px 16px}.ar-panel p{font-size:14px}.ar-rules li{font-size:13.5px}
+  .ar-snake{padding:10px 14px}.ar-snake .lnk{margin-top:4px}
+}
