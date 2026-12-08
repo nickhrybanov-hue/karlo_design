@@ -48,6 +48,12 @@ Read this file first. Keep it up to date: add what you learn.
 - **Plywood is always 3 mm** (studio and box builders: no thickness choice).
 - Workshop plywood rules: sheet 300×300 (`SHEET_W/H` in `studio.js`), class 15 € incl. one sheet, +1.80 € per extra sheet with parent consent; biggest part ≤ sheet, smallest part ≥ 4 mm; **plywood only — no cylinders**: shafts are strips of one layer, parts fitted on them have rectangular holes, they turn in round holes; hinges like the box lid (square tongue in a round hole).
 - Plywood mechanisms are shared in `STM.mech` (`studio-models.js`): `shaft`/`shaftHole`/`shaftR` (one-ply axle strips), `hingeDoor`/`tongueR`/`knuckleR`/`hingeOff` (box-lid hinges), `keepIn` (trims holes so `WOOD` = 4 mm of wood stays round them). Car plate slots sit `E = max(t, 4)` from the side edges.
+- **The owner's construction standard (Papa Carlo quality — engineered, not just drawn):**
+  - Everything is cut flat from one 3 mm plywood; no volumes of any kind (no cylinders, spheres, turned parts) — not even in the 3D view.
+  - Joints like the box: finger joints / tabs in closed slots, box-lid hinges (square tongue turning in a round hole).
+  - **Rotation:** the shaft is a long plywood rectangle (strip). A round hub with a rectangular cut-out is slid onto it — **1 strip for small sizes, 2 parallel strips for big ones**. That hub turns inside a round hole of a second part (the bearing plate / body). It must not fall out: **a bigger round retainer** (also with the rectangular cut-out) is glued on the shaft outside, and the wheel/part closes the other side.
+  - **Rounded corners** on plywood parts (outer silhouette corners filleted; tabs and slots stay square).
+  - Layered night lights and decorative parts: real, well-drawn scenes (clean silhouettes, believable shapes), with **engraving** in places (details, textures, names) — never vague blobs.
 - Commits: clear message, end with the attribution lines given in the session. Helpers commit on their own branch/worktree; the lead merges into `main`.
 - Teamwork: two helpers never edit the same file at the same time — split code into separate files and wire them in.
 
