@@ -2072,3 +2072,6 @@ main input:not([type=checkbox]):not([type=radio]):not([type=range]):focus-visibl
 @media(prefers-reduced-motion:reduce){.st-mdl polygon.on{animation:none}}
 .foot .top{min-height:40px}
 .st-go{margin-left:0}
+
+/* key holder builder: clients see only the 3D view; the laser sheets stay for the workshop (?master) */
+html:not(.kh-master) .kh-views{display:none}
