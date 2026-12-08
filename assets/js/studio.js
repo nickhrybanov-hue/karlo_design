@@ -321,8 +321,8 @@ function controls(){
     const v = K[k];
     if(typeof v[0] !== "number" && v.length < 2) return "";   /* nothing to choose */
     if(typeof v[0] === "number"){
-      const step = v[3] || 1;
-      return `<label class="st-f st-r" data-f="${k}"><span>${esc(t(k === sizeKey(kindNow) ? "o_size" : "o_" + k))} <output>${P[k]}</output></span><input type="range" name="${k}" min="${v[0]}" max="${v[1]}" step="${step}" value="${P[k]}"></label>`;
+      const step = v[3] || 1, L = k === sizeKey(kindNow) ? limits(kindNow, P) : null;   /* the size slider is drawn with the same range the note shows */
+      return `<label class="st-f st-r" data-f="${k}"><span>${esc(t(L ? "o_size" : "o_" + k))} <output>${P[k]}</output></span><input type="range" name="${k}" min="${L ? L.lo : v[0]}" max="${L ? L.hi : v[1]}" step="${step}" value="${P[k]}"></label>`;
     }
     return `<fieldset class="st-f" data-f="${k}"><legend>${esc(t("o_" + k))}</legend><div class="st-chips">${v.map(o => `<label><input type="radio" name="${k}" value="${o}"${P[k] === o ? " checked" : ""}><span>${esc(t(OPT[k] + o))}</span></label>`).join("")}</div></fieldset>`;
   }).join("") + `<label class="st-f"><span>${esc(t("o_text"))} <output id="stTc">${P.text.length}/12</output></span><input type="text" name="text" maxlength="12" autocomplete="off" spellcheck="false" placeholder="${esc(t("o_text_ph"))}" value="${esc(P.text)}"><p class="note kc-tinfo" id="stTn" aria-live="polite"></p></label>`;
@@ -521,7 +521,7 @@ function applyLim(){
   const L = limits(kindNow, P); if(!L) return null;
   P[L.sk] = Math.max(L.lo, Math.min(L.hi, P[L.sk]));
   const el = $(`#stCtl input[name="${L.sk}"]`);
-  if(el){ el.min = L.lo; el.max = L.hi; el.value = P[L.sk]; const o = el.parentElement.querySelector("output"); if(o) o.textContent = P[L.sk]; }
+  if(el){ el.setAttribute("min", L.lo); el.setAttribute("max", L.hi); el.value = P[L.sk]; const o = el.parentElement.querySelector("output"); if(o) o.textContent = P[L.sk]; }
   return L;
 }
 const money = v => { const r = Math.round(v * 100) / 100, x = r % 1 ? r.toFixed(2) : String(r); return KD.lang === "en" ? x : x.replace(".", ","); };
