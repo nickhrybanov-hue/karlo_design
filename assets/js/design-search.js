@@ -16,28 +16,28 @@ const TX = {
     got:"Karlo understood: {f}", wait:"Drawing 10 versions…", n:"{i} of {n}", pick:"Choose this one", more:"10 more",
     none:"I can't make «{q}» from plywood yet — and I won't pretend.", near:"Close to it:", ord:"Or Karlo designs it for you by hand:", ordb:"Ask for «{q}»", ordn:"New design: {q}",
     knob:"Joystick: drag along the line, arrows also work", prev:"Previous", next:"Next", no3d:"No 3D on this device — the picture is missing, the model is real.",
-    all:"All builders", opened:"Opened in the builder below", ai:"Ask Karlo's AI (runs on your device)", aiw:"Karlo is thinking… {p}", aif:"The AI could not run here.", aiby:"AI",
+    all:"All builders", opened:"Opened in the builder below", ai:"Ask Karlo's AI — it runs on your device (one-time download ≈ {mb} MB)", aiw:"Karlo is thinking… {p}", aif:"The AI could not run here.", aiby:"AI",
     alt:"Version {i}: {n}", anyl:"Karlo suggests «{q}»: 10 versions with your words:"},
   fi:{ph:"Mitä tehdään? Teelaatikko, puhelinteline…", lbl:"Mitä tehdään", go:"Luo", clr:"Tyhjennä", try:"Esimerkiksi:",
     ex:["teelaatikko", "puhelinteline", "kirahvi", "maustehylly", "lintulauta", "lautanen", "talo", "auto"],
     got:"Karlo ymmärsi: {f}", wait:"Piirretään 10 versiota…", n:"{i} / {n}", pick:"Valitse tämä", more:"10 lisää",
     none:"En vielä osaa tehdä «{q}» vanerista — enkä teeskentele.", near:"Lähellä:", ord:"Tai Karlo suunnittelee sen käsin:", ordb:"Pyydä «{q}»", ordn:"Uusi suunnitelma: {q}",
     knob:"Ohjain: vedä viivaa pitkin, myös nuolet toimivat", prev:"Edellinen", next:"Seuraava", no3d:"Tässä laitteessa ei ole 3D:tä — kuva puuttuu, malli on todellinen.",
-    all:"Kaikki rakentajat", opened:"Avattu rakentajaan alla", ai:"Kysy Karlon tekoälyltä (toimii laitteellasi)", aiw:"Karlo miettii… {p}", aif:"Tekoäly ei toimi tässä.", aiby:"tekoäly",
+    all:"Kaikki rakentajat", opened:"Avattu rakentajaan alla", ai:"Kysy Karlon tekoälyltä — toimii laitteellasi (kertalataus ≈ {mb} Mt)", aiw:"Karlo miettii… {p}", aif:"Tekoäly ei toimi tässä.", aiby:"tekoäly",
     alt:"Versio {i}: {n}", anyl:"Karlo ehdottaa «{q}»: 10 versiota, kaiverrettuna sinun sanoillasi:"},
   ru:{ph:"Что сделаем? Коробочка для чая, подставка для телефона…", lbl:"Что сделать", go:"Создать", clr:"Очистить", try:"Например:",
     ex:["коробочка для чая", "подставка для телефона", "жираф", "полка для специй", "кормушка для птиц", "тарелка", "дом", "машина"],
     got:"Карло понял: {f}", wait:"Рисую 10 вариантов…", n:"{i} из {n}", pick:"Выбрать эту", more:"Ещё 10",
     none:"«{q}» из фанеры я пока сделать не умею — и притворяться не буду.", near:"Похоже на:", ord:"Или Карло нарисует его вручную:", ordb:"Заказать «{q}»", ordn:"Новый проект: {q}",
     knob:"Джойстик: ведите по линии, стрелки тоже работают", prev:"Назад", next:"Вперёд", no3d:"На этом устройстве нет 3D — картинки нет, но модель настоящая.",
-    all:"Все конструкторы", opened:"Открыто в конструкторе ниже", ai:"Спросить ИИ Карло (работает на вашем устройстве)", aiw:"Карло думает… {p}", aif:"ИИ здесь не запустился.", aiby:"ИИ",
+    all:"Все конструкторы", opened:"Открыто в конструкторе ниже", ai:"Спросить ИИ Карло — работает на вашем устройстве (загрузка один раз ≈ {mb} МБ)", aiw:"Карло думает… {p}", aif:"ИИ здесь не запустился.", aiby:"ИИ",
     alt:"Вариант {i}: {n}", anyl:"Карло предлагает «{q}»: 10 вариантов с вашей надписью:"},
   uk:{ph:"Що зробимо? Скринька для чаю, підставка для телефона…", lbl:"Що зробити", go:"Створити", clr:"Очистити", try:"Наприклад:",
     ex:["скринька для чаю", "підставка для телефона", "жираф", "полиця для спецій", "годівниця для птахів", "тарілка", "будинок", "машина"],
     got:"Карло зрозумів: {f}", wait:"Малюю 10 варіантів…", n:"{i} з {n}", pick:"Обрати цю", more:"Ще 10",
     none:"«{q}» з фанери я поки зробити не вмію — і вдавати не буду.", near:"Схоже на:", ord:"Або Карло намалює його вручну:", ordb:"Замовити «{q}»", ordn:"Новий проєкт: {q}",
     knob:"Джойстик: ведіть по лінії, стрілки теж працюють", prev:"Назад", next:"Вперед", no3d:"На цьому пристрої немає 3D — картинки немає, але модель справжня.",
-    all:"Усі конструктори", opened:"Відкрито в конструкторі нижче", ai:"Запитати ШІ Карло (працює на вашому пристрої)", aiw:"Карло думає… {p}", aif:"ШІ тут не запустився.", aiby:"ШІ",
+    all:"Усі конструктори", opened:"Відкрито в конструкторі нижче", ai:"Запитати ШІ Карло — працює на вашому пристрої (завантаження один раз ≈ {mb} МБ)", aiw:"Карло думає… {p}", aif:"ШІ тут не запустився.", aiby:"ШІ",
     alt:"Варіант {i}: {n}", anyl:"Карло пропонує «{q}»: 10 варіантів з вашим написом:"}
 };
 /* family and «for what» names for the «understood» line and the chips */
@@ -125,7 +125,7 @@ function show(r, my){
   none.hidden = true; res.hidden = false;
   const od = $(".ds-ord"); od.hidden = r.fam !== "any";
   if(!od.hidden) od.innerHTML = `${esc(tx("ord"))} <button type="button" class="btn" data-order="studio-search" data-svc="${esc(r.q)}" data-svcl="${esc(fill(tx("ordn"), {q:r.q}))}">${esc(fill(tx("ordb"), {q:r.q}))}</button>`
-    + (window.KDAI && KDAI.can() ? ` <button type="button" class="btn ds-aib">${esc(tx("ai"))}</button><span class="ds-aiw" aria-live="polite"></span>` : "");
+    + (window.KDAI && KDAI.can() ? ` <button type="button" class="btn ds-aib">${esc(fill(tx("ai"), {mb:KDAI.mb()}))}</button><span class="ds-aiw" aria-live="polite"></span>` : "");
   msg.textContent = understood(r);
   cur = 0;
   track.innerHTML = V.map((v, i) => `<figure class="ds-slide${i ? "" : " on"}" data-i="${i}">
@@ -160,9 +160,9 @@ function nothing(q, r){
   const ai = window.KDAI && KDAI.can();
   none.innerHTML = `<p class="ds-h"><b>${esc(fill(tx("none"), {q}))}</b></p>`
     + (near.length ? `<p class="ss-also"><span>${esc(tx("near"))}</span>${near.map(id => `<button type="button" class="ss-chip" data-q="${esc(FN[id][li()])}">${esc(FN[id][li()])}</button>`).join("")}</p>` : "")
-    + (ai ? `<p class="ds-ai"><button type="button" class="btn ds-aib">${esc(tx("ai"))}</button><span class="ds-aiw" aria-live="polite"></span></p>` : "")
+    + (ai ? `<p class="ds-ai"><button type="button" class="btn ds-aib">${esc(fill(tx("ai"), {mb:KDAI.mb()}))}</button><span class="ds-aiw" aria-live="polite"></span></p>` : "")
     + `<p class="ss-ord">${esc(tx("ord"))} <button type="button" class="btn pri" data-order="studio-search" data-svc="${esc(q)}" data-svcl="${esc(fill(tx("ordn"), {q}))}">${esc(fill(tx("ordb"), {q}))}</button></p>`;
-  if(ai && r.submit) askAI(q);
+  if(ai && r.submit && KDAI.warm()) askAI(q);
 }
 async function askAI(q){
   const b = $(".ds-aib"), w = $(".ds-aiw"); if(!b) return;
@@ -258,15 +258,19 @@ function setUrl(q){
 }
 inp.addEventListener("input", () => { xb.hidden = !inp.value; });
 $(".ds-f").addEventListener("submit", e => { e.preventDefault(); inp.blur(); submit(inp.value); });
+/* phone: the results start right under the header, so picture + joystick + «Choose» fit above the bottom dock */
+function toRes(smooth, phoneOnly){
+  if(res.hidden) return;
+  requestAnimationFrame(() => {
+    if(matchMedia("(max-width:700px)").matches){ const h = document.querySelector(".hdr, header"), top = h ? Math.max(0, h.getBoundingClientRect().bottom) : 80;
+      window.scrollTo({top:Math.max(0, res.getBoundingClientRect().top + scrollY - top - 6), behavior:smooth ? "smooth" : "auto"}); }
+    else if(!phoneOnly) res.scrollIntoView({behavior:smooth ? "smooth" : "auto", block:"nearest"});
+  });
+}
 async function submit(q){
   await go(q);
-  if(!res.hidden) requestAnimationFrame(() => {
-    /* phone: the results start right under the header, so picture + joystick + «Choose» fit above the bottom dock */
-    if(matchMedia("(max-width:700px)").matches){ const h = document.querySelector(".hdr, header"), top = h ? Math.max(0, h.getBoundingClientRect().bottom) : 80;
-      window.scrollTo({top:Math.max(0, res.getBoundingClientRect().top + scrollY - top - 6), behavior:calm() ? "auto" : "smooth"}); }
-    else res.scrollIntoView({behavior:calm() ? "auto" : "smooth", block:"nearest"});
-  });
-  if(I && I.fam === "any" && window.KDAI && KDAI.can()) askAI(q.trim());
+  toRes(!calm());
+  if(I && I.fam === "any" && window.KDAI && KDAI.can() && KDAI.warm()) askAI(q.trim());   /* the model is already in this browser: no download */
 }
 xb.addEventListener("click", () => { inp.value = ""; xb.hidden = true; go(""); inp.focus(); });
 host.addEventListener("click", e => {
@@ -282,7 +286,10 @@ KD.onLang(() => { texts(); if(I && V.length){ const keep = cur; show(Object.assi
 /* ---------- start: ?q=…, old builder links #make=car&type=taxi ---------- */
 texts();
 const q0 = new URL(location.href).searchParams.get("q") || "";
-if(q0){ inp.value = q0; xb.hidden = false; go(q0); }
+if(q0){ inp.value = q0; xb.hidden = false; go(q0).then(() => { toRes(false, true);
+  /* the page above may still settle (fonts, pictures): align again unless the person has scrolled */
+  let y0 = -1; const again = () => { if(y0 < 0 || Math.abs(scrollY - y0) < 2){ toRes(false, true); requestAnimationFrame(() => requestAnimationFrame(() => { y0 = scrollY; })); } };
+  requestAnimationFrame(() => requestAnimationFrame(() => { y0 = scrollY; })); [800, 2000, 4000].forEach(ms => setTimeout(again, ms)); }); }   /* a shared link: on a phone straight to the pictures */
 const h = new URLSearchParams(location.hash.slice(1)), mk = h.get("make");
 if(mk && window.STM && STM.KINDS[mk] && window.STUDIO){
   showMake(true);
