@@ -685,7 +685,7 @@ $("#stWorks").addEventListener("click", e => {
 /* ---------- start ---------- */
 function all(){ modeLine(); renderKids(); renderCab(); renderWorks(); controls(); lightBtn(); if(model) build(); }
 KD.onLang(all);
-const h = (location.hash.match(/make=(lamp|car|moto|bike|dino|plane|tree)/) || [])[1];
+const h = (location.hash.match(/make=(lamp|car|moto|bike|dino|plane|tree|house)/) || [])[1];
 pick(h || "lamp"); all();
 /* entrances play when a part first comes into view (on a phone the medallion and the works are below the fold) */
 if(!calm() && "IntersectionObserver" in window){
