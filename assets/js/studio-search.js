@@ -17,22 +17,22 @@ const TX = {
   en:{ph:"What shall we make? A house, a car, a dinosaur…", lbl:"Search the builders", clr:"Clear", go:"Search", try:"Try:",
     head:"{k}: {n} versions. Pick one — then only the size is left to set.", hv:"Found «{v}» — and the other versions of {k}:",
     all:"all versions", also:"Also found:", none:"We don't have «{q}» in the workshop yet.", near:"Maybe one of these?",
-    ord:"Or ask Karlo to make it — leave a request:", ordb:"Leave a request", back:"Back to results", more:"All options", less:"Size only",
+    ord:"Karlo will design it for you: a new kit from 3 mm plywood.", ordb:"Create «{q}»", ordn:"New kit: {q}", back:"Back to results", more:"All options", less:"Size only",
     ply:"Plywood 3 mm", open:"Open: {v} ({k})"},
   fi:{ph:"Mitä tehdään? Talo, auto, dinosaurus…", lbl:"Hae rakentajista", clr:"Tyhjennä", go:"Hae", try:"Kokeile:",
     head:"{k}: {n} versiota. Valitse yksi — sitten säädät vain koon.", hv:"Löytyi «{v}» — ja muut {k}-versiot:",
     all:"kaikki versiot", also:"Löytyi myös:", none:"Työpajassa ei vielä ole «{q}».", near:"Ehkä jokin näistä?",
-    ord:"Tai pyydä Karloa tekemään se — jätä pyyntö:", ordb:"Jätä pyyntö", back:"Takaisin tuloksiin", more:"Kaikki asetukset", less:"Vain koko",
+    ord:"Karlo suunnittelee sen sinulle: uusi sarja 3 mm vanerista.", ordb:"Luo «{q}»", ordn:"Uusi sarja: {q}", back:"Takaisin tuloksiin", more:"Kaikki asetukset", less:"Vain koko",
     ply:"Vaneri 3 mm", open:"Avaa: {v} ({k})"},
   ru:{ph:"Что сделаем? Дом, машина, динозавр…", lbl:"Поиск по конструкторам", clr:"Очистить", go:"Найти", try:"Попробуй:",
     head:"{k}: вариантов — {n}. Выбери один — останется задать только размер.", hv:"Нашлось «{v}» — и другие варианты ({k}):",
     all:"все варианты", also:"Ещё нашлось:", none:"«{q}» в мастерской пока нет.", near:"Может, подойдёт что-то из этого?",
-    ord:"Или попроси Карло сделать это — оставь заявку:", ordb:"Оставить заявку", back:"К результатам", more:"Все настройки", less:"Только размер",
+    ord:"Карло создаст его для вас: новый набор из фанеры 3 мм.", ordb:"Создать «{q}»", ordn:"Новый набор: {q}", back:"К результатам", more:"Все настройки", less:"Только размер",
     ply:"Фанера 3 мм", open:"Открыть: {v} ({k})"},
   uk:{ph:"Що зробимо? Будинок, машина, динозавр…", lbl:"Пошук у конструкторах", clr:"Очистити", go:"Знайти", try:"Спробуй:",
     head:"{k}: варіантів — {n}. Обери один — залишиться задати тільки розмір.", hv:"Знайшлося «{v}» — та інші варіанти ({k}):",
     all:"усі варіанти", also:"Ще знайшлося:", none:"«{q}» у майстерні поки немає.", near:"Може, підійде щось із цього?",
-    ord:"Або попроси Карло зробити це — залиш заявку:", ordb:"Залишити заявку", back:"До результатів", more:"Усі налаштування", less:"Тільки розмір",
+    ord:"Карло створить його для вас: новий набір із фанери 3 мм.", ordb:"Створити «{q}»", ordn:"Новий набір: {q}", back:"До результатів", more:"Усі налаштування", less:"Тільки розмір",
     ply:"Фанера 3 мм", open:"Відкрити: {v} ({k})"}
 };
 const tx = k => (TX[KD.lang] || TX.en)[k];
@@ -320,7 +320,7 @@ function render(){
   if(r.none){
     res.innerHTML = `<div class="ss-none"><p class="ss-h"><b>${esc(fill(tx("none"), {q}))}</b> ${esc(tx("near"))}</p>
       <div class="ss-chips">${closest(r.toks).map(k => `<button type="button" class="ss-chip" data-q="${esc(kName(k))}">${esc(kName(k))}</button>`).join("")}</div>
-      <p class="ss-ord">${esc(tx("ord"))} <button type="button" class="btn pri" data-order="studio-search">${esc(tx("ordb"))}</button></p></div>`;
+      <p class="ss-ord">${esc(tx("ord"))} <button type="button" class="btn pri" data-order="studio-search" data-svc="${esc(q)}" data-svcl="${esc(fill(tx("ordn"), {q}))}">${esc(fill(tx("ordb"), {q}))}</button></p></div>`;
     return;
   }
   const m = r.main, n = m.f ? m.cards.length : 1;
