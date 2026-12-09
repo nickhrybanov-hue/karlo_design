@@ -1,5 +1,5 @@
 /* Home page «Quick service choice» — slider + joystick rail (svc-joy.js) */
-.sec.sj{position:relative;z-index:2;padding:clamp(8px,2vw,32px) 0 clamp(28px,5vw,56px);--sjup:clamp(220px,30vw,420px)}
+.sec.sj{position:relative;z-index:2;padding:clamp(8px,2vw,32px) 0 clamp(28px,5vw,56px);--sjup:clamp(150px,22vw,300px)}
 .sj .kick{margin-bottom:8px}
 .sj .h2{font-size:clamp(28px,5vw,48px);margin:0}
 .sj .h2 em{font-style:italic;color:var(--gold)}
@@ -13,7 +13,8 @@
 .sj-slide.on{opacity:1;transform:none}
 .sj-slide i{font:700 12px/1 var(--fb);font-style:normal;letter-spacing:.2em;color:var(--gold)}
 .sj-slide i s{text-decoration:none;color:rgba(236,214,170,.45)}
-.sj-slide b{font:400 clamp(26px,5.6vw,50px)/1.05 var(--fd);color:#f6ead2;text-shadow:0 2px 18px rgba(0,0,0,.85),0 0 30px rgba(0,0,0,.6)}
+.sj-slide b{font:500 clamp(28px,6vw,52px)/1.05 var(--fd);color:#fbefd6;letter-spacing:.005em;
+  text-shadow:0 1px 0 #d7ab60,0 2px 0 #a87e3e,0 3px 1px #6e4d22,0 5px 6px rgba(0,0,0,.6),0 12px 24px rgba(0,0,0,.55),0 0 30px rgba(232,186,96,.22)}
 .sj-slide:focus-visible{outline:2px solid var(--gold);outline-offset:-6px;border-radius:18px}
 
 
@@ -28,7 +29,7 @@
 
 
 
-.sj-order{display:flex;width:100%;justify-content:center;margin-top:8px}
+.sj .sj-order{display:flex;width:100%;justify-content:center;margin-top:8px}
 
 .sj.picked .sj-view{position:relative;margin-top:4px;height:clamp(104px,16vw,170px)}
 @keyframes sjPick{35%{filter:brightness(1.6)}}
@@ -46,5 +47,9 @@
 .sj-knob::after{content:"";position:absolute;inset:13px;border-radius:50%;border:1px solid rgba(60,34,10,.5)}
 .sj.drag .sj-knob{transition:none;cursor:grabbing;box-shadow:0 6px 16px rgba(0,0,0,.6),0 0 36px rgba(255,214,130,.75)}
 .sj-knob:focus-visible{outline:2px solid var(--gold);outline-offset:4px}
-@media(min-width:900px){.sj-order{width:fit-content;margin:6px auto 0}}
+@media(min-width:900px){.sj .sj-order{width:fit-content;margin:6px auto 0!important}}
 @media(max-width:899px){.sj .lead{display:none}.sj-order{min-height:48px;padding-top:12px;padding-bottom:12px}}
+
+/* the hero on the home page ends right above the services (no empty screen between) */
+.hero:has(+ .sj){padding-bottom:8px}
+@media(max-width:899px){.hero:has(+ .sj){min-height:0;padding-bottom:0}.hero:has(+ .sj) .scroll{display:none}.sec.sj{padding-top:0}}
