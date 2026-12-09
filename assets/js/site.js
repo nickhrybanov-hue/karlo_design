@@ -569,11 +569,12 @@ function rqDone(num){
   $(".rq-num", rq).textContent = num; $(".rq-numrow", rq).hidden = !num;
   $(".rq-done .btn", rq).focus();
 }
-function rqOpen(from){
+function rqOpen(from, note){
   if(!rq) rqBuild();
   rqFrom = from; rqBack = document.activeElement;
   if(!$(".rq-done", rq).hidden){ $(".rq-form", rq).reset(); $(".rq-form", rq).hidden = false; $(".rq-done", rq).hidden = true;
     $(".rq-file", rq).hidden = true; rq.classList.remove("detail"); $(".rq-more", rq).inert = true; rqI18n(); }
+  if(note){ const d = $("textarea[name=desc]", rq); if(d && !d.value) d.value = note; }
   rq.hidden = false; document.body.classList.add("locked");
   requestAnimationFrame(() => rq.classList.add("on"));
   setTimeout(() => $("input[name=name]", rq).focus({preventScroll: true}), 250);
@@ -589,7 +590,7 @@ function rqClose(){
 let rqBack = null;
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-order]"); if(!b) return;
-  e.preventDefault(); e.stopPropagation(); rqOpen(b.dataset.order);
+  e.preventDefault(); e.stopPropagation(); rqOpen(b.dataset.order + (b.dataset.svc ? " · " + b.dataset.svc : ""), b.dataset.svcl);
 }, true);
 KD.onLang(rqI18n);
 

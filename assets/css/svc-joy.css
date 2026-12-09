@@ -1,0 +1,30 @@
+/* Home page «Quick service choice» (svc-joy.js) */
+.sj .h2 em{font-style:italic;color:var(--gold)}
+.sj-box{display:grid;gap:clamp(24px,4vw,56px);align-items:center;margin-top:clamp(28px,4vw,48px)}
+@media(min-width:900px){.sj-box{grid-template-columns:minmax(320px,460px) 1fr}}
+.sj-stage{position:relative;width:min(100%,460px);aspect-ratio:1;margin:0 auto;border-radius:50%;
+  background:radial-gradient(circle at 50% 50%,rgba(212,168,92,.10),rgba(0,0,0,0) 62%);touch-action:none;user-select:none;-webkit-user-select:none}
+.sj-stage canvas{position:absolute;inset:0;width:100%;height:100%}
+.sj-labs{position:absolute;inset:0;pointer-events:none}
+.sj-n{position:absolute;transform:translate(-50%,-50%) translateY(-22px);font:700 12px/1 var(--fb);letter-spacing:.12em;color:rgba(236,214,170,.75);transition:color .2s,transform .2s}
+.sj-n.on{color:var(--gold);transform:translate(-50%,-50%) translateY(-26px) scale(1.25)}
+.sj-knob{position:absolute;left:50%;top:50%;width:clamp(64px,19%,84px);aspect-ratio:1;border-radius:50%;border:1px solid rgba(232,186,96,.7);cursor:grab;
+  transform:translate(-50%,-50%);touch-action:none;
+  background:radial-gradient(circle at 38% 32%,#f3d394,#b8873f 45%,#5a3a17 100%);
+  box-shadow:0 0 0 8px rgba(212,168,92,.08),0 0 0 9px rgba(212,168,92,.25),0 10px 30px rgba(0,0,0,.6),0 0 28px rgba(232,186,96,.35)}
+.sj-knob::after{content:"";position:absolute;inset:30%;border-radius:50%;border:1px solid rgba(60,34,10,.55);box-shadow:inset 0 2px 4px rgba(0,0,0,.35)}
+.sj.drag .sj-knob{cursor:grabbing;box-shadow:0 0 0 8px rgba(212,168,92,.14),0 0 0 9px rgba(212,168,92,.5),0 10px 30px rgba(0,0,0,.6),0 0 44px rgba(255,214,130,.6)}
+.sj-knob:focus-visible{outline:2px solid var(--gold);outline-offset:6px}
+.sj-list{list-style:none;margin:0;padding:0;border-top:1px solid rgba(255,255,255,.08)}
+.sj-list li{border-bottom:1px solid rgba(255,255,255,.08)}
+.sj-list button{display:flex;align-items:baseline;gap:22px;width:100%;min-height:56px;padding:14px 12px;background:none;border:0;color:inherit;text-align:left;cursor:pointer;border-radius:12px;
+  font:400 clamp(20px,2.4vw,28px)/1.2 var(--fd);transition:background .25s,color .25s}
+.sj-list i{font:600 12px/1 var(--fb);font-style:normal;letter-spacing:.14em;color:rgba(236,214,170,.55);min-width:22px}
+.sj-list button.on{background:linear-gradient(90deg,rgba(212,168,92,.22),rgba(212,168,92,.04));color:#ffe6b0}
+.sj-list button.on i{color:var(--gold)}
+.sj-list button:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
+.sj-sel{min-height:1.6em;margin-top:18px;font:500 15px/1.5 var(--fb);color:rgba(236,214,170,.8);text-align:center}
+.sj-sel b{color:var(--gold);font-weight:700;margin-right:6px}
+.sj.picked .sj-stage{animation:sjPick .6s ease-out}
+@keyframes sjPick{0%{filter:brightness(1)}35%{filter:brightness(1.6)}100%{filter:brightness(1)}}
+@media(prefers-reduced-motion:reduce){.sj.picked .sj-stage{animation:none}.sj-n,.sj-list button{transition:none}}
