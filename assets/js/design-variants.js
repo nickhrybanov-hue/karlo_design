@@ -157,7 +157,9 @@ function any(I, r, page){
     () => box({type:"chest", form:"rect", W:160, D:120, H:0, drawers:3, pat:"frame", text:word, faces:["lid"]}, NOUN.chest),
     () => kit("lamp", "scene", "forest"), () => kit("lamp", "scene", "space"), () => kit("lamp", "scene", "sea"),
     () => kit("house", "style", (STM.KINDS.house && STM.KINDS.house.style[1]) || ""), () => kit("tree", "style", "stars"),
-    () => kit("car", "type", "sedan"), () => kit("dino", "type", "rex"), () => kit("plane", "type", "bi")
+    () => kit("car", "type", "sedan"), () => kit("dino", "type", "rex"), () => kit("plane", "type", "bi"),
+    /* + what the generator makes (design-gen.js): figures of the shapes the words name, a plate, a wall shelf, a photo stand */
+    ...(window.KDV && KDV.extra ? (() => { try{ return KDV.extra(I, r, short).map(f => () => { const x = f(); if(x) out.push(x); }); }catch(e){ return []; } })() : [])
   ], rng(hash(q + page)));
   for(const f of plan){ if(out.length >= 10) break; try{ f(); }catch(e){} }
   return out.slice(0, 10);
@@ -171,5 +173,5 @@ function make(I, page){
   const r = rng(hash(KDI.norm(I.q || "") + "|" + I.fam + "|" + page));
   try{ return fn(I, r, page) || []; }catch(e){ if(/^(localhost|127\.)/.test(location.hostname)) console.warn("KDV", e); return []; }
 }
-window.KDV = {make, add:(fam, fn) => { MAKE[fam] = fn; }, L4, each, rng, hash, shuffle, MM, S_DIM};
+window.KDV = {make, add:(fam, fn) => { MAKE[fam] = fn; }, L4, each, rng, hash, shuffle, MM, S_DIM, S_TEXT, fitText};
 })();

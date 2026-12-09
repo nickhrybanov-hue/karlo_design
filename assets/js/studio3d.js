@@ -204,7 +204,7 @@ function show(model, look){
   const lit = model.light && lightOn;
   hemi.intensity = lit ? .35 : .8; sun.intensity = lit ? 1.1 : 2.3; scene.environmentIntensity = lit ? .25 : .55;
   if(!hint){ hint = document.createElement("div"); hint.className = "st-tap"; stage.appendChild(hint); }
-  hint.textContent = look.tap || ""; hint.hidden = !(model.moves && look.tap);
+  hint.textContent = look.tap || ""; hint.hidden = !(model.moves && Object.keys(model.moves).length && look.tap);
   wake();
 }
 function setLight(on){ lightOn = on; if(current) show(current.model, Object.assign({}, current.look, {keepCam:true})); }

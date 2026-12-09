@@ -13,7 +13,7 @@ const LANGS = ["ru", "uk", "en", "fi"];
 const FAM = [
   {id:"box", go:"box", w:"коробка коробочка коробок шкатулка шкатулочка ящик ящичек короб бокс футляр контейнер сундук сундучок упаковка | коробка коробочка скринька скриньочка шкатулка ящик ящичок футляр скриня | box boxes casket case container chest trunk crate | laatikko laatikot rasia rasiat lipas arkku kotelo purkki"},
   {id:"chest", go:"box", w:"комод комодик ящики выдвижные тумбочка картотека | комод комодик шухляди шухляда тумбочка | drawers dresser cabinet | lipasto laatikosto vetolaatikko vetolaatikot"},
-  {id:"caddy", go:"gen", kind:"caddy", w:"органайзер органайзеры подставка-органайзер стакан стаканчик карандашница лоток держатель-органайзер | органайзер органайзери стакан стаканчик олівечниця лоток | organizer organiser caddy tidy holder-box tray-organizer desk | järjestäjä järjestelijä säilytin kynäteline lokerikko"},
+  {id:"caddy", go:"gen", kind:"caddy", w:"органайзер органайзеры стакан стаканчик карандашница лоток | органайзер органайзери стакан стаканчик олівечниця лоток | organizer organiser caddy tidy holder-box tray-organizer desk | järjestäjä järjestelijä säilytin kynäteline lokerikko"},
   {id:"stand", go:"gen", kind:"stand", w:"подставка подставочка держатель стойка подпорка мольберт | підставка підставочка тримач стійка мольберт | stand holder rest easel dock cradle | teline jalusta pidike tuki"},
   {id:"shelf", go:"gen", kind:"shelf", w:"полка полочка стеллаж этажерка книжная | полиця поличка стелаж етажерка | shelf shelves rack bookcase bookshelf | hylly hyllykkö teline-hylly kirjahylly maustehylly"},
   {id:"feeder", go:"gen", kind:"feeder", w:"кормушка кормушки скворечник скворечня птичий домик-для-птиц | годівниця годівничка шпаківня | feeder birdfeeder birdhouse nestbox | lintulauta ruokinta-automaatti linnunpönttö pönttö"},
@@ -143,12 +143,12 @@ function scan(q){
   return out;
 }
 function decide(s){
-  const fams = Object.keys(s.fam).sort((a, b) => s.fam[b] - s.fam[a]);
+  const fams = Object.keys(s.fam).filter(ready).sort((a, b) => s.fam[b] - s.fam[a]);   /* families whose kit is on the page */
   const objs = Object.keys(s.obj).sort((a, b) => s.obj[b] - s.obj[a]);
   const o = objs[0] ? OBJ.find(e => e.id === objs[0]) : null;
   let fam = fams[0] || null;
   if(fam && o && !o.fam.includes(fam) && fams.length > 1){ const f2 = fams.find(f => o.fam.includes(f)); if(f2) fam = f2; }
-  if(!fam && o) fam = o.fam[0];                 /* «для чая» alone → a tea box */
+  if(!fam && o) fam = o.fam.find(ready) || null;                 /* «для чая» alone → a tea box */
   if(fam === "box" && s.f.drawers) fam = "chest";
   const f = Object.assign({}, o ? o.f : {}, s.f);
   if(s.num) f.n = s.num;
@@ -168,9 +168,15 @@ async function parse(q){
   d.sil = [];
   if(rest.length && window.KDSil && (!d.fam || ["figure", "tray", "stand", "shelf", "feeder", "caddy"].includes(d.fam))){
     try{ d.sil = await KDSil.find(rest.join(" "), 6); }catch(e){ d.sil = []; }
-    if(!d.fam && d.sil.length) Object.assign(d, {fam:"figure", go:"gen", kind:"figure", conf:d.sil[0].s});
+    /* no family word, but the words name shapes («рыбалка», «космос»): a theme — the shapes made ten different ways */
+    if(!d.fam && d.sil.length) Object.assign(d, {fam:"theme", go:"gen", kind:"figure", conf:d.sil[0].s});
   }
-  if(d.fam && !ready(d.fam)) d.fam = null;
+  /* only an object guessed from a near word («космос» ~ косметика) and the words name shapes much better: a theme */
+  if(d.fam && !s.fam[d.fam] && d.obj && (s.obj[d.obj] || 0) < .95 && window.KDSil){
+    let sl = []; try{ sl = await KDSil.find(s.toks.join(" "), 6); }catch(e){}
+    if(sl.length && sl[0].s >= .9) Object.assign(d, {fam:"theme", go:"gen", kind:"figure", obj:null, f:{}, sil:sl, rest:s.toks, conf:sl[0].s});
+  }
+  if(d.fam && !(d.fam === "theme" ? ready("figure") : ready(d.fam))) d.fam = null;
   if(!d.fam) d.near = near(s.toks);
   return d;
 }

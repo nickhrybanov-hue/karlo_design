@@ -44,7 +44,7 @@ const TX = {
 const FN = {
   box:["Box", "Rasia", "Коробочка", "Коробочка"], chest:["Chest of drawers", "Lipasto", "Комод", "Комод"], caddy:["Desk organiser", "Järjestelijä", "Органайзер", "Органайзер"],
   stand:["Stand", "Teline", "Подставка", "Підставка"], shelf:["Shelf", "Hylly", "Полка", "Полиця"], feeder:["Bird feeder", "Lintulauta", "Кормушка", "Годівниця"],
-  tray:["Plate / tray", "Lautanen / tarjotin", "Тарелка / поднос", "Тарілка / піднос"], figure:["Figure", "Hahmo", "Фигурка", "Фігурка"],
+  tray:["Plate / tray", "Lautanen / tarjotin", "Тарелка / поднос", "Тарілка / піднос"], figure:["Figure", "Hahmo", "Фигурка", "Фігурка"], theme:["Ideas on the theme", "Ideoita aiheesta", "Идеи на тему", "Ідеї на тему"],
   house:["Little house", "Talo", "Домик", "Будиночок"], car:["Car", "Auto", "Машина", "Машина"], moto:["Motorcycle", "Moottoripyörä", "Мотоцикл", "Мотоцикл"],
   bike:["Bicycle", "Polkupyörä", "Велосипед", "Велосипед"], plane:["Airplane", "Lentokone", "Самолёт", "Літак"], dino:["Dinosaur", "Dinosaurus", "Динозавр", "Динозавр"],
   tree:["Christmas tree", "Joulukuusi", "Ёлка", "Ялинка"], lamp:["Night light", "Yövalo", "Ночник", "Нічник"]
@@ -244,7 +244,8 @@ function choose(){
   (STUDIO.openExact || STUDIO.open)(v.kind, Object.assign({}, v.params));
   history.replaceState(history.state, "", location.pathname + location.search + "#make=" + encodeURIComponent(v.kind));
   msg.textContent = understood(I) + " · " + tx("opened");
-  make.scrollIntoView({behavior:calm() ? "auto" : "smooth"});
+  { const st = document.getElementById("stStage") || make, hd = document.querySelector(".hdr, header"), top = hd ? Math.max(0, hd.getBoundingClientRect().bottom) : 70;   /* straight to the 3D model */
+    window.scrollTo({top:Math.max(0, st.getBoundingClientRect().top + scrollY - top - 10), behavior:calm() ? "auto" : "smooth"}); }
 }
 $(".ds-pick").addEventListener("click", choose);
 $(".ds-more").addEventListener("click", () => { page++; go(inp.value, true); });
