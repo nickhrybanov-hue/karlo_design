@@ -17,28 +17,28 @@ const TX = {
     none:"I can't make «{q}» from plywood yet — and I won't pretend.", near:"Close to it:", ord:"Or Karlo designs it for you by hand:", ordb:"Ask for «{q}»", ordn:"New design: {q}",
     knob:"Joystick: drag along the line, arrows also work", prev:"Previous", next:"Next", no3d:"No 3D on this device — the picture is missing, the model is real.",
     all:"All builders", opened:"Opened in the builder below", ai:"Ask Karlo's AI (runs on your device)", aiw:"Karlo is thinking… {p}", aif:"The AI could not run here.", aiby:"AI",
-    alt:"Version {i}: {n}", anyl:"No ready builder for «{q}» yet — here is what Karlo makes now, with your words engraved:"},
+    alt:"Version {i}: {n}", anyl:"Karlo suggests «{q}»: 10 versions with your words:"},
   fi:{ph:"Mitä tehdään? Teelaatikko, puhelinteline…", lbl:"Mitä tehdään", go:"Luo", clr:"Tyhjennä", try:"Esimerkiksi:",
     ex:["teelaatikko", "puhelinteline", "kirahvi", "maustehylly", "lintulauta", "lautanen", "talo", "auto"],
     got:"Karlo ymmärsi: {f}", wait:"Piirretään 10 versiota…", n:"{i} / {n}", pick:"Valitse tämä", more:"10 lisää",
     none:"En vielä osaa tehdä «{q}» vanerista — enkä teeskentele.", near:"Lähellä:", ord:"Tai Karlo suunnittelee sen käsin:", ordb:"Pyydä «{q}»", ordn:"Uusi suunnitelma: {q}",
     knob:"Ohjain: vedä viivaa pitkin, myös nuolet toimivat", prev:"Edellinen", next:"Seuraava", no3d:"Tässä laitteessa ei ole 3D:tä — kuva puuttuu, malli on todellinen.",
     all:"Kaikki rakentajat", opened:"Avattu rakentajaan alla", ai:"Kysy Karlon tekoälyltä (toimii laitteellasi)", aiw:"Karlo miettii… {p}", aif:"Tekoäly ei toimi tässä.", aiby:"tekoäly",
-    alt:"Versio {i}: {n}", anyl:"Valmista rakentajaa «{q}» ei vielä ole — tässä mitä Karlo tekee nyt, sinun sanoillasi kaiverrettuna:"},
+    alt:"Versio {i}: {n}", anyl:"Karlo ehdottaa «{q}»: 10 versiota, kaiverrettuna sinun sanoillasi:"},
   ru:{ph:"Что сделаем? Коробочка для чая, подставка для телефона…", lbl:"Что сделать", go:"Создать", clr:"Очистить", try:"Например:",
     ex:["коробочка для чая", "подставка для телефона", "жираф", "полка для специй", "кормушка для птиц", "тарелка", "дом", "машина"],
     got:"Карло понял: {f}", wait:"Рисую 10 вариантов…", n:"{i} из {n}", pick:"Выбрать эту", more:"Ещё 10",
     none:"«{q}» из фанеры я пока сделать не умею — и притворяться не буду.", near:"Похоже на:", ord:"Или Карло нарисует его вручную:", ordb:"Заказать «{q}»", ordn:"Новый проект: {q}",
     knob:"Джойстик: ведите по линии, стрелки тоже работают", prev:"Назад", next:"Вперёд", no3d:"На этом устройстве нет 3D — картинки нет, но модель настоящая.",
     all:"Все конструкторы", opened:"Открыто в конструкторе ниже", ai:"Спросить ИИ Карло (работает на вашем устройстве)", aiw:"Карло думает… {p}", aif:"ИИ здесь не запустился.", aiby:"ИИ",
-    alt:"Вариант {i}: {n}", anyl:"Готового конструктора для «{q}» пока нет — вот что Карло делает уже сейчас, с вашей надписью:"},
+    alt:"Вариант {i}: {n}", anyl:"Карло предлагает «{q}»: 10 вариантов с вашей надписью:"},
   uk:{ph:"Що зробимо? Скринька для чаю, підставка для телефона…", lbl:"Що зробити", go:"Створити", clr:"Очистити", try:"Наприклад:",
     ex:["скринька для чаю", "підставка для телефона", "жираф", "полиця для спецій", "годівниця для птахів", "тарілка", "будинок", "машина"],
     got:"Карло зрозумів: {f}", wait:"Малюю 10 варіантів…", n:"{i} з {n}", pick:"Обрати цю", more:"Ще 10",
     none:"«{q}» з фанери я поки зробити не вмію — і вдавати не буду.", near:"Схоже на:", ord:"Або Карло намалює його вручну:", ordb:"Замовити «{q}»", ordn:"Новий проєкт: {q}",
     knob:"Джойстик: ведіть по лінії, стрілки теж працюють", prev:"Назад", next:"Вперед", no3d:"На цьому пристрої немає 3D — картинки немає, але модель справжня.",
     all:"Усі конструктори", opened:"Відкрито в конструкторі нижче", ai:"Запитати ШІ Карло (працює на вашому пристрої)", aiw:"Карло думає… {p}", aif:"ШІ тут не запустився.", aiby:"ШІ",
-    alt:"Варіант {i}: {n}", anyl:"Готового конструктора для «{q}» поки немає — ось що Карло робить уже зараз, з вашим написом:"}
+    alt:"Варіант {i}: {n}", anyl:"Карло пропонує «{q}»: 10 варіантів з вашим написом:"}
 };
 /* family and «for what» names for the «understood» line and the chips */
 const FN = {
