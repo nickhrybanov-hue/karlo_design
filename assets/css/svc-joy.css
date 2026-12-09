@@ -16,24 +16,11 @@
 .sj-slide b{font:500 clamp(28px,6vw,52px)/1.05 var(--fd);color:#fbefd6;letter-spacing:.005em;
   text-shadow:0 1px 0 #d7ab60,0 2px 0 #a87e3e,0 3px 1px #6e4d22,0 5px 6px rgba(0,0,0,.6),0 12px 24px rgba(0,0,0,.55),0 0 30px rgba(232,186,96,.22)}
 .sj-slide:focus-visible{outline:2px solid var(--gold);outline-offset:-6px;border-radius:18px}
-
-
-
-
-
-
-
-.sj.drag 
-
-
-
-
-
 .sj .sj-order{display:flex;width:100%;justify-content:center;margin-top:8px}
 
-.sj.picked .sj-view{position:relative;margin-top:4px;height:clamp(104px,16vw,170px)}
+.sj.picked .sj-view{animation:sjPick .5s ease-out}
 @keyframes sjPick{35%{filter:brightness(1.6)}}
-@media(prefers-reduced-motion:reduce){.sj.picked .sj-view{position:relative;margin-top:4px;height:clamp(104px,16vw,170px)}.sj-slide,}
+@media(prefers-reduced-motion:reduce){.sj.picked .sj-view{animation:none}.sj-slide,.sj-knob{transition:none}}
 
 /* joystick rail: a thin gold line with 7 notches, the knob slides along it */
 .sj-rail{position:relative;height:52px;margin:6px auto 0;max-width:560px;touch-action:none;cursor:pointer}
