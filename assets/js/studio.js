@@ -659,6 +659,11 @@ $("#stSave").addEventListener("click", () => {
   editing = d.id; $("#stSave").textContent = t("b_saved"); msg.textContent = t("saved_local"); fresh = d.id; renderWorks(); play($("#stSave"), "ok", 800);
 });
 
+/* ---------- hook for the search (studio-search.js): names of every kind/variant in all languages, and opening a variant
+   fresh (not over a saved work) with its size fitted to one sheet ---------- */
+window.STUDIO = {D, OPT, sizeKey, get kind(){ return kindNow; },
+  open(k, params){ if(!KINDS[k]) return; pick(k, params); editing = null; $("#stSave").textContent = t("b_save"); fitOne(); schedule(); }};
+
 /* ---------- my works ---------- */
 let fresh = "";                /* the work just saved: it pops in with a little star */
 function renderWorks(){
