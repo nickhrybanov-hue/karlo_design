@@ -64,6 +64,7 @@
 /* phone: picture + joystick + «Choose this one» in one screen, above the bottom dock (Production / Media Lab / Workshop) */
 @media(max-width:700px){
   .ds-res{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
+  .ds.has{min-height:calc(100svh - 40px)}   /* room to scroll the results right under the header */
   .ds-ph{aspect-ratio:auto;height:min(76vw,calc(100svh - 340px));min-height:180px;border-radius:16px}
   .ds-slide figcaption{display:grid;grid-template-columns:auto 1fr;align-items:baseline;gap:2px 10px;padding-top:7px}
   .ds-slide figcaption b{font-size:19px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

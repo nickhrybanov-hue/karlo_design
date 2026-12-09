@@ -103,7 +103,9 @@ const KDSil = (() => {
     const k = h / s.h, tr = a => { const r = []; for(let i = 0; i < a.length; i += 2) r.push([(a[i] - s.w / 2) * k, (s.h - a[i + 1]) * k]); return r; };
     let outer = tr(s.o), lost = 0;
     if(window.KDG){ const c = KDG.clean([outer], minW || 4, clamp(h / 300, .3, .6)); if(c.ring){ outer = c.ring; lost = c.lost; } }
-    const det = (s.d || []).map(tr).filter(r => r.every(p => pip(p, outer)));
+    /* smooth curves, not polygon steps: Chaikin on the details (and once more on the outline) */
+    if(window.KDG) outer = KDG.smooth(outer, 1);
+    const det = (s.d || []).map(tr).map(r => window.KDG ? KDG.smooth(r, 3) : r).filter(r => Math.abs(window.KDG ? KDG.area(r) : 1) > 1 && r.every(p => pip(p, outer)));
     return (cache[key] = {outer, det, lost, sym:symmetry(outer)});
   }
   return {load, find, get, ready:() => !!list, list:() => list || []};
@@ -309,7 +311,7 @@ function figure(o){
     const Bp = fig("B", frame([t / 2, t, 0], Z, Y), R(-nw / 2, -1, nw / 2, ym));
     const r = Math.max(b.w, 40) / 2 + 10; base = plate("C", fFlat([0, 0, 0]), circ(0, 0, r, 48));
     [A, Bp].forEach(P => [[x0 + 3, x0 + 3 + tl], [x1 - 3 - tl, x1 - 3]].forEach(([u0, u1]) => tab(P, R(u0, -t, u1, 0), base)));
-    if(det.length) A.marks.push({k:"rings", rings:det, fill:true});
+    if(det.length) A.marks.push({k:"rings", rings:det, lw:.6});
     plates.push(A, Bp);
   } else {
     const back = fig("A", fFront([0, t, -t / 2]));
@@ -327,7 +329,7 @@ function figure(o){
       plates.forEach(P => dw.forEach(([x, y]) => P.holes.push(circ(x, y, TH / 2, 12))));
     }
     const keep = det.filter(r => r.every(p => pip(p, top.outer)));
-    if(keep.length) top.marks.push({k:"rings", rings:keep, fill:true});
+    if(keep.length) top.marks.push({k:"rings", rings:keep, lw:.6});
   }
   const txt = o.text || "";
   if(txt){ const bx = bb(base.outer); base.engrave = {text:txt, x:(bx.x0 + bx.x1) / 2, y:type === "duo" ? -bx.h * .32 : -15, size:textSize(txt, bx.w * .8, 7)}; }
@@ -355,7 +357,7 @@ function panel(o){
   }
   back.holes.push(circ(0, H - fr - 7, 2.6, 18));      /* the nail */
   const top = layers[layers.length - 1], keep = det.filter(r => r.every(p => pip(p, top.outer)));
-  if(keep.length) top.marks.push({k:"rings", rings:keep, fill:true});
+  if(keep.length) top.marks.push({k:"rings", rings:keep, lw:.6});
   if(txt) back.engrave = {text:txt, x:0, y:fr + (cy - hs / 2 - fr) / 2, size:textSize(txt, wp - 2 * fr - 8, Math.min(12, (cy - hs / 2 - fr) * .55))};
   return model(plates);
 }
@@ -366,7 +368,7 @@ function tag(o){
   const c = [top[0], top[1] + 4], A = plate("A", fFront([0, 0, 0]), M.union(S, circ(c[0], c[1], 7, 32)));
   A.holes.push(circ(c[0], c[1], 2.5, 18));
   const keep = sil.det.filter(r => r.every(p => pip(p, S) && Math.hypot(p[0] - c[0], p[1] - c[1]) > 9));
-  if(keep.length) A.marks.push({k:"rings", rings:keep, fill:true});
+  if(keep.length) A.marks.push({k:"rings", rings:keep, lw:.5});
   return model([A]);
 }
 
