@@ -1,5 +1,5 @@
 /* Home page «Quick service choice» — slider + joystick rail (svc-joy.js) */
-.sec.sj{position:relative;z-index:2;padding:clamp(8px,2vw,32px) 0 clamp(28px,5vw,56px);--sjup:clamp(150px,22vw,300px)}
+.sec.sj{position:relative;z-index:2;padding:clamp(8px,2vw,32px) 0 clamp(28px,5vw,56px);--sjup:clamp(110px,16vw,240px)}
 .sj .kick{margin-bottom:8px}
 .sj .h2{font-size:clamp(28px,5vw,48px);margin:0}
 .sj .h2 em{font-style:italic;color:var(--gold)}
