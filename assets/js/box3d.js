@@ -4,6 +4,7 @@
    or close it, tap a drawer to pull it out or push it back. box.js calls BX3D.show(model, woodImage, wood). */
 import * as THREE from "./vendor/three.module.min.js";
 import {OrbitControls} from "./vendor/OrbitControls.js";
+import {makeBox, LID_MAX} from "./box3d-parts.js?v=dg1";
 
 const stage = document.getElementById("bxStage");
 const t_ = k => (window.KD ? KD.t(k) : k);
@@ -49,136 +50,20 @@ let active = false, inView = true, needs = true, model = null, root = null, size
 let lid = null, drawers = [], lidOpen = false, lidT = 0, hover = null;
 const disposables = [];
 
-/* ---------- materials ---------- */
-const texCache = new Map();
-function woodTex(img){
-  if(!img) return null;
-  if(!texCache.has(img)){
-    const tx = new THREE.Texture(img); tx.wrapS = tx.wrapT = THREE.RepeatWrapping; tx.colorSpace = THREE.SRGBColorSpace;
-    tx.repeat.set(1 / (img.naturalWidth * .11), 1 / (img.naturalHeight * .11)); tx.anisotropy = 8; tx.needsUpdate = true;
-    texCache.set(img, tx);
-  }
-  return texCache.get(img);
-}
-let M0 = null;
-function baseMats(img, walnut){
-  const map = woodTex(img);
-  return {
-    wood:new THREE.MeshStandardMaterial({map, color:map ? (walnut ? 0xb89a80 : 0xffffff) : (walnut ? 0x5b3b28 : 0xdcc39a), roughness:.82, metalness:0}),
-    edge:new THREE.MeshStandardMaterial({color:walnut ? 0x1c100a : 0x6e4526, roughness:.95, metalness:0})
-  };
-}
-/* the engraved face of a part: wood, then the burnt pattern / letters, painted into its own texture */
-function engraved(pt, list, img, walnut){
-  const k = Math.max(2, Math.min(8, 1536 / Math.max(pt.w, pt.h))), c = document.createElement("canvas");
-  c.width = Math.ceil(pt.w * k); c.height = Math.ceil(pt.h * k);
-  const x = c.getContext("2d"); x.scale(k, k);
-  x.fillStyle = walnut ? "#5b3b28" : "#dcc39a"; x.fillRect(0, 0, pt.w, pt.h);
-  if(img){ const pat = x.createPattern(img, "repeat"); if(pat.setTransform) pat.setTransform(new DOMMatrix().scale(.11)); x.fillStyle = pat; x.fillRect(0, 0, pt.w, pt.h); }
-  if(walnut){ x.globalCompositeOperation = "multiply"; x.fillStyle = "#b89a80"; x.fillRect(0, 0, pt.w, pt.h); x.globalCompositeOperation = "source-over"; }
-  list.forEach(([d, rule]) => {
-    if(!d) return; const P = new Path2D(d);
-    x.save(); x.shadowColor = walnut ? "rgba(0,0,0,.55)" : "rgba(110,55,15,.5)"; x.shadowBlur = .7 * k;
-    x.fillStyle = walnut ? "rgba(10,4,1,.95)" : "rgba(58,28,8,.86)"; x.fill(P, rule); x.restore();
-    x.save(); x.globalCompositeOperation = "multiply"; x.fillStyle = walnut ? "rgba(40,20,10,.5)" : "rgba(90,50,20,.3)"; x.fill(P, rule); x.restore();
-  });
-  const tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace; tx.flipY = false; tx.anisotropy = 8;
-  tx.repeat.set(1 / pt.w, 1 / pt.h);
-  disposables.push(tx);
-  return new THREE.MeshStandardMaterial({map:tx, roughness:.82, metalness:0});
-}
-
-/* ---------- parts ---------- */
-const X = [1, 0, 0], Y = [0, 1, 0], Z = [0, 0, 1], nY = [0, -1, 0], nZ = [0, 0, -1];
-const V2 = ([x, y]) => new THREE.Vector2(x, y);
-function geometry(pt, cache, t){
-  if(cache.has(pt)) return cache.get(pt);
-  const sh = new THREE.Shape(pt.pts.map(V2));
-  (pt.holes || []).forEach(h => sh.holes.push(new THREE.Path(h.map(V2))));
-  if(pt.hole){ const [hx, hy, r] = pt.hole, h = new THREE.Path(); h.absarc(hx, hy, r, 0, Math.PI * 2, true); sh.holes.push(h); }
-  const g = new THREE.ExtrudeGeometry(sh, {depth:t, bevelEnabled:false, curveSegments:24});
-  /* ExtrudeGeometry puts both caps in group 0: split it, so the outer and the inner face can differ */
-  const [caps, sides] = g.groups, half = caps.count / 2;
-  g.clearGroups(); g.addGroup(0, half, 0); g.addGroup(half, half, 2); g.addGroup(sides.start, sides.count, 1);
-  cache.set(pt, g); disposables.push(g);
-  return g;
-}
-/* a part lies in its own (u, v) plane, y down like the cut file; O = corner in box mm, U / V = where u / v point, N = thickness */
-function slab(parent, ctx, pt, O, U, V, N, face){
-  const {mats, cache, t} = ctx;
-  const cap = face ? face.mat : mats.wood, inner = mats.wood;
-  const mesh = new THREE.Mesh(geometry(pt, cache, t), face && face.outer === "top" ? [inner, mats.edge, cap] : [cap, mats.edge, inner]);
-  mesh.matrixAutoUpdate = false;
-  mesh.matrix.set(U[0], V[0], N[0], O[0], U[1], V[1], N[1], O[1], U[2], V[2], N[2], O[2], 0, 0, 0, 1);
-  mesh.castShadow = mesh.receiveShadow = true; mesh.userData.tag = TAG; mesh.userData.eng = ENG; mesh.userData.m0 = mesh.material; ENG = "";
-  parent.add(mesh);
-  return mesh;
-}
-/* a lid or a drawer has its own copies of the materials, so it can glow alone */
-function own(ctx){
-  const m = {wood:ctx.mats.wood.clone(), edge:ctx.mats.edge.clone()};
-  disposables.push(m.wood, m.edge);
-  return Object.assign({}, ctx, {mats:m});
-}
-const glowMats = g => { const out = []; g.traverse(o => { if(o.isMesh) (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => { if(!out.includes(m)) out.push(m); }); }); return out; };
-
-let TAG = "", ENG = "";
+/* ---------- the parts: box3d-parts.js (shared with the design search) ---------- */
 function build(M, img, wood){
   if(root){ scene.remove(root); }
   selMats.forEach(m => m.dispose()); selMats.clear();
   disposables.splice(0).forEach(d => d.dispose());
-  const {p, parts} = M, walnut = wood === "walnut", t = p.t;
-  const mats = baseMats(img, walnut); disposables.push(mats.wood, mats.edge);
-  const ctx = {mats, cache:new Map(), t};
-  const face = (pt, list, outer) => list.some(([d]) => d) ? {mat:engraved(pt, list, img, walnut), outer} : null;
-  /* a wall that can carry the text: a turned-over part (pt.mir) starts at the far end of U and runs back */
-  const put = (parent, c, f, O, U, V, N, outer) => {
-    const pt = M.fp[f], e = M.eng[f];
-    if(pt.mir){ O = O.map((v, i) => v + pt.w * U[i]); U = U.map(v => -v); }
-    ENG = f; return slab(parent, c, pt, O, U, V, N, face(pt, [[e.pat, "evenodd"], [e.text]], outer));
-  };
-  root = new THREE.Group(); root.matrixAutoUpdate = false;
-  root.matrix.set(1, 0, 0, -p.W / 2, 0, 0, 1, 0, 0, -1, 0, p.D / 2, 0, 0, 0, 1);   /* box mm (x right, y back, z up) → scene */
-  lid = null; drawers = [];
-  if(p.type === "chest"){
-    const {W, D, H, Wd, Dd, Hd, c, hr} = p;
-    TAG = "top"; put(root, ctx, "lid", [0, D, H - t], X, nY, Z, "top");
-    TAG = "bottom"; put(root, ctx, "bottom", [0, D, 0], X, nY, Z, "bottom");
-    TAG = "back"; put(root, ctx, "back", [0, D - t, H], X, nZ, Y, "top");
-    TAG = "sideL"; put(root, ctx, "left", [0, 0, H], Y, nZ, X, "bottom"); TAG = "sideR"; put(root, ctx, "right", [W - t, 0, H], Y, nZ, X, "top");
-    TAG = "shelf"; parts.shelves.forEach(s => slab(root, ctx, s, [0, 0, s.z - t], X, Y, Z));
-    TAG = "rail"; parts.rails.forEach(r => slab(root, ctx, r, [r.x - t / 2, 2, r.z + hr], Y, nZ, X));
-    const top = parts.drawers.length - 1, Xl = t + c;
-    parts.drawers.forEach((d, i) => {
-      const g = new THREE.Group(), o = own(ctx), z = d.z; TAG = "drawer";
-      if(i === top) put(g, o, "front", [Xl, 0, z + Hd], X, nZ, Y, "bottom"); else slab(g, o, d.front, [Xl, 0, z + Hd], X, nZ, Y);
-      slab(g, o, d.back, [Xl, Dd - t, z + Hd], X, nZ, Y);
-      slab(g, o, d.side, [Xl, 0, z + Hd], Y, nZ, X); slab(g, o, d.side, [Xl + Wd - t, 0, z + Hd], Y, nZ, X);
-      slab(g, o, d.bottom, [Xl, 0, z], X, Y, Z);
-      if(p.hdl){ TAG = "handle"; const h = p.hdl; slab(g, o, h, [Xl + (Wd - h.w) / 2, -h.Hh, z + Hd - p.hv - t / 2], X, Y, Z); TAG = "drawer"; }
-      const prev = model && model.p.type === "chest" ? drawerState[i] : null;
-      const st = prev || {open:false, v:0};
-      g.userData = {act:"dr", i, st, mats:glowMats(g), max:Dd * .55, at:[Xl + Wd / 2, 0, z + Hd * .55]};
-      g.position.y = -st.v * g.userData.max;
-      root.add(g); drawers.push(g);
-    });
-    drawerState = drawers.map(g => g.userData.st);
-  }else{
-    const {W, D, H, Hf, Hb, Dl, c, m, ya, za, hd} = p, cl = .2;
-    TAG = "bottom"; put(root, ctx, "bottom", [0, 0, 0], X, Y, Z, "bottom");
-    TAG = "front"; put(root, ctx, "front", [0, 0, Hf], X, nZ, Y, "bottom");
-    TAG = "back"; put(root, ctx, "back", [0, D - t, Hb], X, nZ, Y, "top");
-    TAG = "sideL"; put(root, ctx, "left", [0, 0, H], Y, nZ, X, "bottom"); TAG = "sideR"; put(root, ctx, "right", [W - t, 0, H], Y, nZ, X, "top");
-    parts.divs.forEach(d => (TAG = "d" + d.dir) === "dv"
-      ? slab(root, ctx, d, [t + d.at - t / 2, t + cl, t + hd], Y, nZ, X)
-      : slab(root, ctx, d, [t + cl, t + d.at - t / 2, t + hd], X, nZ, Y));
-    TAG = "lid"; lid = new THREE.Group(); lid.position.set(0, ya, za);     /* the hinge axis */
-    const lo = own(ctx); put(lid, lo, "lid", [c, Dl - ya, H - m - t - za], X, nY, Z, "top");
-    if(p.hdl){ TAG = "handle"; const h = p.hdl; slab(lid, lo, h, [(W - h.w) / 2, p.hf - t / 2 - ya, H - m + h.Hh - za], X, nZ, Y); }
-    lid.userData = {act:"lid", mats:glowMats(lid), at:[W / 2, (Dl - ya) / 2 - Dl / 2, -t / 2]};
-    lid.rotation.x = -lidT * LID_MAX;
-    root.add(lid);
-  }
+  const B = makeBox(M, img, wood); disposables.push(...B.disposables);
+  root = B.root; lid = B.lid; drawers = B.drawers;
+  drawers.forEach((g, i) => {
+    const prev = model && model.p.type === "chest" ? drawerState[i] : null;
+    const st = prev || {open:false, v:0};
+    g.userData.st = st; g.position.y = -st.v * g.userData.max;
+  });
+  drawerState = drawers.map(g => g.userData.st);
+  if(lid) lid.rotation.x = -lidT * LID_MAX;
   scene.add(root);
   root.updateMatrixWorld(true);
   applySel();
@@ -198,7 +83,6 @@ function applySel(){
   needs = true;
 }
 const VIEWS = {lid:[.3, .62], front:[.32, 1.22], back:[Math.PI - .32, 1.22], right:[1.25, 1.2], left:[-1.25, 1.2], bottom:[.4, 2.42]};
-const LID_MAX = THREE.MathUtils.degToRad(104);
 
 /* ---------- camera ---------- */
 function frame(p, keepDir){

@@ -153,6 +153,8 @@ ty_liner:"Лайнер",ty_sea:"Гідроплан",ty_glider:"Планер",ty_
 sy_spiral:"Спіраль",sy_pine:"Сосна",sy_modern:"Модерн",sy_hearts:"Сердечка",sy_garland:"Гірлянда",sy_candles:"Свічки",sy_deer:"Олені"}
 };
 Object.keys(D3).forEach(l => { if(D[l]) Object.assign(D[l], D3[l]); });
+/* texts of kits added by other scripts (design-gen.js: window.STUDIO_DICT, loaded before this file) */
+if(window.STUDIO_DICT) Object.keys(window.STUDIO_DICT).forEach(l => { if(D[l]) Object.assign(D[l], window.STUDIO_DICT[l]); });
 KD.page(D);
 const t = k => KD.t(k), esc = KD.esc;
 const fill = (s, o) => s.replace(/\{(\w+)\}/g, (_, k) => o[k] !== undefined ? o[k] : "");
@@ -316,7 +318,7 @@ const KINDS = STM.KINDS;
 for(const k in KINDS) if(KINDS[k].ply) KINDS[k].ply = ["3"];
 /* a field label can be kind-specific: o_<kind>_<field> (the house «style» is not the tree «ornaments») */
 const kLab = (tr, k) => { const key = "o_" + kindNow + "_" + k, v = tr(key); return v && v !== key ? v : tr("o_" + k); };
-const OPT = {scene:"sc_", wood:"wd_", wheel:"wd_", light:"lt_", type:"ty_", wheels:"wh_", rims:"rm_", style:"sy_", ply:"pl_"};
+const OPT = Object.assign({scene:"sc_", wood:"wd_", wheel:"wd_", light:"lt_", type:"ty_", wheels:"wh_", rims:"rm_", style:"sy_", ply:"pl_"}, window.STUDIO_OPT || {});   /* + chip prefixes of kits from other scripts (design-gen.js) */
 function controls(){
   const K = KINDS[kindNow], box = $("#stCtl");
   box.innerHTML = Object.keys(K).map(k => {
@@ -410,6 +412,7 @@ function marksSvg(marks, tr, rot){
     const fill = k.fill ? `fill="#000" stroke="none"` : `fill="none" stroke="#000" stroke-width="${k.lw || .8}"`;
     if(k.k === "line") return `<polyline points="${P(k.pts)}" fill="none" stroke="#000" stroke-width="${k.lw || .8}"/>`;
     if(k.k === "poly") return `<polygon points="${P(k.pts)}" ${fill}/>`;
+    if(k.k === "rings") return `<path d="${k.rings.map(r => "M" + P(r).replace(/ /g, "L") + "Z").join("")}" fill-rule="evenodd" ${fill}/>`;
     if(k.k === "circle" || k.k === "shield"){ const [[x, y]] = tr([[k.x, k.y]]); return `<circle cx="${x.toFixed(2)}" cy="${y.toFixed(2)}" r="${k.r.toFixed(2)}" ${fill}/>`; }
     if(k.k === "rect" && rot) return `<polygon points="${P([[k.x, k.y], [k.x + k.w, k.y], [k.x + k.w, k.y + k.h], [k.x, k.y + k.h]])}" ${fill}/>`;
     if(k.k === "rect"){ const [[x, y]] = tr([[k.x, k.y + k.h]]); return `<rect x="${x.toFixed(2)}" y="${y.toFixed(2)}" width="${k.w.toFixed(2)}" height="${k.h.toFixed(2)}" rx="${(k.r || 0).toFixed(2)}" ${fill}/>`; }
@@ -455,6 +458,7 @@ function dxfFile(m){
       (q.p.marks || []).forEach(k => {
         if(k.k === "line") poly(tr(k.pts), "ENGRAVE", false);
         else if(k.k === "poly") poly(tr(k.pts), "ENGRAVE", true);
+        else if(k.k === "rings") k.rings.forEach(r => poly(tr(r), "ENGRAVE", true));
         else if(k.k === "circle" || k.k === "shield"){ const [[x, y]] = tr([[k.x, k.y]]); out.push("0", "CIRCLE", "8", "ENGRAVE", "10", n(x), "20", n(y), "30", "0", "40", n(k.r)); }
         else if(k.k === "rect") poly(tr([[k.x, k.y], [k.x + k.w, k.y], [k.x + k.w, k.y + k.h], [k.x, k.y + k.h]]), "ENGRAVE", true);
         else if(k.k === "text"){ const [[x, y]] = tr([[k.x, k.y]]); out.push("0", "TEXT", "8", "ENGRAVE", "10", n(x), "20", n(y), "30", "0", "40", n(k.size * .7), "1", String(k.text), "50", ang, "72", "1", "73", "2", "11", n(x), "21", n(y), "31", "0"); }
@@ -664,7 +668,10 @@ $("#stSave").addEventListener("click", () => {
 /* ---------- hook for the search (studio-search.js): names of every kind/variant in all languages, and opening a variant
    fresh (not over a saved work) with its size fitted to one sheet ---------- */
 window.STUDIO = {D, OPT, sizeKey, get kind(){ return kindNow; },
-  open(k, params){ if(!KINDS[k]) return; pick(k, params); editing = null; $("#stSave").textContent = t("b_save"); fitOne(); schedule(); }};
+  open(k, params){ if(!KINDS[k]) return; pick(k, params); editing = null; $("#stSave").textContent = t("b_save"); fitOne(); schedule(); },
+  /* the full builder with exactly these params (the design search: the size the person saw on the picture is kept) */
+  openExact(k, params){ if(!KINDS[k]) return; pick(k, params); editing = null; $("#stSave").textContent = t("b_save"); applyLim(); controls(); schedule(); },
+  refresh(){ if(model) schedule(); }};
 
 /* ---------- my works ---------- */
 let fresh = "";                /* the work just saved: it pops in with a little star */

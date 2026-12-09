@@ -1,0 +1,63 @@
+/* «My workshop» design search (design-search.js): the field, 10 rendered versions in a slider, the joystick rail, «Choose this one».
+   The field and chips reuse studio-search.css, the rail and knob svc-joy.css. */
+.ds{max-width:900px;margin:clamp(16px,3vw,30px) 0 0}
+.ds .ss-box{padding-right:6px}
+.ds-go{flex:none;min-height:48px;padding:0 20px;margin-left:4px;border:0;border-radius:999px;background:var(--gold);color:#1a120a;cursor:pointer;
+  font:600 13px/1 var(--fb);letter-spacing:.12em;text-transform:uppercase}
+.ds-go:hover{filter:brightness(1.08)}
+.ds-go:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.ds.has .ds-try{display:none}
+.ds-msg{margin:12px 2px 0;min-height:1.4em;color:var(--mut);font-size:14px;line-height:1.4}
+.ds-res{margin-top:8px}
+.ds-view{position:relative;margin:0 -4px}
+.ds-track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding:0 7%;outline:0}
+.ds-track::-webkit-scrollbar{display:none}
+.ds-slide{flex:0 0 86%;scroll-snap-align:center;margin:0 1.5%;opacity:.35;transform:scale(.94);transition:opacity .35s,transform .35s;cursor:pointer}
+.ds-slide.on{opacity:1;transform:none;cursor:default}
+.ds-ph{position:relative;aspect-ratio:4/3;border-radius:18px;overflow:hidden;background:radial-gradient(circle at 50% 42%,#f3eadb,#d8c6a9 70%,#bea585);
+  box-shadow:0 18px 40px rgba(0,0,0,.45),inset 0 0 0 1px rgba(255,255,255,.06)}
+.ds-ph::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.45) 50%,transparent 70%);background-size:220% 100%;animation:dsShim 1.3s linear infinite}
+.ds-ph.on::after,.ds-ph.fail::after{display:none}
+.ds-ph.fail::before{content:attr(data-msg);position:absolute;inset:auto 14px 14px;color:#5a4128;font-size:13px;line-height:1.35}
+.ds-ph img{display:block;width:100%;height:100%;object-fit:cover}
+.ds-ph.on img{animation:dsIn .5s var(--ease,ease) both}
+.ds-slide figcaption{display:flex;flex-direction:column;gap:3px;padding:10px 4px 0}
+.ds-slide figcaption i{font:700 11px/1 var(--fb);font-style:normal;letter-spacing:.2em;color:var(--gold)}
+.ds-slide figcaption i s{text-decoration:none;color:rgba(236,214,170,.45)}
+.ds-slide figcaption b{font:500 clamp(21px,3.4vw,30px)/1.1 var(--fd);color:#fbefd6}
+.ds-slide figcaption span{font-size:13px;line-height:1.4;color:var(--mut)}
+.ds-joy{margin-top:2px}
+.ds-joy .sj-rail{max-width:620px}
+.ds-acts{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px 18px;margin-top:4px}
+.ds-acts .btn{min-height:48px}
+.ds-more{min-height:44px;background:none;border:0;cursor:pointer;color:var(--gold);font:600 12px/1.2 var(--fb);letter-spacing:.12em;text-transform:uppercase}
+.ds-more:hover{text-decoration:underline;text-underline-offset:4px}
+.ds-more:focus-visible{outline:2px solid var(--gold);outline-offset:2px;border-radius:6px}
+.ds-none{margin-top:14px;padding:18px 20px;border:1px dashed var(--line2);border-radius:18px;background:rgba(255,255,255,.02)}
+.ds-h{margin:0 0 8px;color:var(--ww);font-size:16px;line-height:1.45}
+.ds-ai{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:12px 0;color:var(--mut);font-size:14px}
+.ds-res.in .ds-slide.on{animation:dsIn .5s var(--ease,ease) both}
+@keyframes dsShim{from{background-position:120% 0}to{background-position:-120% 0}}
+@keyframes dsIn{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.ds-ph::after{animation:none;opacity:.5}.ds-slide{transition:none}.ds-ph.on img,.ds-res.in .ds-slide.on{animation:none}}
+/* the studio page around it: only search and create */
+.st-make.ds-off{display:none}
+.st-hero .lead{display:none}
+@media(max-width:700px){
+  .st-hero{padding-top:calc(var(--hdr,64px) + 8px)!important;padding-bottom:12px!important}
+  .st-hero .kick{margin-bottom:4px}
+  .st-hero .h2{font-size:30px;margin:0}
+  .ds{margin-top:10px}
+  .ds .ss-box{min-height:54px}
+  .ds .ss-box input{height:52px;font-size:18px}
+  .ds .ss-i{margin-left:14px}
+  .ds-go{min-height:44px;padding:0 14px}
+  .ds-slide{flex-basis:90%;margin:0 1%}
+  .ds-track{padding:0 4%}
+  .ds-slide figcaption{padding-top:8px}
+  .ds-slide figcaption b{font-size:21px}
+  .ds-slide figcaption span{font-size:12px}
+}
+@media(min-width:701px){.ds-slide{flex-basis:min(72%,600px)}.ds-track{padding:0 calc((100% - min(72%,600px)) / 2 - 1.5%)}}
+@media(max-width:700px){.ds-acts{justify-content:flex-start;padding-right:64px}}
+.ds-ord{justify-content:center;margin-top:12px}

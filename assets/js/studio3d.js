@@ -43,8 +43,10 @@ controls.autoRotate = true; controls.autoRotateSpeed = .7;
 controls.addEventListener("start", () => { controls.autoRotate = false; wake(); });
 
 /* ---------- plywood: the birch photo (walnut = the same grain, stained), burnt edges with the ply layers ---------- */
-const birch = new Image(); let birchOK = false;
-birch.onload = () => { birchOK = true; Object.values(mats).forEach(m => m.dispose()); for(const k in mats) delete mats[k]; for(const k in faceTex) delete faceTex[k]; if(current) show(current.model, Object.assign({}, current.look, {keepCam:true})); };
+const birch = new Image(); let birchOK = false, woodReady = null;
+const woodP = new Promise(r => { woodReady = r; });
+birch.onerror = () => woodReady();
+birch.onload = () => { woodReady(); birchOK = true; Object.values(mats).forEach(m => m.dispose()); for(const k in mats) delete mats[k]; for(const k in faceTex) delete faceTex[k]; if(current) show(current.model, Object.assign({}, current.look, {keepCam:true})); };
 birch.src = "assets/img/birch.webp";
 const MM = .11;                                   /* mm per photo pixel */
 const TONE = {birch:null, walnut:"rgba(70,36,14,.62)"};
@@ -93,6 +95,7 @@ function drawMarks(g, marks, X, Y, k){
   marks.forEach(m => {
     g.lineWidth = Math.max(.7, (m.lw || .55) * 1.45) * k; g.lineCap = "round"; g.lineJoin = "round";
     if(m.k === "line" || m.k === "poly"){ g.beginPath(); m.pts.forEach(([x, y], i) => i ? g.lineTo(X(x), Y(y)) : g.moveTo(X(x), Y(y))); if(m.k === "poly") g.closePath(); m.fill ? g.fill() : g.stroke(); }
+    else if(m.k === "rings"){ g.beginPath(); m.rings.forEach(r => { r.forEach(([x, y], i) => i ? g.lineTo(X(x), Y(y)) : g.moveTo(X(x), Y(y))); g.closePath(); }); m.fill ? g.fill("evenodd") : g.stroke(); }   /* a picture: several rings, even-odd */
     else if(m.k === "circle"){ g.beginPath(); g.arc(X(m.x), Y(m.y), m.r * k, 0, Math.PI * 2); m.fill ? g.fill() : g.stroke(); }
     else if(m.k === "rect"){
       const r = Math.min(m.r || 0, m.w / 2, m.h / 2) * k, x = X(m.x), y = Y(m.y + m.h), w = m.w * k, h = m.h * k;
@@ -267,7 +270,27 @@ new IntersectionObserver(es => { visible = es[0].isIntersecting; if(visible) wak
 document.addEventListener("visibilitychange", wake);
 resize();
 
+/* the model as a plain group of meshes (no moving parts, no scene): the design search renders it with its own renderer.
+   ST3D.meshes(model, look) → THREE.Group; ST3D.drop(group) frees what it owns; ST3D.wood = a promise: the birch photo is in */
+function meshes(model, look){
+  const g = new THREE.Group();
+  model.parts.forEach(p => {
+    const kind = p.mat === "wheel" ? look.wheel || "walnut" : p.mat === "wood2" ? (look.wood === "birch" ? "walnut" : "birch") : look.wood || "birch";
+    const glow = p.mat === "glow" && look.lit ? model.light && model.light.color : 0;
+    const mesh = new THREE.Mesh(extrude(p), [faceMat(kind, glow), edgeMat(p.t), markedMat(p, kind, glow)]);
+    mesh.castShadow = true; mesh.receiveShadow = true;
+    mesh.position.set(...p.pos); if(p.rot) mesh.rotation.set(p.rot[0], p.rot[1], p.rot[2], p.rotOrder || "XYZ");
+    g.add(mesh);
+  });
+  return g;
+}
+function drop(g){
+  g.traverse(o => { if(o.geometry) o.geometry.dispose();
+    (Array.isArray(o.material) ? o.material : o.material ? [o.material] : []).forEach(m => { if(m.userData.own){ m.map && m.map.dispose(); m.dispose(); } }); });
+}
+
 window.ST3D = {
+  meshes, drop, wood:woodP,
   show, setLight, get lightOn(){ return lightOn; },
   /* open or close every moving part at once (doors, hatch, ladder); wheels keep their own state */
   openAll(on){ for(const k in pivots) if(!pivots[k].spin) pivots[k].on = on; wake(); },

@@ -1,0 +1,288 @@
+/* Karlo_design — «My workshop»: type what to make → 10 real versions as product photos → «Choose this one» → the editor.
+   KDI (design-intents.js) understands the request, KDV (design-variants.js, design-gen.js) makes 10 versions, KDR
+   (design-render.js) renders each from its real model. The ten are a slider: swipe, or the joystick rail with 10 notches
+   (as on the home page, svc-joy.css), tick + vibration. A box opens in box.html with its whole state (#s=…), a kit opens in
+   the studio builder below (window.STUDIO.openExact). Nothing found → an honest message, the nearest families and, where the
+   browser can, Karlo's AI (design-ai.js, runs on the visitor's device). URLs: ?q=коробочка+для+чая, #make=car&type=taxi. */
+(() => {
+"use strict";
+const host = document.getElementById("ss");
+if(!host || !window.KD || !window.KDI || !window.KDV) return;
+const $ = (s, r = host) => r.querySelector(s), $$ = (s, r = host) => Array.from(r.querySelectorAll(s));
+const esc = KD.esc, calm = () => KD.reduce.matches, L = () => KD.lang;
+const TX = {
+  en:{ph:"What shall we make? A tea box, a phone stand…", lbl:"What to make", go:"Create", clr:"Clear", try:"For example:",
+    ex:["tea box", "phone stand", "giraffe", "spice shelf", "bird feeder", "plate", "house", "car"],
+    got:"Karlo understood: {f}", wait:"Drawing 10 versions…", n:"{i} of {n}", pick:"Choose this one", more:"10 more",
+    none:"I can't make «{q}» from plywood yet — and I won't pretend.", near:"Close to it:", ord:"Or Karlo designs it for you by hand:", ordb:"Ask for «{q}»", ordn:"New design: {q}",
+    knob:"Joystick: drag along the line, arrows also work", prev:"Previous", next:"Next", no3d:"No 3D on this device — the picture is missing, the model is real.",
+    all:"All builders", opened:"Opened in the builder below", ai:"Ask Karlo's AI (runs on your device)", aiw:"Karlo is thinking… {p}", aif:"The AI could not run here.", aiby:"AI",
+    alt:"Version {i}: {n}", anyl:"No ready builder for «{q}» yet — here is what Karlo makes now, with your words engraved:"},
+  fi:{ph:"Mitä tehdään? Teelaatikko, puhelinteline…", lbl:"Mitä tehdään", go:"Luo", clr:"Tyhjennä", try:"Esimerkiksi:",
+    ex:["teelaatikko", "puhelinteline", "kirahvi", "maustehylly", "lintulauta", "lautanen", "talo", "auto"],
+    got:"Karlo ymmärsi: {f}", wait:"Piirretään 10 versiota…", n:"{i} / {n}", pick:"Valitse tämä", more:"10 lisää",
+    none:"En vielä osaa tehdä «{q}» vanerista — enkä teeskentele.", near:"Lähellä:", ord:"Tai Karlo suunnittelee sen käsin:", ordb:"Pyydä «{q}»", ordn:"Uusi suunnitelma: {q}",
+    knob:"Ohjain: vedä viivaa pitkin, myös nuolet toimivat", prev:"Edellinen", next:"Seuraava", no3d:"Tässä laitteessa ei ole 3D:tä — kuva puuttuu, malli on todellinen.",
+    all:"Kaikki rakentajat", opened:"Avattu rakentajaan alla", ai:"Kysy Karlon tekoälyltä (toimii laitteellasi)", aiw:"Karlo miettii… {p}", aif:"Tekoäly ei toimi tässä.", aiby:"tekoäly",
+    alt:"Versio {i}: {n}", anyl:"Valmista rakentajaa «{q}» ei vielä ole — tässä mitä Karlo tekee nyt, sinun sanoillasi kaiverrettuna:"},
+  ru:{ph:"Что сделаем? Коробочка для чая, подставка для телефона…", lbl:"Что сделать", go:"Создать", clr:"Очистить", try:"Например:",
+    ex:["коробочка для чая", "подставка для телефона", "жираф", "полка для специй", "кормушка для птиц", "тарелка", "дом", "машина"],
+    got:"Карло понял: {f}", wait:"Рисую 10 вариантов…", n:"{i} из {n}", pick:"Выбрать эту", more:"Ещё 10",
+    none:"«{q}» из фанеры я пока сделать не умею — и притворяться не буду.", near:"Похоже на:", ord:"Или Карло нарисует его вручную:", ordb:"Заказать «{q}»", ordn:"Новый проект: {q}",
+    knob:"Джойстик: ведите по линии, стрелки тоже работают", prev:"Назад", next:"Вперёд", no3d:"На этом устройстве нет 3D — картинки нет, но модель настоящая.",
+    all:"Все конструкторы", opened:"Открыто в конструкторе ниже", ai:"Спросить ИИ Карло (работает на вашем устройстве)", aiw:"Карло думает… {p}", aif:"ИИ здесь не запустился.", aiby:"ИИ",
+    alt:"Вариант {i}: {n}", anyl:"Готового конструктора для «{q}» пока нет — вот что Карло делает уже сейчас, с вашей надписью:"},
+  uk:{ph:"Що зробимо? Скринька для чаю, підставка для телефона…", lbl:"Що зробити", go:"Створити", clr:"Очистити", try:"Наприклад:",
+    ex:["скринька для чаю", "підставка для телефона", "жираф", "полиця для спецій", "годівниця для птахів", "тарілка", "будинок", "машина"],
+    got:"Карло зрозумів: {f}", wait:"Малюю 10 варіантів…", n:"{i} з {n}", pick:"Обрати цю", more:"Ще 10",
+    none:"«{q}» з фанери я поки зробити не вмію — і вдавати не буду.", near:"Схоже на:", ord:"Або Карло намалює його вручну:", ordb:"Замовити «{q}»", ordn:"Новий проєкт: {q}",
+    knob:"Джойстик: ведіть по лінії, стрілки теж працюють", prev:"Назад", next:"Вперед", no3d:"На цьому пристрої немає 3D — картинки немає, але модель справжня.",
+    all:"Усі конструктори", opened:"Відкрито в конструкторі нижче", ai:"Запитати ШІ Карло (працює на вашому пристрої)", aiw:"Карло думає… {p}", aif:"ШІ тут не запустився.", aiby:"ШІ",
+    alt:"Варіант {i}: {n}", anyl:"Готового конструктора для «{q}» поки немає — ось що Карло робить уже зараз, з вашим написом:"}
+};
+/* family and «for what» names for the «understood» line and the chips */
+const FN = {
+  box:["Box", "Rasia", "Коробочка", "Коробочка"], chest:["Chest of drawers", "Lipasto", "Комод", "Комод"], caddy:["Desk organiser", "Järjestelijä", "Органайзер", "Органайзер"],
+  stand:["Stand", "Teline", "Подставка", "Підставка"], shelf:["Shelf", "Hylly", "Полка", "Полиця"], feeder:["Bird feeder", "Lintulauta", "Кормушка", "Годівниця"],
+  tray:["Plate / tray", "Lautanen / tarjotin", "Тарелка / поднос", "Тарілка / піднос"], figure:["Figure", "Hahmo", "Фигурка", "Фігурка"],
+  house:["Little house", "Talo", "Домик", "Будиночок"], car:["Car", "Auto", "Машина", "Машина"], moto:["Motorcycle", "Moottoripyörä", "Мотоцикл", "Мотоцикл"],
+  bike:["Bicycle", "Polkupyörä", "Велосипед", "Велосипед"], plane:["Airplane", "Lentokone", "Самолёт", "Літак"], dino:["Dinosaur", "Dinosaurus", "Динозавр", "Динозавр"],
+  tree:["Christmas tree", "Joulukuusi", "Ёлка", "Ялинка"], lamp:["Night light", "Yövalo", "Ночник", "Нічник"]
+};
+const ON = {tea:["for tea", "teelle", "для чая", "для чаю"], jewel:["for jewellery", "koruille", "для украшений", "для прикрас"], pencil:["for pencils", "kynille", "для карандашей", "для олівців"],
+  spice:["for spices", "mausteille", "для специй", "для спецій"], phone:["for a phone", "puhelimelle", "для телефона", "для телефона"], tablet:["for a tablet", "tabletille", "для планшета", "для планшета"],
+  book:["for a book", "kirjalle", "для книги", "для книги"], plate:["for a plate", "lautaselle", "для тарелки", "для тарілки"], photo:["for a photo", "kuvalle", "для фото", "для фото"],
+  remote:["for remotes", "kaukosäätimille", "для пультов", "для пультів"], cards:["for cards", "korteille", "для карт", "для карт"], cutlery:["for cutlery", "aterimille", "для приборов", "для приборів"],
+  cosmetics:["for cosmetics", "kosmetiikalle", "для косметики", "для косметики"], bird:["for birds", "linnuille", "для птиц", "для птахів"], cup:["for a cup", "mukille", "под кружку", "під кружку"],
+  keys:["for keys", "avaimille", "для ключей", "для ключів"], money:["for money", "rahoille", "для денег", "для грошей"], sew:["for sewing", "ompelutarvikkeille", "для рукоделия", "для рукоділля"]};
+const li = () => ["en", "fi", "ru", "uk"].indexOf(L());
+const tx = k => (TX[L()] || TX.en)[k];
+const fill = (s, o) => s.replace(/\{(\w+)\}/g, (_, k) => o[k] !== undefined ? o[k] : "");
+const loc = o => o ? (o[L()] || o.en || "") : "";
+
+/* ---------- markup ---------- */
+host.classList.add("ds");
+host.innerHTML = `<form class="ss-f ds-f" role="search" novalidate>
+  <label class="ss-l" for="dsQ"></label>
+  <div class="ss-box"><svg class="ss-i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>
+    <input id="dsQ" type="search" name="q" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" maxlength="80">
+    <button type="button" class="ss-x" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <button type="submit" class="ds-go"></button></div></form>
+  <div class="ss-try ds-try"></div>
+  <p class="ds-msg" aria-live="polite"></p>
+  <div class="ds-res" hidden>
+    <div class="ds-view"><div class="ds-track" tabindex="-1"></div></div>
+    <div class="ds-joy sj"><div class="sj-rail"><div class="sj-notches" aria-hidden="true"></div><button type="button" class="sj-knob" role="slider" aria-valuemin="1"></button></div></div>
+    <div class="ds-acts"><button type="button" class="btn pri ds-pick"><span></span><span class="ar"></span></button><button type="button" class="lnk ds-more"></button></div>
+    <p class="ss-ord ds-ord" hidden></p>
+  </div>
+  <div class="ds-none" hidden></div>`;
+const inp = $("#dsQ"), xb = $(".ss-x"), res = $(".ds-res"), track = $(".ds-track"), msg = $(".ds-msg"), none = $(".ds-none");
+const rail = $(".sj-rail"), knob = $(".sj-knob"), notches = $(".sj-notches"), joy = $(".ds-joy");
+const make = document.getElementById("make"), works = document.getElementById("works");
+
+/* the studio page around the search: the students' block waits elsewhere; the builder shows when something is opened */
+const cab = document.getElementById("cab"); if(cab) cab.hidden = true;
+const showMake = on => { if(make) make.classList.toggle("ds-off", !on); };
+if(!/make=/.test(location.hash)) showMake(false);
+document.addEventListener("click", e => { if(e.target.closest("#stWorks [data-open]")) showMake(true); }, true);
+if(works){ const wl = document.getElementById("stWorks"), upd = () => { works.hidden = !wl.children.length; }; upd(); new MutationObserver(upd).observe(wl, {childList:true}); }
+
+/* ---------- state ---------- */
+let I = null, V = [], cur = 0, page = 0, run = 0;
+const N = () => V.length;
+
+function texts(){
+  inp.placeholder = tx("ph"); $(".ss-l").textContent = tx("lbl"); xb.setAttribute("aria-label", tx("clr")); $(".ds-go").textContent = tx("go");
+  $(".ds-try").innerHTML = `<span>${esc(tx("try"))}</span>` + tx("ex").map(q => `<button type="button" class="ss-chip" data-q="${esc(q)}">${esc(q)}</button>`).join("")
+    + (make ? `<button type="button" class="ss-chip ds-all">${esc(tx("all"))}</button>` : "");
+  $(".ds-pick span").textContent = tx("pick"); $(".ds-more").textContent = tx("more");
+  knob.setAttribute("aria-label", tx("knob"));
+}
+
+/* ---------- search ---------- */
+async function go(q, keepPage){
+  q = (q || "").trim(); const my = ++run;
+  setUrl(q);
+  if(KDI.norm(q).length < 2){ res.hidden = true; none.hidden = true; msg.textContent = ""; host.classList.remove("has"); return; }
+  host.classList.add("has");
+  if(!keepPage) page = 0;
+  msg.textContent = tx("wait");
+  if(window.KDSil && KDSil.load) await KDSil.load().catch(() => {});
+  const r = await KDI.parse(q);
+  if(my !== run) return;
+  if(!r.fam) Object.assign(r, {fam:"any", go:"mix"});   /* never «nothing»: ten things the workshop makes now, with the request engraved */
+  show(Object.assign(r, {lang:L()}), my);
+}
+function understood(r){
+  if(r.fam === "any") return fill(tx("anyl"), {q:r.q});
+  const f = (FN[r.fam] || [r.fam])[li()] + (r.obj && ON[r.obj] ? " · " + ON[r.obj][li()] : "") + (r.sil && r.sil.length && r.fam !== "box" ? " · " + r.sil.slice(0, 3).map(s => s.e).join(" ") : "");
+  return fill(tx("got"), {f}) + (r.by === "ai" ? ` · ${tx("aiby")}` : "");
+}
+function show(r, my){
+  I = r; V = KDV.make(r, page);
+  if(!V.length){ nothing(r.q, Object.assign(r, {near:KDI.near(r.toks || [])})); return; }
+  none.hidden = true; res.hidden = false;
+  const od = $(".ds-ord"); od.hidden = r.fam !== "any";
+  if(!od.hidden) od.innerHTML = `${esc(tx("ord"))} <button type="button" class="btn" data-order="studio-search" data-svc="${esc(r.q)}" data-svcl="${esc(fill(tx("ordn"), {q:r.q}))}">${esc(fill(tx("ordb"), {q:r.q}))}</button>`
+    + (window.KDAI && KDAI.can() ? ` <button type="button" class="btn ds-aib">${esc(tx("ai"))}</button><span class="ds-aiw" aria-live="polite"></span>` : "");
+  msg.textContent = understood(r);
+  cur = 0;
+  track.innerHTML = V.map((v, i) => `<figure class="ds-slide${i ? "" : " on"}" data-i="${i}">
+    <div class="ds-ph"><img alt="${esc(fill(tx("alt"), {i:i + 1, n:loc(v.name)}))}" hidden></div>
+    <figcaption><i>${String(i + 1).padStart(2, "0")} <s>/ ${String(N()).padStart(2, "0")}</s></i><b>${esc(loc(v.name))}</b><span>${v.specs.map(s => esc(loc(s))).join(" · ")}</span></figcaption></figure>`).join("");
+  notches.innerHTML = V.map((v, i) => `<i style="left:${pos(i) * 100}%"></i>`).join("");
+  knob.setAttribute("aria-valuemax", N());
+  mark(); requestAnimationFrame(() => to(0, true));
+  if(!calm()){ res.classList.remove("in"); void res.offsetWidth; res.classList.add("in"); }
+  paintAll(my);
+}
+async function paintAll(my){
+  if(!window.KDR){ await new Promise(r => { document.addEventListener("kdr:ready", r, {once:true}); setTimeout(r, 4000); }); }
+  /* the slide in view first, then the others in order */
+  const order = V.map((v, i) => i).sort((a, b) => Math.abs(a - cur) - Math.abs(b - cur));
+  for(const i of order){
+    if(my !== run) return;
+    const fig = track.children[i]; if(!fig) continue;
+    const img = $("img", fig), ph = $(".ds-ph", fig);
+    if(!window.KDR || !KDR.ok){ ph.classList.add("fail"); ph.dataset.msg = tx("no3d"); continue; }
+    try{
+      const url = await KDR.render(V[i], {w:800, h:600});
+      if(my !== run) return;
+      img.src = url; img.hidden = false; ph.classList.add("on");
+    }catch(e){ ph.classList.add("fail"); ph.dataset.msg = tx("no3d"); }
+  }
+}
+function nothing(q, r){
+  res.hidden = true; none.hidden = false; V = [];
+  msg.textContent = "";
+  const near = (r.near || []).filter(id => FN[id]);
+  const ai = window.KDAI && KDAI.can();
+  none.innerHTML = `<p class="ds-h"><b>${esc(fill(tx("none"), {q}))}</b></p>`
+    + (near.length ? `<p class="ss-also"><span>${esc(tx("near"))}</span>${near.map(id => `<button type="button" class="ss-chip" data-q="${esc(FN[id][li()])}">${esc(FN[id][li()])}</button>`).join("")}</p>` : "")
+    + (ai ? `<p class="ds-ai"><button type="button" class="btn ds-aib">${esc(tx("ai"))}</button><span class="ds-aiw" aria-live="polite"></span></p>` : "")
+    + `<p class="ss-ord">${esc(tx("ord"))} <button type="button" class="btn pri" data-order="studio-search" data-svc="${esc(q)}" data-svcl="${esc(fill(tx("ordn"), {q}))}">${esc(fill(tx("ordb"), {q}))}</button></p>`;
+  if(ai && r.submit) askAI(q);
+}
+async function askAI(q){
+  const b = $(".ds-aib"), w = $(".ds-aiw"); if(!b) return;
+  b.disabled = true; const my = run;
+  try{
+    const r = await KDAI.ask(q, p => { if(w) w.textContent = fill(tx("aiw"), {p}); });
+    if(my !== run) return;
+    if(r && r.fam && KDI.ready(r.fam)){ show(Object.assign(r, {q, lang:L(), by:"ai"}), my); return; }
+    if(w) w.textContent = tx("aif");
+  }catch(e){ if(w) w.textContent = tx("aif"); }
+  b.disabled = false;
+}
+
+/* ---------- slider + joystick (like the home page services) ---------- */
+const pos = i => N() > 1 ? .04 + .92 * i / (N() - 1) : .5;
+let drag = false, quiet = false, qT = 0;
+function knobAt(p){ const w = rail.clientWidth - knob.offsetWidth; knob.style.transform = `translateX(${(p - .04) / .92 * w}px)`; }
+function mark(){
+  $$(".ds-slide", track).forEach(b => b.classList.toggle("on", +b.dataset.i === cur));
+  $$("i", notches).forEach((el, i) => el.classList.toggle("on", i === cur));
+  knob.setAttribute("aria-valuenow", cur + 1); knob.setAttribute("aria-valuetext", V[cur] ? `${cur + 1} / ${N()} · ${loc(V[cur].name)}` : "");
+  if(!drag) knobAt(pos(cur));
+}
+const slideX = i => { const s = track.children[i]; return s ? s.offsetLeft - (track.clientWidth - s.offsetWidth) / 2 : 0; };
+function to(i, instant){
+  i = Math.max(0, Math.min(N() - 1, i)); const ch = i !== cur; cur = i; mark();
+  quiet = true; clearTimeout(qT); qT = setTimeout(() => { quiet = false; }, instant ? 50 : 450);
+  track.scrollTo({left:slideX(i), behavior:instant || calm() ? "auto" : "smooth"});
+  if(ch) tick(i);
+}
+track.addEventListener("scroll", () => { if(quiet) return;
+  let b = 0, bd = 1e9; for(let i = 0; i < N(); i++){ const d = Math.abs(slideX(i) - track.scrollLeft); if(d < bd){ bd = d; b = i; } }
+  if(b !== cur){ cur = b; mark(); tick(b); }
+}, {passive:true});
+track.addEventListener("click", e => { const f = e.target.closest(".ds-slide"); if(f && +f.dataset.i !== cur) to(+f.dataset.i); });
+function railAt(e){ const r = rail.getBoundingClientRect(), k = knob.offsetWidth;
+  const p = Math.max(0, Math.min(1, (e.clientX - r.left - k / 2) / (r.width - k)));
+  knobAt(.04 + .92 * p); const i = Math.round(p * (N() - 1)); if(i !== cur) to(i); }
+rail.addEventListener("pointerdown", e => { if(N() < 2) return; e.preventDefault(); drag = true; rail.setPointerCapture(e.pointerId); joy.classList.add("drag"); railAt(e); });
+rail.addEventListener("pointermove", e => { if(drag) railAt(e); });
+const up = () => { if(!drag) return; drag = false; joy.classList.remove("drag"); knobAt(pos(cur)); };
+rail.addEventListener("pointerup", up); rail.addEventListener("pointercancel", up);
+knob.addEventListener("keydown", e => {
+  const m = {ArrowRight:1, ArrowUp:1, ArrowLeft:-1, ArrowDown:-1}[e.key];
+  if(m){ e.preventDefault(); to(cur + m); }
+  else if(e.key === "Home"){ e.preventDefault(); to(0); } else if(e.key === "End"){ e.preventDefault(); to(N() - 1); }
+  else if(e.key === "Enter"){ e.preventDefault(); choose(); }
+});
+let ac = null, hap = null;
+function tick(i, big){
+  try{ if(!ac){ const C = window.AudioContext || window.webkitAudioContext; if(C) ac = new C(); }
+    if(ac){ if(ac.state !== "running") ac.resume();
+      const o = ac.createOscillator(), g = ac.createGain(), n = ac.currentTime;
+      o.type = "triangle"; o.frequency.value = (big ? 330 : 520) * Math.pow(2, i / 12);
+      g.gain.setValueAtTime(.0001, n); g.gain.exponentialRampToValueAtTime(big ? .2 : .09, n + .005); g.gain.exponentialRampToValueAtTime(.0001, n + (big ? .35 : .08));
+      o.connect(g); g.connect(ac.destination); o.start(n); o.stop(n + .4); }
+  }catch(e){}
+  try{ if(navigator.vibrate){ navigator.vibrate(big ? 30 : 10); return; }
+    if(!matchMedia("(pointer:coarse)").matches) return;
+    if(!hap){ hap = document.createElement("label"); hap.setAttribute("aria-hidden", "true");
+      hap.style.cssText = "position:fixed;left:-99px;top:0;width:1px;height:1px;overflow:hidden;opacity:0";
+      hap.innerHTML = '<input type="checkbox" switch tabindex="-1">'; document.body.appendChild(hap); }
+    hap.click();
+  }catch(e){}
+}
+
+/* ---------- «Choose this one» → the editor ---------- */
+const b64 = s => { const u = new TextEncoder().encode(s); let b = ""; u.forEach(c => { b += String.fromCharCode(c); }); return btoa(b).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); };
+function choose(){
+  const v = V[cur]; if(!v) return;
+  tick(cur, true);
+  if(v.go === "box"){
+    const href = "box.html#s=" + b64(JSON.stringify({s:v.state, hide:v.hide, q:inp.value.trim(), name:loc(v.name)}));
+    if(KD.leave) KD.leave(href); else location.href = href;
+    return;
+  }
+  if(!window.STUDIO) return;
+  showMake(true);
+  (STUDIO.openExact || STUDIO.open)(v.kind, Object.assign({}, v.params));
+  history.replaceState(history.state, "", location.pathname + location.search + "#make=" + encodeURIComponent(v.kind));
+  msg.textContent = understood(I) + " · " + tx("opened");
+  make.scrollIntoView({behavior:calm() ? "auto" : "smooth"});
+}
+$(".ds-pick").addEventListener("click", choose);
+$(".ds-more").addEventListener("click", () => { page++; go(inp.value, true); });
+
+/* ---------- field, chips, URL ---------- */
+function setUrl(q){
+  const u = new URL(location.href);
+  if(q) u.searchParams.set("q", q); else u.searchParams.delete("q");
+  if(u.href !== location.href) history.replaceState(history.state, "", u);
+}
+inp.addEventListener("input", () => { xb.hidden = !inp.value; });
+$(".ds-f").addEventListener("submit", e => { e.preventDefault(); inp.blur(); submit(inp.value); });
+async function submit(q){
+  await go(q);
+  if(!res.hidden && !calm()) res.scrollIntoView({behavior:"smooth", block:"nearest"});
+  if(I && I.fam === "any" && window.KDAI && KDAI.can()) askAI(q.trim());
+}
+xb.addEventListener("click", () => { inp.value = ""; xb.hidden = true; go(""); inp.focus(); });
+host.addEventListener("click", e => {
+  const c = e.target.closest("[data-q]");
+  if(c){ inp.value = c.dataset.q; xb.hidden = false; submit(c.dataset.q); return; }
+  if(e.target.closest(".ds-all")){ showMake(true); make.scrollIntoView({behavior:calm() ? "auto" : "smooth"}); return; }
+  if(e.target.closest(".ds-aib")){ askAI(inp.value.trim()); return; }
+  if(e.target.closest("[data-order]")){ const v = inp.value.trim(); setTimeout(() => { const d = document.querySelector("#rq [name=desc]"); if(d && !d.value) d.value = v; }, 60); }
+});
+addEventListener("resize", () => { if(N()) to(cur, true); });
+KD.onLang(() => { texts(); if(I && V.length){ const keep = cur; show(Object.assign(I, {lang:L()}), run); to(keep, true); } else if(!none.hidden) go(inp.value); });
+
+/* ---------- start: ?q=…, old builder links #make=car&type=taxi ---------- */
+texts();
+const q0 = new URL(location.href).searchParams.get("q") || "";
+if(q0){ inp.value = q0; xb.hidden = false; go(q0); }
+const h = new URLSearchParams(location.hash.slice(1)), mk = h.get("make");
+if(mk && window.STM && STM.KINDS[mk] && window.STUDIO){
+  showMake(true);
+  const K = STM.KINDS[mk], f = ["type", "style", "scene"].find(x => Array.isArray(K[x]) && K[x].includes(h.get(x)));
+  if(f) STUDIO.open(mk, {[f]:h.get(f)}); else if(STUDIO.kind !== mk) STUDIO.open(mk, {});
+  requestAnimationFrame(() => make.scrollIntoView());
+}
+window.KDS = {go, choose, get versions(){ return V; }, get cur(){ return cur; }, to};
+})();
