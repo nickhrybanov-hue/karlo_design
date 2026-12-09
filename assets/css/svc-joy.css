@@ -8,7 +8,7 @@
 .sj-labs{position:absolute;inset:0;pointer-events:none}
 .sj-n{position:absolute;transform:translate(-50%,-50%) translateY(-22px);font:700 12px/1 var(--fb);letter-spacing:.12em;color:rgba(236,214,170,.75);transition:color .2s,transform .2s}
 .sj-n.on{color:var(--gold);transform:translate(-50%,-50%) translateY(-26px) scale(1.25)}
-.sj-knob{position:absolute;left:50%;top:50%;width:clamp(64px,19%,84px);aspect-ratio:1;border-radius:50%;border:1px solid rgba(232,186,96,.7);cursor:grab;
+.sj-knob{position:absolute;left:50%;top:50%;width:clamp(46px,19%,84px);aspect-ratio:1;border-radius:50%;border:1px solid rgba(232,186,96,.7);cursor:grab;
   transform:translate(-50%,-50%);touch-action:none;
   background:radial-gradient(circle at 38% 32%,#f3d394,#b8873f 45%,#5a3a17 100%);
   box-shadow:0 0 0 8px rgba(212,168,92,.08),0 0 0 9px rgba(212,168,92,.25),0 10px 30px rgba(0,0,0,.6),0 0 28px rgba(232,186,96,.35)}
@@ -28,3 +28,34 @@
 .sj.picked .sj-stage{animation:sjPick .6s ease-out}
 @keyframes sjPick{0%{filter:brightness(1)}35%{filter:brightness(1.6)}100%{filter:brightness(1)}}
 @media(prefers-reduced-motion:reduce){.sj.picked .sj-stage{animation:none}.sj-n,.sj-list button{transition:none}}
+/* compact: right under the hero, the whole choice fits one phone screen */
+.sec.sj{padding:clamp(28px,5vw,64px) 0}
+.sj .kick{margin-bottom:10px}
+.sj .h2{font-size:clamp(30px,5vw,52px);margin:0}
+.sj .lead{margin:8px 0 0;font-size:14px}
+.sj-box{margin-top:14px;gap:10px;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);align-items:center}
+.sj-stage{width:100%}
+.sj-n{font-size:10px;transform:translate(-50%,-50%) translateY(-15px)}
+.sj-n.on{transform:translate(-50%,-50%) translateY(-18px) scale(1.25)}
+.sj-list button{min-height:44px;padding:6px 8px;gap:10px;font-size:clamp(15px,2vw,24px);line-height:1.15}
+.sj-list i{font-size:10px;min-width:16px}
+.sj-sel{margin-top:8px;font-size:13px;text-align:left;padding-left:8px}
+@media(min-width:900px){.sj-box{grid-template-columns:minmax(300px,420px) 1fr;gap:48px}.sj-n{font-size:12px}.sj-list button{min-height:52px}}
+/* phones: joystick on top, the services as a 2-column grid of chips under it */
+@media(max-width:899px){
+  .sj-box{grid-template-columns:1fr;gap:6px}
+  .sj-stage{width:min(82vw,320px)}
+  .sj-list{display:grid;grid-template-columns:1fr 1fr;gap:6px;border:0}
+  .sj-list li{border:0;margin:0;padding:0}
+  .sj-list li::before{display:none}
+  .sj-list button{height:100%;align-items:center;border:1px solid rgba(212,168,92,.22);border-radius:12px;padding:8px 10px;font:500 14px/1.2 var(--fb)}
+  .sj-list button.on{border-color:var(--gold)}
+  .sj-sel{text-align:center;padding:0}
+}
+@media(max-width:899px){
+  .sj .lead{display:none}
+  .sj .h2{font-size:clamp(26px,7.4vw,34px)}
+  .sj .kick{margin-bottom:6px}
+  .sj-stage{width:min(64vw,250px)}
+  .sj-list button{min-height:48px;padding:6px 10px;font-size:13.5px}
+}
