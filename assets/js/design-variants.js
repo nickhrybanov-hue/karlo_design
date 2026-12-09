@@ -133,9 +133,18 @@ function kits(I, r, page){
   });
 }
 
+/* engraving text that fits n characters: whole words only (never «настенный де»); a lone long word is left out */
+function fitText(q, n){
+  if(q.length <= n) return q;
+  const ws = q.split(" ").filter(Boolean); let s = "";
+  for(const w of ws){ const t = s ? s + " " + w : w; if(t.length > n) break; s = t; }
+  if(s && s.length >= 3) return s;
+  return ws.filter(w => w.length <= n).sort((a, b) => b.length - a.length)[0] || "";
+}
+
 /* ---------- anything else: never «nothing» — ten things the workshop can make now, personalised with the request ---------- */
 function any(I, r, page){
-  const q = String(I.q || "").trim().replace(/\s+/g, " "), word = q.slice(0, 24), short = q.slice(0, 12);
+  const q = String(I.q || "").trim().replace(/\s+/g, " "), word = fitText(q, 24), short = fitText(q, 12);
   const out = [];
   const box = (st, nm) => { const s = KDBox.state(st); out.push({go:"box", state:s, hide:["type", "div"], name:nm,
     specs:[s.type === "chest" ? S_DR(s.drawers) : S_LID, S_DIM(s.W, s.D, s.H)].concat(s.text ? [S_TEXT(s.text)] : []), key:"box:" + JSON.stringify(s)}); };

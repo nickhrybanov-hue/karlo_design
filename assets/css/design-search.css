@@ -61,3 +61,14 @@
 @media(min-width:701px){.ds-slide{flex-basis:min(72%,600px)}.ds-track{padding:0 calc((100% - min(72%,600px)) / 2 - 1.5%)}}
 @media(max-width:700px){.ds-acts{justify-content:flex-start;padding-right:64px}}
 .ds-ord{justify-content:center;margin-top:12px}
+/* phone: picture + joystick + «Choose this one» in one screen, above the bottom dock (Production / Media Lab / Workshop) */
+@media(max-width:700px){
+  .ds-res{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
+  .ds-ph{aspect-ratio:auto;height:min(76vw,calc(100svh - 340px));min-height:180px;border-radius:16px}
+  .ds-slide figcaption{display:grid;grid-template-columns:auto 1fr;align-items:baseline;gap:2px 10px;padding-top:7px}
+  .ds-slide figcaption b{font-size:19px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ds-slide figcaption span{grid-column:1/-1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ds-joy .sj-rail{height:46px;margin-top:2px}
+  .ds-acts{margin-top:0;gap:4px 12px}
+  .ds-acts .btn{min-height:46px}
+}

@@ -259,7 +259,12 @@ inp.addEventListener("input", () => { xb.hidden = !inp.value; });
 $(".ds-f").addEventListener("submit", e => { e.preventDefault(); inp.blur(); submit(inp.value); });
 async function submit(q){
   await go(q);
-  if(!res.hidden && !calm()) res.scrollIntoView({behavior:"smooth", block:"nearest"});
+  if(!res.hidden) requestAnimationFrame(() => {
+    /* phone: the results start right under the header, so picture + joystick + «Choose» fit above the bottom dock */
+    if(matchMedia("(max-width:700px)").matches){ const h = document.querySelector(".hdr, header"), top = h ? Math.max(0, h.getBoundingClientRect().bottom) : 80;
+      window.scrollTo({top:Math.max(0, res.getBoundingClientRect().top + scrollY - top - 6), behavior:calm() ? "auto" : "smooth"}); }
+    else res.scrollIntoView({behavior:calm() ? "auto" : "smooth", block:"nearest"});
+  });
   if(I && I.fam === "any" && window.KDAI && KDAI.can()) askAI(q.trim());
 }
 xb.addEventListener("click", () => { inp.value = ""; xb.hidden = true; go(""); inp.focus(); });
