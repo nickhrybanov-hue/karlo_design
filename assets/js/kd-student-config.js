@@ -1,0 +1,18 @@
+/* Karlo_design — the student's cabinet settings (studio.html · «My workshop»).
+   THE ONLY PLACE for these numbers: change them here, nothing else needs to change.
+   - levels: the medallions in order; stars = works needed to fill that medallion
+     (a medallion opens when every star of the one before it is lit).
+   - price: the class piece and each extra 300×300 sheet of 3 mm plywood (used from stage 3: the parent's confirmation).
+   - colors: the plywood base of each medallion (L1 turquoise, as asked). */
+window.KD_STUDENT_CFG = {
+  levels: [
+    {id: "L1", stars: 7, base: "#2fa3a0"},
+    {id: "L2", stars: 9, base: "#3f7fc4"},
+    {id: "L3", stars: 11, base: "#5aa05a"},
+    {id: "L4", stars: 13, base: "#b8574a"},
+    {id: "L5", stars: 15, base: "#c9a23a"}
+  ],
+  price: {base: 15, sheet: 2, currency: "€"},
+  /* where the data lives in this browser (prototype). A server can replace KDStudent.store later (see kd-student.js). */
+  storageKey: "kd_student_v1"
+};
