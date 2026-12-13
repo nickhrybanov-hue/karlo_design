@@ -46,6 +46,10 @@ uk:{sc_t:"Мій кабінет",sc_note:"Зберігається в цьому
   sc_size:"Розмір",sc_sheets:"Фанера",sc_sheet_n:"аркушів 300×300: {n}",sc_done:"Готово",sc_saved:"Збережено",
   sc_e_big:"Не вдалося прочитати це фото. Спробуй інше.",sc_e_full:"Пам'ять браузера заповнена: фото не збереглося.",sc_demo:"Приклад даних (демо)"}
 };
+Object.assign(D.en, {sc_name_ph:"Write your name", sc_edit:"Change the name", sc_ready:"Done"});
+Object.assign(D.fi, {sc_name_ph:"Kirjoita nimesi", sc_edit:"Muuta nimeä", sc_ready:"Valmis"});
+Object.assign(D.ru, {sc_name_ph:"Напиши своё имя", sc_edit:"Изменить имя", sc_ready:"Готово"});
+Object.assign(D.uk, {sc_name_ph:"Напиши своє ім'я", sc_edit:"Змінити ім'я", sc_ready:"Готово"});
 window.STUDIO_DICT = window.STUDIO_DICT || {};
 Object.keys(D).forEach(l => { window.STUDIO_DICT[l] = Object.assign(window.STUDIO_DICT[l] || {}, D[l]); });
 
@@ -95,7 +99,8 @@ function medal(L){
     const a = -Math.PI / 2 + i * Math.PI * 2 / L.stars, x = Math.cos(a) * 70, y = Math.sin(a) * 70, on = i < L.lit;
     slots.push(`<g class="sc-st${on ? " on" : ""}"><polygon class="sc-cell" points="${star(x, y, 12.5, 5.6)}"/>${on ? `<polygon class="sc-lit" points="${star(x, y, 10, 4.4)}" style="--d:${(i * .06).toFixed(2)}s"/>` : ""}</g>`);
   }
-  const lab = fill(t("sc_med_alt"), {l:L.id, n:L.lit, m:L.stars});
+  const lab = fill(t("sc_med_alt"), {l:L.id, n:L.lit, m:L.stars}) + ". " + (!L.open ? t("sc_lock") : L.full ? t("sc_full") : "");
+  const lock = t("sc_lock").split(" "), h = Math.ceil(lock.length / 2);
   return `<svg viewBox="-100 -100 200 200" role="img" aria-label="${esc(lab)}"><defs>
     <radialGradient id="${id}p" cx="-.25" cy="-.35" r="1.15"><stop offset="0" stop-color="${L.base}" stop-opacity=".78"/><stop offset=".75" stop-color="${L.base}"/><stop offset="1" stop-color="#1c2a2a"/></radialGradient>
     <pattern id="${id}g" width="200" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(-8)"><path d="M0 3c40-2 80 2 120 0s60 1 80 0" fill="none" stroke="#000" stroke-opacity=".09" stroke-width="1.2"/></pattern>
@@ -106,7 +111,8 @@ function medal(L){
     <circle r="96" fill="#1a1410"/><circle r="94" fill="url(#${id}p)"/><circle r="94" fill="url(#${id}g)"/>
     <circle r="94" fill="none" stroke="#2b1a0e" stroke-width="2.2"/><circle cy="-86" r="3.6" fill="#120d09"/>
     <circle r="49" fill="#2b1a0e"/><circle r="47" fill="url(#${id}w)"/><circle r="47" fill="url(#${id}v)"/>
-    <text y="-4" text-anchor="middle" class="sc-ml">${esc(L.id)}</text><text y="19" text-anchor="middle" class="sc-ms">${esc(t("sc_karlo"))}</text>
+    <text y="-4" text-anchor="middle" class="sc-ml">${esc(L.id)}</text>${L.open ? `<text y="19" text-anchor="middle" class="sc-ms">${esc(t("sc_karlo"))}</text>`
+      : `<text y="14" text-anchor="middle" class="sc-ms sc-mx">${esc(lock.slice(0, h).join(" "))}</text><text y="25" text-anchor="middle" class="sc-ms sc-mx">${esc(lock.slice(h).join(" "))}</text>`}
     ${slots.join("")}
     <g clip-path="url(#${id}c)" aria-hidden="true"><g transform="rotate(22)"><rect class="sc-sheen" x="-30" y="-130" width="44" height="260" fill="url(#${id}s)"/></g></g></svg>`;
 }
@@ -117,14 +123,16 @@ function build(){
   host.innerHTML = `<div class="sc-head"><h2 class="st-h" id="scT" data-i18n="sc_t"></h2>${DEMO ? `<span class="sc-demo" data-i18n="sc_demo"></span>` : ""}</div>
   <article class="sc-prof">
     <div class="sc-ava"><div class="sc-pic" id="scPic"></div>
-      <label class="sc-pbtn"><input type="file" accept="image/*" id="scPhoto" hidden><span id="scPhotoL"></span></label></div>
+      <label class="sc-pbtn" id="scPhotoB"><input type="file" accept="image/*" id="scPhoto" class="sc-file"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.6"/></svg></label></div>
     <div class="sc-who">
-      <p class="sc-sn" aria-live="polite"><b id="scStars">0</b> <span>★</span> <span id="scStarsW"></span></p>
-      <div class="sc-names">
-        <label class="st-f"><span data-i18n="sc_first"></span><input id="scFirst" maxlength="40" autocomplete="given-name" data-i18n-attr="placeholder:sc_first_ph"></label>
-        <label class="st-f"><span data-i18n="sc_last"></span><input id="scLast" maxlength="40" autocomplete="family-name" data-i18n-attr="placeholder:sc_last_ph"></label>
-      </div>
-      <small class="note sc-note"><span data-i18n="sc_note"></span> <span class="sc-ok" id="scOk" hidden data-i18n="sc_saved"></span></small>
+      <p class="sc-sn" aria-live="polite"><b id="scStars">0</b><span>★</span></p>
+      <button type="button" class="sc-name" id="scName"></button>
+      <form class="sc-names" id="scNames" hidden novalidate>
+        <input id="scFirst" maxlength="40" autocomplete="given-name" data-i18n-attr="placeholder:sc_first_ph;aria-label:sc_first">
+        <input id="scLast" maxlength="40" autocomplete="family-name" data-i18n-attr="placeholder:sc_last_ph;aria-label:sc_last">
+        <button type="submit" class="sc-ready" data-i18n="sc_ready"></button>
+      </form>
+      <span class="sc-ok" id="scOk" hidden data-i18n="sc_saved"></span>
       <p class="err" id="scErr" role="alert"></p>
     </div>
   </article>
@@ -140,6 +148,8 @@ function build(){
     S.profile[id === "scFirst" ? "first" : "last"] = e.target.value.trim().slice(0, 40);
     clearTimeout(tm); tm = setTimeout(() => { if(save()) flash(); }, 350);
   }));
+  $("#scName").addEventListener("click", () => names(true));
+  $("#scNames").addEventListener("submit", e => { e.preventDefault(); names(false); });
   $("#scPhoto").addEventListener("change", async e => {
     const f = e.target.files[0]; e.target.value = ""; if(!f) return;
     try{
@@ -151,6 +161,11 @@ function build(){
   });
   return true;
 }
+/* the name is shown in a script hand; tapping it opens the two fields */
+function names(open){
+  $("#scNames").hidden = !open; $("#scName").hidden = open;
+  if(open) $("#scFirst").focus(); else render();
+}
 function save(){ return store.save(S); }
 function err(s){ const e = $("#scErr"); if(e) e.textContent = s; }
 function flash(){ const o = $("#scOk"); if(!o) return; o.hidden = false; clearTimeout(flash.t); flash.t = setTimeout(() => { o.hidden = true; }, 1600); }
@@ -159,13 +174,15 @@ function render(){
   if(!root && !build()) return;
   applyTexts(root);
   const P = progress();
-  $("#scStars").textContent = P.stars; $("#scStarsW").textContent = t("sc_stars");
+  $("#scStars").textContent = P.stars;
+  $("#me .sc-sn").setAttribute("aria-label", P.stars + " " + t("sc_stars"));
+  const full = [S.profile.first, S.profile.last].filter(Boolean).join(" "), nb = $("#scName");
+  nb.textContent = full || t("sc_name_ph"); nb.classList.toggle("empty", !full); nb.title = t("sc_edit");
   const pic = $("#scPic"), nm = (S.profile.first || "?").slice(0, 1).toUpperCase();
   pic.innerHTML = S.profile.photo ? `<img src="${esc(S.profile.photo)}" alt="">` : `<span aria-hidden="true">${esc(nm === "?" ? "★" : nm)}</span>`;
-  $("#scPhotoL").textContent = t(S.profile.photo ? "sc_photo_new" : "sc_photo_add");
+  $("#scPhotoB").title = t(S.profile.photo ? "sc_photo_new" : "sc_photo_add"); $("#scPhoto").setAttribute("aria-label", $("#scPhotoB").title);
   $("#scMeds").innerHTML = P.levels.map(L => `<li class="sc-med${L.open ? "" : " lock"}${L.full ? " full" : ""}">
-    <div class="sc-mi">${medal(L)}</div>
-    <b>${esc(L.id)}</b><small>${esc(!L.open ? t("sc_lock") : L.full ? t("sc_full") : fill(t("sc_prog"), {n:L.lit, m:L.stars}))}</small></li>`).join("");
+    <div class="sc-mi">${medal(L)}</div></li>`).join("");
   const done = P.done.slice().sort((a, b) => (b.done || 0) - (a.done || 0));
   $("#scFeed").innerHTML = done.map(w => `<li class="sc-work">
     <div class="sc-wimg">${w.photo ? `<img src="${esc(w.photo)}" alt="" loading="lazy" decoding="async">` : ""}</div>
