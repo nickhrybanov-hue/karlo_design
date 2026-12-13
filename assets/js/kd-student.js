@@ -74,11 +74,15 @@ function progress(){
   const levels = CFG.levels.map((L, i) => {
     const lit = Math.max(0, Math.min(L.stars, left));
     left -= lit;
-    return {id:L.id, n:i + 1, stars:L.stars, base:L.base, lit, open:false, full:lit === L.stars};
+    return {id:L.id, n:i + 1, stars:L.stars, base:L.base, lit, open:false, full:lit === L.stars, next:-1};
   });
   /* a medallion is open from the start (L1) or when the one before it is full */
   levels.forEach((L, i) => { L.open = i === 0 || levels[i - 1].full; });
-  return {stars:done.length, done, levels};
+  /* an active task (paid, not finished yet) makes the next free star blink */
+  const tasks = S.works.filter(w => w && w.status === "task");
+  const cur = levels.find(L => L.open && !L.full);
+  if(cur && tasks.length) cur.next = cur.lit;
+  return {stars:done.length, done, levels, tasks, level:cur || levels[levels.length - 1]};
 }
 
 /* ---------- view ---------- */
@@ -97,7 +101,7 @@ function medal(L){
   const id = "scm" + L.n, slots = [];
   for(let i = 0; i < L.stars; i++){
     const a = -Math.PI / 2 + i * Math.PI * 2 / L.stars, x = Math.cos(a) * 70, y = Math.sin(a) * 70, on = i < L.lit;
-    slots.push(`<g class="sc-st${on ? " on" : ""}"><polygon class="sc-cell" points="${star(x, y, 12.5, 5.6)}"/>${on ? `<polygon class="sc-lit" points="${star(x, y, 10, 4.4)}" style="--d:${(i * .06).toFixed(2)}s"/>` : ""}</g>`);
+    slots.push(`<g class="sc-st${on ? " on" : ""}${i === L.next ? " next" : ""}"><polygon class="sc-cell" points="${star(x, y, 12.5, 5.6)}"/>${on ? `<polygon class="sc-lit" points="${star(x, y, 10, 4.4)}" style="--d:${(i * .06).toFixed(2)}s"/>` : ""}</g>`);
   }
   const lab = fill(t("sc_med_alt"), {l:L.id, n:L.lit, m:L.stars}) + ". " + (!L.open ? t("sc_lock") : L.full ? t("sc_full") : "");
   const lock = t("sc_lock").split(" "), h = Math.ceil(lock.length / 2);
@@ -136,8 +140,10 @@ function build(){
       <p class="err" id="scErr" role="alert"></p>
     </div>
   </article>
+  <div class="sc-actions" id="scActions"></div>
   <h3 class="st-h3 sc-h" data-i18n="sc_med_t"></h3>
   <ol class="sc-meds" id="scMeds"></ol>
+  <section class="sc-tasks" id="scTasks" aria-live="polite"></section>
   <h3 class="st-h3 sc-h" data-i18n="sc_feed_t"></h3>
   <ol class="sc-feed" id="scFeed"></ol>
   <p class="note sc-empty" id="scEmpty" data-i18n="sc_feed_empty"></p>`;
@@ -190,6 +196,8 @@ function render(){
     <dl>${(w.specs || []).map(([k, v]) => `<div><dt>${esc(/^sc_/.test(k) ? t(k) : k)}</dt><dd>${esc(v)}</dd></div>`).join("")}${w.sheets ? `<div><dt>${esc(t("sc_sheets"))}</dt><dd>${esc(fill(t("sc_sheet_n"), {n:w.sheets}))}</dd></div>` : ""}</dl></div></li>`).join("");
   $("#scEmpty").hidden = done.length > 0;
   pill(P);
+  /* other cabinet scripts (kd-student-make.js, kd-student-parent.js) draw their parts on this */
+  document.dispatchEvent(new CustomEvent("kd:student", {detail:P}));
 }
 /* a short way in at the top of the page: photo, «My cabinet», the stars and the current level → scrolls to the cabinet */
 function pill(P){
