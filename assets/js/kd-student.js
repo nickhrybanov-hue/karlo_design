@@ -253,6 +253,6 @@ function demo(){
 
 window.KDStudent = {cfg:CFG, store, progress, state:() => S, render,
   /* for the next stages: change the data, then save and show it everywhere at once */
-  update(fn){ fn(S); const ok = save(); render(); return ok; }};
+  update(fn){ const was = JSON.stringify(S); fn(S); const ok = save(); if(!ok) S = JSON.parse(was); render(); return ok; }};
 document.addEventListener("DOMContentLoaded", () => { render(); if(window.KD && KD.onLang) KD.onLang(render); });
 })();
