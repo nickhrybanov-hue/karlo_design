@@ -4,7 +4,7 @@ Read this file first. Keep it up to date: add what you learn.
 
 ## The project
 - **Karlo_design** — creative studio of Mykola (Kolya) Hrybanov «Karlo», Tampere, Finland (Keskustori 4). Wood, media, education.
-- Site: plain HTML + CSS + JS, **no build step**, served by **GitHub Pages** from `main` (repo `karlo_design`). Public repository.
+- Site address: **https://karloworld.com** (owner's domain, Cloudflare DNS → GitHub Pages; `CNAME` file). Site: plain HTML + CSS + JS, **no build step**, served by **GitHub Pages** from `main` (repo `karlo_design`). Public repository.
 - Sections (the «3 worlds» + more):
   - **Karlo Production** (`production.html`) — laser cutting/engraving to order.
   - **Karlo Media Lab** (`medialab.html`) — media classes for children, **1.5 h**.

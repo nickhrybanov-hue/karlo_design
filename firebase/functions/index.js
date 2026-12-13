@@ -19,7 +19,7 @@ setGlobalOptions({region: "europe-west1", maxInstances: 10});
 const APPS_SECRET = defineSecret("APPS_SECRET");
 const IP_SALT = defineSecret("IP_SALT");
 const APPS_URL = defineString("APPS_URL", {default: ""});
-const SITE = defineString("SITE_URL", {default: "https://nickhrybanov-hue.github.io/karlo_design/"});
+const SITE = defineString("SITE_URL", {default: "https://karloworld.com/"});
 
 const DAY = 864e5;
 const LIMIT_DAYS = 14, CERT_DAYS = 30, MAX_ACTIVE = 2, NP = 3, IP_MAX = 1;

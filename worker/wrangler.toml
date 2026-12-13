@@ -23,8 +23,8 @@ jurisdiction = "eu"                                     # files stay in the EU
 crons = ["7 * * * *", "17 3 * * *"]                     # hourly: owner-answer timeouts; nightly: 90-day clean-up
 
 [vars]
-ALLOWED_ORIGINS = "https://nickhrybanov-hue.github.io"
-SITE_URL = "https://nickhrybanov-hue.github.io/karlo_design/"
+ALLOWED_ORIGINS = "https://karloworld.com,https://www.karloworld.com,https://nickhrybanov-hue.github.io"
+SITE_URL = "https://karloworld.com/"
 MODEL = "claude-haiku-5-5"        # cheapest; "claude-opus-5-5" is stronger and ~40× more expensive
 MAIL_FROM = ""                    # e.g. "KARLO AI <karlo@your-domain.fi>" after the domain is verified in Resend
 TURNSTILE_SITEKEY = ""

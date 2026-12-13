@@ -4,7 +4,7 @@
 (() => {
 "use strict";
 const W = 1080, H = 1350, RED = "#E8342C", BURN = "#3b2312", BURN2 = "rgba(59,35,18,.78)";
-const SITE = "https://nickhrybanov-hue.github.io/karlo_design/";
+const SITE = "https://karloworld.com/";
 const T = {
   en:{t:"CREATOR'S CERTIFICATE", place:"place", until:"Valid until", d:"{p} off a keychain or a box from «I'm a creator». Valid until {u}. One certificate — one order.", code:"Code", scan:"Scan to order"},
   fi:{t:"TEKIJÄN LAHJAKORTTI", place:"sija", until:"Voimassa", d:"{p} alennus avaimenperästä tai rasiasta «Olen tekijä» -osiosta. Voimassa {u} asti. Yksi lahjakortti — yksi tilaus.", code:"Koodi", scan:"Skannaa ja tilaa"},
