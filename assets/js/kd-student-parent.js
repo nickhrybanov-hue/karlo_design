@@ -111,7 +111,7 @@ const sheets = w => Math.max(1, Math.round(Number(w.sheets) || 1));
 const date = ms => ms ? new Date(ms).toLocaleDateString(loc(), {day:"numeric", month:"long", year:"numeric"}) : "";
 const thumb = w => typeof w.thumb === "string" && /^(data:image\/|img\/|assets\/)/.test(w.thumb) ? `<img src="${esc(w.thumb)}" alt="" decoding="async">` : `<span aria-hidden="true">✦</span>`;
 const specs = w => (Array.isArray(w.specs) ? w.specs : []).filter(s => Array.isArray(s) && s.length > 1)
-  .map(([k, v]) => `<div><dt>${esc(/^sc_/.test(k) ? t(k) : k)}</dt><dd>${esc(v)}</dd></div>`).join("");
+  .map(([k, v]) => `<div><dt>${esc(KDStudent.txt ? KDStudent.txt(k) : k)}</dt><dd>${esc(KDStudent.txt ? KDStudent.txt(v) : v)}</dd></div>`).join("");
 const ICON = {mail:`<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="M3.5 7l8.5 6 8.5-6"/></svg>`,
   shield:`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.4-3 8-7 10-4-2-7-5.6-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg>`,
   cam:`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.6"/></svg>`,

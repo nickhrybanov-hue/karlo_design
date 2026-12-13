@@ -193,7 +193,7 @@ function render(){
   $("#scFeed").innerHTML = done.map(w => `<li class="sc-work">
     <div class="sc-wimg">${w.photo ? `<img src="${esc(w.photo)}" alt="" loading="lazy" decoding="async">` : ""}</div>
     <div class="sc-wtx"><b>${esc(nameOf(w))}</b><small>${esc(t("sc_done"))} · ${esc(w.done ? new Date(w.done).toLocaleDateString(loc(), {day:"numeric", month:"long", year:"numeric"}) : "")}</small>
-    <dl>${(w.specs || []).map(([k, v]) => `<div><dt>${esc(/^sc_/.test(k) ? t(k) : k)}</dt><dd>${esc(v)}</dd></div>`).join("")}${w.sheets ? `<div><dt>${esc(t("sc_sheets"))}</dt><dd>${esc(fill(t("sc_sheet_n"), {n:w.sheets}))}</dd></div>` : ""}</dl></div></li>`).join("");
+    <dl>${(w.specs || []).map(([k, v]) => `<div><dt>${esc(txt(k))}</dt><dd>${esc(txt(v))}</dd></div>`).join("")}${w.sheets ? `<div><dt>${esc(t("sc_sheets"))}</dt><dd>${esc(fill(t("sc_sheet_n"), {n:w.sheets}))}</dd></div>` : ""}</dl></div></li>`).join("");
   $("#scEmpty").hidden = done.length > 0;
   pill(P);
   /* other cabinet scripts (kd-student-make.js, kd-student-parent.js) draw their parts on this */
@@ -213,6 +213,8 @@ function pill(P){
   a.innerHTML = `<span class="sc-pa">${S.profile.photo ? `<img src="${esc(S.profile.photo)}" alt="">` : esc(nm || "★")}</span>
     <span class="sc-pt"><b>${esc(t("sc_t"))}</b><small>${esc(name ? name + " · " : "")}${esc(L.id)} · ${esc(fill(t("sc_prog"), {n:L.lit, m:L.stars}))}</small></span><span class="sc-pg" aria-hidden="true">↓</span>`;
 }
+/* a spec label or value: a text key «sc_…», plain text, or {en, fi, ru, uk} */
+const txt = v => v && typeof v === "object" ? (v[(window.KD && KD.lang) || "en"] || v.en || "") : (typeof v === "string" && /^s[cp]_/.test(v) ? t(v) : v);
 /* a work's name: plain text, or {en, fi, ru, uk} */
 const nameOf = w => typeof w.name === "object" && w.name ? (w.name[(window.KD && KD.lang) || "en"] || w.name.en || "") : (w.name || "");
 /* the site's own data-i18n pass, for the nodes made here */
@@ -251,7 +253,7 @@ function demo(){
   return s;
 }
 
-window.KDStudent = {cfg:CFG, store, progress, state:() => S, render,
+window.KDStudent = {cfg:CFG, store, progress, state:() => S, render, txt,
   /* for the next stages: change the data, then save and show it everywhere at once */
   update(fn){ const was = JSON.stringify(S); fn(S); const ok = save(); if(!ok) S = JSON.parse(was); render(); return ok; }};
 document.addEventListener("DOMContentLoaded", () => { render(); if(window.KD && KD.onLang) KD.onLang(render); });
