@@ -16,7 +16,7 @@ const FAM = [
   {id:"caddy", go:"gen", kind:"caddy", w:"органайзер органайзеры стакан стаканчик карандашница лоток | органайзер органайзери стакан стаканчик олівечниця лоток | organizer organiser caddy tidy holder-box tray-organizer desk | järjestäjä järjestelijä säilytin kynäteline lokerikko"},
   {id:"stand", go:"gen", kind:"stand", w:"подставка подставочка держатель стойка подпорка мольберт | підставка підставочка тримач стійка мольберт | stand holder rest easel dock cradle | teline jalusta pidike tuki"},
   {id:"shelf", go:"gen", kind:"shelf", w:"полка полочка стеллаж этажерка книжная | полиця поличка стелаж етажерка | shelf shelves rack bookcase bookshelf | hylly hyllykkö teline-hylly kirjahylly maustehylly"},
-  {id:"feeder", go:"gen", kind:"feeder", w:"кормушка кормушки скворечник скворечня птичий домик-для-птиц | годівниця годівничка шпаківня | feeder birdfeeder birdhouse nestbox | lintulauta ruokinta-automaatti linnunpönttö pönttö"},
+  {id:"feeder", go:"gen", kind:"feeder", w:"кормушка кормушки скворечник скворечня птичий | годівниця годівничка шпаківня | feeder birdfeeder birdhouse nestbox | lintulauta ruokinta-automaatti linnunpönttö pönttö"},
   {id:"tray", go:"gen", kind:"tray", w:"тарелка тарелочка поднос подносик блюдо блюдце подстаканник подставка-под-кружку миска мисочка менажница | тарілка тарілочка піднос блюдо блюдце підстаканник миска мисочка | plate tray dish saucer coaster bowl platter | lautanen tarjotin vati lasinalunen kulho aluslautanen"},
   {id:"figure", go:"gen", kind:"figure", w:"фигура фигурка статуэтка сувенир игрушка декор украшение | фігура фігурка статуетка сувенір іграшка декор прикраса | figure figurine statue toy ornament decoration sculpture | hahmo figuuri patsas lelu koriste"},
   {id:"house", go:"kit", kind:"house", w:"дом домик домишко дома хата избушка | будинок будиночок хата хатинка дім | house houses home cottage cabin | talo talot mökki koti"},
@@ -150,6 +150,7 @@ function decide(s){
   if(fam && o && !o.fam.includes(fam) && fams.length > 1){ const f2 = fams.find(f => o.fam.includes(f)); if(f2) fam = f2; }
   if(!fam && o) fam = o.fam.find(ready) || null;                 /* «для чая» alone → a tea box */
   if(fam === "box" && s.f.drawers) fam = "chest";
+  if(fam === "house" && o && o.id === "bird") fam = "feeder";   /* «домик для птиц»: a bird house (a plain «домик» is a house) */
   const f = Object.assign({}, o ? o.f : {}, s.f);
   if(s.num) f.n = s.num;
   const e = fam && FAM.find(x => x.id === fam);

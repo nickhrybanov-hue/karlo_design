@@ -671,7 +671,11 @@ window.STUDIO = {D, OPT, sizeKey, get kind(){ return kindNow; },
   open(k, params){ if(!KINDS[k]) return; pick(k, params); editing = null; $("#stSave").textContent = t("b_save"); fitOne(); schedule(); },
   /* the full builder with exactly these params (the design search: the size the person saw on the picture is kept) */
   openExact(k, params){ if(!KINDS[k]) return; pick(k, params); editing = null; $("#stSave").textContent = t("b_save"); applyLim(); controls(); schedule(); },
-  refresh(){ if(model) schedule(); }};
+  refresh(){ if(model) schedule(); },
+  /* read-only view of the piece in the editor now (kd-student-make.js: «Add to my works») — the studio's own numbers */
+  get params(){ return Object.assign({}, P); }, get model(){ return model; }, kLab,
+  sheets(){ return model ? layout(model).sheets.length : 0; }, fits(){ return model ? !layout(model).big : true; },
+  snap(w){ return window.ST3D && ST3D.snap ? ST3D.snap(w) : ""; }};
 
 /* ---------- my works ---------- */
 let fresh = "";                /* the work just saved: it pops in with a little star */

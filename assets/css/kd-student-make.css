@@ -1,0 +1,53 @@
+/* Karlo_design — the student's cabinet, «Make your own model» (kd-student-make.js): studio.html and box.html */
+.sc-actions:not(:empty){margin:clamp(14px,2.4vw,22px) 0 4px;display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+.skm-go{min-height:64px;padding:10px 26px 10px 12px;gap:14px;text-align:left;max-width:100%;text-transform:none;letter-spacing:normal;white-space:normal;box-shadow:0 10px 30px rgba(217,164,65,.22)}
+.skm-gi{width:44px;height:44px;border-radius:50%;flex:none;display:grid;place-items:center;background:var(--gold);color:#15120f;transition:background .4s}
+.skm-gi svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+.skm-go:hover .skm-gi{background:var(--bk,#090909);color:var(--gold)}
+.skm-gt{display:flex;flex-direction:column;gap:3px;min-width:0}
+.skm-gt b{font:600 17px/1.15 var(--fb);letter-spacing:.01em}
+.skm-gt small{font:500 13px/1.2 var(--fb);opacity:.72}
+.skm-done{margin:0;color:var(--gold);max-width:60ch;font:500 15px/1.45 var(--fb)}
+.skm-done:empty{display:none}
+.skm-pop{animation:skmPop .7s var(--ease,ease) both}
+@keyframes skmPop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (max-width:560px){.skm-go{width:100%;padding-right:18px}.skm-go .ar{display:none}}
+
+/* the wish window: full screen on a phone, a big card on a desktop */
+.skm{position:fixed;inset:0;margin:auto;padding:0;width:min(1000px,calc(100vw - 32px));max-height:calc(100dvh - 32px);height:fit-content;overflow:auto;overscroll-behavior:contain;
+  border:1px solid var(--line2);border-radius:24px;background:var(--bg,#14110d);color:var(--ww)}
+.skm::backdrop{background:rgba(8,6,4,.78);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+.skm[open]{animation:skmIn .35s var(--ease,ease) both}
+@keyframes skmIn{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
+.skm-in{padding:clamp(16px,3vw,32px)}
+.skm-hd{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.skm-t{margin:0;font:400 clamp(28px,4vw,42px)/1.1 var(--fd)}
+.skm-x{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;cursor:pointer;background:transparent;border:1px solid var(--line2);color:var(--ww)}
+.skm-x svg{width:20px;height:20px;stroke:currentColor;stroke-width:1.8;fill:none}
+.skm-x:hover,.skm-x:focus-visible{border-color:var(--gold);color:var(--gold)}
+.skm-x:focus-visible,.skm-p:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.skm-lead{margin:8px 0 14px;color:var(--ww);opacity:.8;max-width:60ch}
+.skm-ss .ds-try{display:none}   /* the window has its own quick picks */
+.skm-ss .ss{margin:0}
+.skm-or{margin:14px 0 8px;font:600 12px/1 var(--fb);letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
+.skm-picks{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:6px}
+.skm-p{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px 0 12px;border-radius:99px;cursor:pointer;
+  background:rgba(255,255,255,.04);border:1px solid var(--line2);color:var(--ww);font:500 14px/1 var(--fb);transition:border-color .2s,background .2s,transform .2s}
+.skm-p span{font-size:20px;line-height:1}
+.skm-p:hover{border-color:var(--gold);background:rgba(217,164,65,.1)}
+.skm-p:active{transform:scale(.97)}
+@media (max-width:700px){
+  .skm{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;border-radius:0;border:0}
+  .skm-in{padding:max(14px,env(safe-area-inset-top)) 14px max(24px,env(safe-area-inset-bottom))}
+  .skm-picks{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -14px;padding:2px 14px 6px}
+  .skm-picks::-webkit-scrollbar{display:none}
+  .skm-p{flex:none}
+}
+
+/* «Add to my works» in the editors */
+.skm-add.skm-hot{box-shadow:0 0 0 3px rgba(217,164,65,.35),0 10px 30px rgba(217,164,65,.25)}
+.skm-add[disabled]{opacity:.6;cursor:progress}
+.skm-bx{margin:6px 0 14px;display:flex;flex-direction:column;gap:6px}
+.skm-bx .skm-add{width:100%}
+.skm-msg:empty{display:none}
+@media (prefers-reduced-motion:reduce){.skm[open],.skm-pop{animation:none}}
