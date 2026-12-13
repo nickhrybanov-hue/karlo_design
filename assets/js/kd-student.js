@@ -172,6 +172,21 @@ function render(){
     <div class="sc-wtx"><b>${esc(nameOf(w))}</b><small>${esc(t("sc_done"))} · ${esc(w.done ? new Date(w.done).toLocaleDateString(loc(), {day:"numeric", month:"long", year:"numeric"}) : "")}</small>
     <dl>${(w.specs || []).map(([k, v]) => `<div><dt>${esc(/^sc_/.test(k) ? t(k) : k)}</dt><dd>${esc(v)}</dd></div>`).join("")}${w.sheets ? `<div><dt>${esc(t("sc_sheets"))}</dt><dd>${esc(fill(t("sc_sheet_n"), {n:w.sheets}))}</dd></div>` : ""}</dl></div></li>`).join("");
   $("#scEmpty").hidden = done.length > 0;
+  pill(P);
+}
+/* a short way in at the top of the page: photo, «My cabinet», the stars and the current level → scrolls to the cabinet */
+function pill(P){
+  let a = $("#scPill");
+  if(!a){
+    const h = $(".st-hero h1"); if(!h) return;
+    a = document.createElement("a"); a.id = "scPill"; a.className = "sc-pill"; a.href = "#me";
+    a.addEventListener("click", e => { e.preventDefault(); $("#me").scrollIntoView({behavior:window.KD && KD.reduce && KD.reduce.matches ? "auto" : "smooth"}); });
+    h.after(a);
+  }
+  const L = P.levels.filter(x => x.open).pop() || P.levels[0], nm = (S.profile.first || "").slice(0, 1).toUpperCase();
+  const name = [S.profile.first, S.profile.last].filter(Boolean).join(" ");
+  a.innerHTML = `<span class="sc-pa">${S.profile.photo ? `<img src="${esc(S.profile.photo)}" alt="">` : esc(nm || "★")}</span>
+    <span class="sc-pt"><b>${esc(t("sc_t"))}</b><small>${esc(name ? name + " · " : "")}${esc(L.id)} · ${esc(fill(t("sc_prog"), {n:L.lit, m:L.stars}))}</small></span><span class="sc-pg" aria-hidden="true">↓</span>`;
 }
 /* a work's name: plain text, or {en, fi, ru, uk} */
 const nameOf = w => typeof w.name === "object" && w.name ? (w.name[(window.KD && KD.lang) || "en"] || w.name.en || "") : (w.name || "");

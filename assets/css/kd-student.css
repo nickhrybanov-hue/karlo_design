@@ -3,6 +3,20 @@
 .sc-head{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:18px}
 .sc-demo{font:600 11px/1 var(--fb);letter-spacing:.14em;text-transform:uppercase;color:var(--gold);border:1px solid rgba(217,164,65,.4);border-radius:99px;padding:6px 10px}
 
+/* the old «works on this device» note of the hidden cabinet: replaced by this cabinet */
+#stMode{display:none!important}
+/* the way in at the top of the page */
+.sc-pill{display:inline-flex;align-items:center;gap:12px;margin:6px 0 16px;padding:6px 16px 6px 6px;min-height:52px;border-radius:99px;text-decoration:none;color:var(--ww);
+  background:linear-gradient(135deg,rgba(47,163,160,.22),rgba(217,164,65,.14));border:1px solid rgba(217,164,65,.45);box-shadow:0 8px 24px rgba(0,0,0,.35);transition:border-color .2s,transform .2s var(--ease)}
+.sc-pill:hover,.sc-pill:focus-visible{border-color:var(--gold);transform:translateY(-1px)}
+.sc-pill:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.sc-pa{width:40px;height:40px;border-radius:50%;overflow:hidden;display:grid;place-items:center;flex:none;background:radial-gradient(circle at 35% 30%,#2fa3a0,#174d4b);border:2px solid rgba(217,164,65,.7);font:500 20px/1 var(--fd);color:#f2d79a}
+.sc-pa img{width:100%;height:100%;object-fit:cover}
+.sc-pt{display:flex;flex-direction:column;gap:2px;min-width:0}
+.sc-pt b{font:600 14px/1.1 var(--fb);letter-spacing:.02em}
+.sc-pt small{font:500 12px/1.2 var(--fb);color:var(--gold);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sc-pg{color:var(--gold);font-size:18px;margin-left:4px}
+
 /* profile: photo left, stars + names right */
 .sc-prof{display:grid;grid-template-columns:auto 1fr;gap:clamp(16px,3vw,36px);align-items:center;padding:clamp(16px,2.4vw,26px);border-radius:20px;
   background:linear-gradient(145deg,rgba(255,255,255,.045),rgba(255,255,255,.01));border:1px solid var(--line)}
