@@ -69,12 +69,13 @@ function edgeMat(t){
   const plies = t <= 2 ? 3 : 3, h = 96 / plies;
   for(let i = 0; i < plies; i++){
     const gr = g.createLinearGradient(0, i * h, 0, (i + 1) * h);
-    gr.addColorStop(0, "#3a200f"); gr.addColorStop(.18, "#6e4424"); gr.addColorStop(.5, "#7b4e2a"); gr.addColorStop(.82, "#6a4122"); gr.addColorStop(1, "#3a200f");
+    gr.addColorStop(0, "#5a3418"); gr.addColorStop(.18, "#86552d"); gr.addColorStop(.5, "#946035"); gr.addColorStop(.82, "#82522b"); gr.addColorStop(1, "#5a3418");
     g.fillStyle = gr; g.fillRect(0, i * h, 16, h);
   }
   const tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace; tx.wrapS = tx.wrapT = THREE.RepeatWrapping; tx.repeat.set(1 / 8, 1 / t);
   edgeTex[key] = tx;
-  return (mats[key] = new THREE.MeshStandardMaterial({map:tx, roughness:.92, metalness:0}));
+  /* a little own glow: a laser-cut edge stays warm brown in any light (never a black outline on phones) */
+  return (mats[key] = new THREE.MeshStandardMaterial({map:tx, roughness:.92, metalness:0, emissive:new THREE.Color(0x5a3418), emissiveIntensity:.35}));
 }
 const mats = {};
 function faceMat(kind, glow){

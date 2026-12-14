@@ -135,6 +135,10 @@ function stand(o){
   else topE.push([W, Lp], [0, Lp]);
   const panel = plate("A", frame([-W / 2, yL, 0], X, [0, s, -c]), [[0, 0], [W, 0], ...topE]);
   if(st === "window"){ const r = Math.min(W * .2, Lp * .16, 30); panel.holes.push(circ(W / 2, Lp * .6, r, 40)); }
+  /* the requested shape, big, engraved on the front of the panel — what you see first */
+  else if(o.sil){ const sl = KDSil.get(o.sil, Math.round(Math.min(Lp * .5, W * .75)), 2);
+    if(sl){ const b = bb(sl.outer), dx = W / 2 - (b.x0 + b.x1) / 2, dy = Lp * .5 - (b.y0 + b.y1) / 2;
+      panel.marks.push({k:"rings", fill:true, rings:[sl.outer, ...sl.det].map(q => q.map(([x, y]) => [x + dx, y + dy]))}); } }
   const ledge = plate("B", fFlat([-W / 2, yL - t, zLip]), R(0, 0, W, zLip + 3));
   const lipP = plate("C", fFront([-W / 2, yL - t, zLip]), R(0, 0, W, lip + t));
   /* the cheek in (z, y): feet, the front post, then along the panel 5 mm over its face, square down behind its top */
@@ -542,11 +546,13 @@ function versions(){
       if(done.has(ck)) return done.get(ck);           /* the same page again (a language switch): the same ten */
       if(!page || !seen.has(id)) seen.set(id, new Set());
       const used = seen.get(id), out = [], r = V.rng(V.hash(id + "|" + page));
+      const names = new Set();          /* ten DIFFERENT things: never the same kind of piece twice in one ten */
       for(let n = 0; out.length < 10 && n < 400; n++){
-        const k = dir || DIRS[(out.length + page) % DIRS.length], e = ss[n % ss.length];
+        const k = dir || DIRS[(n + page) % DIRS.length], e = ss[n % ss.length];
         let x = null; try{ x = GEN[k](I, r, e); }catch(err){ x = null; }
         if(!x || used.has(x.key)) continue;
-        used.add(x.key); x.dir = k; out.push(x);
+        const nm = JSON.stringify(x.name && (x.name.en || x.name)); if(names.has(nm) && n < 300) continue;
+        used.add(x.key); names.add(nm); x.dir = k; out.push(x);
       }
       done.set(ck, out);
       return out;

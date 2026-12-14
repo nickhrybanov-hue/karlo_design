@@ -23,7 +23,7 @@ function setup(){
   const bt = new THREE.CanvasTexture(bc); bt.colorSpace = THREE.SRGBColorSpace; scene.background = bt;
   camera = new THREE.PerspectiveCamera(28, 4 / 3, 1, 10000);
   scene.add(new THREE.HemisphereLight(0xfff4e6, 0x6b5238, 1.0));
-  sun = new THREE.DirectionalLight(0xfff0dc, 2.4); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -.0004; sun.shadow.normalBias = .5; sun.shadow.radius = 9;
+  sun = new THREE.DirectionalLight(0xfff0dc, 2.4); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -.0015; sun.shadow.normalBias = .5; sun.shadow.radius = 9;
   scene.add(sun, sun.target);
   fill = new THREE.DirectionalLight(0xdfe6ff, .5); scene.add(fill);
   rim = new THREE.DirectionalLight(0xffe2b0, .7); scene.add(rim);
@@ -68,6 +68,8 @@ async function object(v){
   await ST3D.wood;
   const p = Object.assign({}, v.params, {lang:"en"}), m = STM.build(v.kind, p);
   const g = ST3D.meshes(m, {wood:p.wood, wheel:p.wheel, lit:true});
+  /* parts cast their shadow on the table but not on each other: phones (iPhone GPUs) turned self-shadowed laser edges black */
+  g.traverse(o => { if(o.isMesh){ o.castShadow = true; o.receiveShadow = false; } });
   const holder = new THREE.Group(); holder.add(g); holder.updateMatrixWorld(true);
   const bb = new THREE.Box3().setFromObject(g), c = bb.getCenter(V());
   g.position.set(-c.x, -bb.min.y, -c.z);
