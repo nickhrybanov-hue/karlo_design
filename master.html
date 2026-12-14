@@ -16,7 +16,7 @@
 <link rel="stylesheet" href="assets/css/site.css?v=ln1">
 <link rel="stylesheet" href="assets/css/menu-btn.css?v=mb2">
 <link rel="stylesheet" href="assets/css/joymenu.css?v=jm4">
-<link rel="stylesheet" href="assets/css/master.css?v=ms1">
+<link rel="stylesheet" href="assets/css/master.css?v=ms2">
 <script>document.documentElement.classList.add("js")</script>
 </head>
 <body>
@@ -97,13 +97,17 @@
       <h2 class="ms-h">Вход мастера</h2>
       <label><span>Почта или телефон</span><input name="contact" autocomplete="username" required></label>
       <label><span>Пароль</span><input name="pw" type="password" autocomplete="current-password" required></label>
-      <button class="btn pri" type="submit"><span>Войти</span><span class="ar"></span></button>
+      <label class="ms-new" hidden><span>Повторите пароль</span><input name="pw2" type="password" autocomplete="new-password"></label>
+      <p class="ms-new note" hidden>Аккаунт мастера: без имён детей и без анкеты. Права мастера получает только тот телефон или почта, что записаны в настройке <code>KARLO_ADMINS</code> на GitHub.</p>
+      <button class="btn pri" type="submit"><span class="ms-go">Войти</span><span class="ar"></span></button>
       <p class="err" id="msLoginErr" role="alert"></p>
+      <button type="button" class="ms-mode">Первый раз здесь? Создать аккаунт мастера</button>
     </form>
 
     <div class="ms-box" data-ms="deny" hidden>
       <h2 class="ms-h">Нет доступа</h2>
       <p>Вы вошли как <b id="msWho"></b>. Эта страница — только для мастера мастерской.</p>
+      <p class="note">Если это ваш аккаунт мастера: впишите его телефон или почту в настройку <code>KARLO_ADMINS</code> (GitHub → Settings → Secrets and variables → Actions → Variables), запустите «Karlo Core deploy» и войдите снова.</p>
       <button type="button" class="lnk ms-out">Выйти и войти другим аккаунтом</button>
     </div>
 
@@ -141,7 +145,7 @@
   </div>
 </footer>
 
-<script src="assets/js/site.js?v=sj1" defer></script>
+<script src="assets/js/site.js?v=sj2" defer></script>
 <script src="assets/js/games.js?v=g3" defer></script>
 <script src="assets/js/menu-btn.js?v=mb2" defer></script>
 <script src="assets/js/joymenu.js?v=jm2" defer></script>
@@ -149,6 +153,6 @@
 <script src="assets/js/kd-core.js?v=kc3" defer></script>
 <script src="assets/js/kd-student-config.js?v=sc1" defer></script>
 <script src="assets/js/kd-student.js?v=sc8" defer></script>
-<script src="assets/js/master.js?v=ms1" defer></script>
+<script src="assets/js/master.js?v=ms2" defer></script>
 </body>
 </html>

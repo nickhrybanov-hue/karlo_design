@@ -622,6 +622,15 @@ document.addEventListener("DOMContentLoaded", lift);
   const a = document.createElement("a"); a.className = "acc-link"; a.href = "account.html";
   a.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.2-4 4.4-6 8-6s6.8 2 8 6"/></svg><i></i>';
   tools.insertBefore(a, tools.firstChild);
+  /* a tap opens the account panel (kd-head.js, loaded on the first tap); without it the link still goes to account.html */
+  let hp = null;
+  a.addEventListener("click", e => {
+    if(e.ctrlKey || e.metaKey || e.shiftKey) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    if(window.KDHead){ KDHead.toggle(a); return; }
+    if(!hp) hp = new Promise(res => { const s = document.createElement("script"); s.src = "assets/js/kd-head.js?v=hd1"; s.onload = res; s.onerror = res; document.head.appendChild(s); });
+    hp.then(() => { if(window.KDHead) KDHead.toggle(a); else location.href = a.href; });
+  }, true);
   const name = () => a.setAttribute("aria-label", lbl[L] || lbl.en); name(); hooks.push(name);
   const count = () => { if(!window.indexedDB) return; const r = indexedDB.open("kd", 1);
     r.onupgradeneeded = () => r.result.createObjectStore("cart", {keyPath:"id"});

@@ -224,10 +224,15 @@ document.addEventListener("submit", e => {
   const f = e.target;
   if(f.id === "msLogin"){
     e.preventDefault();
-    const c = f.elements.contact.value.trim(), p = f.elements.pw.value, er = $("#msLoginErr");
+    const c = f.elements.contact.value.trim(), p = f.elements.pw.value, er = $("#msLoginErr"), isNew = f.classList.contains("new");
     if(!c || !p){ er.textContent = "Введите логин и пароль."; return; }
-    er.textContent = ""; f.querySelector("button").disabled = true;
-    KDC.pw.login(c, p).catch(x => { er.textContent = errText(x); }).finally(() => { f.querySelector("button").disabled = false; });
+    if(isNew && p.length < 6){ er.textContent = "Пароль — не короче 6 символов."; return; }
+    if(isNew && p !== f.elements.pw2.value){ er.textContent = "Пароли не совпадают."; return; }
+    er.textContent = ""; f.querySelector("button[type=submit]").disabled = true;
+    /* the master's own account: no child's name, no form — just the login and a password */
+    (isNew ? KDC.pw.join(c, p, "Мастер", "") : KDC.pw.login(c, p))
+      .catch(x => { er.textContent = x && /exists|already-in-use/.test(x.code || "") ? "Аккаунт с этим логином уже есть — нажмите «Уже есть аккаунт? Войти»." : errText(x); })
+      .finally(() => { f.querySelector("button[type=submit]").disabled = false; });
   }
   if(f.id === "msSet" && cur){
     e.preventDefault();
@@ -254,3 +259,17 @@ if(window.KD && KD.onLang) KD.onLang(() => { if(!$("[data-ms=one]").hidden) draw
 const go = () => { routedFor = window.KDC && KDC.user ? KDC.user.uid + (KDC.admin ? "!" : "") : ""; route().finally(() => { routedFor = window.KDC && KDC.user ? KDC.user.uid + (KDC.admin ? "!" : "") : ""; }); };
 if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => setTimeout(go)); else setTimeout(go);
 })();
+
+/* the sign-in form switches to «create the master's account» and back */
+document.addEventListener("click", e => {
+  const b = e.target.closest(".ms-mode"); if(!b) return;
+  const f = document.getElementById("msLogin"), on = !f.classList.contains("new");
+  f.classList.toggle("new", on);
+  f.querySelectorAll(".ms-new").forEach(x => { x.hidden = !on; });
+  f.querySelector(".ms-go").textContent = on ? "Создать аккаунт" : "Войти";
+  f.querySelector(".ms-h").textContent = on ? "Новый аккаунт мастера" : "Вход мастера";
+  f.elements.pw.autocomplete = on ? "new-password" : "current-password";
+  b.textContent = on ? "Уже есть аккаунт? Войти" : "Первый раз здесь? Создать аккаунт мастера";
+  document.getElementById("msLoginErr").textContent = "";
+  f.elements.contact.focus();
+});

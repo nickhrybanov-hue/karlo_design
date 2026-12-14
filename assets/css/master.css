@@ -13,7 +13,7 @@
 .ms input:focus,.ms select:focus{outline:none;border-color:var(--gold)}
 .ms :focus-visible{outline:2px solid var(--gold);outline-offset:3px}
 .ms .err:empty{display:none}
-.ms-out,.ms-alt{min-height:44px;background:none;border:0;color:var(--gold);font:600 13px/1 var(--fb);cursor:pointer;text-decoration:underline;text-underline-offset:3px;padding:0 4px}
+.ms-out,.ms-alt,.ms-mode{min-height:44px;background:none;border:0;color:var(--gold);font:600 13px/1 var(--fb);cursor:pointer;text-decoration:underline;text-underline-offset:3px;padding:0 4px}
 
 /* the grid of students */
 .ms-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:10px}
