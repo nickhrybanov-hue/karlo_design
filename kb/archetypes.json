@@ -1,0 +1,141 @@
+{
+  "_about": "Archetypes for KForge (assets/js/kd-forge.js). Profiles are normalised: side [[x,y]] x 0 = nose/bow .. 1 = tail, y 0 = ground .. 1 = top; top [[x, half-width 0..1]]; belt [[x,y]] = beltline/deck (above it the greenhouse/cabin is gh × the width). wheels: x along the length, r in units of the height. feature.part says which part carries the feature (checked by the engine): spine | rib:first | rib:last | ribs:rear | ribs | wheels | wing | cradle. Add a new object: copy an entry, change the numbers, add words in `words`.",
+  "version": 1,
+  "items": [
+    {
+      "id": "sport_fastback", "group": "car", "words": ["porsche", "911", "порше", "fastback", "фастбэк", "classic sports car", "спорткар", "спортивн"],
+      "name": {"ru": "Спорткар-фастбэк", "en": "Fastback sports car", "fi": "Fastback-urheiluauto", "uk": "Спорткар-фастбек"},
+      "size": [200, 86, 56], "method": "sliceform",
+      "side": [[0, 0.36], [0.02, 0.2], [0.05, 0.13], [0.95, 0.13], [1, 0.2], [1, 0.42], [0.985, 0.5], [0.94, 0.53], [0.83, 0.62], [0.72, 0.77], [0.62, 0.9], [0.53, 0.97], [0.46, 0.98], [0.39, 0.94], [0.33, 0.8], [0.26, 0.67], [0.17, 0.62], [0.1, 0.6], [0.05, 0.54], [0.015, 0.46]],
+      "top": [[0, 0.76], [0.05, 0.9], [0.18, 0.94], [0.35, 0.89], [0.55, 0.88], [0.7, 0.98], [0.82, 1], [0.94, 0.96], [1, 0.84]],
+      "belt": [[0, 0.5], [0.3, 0.62], [0.8, 0.6], [1, 0.5]], "gh": 0.64,
+      "wheels": [{"x": 0.17, "r": 0.27}, {"x": 0.79, "r": 0.28}],
+      "lights": "round", "tail": "bar", "windows": true,
+      "features": [
+        {"ru": "покатая крыша-фастбэк", "en": "sloping fastback roof", "part": "spine"},
+        {"ru": "круглые фары", "en": "round headlights", "part": "rib:first"},
+        {"ru": "широкие задние крылья", "en": "wide rear haunches", "part": "ribs:rear"},
+        {"ru": "короткий нос", "en": "short nose", "part": "spine"},
+        {"ru": "линия окон", "en": "window line", "part": "spine"},
+        {"ru": "вращающиеся колёса", "en": "turning wheels", "part": "wheels"}
+      ]
+    },
+    {
+      "id": "supercar_wedge", "group": "car", "words": ["supercar", "суперкар", "lamborghini", "ламборгини", "клин", "wedge"],
+      "name": {"ru": "Суперкар-клин", "en": "Wedge supercar", "fi": "Kiila-superauto", "uk": "Суперкар-клин"},
+      "size": [214, 94, 46], "method": "waffle",
+      "side": [[0, 0.3], [0.02, 0.16], [0.05, 0.12], [0.95, 0.12], [1, 0.2], [1, 0.56], [0.92, 0.6], [0.74, 0.68], [0.62, 0.92], [0.52, 1], [0.44, 1], [0.32, 0.7], [0.18, 0.52], [0.06, 0.4]],
+      "top": [[0, 0.78], [0.08, 0.92], [0.3, 0.95], [0.6, 0.97], [0.78, 1], [0.94, 0.98], [1, 0.9]],
+      "belt": [[0, 0.36], [0.3, 0.6], [0.8, 0.64], [1, 0.58]], "gh": 0.58,
+      "wheels": [{"x": 0.18, "r": 0.32}, {"x": 0.8, "r": 0.34}],
+      "lights": "slim", "tail": "bar", "windows": true, "wing": {"x0": 0.88, "x1": 0.98, "h": 0.78, "w": 0.95},
+      "features": [
+        {"ru": "низкий клиновидный силуэт", "en": "low wedge silhouette", "part": "spine"},
+        {"ru": "узкие фары-щели", "en": "slim slit headlights", "part": "rib:first"},
+        {"ru": "кабина-капля по центру", "en": "cab-forward canopy", "part": "spine"},
+        {"ru": "антикрыло", "en": "rear wing", "part": "wing"},
+        {"ru": "большие колёса", "en": "big wheels", "part": "wheels"}
+      ]
+    },
+    {
+      "id": "muscle", "group": "car", "words": ["muscle", "маслкар", "мускул", "mustang", "мустанг", "camaro", "камаро", "american"],
+      "name": {"ru": "Маслкар", "en": "Muscle car", "fi": "Muskeliauto", "uk": "Маслкар"},
+      "size": [222, 90, 58], "method": "sliceform",
+      "side": [[0, 0.62], [0, 0.24], [0.02, 0.14], [0.98, 0.14], [1, 0.24], [1, 0.56], [0.93, 0.6], [0.8, 0.62], [0.68, 0.94], [0.57, 1], [0.46, 1], [0.41, 0.95], [0.36, 0.66], [0.06, 0.64]],
+      "top": [[0, 0.86], [0.1, 0.93], [0.5, 0.9], [0.75, 0.97], [0.92, 0.98], [1, 0.92]],
+      "belt": [[0, 0.62], [0.4, 0.64], [1, 0.58]], "gh": 0.7,
+      "wheels": [{"x": 0.16, "r": 0.27}, {"x": 0.8, "r": 0.28}],
+      "lights": "round2", "tail": "bar", "windows": true,
+      "features": [
+        {"ru": "длинный капот", "en": "long hood", "part": "spine"},
+        {"ru": "короткий багажник", "en": "short deck", "part": "spine"},
+        {"ru": "сдвоенные круглые фары", "en": "twin round headlights", "part": "rib:first"},
+        {"ru": "плоская решётка спереди", "en": "flat front grille", "part": "rib:first"},
+        {"ru": "вращающиеся колёса", "en": "turning wheels", "part": "wheels"}
+      ]
+    },
+    {
+      "id": "roadster", "group": "car", "words": ["roadster", "родстер", "кабриолет", "cabrio", "open", "spider", "спайдер"],
+      "name": {"ru": "Родстер", "en": "Roadster", "fi": "Roadster", "uk": "Родстер"},
+      "size": [190, 86, 46], "method": "sliceform",
+      "side": [[0, 0.36], [0.02, 0.22], [0.05, 0.15], [0.95, 0.15], [1, 0.24], [1, 0.58], [0.82, 0.64], [0.62, 0.66], [0.52, 0.9], [0.49, 0.91], [0.44, 0.7], [0.12, 0.62], [0.03, 0.5]],
+      "top": [[0, 0.74], [0.1, 0.92], [0.4, 0.9], [0.7, 0.96], [0.9, 0.96], [1, 0.84]],
+      "belt": [[0, 0.54], [0.4, 0.66], [1, 0.6]], "gh": 0.86,
+      "wheels": [{"x": 0.17, "r": 0.3}, {"x": 0.8, "r": 0.31}],
+      "lights": "round", "tail": "round", "windows": false,
+      "features": [
+        {"ru": "открытый салон без крыши", "en": "open cockpit, no roof", "part": "spine"},
+        {"ru": "низкое лобовое стекло", "en": "low windscreen", "part": "spine"},
+        {"ru": "круглые фары", "en": "round headlights", "part": "rib:first"},
+        {"ru": "круглые задние фонари", "en": "round tail lights", "part": "rib:last"},
+        {"ru": "вращающиеся колёса", "en": "turning wheels", "part": "wheels"}
+      ]
+    },
+    {
+      "id": "gt_racer", "group": "car", "words": ["gt", "гоночн", "race", "racing", "гонк", "gt3", "le mans", "ле-ман"],
+      "name": {"ru": "Гоночный GT", "en": "GT racer", "fi": "GT-kilpa-auto", "uk": "Гоночний GT"},
+      "size": [216, 96, 50], "method": "waffle",
+      "side": [[0, 0.3], [0.02, 0.15], [0.05, 0.1], [0.95, 0.1], [1, 0.18], [1, 0.46], [0.95, 0.52], [0.84, 0.6], [0.72, 0.76], [0.62, 0.9], [0.53, 0.97], [0.45, 0.97], [0.38, 0.9], [0.31, 0.72], [0.22, 0.6], [0.1, 0.54], [0.03, 0.44]],
+      "top": [[0, 0.82], [0.06, 0.96], [0.2, 1], [0.35, 0.9], [0.55, 0.88], [0.72, 1], [0.92, 1], [1, 0.92]],
+      "belt": [[0, 0.46], [0.3, 0.58], [0.8, 0.58], [1, 0.46]], "gh": 0.6,
+      "wheels": [{"x": 0.18, "r": 0.3}, {"x": 0.79, "r": 0.31}],
+      "lights": "round", "tail": "bar", "windows": true, "wing": {"x0": 0.86, "x1": 0.99, "h": 0.92, "w": 1.0},
+      "features": [
+        {"ru": "большое заднее антикрыло", "en": "big rear wing", "part": "wing"},
+        {"ru": "расширенные крылья", "en": "wide fenders", "part": "ribs"},
+        {"ru": "покатая крыша", "en": "sloping roof", "part": "spine"},
+        {"ru": "круглые фары", "en": "round headlights", "part": "rib:first"},
+        {"ru": "вращающиеся колёса", "en": "turning wheels", "part": "wheels"}
+      ]
+    },
+    {
+      "id": "rally_hatch", "group": "car", "words": ["rally", "ралли", "hatch", "хэтчбек", "хетчбек", "golf", "mini", "мини купер"],
+      "name": {"ru": "Раллийный хэтчбек", "en": "Rally hatchback", "fi": "Ralli-viistoperä", "uk": "Ралійний хетчбек"},
+      "size": [176, 84, 64], "method": "sliceform",
+      "side": [[0, 0.48], [0, 0.24], [0.03, 0.15], [0.97, 0.15], [1, 0.26], [1, 0.74], [0.97, 0.94], [0.62, 1], [0.46, 1], [0.32, 0.72], [0.06, 0.64], [0.01, 0.58]],
+      "top": [[0, 0.86], [0.08, 0.96], [0.5, 0.94], [0.9, 0.97], [1, 0.9]],
+      "belt": [[0, 0.6], [0.4, 0.66], [1, 0.66]], "gh": 0.8,
+      "wheels": [{"x": 0.17, "r": 0.25}, {"x": 0.81, "r": 0.25}],
+      "lights": "round2", "tail": "bar", "windows": true, "wing": {"x0": 0.9, "x1": 0.99, "h": 1.06, "w": 0.8},
+      "features": [
+        {"ru": "короткий высокий кузов", "en": "short tall body", "part": "spine"},
+        {"ru": "вертикальная корма", "en": "upright tail", "part": "spine"},
+        {"ru": "противотуманные фары", "en": "rally spot lights", "part": "rib:first"},
+        {"ru": "спойлер на крыше", "en": "roof spoiler", "part": "wing"},
+        {"ru": "вращающиеся колёса", "en": "turning wheels", "part": "wheels"}
+      ]
+    },
+    {
+      "id": "vintage_racer", "group": "car", "words": ["vintage", "ретро", "retro", "старинн", "классическ", "1950", "сигара"],
+      "name": {"ru": "Ретро-гонщик", "en": "Vintage racer", "fi": "Vanha kilpa-auto", "uk": "Ретро-гонщик"},
+      "size": [196, 72, 52], "method": "sliceform",
+      "side": [[0, 0.46], [0.03, 0.3], [0.1, 0.22], [0.9, 0.22], [0.98, 0.32], [1, 0.46], [0.96, 0.56], [0.84, 0.64], [0.62, 0.66], [0.58, 0.82], [0.52, 0.83], [0.5, 0.66], [0.2, 0.64], [0.07, 0.58]],
+      "top": [[0, 0.46], [0.1, 0.78], [0.3, 0.9], [0.6, 0.92], [0.85, 0.8], [1, 0.42]],
+      "belt": [[0, 0.56], [0.5, 0.66], [1, 0.5]], "gh": 0.5,
+      "wheels": [{"x": 0.18, "r": 0.36}, {"x": 0.8, "r": 0.36}],
+      "lights": "round", "tail": "round", "windows": false,
+      "features": [
+        {"ru": "кузов-сигара", "en": "cigar-shaped body", "part": "ribs"},
+        {"ru": "большие колёса", "en": "big wheels", "part": "wheels"},
+        {"ru": "открытая кабина", "en": "open cockpit", "part": "spine"},
+        {"ru": "круглая решётка", "en": "round grille", "part": "rib:first"}
+      ]
+    },
+    {
+      "id": "speedboat", "group": "boat", "words": ["катер", "boat", "лодк", "яхт", "vene", "човен", "катер", "speedboat", "моторн"],
+      "name": {"ru": "Катер", "en": "Speedboat", "fi": "Moottorivene", "uk": "Катер"},
+      "size": [230, 84, 62], "method": "sliceform", "bottom": "vee", "lift": 14,
+      "side": [[0, 0.82], [0.04, 0.6], [0.14, 0.3], [0.3, 0.1], [0.5, 0.02], [0.97, 0.02], [1, 0.08], [1, 0.62], [0.76, 0.62], [0.64, 0.64], [0.55, 0.9], [0.49, 0.9], [0.44, 0.68], [0.2, 0.74], [0.06, 0.8]],
+      "top": [[0, 0.04], [0.06, 0.4], [0.18, 0.72], [0.36, 0.93], [0.6, 1], [0.85, 0.99], [1, 0.92]],
+      "belt": [[0, 0.8], [0.4, 0.7], [1, 0.62]], "gh": 0.62,
+      "lights": null, "tail": null, "windows": true,
+      "features": [
+        {"ru": "острый нос", "en": "sharp bow", "part": "ribs"},
+        {"ru": "обтекаемый V-образный корпус", "en": "streamlined V hull", "part": "ribs"},
+        {"ru": "линия палубы с подъёмом к носу", "en": "sheer line rising to the bow", "part": "spine"},
+        {"ru": "лобовое стекло кабины", "en": "cockpit windscreen", "part": "spine"},
+        {"ru": "подставка-кильблоки", "en": "display cradles", "part": "cradle"}
+      ]
+    }
+  ]
+}

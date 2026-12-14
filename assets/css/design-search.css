@@ -147,3 +147,12 @@
 .ds-pt i{width:14px;height:14px;border-radius:50%;border:1px solid rgba(255,255,255,.3)}
 .ds-pt i:last-of-type{margin-right:4px}
 @media(max-width:700px){.ds-sig{columns:1}}
+/* KForge: the parts for the laser */
+.ds-kit{margin:22px 0 0;padding:16px;border:1px solid rgba(236,214,170,.25);border-radius:16px;background:rgba(255,248,235,.04);color:#e8dcc4;font-size:14px}
+.ds-kit h3{margin:0 0 8px;font:600 22px "Cormorant Garamond",Georgia,serif;color:#f3e3c0}
+.ds-kit h4{margin:14px 0 6px;color:#ecd6aa;font-size:14px}
+.ds-kit ul{margin:0;padding-left:18px}.ds-kit li{margin:2px 0}
+.ds-kdl{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.ds-ksh{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.ds-ksh img{width:100%;background:#fbf6ec;border-radius:10px}
+.ds-kip{color:#f0c27a}

@@ -33,11 +33,12 @@ function setup(){
 }
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 /* camera from the front-right, a little above; distance so the object fills ~84 % of the picture */
-function frame(obj, w, h){
+function frame(obj, w, h, view){
   obj.updateMatrixWorld(true);
   const bb = new THREE.Box3().setFromObject(obj), c = bb.getCenter(V()), sz = bb.getSize(V()), Rm = Math.max(sz.x, sz.y, sz.z);
   camera.aspect = w / h; camera.near = Rm / 40; camera.far = Rm * 40; camera.updateProjectionMatrix();
-  const th = .62, ph = 1.08, dir = V(Math.sin(ph) * Math.sin(th), Math.cos(ph), Math.sin(ph) * Math.cos(th));
+  /* views of the KForge models (nose at −X): front, side, top, 3/4 from the front-left */
+  const VW = {front:[-Math.PI / 2, 1.42], side:[0, 1.5], top:[0, .04], q34:[-.85, 1.08]}, [th, ph] = VW[view] || [.62, 1.08], dir = V(Math.sin(ph) * Math.sin(th), Math.cos(ph), Math.sin(ph) * Math.cos(th));
   const pts = []; for(let i = 0; i < 8; i++) pts.push(V(i & 1 ? bb.max.x : bb.min.x, i & 2 ? bb.max.y : bb.min.y, i & 4 ? bb.max.z : bb.min.z));
   let dist = Rm * 2.6;
   for(let k = 0; k < 4; k++){
@@ -66,7 +67,7 @@ async function object(v){
   }
   if(!window.ST3D) throw new Error("no studio 3D");
   await ST3D.wood;
-  const p = Object.assign({}, v.params, {lang:"en"}), m = STM.build(v.kind, p);
+  const p = Object.assign({}, v.params, {lang:"en"}), m = v.go === "forge" ? v.model : STM.build(v.kind, p);
   const g = ST3D.meshes(m, {wood:p.wood, wheel:p.wheel, lit:true});
   /* parts cast their shadow on the table but not on each other: phones (iPhone GPUs) turned self-shadowed laser edges black */
   g.traverse(o => { if(o.isMesh){ o.castShadow = true; o.receiveShadow = false; } });
@@ -78,13 +79,13 @@ async function object(v){
 let chain = Promise.resolve();
 function render(v, opt){
   opt = opt || {};
-  const w = opt.w || 800, h = opt.h || 600, key = v.key + "|" + w + "x" + h;
+  const w = opt.w || 800, h = opt.h || 600, key = v.key + "|" + w + "x" + h + "|" + (opt.view || "");
   if(cache.has(key)) return Promise.resolve(cache.get(key));
   const job = chain.then(async () => {
     if(cache.has(key)) return cache.get(key);
     if(!setup()) throw new Error("WebGL");
     const {obj, drop} = await object(v);
-    scene.add(obj); R.setSize(w, h, false); frame(obj, w, h);
+    scene.add(obj); R.setSize(w, h, false); frame(obj, w, h, opt.view || (v.go === "forge" ? "q34" : ""));
     R.render(scene, camera);
     const url = R.domElement.toDataURL("image/jpeg", .86);
     scene.remove(obj); drop();

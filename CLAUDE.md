@@ -53,6 +53,8 @@ Read this file first. Keep it up to date: add what you learn.
 
 **Design search master brief: `docs/karlo-design-intelligence.md`** (AI designer in the studio search bar: real AI images, QC, memory, iteration — read before touching design search).
 
+**KForge (owner brief «генератор, который делает то, что просят»): `assets/js/kd-forge.js` builds real flat-part models (sliceform/waffle, strip axles, wing, cradles, SVG/DXF, checks) from `kb/archetypes.json`; lab search shows them for archetype words (Porsche, катер, спорткар). Cycle log: `PROGRESS.md`, owner notes `FEEDBACK.md`, 4-view gallery `tests/gallery.html`.**
+
 **Idea generator audit (owner brief «Генератор продуманных идей», Dec 14): `docs/idea-generator-audit.md` — causes of random ideas + step plan.**
 
 **Owner's design brief: `docs/karlo-designer-brief.md`** (industrial designer + engineer role, recognisable originals, RANDOM 10, full project package per item). Read it before any product work.
