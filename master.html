@@ -16,7 +16,7 @@
 <link rel="stylesheet" href="assets/css/site.css?v=ln1">
 <link rel="stylesheet" href="assets/css/menu-btn.css?v=mb2">
 <link rel="stylesheet" href="assets/css/joymenu.css?v=jm4">
-<link rel="stylesheet" href="assets/css/master.css?v=ms2">
+<link rel="stylesheet" href="assets/css/master.css?v=ms3">
 <script>document.documentElement.classList.add("js")</script>
 </head>
 <body>
@@ -73,8 +73,15 @@
   <div class="wrap">
     <div class="kick">Karlo Workshop · мастер</div>
     <h1 class="h2">Ученики <em>и звёзды</em></h1>
-    <p><a class="lnk" href="lab.html">Лаборатория Карло: поиск с ИИ для проверки и экспериментов →</a></p>
+    <p><a class="lnk" href="#ai">Поиск с ИИ — 10 вариантов ↓</a> · <a class="lnk" href="lab.html">открыть на отдельной странице</a></p>
     <p><a class="lnk" href="engineering.html">Инженерия фанеры: соединения, гибка, калибровка →</a></p>
+  </div>
+</section>
+<section class="sec ms-ai" id="ai" hidden aria-labelledby="msAiT">
+  <div class="wrap">
+    <h2 class="ms-h" id="msAiT">Поиск с ИИ: 10 вариантов</h2>
+    <p class="ms-ai-d">Напишите, что сделать из фанеры, — ИИ предложит 10 вариантов. «Выбрать этот» открывает редактор прямо здесь. Это видите только вы.</p>
+    <div class="ms-ai-f" id="msAiF"></div>
   </div>
 </section>
 <section class="sec ms-sec">
@@ -154,5 +161,6 @@
 <script src="assets/js/kd-student-config.js?v=sc1" defer></script>
 <script src="assets/js/kd-student.js?v=sc8" defer></script>
 <script src="assets/js/master.js?v=ms2" defer></script>
+<script src="assets/js/kd-master-ai.js?v=ai1" defer></script>
 </body>
 </html>

@@ -121,3 +121,7 @@ body.ms-busy .ms-panel button{pointer-events:none;opacity:.6}
   .ms-card{transition:none}
   .ms-card:hover{transform:none}
 }
+
+/* the AI search in the master's cabinet (kd-master-ai.js): lab.html?embed=1 in a frame that grows with its content */
+.ms-ai{padding-bottom:10px}.ms-ai-d{color:var(--mut);max-width:640px;margin:6px 0 14px;line-height:1.5}
+.ms-ai-f iframe{display:block;width:100%;height:640px;border:0;background:transparent;border-radius:18px}

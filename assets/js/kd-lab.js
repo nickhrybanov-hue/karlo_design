@@ -17,5 +17,18 @@ function gate(){
     : "Лаборатория Карло — только для мастера. Войдите аккаунтом мастера.";
 }
 document.addEventListener("kdc:change", gate);
+/* inside the master's cabinet (master.html): tell the page our height; scrolling moves the cabinet page */
+if(document.documentElement.classList.contains("embed")){
+  const send = () => { const m = document.querySelector("main"); parent.postMessage({kd:"lab-h", h:Math.ceil(m ? m.getBoundingClientRect().height : document.body.scrollHeight)}, location.origin); };
+  addEventListener("load", send); setInterval(send, 700);
+  document.addEventListener("DOMContentLoaded", () => { const m = document.querySelector("main"); if(m && window.ResizeObserver) new ResizeObserver(send).observe(m); send(); });
+  const own = window.scrollTo.bind(window);
+  window.scrollTo = function(o, y){
+    try{ const f = frameElement; if(!f) return own(o, y);
+      const top = typeof o === "object" && o ? (+o.top || 0) : (+y || 0), hd = parent.document.querySelector(".hdr");
+      parent.scrollTo({top:Math.max(0, f.getBoundingClientRect().top + parent.scrollY + top - (hd ? hd.offsetHeight : 0)), behavior:(o && o.behavior) || "auto"});
+    }catch(e){ own(o, y); }
+  };
+}
 document.addEventListener("DOMContentLoaded", () => { gate(); if(window.KDC && KDC.ready) KDC.ready.then(gate); });
 })();
