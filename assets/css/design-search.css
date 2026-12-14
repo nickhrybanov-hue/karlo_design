@@ -131,3 +131,19 @@
 .ds-ph.swap>img{object-fit:contain}
 .ds-ph.swap .ds-ins{width:100%;max-width:none;inset:0;border:0;border-radius:0;aspect-ratio:auto}
 .ds-ph.swap .ds-ins span{display:none}
+/* the idea card (owner's brief): type, recognisable details, details */
+.ds-card{margin:8px 0 0;font-size:13px;color:#e8dcc4}
+.ds-ty{display:inline-block;margin:0 0 6px;padding:3px 10px;border-radius:999px;border:1px solid rgba(236,214,170,.35);color:#ecd6aa;font-style:normal;font-size:11px;letter-spacing:.08em;text-transform:uppercase}
+.ds-ch{display:block;font-weight:600;color:#ecd6aa;font-size:12px;margin:2px 0 4px}
+.ds-sig{margin:0;padding:0 0 0 18px;columns:2;column-gap:18px}
+.ds-sig li{margin:0 0 2px;break-inside:avoid}
+.ds-det{margin:8px 0 0}
+.ds-det summary{cursor:pointer;color:#ecd6aa;min-height:44px;display:flex;align-items:center;font-weight:600}
+.ds-det summary:focus-visible{outline:2px solid #ecd6aa;outline-offset:2px;border-radius:6px}
+.ds-det dl{margin:0}
+.ds-cr{display:grid;grid-template-columns:minmax(90px,30%) 1fr;gap:8px;padding:5px 0;border-top:1px solid rgba(236,214,170,.12)}
+.ds-cr dt{color:#bfae8c}.ds-cr dd{margin:0}
+.ds-pt{display:inline-flex;align-items:center;gap:3px;margin:0 10px 4px 0}
+.ds-pt i{width:14px;height:14px;border-radius:50%;border:1px solid rgba(255,255,255,.3)}
+.ds-pt i:last-of-type{margin-right:4px}
+@media(max-width:700px){.ds-sig{columns:1}}

@@ -21,13 +21,13 @@ const AI = {run:async (model, inp) => {
   const u = inp.messages[1].content, arch = (/Architecture to use: ([^\n—.]+)/.exec(u) || [, "axis"])[1].trim(), axis = (/changes: ([^.]+)\./.exec(u) || /improving: ([^.]+)\./.exec(u) || [, ""])[1];
   await new Promise(r => setTimeout(r, 1 + Math.random() * 10));
   const glue = arch === "stack" && !/rejected/.test(u); if(glue) calls.glueOnce++;
-  return {response:"Sure: " + JSON.stringify({title:"Дракон " + arch, desc:"дракон", how:"вырезаем рёбра и вставляем в пазы", features:["крылья"], principle:(axis ? "kept" : arch) + " construction", volume:"volume by " + arch,
+  return {response:"Sure: " + JSON.stringify({title:"Дракон " + arch, desc:"дракон", how:"вырезаем рёбра и вставляем в пазы", features:["крылья"], signature_features:["wings","long tail","horns"], variants:[{name:"Обычный",parts:24,size_mm:[200,120,150],difficulty:2}], paint_schemes:[{name:"Лес",colors:["#2f5d3a","#c8a165"]}], principle:(axis ? "kept" : arch) + " construction", volume:"volume by " + arch,
     joints:glue ? "glued layers" : "slots", parts:"10 parts", moving:"none", function:"toy", nearest:"ribs", scene:"table",
     picture:(arch === "frame" ? "A winged reptile toy " : "A dragon ") + "with big wings and a long tail, built from " + arch + " " + axis})};
 }};
 let freeCalls = 0;
 const freeFetch = async (url, o) => { freeCalls++; const m = JSON.parse(o.body).messages, ru = /Russian/.test(m[0].content), dir = /"brief"/.test(m[0].content);
-  const one = i => ({method:"arch " + i, title:(ru ? "Лодка " : "Boat ") + i, desc:ru ? "лодка" : "a boat", how:ru ? "вырезаем борта и вставляем в пазы" : "cut sides, slot them", features:["sail"], principle:"ribs on a keel", volume:"ribs " + i,
+  const one = i => ({method:"arch " + i, title:(ru ? "Лодка " : "Boat ") + i, desc:ru ? "лодка" : "a boat", how:ru ? "вырезаем борта и вставляем в пазы" : "cut sides, slot them", features:["sail"], signature_features:["sail","keel","hull"], principle:"ribs on a keel", volume:"ribs " + i,
     joints:i === 3 ? "glued" : "slots", parts:"12 parts", moving:"none", function:"toy", nearest:"ribs", scene:"table", picture:"A sailing boat with a tall sail, plywood ribs " + i});
   return new Response(JSON.stringify({choices:[{message:{content:JSON.stringify(Object.assign(dir ? {brief:{object:"sailing boat", request_en:"a sailing boat", kind:"vehicle", features:["tall sail"], must_show:["hull", "sail"], purpose:"toy"}} : {}, {ideas:[...Array(11)].map((_, i) => one(i))}))}}]}), {headers:{"content-type":"application/json"}}); };
 const D = makeDesign({store, blobs, env:{AI, DESIGN_IMG_DAY:"8", DESIGN_IMG_IP:"7", DESIGN_TXT_DAY:"5", DESIGN_FREE:"server"}, cors:() => ({}), log:() => {}, freeFetch});
@@ -99,5 +99,20 @@ ok(/TEN different/.test(pr.sys) && /"brief"/.test(pr.sys) && /ракета/.test
 const ans = JSON.parse((await (await freeFetch("u", {body:JSON.stringify({messages:[{content:pr.sys}, {content:pr.user}]})})).json()).choices[0].message.content);
 L = await lines(await ask2({q:"ракета", lang:"ru", level:"dir", free:ans}));
 ok(L.filter(l => l.t === "idea").length === 10 && L.at(-1).t === "done" && L.at(-1).model === "free:browser", "the browser's answer is checked and stored by the core");
+/* the owner's idea card: requested names kept, N ideas, near copies dropped */
+const pr5 = await (await ask2({q:"Создай 5 спортивных автомобилей Porsche 911", lang:"ru", level:"dir", mode:"prompt", keep:["Porsche 911"], n:5})).json();
+ok(/Porsche 911/.test(pr5.user) && /exactly 7 items/.test(pr5.sys), "the prompt carries the names to keep and the number asked (+2 spare)");
+const car = (i, o) => Object.assign({method:"m" + i, title:"Porsche 911 №" + i, object_name:"Porsche 911", product_type:i < 3 ? "toy" : "decor", assembly_method:i < 3 ? "tab and slot" : "layers on toothpick dowels",
+  signature_features:i < 3 ? ["покатая крыша", "круглые фары", "широкие крылья"] : ["спойлер " + i, "фары " + i, "крылья " + i], desc:"машина", how:"вырезаем борта и вставляем в пазы", features:["фары"],
+  principle:"panels " + i, volume:"v", joints:"slots", parts:"20", moving:"wheels", function:"toy", nearest:i < 3 ? "car" : "layers", scene:"table", picture:"A Porsche 911 sports car of plywood " + i,
+  variants:[{name:"Обычный", parts:30, size_mm:[200, 90, 60], difficulty:2}], paint_schemes:[{name:"Гоночная", colors:["#c00000", "#ffffff", "zz"]}]}, o);
+const given5 = {brief:{object:"Porsche 911", request_en:"5 Porsche 911", kind:"vehicle", features:[], must_show:["sloped roof"], purpose:"toy"},
+  ideas:[car(0), car(1), car(2), car(3), car(4, {title:"Спортивная машинка", object_name:"машинка", picture:"A sports car"}), car(5), car(6), car(7)]};
+L = await lines(await ask2({q:"Создай 5 спортивных автомобилей Porsche 911", lang:"ru", level:"dir", free:given5, keep:["Porsche 911"], n:5}));
+const c5 = L.filter(l => l.t === "idea").map(l => l.idea);
+ok(c5.length === 5, "exactly the number of ideas asked (" + c5.length + ")");
+ok(c5.every(x => /Porsche 911/.test(x.title)), "an idea that lost «Porsche 911» is rejected");
+ok(c5.filter(x => x.type === "toy").length === 1, "near copies (same type, assembly, features) are dropped");
+ok(c5[0].sig.length === 3 && c5[0].variants[0].parts === 30 && c5[0].paints[0].colors.length === 2, "the card: features, variants, paint schemes (bad colours dropped)");
 ok(Object.keys(METHODS).length >= 15, "a general menu of architectures, no object templates");
 console.log(fails ? `\n${fails} failed` : "\nall design tests passed"); process.exit(fails ? 1 : 0);

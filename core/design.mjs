@@ -196,14 +196,17 @@ Give exactly 10 methods, all different, the most fitting first, chosen for THIS 
   /* ---------- INVENTOR + ENGINEER: one concept for one architecture / axis ---------- */
   const INVENTOR = lang => `You are KARLO INVENTOR, an industrial designer and engineer. You design ONE original product made ONLY of flat 3 mm birch plywood (sheets 300x300 mm): laser cutting, laser engraving, slot joints, finger joints, tabs in slots, crossed slots, layers on toothpick dowels, ribs, frames, segments, kerf-bent living hinges, plywood pins, hinges and strip axles. No glue, no metal, no plastic, no paint, no solid or carved wood, no electronics except one LED in a lamp. A round or complex shape is always built from many flat parts. A child of 8-12 must be able to assemble it in a 2-hour class.
 The product must stay clearly recognisable as the child's object WITH every feature the child asked for — recognisability matters more than showing off the construction.
-Write "title", "desc", "how", "features" in ${LANGN[lang]} for a child (short, natural, correct language); every other field in English.
-Answer ONLY JSON: {"title":"<2-5 words>","desc":"<one sentence: what it is and why it is special>","how":"<one specific sentence: which parts are cut and how they lock together>","features":["<2-3 short features>"],"principle":"<the construction principle, 3-8 words>","volume":"<how the 3D shape is made from flat parts, 12-25 words>","joints":"<how parts connect>","parts":"<main parts with counts>","moving":"<moving part or none>","function":"<what it is for>","nearest":"<closest workshop model: ${Object.keys(CONS).join("|")}>","scene":"table|wall|glow|desk","picture":"<45-80 words in English for a product photo: START with the object, its recognisable features and the child's features, then the overall form and pose, then what of the plywood construction is visible (layers, ribs, slots, facets…). Describe the finished product, not the process>"}`;
+Write "title", "object_name", "desc", "how", "features", "signature_features", "story_hook", "audience", "functional_elements", "paint_schemes" names, "variants" names, "safety", "ip_note" in ${LANGN[lang]} (short, natural, correct language); every other field in English.
+Keep the exact names the request gives (brands, models, buildings, clubs, characters, numbers): «Porsche 911» stays «Porsche 911», never «a sports car».
+Answer ONLY JSON: {"title":"<2-5 words, with the requested name>","object_name":"<what exactly is shown, with the requested name>","product_type":"<3d_puzzle|key_holder|box|lamp|minibar|toy|decor|sign|organizer|stand|game|gift>","signature_features":["<4-8 features without which the object is not recognisable>"],"story_hook":"<one fact, story or occasion (season, event)>","audience":"<for whom and for what occasion>","assembly_method":"<slots without glue|tab and slot|finger joints|cross-lap|layers on toothpick dowels|kerf bending|living hinge|strip axle and hubs>","functional_elements":["<hooks, shelf, LED place, moving boom… or empty>"],"variants":[{"name":"<standard>","parts":<estimate>,"size_mm":[<w>,<d>,<h>],"difficulty":<1-5>},{"name":"<big>","parts":<estimate>,"size_mm":[<w>,<d>,<h>],"difficulty":<1-5>}],"paint_schemes":[{"name":"<scheme name>","colors":["#hex","#hex","#hex"]}],"safety":"<age, small parts>","ip_note":"<if a brand, logo, club or character: personal use only, selling may need the owner's licence; else empty>","desc":"<one sentence: what it is and why it is special>","how":"<one specific sentence: which parts are cut and how they lock together>","features":["<2-3 short features>"],"principle":"<the construction principle, 3-8 words>","volume":"<how the 3D shape is made from flat parts, 12-25 words>","joints":"<how parts connect>","parts":"<main parts with counts>","moving":"<moving part or none>","function":"<what it is for>","nearest":"<closest workshop model: ${Object.keys(CONS).join("|")}>","scene":"table|wall|glow|desk","picture":"<45-80 words in English for a product photo: START with the object, its recognisable features and the child's features, then the overall form and pose, then what of the plywood construction is visible (layers, ribs, slots, facets…). Describe the finished product, not the process>"}`;
+  /* a requested name, as it is matched in the idea: Latin and numbers as they are, other words by their first letters (Тампереского ~ Тампере) */
+  const stem = k => { k = String(k).toLowerCase(); return /^[a-z0-9 .\-]+$/.test(k) ? k : k.slice(0, Math.max(4, Math.min(6, k.length - 2))); };
   function check(x, b, lang){
     if(!x || typeof x !== "object") return "no json";
     const e = {principle:clip(x.principle, 90), volume:clip(x.volume, 220), joints:clip(x.joints, 160), parts:clip(x.parts, 200), moving:clip(x.moving, 100), function:clip(x.function, 60)};
     const title = clip(x.title, 60); let pic = clip(x.picture, 700);
     if(!title || !e.principle || pic.length < 30) return "fields are missing";
-    if(/^(ru|uk)$/.test(lang) && !CYR.test(title)) return "the title is not in " + LANGN[lang];
+    if(/^(ru|uk)$/.test(lang) && !CYR.test(title) && !(b.keep || []).some(k => title.toLowerCase().includes(String(k).toLowerCase()))) return "the title is not in " + LANGN[lang];
     const f = FORBID.exec([e.principle, e.volume, e.joints, e.parts, pic].join(" ").replace(/\b(no|without) (glue|metal|paint|plastic|screws|nails)\b/gi, ""));
     if(f) return `it uses «${f[0]}», which the workshop does not have`;
     const word = String(b.object).toLowerCase().split(/\s+/).pop().replace(/(es|s)$/, "");
@@ -211,10 +214,28 @@ Answer ONLY JSON: {"title":"<2-5 words>","desc":"<one sentence: what it is and w
     let con = clip(x.nearest, 12).toLowerCase(); if(!CONS[con]) con = "layers";
     let how = clip(x.how, 240), desc = clip(x.desc, 220);
     if(/^(ru|uk)$/.test(lang)){ if(!CYR.test(how)) how = ""; if(!CYR.test(desc)) desc = ""; }
-    return {con, title, desc, how, features:(Array.isArray(x.features) ? x.features : []).map(t => clip(t, 60)).filter(Boolean).slice(0, 3),
+    const arr = (v, n, m) => (Array.isArray(v) ? v : []).map(t => clip(t, m || 60)).filter(Boolean).slice(0, n);
+    const sig = arr(x.signature_features, 8);
+    if(sig.length < 3) return "the recognisable features are missing";
+    const objn = clip(x.object_name, 80) || title;
+    /* the names the request gave (Porsche 911, Real Madrid…) must stay in the idea */
+    const hay = [title, objn, desc, pic].join(" ").toLowerCase();
+    const lost = (b.keep || []).filter(k => !hay.includes(stem(k)));
+    if(lost.length) return `the requested name «${lost.join(", ")}» is missing — keep it in the title and object_name`;
+    (b.keep || []).forEach(k => { if(!pic.toLowerCase().includes(k.toLowerCase())) pic = k + ". " + pic; });
+    const num = (v, lo, hi) => { const n = Math.round(+v); return n >= lo && n <= hi ? n : null; };
+    const variants = (Array.isArray(x.variants) ? x.variants : []).slice(0, 3).map(v => v && typeof v === "object" ? {name:clip(v.name, 30),
+      parts:num(v.parts, 1, 400), size:(Array.isArray(v.size_mm) ? v.size_mm : []).slice(0, 3).map(n => num(n, 5, 2000)).filter(n => n), difficulty:num(v.difficulty, 1, 5)} : null).filter(v => v && v.name);
+    const paints = (Array.isArray(x.paint_schemes) ? x.paint_schemes : []).slice(0, 3).map(p => p && typeof p === "object" ? {name:clip(p.name, 30),
+      colors:(Array.isArray(p.colors) ? p.colors : []).filter(c => /^#[0-9a-f]{6}$/i.test(String(c))).slice(0, 4)} : null).filter(p => p && p.name && p.colors.length);
+    const BED = [498, 319];   /* xTool S1 work area, mm: a bigger product must be cut as several parts — said honestly */
+    const big = variants.some(v => v.size.length >= 2 && Math.min(v.size[0], v.size[1]) > BED[1] && Math.max(...v.size) > BED[0]);
+    return {con, title, object:objn, desc, how, features:arr(x.features, 3),
+      type:/^[a-z_0-9]{2,20}$/.test(String(x.product_type || "")) ? x.product_type : "", sig, story:clip(x.story_hook, 200), audience:clip(x.audience, 140),
+      method2:clip(x.assembly_method, 40), func:arr(x.functional_elements, 5), variants, paints, safety:clip(x.safety, 140), ip:clip(x.ip_note, 220), split:big,
       scene:SCENES[x.scene] ? x.scene : "table", picture:pic, eng:e};
   }
-  const briefText = b => `Child's request: "${b.request_en}". Object: ${b.object} (${b.kind}). The child's features: ${b.features.join(", ") || "none"}. Must be visible: ${b.must.join(", ") || b.object}. Purpose: ${b.purpose || "free"}.`;
+  const briefText = b => `Child's request: "${b.request_en}". ${(b.keep || []).length ? "Names to keep exactly: " + b.keep.join(", ") + ". " : ""}Object: ${b.object} (${b.kind}). The child's features: ${b.features.join(", ") || "none"}. Must be visible: ${b.must.join(", ") || b.object}. Purpose: ${b.purpose || "free"}.`;
   async function invent(b, slot, lang, level, base){
     const past = level === "dir" ? await failsOf(b.kind, slot.m) : [];
     let task;
@@ -226,7 +247,7 @@ Answer ONLY JSON: {"title":"<2-5 words>","desc":"<one sentence: what it is and w
     let last = "";
     for(let k = 0; k < 2; k++){       /* the engineer's check: one more try with the reason, never more */
       let x;
-      try{ x = check(await ask(INVENTOR(lang), task + (last ? `\nYour previous answer was rejected: ${last}. Fix it.` : ""), 650, .9), b, lang); }
+      try{ x = check(await ask(INVENTOR(lang), task + (last ? `\nYour previous answer was rejected: ${last}. Fix it.` : ""), 1000, .9), b, lang); }
       catch(e){ last = clip(e && e.message, 120); continue; }
       if(typeof x !== "string"){ x.method = level === "dir" ? slot.m : base.method || base.con; if(level !== "dir"){ x.con = base.con; x.eng.principle = base.eng.principle; } return x; }
       last = x;
@@ -238,14 +259,17 @@ Answer ONLY JSON: {"title":"<2-5 words>","desc":"<one sentence: what it is and w
   const promptOf = x => clip(`${x.picture} ${SCENES[x.scene] || SCENES.table} ${LOOK}`, 1900);
 
   /* the reserve brain's one-call prompt: the analyst's brief (first level) + ten inventors' answers */
-  const FREE = (lang, level) => { const [head, schema] = INVENTOR(lang).split("Answer ONLY JSON: ");
+  const FREE = (lang, level, n) => { n = Math.min(12, (n || 10) + 2); const [head, schema] = INVENTOR(lang).split("Answer ONLY JSON: ");
     return head.replace("You design ONE original product", "You design TEN different original products, each") + "\nBe brief: every field short, no extra words — speed matters." +
       `\nConstruction architectures (a menu, not a limit): ${MKEYS.map(k => k + " = " + METHODS[k]).join("; ")}.` +
       (level === "dir" ? "\nFirst understand the child's request (any language): never replace the object with a similar one, keep every characteristic the child wrote." : "") +
-      `\nAnswer ONLY JSON: {${level === "dir" ? '"brief":{"object":"<the main object in plain English, 1-4 words>","request_en":"<the whole request in English, every detail kept>","kind":"<one English word>","features":["<every characteristic the child asked for>"],"must_show":["<3-6 visual features that make it recognisable>"],"purpose":"<toy, decoration, lamp, storage, gift…>"},' : ""}"ideas":[<exactly 10 items, ${level === "dir" ? "each with a DIFFERENT construction architecture, the most fitting first" : "all different from each other"}; each item: ${schema.trim().replace("45-80 words", "30-45 words").replace(/^\{/, '{"method":"<the construction architecture, English 2-6 words>",')}>]}`; };
-  function freeUser(q, level, brief, base, seen){
+      `\nAnswer ONLY JSON: {${level === "dir" ? '"brief":{"object":"<the main object in plain English, 1-4 words>","request_en":"<the whole request in English, every detail kept>","kind":"<one English word>","features":["<every characteristic the child asked for>"],"must_show":["<3-6 visual features that make it recognisable>"],"purpose":"<toy, decoration, lamp, storage, gift…>"},' : ""}"ideas":[<exactly ${n} items, ${level === "dir" ? "each DIFFERENT in silhouette, construction, assembly, size, function and style (not only colour), the most fitting first" : "all different from each other"}; each item: ${schema.trim().replace("45-80 words", "30-45 words").replace(/^\{/, '{"method":"<the construction architecture, English 2-6 words>",')}>]}`; };
+  /* what the page understood from the words: the names to keep, the product type, how many ideas */
+  const exText = ex => ex ? [(ex.keep || []).length ? `Names from the request that every idea keeps exactly: ${ex.keep.join(", ")}.` : "",
+    ex.type ? `Product type asked: ${ex.type}.` : "", ex.n && ex.n !== 10 ? `The request asks for ${ex.n} ideas.` : ""].filter(Boolean).join(" ") : "";
+  function freeUser(q, level, brief, base, seen, ex){
     let user;
-    if(level === "dir") user = `Request: "${q}"\nInvent 10 original products for this request.`;
+    if(level === "dir") user = `Request: "${q}"\n${exText(ex)}\nInvent ${Math.min(12, ((ex && ex.n) || 10) + 2)} original products for this request.`;
     else user = `${briefText(brief)}\nThe child chose this design: "${base.title}" — principle: ${base.eng.principle}; volume: ${base.eng.volume}; parts: ${base.eng.parts}; joints: ${base.eng.joints}.\n`
       + (level === "var" ? `Make 10 VERSIONS that keep this construction principle; each changes one of: ${AXES.var.join("; ")}.` : `Make 10 REFINEMENTS of this design (keep its idea and principle); each improves one of: ${AXES.ref.join("; ")}.`)
       + (seen.length ? ` Already shown, do not repeat: ${seen.join("; ")}.` : "");
@@ -253,16 +277,20 @@ Answer ONLY JSON: {"title":"<2-5 words>","desc":"<one sentence: what it is and w
   }
   /* given = the answer the visitor's browser got from the free service with OUR prompt (the free tier counts per visitor);
      every idea still goes through the engineer's check here */
-  async function freeRun(q, lang, level, brief, base, seen, given){
-    const j = given || await askFree(FREE(lang, level), freeUser(q, level, brief, base, seen), 7000);
+  const alike = (a, b) => { if(!a.type || !a.method2 || a.type !== b.type || a.method2 !== b.method2) return false;
+    const A = new Set(a.sig.map(t => t.toLowerCase())), B = b.sig.map(t => t.toLowerCase()); const n = B.filter(t => A.has(t)).length;
+    return n / Math.max(1, Math.min(A.size, B.length)) > .7 && a.con === b.con; };
+  async function freeRun(q, lang, level, brief, base, seen, given, ex){
+    const j = given || await askFree(FREE(lang, level, ex && ex.n), freeUser(q, level, brief, base, seen, ex), 7000);
     if(given) used = "free:browser";
     if(level === "dir"){ const b = j && typeof j.brief === "object" && j.brief ? Object.assign({}, j.brief) : {}; b.methods = (Array.isArray(j && j.ideas) ? j.ideas : []).map(x => ({m:x && x.method, why:""})); brief = await analyse(q, b); }
+    if(ex){ brief.keep = ex.keep; brief.n = ex.n; }
     const out = [];
     for(const raw of (Array.isArray(j && j.ideas) ? j.ideas : []).slice(0, 12)){
-      const x = check(raw, brief, lang); if(typeof x === "string") continue;
+      const x = check(raw, brief, lang); if(typeof x === "string" || out.some(o => alike(o, x))) continue;
       x.method = level === "dir" ? (clip(raw.method, 60).toLowerCase() || x.con) : base.method || base.con;
       if(level !== "dir"){ x.con = base.con; x.eng.principle = base.eng.principle; }
-      out.push(x); if(out.length === 10) break;
+      out.push(x); if(out.length === (brief.n || 10)) break;
     }
     return {brief, ideas:out};
   }
@@ -278,7 +306,9 @@ Answer ONLY JSON: {"title":"<2-5 words>","desc":"<one sentence: what it is and w
     const base = level === "var" ? pickBase(b0.dir) : level === "ref" ? pickBase(b0.base) : null;
     if(level !== "dir" && !base) return fail(req, "no-base");
     const seen = (Array.isArray(b0.seen) ? b0.seen : []).map(s => clip(s, 60)).filter(Boolean).slice(-30);
-    const key = (await sha(JSON.stringify(["u1", q.toLowerCase(), lang, level, base, page]))).slice(0, 32);
+    const ex = {keep:(Array.isArray(b0.keep) ? b0.keep : []).map(k => clip(k, 30)).filter(k => k.length >= 2).slice(0, 5),
+      n:Math.max(1, Math.min(10, (b0.n | 0) || 10)), type:clip(b0.type, 20)};
+    const key = (await sha(JSON.stringify(["u2", q.toLowerCase(), lang, level, base, page, ex.n]))).slice(0, 32);
     const hit = await store.first("SELECT j FROM design_ideas WHERE k=?", key);
     const enc = new TextEncoder(), ts = stream ? new TransformStream() : null, w = ts && ts.writable.getWriter(), lines = [];
     const put = o => { lines.push(o); if(w) return w.write(enc.encode(JSON.stringify(o) + "\n")).catch(() => {}); };
@@ -297,7 +327,7 @@ Answer ONLY JSON: {"title":"<2-5 words>","desc":"<one sentence: what it is and w
     const briefIn = () => { const p = b0.brief && typeof b0.brief === "object" ? b0.brief : {}, l = f => (Array.isArray(p[f]) ? p[f] : []).map(x => clip(x, 60)).filter(Boolean);
       return {object:clip(p.object, 40) || q, request_en:clip(p.request_en, 300) || q, kind:kindOf(p.kind), purpose:clip(p.purpose, 40), features:l("features").slice(0, 8), must:l("must").slice(0, 6), methods:[]}; };
     if(b0.mode === "prompt"){ if(env.DESIGN_FREE === "off") return fail(req, "off", 404);
-      return json(req, {sys:FREE(lang, level), user:freeUser(q, level, level === "dir" ? null : briefIn(), base, seen), max:5000}); }
+      return json(req, {sys:FREE(lang, level, ex.n), user:freeUser(q, level, level === "dir" ? null : briefIn(), base, seen, ex), max:6000}); }
     let viaCF = !given && !!env.AI && await spend("txt", TXT_DAY);
     if(!viaCF && !freeOK) return fail(req, env.AI ? "busy" : "no-ai", env.AI ? 429 : 503);
 
@@ -317,31 +347,32 @@ Answer ONLY JSON: {"title":"<2-5 words>","desc":"<one sentence: what it is and w
     /* the reserve brain fills every slot still empty (all ten when Workers AI could not think at all) */
     const reserve = async (brief, sentBrief) => {
       let r;
-      try{ r = await freeRun(q, lang, level, brief, base, seen, given); }
+      try{ r = await freeRun(q, lang, level, brief, base, seen, given, ex); }
       catch(e){ log("design free", clip(e && e.message, 160)); await put({t:"error", error:got.filter(Boolean).length ? "think" : "busy", why:"free: " + clip(e && e.message, 160)}); return finish(); }
       if(!sentBrief) await put({t:"brief", brief:r.brief});
       const b = sentBrief ? brief : r.brief; let k = 0;
-      for(let i = 0; i < 10 && k < r.ideas.length; i++) if(!got[i]) await emit(r.ideas[k++], i, b);
-      if(got.filter(Boolean).length < 3){ await put({t:"error", error:"think", why:"few: " + got.filter(Boolean).length}); return finish(); }
+      for(let i = 0; i < ex.n && k < r.ideas.length; i++) if(!got[i]) await emit(r.ideas[k++], i, b);
+      if(got.filter(Boolean).length < Math.min(3, ex.n)){ await put({t:"error", error:"think", why:"few: " + got.filter(Boolean).length}); return finish(); }
       return save(b);
     };
     const work = (async () => {
       let brief;
       if(!viaCF) return reserve(level === "dir" ? null : briefIn(), false);
       try{
-        if(level === "dir") brief = await analyse(q);
+        if(level === "dir") brief = await analyse(exText(ex) ? q + "\n" + exText(ex) : q);
         else{ const p = b0.brief && typeof b0.brief === "object" ? b0.brief : {}, l = f => (Array.isArray(p[f]) ? p[f] : []).map(x => clip(x, 60)).filter(Boolean);
           brief = {object:clip(p.object, 40) || q, request_en:clip(p.request_en, 300) || q, kind:kindOf(p.kind), purpose:clip(p.purpose, 40), features:l("features").slice(0, 8), must:l("must").slice(0, 6), methods:[]}; }
       }catch(e){ log("design analyst", clip(e && e.message, 160)); if(freeOK) return reserve(level === "dir" ? null : brief, false); await put({t:"error", error:"busy", why:"analyst: " + clip(e && e.message, 160)}); return finish(); }
+      brief.keep = ex.keep; brief.n = ex.n;
       await put({t:"brief", brief});
-      const slots = level === "dir" ? brief.methods.slice(0, 10) : AXES[level].map((m, i) => ({m:AXES[level][(i + page * 3) % 10], seen:seen.join("; ")}));
+      const slots = level === "dir" ? brief.methods.slice(0, ex.n) : AXES[level].map((m, i) => ({m:AXES[level][(i + page * 3) % 10], seen:seen.join("; ")}));
       await Promise.all(slots.map(async (slot, i) => {         /* ten inventors at once; each answer is sent the moment it is ready */
         let x = null;
         try{ x = await invent(brief, slot, lang, level, base); }catch(e){ log("design invent", clip(e && e.message, 160)); }
         if(x) await emit(x, i, brief);
       }));
-      if(got.filter(Boolean).length < 8 && freeOK) return reserve(brief, true);     /* Workers AI ran dry mid-way: the reserve fills the gaps */
-      if(got.filter(Boolean).length < 3){ await put({t:"error", error:"think", why:"few: " + got.filter(Boolean).length}); return finish(); }
+      if(got.filter(Boolean).length < Math.min(8, ex.n) && freeOK) return reserve(brief, true);     /* Workers AI ran dry mid-way: the reserve fills the gaps */
+      if(got.filter(Boolean).length < Math.min(3, ex.n)){ await put({t:"error", error:"think", why:"few: " + got.filter(Boolean).length}); return finish(); }
       return save(brief);
     })();
     if(stream) return streamed();
