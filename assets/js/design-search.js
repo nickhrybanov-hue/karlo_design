@@ -134,7 +134,7 @@ async function aiLoad(my, r){
           const line = buf.slice(0, k).trim(); buf = buf.slice(k + 1); if(!line) continue;
           let o; try{ o = JSON.parse(line); }catch(e){ continue; }
           if(my !== run){ rd.cancel().catch(() => {}); return true; }
-          if(o.t === "brief"){ if(t.level === "dir") A.brief = o.brief; }
+          if(o.t === "brief"){ if(t.level === "dir"){ A.brief = o.brief; silOf(A); } }
           else if(o.t === "idea" && o.i >= 0 && o.i < 10){ t.ideas[o.i] = o.idea; got++; if(got === 1) msg.textContent = tx("think2"); aiFill(o.i, my); }
           else if(o.t === "done") done = true;
           else if(o.t === "error") err = o.error === "busy" ? "busy" : "aierr";
@@ -240,7 +240,7 @@ async function aiPaint(i, my){
   if(my !== run) return;
   img.onerror = async () => {
     img.onerror = null;
-    try{ const vv = aiVersion(x); if(vv && window.KDR && KDR.ok){ const src = await KDR.render(vv, {w:800, h:600}); if(my === run) put(src, false); return; } }catch(e){}
+    try{ await silOf(A); if(my !== run) return; const vv = aiVersion(x); if(vv && window.KDR && KDR.ok){ const src = await KDR.render(vv, {w:800, h:600}); if(my === run) put(src, false); return; } }catch(e){}
     ph.classList.add("fail"); ph.dataset.msg = tx("no3d");
   };
   if(!x.pic){ img.onerror(); return; }
@@ -285,8 +285,15 @@ function aiBack(){ if(!A || A.stack.length < 2) return; A.stack.pop(); aiSave();
 const FIG = {layers:["figure", "layers"], stand:["figure", "stand"], cross:["figure", "duo"], ribs:["figure", "layers"], panel:["figure", "panel"],
   puzzle:["figure", "panel"], ornament:["figure", "duo"], tag:["figure", "tag"]};
 const FAMOF = {lamp:"lamp", box:"box", chest:"chest", car:"car", plane:"plane", house:"house", shelf:"shelf", feeder:"feeder", tray:"tray", keys:"shelf"};
+/* our own picture of the idea: the shape the AI understood (English object) → one of the workshop's silhouettes */
+function silOf(a){
+  if(!a || !a.brief || !window.KDSil) return Promise.resolve(null);
+  const b = a.brief;
+  return a.silP || (a.silP = KDSil.find(b.object || "", 3).then(r => r.length ? r : KDSil.find([b.object].concat(b.must || [], b.features || []).join(" "), 3))
+    .then(r => (a.silE = r && r[0] ? r[0].e : "") || null).catch(() => null));
+}
 function aiVersion(x){
-  const e = I && I.sil && I.sil[0] && I.sil[0].e, mk = (kind, p) => { const params = Object.assign(STM.defaults(kind), p);
+  const e = (A && A.silE) || (I && I.sil && I.sil[0] && I.sil[0].e), mk = (kind, p) => { const params = Object.assign(STM.defaults(kind), p);
     return {go:"kit", kind, params, name:{en:x.title, [L()]:x.title}, specs:[], key:"kit:" + kind + JSON.stringify(params)}; };
   if(!window.STM) return null;
   if(FIG[x.con] && e && STM.KINDS.figure) return mk("figure", {type:FIG[x.con][1], H:x.con === "tag" ? 150 : x.con === "ornament" ? 100 : 160, sil:e, wood:"birch"});
