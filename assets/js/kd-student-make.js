@@ -13,22 +13,22 @@
 (() => {
 "use strict";
 const TX = {
-  en:{go:"Get ready for the class", go2:"Make your own model", t:"What would you like to make?",
+  en:{lead2:"Choose what you will make: a car, a little house or a box. Then set it up in the builder.", go:"Get ready for the class", go2:"Make your own model", t:"What would you like to make?",
     lead:"Write it in your own words — a little house, a car, a box, anything. Karlo draws 10 versions, you choose one.",
     or:"Or tap one:", x:"Close", add:"Add to my works", adding:"Saving…", added:"Added to «My works». Now a parent has to confirm it — then it becomes your task for the class.",
     full:"The browser memory is full: the work was not saved.", none:"Open a model in the editor first.",
     box:"Box", chest:"Chest of drawers", caddy:"Desk organiser", type:"Type", pat:"Pattern", text:"Engraving", drawers:"Drawers", div:"Compartments", parts:"Parts", special:"Special order"},
-  fi:{go:"Valmistaudu tunnille", go2:"Tee oma malli", t:"Mitä haluaisit tehdä?",
+  fi:{lead2:"Valitse, mitä teet: auto, pieni talo tai rasia. Sitten muokkaat sen rakentajassa.", go:"Valmistaudu tunnille", go2:"Tee oma malli", t:"Mitä haluaisit tehdä?",
     lead:"Kirjoita omin sanoin — pieni talo, auto, rasia, mitä vain. Karlo piirtää 10 versiota, sinä valitset yhden.",
     or:"Tai napauta:", x:"Sulje", add:"Lisää omiin töihin", adding:"Tallennetaan…", added:"Lisätty «Omiin töihin». Nyt vanhemman pitää vahvistaa se — sitten siitä tulee tehtäväsi tunnille.",
     full:"Selaimen muisti on täynnä: työtä ei tallennettu.", none:"Avaa ensin malli editoriin.",
     box:"Rasia", chest:"Laatikosto", caddy:"Järjestelijä", type:"Tyyppi", pat:"Kuvio", text:"Kaiverrus", drawers:"Laatikot", div:"Lokerot", parts:"Osia", special:"Erikoistilaus"},
-  ru:{go:"Подготовиться к мастер-классу", go2:"Создать свою модель", t:"Что ты хочешь сделать?",
+  ru:{lead2:"Выбери, что будешь делать: машинку, домик или коробочку. Потом настроишь её в конструкторе.", go:"Подготовиться к мастер-классу", go2:"Создать свою модель", t:"Что ты хочешь сделать?",
     lead:"Напиши своими словами — домик, машинку, коробочку, что угодно. Карло нарисует 10 вариантов, а ты выберешь один.",
     or:"Или выбери сразу:", x:"Закрыть", add:"Добавить в мои работы", adding:"Сохраняю…", added:"Добавлено в «Мои работы». Теперь родитель должен подтвердить — и это станет твоим заданием на мастер-класс.",
     full:"Память браузера заполнена: работа не сохранилась.", none:"Сначала открой модель в редакторе.",
     box:"Коробочка", chest:"Комод", caddy:"Органайзер", type:"Тип", pat:"Узор", text:"Надпись", drawers:"Ящики", div:"Отсеки", parts:"Деталей", special:"Особый заказ"},
-  uk:{go:"Підготуватися до майстер-класу", go2:"Створити свою модель", t:"Що ти хочеш зробити?",
+  uk:{lead2:"Обери, що робитимеш: машинку, будиночок або скриньку. Потім налаштуєш її в конструкторі.", go:"Підготуватися до майстер-класу", go2:"Створити свою модель", t:"Що ти хочеш зробити?",
     lead:"Напиши своїми словами — будиночок, машинку, скриньку, що завгодно. Карло намалює 10 варіантів, а ти обереш один.",
     or:"Або обери одразу:", x:"Закрити", add:"Додати до моїх робіт", adding:"Зберігаю…", added:"Додано до «Моїх робіт». Тепер батьки мають підтвердити — і це стане твоїм завданням на майстер-клас.",
     full:"Пам'ять браузера заповнена: роботу не збережено.", none:"Спершу відкрий модель у редакторі.",
@@ -80,7 +80,7 @@ const fired = id => document.dispatchEvent(new CustomEvent("kd:student-work", {d
 /* ================= box.html ================= */
 if(document.getElementById("bxStage")){
   const flag = ss.get(FLAG);
-  if(!flag || !/(?:^#|&)s=/.test(location.hash)) return;
+  if(!flag || (!/(?:^#|&)s=/.test(location.hash) && !flag.fresh)) return;   /* fresh: a new box picked in the wish window */
   const start = () => {
     const from = $(".bx-from") || $(".bx-tabs"); if(!from) return;
     const w = document.createElement("div"); w.className = "skm-bx";
@@ -121,7 +121,10 @@ const KN = {lamp:"💡", car:"🚗", moto:"🏍️", bike:"🚲", dino:"🦖", p
 let dlg = null, home = null, made = false, lastMsg = "";
 const SD = l => (window.STUDIO && STUDIO.D && STUDIO.D[l]) || {};
 const kname = (k, l) => /^(box|chest|caddy)$/.test(k) ? tx(k, l) : (SD(l)["k_" + k] || (SD("en")["k_" + k]) || k);
-const picks = () => Object.keys(KN).filter(k => /^(box|chest)$/.test(k) || (window.STM && STM.KINDS[k]));
+/* «My workshop» for the children has no AI search (it lives in the master's lab.html): only these, opened straight away */
+const KIDS = ["car", "house", "box"];
+const noSearch = () => !document.getElementById("ss");
+const picks = () => noSearch() ? KIDS.filter(k => k === "box" || (window.STM && STM.KINDS[k])) : Object.keys(KN).filter(k => /^(box|chest)$/.test(k) || (window.STM && STM.KINDS[k]));
 
 /* the big button (and the note after a save) in the cabinet's empty slot */
 function actions(){
@@ -149,7 +152,7 @@ function dialog(){
   dlg.addEventListener("click", e => {
     if(e.target === dlg){ dlg.close(); return; }   /* a tap on the backdrop */
     const p = e.target.closest("[data-skm]");
-    if(p){ ask(kname(p.dataset.skm, L())); return; }
+    if(p){ if(noSearch()) direct(p.dataset.skm); else ask(kname(p.dataset.skm, L())); return; }
     /* the order window and «Choose this one» leave this window: close it first, the search goes on with its own code */
     if(e.target.closest("[data-order]")) dlg.close();
     if(e.target.closest(".ds-pick")) chosen();
@@ -159,8 +162,8 @@ function dialog(){
 }
 function texts(){
   if(!dlg) return;
-  $("#skmT", dlg).textContent = tx("t"); $("#skmLead", dlg).textContent = tx("lead"); $("#skmOr", dlg).textContent = tx("or");
-  $("#skmX", dlg).setAttribute("aria-label", tx("x"));
+  $("#skmT", dlg).textContent = tx("t"); $("#skmLead", dlg).textContent = tx(noSearch() ? "lead2" : "lead"); $("#skmOr", dlg).textContent = noSearch() ? "" : tx("or");
+  $("#skmX", dlg).setAttribute("aria-label", tx("x")); dlg.classList.toggle("skm-kids", noSearch());
   $("#skmPicks", dlg).innerHTML = picks().map(k => `<button type="button" class="skm-p" data-skm="${k}"><span aria-hidden="true">${KN[k]}</span>${esc(kname(k, L()))}</button>`).join("");
 }
 /* the search block of the page goes into the window and back (same element: its own listeners and state stay) */
@@ -195,6 +198,14 @@ function ask(q){
   const inp = document.getElementById("dsQ"), f = inp && inp.form; if(!f) return;
   inp.value = q; inp.dispatchEvent(new Event("input", {bubbles:true}));
   f.requestSubmit ? f.requestSubmit() : f.dispatchEvent(new Event("submit", {cancelable:true}));
+}
+/* no search on the page: a pick opens its builder at once (the box: box.html, with «Add to my works») */
+function direct(k){
+  dlg.close();
+  if(k === "box"){ ss.set(FLAG, {hide:[], fresh:true, demo:/[?&]demo=student\b/.test(location.search)}); go("box.html"); return; }
+  if(!window.STUDIO || !STM.KINDS[k]) return;
+  STUDIO.open(k); made = true; mark();
+  const st = document.getElementById("stStage") || document.getElementById("make"); if(st) st.scrollIntoView({behavior:calm() ? "auto" : "smooth", block:"start"});
 }
 /* «Choose this one» in the window: remember it was the child's own model; boxes leave for box.html (with the flag) */
 function chosen(){

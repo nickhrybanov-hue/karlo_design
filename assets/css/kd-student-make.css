@@ -51,3 +51,5 @@
 .skm-bx .skm-add{width:100%}
 .skm-msg:empty{display:none}
 @media (prefers-reduced-motion:reduce){.skm[open],.skm-pop{animation:none}}
+/* «My workshop» for the children: three picks, no search — they wrap instead of scrolling */
+.skm-kids .skm-picks{flex-wrap:wrap;overflow:visible}

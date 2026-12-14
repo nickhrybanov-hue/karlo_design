@@ -342,10 +342,10 @@ $("#stCtl").addEventListener("input", e => {
   else if(el.type === "radio" && el.checked){ P[el.name] = el.value; fieldsFor(); if(el.name === "type" || el.name === "scene" || el.name === "style") fitOne(); applyLim(); }
   schedule();
 });
-$$(".st-tab").forEach(b => b.addEventListener("click", () => pick(b.dataset.k)));
+$$(".st-tab[data-k]").forEach(b => b.addEventListener("click", () => pick(b.dataset.k)));
 $(".st-tabs").addEventListener("keydown", e => {
   const m = {ArrowRight:1, ArrowLeft:-1}[e.key]; if(!m) return;
-  const all = $$(".st-tab"), i = (all.findIndex(b => b.dataset.k === kindNow) + m + all.length) % all.length; pick(all[i].dataset.k); all[i].focus();
+  const all = $$(".st-tab[data-k]"), i = (all.findIndex(b => b.dataset.k === kindNow) + m + all.length) % all.length; pick(all[i].dataset.k); all[i].focus();
 });
 let picked = false;
 function pick(k, params){
@@ -354,7 +354,7 @@ function pick(k, params){
   const lg = (STM.legacy || {})[k]; if(lg) for(const f in lg) if(lg[f][P[f]]) P[f] = lg[f][P[f]];
   for(const f in KINDS[k]) if(typeof KINDS[k][f][0] !== "number" && !KINDS[k][f].includes(P[f])) P[f] = KINDS[k][f][0]; editing = params ? editing : null;
   if(!params) fitOne();
-  $$(".st-tab").forEach(b => { const on = b.dataset.k === k; b.setAttribute("aria-selected", on); b.tabIndex = on ? 0 : -1; b.classList.toggle("on", on); });
+  $$(".st-tab[data-k]").forEach(b => { const on = b.dataset.k === k; b.setAttribute("aria-selected", on); b.tabIndex = on ? 0 : -1; b.classList.toggle("on", on); });
   controls(); build(); $("#stSave").textContent = t("b_save");
 }
 let tmr = 0;
@@ -699,7 +699,7 @@ $("#stWorks").addEventListener("click", e => {
 function all(){ modeLine(); renderKids(); renderCab(); renderWorks(); controls(); lightBtn(); if(model) build(); }
 KD.onLang(all);
 const h = (location.hash.match(/make=(lamp|car|moto|bike|dino|plane|tree|house)/) || [])[1];
-pick(h || "lamp"); all();
+pick(h || (($(".st-tab[data-k]") || {}).dataset || {}).k || "lamp"); all();   /* the first builder of the page (studio: the car; lab: the night light) */
 /* entrances play when a part first comes into view (on a phone the medallion and the works are below the fold) */
 if(!calm() && "IntersectionObserver" in window){
   play($("#stKids"), "intro", 1200);

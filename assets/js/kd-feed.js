@@ -6,10 +6,10 @@
 (() => {
 "use strict";
 const TX = {
-  en:{fd_k:"Karlo Workshop", fd_t:"Students' <em>works</em>", fd_d:"What our students design and build — a new mix every visit.", fd_done:"Made", fd_plan:"Designed", fd_ours:"Workshop piece", fd_more:"Show other works"},
-  fi:{fd_k:"Karlo Workshop", fd_t:"Oppilaiden <em>työt</em>", fd_d:"Mitä oppilaamme suunnittelevat ja rakentavat — uusi valikoima joka kerta.", fd_done:"Valmis", fd_plan:"Suunniteltu", fd_ours:"Työpajan työ", fd_more:"Näytä muita töitä"},
-  ru:{fd_k:"Karlo Workshop", fd_t:"Работы <em>учеников</em>", fd_d:"Что придумывают и собирают наши ученики — каждый раз новая подборка.", fd_done:"Сделано", fd_plan:"Проект", fd_ours:"Работа мастерской", fd_more:"Показать другие работы"},
-  uk:{fd_k:"Karlo Workshop", fd_t:"Роботи <em>учнів</em>", fd_d:"Що вигадують і збирають наші учні — щоразу нова добірка.", fd_done:"Зроблено", fd_plan:"Проєкт", fd_ours:"Робота майстерні", fd_more:"Показати інші роботи"}
+  en:{k_box:"Box", k_box_d:"A box with a lid and your own engraving", fd_k:"Karlo Workshop", fd_t:"Students' <em>works</em>", fd_d:"What our students design and build — a new mix every visit.", fd_done:"Made", fd_plan:"Designed", fd_ours:"Workshop piece", fd_more:"Show other works"},
+  fi:{k_box:"Rasia", k_box_d:"Kannellinen rasia omalla kaiverruksella", fd_k:"Karlo Workshop", fd_t:"Oppilaiden <em>työt</em>", fd_d:"Mitä oppilaamme suunnittelevat ja rakentavat — uusi valikoima joka kerta.", fd_done:"Valmis", fd_plan:"Suunniteltu", fd_ours:"Työpajan työ", fd_more:"Näytä muita töitä"},
+  ru:{k_box:"Коробочка", k_box_d:"Коробочка с крышкой и твоей гравировкой", fd_k:"Karlo Workshop", fd_t:"Работы <em>учеников</em>", fd_d:"Что придумывают и собирают наши ученики — каждый раз новая подборка.", fd_done:"Сделано", fd_plan:"Проект", fd_ours:"Работа мастерской", fd_more:"Показать другие работы"},
+  uk:{k_box:"Скринька", k_box_d:"Скринька з кришкою і твоїм гравіюванням", fd_k:"Karlo Workshop", fd_t:"Роботи <em>учнів</em>", fd_d:"Що вигадують і збирають наші учні — щоразу нова добірка.", fd_done:"Зроблено", fd_plan:"Проєкт", fd_ours:"Робота майстерні", fd_more:"Показати інші роботи"}
 };
 const D = window.STUDIO_DICT = window.STUDIO_DICT || {};
 Object.keys(TX).forEach(l => { D[l] = Object.assign(D[l] || {}, TX[l]); });
