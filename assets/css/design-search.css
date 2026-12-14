@@ -114,3 +114,12 @@
 .ds-slide.ds-ai figcaption span{white-space:normal}
 @media(max-width:700px){.ds-slide.ds-ai .ds-ph{aspect-ratio:5/4}.ds-feat li:nth-child(n+3){display:none}}
 .ds-slide.ds-ai figcaption .ds-how{color:#d9c49a;font-size:13px}
+/* universal AI generator: concepts arrive one by one; an inspected-but-weak picture is marked honestly */
+.ds-wait .ds-ph{display:flex;align-items:center;justify-content:center}
+.ds-think{display:flex;gap:8px;position:relative;z-index:1}
+.ds-think i{width:10px;height:10px;border-radius:50%;background:#b08850;opacity:.35;animation:dsPulse 1.2s ease-in-out infinite}
+.ds-think i:nth-child(2){animation-delay:.2s}.ds-think i:nth-child(3){animation-delay:.4s}
+@keyframes dsPulse{50%{opacity:1;transform:translateY(-4px)}}
+.ds-wait figcaption b{color:var(--mut,#a89b86);font-weight:500}
+.ds-ph.weak::before{content:attr(data-weak);position:absolute;z-index:2;left:10px;top:10px;padding:4px 10px;border-radius:14px;background:rgba(20,14,8,.78);color:#f1c77a;font-size:12px;line-height:1.3}
+@media(prefers-reduced-motion:reduce){.ds-think i{animation:none;opacity:.7}}

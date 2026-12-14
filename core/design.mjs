@@ -1,68 +1,112 @@
-/* Karlo Core — the AI product designer (owner's brief: CHILD DESCRIBES → AI IMAGINES → CHILD CHOOSES → AI REFINES → CHILD CUSTOMIZES).
-   Runs on Cloudflare Workers AI through the binding `AI` (wrangler.toml [ai]); no API keys anywhere.
-     POST /api/design/ideas {q, lang, level:"dir"|"var"|"ref", dir?, base?, page?}
-          → {object, ideas:[{id, title, desc, con, features[], img}]}  — 10 separate concepts, each with its own picture URL.
-          level "dir": ten DIFFERENT ways to make the thing (directions); "var": ten versions inside one direction;
-          "ref": ten refinements of one chosen concept (keeps its idea, changes form / proportions / decoration).
-     GET  /api/design/img/<id> → a JPEG made for that one concept (FLUX.1 schnell), kept forever and served from the cache.
-   Visual concepts only: the editor builds the real plywood geometry from `con` (the construction) — a picture is never a cut file.
-   Free-tier guard: a daily limit of text and image calls for the whole site and per visitor (vars DESIGN_IMG_DAY, DESIGN_TXT_DAY,
-   DESIGN_IMG_IP); over the limit the answer is 429 «busy» and the site falls back to its own renders. */
+/* Karlo Core — KARLO DESIGN universal AI product generator (owner's brief «UNIVERSAL AI PRODUCT GENERATOR», Dec 2026).
+   Runs on Cloudflare Workers AI through the binding `AI`; no API keys anywhere.
+
+   MASTER BRAIN (this file) coordinates roles of ONE fast language model + one image model + one vision model:
+     ANALYST   1 short call  : any request, any language → a structured brief (object in English, features the child asked for,
+                               what must be visible, kind of thing) + the 10 construction architectures that suit THIS object
+                               best, picked from a general menu of ways to build volume from flat 3 mm plywood (or its own).
+     INVENTOR  10 calls IN PARALLEL, one per architecture → one concept each (title / how in the child's language, engineering
+                               fields in English, a picture brief). Ten different architectures = real constructive diversity,
+                               not ten wordings of one idea. Each concept is streamed to the visitor the moment it is ready.
+     ENGINEER  rules in the prompts + a code check of every concept (object kept, no glue / metal / solid wood / paint…),
+                               one retry with the reason.
+     ARTIST    the picture prompt = the inventor's short visual brief (object first, its features, the visible construction)
+                               + a scene that fits the product + the plywood look, short enough for the image model to read
+                               all of it. Image model: FLUX.2 [klein] 4B (multipart input); FLUX.1 schnell as the reserve.
+     INSPECTOR the vision model looks at every picture: clearly the requested object with its features? plywood? one product?
+                               good design? A weak picture is redrawn once with the inspector's fix; still weak → shown with an
+                               honest «not quite» mark (header x-karlo-qc), never as a success.
+     MEMORY    design_learn: per kind of thing × architecture — shown, inspected, passed, average score, chosen by children;
+                               design_fail: the inspector's reasons. The analyst's ranking follows these numbers and the inventor
+                               is told the past failures of its architecture. Stored experience — not «self-learning».
+
+     POST /api/design/ideas {q, lang, level:"dir"|"var"|"ref", brief?, dir?, base?, page?, seen?}
+          → application/x-ndjson, one JSON per line: {t:"brief", brief} · {t:"idea", i, idea} … · {t:"done", object, level, n}
+            (or {t:"error", error, why}). With accept: application/json → one JSON object at the end (old clients, tests).
+     GET  /api/design/img/<id>  → the picture (inspected; header x-karlo-qc: "<score>;<ok|weak>" or "-")
+     GET  /api/design/qc/<id>   → the inspector's verdict on that picture
+     POST /api/design/pick {id} → a child chose this concept (memory)
+   Free-tier guard: daily limits (DESIGN_TXT_DAY concept sets, DESIGN_IMG_DAY pictures incl. redraws, DESIGN_IMG_IP per visitor,
+   DESIGN_QC_DAY inspections); over them → «busy»; the site then draws the same prompt elsewhere or shows its own renders. */
 import {sha} from "./app.mjs";
 
-/* the best multilingual model this account may use first; one that refuses is skipped (DESIGN_TXT_MODEL puts another in front) */
 const TXT_MODELS = ["@cf/meta/llama-4-scout-17b-16e-instruct", "@cf/mistralai/mistral-small-3.1-24b-instruct", "@cf/meta/llama-3.3-70b-instruct-fp8-fast", "@cf/meta/llama-3.1-8b-instruct-fast"];
-const IMG_MODEL = "@cf/black-forest-labs/flux-1-schnell";
-/* the constructions the workshop really makes (3 mm birch, laser) — the model must pick one of these for each concept */
+const IMG_MODELS = ["@cf/black-forest-labs/flux-2-klein-4b", "@cf/black-forest-labs/flux-1-schnell"];
+const EYE_MODEL = "@cf/meta/llama-4-scout-17b-16e-instruct";     /* natively multimodal: the image goes in the message as a data URI */
+
+/* workshop models the editor can open for «Create my own» (the client maps `con` → a real parametric kit) */
 export const CONS = {
-  layers:"layered 3D figure: 3-4 stacked birch plywood layers glued face to face, standing on a small plywood base",
-  stand:"flat cut-out figure standing upright in a slotted plywood base, laser-engraved details",
-  cross:"3D figure made of two plywood profiles slotted together crosswise, standing on a round base",
-  ribs:"3D puzzle model built from parallel plywood ribs on a spine (sliceform), assembled without glue",
-  panel:"wall art panel: layered plywood picture inside a plywood frame, hanging on a nail",
-  plaque:"round birch plywood plaque with a detailed laser-engraved illustration, dark burnt lines",
-  tag:"small flat plywood keychain pendant with engraved details, a round hole with a metal key ring",
-  lamp:"layered plywood night light: cut-out scene panels lit from behind by a warm LED",
-  phone:"plywood phone stand with decorative shaped side panels",
-  box:"plywood box with finger joints and a hinged lid, the design engraved and cut on the lid",
-  chest:"small plywood chest of drawers with finger joints, decorated fronts",
-  car:"plywood toy vehicle with turning wheels on plywood axles, finger-jointed body",
-  plane:"plywood model airplane assembled from slotted flat parts, propeller turns",
-  house:"plywood model house with finger-jointed walls, cut-out windows, an opening door",
-  shelf:"small plywood wall shelf assembled on slots",
-  feeder:"plywood bird feeder / bird house with a pitched roof on tabs",
-  tray:"plywood plate / tray with a raised rim of stacked rings",
-  frame:"plywood photo frame on a stand, decorative cut-outs",
-  keys:"plywood wall key holder with hooks and a shaped back board",
-  puzzle:"flat jigsaw puzzle cut from 3 mm plywood inside its own frame, engraved picture",
-  ornament:"3D ornament of two plywood parts slotted crosswise, hanging on a thread"
+  layers:"layered figure", stand:"flat figure in a slotted base", cross:"crossed profiles", ribs:"ribs on a spine", panel:"wall picture",
+  plaque:"engraved plaque", tag:"key ring", lamp:"night light", phone:"phone stand", box:"box", chest:"chest of drawers", car:"vehicle",
+  plane:"aircraft", house:"house", shelf:"shelf", feeder:"bird house", tray:"tray", frame:"photo frame", keys:"key holder", puzzle:"jigsaw",
+  ornament:"crossed ornament"
 };
-const STYLE = "Professional product photo of a real handmade wooden object made ONLY of 3 mm birch plywood, laser cut: visible thin plywood layers on the edges, "
-  + "laser-darkened brown cut edges, natural pale birch wood grain, crisp engraved lines, accurate proportions, clean construction with real slots and tabs. "
-  + "One single object, centered, three-quarter view from slightly above, soft studio light, realistic shadow, plain warm light-grey seamless background, sharp focus, "
-  + "no people, no text, no logo, no paint, no plastic, no metal parts, no glue, nothing hanging above it, no ring or loop on top.";
+
+/* a general menu of ARCHITECTURES — ways to build any object from flat 3 mm plywood. Not objects, not templates:
+   the analyst picks the ten that suit this object (or writes its own), the inventor applies one each. */
+export const METHODS = {
+  sliceform:"interlocking grid of cross-sections in two directions (egg-crate / sliceform) that together describe the whole 3D volume",
+  ribs:"a row of parallel cross-section ribs threaded on one or two spine strips; the outline of the ribs makes the volume",
+  stack:"contour layers stacked face to face (aligned on toothpick dowels), a stepped topographic volume",
+  crossed:"two or three full silhouettes slotted into each other at right angles, a light 3D figure",
+  panels:"a body of flat panels joined by finger joints / tabs in slots (box-like), with shaped parts attached",
+  facets:"a low-poly shell of flat facet panels joined by tabs and slots, a faceted geometric version of the object",
+  frame:"an open skeleton of strips and struts with slot joints, a see-through wireframe-like structure",
+  bent:"a smooth curved skin of kerf-bent (living hinge) plywood wrapped over a few shaped formers",
+  segments:"a chain or stack of polygonal rings / segments that build round or tapering forms",
+  jointed:"jointed parts linked by plywood pins and hinges, poseable limbs or moving segments",
+  mechanism:"a moving mechanism of plywood only: wheels on strip axles, cranks, cams, levers or gears that make parts move",
+  relief:"a layered wall relief / shadow-box picture: cut-out layers at different depths inside a frame",
+  lantern:"a light box: lace-like cut-out panels around a warm LED, the object shown in light and shadow",
+  scene:"several flat standing silhouettes in a slotted base forming a small diorama scene",
+  kit:"a detailed 3D model kit of many small tab-locked parts, like a premium wooden mechanical model",
+  container:"a functional container / organiser shaped like the object, with compartments, a lid or drawers",
+  engraved:"a flat cut-out shape with rich laser-engraved details and textures, a plaque or a flat toy",
+  hybrid:"a combination of two of these architectures in one product"
+};
+const MKEYS = Object.keys(METHODS);
+/* versions and refinements: different AXES of change, so ten variations really differ */
+export const AXES = {
+  var:["proportions and pose", "number and arrangement of parts", "an added moving or functional feature", "a different purpose (toy, lamp, holder, decoration…)", "engraving versus cut-out decoration",
+    "a simpler version for young children", "a richer, more detailed version", "a different base or way of standing", "an extra element taken from the child's words", "a playful character version"],
+  ref:["sharper silhouette and proportions", "a stronger, simpler joint layout", "more expressive face / front details", "a smoother outline", "better balance and stability",
+    "fewer, bigger parts", "a hidden moving surprise", "a decorative engraved pattern", "a more elegant, premium look", "a cleverer assembly order"]
+};
 
 const LANGN = {ru:"Russian", fi:"Finnish", uk:"Ukrainian", en:"English"};
 const clip = (s, n) => String(s == null ? "" : s).replace(/[\u0000-\u001f]/g, " ").replace(/\s+/g, " ").trim().slice(0, n);
 const day = () => new Date().toISOString().slice(0, 10);
+const ascii = s => /^[\x20-\x7e]+$/.test(s);
+const FORBID = /\b(glue[ds]?|glued|gluing|metal|steel|iron|screws?|nails?|bolts?|magnets?|plastic|resin|paint(ed|ing)?|solid wood|carved|wooden dowel rods?)\b/i;
+const CYR = /[а-яёіїєґ]/i;
+
+const SCENES = {
+  table:"Studio product photograph, three-quarter view from slightly above, standing on a clean light-grey seamless background, soft diffused light, gentle shadow.",
+  wall:"Studio photograph, front view, hanging on a plain light wall, soft even light.",
+  glow:"Lit from inside by a warm LED, the cut-outs glowing, dim studio with a dark neutral background.",
+  desk:"Studio product photograph on a light neutral desk surface, three-quarter view, soft light."
+};
+const LOOK = "Made entirely of laser-cut 3 mm birch plywood: pale birch grain, thin visible plywood layers on every edge, laser-darkened brown cut edges, crisp laser engraving, real slots and tabs. Photorealistic, high detail, sharp focus, one single product, no text, no people, no paint, no plastic, no metal.";
 
 export function makeDesign({store, blobs, env, cors, log = console.log}){
   const lim = (k, d) => { const v = +env[k]; return v > 0 ? v : d; };
-  const IMG_DAY = lim("DESIGN_IMG_DAY", 110), TXT_DAY = lim("DESIGN_TXT_DAY", 30), IMG_IP = lim("DESIGN_IMG_IP", 60);
+  const IMG_DAY = lim("DESIGN_IMG_DAY", 50), TXT_DAY = lim("DESIGN_TXT_DAY", 12), IMG_IP = lim("DESIGN_IMG_IP", 40), QC_DAY = lim("DESIGN_QC_DAY", 50);
   let ready = null;
   const init = () => ready || (ready = (async () => {
     await store.run("CREATE TABLE IF NOT EXISTS design_ideas(k TEXT PRIMARY KEY, j TEXT, at INTEGER)");
     await store.run("CREATE TABLE IF NOT EXISTS design_img(id TEXT PRIMARY KEY, prompt TEXT, seed INTEGER, h TEXT DEFAULT '', at INTEGER)");
+    for(const c of ["meta TEXT DEFAULT ''", "qc TEXT DEFAULT ''", "ct TEXT DEFAULT ''"]) await store.run("ALTER TABLE design_img ADD COLUMN " + c).catch(() => {});
     await store.run("CREATE TABLE IF NOT EXISTS design_use(k TEXT PRIMARY KEY, n INTEGER)");
-    await store.run("CREATE TABLE IF NOT EXISTS design_kb(sig TEXT PRIMARY KEY, principle TEXT, n INTEGER, at INTEGER)");   /* the workshop's engineering memory */
+    await store.run("CREATE TABLE IF NOT EXISTS design_learn(k TEXT PRIMARY KEY, kind TEXT, method TEXT, shown INTEGER DEFAULT 0, qc_n INTEGER DEFAULT 0, qc_ok INTEGER DEFAULT 0, qc_sum REAL DEFAULT 0, picks INTEGER DEFAULT 0, at INTEGER)");
+    await store.run("CREATE TABLE IF NOT EXISTS design_fail(id INTEGER PRIMARY KEY AUTOINCREMENT, kind TEXT, method TEXT, note TEXT, at INTEGER)");
   })());
-  const json = (req, o, status = 200, cache) => new Response(JSON.stringify(o), {status, headers:Object.assign({"content-type":"application/json; charset=utf-8", "cache-control":cache || "no-store"}, cors(req))});
-  const fail = (req, code, status = 400) => json(req, {error:code}, status);
-  /* counters: the whole site per day, and one visitor per day (by a hash of the address, never the address itself) */
+  const hdr = (req, t, cache) => Object.assign({"content-type":t, "cache-control":cache || "no-store", "access-control-expose-headers":"x-karlo-qc"}, cors(req));
+  const json = (req, o, status = 200) => new Response(JSON.stringify(o), {status, headers:hdr(req, "application/json; charset=utf-8")});
+  const fail = (req, code, status = 400, why) => json(req, why ? {error:code, why} : {error:code}, status);
   async function spend(kind, max, ipKey, ipMax){
     const k = kind + ":" + day(), r = await store.first("SELECT n FROM design_use WHERE k=?", k);
     if(r && r.n >= max) return false;
-    if(ipKey){ const ki = kind + ":" + day() + ":" + ipKey, ri = await store.first("SELECT n FROM design_use WHERE k=?", ki);
+    if(ipKey){ const ki = k + ":" + ipKey, ri = await store.first("SELECT n FROM design_use WHERE k=?", ki);
       if(ri && ri.n >= ipMax) return false;
       await store.run("INSERT INTO design_use(k,n) VALUES(?,1) ON CONFLICT(k) DO UPDATE SET n=n+1", ki); }
     await store.run("INSERT INTO design_use(k,n) VALUES(?,1) ON CONFLICT(k) DO UPDATE SET n=n+1", k);
@@ -70,145 +114,253 @@ export function makeDesign({store, blobs, env, cors, log = console.log}){
   }
   const who = async req => (await sha("ip:" + (req.headers.get("cf-connecting-ip") || "?") + ":" + day())).slice(0, 16);
 
-  /* ---------- the designer THINKS FIRST (owner, Dec 2026: «invent ways to make it, then draw») ----------
-     1. an engineering call: ten concepts, each with its own construction principle — how the volume is made from flat 3 mm parts,
-        the joints, the parts, moving parts, the function, the look — plus a child's title / explanation in the visitor's language;
-     2. a diversity check here, in code: two concepts whose principle + volume words overlap too much count as one; the missing
-        ones are asked for again «with principles different from all of these» (up to two more calls), before any picture exists;
-     3. only then a picture per concept, its prompt BUILT from that engineering description (the image model gets the construction
-        as mandatory context, it does not invent it);
-     4. the knowledge base design_kb remembers every principle used; the most used ones are named in the next brief so that most
-        new concepts invent something else. */
-  const SYS = lang => `You are the chief product designer and mechanical engineer of Karlo Workshop (Tampere). Children design things that are laser cut from FLAT 3 mm birch plywood sheets (300x300 mm) and assembled by hand in a 2-hour class: laser cutting, laser engraving, slot joints, finger/tab joints, stacked layers aligned on toothpick dowels, frames, segments, crossed profiles, ribs on a spine, hinges made of plywood, axles made of plywood strips. There are NO solid, turned, carved or moulded parts, no cylinders, no glue (everything holds by slots, tabs, press fits, wedges or toothpick dowels), no paint, no plastic, no metal, no electronics except an LED in a lamp. A round or complex shape is always built from many flat plywood pieces.
-You THINK before you draw: for each concept you first invent the CONSTRUCTION — how the 3D volume is created from flat parts, how the parts join, how many parts and where, how it is assembled, what it does — and check that it can really be cut from 3 mm plywood and assembled by a child.
-Different concepts must differ in their ARCHITECTURE (way of making volume, joint principle, body form, number and arrangement of parts, assembly, function, geometry of components). A different colour, stand, engraving or decoration is NOT a different concept. Ten versions of one silhouette with different overlays are forbidden.
-Inspiration (not a closed list — invent your own): frame/skeleton, crossed profiles, segments, stacked layers, flat parts assembled into a volume, moving parts, interlocking slots, ribs on a spine (sliceform), shell of facets, combined constructions, mechanisms with plywood axles, boxes, lamps, puzzles, wall reliefs.
-Every concept must be clearly recognisable as the child's object.
-Write "title", "desc", "how" and "features" in ${LANGN[lang]} for a child (short, natural, correct language); every other field in English.
-Answer ONLY with JSON: {"object":"<the object in plain English words only, 1-3 words, e.g. elephant>","ideas":[{"principle":"<construction principle, 3-8 words>","volume":"<how the 3D shape is made from flat parts, 12-25 words, specific>","joints":"<how the parts connect>","parts":"<main parts with counts>","moving":"<moving part, or none>","function":"<toy, decoration, lamp, box, holder…>","look":"<what the finished object looks like: pose, proportions, characteristic details, 15-30 words>","nearest":"<the closest workshop model: ${Object.keys(CONS).join("|")}>","title":"<2-5 words>","desc":"<one sentence>","how":"<one specific sentence for a child: which parts are cut and how they lock together — never a generic phrase>","features":["<2-3 short features>"]}]}`;
-  const STOP = new Set("a an the of from and or with on in to into by for each its it is are as at that this two three four five six many several flat plywood parts part 3mm mm made volume shape body figure object create build built using together assemble assembled form piece pieces elephant animal".split(" "));
-  const words = s => new Set(String(s || "").toLowerCase().split(/[^a-z]+/).filter(w => w.length > 2 && !STOP.has(w)).map(w => w.replace(/(ing|ed|es|s)$/, "")));
-  const jac = (a, b) => { let n = 0; a.forEach(w => { if(b.has(w)) n++; }); return n / Math.max(1, Math.min(a.size, b.size)); };
-  /* two concepts are «the same» when their principles share most words, or share some and make the volume the same way */
-  const sigOf = (x, level) => level === "dir" ? {p:words(x.principle), v:words(x.volume)} : {p:words(x.look + " " + x.parts + " " + x.moving), v:new Set()};
-  const same = (a, b, level) => level === "dir" ? jac(a.p, b.p) >= .6 || (jac(a.p, b.p) >= .34 && jac(a.v, b.v) >= .6) : jac(a.p, b.p) >= .75;
-  const CYR = /[а-яёіїєґ]/i;
-  function clean(x, keep, lang, object){
-    if(!x || typeof x !== "object") return null;
-    const e = {principle:clip(x.principle, 90), volume:clip(x.volume, 200), joints:clip(x.joints, 160), parts:clip(x.parts, 200), moving:clip(x.moving, 100),
-      function:clip(x.function, 60), look:clip(x.look, 260)};
-    if(keep) Object.assign(e, {principle:keep.principle, volume:keep.volume || e.volume});
-    let con = clip(x.nearest, 12).toLowerCase(); if(keep) con = keep.con; if(!CONS[con]) con = "layers";
-    const title = clip(x.title, 60); if(!title || !e.principle || !e.look) return null;
-    let how = clip(x.how, 220), desc = clip(x.desc, 200);
-    if(/^(ru|uk)$/.test(lang)){ if(!CYR.test(title)) return null; if(!CYR.test(how)) how = ""; if(!CYR.test(desc)) desc = ""; }   /* words for the child stay in the child's language */
-    if(object && !new RegExp("\\b" + object.split(" ").pop().replace(/s$/, ""), "i").test(e.look)) return null;   /* versions keep the chosen object */
-    if(keep) e.object = keep.object;
-    return {con, title, desc, how, features:(Array.isArray(x.features) ? x.features : []).map(f => clip(f, 60)).filter(Boolean).slice(0, 3), eng:e};
-  }
-  function parse(txt){
-    if(txt && typeof txt === "object") return txt;
-    const s = String(txt || ""), a = s.indexOf("{"), b = s.lastIndexOf("}");
-    if(a < 0 || b <= a) return null;
-    try{ return JSON.parse(s.slice(a, b + 1)); }catch(e){ return null; }
-  }
-  let why = "", used = "";
-  const bad = new Set();
-  async function ask(messages){
+  /* ---------- one text call, JSON out; models this account may not use are skipped ---------- */
+  const parse = txt => { if(txt && typeof txt === "object") return txt; const s = String(txt || ""), a = s.indexOf("{"), b = s.lastIndexOf("}");
+    if(a < 0 || b <= a) return null; try{ return JSON.parse(s.slice(a, b + 1)); }catch(e){ return null; } };
+  const bad = new Set(); let used = "";
+  async function ask(sys, user, max = 700, temp = .7){
     const list = (env.DESIGN_TXT_MODEL ? [env.DESIGN_TXT_MODEL] : []).concat(TXT_MODELS).filter(m => !bad.has(m));
     let err = null;
     for(const m of list){
-      try{ const r = await env.AI.run(m, {messages, max_tokens:4000, temperature:.85}); used = m; return parse(r && (r.response !== undefined ? r.response : r)); }
-      catch(e){ err = e; if(/not allowed|5018|5007|No such model|not found/i.test(String(e && e.message))) bad.add(m); else throw e; }
+      try{
+        const r = await env.AI.run(m, {messages:[{role:"system", content:sys}, {role:"user", content:user}], max_tokens:max, temperature:temp, response_format:{type:"json_object"}});
+        used = m; const j = parse(r && (r.response !== undefined ? r.response : r)); if(j) return j; err = new Error("no json");
+      }catch(e){ err = e; if(/not allowed|5018|5007|No such model|not found|response_format/i.test(String(e && e.message))) bad.add(m); else throw e; }
     }
     throw err || new Error("no text model");
   }
-  const brief = x => `${x.title} — principle: ${x.eng.principle}; volume: ${x.eng.volume}; joints: ${x.eng.joints}; parts: ${x.eng.parts}; moving: ${x.eng.moving}; look: ${x.eng.look}`;
-  async function think(o, kb){
-    const pb = o.dir || o.base, keep = o.level === "dir" ? null : {con:pb.con, principle:pb.eng.principle, volume:pb.eng.volume, object:pb.eng.object || ""};
-    let task;
-    if(o.level === "dir") task = `The child wrote: "${o.q}". Invent 10 concepts with 10 DIFFERENT construction principles for this object.`
-      + (kb.length ? ` The workshop has already used these principles often: ${kb.join("; ")}. At least 6 of your 10 must use principles that are NOT in this list.` : "");
-    else if(o.level === "var") task = `The child wrote: "${o.q}" and chose this construction: ${brief(o.dir)}. Invent 10 versions that ALL keep this construction principle ("${keep.principle}") but differ in body form, proportions, pose, number and arrangement of parts, geometry of components, moving parts or function (decoration alone does not count).`
-      + (o.seen.length ? ` Already shown, do not repeat: ${o.seen.join("; ")}.` : "");
-    else task = `The child wrote: "${o.q}" and chose this design: ${brief(o.base)}. Invent 10 refinements of THIS design: keep its idea and its principle ("${keep.principle}"); in each change something real — form, proportions, a component's geometry, a joint, a moving part or the style.`
-      + (o.seen.length ? ` Already shown, do not repeat: ${o.seen.join("; ")}.` : "");
-    const out = [], sigs = [];
-    const take = list => { for(const raw of list || []){ const x = clean(raw, keep, o.lang, keep && keep.object); if(!x) continue; const sg = sigOf(x.eng, o.level);
-      if(sigs.some(t => same(t, sg, o.level))) continue; sigs.push(sg); out.push(x); if(out.length === 10) break; } };
-    let j = await ask([{role:"system", content:SYS(o.lang)}, {role:"user", content:task}]);
-    take(j && j.ideas);
-    let object = clip(j && j.object, 40); if(!object || /[^\x20-\x7e]/.test(object)) object = "";      /* a mixed-alphabet name would confuse the picture */
-    for(let k = 0; k < 2 && out.length < 10; k++){          /* too similar or too few: ask for the missing ones, different from all chosen */
-      const need = 10 - out.length;
-      j = await ask([{role:"system", content:SYS(o.lang)}, {role:"user", content:task + ` These ${out.length} are already chosen: ${out.map(x => x.eng.principle + " (" + x.eng.volume + ")").join("; ")}. Invent ${need} MORE concepts whose ${o.level === "dir" ? "construction principle and way of making volume" : "form, parts and geometry"} differ from every one of them. Return exactly ${need} ideas.`}]);
-      take(j && j.ideas);
-    }
-    if(out.length < 6){ why = "few: " + out.length; return null; }
-    object = (keep && keep.object) || object || "wooden toy"; out.forEach(x => { x.eng.object = object; });
-    return {object, ideas:out};
-  }
-  const picOf = (object, x) => clip(`A ${object} made of 3 mm plywood: ${x.eng.look}. Built as ${x.eng.principle}: ${x.eng.volume}. Parts: ${x.eng.parts}. Joints: ${x.eng.joints}.`
-    + (x.eng.moving && !/^none/i.test(x.eng.moving) ? ` Moving part: ${x.eng.moving}.` : "") + ` Function: ${x.eng.function}.`, 1100) + " " + STYLE;
 
+  /* ---------- MEMORY ---------- */
+  const kindOf = s => (String(s || "thing").toLowerCase().replace(/[^a-z ]/g, " ").trim().split(/\s+/)[0] || "thing").slice(0, 20);
+  async function experience(kind){
+    const rows = await store.all("SELECT method, qc_n, qc_ok, qc_sum, picks FROM design_learn WHERE kind=? AND (qc_n>0 OR picks>0)", kind);
+    return rows;
+  }
+  const failsOf = async (kind, method) => (await store.all("SELECT note FROM design_fail WHERE kind=? AND method=? ORDER BY id DESC LIMIT 3", kind, method)).map(r => r.note);
+  const learn = (kind, method, col, extra = "") => store.run(`INSERT INTO design_learn(k, kind, method, ${col}, at) VALUES(?,?,?,1,?) ON CONFLICT(k) DO UPDATE SET ${col}=${col}+1${extra}, at=excluded.at`,
+    kind + ":" + method, kind, method, Date.now());
+
+  /* ---------- ANALYST: understand any request ---------- */
+  const ANALYST = `You are KARLO ANALYST, the request analyst of a plywood design workshop for children (Karlo Workshop). Children write ANY idea in any language — an object, a creature, a vehicle, a building, a gift, a fantasy, a long description. Understand the MEANING. Never replace the idea with a different, "similar" object and never drop a word the child wrote: every characteristic (big wings, long tail, a helmet, "for mom", "moving parts", "without glue") must survive.
+Products are made ONLY from flat 3 mm birch plywood by laser cutting and engraving, assembled by hand without glue.
+Construction architectures (a menu, not a limit — you may write your own short architecture instead): ${MKEYS.map(k => k + " = " + METHODS[k]).join("; ")}.
+Answer ONLY JSON: {"object":"<the main object in plain English, 1-4 words>","request_en":"<the child's whole request in English, every detail kept>","kind":"<one English word: creature, vehicle, building, container, device, lamp, toy, gift, scene, plant, character…>","features":["<every characteristic the child asked for, English>"],"must_show":["<3-6 visual features that make the object recognisable + the child's features>"],"purpose":"<toy, decoration, lamp, storage, gift, game… from the request or the best guess>","complexity":"simple|complex","methods":[{"m":"<architecture key or your own 2-6 words>","why":"<how it fits THIS object, 8-20 words>"}]}
+Give exactly 10 methods, all different, the most fitting first, chosen for THIS object (a ball → segments, facets, sliceform; a car → panels with a mechanism of wheels…).`;
+  async function analyse(q){
+    const j = await ask(ANALYST, `Request: "${q}"`, 700, .4);
+    const list = f => (Array.isArray(j && j[f]) ? j[f] : []).map(x => clip(x, 60)).filter(Boolean);
+    const b = {object:clip(j && j.object, 40), request_en:clip(j && j.request_en, 300), kind:kindOf(j && j.kind), purpose:clip(j && j.purpose, 40),
+      features:list("features").slice(0, 8), must:list("must_show").slice(0, 6), complexity:j && j.complexity === "complex" ? "complex" : "simple", methods:[]};
+    if(!b.request_en || !ascii(b.request_en)) b.request_en = q;
+    if(!b.object || !ascii(b.object)) b.object = ascii(b.request_en) ? clip(b.request_en, 40) : q;     /* never a generic «wooden toy» */
+    const seen = new Set();
+    for(const x of (Array.isArray(j && j.methods) ? j.methods : [])){
+      const m = clip(x && typeof x === "object" ? (x.m || x.method) : x, 60).toLowerCase();
+      if(!m || seen.has(m) || !ascii(m)) continue; seen.add(m); b.methods.push({m, why:clip(x && x.why, 160)});
+      if(b.methods.length === 10) break;
+    }
+    for(const k of MKEYS){ if(b.methods.length >= 10) break; if(!seen.has(k)){ seen.add(k); b.methods.push({m:k, why:""}); } }
+    /* experience: architectures children chose / the inspector passed for this kind move up, failing ones move down */
+    const rows = await experience(b.kind);
+    if(rows.length){
+      const sc = {}; rows.forEach(r => { sc[r.method] = r.picks * 2 + r.qc_ok - (r.qc_n - r.qc_ok); });
+      b.methods = b.methods.map((x, i) => ({x, s:(sc[x.m] || 0) - i * .3})).sort((u, v) => v.s - u.s).map(o => o.x);
+      b.memory = rows.length;
+    }
+    return b;
+  }
+
+  /* ---------- INVENTOR + ENGINEER: one concept for one architecture / axis ---------- */
+  const INVENTOR = lang => `You are KARLO INVENTOR, an industrial designer and engineer. You design ONE original product made ONLY of flat 3 mm birch plywood (sheets 300x300 mm): laser cutting, laser engraving, slot joints, finger joints, tabs in slots, crossed slots, layers on toothpick dowels, ribs, frames, segments, kerf-bent living hinges, plywood pins, hinges and strip axles. No glue, no metal, no plastic, no paint, no solid or carved wood, no electronics except one LED in a lamp. A round or complex shape is always built from many flat parts. A child of 8-12 must be able to assemble it in a 2-hour class.
+The product must stay clearly recognisable as the child's object WITH every feature the child asked for — recognisability matters more than showing off the construction.
+Write "title", "desc", "how", "features" in ${LANGN[lang]} for a child (short, natural, correct language); every other field in English.
+Answer ONLY JSON: {"title":"<2-5 words>","desc":"<one sentence: what it is and why it is special>","how":"<one specific sentence: which parts are cut and how they lock together>","features":["<2-3 short features>"],"principle":"<the construction principle, 3-8 words>","volume":"<how the 3D shape is made from flat parts, 12-25 words>","joints":"<how parts connect>","parts":"<main parts with counts>","moving":"<moving part or none>","function":"<what it is for>","nearest":"<closest workshop model: ${Object.keys(CONS).join("|")}>","scene":"table|wall|glow|desk","picture":"<45-80 words in English for a product photo: START with the object, its recognisable features and the child's features, then the overall form and pose, then what of the plywood construction is visible (layers, ribs, slots, facets…). Describe the finished product, not the process>"}`;
+  function check(x, b, lang){
+    if(!x || typeof x !== "object") return "no json";
+    const e = {principle:clip(x.principle, 90), volume:clip(x.volume, 220), joints:clip(x.joints, 160), parts:clip(x.parts, 200), moving:clip(x.moving, 100), function:clip(x.function, 60)};
+    const title = clip(x.title, 60); let pic = clip(x.picture, 700);
+    if(!title || !e.principle || pic.length < 30) return "fields are missing";
+    if(/^(ru|uk)$/.test(lang) && !CYR.test(title)) return "the title is not in " + LANGN[lang];
+    const f = FORBID.exec([e.principle, e.volume, e.joints, e.parts, pic].join(" ").replace(/\b(no|without) (glue|metal|paint|plastic|screws|nails)\b/gi, ""));
+    if(f) return `it uses «${f[0]}», which the workshop does not have`;
+    const word = String(b.object).toLowerCase().split(/\s+/).pop().replace(/(es|s)$/, "");
+    if(word.length > 2 && ascii(word) && !pic.toLowerCase().includes(word)) pic = `A ${b.object}: ` + pic;      /* the object always leads the picture */
+    let con = clip(x.nearest, 12).toLowerCase(); if(!CONS[con]) con = "layers";
+    let how = clip(x.how, 240), desc = clip(x.desc, 220);
+    if(/^(ru|uk)$/.test(lang)){ if(!CYR.test(how)) how = ""; if(!CYR.test(desc)) desc = ""; }
+    return {con, title, desc, how, features:(Array.isArray(x.features) ? x.features : []).map(t => clip(t, 60)).filter(Boolean).slice(0, 3),
+      scene:SCENES[x.scene] ? x.scene : "table", picture:pic, eng:e};
+  }
+  const briefText = b => `Child's request: "${b.request_en}". Object: ${b.object} (${b.kind}). The child's features: ${b.features.join(", ") || "none"}. Must be visible: ${b.must.join(", ") || b.object}. Purpose: ${b.purpose || "free"}.`;
+  async function invent(b, slot, lang, level, base){
+    const past = level === "dir" ? await failsOf(b.kind, slot.m) : [];
+    let task;
+    if(level === "dir") task = `${briefText(b)}\nArchitecture to use: ${slot.m}${METHODS[slot.m] ? " — " + METHODS[slot.m] : ""}. ${slot.why ? "Why it fits: " + slot.why + "." : ""}\nInvent ONE original product of this architecture for this request.`
+      + (past.length ? ` Earlier pictures of this architecture failed because: ${past.join("; ")} — avoid that.` : "");
+    else task = `${briefText(b)}\nThe child chose this design: "${base.title}" — principle: ${base.eng.principle}; volume: ${base.eng.volume}; parts: ${base.eng.parts}; joints: ${base.eng.joints}.\n`
+      + (level === "var" ? `Make a VERSION that keeps this construction principle but changes: ${slot.m}.` : `REFINE this design (keep its idea and principle), improving: ${slot.m}.`)
+      + (slot.seen ? ` Already shown, do not repeat: ${slot.seen}.` : "");
+    let last = "";
+    for(let k = 0; k < 2; k++){       /* the engineer's check: one more try with the reason, never more */
+      let x;
+      try{ x = check(await ask(INVENTOR(lang), task + (last ? `\nYour previous answer was rejected: ${last}. Fix it.` : ""), 650, .9), b, lang); }
+      catch(e){ last = clip(e && e.message, 120); continue; }
+      if(typeof x !== "string"){ x.method = level === "dir" ? slot.m : base.method || base.con; if(level !== "dir"){ x.con = base.con; x.eng.principle = base.eng.principle; } return x; }
+      last = x;
+    }
+    return null;
+  }
+
+  /* ---------- ARTIST: the prompt the image model gets ---------- */
+  const promptOf = x => clip(`${x.picture} ${SCENES[x.scene] || SCENES.table} ${LOOK}`, 1900);
+
+  /* ---------- MASTER BRAIN: the coordinator ---------- */
   async function ideas(req){
-    const b = await req.json().catch(() => ({}));
-    const q = clip(b.q, 80), lang = LANGN[b.lang] ? b.lang : "en", level = ["dir", "var", "ref"].includes(b.level) ? b.level : "dir";
-    const page = Math.max(0, Math.min(50, (b.page | 0)));
+    const b0 = await req.json().catch(() => ({}));
+    const q = clip(b0.q, 160), lang = LANGN[b0.lang] ? b0.lang : "en", level = ["dir", "var", "ref"].includes(b0.level) ? b0.level : "dir";
+    const page = Math.max(0, Math.min(50, (b0.page | 0))), stream = !/application\/json/.test(req.headers.get("accept") || "");
     if(q.length < 2) return fail(req, "short");
-    const pick = x => { if(!x || typeof x !== "object" || !CONS[clip(x.con, 12)] || !x.eng) return null;
-      const e = x.eng, c = {object:/^[\x20-\x7e]{2,40}$/.test(e.object || "") ? e.object : "", principle:clip(e.principle, 90), volume:clip(e.volume, 200), joints:clip(e.joints, 160), parts:clip(e.parts, 200), moving:clip(e.moving, 100), function:clip(e.function, 60), look:clip(e.look, 260)};
-      return c.principle ? {con:clip(x.con, 12), title:clip(x.title, 60), eng:c} : null; };
-    const dir = level === "var" ? pick(b.dir) : null, base = level === "ref" ? pick(b.base) : null;
-    if((level === "var" && !dir) || (level === "ref" && !base)) return fail(req, "no-base");
-    const seen = (Array.isArray(b.seen) ? b.seen : []).map(s => clip(s, 60)).filter(Boolean).slice(-40);
-    const key = (await sha(JSON.stringify(["v7", q.toLowerCase(), lang, level, dir, base, page]))).slice(0, 32);
+    const pickBase = x => { if(!x || typeof x !== "object" || !x.eng || !CONS[clip(x.con, 12)]) return null;
+      const e = x.eng; return {con:clip(x.con, 12), title:clip(x.title, 60), method:clip(x.method, 60), eng:{principle:clip(e.principle, 90), volume:clip(e.volume, 220), joints:clip(e.joints, 160), parts:clip(e.parts, 200), moving:clip(e.moving, 100), function:clip(e.function, 60)}}; };
+    const base = level === "var" ? pickBase(b0.dir) : level === "ref" ? pickBase(b0.base) : null;
+    if(level !== "dir" && !base) return fail(req, "no-base");
+    const seen = (Array.isArray(b0.seen) ? b0.seen : []).map(s => clip(s, 60)).filter(Boolean).slice(-30);
+    const key = (await sha(JSON.stringify(["u1", q.toLowerCase(), lang, level, base, page]))).slice(0, 32);
     const hit = await store.first("SELECT j FROM design_ideas WHERE k=?", key);
-    if(hit) return json(req, JSON.parse(hit.j));
+    const enc = new TextEncoder(), ts = stream ? new TransformStream() : null, w = ts && ts.writable.getWriter(), lines = [];
+    const put = o => { lines.push(o); if(w) return w.write(enc.encode(JSON.stringify(o) + "\n")).catch(() => {}); };
+    const finish = async () => { if(w) await w.close().catch(() => {}); };
+    const streamed = () => new Response(ts.readable, {headers:hdr(req, "application/x-ndjson; charset=utf-8")});
+
+    if(hit){
+      const c = JSON.parse(hit.j);
+      if(!stream) return json(req, {object:c.object, brief:c.brief, level, ideas:c.ideas, cached:true});
+      (async () => { await put({t:"brief", brief:c.brief}); for(const [i, x] of c.ideas.entries()) await put({t:"idea", i, idea:x}); await put({t:"done", object:c.object, level, n:c.ideas.length, cached:true}); await finish(); })();
+      return streamed();
+    }
     if(!env.AI) return fail(req, "no-ai", 503);
     if(!(await spend("txt", TXT_DAY))) return fail(req, "busy", 429);
-    const kb = level === "dir" ? (await store.all("SELECT principle FROM design_kb ORDER BY n DESC LIMIT 12")).map(r => r.principle) : [];
-    let r = null;
-    for(let i = 0; i < 2 && !r; i++){ try{ r = await think({q, lang, level, dir, base, page, seen}, kb); }catch(e){ why = "run: " + clip(e && e.message, 200); log("design think", why); } }
-    if(!r) return json(req, {error:"think", why}, 502);
-    const now = Date.now();
-    for(const [i, x] of r.ideas.entries()){
-      x.id = (await sha(key + ":" + i + ":" + JSON.stringify(x.eng))).slice(0, 24);
-      x.pic = picOf(r.object, x);                       /* the whole picture prompt: the site may draw it elsewhere when we are busy */
-      await store.run("INSERT OR IGNORE INTO design_img(id, prompt, seed, at) VALUES(?,?,?,?)", x.id, x.pic, parseInt(x.id.slice(0, 7), 16), now);
-      x.img = "/api/design/img/" + x.id;
-      if(level === "dir"){ const sg = [...words(x.eng.principle)].sort().join(" ");
-        if(sg) await store.run("INSERT INTO design_kb(sig, principle, n, at) VALUES(?,?,1,?) ON CONFLICT(sig) DO UPDATE SET n=n+1, at=excluded.at", sg, x.eng.principle, now); }
-    }
-    const out = {object:r.object, level, ideas:r.ideas};
-    await store.run("INSERT OR REPLACE INTO design_ideas(k, j, at) VALUES(?,?,?)", key, JSON.stringify(out), now);
-    return json(req, out);
+
+    const work = (async () => {
+      let brief;
+      try{
+        if(level === "dir") brief = await analyse(q);
+        else{ const p = b0.brief && typeof b0.brief === "object" ? b0.brief : {}, l = f => (Array.isArray(p[f]) ? p[f] : []).map(x => clip(x, 60)).filter(Boolean);
+          brief = {object:clip(p.object, 40) || q, request_en:clip(p.request_en, 300) || q, kind:kindOf(p.kind), purpose:clip(p.purpose, 40), features:l("features").slice(0, 8), must:l("must").slice(0, 6), methods:[]}; }
+      }catch(e){ await put({t:"error", error:"think", why:"analyst: " + clip(e && e.message, 160)}); return finish(); }
+      await put({t:"brief", brief});
+      const slots = level === "dir" ? brief.methods.slice(0, 10) : AXES[level].map((m, i) => ({m:AXES[level][(i + page * 3) % 10], seen:seen.join("; ")}));
+      const got = [], now = Date.now();
+      await Promise.all(slots.map(async (slot, i) => {         /* ten inventors at once; each answer is sent the moment it is ready */
+        let x = null;
+        try{ x = await invent(brief, slot, lang, level, base); }catch(e){ log("design invent", clip(e && e.message, 160)); }
+        if(!x) return;
+        x.id = (await sha(key + ":" + i + ":" + x.title + x.picture)).slice(0, 24);
+        x.pic = promptOf(x); x.img = "/api/design/img/" + x.id;
+        await store.run("INSERT OR IGNORE INTO design_img(id, prompt, seed, at, meta) VALUES(?,?,?,?,?)", x.id, x.pic, parseInt(x.id.slice(0, 7), 16), now,
+          JSON.stringify({object:brief.object, must:brief.must, kind:brief.kind, method:x.method}));
+        if(level === "dir") await learn(brief.kind, x.method, "shown");
+        got[i] = x;
+        await put({t:"idea", i, idea:x});
+      }));
+      const list = got.filter(Boolean);
+      if(list.length < 3){ await put({t:"error", error:"think", why:"few: " + list.length}); return finish(); }
+      await store.run("INSERT OR REPLACE INTO design_ideas(k, j, at) VALUES(?,?,?)", key, JSON.stringify({brief, object:brief.object, ideas:list}), now);
+      await put({t:"done", object:brief.object, level, n:list.length, model:used});
+      await finish();
+    })();
+    if(stream) return streamed();
+    await work;
+    const err = lines.find(l => l.t === "error"), br = lines.find(l => l.t === "brief"), ids = lines.filter(l => l.t === "idea").sort((a, b) => a.i - b.i).map(l => l.idea);
+    if(err) return json(req, {error:err.error, why:err.why}, 502);
+    return json(req, {object:br.brief.object, brief:br.brief, level, ideas:ids});
   }
 
+  /* ---------- picture + INSPECTOR ---------- */
+  const b64ToBytes = b64 => { const s = atob(b64); const u = new Uint8Array(s.length); for(let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u; };
+  const typeOf = u => u[0] === 0x89 && u[1] === 0x50 ? "image/png" : u[0] === 0x52 && u[1] === 0x49 ? "image/webp" : "image/jpeg";
+  let drew = "";
+  async function draw(prompt, seed){
+    let err = null;
+    for(const m of (env.DESIGN_IMG_MODEL ? [env.DESIGN_IMG_MODEL] : []).concat(IMG_MODELS).filter(m => !bad.has(m))){
+      try{
+        let r;
+        if(/flux-2/.test(m)){       /* FLUX.2 takes multipart form data, even for a prompt only */
+          const f = new FormData(); f.append("prompt", prompt); f.append("width", "768"); f.append("height", "768"); f.append("seed", String(seed % 2147483647));
+          const fr = new Response(f);
+          r = await env.AI.run(m, {multipart:{body:fr.body, contentType:fr.headers.get("content-type")}});
+        } else r = await env.AI.run(m, {prompt:prompt.slice(0, 2048), steps:4});
+        const b64 = r && r.image; if(b64){ drew = m; return {b64, bytes:b64ToBytes(b64)}; }
+        err = new Error("no image: " + clip(JSON.stringify(r), 160));
+      }catch(e){ err = e; log("design draw", m, clip(e && e.message, 160)); if(/not allowed|5018|5007|No such model|not found|multipart/i.test(String(e && e.message))) bad.add(m); }
+    }
+    throw err || new Error("no image model");
+  }
+  const INSPECT = m => `You are KARLO INSPECTOR, a strict quality inspector of product pictures for a plywood workshop. Look at the picture. It must show: "${m.object}"${m.must && m.must.length ? " with " + m.must.join(", ") : ""}, made of laser-cut 3 mm birch plywood.
+Answer ONLY JSON: {"match":<0-10: how clearly it is this object with these features>,"plywood":<0-10: looks like real laser-cut plywood>,"single":<true if ONE product, not a collage or many objects>,"quality":<0-10: design and image quality>,"problem":"<the main problem in English, or empty>","fix":"<a short instruction for the next picture, English, or empty>"}`;
+  async function inspect(b64, type, m){
+    const j = await env.AI.run(EYE_MODEL, {messages:[{role:"user", content:[{type:"text", text:INSPECT(m)}, {type:"image_url", image_url:{url:`data:${type};base64,${b64}`}}]}], max_tokens:220, temperature:0, response_format:{type:"json_object"}});
+    const r = parse(j && (j.response !== undefined ? j.response : j)); if(!r) return null;
+    const n = v => Math.max(0, Math.min(10, +v || 0));
+    const qc = {match:n(r.match), plywood:n(r.plywood), quality:n(r.quality), single:r.single !== false && r.single !== "false", problem:clip(r.problem, 160), fix:clip(r.fix, 200)};
+    qc.score = Math.round((qc.match * .5 + qc.plywood * .25 + qc.quality * .25) * 10) / 10;
+    qc.ok = qc.single && qc.match >= 6 && qc.plywood >= 5 && qc.score >= 6;
+    return qc;
+  }
   async function image(req, id){
     const row = await store.first("SELECT * FROM design_img WHERE id=?", id);
     if(!row) return fail(req, "not-found", 404);
-    const send = bytes => new Response(bytes, {headers:Object.assign({"content-type":"image/jpeg", "cache-control":"public, max-age=31536000, immutable"}, cors(req))});
-    if(row.h){ const b = await blobs.get(row.h); if(b) return send(b); }
+    const send = (bytes, type, qc) => new Response(bytes, {headers:Object.assign(hdr(req, type, "public, max-age=31536000, immutable"), {"x-karlo-qc":qc ? `${qc.score};${qc.ok ? "ok" : "weak"}` : "-"})});
+    if(row.h){ const b = await blobs.get(row.h); if(b) return send(b, row.ct || typeOf(b), row.qc ? JSON.parse(row.qc) : null); }
     if(!env.AI) return fail(req, "no-ai", 503);
-    if(!(await spend("img", IMG_DAY, await who(req), IMG_IP))) return fail(req, "busy", 429);
-    let bytes = null, why = "";
-    try{
-      const r = await env.AI.run(IMG_MODEL, {prompt:row.prompt.slice(0, 2000), steps:4});
-      const b64 = r && r.image; if(!b64) why = "no image: " + clip(JSON.stringify(r), 200); if(b64){ const s = atob(b64); bytes = new Uint8Array(s.length); for(let i = 0; i < s.length; i++) bytes[i] = s.charCodeAt(i); }
-    }catch(e){ why = "run: " + clip(e && e.message, 200); log("design image", why); }
-    if(!bytes || bytes.length < 1000) return json(req, {error:"draw", why}, 502);
-    const h = await sha(bytes); if(!(await blobs.has(h))) await blobs.put(h, bytes);
-    await store.run("UPDATE design_img SET h=? WHERE id=?", h, id);
-    return send(bytes);
+    const ip = await who(req);
+    if(!(await spend("img", IMG_DAY, ip, IMG_IP))) return fail(req, "busy", 429);
+    const meta = row.meta ? JSON.parse(row.meta) : {};
+    let best = null, prompt = row.prompt, why = "";
+    for(let attempt = 0; attempt < 2; attempt++){        /* at most one redraw */
+      let pic;
+      try{ pic = await draw(prompt, row.seed + attempt * 7919); }catch(e){ why = "draw: " + clip(e && e.message, 160); break; }
+      const type = typeOf(pic.bytes); let qc = null;
+      if(meta.object && env.DESIGN_QC !== "off" && await spend("qc", QC_DAY)){ try{ qc = await inspect(pic.b64, type, meta); }catch(e){ log("design inspect", clip(e && e.message, 160)); } }
+      if(!best || (qc && (!best.qc || qc.score > best.qc.score))) best = {bytes:pic.bytes, type, qc};
+      if(!qc || qc.ok) break;
+      if(meta.kind && meta.method && qc.problem) await store.run("INSERT INTO design_fail(kind, method, note, at) VALUES(?,?,?,?)", meta.kind, meta.method, qc.problem, Date.now());
+      if(attempt === 0){
+        if(!(await spend("img", IMG_DAY, ip, IMG_IP))) break;
+        prompt = clip(`Clearly recognisable ${meta.object}${meta.must && meta.must.length ? " with " + meta.must.join(", ") : ""}. ${qc.fix ? qc.fix.replace(/\.$/, "") + ". " : ""}` + row.prompt, 1900);
+      }
+    }
+    if(!best || best.bytes.length < 1000) return json(req, {error:"draw", why}, 502);
+    if(best.qc && meta.kind && meta.method) await learn(meta.kind, meta.method, "qc_n", `, qc_ok=qc_ok+${best.qc.ok ? 1 : 0}, qc_sum=qc_sum+${Number(best.qc.score) || 0}`);
+    const h = await sha(best.bytes); if(!(await blobs.has(h))) await blobs.put(h, best.bytes);
+    await store.run("UPDATE design_img SET h=?, qc=?, ct=? WHERE id=?", h, best.qc ? JSON.stringify(best.qc) : "", best.type, id);
+    return send(best.bytes, best.type, best.qc);
+  }
+  async function pick(req){
+    const b = await req.json().catch(() => ({})), id = /^[0-9a-f]{24}$/.test(b.id || "") ? b.id : "";
+    const row = id ? await store.first("SELECT meta FROM design_img WHERE id=?", id) : null;
+    if(!row || !row.meta) return fail(req, "not-found", 404);
+    const ipk = "pick:" + id + ":" + await who(req);      /* one visitor counts once per concept */
+    if(await store.first("SELECT n FROM design_use WHERE k=?", ipk)) return json(req, {ok:true, again:true});
+    await store.run("INSERT INTO design_use(k,n) VALUES(?,1)", ipk);
+    const m = JSON.parse(row.meta); if(m.kind && m.method) await learn(m.kind, m.method, "picks");
+    return json(req, {ok:true});
   }
 
   async function handle(req, path){
     await init();
     if(path === "/api/design/ideas" && req.method === "POST") return ideas(req);
-    const im = /^\/api\/design\/img\/([0-9a-f]{24})$/.exec(path);
-    if(im && req.method === "GET") return image(req, im[1]);
-    if(path === "/api/design/health") return json(req, {ai:!!env.AI, day:day(), text:used || null});
+    if(path === "/api/design/pick" && req.method === "POST") return pick(req);
+    const im = /^\/api\/design\/(img|qc)\/([0-9a-f]{24})$/.exec(path);
+    if(im && req.method === "GET"){
+      if(im[1] === "img") return image(req, im[2]);
+      const r = await store.first("SELECT qc FROM design_img WHERE id=?", im[2]); return r ? json(req, r.qc ? JSON.parse(r.qc) : {score:null}) : fail(req, "not-found", 404);
+    }
+    if(path === "/api/design/health"){
+      const u = await store.all("SELECT k, n FROM design_use WHERE k LIKE ?", "%:" + day());
+      return json(req, {ai:!!env.AI, day:day(), text:used || null, image:drew || null, limits:{txt:TXT_DAY, img:IMG_DAY, qc:QC_DAY},
+        use:Object.fromEntries(u.filter(r => r.k.split(":").length === 2).map(r => [r.k.split(":")[0], r.n]))});
+    }
     return fail(req, "not-found", 404);
   }
   return {handle};

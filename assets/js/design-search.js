@@ -11,28 +11,28 @@ if(!host || !window.KD || !window.KDI || !window.KDV) return;
 const $ = (s, r = host) => r.querySelector(s), $$ = (s, r = host) => Array.from(r.querySelectorAll(s));
 const esc = KD.esc, calm = () => KD.reduce.matches, L = () => KD.lang;
 const TX = {
-  en:{ph:"For example: elephant, car, dragon, little house…", lbl:"What to make", go:"Create ideas", ait:"Design your own thing!", ais:"Write what you want to make — together we'll come up with great versions!", think:"Karlo is inventing 10 ideas…", pdir:"Choose", pvar:"More like this", make:"Create my own", back:"Back", busy:"Karlo's AI has drawn a lot today — here are the workshop's own models.", aierr:"The AI did not answer — here are the workshop's own models.", lvdir:"Ways to make it", lvvar:"Versions", lvref:"Refining", idea:"Your idea", ideanote:"The picture is the idea. The parts for the laser are built by the editor below.", aialt:"Idea {i}: {n}", clr:"Clear", try:"For example:",
+  en:{ph:"For example: elephant, car, dragon, little house…", lbl:"What to make", go:"Create ideas", ait:"Design your own thing!", ais:"Write what you want to make — together we'll come up with great versions!", think2:"Ideas are arriving — pictures are being drawn…", slot:"Idea {i} is being invented…", weak:"The picture did not quite work", aipart:"Some ideas did not come out — here are the ones that did.", think:"Karlo is inventing 10 ideas…", pdir:"Choose", pvar:"More like this", make:"Create my own", back:"Back", busy:"Karlo's AI has drawn a lot today — here are the workshop's own models.", aierr:"The AI did not answer — here are the workshop's own models.", lvdir:"Ways to make it", lvvar:"Versions", lvref:"Refining", idea:"Your idea", ideanote:"The picture is the idea. The parts for the laser are built by the editor below.", aialt:"Idea {i}: {n}", clr:"Clear", try:"For example:",
     ex:["tea box", "phone stand", "giraffe", "spice shelf", "bird feeder", "plate", "house", "car"],
     got:"Karlo understood: {f}", wait:"Drawing 10 versions…", n:"{i} of {n}", pick:"Choose this one", more:"10 more",
     none:"I can't make «{q}» from plywood yet — and I won't pretend.", near:"Close to it:", ord:"Or Karlo designs it for you by hand:", ordb:"Ask for «{q}»", ordn:"New design: {q}",
     knob:"Joystick: drag along the line, arrows also work", prev:"Previous", next:"Next", no3d:"No 3D on this device — the picture is missing, the model is real.",
     all:"All builders", opened:"Opened in the builder below", ai:"Ask Karlo's AI — it runs on your device (one-time download ≈ {mb} MB)", aiw:"Karlo is thinking… {p}", aif:"The AI could not run here.", aiby:"AI",
     alt:"Version {i}: {n}", kinds:"Kinds", like:"More like this: {k} →", alls:"That is every version of this kind — choose one or try another kind.", anyl:"Karlo suggests «{q}»: 10 versions with your words:"},
-  fi:{ph:"Esimerkiksi: norsu, auto, lohikäärme, talo…", lbl:"Mitä tehdään", go:"Luo ideoita", ait:"Suunnittele oma esineesi!", ais:"Kirjoita, mitä haluat tehdä — keksitään yhdessä hienoja versioita!", think:"Karlo keksii 10 ideaa…", pdir:"Valitse", pvar:"Lisää tällaisia", make:"Tee omasi", back:"Takaisin", busy:"Karlon tekoäly on piirtänyt tänään paljon — tässä verstaan omat mallit.", aierr:"Tekoäly ei vastannut — tässä verstaan omat mallit.", lvdir:"Tekotavat", lvvar:"Versiot", lvref:"Hiominen", idea:"Sinun ideasi", ideanote:"Kuva on idea. Laserin osat tekee alla oleva editori.", aialt:"Idea {i}: {n}", clr:"Tyhjennä", try:"Esimerkiksi:",
+  fi:{ph:"Esimerkiksi: norsu, auto, lohikäärme, talo…", lbl:"Mitä tehdään", go:"Luo ideoita", ait:"Suunnittele oma esineesi!", ais:"Kirjoita, mitä haluat tehdä — keksitään yhdessä hienoja versioita!", think2:"Ideoita tulee — kuvia piirretään…", slot:"Ideaa {i} keksitään…", weak:"Kuva ei aivan onnistunut", aipart:"Osa ideoista ei onnistunut — tässä ne, jotka onnistuivat.", think:"Karlo keksii 10 ideaa…", pdir:"Valitse", pvar:"Lisää tällaisia", make:"Tee omasi", back:"Takaisin", busy:"Karlon tekoäly on piirtänyt tänään paljon — tässä verstaan omat mallit.", aierr:"Tekoäly ei vastannut — tässä verstaan omat mallit.", lvdir:"Tekotavat", lvvar:"Versiot", lvref:"Hiominen", idea:"Sinun ideasi", ideanote:"Kuva on idea. Laserin osat tekee alla oleva editori.", aialt:"Idea {i}: {n}", clr:"Tyhjennä", try:"Esimerkiksi:",
     ex:["teelaatikko", "puhelinteline", "kirahvi", "maustehylly", "lintulauta", "lautanen", "talo", "auto"],
     got:"Karlo ymmärsi: {f}", wait:"Piirretään 10 versiota…", n:"{i} / {n}", pick:"Valitse tämä", more:"10 lisää",
     none:"En vielä osaa tehdä «{q}» vanerista — enkä teeskentele.", near:"Lähellä:", ord:"Tai Karlo suunnittelee sen käsin:", ordb:"Pyydä «{q}»", ordn:"Uusi suunnitelma: {q}",
     knob:"Ohjain: vedä viivaa pitkin, myös nuolet toimivat", prev:"Edellinen", next:"Seuraava", no3d:"Tässä laitteessa ei ole 3D:tä — kuva puuttuu, malli on todellinen.",
     all:"Kaikki rakentajat", opened:"Avattu rakentajaan alla", ai:"Kysy Karlon tekoälyltä — toimii laitteellasi (kertalataus ≈ {mb} Mt)", aiw:"Karlo miettii… {p}", aif:"Tekoäly ei toimi tässä.", aiby:"tekoäly",
     alt:"Versio {i}: {n}", kinds:"Lajit", like:"Lisää tällaisia: {k} →", alls:"Siinä kaikki tämän lajin versiot — valitse yksi tai kokeile toista lajia.", anyl:"Karlo ehdottaa «{q}»: 10 versiota, kaiverrettuna sinun sanoillasi:"},
-  ru:{ph:"Например: слоник, машинка, дракон, домик…", lbl:"Что сделать", go:"Создать идеи", ait:"Придумай своё изделие!", ais:"Напиши или расскажи, что ты хочешь создать. Мы вместе придумаем интересные варианты!", think:"Карло придумывает 10 идей…", pdir:"Выбрать", pvar:"Ещё варианты этого", make:"Создать своё изделие", back:"Назад", busy:"ИИ Карло сегодня уже много нарисовал — вот модели мастерской.", aierr:"ИИ не ответил — вот модели мастерской.", lvdir:"Способы", lvvar:"Варианты", lvref:"Уточнение", idea:"Твоя идея", ideanote:"Картинка — это идея. Детали для лазера строит редактор ниже.", aialt:"Идея {i}: {n}", clr:"Очистить", try:"Например:",
+  ru:{ph:"Например: слоник, машинка, дракон, домик…", lbl:"Что сделать", go:"Создать идеи", ait:"Придумай своё изделие!", ais:"Напиши или расскажи, что ты хочешь создать. Мы вместе придумаем интересные варианты!", think2:"Идеи появляются — картинки рисуются…", slot:"Придумываю идею {i}…", weak:"Картинка получилась не совсем", aipart:"Часть идей не получилась — вот те, что вышли.", think:"Карло придумывает 10 идей…", pdir:"Выбрать", pvar:"Ещё варианты этого", make:"Создать своё изделие", back:"Назад", busy:"ИИ Карло сегодня уже много нарисовал — вот модели мастерской.", aierr:"ИИ не ответил — вот модели мастерской.", lvdir:"Способы", lvvar:"Варианты", lvref:"Уточнение", idea:"Твоя идея", ideanote:"Картинка — это идея. Детали для лазера строит редактор ниже.", aialt:"Идея {i}: {n}", clr:"Очистить", try:"Например:",
     ex:["коробочка для чая", "подставка для телефона", "жираф", "полка для специй", "кормушка для птиц", "тарелка", "дом", "машина"],
     got:"Карло понял: {f}", wait:"Рисую 10 вариантов…", n:"{i} из {n}", pick:"Выбрать эту", more:"Ещё 10",
     none:"«{q}» из фанеры я пока сделать не умею — и притворяться не буду.", near:"Похоже на:", ord:"Или Карло нарисует его вручную:", ordb:"Заказать «{q}»", ordn:"Новый проект: {q}",
     knob:"Джойстик: ведите по линии, стрелки тоже работают", prev:"Назад", next:"Вперёд", no3d:"На этом устройстве нет 3D — картинки нет, но модель настоящая.",
     all:"Все конструкторы", opened:"Открыто в конструкторе ниже", ai:"Спросить ИИ Карло — работает на вашем устройстве (загрузка один раз ≈ {mb} МБ)", aiw:"Карло думает… {p}", aif:"ИИ здесь не запустился.", aiby:"ИИ",
     alt:"Вариант {i}: {n}", kinds:"Виды", like:"Ещё такие: {k} →", alls:"Это все варианты этого вида — выберите один или другой вид.", anyl:"Карло предлагает «{q}»: 10 вариантов с вашей надписью:"},
-  uk:{ph:"Наприклад: слоник, машинка, дракон, будиночок…", lbl:"Що зробити", go:"Створити ідеї", ait:"Придумай свій виріб!", ais:"Напиши або розкажи, що хочеш створити. Ми разом придумаємо цікаві варіанти!", think:"Карло придумує 10 ідей…", pdir:"Обрати", pvar:"Ще варіанти цього", make:"Створити свій виріб", back:"Назад", busy:"ШІ Карло сьогодні вже багато намалював — ось моделі майстерні.", aierr:"ШІ не відповів — ось моделі майстерні.", lvdir:"Способи", lvvar:"Варіанти", lvref:"Уточнення", idea:"Твоя ідея", ideanote:"Картинка — це ідея. Деталі для лазера будує редактор нижче.", aialt:"Ідея {i}: {n}", clr:"Очистити", try:"Наприклад:",
+  uk:{ph:"Наприклад: слоник, машинка, дракон, будиночок…", lbl:"Що зробити", go:"Створити ідеї", ait:"Придумай свій виріб!", ais:"Напиши або розкажи, що хочеш створити. Ми разом придумаємо цікаві варіанти!", think2:"Ідеї з'являються — малюнки малюються…", slot:"Придумую ідею {i}…", weak:"Малюнок вийшов не зовсім", aipart:"Частина ідей не вийшла — ось ті, що вдалися.", think:"Карло придумує 10 ідей…", pdir:"Обрати", pvar:"Ще варіанти цього", make:"Створити свій виріб", back:"Назад", busy:"ШІ Карло сьогодні вже багато намалював — ось моделі майстерні.", aierr:"ШІ не відповів — ось моделі майстерні.", lvdir:"Способи", lvvar:"Варіанти", lvref:"Уточнення", idea:"Твоя ідея", ideanote:"Картинка — це ідея. Деталі для лазера будує редактор нижче.", aialt:"Ідея {i}: {n}", clr:"Очистити", try:"Наприклад:",
     ex:["скринька для чаю", "підставка для телефона", "жираф", "полиця для спецій", "годівниця для птахів", "тарілка", "будинок", "машина"],
     got:"Карло зрозумів: {f}", wait:"Малюю 10 варіантів…", n:"{i} з {n}", pick:"Обрати цю", more:"Ще 10",
     none:"«{q}» з фанери я поки зробити не вмію — і вдавати не буду.", near:"Схоже на:", ord:"Або Карло намалює його вручну:", ordb:"Замовити «{q}»", ordn:"Новий проєкт: {q}",
@@ -66,7 +66,7 @@ host.innerHTML = `<div class="ds-hd"><h2 class="ds-t"></h2><p class="ds-s"></p><
   <form class="ss-f ds-f" role="search" novalidate>
   <label class="ss-l" for="dsQ"></label>
   <div class="ss-box"><svg class="ss-i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>
-    <input id="dsQ" type="search" name="q" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" maxlength="80">
+    <input id="dsQ" type="search" name="q" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" maxlength="160">
     <button type="button" class="ss-x" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     <button type="submit" class="ds-go"></button></div></form>
   <div class="ss-try ds-try"></div>
@@ -101,33 +101,60 @@ let I = null, V = [], cur = 0, page = 0, run = 0, dir = "";
    the workshop's own ten models, as before. */
 const CORE = ((window.KD_CORES || [])[0] || "").replace(/\/+$/, "");
 const AIKEY = "kd_ai_path";
-let A = null;                 /* {q, lang, stack:[{level, dir, base, page, ideas, seen}]} */
+let A = null;                 /* {q, lang, brief, stack:[{level, dir, base, page, ideas, seen}]} */
+const PIC = new Map();        /* concept id → {src, weak} — pictures already fetched in this tab */
 const top = () => A && A.stack[A.stack.length - 1];
 const aiSave = () => { try{ if(A) sessionStorage.setItem(AIKEY, JSON.stringify(A)); else sessionStorage.removeItem(AIKEY); }catch(e){} };
-const aiRestore = q => { try{ const a = JSON.parse(sessionStorage.getItem(AIKEY) || "null"); return a && a.q === q && a.lang === L() && a.stack && a.stack.length ? a : null; }catch(e){ return null; } };
+const aiRestore = q => { try{ const a = JSON.parse(sessionStorage.getItem(AIKEY) || "null"); return a && a.q === q && a.lang === L() && a.stack && a.stack.length && a.stack.every(s => !s.ideas || s.ideas.every(Boolean)) ? a : null; }catch(e){ return null; } };
 async function aiStart(q, r, my){
   if(!CORE) return false;
   A = aiRestore(q) || {q, lang:L(), stack:[{level:"dir", page:0, seen:[]}]};
   return aiLoad(my, r);
 }
+/* the answer streams: a line per role result — the brief, then each concept the moment its inventor finishes */
 async function aiLoad(my, r){
   const t = top();
-  if(t.ideas){ aiShow(my); return true; }
+  if(t.ideas && t.ideas.length){ aiShow(my); return true; }
   msg.textContent = tx("think"); host.classList.add("ai-wait");
-  let j = null, err = "";
+  t.ideas = Array(10).fill(null); aiShow(my, true);
+  let got = 0, err = "", done = false;
   try{
-    const res = await fetch(CORE + "/api/design/ideas", {method:"POST", headers:{"content-type":"application/json"}, signal:AbortSignal.timeout(100000),
-      body:JSON.stringify({q:A.q, lang:A.lang, level:t.level, dir:t.dir, base:t.base, page:t.page, seen:t.seen})});
-    j = await res.json().catch(() => null); if(!res.ok || !j || !j.ideas){ err = res.status === 429 ? "busy" : "aierr"; j = null; }
+    const res = await fetch(CORE + "/api/design/ideas", {method:"POST", headers:{"content-type":"application/json", accept:"application/x-ndjson"}, signal:AbortSignal.timeout(100000),
+      body:JSON.stringify({q:A.q, lang:A.lang, level:t.level, dir:t.dir, base:t.base, brief:A.brief, page:t.page, seen:t.seen})});
+    if(!res.ok){ err = res.status === 429 ? "busy" : "aierr"; }
+    else if(/json/.test(res.headers.get("content-type") || "") && !/ndjson/.test(res.headers.get("content-type"))){     /* an older core: one JSON */
+      const j = await res.json().catch(() => null);
+      if(j && j.ideas){ j.ideas.slice(0, 10).forEach((x, i) => { if(my === run){ t.ideas[i] = x; aiFill(i, my); } }); got = j.ideas.length; done = true; } else err = "aierr";
+    } else {
+      const rd = res.body.getReader(), dec = new TextDecoder(); let buf = "";
+      for(;;){
+        const {value, done:end} = await rd.read(); if(value) buf += dec.decode(value, {stream:true});
+        let k; while((k = buf.indexOf("\n")) >= 0){
+          const line = buf.slice(0, k).trim(); buf = buf.slice(k + 1); if(!line) continue;
+          let o; try{ o = JSON.parse(line); }catch(e){ continue; }
+          if(my !== run){ rd.cancel().catch(() => {}); return true; }
+          if(o.t === "brief"){ if(t.level === "dir") A.brief = o.brief; }
+          else if(o.t === "idea" && o.i >= 0 && o.i < 10){ t.ideas[o.i] = o.idea; got++; if(got === 1) msg.textContent = tx("think2"); aiFill(o.i, my); }
+          else if(o.t === "done") done = true;
+          else if(o.t === "error") err = "aierr";
+        }
+        if(end) break;
+      }
+      if(!done && !err) err = "aierr";
+    }
   }catch(e){ err = "aierr"; }
   host.classList.remove("ai-wait");
   if(my !== run) return true;
-  if(!j){
-    if(t.prev){ Object.assign(t, t.prev, {prev:null}); aiSave(); aiShow(my, true); msg.textContent = tx(err); return true; }   /* «10 more» failed: keep the ten we had */
-    if(A.stack.length > 1){ A.stack.pop(); aiSave(); aiShow(my, true); msg.textContent = tx(err); return true; }
-    A = null; aiSave(); if(r){ show(r, my); msg.textContent = tx(err) + " " + msg.textContent; } return !!r;
+  if(got < 3){
+    t.ideas = null;
+    if(t.prev){ Object.assign(t, t.prev, {prev:null}); aiSave(); aiShow(my, true); msg.textContent = tx(err || "aierr"); return true; }   /* «10 more» failed: keep the ten we had */
+    if(A.stack.length > 1){ A.stack.pop(); aiSave(); aiShow(my, true); msg.textContent = tx(err || "aierr"); return true; }
+    A = null; aiSave(); const rr = await r; if(my !== run) return true;
+    if(rr){ show(rr, my); msg.textContent = tx(err || "aierr") + " " + msg.textContent; } return !!rr;
   }
-  t.ideas = j.ideas; t.object = j.object; t.prev = null; aiSave(); aiShow(my);
+  t.ideas = t.ideas.filter(Boolean); t.prev = null; aiSave();
+  msg.textContent = err ? tx("aipart") : "";
+  if(t.ideas.length !== 10) aiShow(my, !!err);       /* drop the slots whose inventor gave up */
   return true;
 }
 function aiChrome(){
@@ -140,49 +167,70 @@ function aiChrome(){
   $(".ds-pick span").textContent = t.level === "dir" ? tx("pdir") : tx("pvar");
   $(".ds-make").hidden = t.level === "dir";
 }
+const aiEntry = x => x ? {ai:true, idea:x, name:{[L()]:x.title, en:x.title}, specs:[], key:"ai:" + x.id} : {ai:true, idea:null, wait:true, name:{}, specs:[], key:""};
+function aiSlide(x, i, on){
+  if(!x) return `<figure class="ds-slide ds-ai ds-wait${on ? " on" : ""}" data-i="${i}"><div class="ds-ph"><span class="ds-think" aria-hidden="true"><i></i><i></i><i></i></span></div>
+    <figcaption><i>${String(i + 1).padStart(2, "0")} <s>/ ${String(N()).padStart(2, "0")}</s></i><b>${esc(fill(tx("slot"), {i:i + 1}))}</b></figcaption></figure>`;
+  return `<figure class="ds-slide ds-ai${on ? " on" : ""}" data-i="${i}">
+    <div class="ds-ph"><img alt="${esc(fill(tx("aialt"), {i:i + 1, n:x.title}))}" hidden decoding="async"></div>
+    <figcaption><i>${String(i + 1).padStart(2, "0")} <s>/ ${String(N()).padStart(2, "0")}</s></i><b>${esc(x.title)}</b><span>${esc(x.desc || "")}</span>${x.how ? `<span class="ds-how">${esc(x.how)}</span>` : ""}
+    ${(x.features || []).length ? `<ul class="ds-feat">${x.features.map(f => `<li>${esc(f)}</li>`).join("")}</ul>` : ""}</figcaption></figure>`;
+}
 function aiShow(my, keepMsg){
   const t = top(); dir = "";
   I = I || {q:A.q};
-  V = t.ideas.map(x => ({ai:true, idea:x, name:{[L()]:x.title, en:x.title}, specs:[], key:"ai:" + x.id}));
+  V = t.ideas.map(aiEntry);
   none.hidden = true; res.hidden = false; $(".ds-dirs").hidden = true; $(".ds-ord").hidden = true;
   if(!keepMsg) msg.textContent = "";
   cur = 0;
-  track.innerHTML = V.map((v, i) => { const x = v.idea; return `<figure class="ds-slide ds-ai${i ? "" : " on"}" data-i="${i}">
-    <div class="ds-ph"><img alt="${esc(fill(tx("aialt"), {i:i + 1, n:x.title}))}" hidden decoding="async"></div>
-    <figcaption><i>${String(i + 1).padStart(2, "0")} <s>/ ${String(N()).padStart(2, "0")}</s></i><b>${esc(x.title)}</b><span>${esc(x.desc || "")}</span>${x.how ? `<span class="ds-how">${esc(x.how)}</span>` : ""}
-    ${(x.features || []).length ? `<ul class="ds-feat">${x.features.map(f => `<li>${esc(f)}</li>`).join("")}</ul>` : ""}</figcaption></figure>`; }).join("");
+  track.innerHTML = V.map((v, i) => aiSlide(v.idea, i, !i)).join("");
   notches.innerHTML = V.map((v, i) => `<i style="left:${pos(i) * 100}%"></i>`).join("");
   knob.setAttribute("aria-valuemax", N());
   aiChrome(); mark(); requestAnimationFrame(() => to(0, true));
   if(!calm()){ res.classList.remove("in"); void res.offsetWidth; res.classList.add("in"); }
-  aiPaint(my);
+  V.forEach((v, i) => { if(v.idea) aiPaint(i, my); });
 }
-/* the pictures: ours first; if the core is busy, the same prompt drawn by Pollinations (free, no key); else the workshop's render */
-function aiPaint(my){
-  const order = V.map((v, i) => i).sort((a, b) => Math.abs(a - cur) - Math.abs(b - cur));
-  order.forEach((i, n) => setTimeout(() => {
-    if(my !== run) return;
-    const fig = track.children[i]; if(!fig || !V[i] || !V[i].ai) return;
-    const img = $("img", fig), ph = $(".ds-ph", fig), x = V[i].idea;
-    let step = 0;
-    img.onload = () => { img.hidden = false; ph.classList.add("on"); };
-    img.onerror = async () => {
-      step++;
-      if(step === 1 && x.pic){ img.src = "https://image.pollinations.ai/prompt/" + encodeURIComponent(x.pic.slice(0, 900)) + "?width=768&height=768&model=flux&seed=" + (parseInt(x.id.slice(0, 6), 16) % 100000); return; }
-      try{ const vv = aiVersion(x); if(vv && window.KDR && KDR.ok){ img.src = await KDR.render(vv, {w:800, h:600}); return; } }catch(e){}
-      ph.classList.add("fail"); ph.dataset.msg = tx("no3d");
-    };
-    img.src = CORE + x.img;
-  }, n * 120));
+/* one concept arrived: its slide gets the words now and the picture as soon as it is drawn */
+function aiFill(i, my){
+  if(my !== run || !track.children[i]) return;
+  const x = top().ideas[i]; V[i] = aiEntry(x);
+  const tmp = document.createElement("div"); tmp.innerHTML = aiSlide(x, i, i === cur);
+  track.replaceChild(tmp.firstElementChild, track.children[i]);
+  aiPaint(i, my);
 }
+/* the picture: ours (drawn + inspected by the core); a weak one gets an honest mark; core busy → the same prompt at
+   Pollinations (free, no key, not inspected); else the workshop's own render */
+async function aiPaint(i, my){
+  const fig = track.children[i], x = V[i] && V[i].idea; if(!fig || !x) return;
+  const img = $("img", fig), ph = $(".ds-ph", fig);
+  const put = (src, weak) => { if(my !== run) return; img.onload = () => { img.hidden = false; ph.classList.add("on"); }; img.src = src;
+    if(weak){ ph.classList.add("weak"); ph.dataset.weak = tx("weak"); } };
+  const c = PIC.get(x.id); if(c){ put(c.src, c.weak); return; }
+  ph.classList.add("drawing");
+  try{
+    const r = await fetch(CORE + x.img, {signal:AbortSignal.timeout(90000)});
+    if(r.ok){ const qc = r.headers.get("x-karlo-qc") || "", src = URL.createObjectURL(await r.blob()), weak = /;weak$/.test(qc);
+      PIC.set(x.id, {src, weak}); ph.classList.remove("drawing"); put(src, weak); return; }
+  }catch(e){}
+  ph.classList.remove("drawing");
+  if(my !== run) return;
+  img.onerror = async () => {
+    img.onerror = null;
+    try{ const vv = aiVersion(x); if(vv && window.KDR && KDR.ok){ img.src = await KDR.render(vv, {w:800, h:600}); return; } }catch(e){}
+    ph.classList.add("fail"); ph.dataset.msg = tx("no3d");
+  };
+  if(x.pic) put("https://image.pollinations.ai/prompt/" + encodeURIComponent(x.pic.slice(0, 900)) + "?width=768&height=768&model=flux&nologo=true&seed=" + (parseInt(x.id.slice(0, 6), 16) % 100000));
+  else img.onerror();
+}
+const aiTold = x => { if(CORE && x && x.id) fetch(CORE + "/api/design/pick", {method:"POST", headers:{"content-type":"application/json"}, body:JSON.stringify({id:x.id})}).catch(() => {}); };
 function aiPick(){
   const t = top(), x = V[cur] && V[cur].idea; if(!x) return;
-  tick(cur, true);
+  tick(cur, true); aiTold(x);
   A.stack.push(t.level === "dir" ? {level:"var", dir:x, page:0, seen:[]} : {level:"ref", base:x, page:0, seen:[]});
   aiSave(); aiLoad(++run).then(() => toRes(!calm()));
 }
 function aiMore(){
-  const t = top(); if(!t) return;
+  const t = top(); if(!t || !t.ideas || t.ideas.some(v => !v)) return;
   const seen = (t.seen || []).concat((t.ideas || []).map(x => x.title)).slice(-40);
   A.stack[A.stack.length - 1] = Object.assign({}, t, {page:(t.page || 0) + 1, seen, ideas:null, prev:{page:t.page || 0, seen:t.seen, ideas:t.ideas}});
   aiSave(); aiLoad(++run).then(() => toRes(!calm()));
@@ -207,6 +255,7 @@ function aiVersion(x){
 function aiMake(){
   const x = V[cur] && V[cur].idea; if(!x) return;
   const v = aiVersion(x); if(!v) return;
+  aiTold(x);
   try{ sessionStorage.setItem("kd_ai_idea", JSON.stringify({q:A.q, title:x.title, desc:x.desc, how:x.how, features:x.features, con:x.con, eng:x.eng, img:CORE + x.img, id:x.id,
     path:A.stack.map(s => ({level:s.level, title:(s.dir || s.base || {}).title || ""}))})); }catch(e){}
   const keep = V[cur]; V[cur] = v; choose(true); V[cur] = keep;
@@ -241,12 +290,15 @@ async function go(q, keepPage){
   host.classList.add("has");
   if(!keepPage){ page = 0; dir = ""; }
   msg.textContent = tx("wait");
-  if(window.KDSil && KDSil.load) await KDSil.load().catch(() => {});
-  const r = await KDI.parse(q);
+  const rp = (async () => {          /* the workshop's own understanding: needed for «Create my own» and as the fallback */
+    if(window.KDSil && KDSil.load) await KDSil.load().catch(() => {});
+    const r = await KDI.parse(q);
+    if(!r.fam) Object.assign(r, {fam:"any", go:"mix"});   /* never «nothing»: ten things the workshop makes now, with the request engraved */
+    return Object.assign(r, {lang:L()});
+  })();
+  if(CORE && !keepPage){ I = {q}; rp.then(r => { if(my === run && A) I = r; }); if(await aiStart(q, rp, my)) return; }
+  const r = await rp;
   if(my !== run) return;
-  if(!r.fam) Object.assign(r, {fam:"any", go:"mix"});   /* never «nothing»: ten things the workshop makes now, with the request engraved */
-  Object.assign(r, {lang:L()});
-  if(CORE && !keepPage){ I = r; if(await aiStart(q, r, my)) return; }
   A = null; show(r, my);
 }
 function understood(r){

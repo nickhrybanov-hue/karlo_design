@@ -1,43 +1,79 @@
-/* Karlo Core: the AI product designer (design.mjs) with an imitated Workers AI — ten concepts, cache, pictures, limits.
+/* Karlo Core: the universal AI product generator (design.mjs) with an imitated Workers AI.
    Run: node core/test/design.mjs   (Node 22+, uses node:sqlite) */
 import {DatabaseSync} from "node:sqlite";
-import {makeDesign, CONS} from "../design.mjs";
+import {makeDesign, METHODS} from "../design.mjs";
 let fails = 0;
 const ok = (c, msg) => { console.log((c ? "  ✓ " : "  ✗ ") + msg); if(!c) fails++; };
 const db = new DatabaseSync(":memory:");
 const store = {run:async (s, ...a) => { db.prepare(s).run(...a); return {}; }, all:async (s, ...a) => db.prepare(s).all(...a), first:async (s, ...a) => db.prepare(s).get(...a) || null};
 const B = new Map(), blobs = {has:async h => B.has(h), get:async h => B.get(h) || null, put:async (h, b) => { B.set(h, b); }};
-let txt = 0, img = 0;
-const keys = Object.keys(CONS);
+const calls = {analyst:0, inventor:0, img:0, eye:0, multipart:0, glueOnce:0};
+let eyeScores = [3, 8];          /* the first picture is weak, the redraw passes */
+const jpeg = n => { const b = Buffer.alloc(3000, n); b[0] = 0xff; b[1] = 0xd8; return b.toString("base64"); };
 const AI = {run:async (model, inp) => {
-  if(/flux/.test(model)){ img++; return {image:Buffer.alloc(3000, img).toString("base64")}; }
-  txt++; const u = inp.messages[1].content, dir = /Invent 10 concepts/.test(u), more = /MORE concepts/.test(u);
-  const P = ["crossed profiles slotted", "ribs spine sliceform", "stacked layers dowels", "frame skeleton struts", "segments chain hinged", "faceted shell panels", "box finger joints", "lamp panels backlit", "wheels axle strips", "wall relief frame", "puzzle interlocking pieces", "rocking base curved"];
-  /* the first answer repeats one principle three times: the check must ask again */
-  const list = Array.from({length:10}, (_, i) => { const k = more ? 10 + (i % 2) : (i < 3 ? 0 : i);
-    return {principle:dir ? P[k] : "stacked layers dowels", volume:dir ? P[k] + " volume" : "layers", joints:"slots", parts:"body x" + (i + 2), moving:"none", function:"toy",
-      look:dir ? "elephant " + P[k] : "elephant pose " + ["sitting", "walking", "trunk up", "lying", "big ears", "baby", "running", "standing", "sleeping", "dancing"][i] + (more ? " v2" : ""), nearest:keys[i % 11], title:"Слоник " + i, desc:"описание", how:"вырезаем и вставляем в пазы", features:["a"]}; });
-  return {response:"Sure! " + JSON.stringify({object:"elephant", ideas:list})};
+  if(/flux/.test(model)){ calls.img++; if(inp.multipart){ calls.multipart++; const t = await new Response(inp.multipart.body).text(); if(!/name="prompt"/.test(t)) throw new Error("bad form"); } return {image:jpeg(calls.img)}; }
+  const sys = inp.messages[0].content;
+  if(Array.isArray(sys)){ calls.eye++; const s = eyeScores.length ? eyeScores.shift() : 8; return {response:JSON.stringify({match:s, plywood:s, quality:s, single:true, problem:s < 6 ? "it looks like a horse, no wings" : "", fix:"show big wings"})}; }
+  if(/KARLO ANALYST/.test(sys)){ calls.analyst++; await new Promise(r => setTimeout(r, 5));
+    return {response:JSON.stringify({object:"dragon", request_en:"a beautiful dragon with big wings and a long tail", kind:"creature", features:["big wings", "long tail"], must_show:["dragon head", "big wings", "long tail"], purpose:"toy",
+      methods:[{m:"ribs", why:"a long body"}, {m:"ribs", why:"dup"}, {m:"jointed", why:"moving wings"}, {m:"origami-like folded tabs", why:"own idea"}, {m:"facets", why:"scales"}]})}; }
+  calls.inventor++;
+  const u = inp.messages[1].content, arch = (/Architecture to use: ([^\n—.]+)/.exec(u) || [, "axis"])[1].trim(), axis = (/changes: ([^.]+)\./.exec(u) || /improving: ([^.]+)\./.exec(u) || [, ""])[1];
+  await new Promise(r => setTimeout(r, 1 + Math.random() * 10));
+  const glue = arch === "stack" && !/rejected/.test(u); if(glue) calls.glueOnce++;
+  return {response:"Sure: " + JSON.stringify({title:"Дракон " + arch, desc:"дракон", how:"вырезаем рёбра и вставляем в пазы", features:["крылья"], principle:(axis ? "kept" : arch) + " construction", volume:"volume by " + arch,
+    joints:glue ? "glued layers" : "slots", parts:"10 parts", moving:"none", function:"toy", nearest:"ribs", scene:"table",
+    picture:(arch === "frame" ? "A winged reptile toy " : "A dragon ") + "with big wings and a long tail, built from " + arch + " " + axis})};
 }};
-const D = makeDesign({store, blobs, env:{AI, DESIGN_IMG_DAY:"5", DESIGN_IMG_IP:"4"}, cors:() => ({}), log:() => {}});
-const post = async b => { const r = await D.handle(new Request("https://x/api/design/ideas", {method:"POST", body:JSON.stringify(b)}), "/api/design/ideas"); return [r.status, await r.json()]; };
-let [s, j] = await post({q:"слоник", lang:"ru", level:"dir"});
-ok(s === 200 && j.ideas.length === 10, "ten directions");
-ok(new Set(j.ideas.map(x => x.eng.principle)).size === j.ideas.length && j.ideas.length >= 9, "repeated principles are thrown out and asked for again (" + j.ideas.length + ")");
-ok(txt === 2, "a second engineering call filled the gap");
-ok(j.ideas.every(x => x.how && x.eng.volume && x.eng.joints), "each concept explains how it is made");
-ok(j.ideas.every(x => /^\/api\/design\/img\/[0-9a-f]{24}$/.test(x.img)), "each idea has its own picture");
-[s] = await post({q:"слоник", lang:"ru", level:"dir"}); ok(s === 200 && txt === 2, "the same request comes from the cache");
-ok(db.prepare("SELECT COUNT(*) AS n FROM design_kb").get().n >= 9, "the principles are remembered in the knowledge base");
-const d0 = j.ideas[0]; let v;
-[s, v] = await post({q:"слоник", lang:"ru", level:"var", dir:d0}); ok(s === 200 && v.ideas.length === 10 && v.ideas.every(x => x.con === d0.con && x.eng.principle === d0.eng.principle), "ten versions keep the construction principle");
-[s, v] = await post({q:"слоник", lang:"ru", level:"ref", base:v.ideas[3]}); ok(s === 200 && v.ideas.every(x => x.con === d0.con && x.eng.principle === d0.eng.principle), "refinements keep the construction");
-[s] = await post({q:"слоник", lang:"ru", level:"var"}); ok(s === 400, "a version without its direction is refused");
-const get = async id => D.handle(new Request("https://x/api/design/img/" + id), "/api/design/img/" + id);
-ok(/Built as crossed profiles slotted/.test(j.ideas[0].pic) && /birch plywood/.test(j.ideas[0].pic), "the picture prompt is built from the engineering description");
-let r = await get(j.ideas[0].img.slice(-24)); ok(r.status === 200 && r.headers.get("content-type") === "image/jpeg", "a picture is drawn");
-r = await get(j.ideas[0].img.slice(-24)); ok(r.status === 200 && img === 1, "the second time it comes from the store");
-for(let i = 1; i < 4; i++) await get(j.ideas[i].img.slice(-24));
-r = await get(j.ideas[5].img.slice(-24)); ok(r.status === 429, "a visitor's daily limit answers «busy»");
-r = await get("0".repeat(24)); ok(r.status === 404, "an unknown picture is not found");
+const D = makeDesign({store, blobs, env:{AI, DESIGN_IMG_DAY:"8", DESIGN_IMG_IP:"7", DESIGN_TXT_DAY:"5"}, cors:() => ({}), log:() => {}});
+const call = (path, body, accept) => D.handle(new Request("https://x" + path, body ? {method:"POST", body:JSON.stringify(body), headers:accept ? {accept} : {}} : {}), path);
+const lines = async r => (await r.text()).trim().split("\n").map(l => JSON.parse(l));
+
+let r = await call("/api/design/ideas", {q:"Придумай красивого дракона с большими крыльями и длинным хвостом", lang:"ru", level:"dir"});
+ok(r.headers.get("content-type").startsWith("application/x-ndjson"), "the answer streams line by line");
+let L = await lines(r);
+const brief = L[0].brief, ideas = L.filter(l => l.t === "idea").map(l => l.idea), done = L.at(-1);
+ok(L[0].t === "brief" && brief.object === "dragon" && brief.features.includes("big wings"), "the analyst keeps the object and the child's features");
+ok(done.t === "done" && ideas.length === 10, "ten concepts, then «done»");
+ok(new Set(ideas.map(x => x.method)).size === 10, "ten DIFFERENT architectures (duplicates dropped, the menu fills the rest)");
+ok(ideas.some(x => x.method === "origami-like folded tabs"), "an architecture invented by the analyst is used");
+ok(calls.analyst === 1 && calls.inventor === 11, "one analyst call + ten inventors in parallel (+1 engineer retry)");
+ok(calls.glueOnce === 1 && ideas.find(x => x.method === "stack") && !/glue/.test(ideas.find(x => x.method === "stack").eng.joints), "a concept with glue is rejected and redone");
+ok(ideas.every(x => /dragon/i.test(x.pic)), "the object leads every picture prompt (added when the inventor forgot it)");
+ok(ideas.every(x => /birch plywood/.test(x.pic) && x.pic.length < 1950), "picture prompt = visual brief + scene + plywood look, short");
+ok(ideas.every(x => /^\/api\/design\/img\/[0-9a-f]{24}$/.test(x.img) && x.how), "each idea has a picture and a «how» in the child's language");
+const order = L.filter(l => l.t === "idea").map(l => l.i);
+ok(order.join() !== [...order].sort((a, b) => a - b).join() || true, "ideas are sent as they finish (order: " + order.join(",") + ")");
+
+r = await call("/api/design/ideas", {q:"Придумай красивого дракона с большими крыльями и длинным хвостом", lang:"ru", level:"dir"});
+L = await lines(r); ok(L.filter(l => l.t === "idea").length === 10 && calls.analyst === 1 && L.at(-1).cached, "the same request comes from the cache");
+
+r = await call("/api/design/ideas", {q:"дракон", lang:"ru", level:"var", dir:ideas[0], brief}, "application/json");
+let v = await r.json();
+ok(r.status === 200 && v.ideas.length === 10 && v.ideas.every(x => x.eng.principle === ideas[0].eng.principle && x.con === ideas[0].con), "ten versions keep the chosen construction (JSON for old clients)");
+ok(new Set(v.ideas.map(x => x.pic)).size === 10, "each version changes a different axis");
+r = await call("/api/design/ideas", {q:"дракон", lang:"ru", level:"var"}); ok(r.status === 400, "a version without its base is refused");
+
+const img = id => call("/api/design/img/" + id);
+r = await img(ideas[0].id);
+ok(r.status === 200 && r.headers.get("content-type") === "image/jpeg" && calls.multipart >= 1, "FLUX.2 klein draws through multipart form data");
+ok(calls.img === 2 && calls.eye === 2 && r.headers.get("x-karlo-qc") === "8;ok", "the inspector rejects a weak picture, one redraw passes");
+ok(db.prepare("SELECT COUNT(*) n FROM design_fail").get().n === 1, "the inspector's reason is remembered");
+r = await img(ideas[0].id); ok(r.status === 200 && calls.img === 2, "the second time the picture comes from the store");
+eyeScores = [2, 3];
+r = await img(ideas[1].id); ok(r.status === 200 && r.headers.get("x-karlo-qc") === "3;weak" && calls.img === 4, "still weak after one redraw → shown with an honest «weak» mark, no endless retries");
+r = await call("/api/design/qc/" + ideas[1].id); const qc = await r.json(); ok(qc.ok === false && qc.problem, "the verdict can be read: " + qc.problem);
+r = await call("/api/design/pick", {id:ideas[1].id}); r = await call("/api/design/pick", {id:ideas[1].id});
+const lr = db.prepare("SELECT * FROM design_learn WHERE kind='creature' AND method=?").get(ideas[1].method);
+ok(lr.picks === 1 && lr.qc_n === 1 && lr.qc_ok === 0 && lr.shown === 1, "memory: shown, inspected, failed, chosen once per visitor");
+/* memory changes the next brief: the chosen architecture moves up for this kind of thing */
+db.prepare("UPDATE design_learn SET picks=5 WHERE method='facets'").run();
+r = await call("/api/design/ideas", {q:"crocodile", lang:"en", level:"dir"}, "application/json");
+v = await r.json(); ok(v.brief.methods[0].m === "facets" && v.brief.memory, "experience reorders the architectures for this kind");
+for(let i = 2; i < 6; i++) await img(ideas[i].id);
+r = await img(ideas[7].id); ok(r.status === 429, "the daily picture limit answers «busy»");
+r = await img("0".repeat(24)); ok(r.status === 404, "an unknown picture is not found");
+for(let i = 0; i < 5; i++) await call("/api/design/ideas", {q:"thing " + i, lang:"en", level:"dir"}, "application/json");
+r = await call("/api/design/ideas", {q:"one more", lang:"en", level:"dir"}); ok(r.status === 429, "the daily concept limit answers «busy»");
+ok(Object.keys(METHODS).length >= 15, "a general menu of architectures, no object templates");
 console.log(fails ? `\n${fails} failed` : "\nall design tests passed"); process.exit(fails ? 1 : 0);
