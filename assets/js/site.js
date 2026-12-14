@@ -2,6 +2,8 @@
    i18n core (EN/FI/RU/UA, remembered across pages), header & full-screen menu, page transitions,
    loader, text / image reveals, manifesto scrub, parallax, magnetic buttons, hero dust,
    marquee, booking form (WhatsApp / SMS). No frameworks. */
+/* the site opened as http:// cannot talk to the workshop server (it answers https only): move to the safe address */
+if(location.protocol === "http:" && /(^|\.)karloworld\.com$/.test(location.hostname)) location.replace("https://" + location.host + location.pathname + location.search + location.hash);
 (() => {
 "use strict";
 const LANGS = ["en", "fi", "ru", "uk"];
