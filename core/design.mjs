@@ -135,19 +135,22 @@ export function makeDesign({store, blobs, env, cors, log = console.log, freeFetc
      that returns the brief and all ten ideas, so the free service is asked once per search. DESIGN_FREE=off disables it. ---------- */
   const FREE_URL = env.DESIGN_FREE_URL || "https://text.pollinations.ai/openai";
   async function askFree(sys, user, max){
-    let err = null;
-    for(const model of ["openai", "openai-fast", "mistral"]){
+    const errs = [];
+    for(const model of ["openai", "openai", "openai-fast", "mistral"]){
       try{
         const r = await freeFetch(FREE_URL, {method:"POST", headers:{"content-type":"application/json"}, signal:AbortSignal.timeout(85000),
           body:JSON.stringify({model, messages:[{role:"system", content:sys}, {role:"user", content:user}], max_tokens:max, temperature:.8,
             response_format:{type:"json_object"}, private:true, referrer:"karloworld.com", seed:(Math.random() * 1e9) | 0})});
-        if(!r.ok){ err = new Error("free " + model + " " + r.status + " " + clip(await r.text().catch(() => ""), 140)); continue; }
+        if(!r.ok){ const t = await r.text().catch(() => ""); errs.push(model + " " + r.status + " " + clip(t, 120));
+          /* the free tier answers once per N seconds per address: wait that long once, then ask again */
+          const w = /retry after (\d+)\s*s/i.exec(t); if(w && +w[1] <= 60 && !errs.waited){ errs.waited = 1; await new Promise(res => setTimeout(res, (+w[1] + 1) * 1000)); }
+          continue; }
         const d = await r.json().catch(() => null), m = d && d.choices && d.choices[0] && d.choices[0].message;
         const j = parse(m && (m.content || m.reasoning_content)); if(j){ used = "free:" + model; return j; }
-        err = new Error("free " + model + ": no json");
-      }catch(e){ err = e; }
+        errs.push(model + ": no json " + clip(m && m.content, 80));
+      }catch(e){ errs.push(model + ": " + clip(e && e.message, 100)); }
     }
-    throw err || new Error("free: no answer");
+    throw new Error("free: " + (errs.join(" | ") || "no answer"));
   }
 
   /* ---------- MEMORY ---------- */
