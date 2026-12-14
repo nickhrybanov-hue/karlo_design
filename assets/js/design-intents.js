@@ -26,6 +26,7 @@ const FAM = [
   {id:"plane", go:"kit", kind:"plane", w:"самолёт самолет самолётик самолетик вертолёт вертолет лайнер | літак літачок гелікоптер вертоліт | plane airplane aeroplane aircraft helicopter jet | lentokone lentsikka helikopteri"},
   {id:"dino", go:"kit", kind:"dino", w:"динозавр динозаврик дино тираннозавр тирекс ящер | динозавр діно ящір | dinosaur dino trex | dinosaurus dino"},
   {id:"tree", go:"kit", kind:"tree", w:"ёлка елка ёлочка елочка новогодняя рождественская | ялинка ялиночка новорічна | christmas-tree xmas-tree fir | joulukuusi kuusi"},
+  {id:"gears", go:"kit", kind:"gears", w:"шестерёнка шестеренка шестерёнки шестеренки шестерня шестерни зубчатая зубчатое передача редуктор механизм | шестірня шестірні шестерня зубчаста передача редуктор механізм | gear gears gearbox cog cogs gearwheel gear-train | hammaspyörä hammaspyörät ratas rattaat vaihteisto mekanismi"},
   {id:"lamp", go:"kit", kind:"lamp", w:"ночник ночничок светильник лампа фонарик | нічник світильник лампа ліхтарик | nightlight night-light lamp lantern | yövalo valaisin lamppu"}
 ];
 /* «for what»: words of the object (after «для / for / varten», or the first half of a Finnish compound) → families it suits + features */

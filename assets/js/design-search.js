@@ -42,7 +42,7 @@ const TX = {
 };
 /* family and «for what» names for the «understood» line and the chips */
 const FN = {
-  box:["Box", "Rasia", "Коробочка", "Коробочка"], chest:["Chest of drawers", "Lipasto", "Комод", "Комод"], caddy:["Desk organiser", "Järjestelijä", "Органайзер", "Органайзер"],
+  gears:["Gears", "Hammaspyörät", "Шестерёнки", "Шестірні"], box:["Box", "Rasia", "Коробочка", "Коробочка"], chest:["Chest of drawers", "Lipasto", "Комод", "Комод"], caddy:["Desk organiser", "Järjestelijä", "Органайзер", "Органайзер"],
   stand:["Stand", "Teline", "Подставка", "Підставка"], shelf:["Shelf", "Hylly", "Полка", "Полиця"], feeder:["Bird feeder", "Lintulauta", "Кормушка", "Годівниця"],
   tray:["Plate / tray", "Lautanen / tarjotin", "Тарелка / поднос", "Тарілка / піднос"], figure:["Figure", "Hahmo", "Фигурка", "Фігурка"], theme:["Ideas on the theme", "Ideoita aiheesta", "Идеи на тему", "Ідеї на тему"],
   house:["Little house", "Talo", "Домик", "Будиночок"], car:["Car", "Auto", "Машина", "Машина"], moto:["Motorcycle", "Moottoripyörä", "Мотоцикл", "Мотоцикл"],
@@ -439,7 +439,7 @@ async function go(q, keepPage){
     const r = await KDI.parse(q);
     if(!r.fam) Object.assign(r, {fam:"any", go:"mix"});
     /* a workshop kit (dinosaur, car…) also gets its shape, so it can be a wall picture, an engraving, a key ring… too */
-    if(r.go === "kit" && !(r.sil || []).length && window.KDSil){ try{ const f = await KDSil.find(noMods(q), 3); if(f.length) r.sil = f; }catch(e){} }   /* never «nothing»: ten things the workshop makes now, with the request engraved */
+    if(r.go === "kit" && r.kind !== "gears" && !(r.sil || []).length && window.KDSil){ try{ const f = await KDSil.find(noMods(q), 3); if(f.length) r.sil = f; }catch(e){} }   /* never «nothing»: ten things the workshop makes now, with the request engraved */
     return Object.assign(r, {lang:L()});
   })();
   /* the workshop's own ten come at once; the AI's ten are one tap away (they take longer) */

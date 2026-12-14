@@ -108,7 +108,38 @@ function boxes(I, r, page){
   }
   /* dedupe and cut to 10 */
   const seen = new Set();
-  return out.filter(v => !seen.has(v.key) && seen.add(v.key)).slice(0, 10);
+  return fitDims(I, out).filter(v => !seen.has(v.key) && seen.add(v.key)).slice(0, 10);
+}
+/* the size the person wrote («коробка 100×80×60», «200 на 150 на 40 мм»): every box gets exactly it — dividers re-spread, a chest
+   whose drawers need a taller body is left out rather than shown at a different size (master prompt: the request is the spec) */
+const DIM_RX = /(\d{2,3})\s*(?:[x×хХX*]|на|by|kertaa)\s*(\d{2,3})(?:\s*(?:[x×хХX*]|на|by|kertaa)\s*(\d{2,3}))?/i;
+function dimsOf(q){ const m = DIM_RX.exec(String(q || "")); return m ? [+m[1], +m[2], m[3] ? +m[3] : 0] : null; }
+function fitDims(I, out){
+  const d = dimsOf(I.q); if(!d) return out;
+  const [W, D, H] = d, G = KDBox.G, res = [];
+  out.forEach(v => {
+    const s = v.state, cols = s.dv.length + 1, rows = s.dh.length + 1;
+    const cw = (W - 2 * T3 - (cols - 1) * T3) / cols, cd = (D - 2 * T3 - (rows - 1) * T3) / rows;
+    const keepDiv = cw >= 25 && cd >= 25;
+    const o = Object.assign({}, s, {form:W === D ? "sq" : "rect", W, D, H:H || s.H,
+      dv:keepDiv && cols > 1 ? G.evenFr(cols - 1, W - 2 * T3, T3) : [], dh:keepDiv && rows > 1 ? G.evenFr(rows - 1, D - 2 * T3, T3) : []});
+    const n = KDBox.state(o);
+    if(n.W !== W || n.D !== D || (H && Math.abs(n.H - H) > 0)) return;          /* outside the builder's limits: not this one */
+    const nc = (n.dv.length + 1) * (n.dh.length + 1);
+    const specs = [S_LID].concat(n.type === "chest" ? [S_DR(n.drawers)] : [], nc > 1 ? [S_CELLS(nc)] : [], [S_DIM(n.W, n.D, n.H)], n.text ? [S_TEXT(n.text)] : []);
+    res.push(Object.assign({}, v, {state:n, specs:n.type === "chest" ? specs.slice(1) : specs, key:"box:" + JSON.stringify(n)}));
+  });
+  /* boxes that became the same at this size count once; fewer than ten: more lids of exactly this size with other patterns and handles */
+  { const k = new Set(); for(let i = res.length - 1; i >= 0; i--){ if(k.has(res[i].key)) res.splice(i, 1); else k.add(res[i].key); } }
+  const used = new Set(res.map(v => v.state.pat + "|" + v.state.handle));
+  const pats = (KDBox.G.PATTERNS || []).filter(x => x !== "none");
+  for(let i = 0; res.length < 10 && i < pats.length * 2; i++){
+    const pat = pats[i % pats.length], handle = HANDLES[(i * 3 + 1) % HANDLES.length]; if(used.has(pat + "|" + handle)) continue; used.add(pat + "|" + handle);
+    const n = KDBox.state({type:"lid", form:W === D ? "sq" : "rect", W, D, H:H || 60, pat, handle, text:"", faces:[]});
+    if(n.W !== W || n.D !== D) break;
+    res.push({go:"box", state:n, hide:["type", "div"], name:NOUN.box, specs:[S_LID, S_DIM(n.W, n.D, n.H)], key:"box:" + JSON.stringify(n)});
+  }
+  return res.length ? res : out;
 }
 
 /* ---------- studio kits ---------- */

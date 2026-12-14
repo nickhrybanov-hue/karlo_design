@@ -57,6 +57,8 @@ Read this file first. Keep it up to date: add what you learn.
 
 **KForge «корпус» (`kd-forge-body.js`, `method:"body"`): cars with side walls, hinged doors, opening hood/trunk; the lab uses it first for cars when all checks pass.**
 
+**KARLO AI master prompt (Dec 14): `docs/KARLO_AI_MASTER.md` + progress/audit `docs/KARLO_PROGRESS.md` (read both at the start of a session) + `docs/KARLO_FREE_INFRASTRUCTURE_MAP.md`. Gears: `assets/js/kd-gears.js` (KGear: involute gears, `STK.gears`, kinematic check by turning the train and intersecting outlines; `moves[key].spin` = a number = speed ratio, studio3d.js honours it). Sizes in a request («коробка 100×80×60») are applied to every box (`fitDims`, design-variants.js). Tests: `node engineering/test/box-e2e.mjs`, `node engineering/test/gears-e2e.mjs`.**
+
 **KPhoto (owner brief «собственный визуал-движок»): `assets/js/kd-photo.js` (module, `KPhoto.render(model,{scene,view,w,h,samples,paint,onStep,png})`) path-traces a photo from the SAME parts (three-gpu-pathtracer 0.0.23 + three-mesh-bvh 0.8.3, MIT — they need three r170, do not update); procedural birch/edge/engraving textures and procedural HDR scenes; each part = 2 meshes (multi-material meshes break the path tracer). UI `kd-photo-ui.js` mounts «📷 Фото изделия» in the lab kit panel. Test page `tests/photo.html` (shows real timings of the device). Levels 2–3 (AI surroundings) only after the owner approves level 1.**
 
 **Idea generator audit (owner brief «Генератор продуманных идей», Dec 14): `docs/idea-generator-audit.md` — causes of random ideas + step plan.**

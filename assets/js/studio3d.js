@@ -217,7 +217,7 @@ function animate(dt){
   let busy = false;
   for(const k in pivots){
     const p = pivots[k];
-    if(p.spin){ if(p.on){ p.cur -= dt * 4.2; pose(p); busy = true; } continue; }
+    if(p.spin){ if(p.on){ p.cur -= dt * 4.2 * (typeof p.spin === "number" ? p.spin : 1); pose(p); busy = true; } continue; }   /* spin: a number = speed ratio (gear trains) */
     const to = p.on ? p.open : 0, d = to - p.cur;
     if(Math.abs(d) > .002){ p.cur += d * Math.min(1, dt * 6); pose(p); busy = true; }
     else if(p.cur !== to){ p.cur = to; pose(p); }
