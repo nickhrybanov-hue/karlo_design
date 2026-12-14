@@ -3,7 +3,8 @@
 # Needs, in GitHub → Settings → Secrets and variables → Actions (step by step: docs/karlo-core-setup.md):
 #   secret   CLOUDFLARE_API_TOKEN   (Workers Scripts edit, D1 edit, Workers Routes edit + DNS edit for karloworld.com, Account settings read)
 #   variable CLOUDFLARE_ACCOUNT_ID
-#   secret   CORE_KEY, TOKEN_KEY    (two long random keys; the same on every core)
+#   secret   CORE_KEY, TOKEN_KEY    (optional: two long random keys, the same on every core; when absent the job
+#                                    makes them itself on the first deploy and keeps them on Cloudflare, never printed)
 #   variable KARLO_ADMINS           (the master's phone or e-mail; may be empty)
 # Without them the job only runs the core's tests and says what is missing. Keys are never printed; no id is committed.
 name: Karlo Core deploy
@@ -45,8 +46,8 @@ jobs:
           miss=""
           [ -n "$CLOUDFLARE_API_TOKEN" ] || miss="$miss CLOUDFLARE_API_TOKEN"
           [[ "$CLOUDFLARE_ACCOUNT_ID" =~ ^[0-9a-f]{32}$ ]] || miss="$miss CLOUDFLARE_ACCOUNT_ID"
-          [ "${#CORE_KEY}" -ge 32 ] || miss="$miss CORE_KEY(32+)"
-          [ "${#TOKEN_KEY}" -ge 32 ] || miss="$miss TOKEN_KEY(32+)"
+          [ -z "$CORE_KEY" ] || [ "${#CORE_KEY}" -ge 32 ] || miss="$miss CORE_KEY(32+)"
+          [ -z "$TOKEN_KEY" ] || [ "${#TOKEN_KEY}" -ge 32 ] || miss="$miss TOKEN_KEY(32+)"
           if [ -z "$miss" ]; then echo "ok=1" >> "$GITHUB_OUTPUT";
           else echo "::notice::Karlo Core: deployment is not connected yet (missing:$miss). See docs/karlo-core-setup.md."; fi
       - name: Find or create the D1 database «karlo-core»
@@ -79,9 +80,18 @@ jobs:
       - name: Keys (secrets)
         if: steps.ready.outputs.ok == '1'
         run: |
-          printf '%s' "$CORE_KEY" | $WRANGLER secret put CORE_KEY > /dev/null
-          printf '%s' "$TOKEN_KEY" | $WRANGLER secret put TOKEN_KEY > /dev/null
-          echo "CORE_KEY and TOKEN_KEY are set on Cloudflare."
+          have="$($WRANGLER secret list --format json 2>/dev/null || true)"
+          for name in CORE_KEY TOKEN_KEY; do
+            val="${!name}"
+            if [ -n "$val" ]; then
+              printf '%s' "$val" | $WRANGLER secret put "$name" > /dev/null; echo "$name: set from GitHub secrets."
+            elif printf '%s' "$have" | grep -q "\"$name\""; then
+              echo "$name: already on Cloudflare, kept."
+            else
+              # a new random key, made and stored here only; it is never printed
+              openssl rand -base64 48 | tr -d '\n' | $WRANGLER secret put "$name" > /dev/null; echo "$name: created on Cloudflare."
+            fi
+          done
       - name: Is the core alive?
         if: steps.ready.outputs.ok == '1'
         run: |
