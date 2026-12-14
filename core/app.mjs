@@ -393,6 +393,18 @@ export function makeCore({store, blobs, env, log = console.log}){
         a.admin = ADMINS.has(a.login);
         return json(req, {token:await token(a.uid), me:card(a)});
       }
+      /* public feed of students' works on «My workshop»: random works with a drawn thumbnail (made by the site from the
+         design) — never photos (they may show children), never names or accounts */
+      if(path === "/api/feed" && m === "GET"){
+        const rows = await store.all("SELECT f, status FROM works WHERE gone=0 AND thumb<>'' ORDER BY RANDOM() LIMIT 30");
+        return json(req, {works:rows.map(w => { const o = JSON.parse(w.f || "{}"); return {name:o.name || "", kind:o.kind || "", done:w.status === "done", pic:o.thumb}; })});
+      }
+      const fi = /^\/api\/feed\/img\/([0-9a-f]{64})$/.exec(path);
+      if(fi && m === "GET"){
+        if(!(await store.first("SELECT 1 AS x FROM works WHERE gone=0 AND thumb=?", fi[1]))) return fail(req, "not-found", 404);
+        const b = await blobs.get(fi[1]);
+        return b ? new Response(b, {headers:Object.assign({"content-type":imgType(b), "cache-control":"public, max-age=86400"}, cors(req))}) : fail(req, "no-blob", 404);
+      }
       const me0 = await who(req, url);
       if(me0 && me0.notYet) return fail(req, "not-yet", 503);   /* the site will ask another core */
       const me = me0;

@@ -86,9 +86,16 @@ try{
   ok((await fetch(url(1) + "/api/img/" + th, {headers:{authorization:"Bearer " + M.token}})).status === 200, "the master sees it");
   ok((await fetch(url(1) + "/api/img/" + th)).status === 401, "nobody without signing in");
 
+  console.log("3b. Public feed: thumbnails only, no names of students, no photos");
+  const fd = await (await fetch(url(1) + "/api/feed")).json();
+  ok(Array.isArray(fd.works) && fd.works.some(w => w.pic === th) && fd.works.every(w => !("uid" in w) && !("photo" in w)), "the feed lists works with thumbnails and no account data");
+  ok((await fetch(url(1) + "/api/feed/img/" + th)).status === 200, "a feed thumbnail opens without signing in");
+  ok((await fetch(url(1) + "/api/feed/img/" + "a".repeat(64))).status === 404, "a picture that is not a feed thumbnail is not served");
+
   console.log("4. A finished work gives exactly one star");
   const d1 = await put(1, "mk1abc", {status:"done", photo:JPEG}, A.token);
   ok(d1.j.work.status === "done" && d1.j.work.done > 0 && /^[0-9a-f]{64}$/.test(d1.j.work.photo), "the work is finished with a photo (done time set by the core)");
+  ok((await fetch(url(1) + "/api/feed/img/" + d1.j.work.photo)).status === 404, "a photo of a finished work never goes to the feed");
   await put(1, "mk1abc", {status:"done", photo:d1.j.work.photo}, A.token);
   await put(1, "mk1abc", {status:"done", photo:JPEG}, A.token);
   let v = await me(1, A.token);
