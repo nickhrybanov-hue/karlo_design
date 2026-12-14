@@ -88,7 +88,7 @@ const SCENES = {
 };
 const LOOK = "Made entirely of laser-cut 3 mm birch plywood: pale birch grain, thin visible plywood layers on every edge, laser-darkened brown cut edges, crisp laser engraving, real slots and tabs. Photorealistic, high detail, sharp focus, one single product, no text, no people, no paint, no plastic, no metal.";
 
-export function makeDesign({store, blobs, env, cors, log = console.log}){
+export function makeDesign({store, blobs, env, cors, log = console.log, freeFetch = (...a) => fetch(...a)}){
   const lim = (k, d) => { const v = +env[k]; return v > 0 ? v : d; };
   const IMG_DAY = lim("DESIGN_IMG_DAY", 50), TXT_DAY = lim("DESIGN_TXT_DAY", 12), IMG_IP = lim("DESIGN_IMG_IP", 40), QC_DAY = lim("DESIGN_QC_DAY", 50);
   let ready = null;
@@ -130,6 +130,26 @@ export function makeDesign({store, blobs, env, cors, log = console.log}){
     throw err || new Error("no text model");
   }
 
+  /* ---------- the free reserve brain: when Workers AI has spent today's free allowance (or is off), the same
+     KARLO prompts go to Pollinations (free, open, no key; private:true keeps the requests out of its public feed) — ONE call
+     that returns the brief and all ten ideas, so the free service is asked once per search. DESIGN_FREE=off disables it. ---------- */
+  const FREE_URL = env.DESIGN_FREE_URL || "https://text.pollinations.ai/openai";
+  async function askFree(sys, user, max){
+    let err = null;
+    for(const model of ["openai", "openai-fast", "mistral"]){
+      try{
+        const r = await freeFetch(FREE_URL, {method:"POST", headers:{"content-type":"application/json"}, signal:AbortSignal.timeout(85000),
+          body:JSON.stringify({model, messages:[{role:"system", content:sys}, {role:"user", content:user}], max_tokens:max, temperature:.8,
+            response_format:{type:"json_object"}, private:true, referrer:"karloworld.com", seed:(Math.random() * 1e9) | 0})});
+        if(!r.ok){ err = new Error("free " + model + " " + r.status + " " + clip(await r.text().catch(() => ""), 140)); continue; }
+        const d = await r.json().catch(() => null), m = d && d.choices && d.choices[0] && d.choices[0].message;
+        const j = parse(m && (m.content || m.reasoning_content)); if(j){ used = "free:" + model; return j; }
+        err = new Error("free " + model + ": no json");
+      }catch(e){ err = e; }
+    }
+    throw err || new Error("free: no answer");
+  }
+
   /* ---------- MEMORY ---------- */
   const kindOf = s => (String(s || "thing").toLowerCase().replace(/[^a-z ]/g, " ").trim().split(/\s+/)[0] || "thing").slice(0, 20);
   async function experience(kind){
@@ -146,8 +166,8 @@ Products are made ONLY from flat 3 mm birch plywood by laser cutting and engravi
 Construction architectures (a menu, not a limit — you may write your own short architecture instead): ${MKEYS.map(k => k + " = " + METHODS[k]).join("; ")}.
 Answer ONLY JSON: {"object":"<the main object in plain English, 1-4 words>","request_en":"<the child's whole request in English, every detail kept>","kind":"<one English word: creature, vehicle, building, container, device, lamp, toy, gift, scene, plant, character…>","features":["<every characteristic the child asked for, English>"],"must_show":["<3-6 visual features that make the object recognisable + the child's features>"],"purpose":"<toy, decoration, lamp, storage, gift, game… from the request or the best guess>","complexity":"simple|complex","methods":[{"m":"<architecture key or your own 2-6 words>","why":"<how it fits THIS object, 8-20 words>"}]}
 Give exactly 10 methods, all different, the most fitting first, chosen for THIS object (a ball → segments, facets, sliceform; a car → panels with a mechanism of wheels…).`;
-  async function analyse(q){
-    const j = await ask(ANALYST, `Request: "${q}"`, 700, .4);
+  async function analyse(q, given){
+    const j = given || await ask(ANALYST, `Request: "${q}"`, 700, .4);
     const list = f => (Array.isArray(j && j[f]) ? j[f] : []).map(x => clip(x, 60)).filter(Boolean);
     const b = {object:clip(j && j.object, 40), request_en:clip(j && j.request_en, 300), kind:kindOf(j && j.kind), purpose:clip(j && j.purpose, 40),
       features:list("features").slice(0, 8), must:list("must_show").slice(0, 6), complexity:j && j.complexity === "complex" ? "complex" : "simple", methods:[]};
@@ -214,6 +234,30 @@ Answer ONLY JSON: {"title":"<2-5 words>","desc":"<one sentence: what it is and w
   /* ---------- ARTIST: the prompt the image model gets ---------- */
   const promptOf = x => clip(`${x.picture} ${SCENES[x.scene] || SCENES.table} ${LOOK}`, 1900);
 
+  /* the reserve brain's one-call prompt: the analyst's brief (first level) + ten inventors' answers */
+  const FREE = (lang, level) => { const [head, schema] = INVENTOR(lang).split("Answer ONLY JSON: ");
+    return head.replace("You design ONE original product", "You design TEN different original products, each") +
+      `\nConstruction architectures (a menu, not a limit): ${MKEYS.map(k => k + " = " + METHODS[k]).join("; ")}.` +
+      (level === "dir" ? "\nFirst understand the child's request (any language): never replace the object with a similar one, keep every characteristic the child wrote." : "") +
+      `\nAnswer ONLY JSON: {${level === "dir" ? '"brief":{"object":"<the main object in plain English, 1-4 words>","request_en":"<the whole request in English, every detail kept>","kind":"<one English word>","features":["<every characteristic the child asked for>"],"must_show":["<3-6 visual features that make it recognisable>"],"purpose":"<toy, decoration, lamp, storage, gift…>"},' : ""}"ideas":[<exactly 10 items, ${level === "dir" ? "each with a DIFFERENT construction architecture, the most fitting first" : "all different from each other"}; each item: ${schema.trim().replace(/^\{/, '{"method":"<the construction architecture, English 2-6 words>",')}>]}`; };
+  async function freeRun(q, lang, level, brief, base, seen){
+    let user;
+    if(level === "dir") user = `Request: "${q}"\nInvent 10 original products for this request.`;
+    else user = `${briefText(brief)}\nThe child chose this design: "${base.title}" — principle: ${base.eng.principle}; volume: ${base.eng.volume}; parts: ${base.eng.parts}; joints: ${base.eng.joints}.\n`
+      + (level === "var" ? `Make 10 VERSIONS that keep this construction principle; each changes one of: ${AXES.var.join("; ")}.` : `Make 10 REFINEMENTS of this design (keep its idea and principle); each improves one of: ${AXES.ref.join("; ")}.`)
+      + (seen.length ? ` Already shown, do not repeat: ${seen.join("; ")}.` : "");
+    const j = await askFree(FREE(lang, level), user, 7000);
+    if(level === "dir"){ const b = j && typeof j.brief === "object" && j.brief ? Object.assign({}, j.brief) : {}; b.methods = (Array.isArray(j && j.ideas) ? j.ideas : []).map(x => ({m:x && x.method, why:""})); brief = await analyse(q, b); }
+    const out = [];
+    for(const raw of (Array.isArray(j && j.ideas) ? j.ideas : []).slice(0, 12)){
+      const x = check(raw, brief, lang); if(typeof x === "string") continue;
+      x.method = level === "dir" ? (clip(raw.method, 60).toLowerCase() || x.con) : base.method || base.con;
+      if(level !== "dir"){ x.con = base.con; x.eng.principle = base.eng.principle; }
+      out.push(x); if(out.length === 10) break;
+    }
+    return {brief, ideas:out};
+  }
+
   /* ---------- MASTER BRAIN: the coordinator ---------- */
   async function ideas(req){
     const b0 = await req.json().catch(() => ({}));
@@ -238,36 +282,57 @@ Answer ONLY JSON: {"title":"<2-5 words>","desc":"<one sentence: what it is and w
       (async () => { await put({t:"brief", brief:c.brief}); for(const [i, x] of c.ideas.entries()) await put({t:"idea", i, idea:x}); await put({t:"done", object:c.object, level, n:c.ideas.length, cached:true}); await finish(); })();
       return streamed();
     }
-    if(!env.AI) return fail(req, "no-ai", 503);
-    if(!(await spend("txt", TXT_DAY))) return fail(req, "busy", 429);
+    const freeOK = env.DESIGN_FREE !== "off";
+    let viaCF = !!env.AI && await spend("txt", TXT_DAY);
+    if(!viaCF && !freeOK) return fail(req, env.AI ? "busy" : "no-ai", env.AI ? 429 : 503);
 
+    const got = [], now = Date.now();
+    const emit = async (x, i, brief) => {
+      x.id = (await sha(key + ":" + i + ":" + x.title + x.picture)).slice(0, 24);
+      x.pic = promptOf(x); x.img = "/api/design/img/" + x.id;
+      await store.run("INSERT OR IGNORE INTO design_img(id, prompt, seed, at, meta) VALUES(?,?,?,?,?)", x.id, x.pic, parseInt(x.id.slice(0, 7), 16), now,
+        JSON.stringify({object:brief.object, must:brief.must, kind:brief.kind, method:x.method}));
+      if(level === "dir") await learn(brief.kind, x.method, "shown");
+      got[i] = x;
+      await put({t:"idea", i, idea:x});
+    };
+    const save = async brief => { const list = got.filter(Boolean);
+      await store.run("INSERT OR REPLACE INTO design_ideas(k, j, at) VALUES(?,?,?)", key, JSON.stringify({brief, object:brief.object, ideas:list}), now);
+      await put({t:"done", object:brief.object, level, n:list.length, model:used}); await finish(); };
+    /* the reserve brain fills every slot still empty (all ten when Workers AI could not think at all) */
+    const reserve = async (brief, sentBrief) => {
+      let r;
+      try{ r = await freeRun(q, lang, level, brief, base, seen); }
+      catch(e){ log("design free", clip(e && e.message, 160)); await put({t:"error", error:got.filter(Boolean).length ? "think" : "busy", why:"free: " + clip(e && e.message, 160)}); return finish(); }
+      if(!sentBrief) await put({t:"brief", brief:r.brief});
+      const b = sentBrief ? brief : r.brief; let k = 0;
+      for(let i = 0; i < 10 && k < r.ideas.length; i++) if(!got[i]) await emit(r.ideas[k++], i, b);
+      if(got.filter(Boolean).length < 3){ await put({t:"error", error:"think", why:"few: " + got.filter(Boolean).length}); return finish(); }
+      return save(b);
+    };
     const work = (async () => {
       let brief;
+      if(!viaCF){
+        let b0x = null;
+        if(level !== "dir"){ const p = b0.brief && typeof b0.brief === "object" ? b0.brief : {}, l = f => (Array.isArray(p[f]) ? p[f] : []).map(x => clip(x, 60)).filter(Boolean);
+          b0x = {object:clip(p.object, 40) || q, request_en:clip(p.request_en, 300) || q, kind:kindOf(p.kind), purpose:clip(p.purpose, 40), features:l("features").slice(0, 8), must:l("must").slice(0, 6), methods:[]}; }
+        return reserve(b0x, false);
+      }
       try{
         if(level === "dir") brief = await analyse(q);
         else{ const p = b0.brief && typeof b0.brief === "object" ? b0.brief : {}, l = f => (Array.isArray(p[f]) ? p[f] : []).map(x => clip(x, 60)).filter(Boolean);
           brief = {object:clip(p.object, 40) || q, request_en:clip(p.request_en, 300) || q, kind:kindOf(p.kind), purpose:clip(p.purpose, 40), features:l("features").slice(0, 8), must:l("must").slice(0, 6), methods:[]}; }
-      }catch(e){ await put({t:"error", error:"think", why:"analyst: " + clip(e && e.message, 160)}); return finish(); }
+      }catch(e){ log("design analyst", clip(e && e.message, 160)); if(freeOK) return reserve(level === "dir" ? null : brief, false); await put({t:"error", error:"think", why:"analyst: " + clip(e && e.message, 160)}); return finish(); }
       await put({t:"brief", brief});
       const slots = level === "dir" ? brief.methods.slice(0, 10) : AXES[level].map((m, i) => ({m:AXES[level][(i + page * 3) % 10], seen:seen.join("; ")}));
-      const got = [], now = Date.now();
       await Promise.all(slots.map(async (slot, i) => {         /* ten inventors at once; each answer is sent the moment it is ready */
         let x = null;
         try{ x = await invent(brief, slot, lang, level, base); }catch(e){ log("design invent", clip(e && e.message, 160)); }
-        if(!x) return;
-        x.id = (await sha(key + ":" + i + ":" + x.title + x.picture)).slice(0, 24);
-        x.pic = promptOf(x); x.img = "/api/design/img/" + x.id;
-        await store.run("INSERT OR IGNORE INTO design_img(id, prompt, seed, at, meta) VALUES(?,?,?,?,?)", x.id, x.pic, parseInt(x.id.slice(0, 7), 16), now,
-          JSON.stringify({object:brief.object, must:brief.must, kind:brief.kind, method:x.method}));
-        if(level === "dir") await learn(brief.kind, x.method, "shown");
-        got[i] = x;
-        await put({t:"idea", i, idea:x});
+        if(x) await emit(x, i, brief);
       }));
-      const list = got.filter(Boolean);
-      if(list.length < 3){ await put({t:"error", error:"think", why:"few: " + list.length}); return finish(); }
-      await store.run("INSERT OR REPLACE INTO design_ideas(k, j, at) VALUES(?,?,?)", key, JSON.stringify({brief, object:brief.object, ideas:list}), now);
-      await put({t:"done", object:brief.object, level, n:list.length, model:used});
-      await finish();
+      if(got.filter(Boolean).length < 8 && freeOK) return reserve(brief, true);     /* Workers AI ran dry mid-way: the reserve fills the gaps */
+      if(got.filter(Boolean).length < 3){ await put({t:"error", error:"think", why:"few: " + got.filter(Boolean).length}); return finish(); }
+      return save(brief);
     })();
     if(stream) return streamed();
     await work;

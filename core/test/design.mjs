@@ -25,7 +25,12 @@ const AI = {run:async (model, inp) => {
     joints:glue ? "glued layers" : "slots", parts:"10 parts", moving:"none", function:"toy", nearest:"ribs", scene:"table",
     picture:(arch === "frame" ? "A winged reptile toy " : "A dragon ") + "with big wings and a long tail, built from " + arch + " " + axis})};
 }};
-const D = makeDesign({store, blobs, env:{AI, DESIGN_IMG_DAY:"8", DESIGN_IMG_IP:"7", DESIGN_TXT_DAY:"5"}, cors:() => ({}), log:() => {}});
+let freeCalls = 0;
+const freeFetch = async (url, o) => { freeCalls++; const m = JSON.parse(o.body).messages, ru = /Russian/.test(m[0].content), dir = /"brief"/.test(m[0].content);
+  const one = i => ({method:"arch " + i, title:(ru ? "Лодка " : "Boat ") + i, desc:ru ? "лодка" : "a boat", how:ru ? "вырезаем борта и вставляем в пазы" : "cut sides, slot them", features:["sail"], principle:"ribs on a keel", volume:"ribs " + i,
+    joints:i === 3 ? "glued" : "slots", parts:"12 parts", moving:"none", function:"toy", nearest:"ribs", scene:"table", picture:"A sailing boat with a tall sail, plywood ribs " + i});
+  return new Response(JSON.stringify({choices:[{message:{content:JSON.stringify(Object.assign(dir ? {brief:{object:"sailing boat", request_en:"a sailing boat", kind:"vehicle", features:["tall sail"], must_show:["hull", "sail"], purpose:"toy"}} : {}, {ideas:[...Array(11)].map((_, i) => one(i))}))}}]}), {headers:{"content-type":"application/json"}}); };
+const D = makeDesign({store, blobs, env:{AI, DESIGN_IMG_DAY:"8", DESIGN_IMG_IP:"7", DESIGN_TXT_DAY:"5"}, cors:() => ({}), log:() => {}, freeFetch});
 const call = (path, body, accept) => D.handle(new Request("https://x" + path, body ? {method:"POST", body:JSON.stringify(body), headers:accept ? {accept} : {}} : {}), path);
 const lines = async r => (await r.text()).trim().split("\n").map(l => JSON.parse(l));
 
@@ -74,6 +79,16 @@ for(let i = 2; i < 6; i++) await img(ideas[i].id);
 r = await img(ideas[7].id); ok(r.status === 429, "the daily picture limit answers «busy»");
 r = await img("0".repeat(24)); ok(r.status === 404, "an unknown picture is not found");
 for(let i = 0; i < 5; i++) await call("/api/design/ideas", {q:"thing " + i, lang:"en", level:"dir"}, "application/json");
-r = await call("/api/design/ideas", {q:"one more", lang:"en", level:"dir"}); ok(r.status === 429, "the daily concept limit answers «busy»");
+const fc0 = freeCalls;
+L = await lines(await call("/api/design/ideas", {q:"парусная лодка", lang:"ru", level:"dir"}));
+const fi = L.filter(l => l.t === "idea").map(l => l.idea);
+ok(freeCalls - fc0 === 1 && L[0].t === "brief" && L[0].brief.object === "sailing boat" && L.at(-1).t === "done", "after the daily limit the free reserve brain answers in ONE call");
+ok(fi.length === 10 && !fi.some(x => /glued/.test(x.eng.joints)) && fi.every(x => /Лодка/.test(x.title) && x.img), "ten checked ideas from the reserve (glue rejected), with pictures");
+const Doff = makeDesign({store, blobs, env:{AI, DESIGN_TXT_DAY:"5", DESIGN_FREE:"off"}, cors:() => ({}), log:() => {}, freeFetch});
+r = await Doff.handle(new Request("https://x/api/design/ideas", {method:"POST", body:JSON.stringify({q:"one more", lang:"en", level:"dir"})}), "/api/design/ideas");
+ok(r.status === 429, "without the reserve the daily concept limit answers «busy»");
+const Dnoai = makeDesign({store:{run:store.run, all:store.all, first:store.first}, blobs, env:{}, cors:() => ({}), log:() => {}, freeFetch});
+L = await lines(await Dnoai.handle(new Request("https://x/api/design/ideas", {method:"POST", body:JSON.stringify({q:"boat two", lang:"en", level:"dir"})}), "/api/design/ideas"));
+ok(L.filter(l => l.t === "idea").length === 10, "no Workers AI at all: the reserve still gives ten ideas");
 ok(Object.keys(METHODS).length >= 15, "a general menu of architectures, no object templates");
 console.log(fails ? `\n${fails} failed` : "\nall design tests passed"); process.exit(fails ? 1 : 0);
