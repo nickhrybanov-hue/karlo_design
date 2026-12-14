@@ -20,7 +20,7 @@ en:{scc_t:"My workshop account",scc_lead:"Sign in and your works and stars are k
   scc_e_consent:"Please tick the consent.",scc_e_exists:"This student already has a cabinet — sign in.",scc_e_bad:"Wrong login or password.",scc_e_net:"No connection. Please try again.",
   scc_e_many:"Too many attempts. Please wait a minute.",scc_e_any:"Something went wrong. Please try again.",scc_busy:"One moment…",
   scc_as:"Workshop account",scc_out:"Sign out",scc_master:"Master panel · all students",scc_sync:"Saving…",scc_synced:"Saved in the workshop",scc_wait:"No connection — will be saved later",
-  scc_signin:"Sign in",scc_only:"Kept on this device only.",scc_down:"The workshop server is not answering — everything is kept on this device for now.",
+  scc_signin:"Sign in",scc_only:"Kept on this device only.",scc_down:"The workshop server is slow to answer right now — try signing in, or wait a minute.",
   scc_load:"Loading your cabinet…",scc_lerr:"Could not load your cabinet.",scc_retry:"Try again",
   scc_mv_t:"Move this device's works into your account?",scc_mv_d:"Works on this device: {n}. The profile comes too if the account has none.",scc_mv_yes:"Move",scc_mv_no:"No, thanks",scc_mv_ok:"Moved to your account!"},
 fi:{scc_t:"Oma verstastili",scc_lead:"Kirjaudu, niin työsi ja tähtesi tallentuvat verstaalle: mestari näkee ne ja sytyttää tähtesi.",
@@ -32,7 +32,7 @@ fi:{scc_t:"Oma verstastili",scc_lead:"Kirjaudu, niin työsi ja tähtesi tallentu
   scc_e_consent:"Hyväksy suostumus.",scc_e_exists:"Oppilaalla on jo kabinetti — kirjaudu sisään.",scc_e_bad:"Väärä tunnus tai salasana.",scc_e_net:"Ei yhteyttä. Yritä uudelleen.",
   scc_e_many:"Liian monta yritystä. Odota hetki.",scc_e_any:"Jokin meni pieleen. Yritä uudelleen.",scc_busy:"Hetki…",
   scc_as:"Verstastili",scc_out:"Kirjaudu ulos",scc_master:"Mestarin näkymä · kaikki oppilaat",scc_sync:"Tallennetaan…",scc_synced:"Tallennettu verstaalle",scc_wait:"Ei yhteyttä — tallennetaan myöhemmin",
-  scc_signin:"Kirjaudu",scc_only:"Tallennetaan vain tälle laitteelle.",scc_down:"Verstaan palvelin ei vastaa — kaikki tallennetaan toistaiseksi tälle laitteelle.",
+  scc_signin:"Kirjaudu",scc_only:"Tallennetaan vain tälle laitteelle.",scc_down:"Verstaan palvelin vastaa nyt hitaasti — yritä kirjautua tai odota hetki.",
   scc_load:"Ladataan kabinettia…",scc_lerr:"Kabinettia ei voitu ladata.",scc_retry:"Yritä uudelleen",
   scc_mv_t:"Siirretäänkö tämän laitteen työt tilillesi?",scc_mv_d:"Töitä tällä laitteella: {n}. Myös profiili siirtyy, jos tilillä ei ole sitä.",scc_mv_yes:"Siirrä",scc_mv_no:"Ei kiitos",scc_mv_ok:"Siirretty tilillesi!"},
 ru:{scc_t:"Мой аккаунт мастерской",scc_lead:"Войди — и твои работы и звёзды сохранятся в мастерской: мастер их видит и зажигает тебе звёзды.",
@@ -44,7 +44,7 @@ ru:{scc_t:"Мой аккаунт мастерской",scc_lead:"Войди — 
   scc_e_consent:"Поставьте галочку согласия.",scc_e_exists:"У этого ученика уже есть кабинет — войдите.",scc_e_bad:"Неверный логин или пароль.",scc_e_net:"Нет связи. Попробуйте ещё раз.",
   scc_e_many:"Слишком много попыток. Подождите минуту.",scc_e_any:"Что-то пошло не так. Попробуйте ещё раз.",scc_busy:"Секунду…",
   scc_as:"Аккаунт мастерской",scc_out:"Выйти",scc_master:"Панель мастера · все ученики",scc_sync:"Сохраняю…",scc_synced:"Сохранено в мастерской",scc_wait:"Нет связи — сохраню позже",
-  scc_signin:"Войти",scc_only:"Хранится только на этом устройстве.",scc_down:"Сервер мастерской не отвечает — пока всё хранится на этом устройстве.",
+  scc_signin:"Войти",scc_only:"Хранится только на этом устройстве.",scc_down:"Сервер мастерской сейчас отвечает медленно — попробуйте войти или подождите минуту.",
   scc_load:"Загружаю кабинет…",scc_lerr:"Не получилось загрузить кабинет.",scc_retry:"Ещё раз",
   scc_mv_t:"Перенести работы с этого устройства в аккаунт?",scc_mv_d:"Работ на этом устройстве: {n}. Профиль тоже перенесётся, если в аккаунте его нет.",scc_mv_yes:"Перенести",scc_mv_no:"Нет, спасибо",scc_mv_ok:"Перенесено в аккаунт!"},
 uk:{scc_t:"Мій акаунт майстерні",scc_lead:"Увійди — і твої роботи та зірки збережуться в майстерні: майстер їх бачить і запалює тобі зірки.",
@@ -56,7 +56,7 @@ uk:{scc_t:"Мій акаунт майстерні",scc_lead:"Увійди — і
   scc_e_consent:"Поставте позначку згоди.",scc_e_exists:"У цього учня вже є кабінет — увійдіть.",scc_e_bad:"Невірний логін або пароль.",scc_e_net:"Немає зв'язку. Спробуйте ще раз.",
   scc_e_many:"Забагато спроб. Зачекайте хвилину.",scc_e_any:"Щось пішло не так. Спробуйте ще раз.",scc_busy:"Секунду…",
   scc_as:"Акаунт майстерні",scc_out:"Вийти",scc_master:"Панель майстра · усі учні",scc_sync:"Зберігаю…",scc_synced:"Збережено в майстерні",scc_wait:"Немає зв'язку — збережу пізніше",
-  scc_signin:"Увійти",scc_only:"Зберігається лише на цьому пристрої.",scc_down:"Сервер майстерні не відповідає — поки все зберігається на цьому пристрої.",
+  scc_signin:"Увійти",scc_only:"Зберігається лише на цьому пристрої.",scc_down:"Сервер майстерні зараз відповідає повільно — спробуйте увійти або зачекайте хвилину.",
   scc_load:"Завантажую кабінет…",scc_lerr:"Не вдалося завантажити кабінет.",scc_retry:"Ще раз",
   scc_mv_t:"Перенести роботи з цього пристрою в акаунт?",scc_mv_d:"Робіт на цьому пристрої: {n}. Профіль теж перенесеться, якщо в акаунті його немає.",scc_mv_yes:"Перенести",scc_mv_no:"Ні, дякую",scc_mv_ok:"Перенесено в акаунт!"}
 };
@@ -214,6 +214,8 @@ function host(){
 }
 function setMode(m){
   mode = m;
+  /* «My workshop»: not signed in = a guest (owner, Dec 2026) — students' works, what the section is, sign in / register */
+  document.documentElement.classList.toggle("kd-guest", !!(window.KDC && KDC.configured && !(window.KDStudent && KDStudent.demo)) && m !== "cloud");
   const me = $("#me"); if(me){ me.classList.toggle("scc-lock", m === "gate" || m === "wait"); me.classList.toggle("scc-on", m === "cloud"); }
   draw();
 }
@@ -221,7 +223,7 @@ function status(s){ sync = s; const b = $("#sccSync"); if(b) b.textContent = s =
 function draw(){
   const b = host(); if(!b) return;
   if(mode === "wait"){ b.innerHTML = `<p class="scc-load">${loadErr ? `${esc(t("scc_lerr"))} <button type="button" class="lnk scc-retry">${esc(t("scc_retry"))}</button>` : esc(t("scc_load"))}</p>`; return; }
-  if(mode === "down"){ b.innerHTML = `<p class="scc-mini scc-down">${esc(t("scc_down"))}</p>`; return; }
+  if(mode === "down"){ b.innerHTML = `<p class="scc-mini scc-down">${esc(t("scc_down"))} <button type="button" class="lnk scc-signin">${esc(t("scc_signin"))}</button></p>`; return; }
   if(mode === "local"){
     b.innerHTML = window.KDC && KDC.configured && !(window.KDStudent && KDStudent.demo)
       ? `<p class="scc-mini"><span>${esc(t("scc_only"))}</span> <button type="button" class="lnk scc-signin">${esc(t("scc_signin"))}</button></p>` : "";
@@ -232,7 +234,7 @@ function draw(){
     b.innerHTML = `<div class="scc-bar"><span class="scc-cloud" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 18h10a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.1 9.1 4.5 4.5 0 0 0 7 18z"/></svg></span>
       <span class="scc-who"><b>${esc(t("scc_as"))}</b>${n ? `<small>${esc(n)}</small>` : ""}</span>
       <span class="scc-sync" id="sccSync" role="status"></span>
-      <button type="button" class="lnk scc-out">${esc(t("scc_out"))}</button></div>${moveCard()}`;
+      <button type="button" class="lnk scc-out">${esc(t("scc_out"))}</button></div>${KDC.admin ? `<p class="scc-master"><b>Вы вошли как мастер.</b> <a class="btn pri" href="master.html">Панель мастера: ученики, звёзды, работы</a> <a class="btn" href="lab.html">Лаборатория Карло</a></p>` : ""}${moveCard()}`;
     status(sync);
     return;
   }
@@ -258,7 +260,6 @@ function draw(){
       <p class="err scc-msg" role="alert">${esc(msg)}</p>
       ${j ? "" : `<p class="scc-small">${esc(t("scc_forgot"))}</p>`}
     </form>
-    <button type="button" class="lnk scc-skip">${esc(t("scc_local"))}</button>
   </section>`;
   const F = $("#sccForm");
   Object.keys(keep).forEach(n => { const i = F.elements[n]; if(!i || i.type === "checkbox" && i.checked === keep[n]) return; if(i.type === "checkbox") i.checked = keep[n]; else i.value = keep[n]; });
@@ -338,12 +339,15 @@ async function route(){
   /* signed out */
   if(KDStudent.cloud()) KDStudent.detach();
   uid = ""; queue = []; base = {}; srv = {}; starList = []; fresh = new Set();
-  if(sessionStorage.getItem(SKIP)){ setMode("local"); return; }
+  try{ sessionStorage.removeItem(SKIP); }catch(x){}
   /* is any core there at all? if not, the cabinet just stays on this device */
   let up = true;
   try{ const c = KDC.student.cores ? await KDC.student.cores() : [{up:true}]; up = c.some(x => x && x.up); }catch(e){ up = true; }
   if(my !== routing) return;
-  setMode(up ? "gate" : "down");
+  if(!up && !msg) msg = t("scc_down");
+  setMode("gate");
+  /* a slow phone network or a sleeping server: look again by itself, the sign-in card comes back as soon as it answers */
+  if(!up) setTimeout(() => { if(my === routing && mode === "gate" && !KDC.user && msg === t("scc_down")){ msg = ""; route(); } }, 15000);
 }
 
 /* box.html (no cabinet on the page): a work made while signed in goes to the account */

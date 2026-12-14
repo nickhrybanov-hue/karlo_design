@@ -6,10 +6,10 @@
 (() => {
 "use strict";
 const TX = {
-  en:{k_box:"Box", k_box_d:"A box with a lid and your own engraving", fd_k:"Karlo Workshop", fd_t:"Students' <em>works</em>", fd_d:"What our students design and build — a new mix every visit.", fd_done:"Made", fd_plan:"Designed", fd_ours:"Workshop piece", fd_more:"Show other works"},
-  fi:{k_box:"Rasia", k_box_d:"Kannellinen rasia omalla kaiverruksella", fd_k:"Karlo Workshop", fd_t:"Oppilaiden <em>työt</em>", fd_d:"Mitä oppilaamme suunnittelevat ja rakentavat — uusi valikoima joka kerta.", fd_done:"Valmis", fd_plan:"Suunniteltu", fd_ours:"Työpajan työ", fd_more:"Näytä muita töitä"},
-  ru:{k_box:"Коробочка", k_box_d:"Коробочка с крышкой и твоей гравировкой", fd_k:"Karlo Workshop", fd_t:"Работы <em>учеников</em>", fd_d:"Что придумывают и собирают наши ученики — каждый раз новая подборка.", fd_done:"Сделано", fd_plan:"Проект", fd_ours:"Работа мастерской", fd_more:"Показать другие работы"},
-  uk:{k_box:"Скринька", k_box_d:"Скринька з кришкою і твоїм гравіюванням", fd_k:"Karlo Workshop", fd_t:"Роботи <em>учнів</em>", fd_d:"Що вигадують і збирають наші учні — щоразу нова добірка.", fd_done:"Зроблено", fd_plan:"Проєкт", fd_ours:"Робота майстерні", fd_more:"Показати інші роботи"}
+  en:{fd_ab_t:"What is «My workshop»", fd_ab:["Design your own piece before the class: a car, a little house or a box — in 3D, with your own settings.", "A parent checks it and confirms it.", "In class we cut it from plywood and you assemble it with the master.", "Every finished piece lights a star on your medallion."], fd_go:"Sign in or register", fd_go_d:"Students who already have a cabinet sign in; new students register — it takes a minute.", k_box:"Box", k_box_d:"A box with a lid and your own engraving", fd_k:"Karlo Workshop", fd_t:"Students' <em>works</em>", fd_d:"What our students design and build — a new mix every visit.", fd_done:"Made", fd_plan:"Designed", fd_ours:"Workshop piece", fd_more:"Show other works"},
+  fi:{fd_ab_t:"Mikä on «Oma työpaja»", fd_ab:["Suunnittele oma työ ennen tuntia: auto, pikku talo tai rasia — 3D:nä, omilla asetuksilla.", "Vanhempi tarkistaa ja vahvistaa sen.", "Tunnilla leikkaamme sen vanerista ja kokoat sen mestarin kanssa.", "Jokainen valmis työ sytyttää tähden mitaliisi."], fd_go:"Kirjaudu tai rekisteröidy", fd_go_d:"Oppilaat, joilla on jo kabinetti, kirjautuvat; uudet rekisteröityvät — se vie minuutin.", k_box:"Rasia", k_box_d:"Kannellinen rasia omalla kaiverruksella", fd_k:"Karlo Workshop", fd_t:"Oppilaiden <em>työt</em>", fd_d:"Mitä oppilaamme suunnittelevat ja rakentavat — uusi valikoima joka kerta.", fd_done:"Valmis", fd_plan:"Suunniteltu", fd_ours:"Työpajan työ", fd_more:"Näytä muita töitä"},
+  ru:{fd_ab_t:"Что такое «Моя мастерская»", fd_ab:["Придумай своё изделие до занятия: машинку, домик или коробочку — в 3D, со своими настройками.", "Родитель проверяет и подтверждает его.", "На занятии мы вырезаем его из фанеры, и ты собираешь его вместе с мастером.", "Каждое готовое изделие зажигает звезду на твоём медальоне."], fd_go:"Войти или зарегистрироваться", fd_go_d:"Ученики, у которых уже есть кабинет, входят; новые — регистрируются, это займёт минуту.", k_box:"Коробочка", k_box_d:"Коробочка с крышкой и твоей гравировкой", fd_k:"Karlo Workshop", fd_t:"Работы <em>учеников</em>", fd_d:"Что придумывают и собирают наши ученики — каждый раз новая подборка.", fd_done:"Сделано", fd_plan:"Проект", fd_ours:"Работа мастерской", fd_more:"Показать другие работы"},
+  uk:{fd_ab_t:"Що таке «Моя майстерня»", fd_ab:["Вигадай свій виріб до заняття: машинку, будиночок або скриньку — у 3D, зі своїми налаштуваннями.", "Батьки перевіряють і підтверджують його.", "На занятті ми вирізаємо його з фанери, і ти збираєш його разом із майстром.", "Кожен готовий виріб запалює зірку на твоєму медальйоні."], fd_go:"Увійти або зареєструватися", fd_go_d:"Учні, які вже мають кабінет, входять; нові — реєструються, це займе хвилину.", k_box:"Скринька", k_box_d:"Скринька з кришкою і твоїм гравіюванням", fd_k:"Karlo Workshop", fd_t:"Роботи <em>учнів</em>", fd_d:"Що вигадують і збирають наші учні — щоразу нова добірка.", fd_done:"Зроблено", fd_plan:"Проєкт", fd_ours:"Робота майстерні", fd_more:"Показати інші роботи"}
 };
 const D = window.STUDIO_DICT = window.STUDIO_DICT || {};
 Object.keys(TX).forEach(l => { D[l] = Object.assign(D[l] || {}, TX[l]); });
@@ -49,6 +49,10 @@ function draw(){
   sec.querySelector(".fd-t").innerHTML = t("fd_t");
   sec.querySelector(".fd-d").textContent = t("fd_d");
   sec.querySelector(".fd-more").textContent = t("fd_more");
+  const ab = sec.querySelector(".fd-about");
+  if(ab){ const L = (window.KD && KD.lang) || "en", pts = (TX[L] || TX.en).fd_ab;
+    ab.innerHTML = `<h3 class="fd-abt">${KD.esc(t("fd_ab_t"))}</h3><ol class="fd-abl">${pts.map(x => `<li>${KD.esc(x)}</li>`).join("")}</ol>
+      <a class="btn pri fd-go" href="#me"><span>${KD.esc(t("fd_go"))}</span><span class="ar"></span></a><p class="fd-god">${KD.esc(t("fd_go_d"))}</p>`; }
   const one = items.map(card).join("");
   /* the list twice, so the moving ribbon loops without a gap; the copy is hidden from screen readers */
   track.innerHTML = `<ul class="fd-row" role="list">${one}</ul><ul class="fd-row" aria-hidden="true">${one}</ul>`;
@@ -86,6 +90,9 @@ async function start(){
   });
   requestAnimationFrame(tick);
   KD.onLang(draw);
+  sec.addEventListener("click", e => { if(!e.target.closest(".fd-go")) return; e.preventDefault();
+    const me = document.getElementById("me"); if(!me) return; me.scrollIntoView({behavior:KD.reduce && KD.reduce.matches ? "auto" : "smooth", block:"start"});
+    setTimeout(() => { const i = me.querySelector("#sccForm input"); if(i) i.focus({preventScroll:true}); }, 500); });
 }
 if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
 })();

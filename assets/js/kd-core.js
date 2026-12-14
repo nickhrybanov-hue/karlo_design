@@ -124,7 +124,7 @@ const KDC = window.KDC = {
     async password(uid, password){ await call("/api/admin/password", {body:{uid, password}}); },
     /* sets the student's total: adds «мастер» stars or takes the newest master stars away (work stars only below their number) */
     async setStars(uid, count){ const j = await call("/api/admin/stars", {body:{uid, count}}); cache = null; return j.stars; },
-    async cores(){ return Promise.all(CORES.map(async u => { try{ const r = await fetch(u + "/core/health", {signal:AbortSignal.timeout(isGas(u) ? 30000 : 6000)}); const j = await r.json(); return Object.assign({url:u, up:r.ok && !j.error}, j); }catch(e){ return {url:u, up:false}; } })); }
+    async cores(){ return Promise.all(CORES.map(async u => { try{ const r = await fetch(u + "/core/health", {signal:AbortSignal.timeout(isGas(u) ? 30000 : 15000)}); const j = await r.json(); return Object.assign({url:u, up:r.ok && !j.error}, j); }catch(e){ return {url:u, up:false}; } })); }
   }
 };
 /* the student's own works, kept in the core (id: 4–32 of a–z 0–9, chosen by the site) */
