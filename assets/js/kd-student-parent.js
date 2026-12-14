@@ -10,7 +10,7 @@
 (() => {
 "use strict";
 const D = {
-en:{sp_msg_t:"Message to the parent",sp_msg_hi:"Hello! {name} has designed a model in the workshop and asks for your OK to cut it.",sp_child:"Your child",
+en:{sp_rev:"Under review",sp_rev_d:"For the parent: tap the model to check it.",sp_pw_open:"Enter the parent password to see the model, the details and the price.",sp_edit:"Change",sp_confirm:"Confirm",sp_conf_t:"Confirmed — now the payment",sp_conf_d:"Check the total and pay. After the payment the model becomes {name}'s task for the class.",sp_ok:"Continue",sp_msg_t:"Message to the parent",sp_msg_hi:"Hello! {name} has designed a model in the workshop and asks for your OK to cut it.",sp_child:"Your child",
   sp_model:"Model",sp_params:"Sizes and settings",sp_ply:"Plywood",sp_ply_n:"{n} sheet(s) 300×300 mm, 3 mm",sp_cost:"Cost",
   sp_demo_send:"Demo: the message is shown here only. Sending it by SMS, e-mail or WhatsApp will come later.",sp_open:"Parental control",sp_demo:"Demo",
   sp_wait:"Waiting for the parent",sp_pc_t:"Parental control",sp_pc_note:"A demonstration on this device: no real payment, no money is charged.",
@@ -27,7 +27,7 @@ en:{sp_msg_t:"Message to the parent",sp_msg_hi:"Hello! {name} has designed a mod
   sp_del_done:"The work was declined and deleted.",sp_task_t:"My task",sp_task_d:"Your parent said yes! Make the model in class, then add a photo of it to light up a star.",
   sp_paid_on:"Approved",sp_photo:"Add a photo",sp_saving:"Saving the photo…",sp_cele:"+1 star! Well done!",sp_cele_lv:"A new medallion is open!",
   sp_e_full:"The browser memory is full: the photo was not saved. Delete old photos or works and try again.",sp_e_img:"This photo could not be read. Try another one."},
-fi:{sp_msg_t:"Viesti vanhemmalle",sp_msg_hi:"Hei! {name} on suunnitellut pajassa mallin ja pyytää lupaasi sen leikkaamiseen.",sp_child:"Lapsesi",
+fi:{sp_rev:"Tarkastettavana",sp_rev_d:"Vanhemmalle: napauta mallia tarkistaaksesi sen.",sp_pw_open:"Kirjoita vanhemman salasana nähdäksesi mallin, tiedot ja hinnan.",sp_edit:"Muuta",sp_confirm:"Vahvista",sp_conf_t:"Vahvistettu — nyt maksu",sp_conf_d:"Tarkista summa ja maksa. Maksun jälkeen mallista tulee lapsen {name} tehtävä tunnille.",sp_ok:"Jatka",sp_msg_t:"Viesti vanhemmalle",sp_msg_hi:"Hei! {name} on suunnitellut pajassa mallin ja pyytää lupaasi sen leikkaamiseen.",sp_child:"Lapsesi",
   sp_model:"Malli",sp_params:"Mitat ja asetukset",sp_ply:"Vaneri",sp_ply_n:"{n} levy(ä) 300×300 mm, 3 mm",sp_cost:"Hinta",
   sp_demo_send:"Demo: viesti näkyy vain tässä. Lähetys tekstiviestillä, sähköpostilla tai WhatsAppilla tulee myöhemmin.",sp_open:"Vanhemman hallinta",sp_demo:"Demo",
   sp_wait:"Odottaa vanhempaa",sp_pc_t:"Vanhemman hallinta",sp_pc_note:"Esittely tällä laitteella: ei oikeaa maksua, rahaa ei veloiteta.",
@@ -44,7 +44,7 @@ fi:{sp_msg_t:"Viesti vanhemmalle",sp_msg_hi:"Hei! {name} on suunnitellut pajassa
   sp_del_done:"Työ hylättiin ja poistettiin.",sp_task_t:"Oma tehtävä",sp_task_d:"Vanhempasi sanoi kyllä! Tee malli tunnilla ja lisää siitä kuva, niin tähti syttyy.",
   sp_paid_on:"Hyväksytty",sp_photo:"Lisää kuva",sp_saving:"Tallennetaan kuvaa…",sp_cele:"+1 tähti! Hienoa!",sp_cele_lv:"Uusi mitali on auki!",
   sp_e_full:"Selaimen muisti on täynnä: kuvaa ei tallennettu. Poista vanhoja kuvia tai töitä ja yritä uudelleen.",sp_e_img:"Kuvaa ei voitu lukea. Kokeile toista."},
-ru:{sp_msg_t:"Сообщение родителю",sp_msg_hi:"Здравствуйте! {name} придумал(а) в мастерской модель и просит вашего согласия, чтобы её вырезать.",sp_child:"Ваш ребёнок",
+ru:{sp_rev:"На рассмотрении",sp_rev_d:"Для родителя: нажмите на изделие, чтобы проверить его.",sp_pw_open:"Введите пароль родителя, чтобы увидеть изделие, детали и стоимость.",sp_edit:"Изменить",sp_confirm:"Подтвердить",sp_conf_t:"Подтверждено — теперь оплата",sp_conf_d:"Проверьте сумму и оплатите. После оплаты изделие станет заданием на занятие ({name}).",sp_ok:"Продолжить",sp_msg_t:"Сообщение родителю",sp_msg_hi:"Здравствуйте! {name} придумал(а) в мастерской модель и просит вашего согласия, чтобы её вырезать.",sp_child:"Ваш ребёнок",
   sp_model:"Модель",sp_params:"Размеры и параметры",sp_ply:"Фанера",sp_ply_n:"листов 300×300 мм, 3 мм: {n}",sp_cost:"Стоимость",
   sp_demo_send:"Демо: сообщение показано только здесь. Отправка по SMS, e-mail или WhatsApp появится позже.",sp_open:"Родительский контроль",sp_demo:"Демо",
   sp_wait:"Ждём родителя",sp_pc_t:"Родительский контроль",sp_pc_note:"Демонстрация на этом устройстве: настоящей оплаты нет, деньги не списываются.",
@@ -61,7 +61,7 @@ ru:{sp_msg_t:"Сообщение родителю",sp_msg_hi:"Здравству
   sp_del_done:"Работа отклонена и удалена.",sp_task_t:"Моё задание",sp_task_d:"Родитель согласился! Сделай модель на занятии и добавь её фото — загорится звезда.",
   sp_paid_on:"Одобрено",sp_photo:"Добавить фото",sp_saving:"Сохраняю фото…",sp_cele:"+1 звезда! Молодец!",sp_cele_lv:"Открыт новый медальон!",
   sp_e_full:"Память браузера заполнена: фото не сохранилось. Удали старые фото или работы и попробуй снова.",sp_e_img:"Не получилось прочитать это фото. Попробуй другое."},
-uk:{sp_msg_t:"Повідомлення батькам",sp_msg_hi:"Вітаємо! {name} придумав(ла) в майстерні модель і просить вашої згоди, щоб її вирізати.",sp_child:"Ваша дитина",
+uk:{sp_rev:"На розгляді",sp_rev_d:"Для батьків: натисніть на виріб, щоб перевірити його.",sp_pw_open:"Введіть пароль батьків, щоб побачити виріб, деталі й вартість.",sp_edit:"Змінити",sp_confirm:"Підтвердити",sp_conf_t:"Підтверджено — тепер оплата",sp_conf_d:"Перевірте суму й оплатіть. Після оплати виріб стане завданням на заняття ({name}).",sp_ok:"Продовжити",sp_msg_t:"Повідомлення батькам",sp_msg_hi:"Вітаємо! {name} придумав(ла) в майстерні модель і просить вашої згоди, щоб її вирізати.",sp_child:"Ваша дитина",
   sp_model:"Модель",sp_params:"Розміри й параметри",sp_ply:"Фанера",sp_ply_n:"аркушів 300×300 мм, 3 мм: {n}",sp_cost:"Вартість",
   sp_demo_send:"Демо: повідомлення показано лише тут. Надсилання через SMS, e-mail або WhatsApp з'явиться пізніше.",sp_open:"Батьківський контроль",sp_demo:"Демо",
   sp_wait:"Чекаємо на батьків",sp_pc_t:"Батьківський контроль",sp_pc_note:"Демонстрація на цьому пристрої: справжньої оплати немає, гроші не списуються.",
@@ -138,14 +138,9 @@ function draw(){
   const box = $("#scTasks"); if(!box || !SK()) return;
   const ask = works().filter(w => w.status === "parent" && w.id), tasks = works().filter(w => w.status === "task" && w.id);
   notify(ask);
-  box.innerHTML = ask.map(w => `<article class="sp-card sp-msg" data-id="${esc(w.id)}">
-      <header class="sp-ch"><span class="sp-ic">${ICON.mail}</span><h3>${esc(t("sp_msg_t"))}</h3><span class="sp-tag">${esc(t("sp_demo"))}</span></header>
-      <p class="sp-hi">${esc(fill(t("sp_msg_hi"), {name:child()}))}</p>
-      ${about(w)}
-      <dl class="sp-dl sp-cost"><div><dt>${esc(t("sp_cost"))}</dt><dd>${esc(money(price(w).total))}</dd></div></dl>
-      <p class="sp-note">${esc(t("sp_demo_send"))}</p>
-      <div class="sp-row"><span class="sp-wait">${esc(t("sp_wait"))}</span><button type="button" class="btn pri sp-open" data-id="${esc(w.id)}">${ICON.shield}<span>${esc(t("sp_open"))}</span></button></div>
-    </article>`).join("")
+  box.innerHTML = ask.map(w => `<button type="button" class="sp-card sp-rev sp-open" data-id="${esc(w.id)}" aria-haspopup="dialog">
+      <span class="sp-th">${thumb(w)}</span><span class="sp-rt"><b>${esc(nameOf(w))}</b><span class="sp-wait">${esc(t("sp_rev"))}</span><small>${esc(t("sp_rev_d"))}</small></span>
+    </button>`).join("")
   + tasks.map(w => `<article class="sp-card sp-task" data-id="${esc(w.id)}">
       <header class="sp-ch"><span class="sp-ic sp-ic-st">${ICON.star}</span><h3>${esc(t("sp_task_t"))}</h3>${w.paid ? `<span class="sp-tag sp-tag-ok">${esc(t("sp_paid_on"))} · ${esc(date(w.paid))}</span>` : ""}</header>
       <p class="sp-hi">${esc(t("sp_task_d"))}</p>
@@ -241,7 +236,8 @@ function open(id){
     dlg.addEventListener("click", e => { if(e.target === dlg) dlg.close(); else act(e); });
     dlg.addEventListener("submit", e => { e.preventDefault(); submit(e.target); });
   }
-  V = {id, view:"main", act:"pay", err:"", name:""};
+  V = {id, view:"main", act:"open", err:"", name:""};
+  if(!pw.ok()) V.err = "sp_e_crypto"; else V.view = pw.get() ? "pw" : "setpw";
   paint();
   if(!dlg.open){ if(dlg.showModal) dlg.showModal(); else dlg.setAttribute("open", ""); }
   focus();
@@ -261,16 +257,21 @@ function paint(){
       <div class="sp-acts"><button type="button" class="btn pri" data-a="close">${esc(t("sp_done"))}</button></div></div>`;
   else if(V.view === "deleted") body = `<div class="sp-res"><h3>${esc(t("sp_del_done"))}</h3><div class="sp-acts"><button type="button" class="btn pri" data-a="close">${esc(t("sp_close"))}</button></div></div>`;
   else if(!live) body = `<div class="sp-acts"><button type="button" class="btn" data-a="close">${esc(t("sp_close"))}</button></div>`;
+  else if(V.view === "main" && !V.open) body = `${er}<div class="sp-acts"><button type="button" class="btn" data-a="close">${esc(t("sp_close"))}</button></div>`;
   else if(V.view === "main") body = `${about(w)}<h4 class="sp-h4">${esc(t("sp_calc"))}</h4>${calc(w)}${er}
-      <div class="sp-acts"><button type="button" class="btn pri" data-a="pay">${esc(t("sp_pay"))} · ${esc(sum)}</button>
+      <div class="sp-acts"><button type="button" class="btn pri" data-a="confirm">${esc(t("sp_confirm"))}</button>
+      <button type="button" class="btn" data-a="edit">${esc(t("sp_edit"))}</button>
       <button type="button" class="btn" data-a="decline">${esc(t("sp_decline"))}</button></div>`;
+  else if(V.view === "confirm") body = `<div class="sp-form"><h3>${esc(t("sp_conf_t"))}</h3><p>${esc(fill(t("sp_conf_d"), {name:child()}))}</p>${calc(w)}${er}
+      <div class="sp-acts"><button type="button" class="btn pri" data-a="pay">${esc(t("sp_pay"))} · ${esc(sum)}</button>
+      <button type="button" class="btn" data-a="back">${esc(t("sp_back"))}</button></div></div>`;
   else if(V.view === "setpw") body = `<form class="sp-form" novalidate><h3>${esc(t("sp_pw_new_t"))}</h3><p>${esc(t("sp_pw_new_d"))}</p>
       <label><span>${esc(t("sp_pw1"))}</span><input type="password" name="p1" autocomplete="new-password" minlength="4" maxlength="64" required></label>
       <label><span>${esc(t("sp_pw2"))}</span><input type="password" name="p2" autocomplete="new-password" minlength="4" maxlength="64" required></label>${er}
       <div class="sp-acts"><button type="submit" class="btn pri">${esc(t("sp_pw_save"))}</button><button type="button" class="btn" data-a="back">${esc(t("sp_back"))}</button></div></form>`;
-  else if(V.view === "pw") body = `<form class="sp-form" novalidate><h3>${esc(t("sp_pw_t"))}</h3><p>${esc(V.act === "pay" ? fill(t("sp_pw_pay"), {sum}) : t("sp_pw_del"))}</p>
+  else if(V.view === "pw") body = `<form class="sp-form" novalidate><h3>${esc(t("sp_pw_t"))}</h3><p>${esc(V.act === "open" ? t("sp_pw_open") : V.act === "pay" ? fill(t("sp_pw_pay"), {sum}) : t("sp_pw_del"))}</p>
       <label><span>${esc(t("sp_pw"))}</span><input type="password" name="p" autocomplete="current-password" maxlength="64" required></label>${er}
-      <div class="sp-acts"><button type="submit" class="btn pri">${esc(t(V.act === "pay" ? "sp_ok_pay" : "sp_ok_del"))}</button><button type="button" class="btn" data-a="back">${esc(t("sp_back"))}</button></div>
+      <div class="sp-acts"><button type="submit" class="btn pri">${esc(t(V.act === "open" ? "sp_ok" : V.act === "pay" ? "sp_ok_pay" : "sp_ok_del"))}</button>${V.open ? `<button type="button" class="btn" data-a="back">${esc(t("sp_back"))}</button>` : `<button type="button" class="btn" data-a="close">${esc(t("sp_close"))}</button>`}</div>
       <button type="button" class="lnk sp-forgot" data-a="forgot">${esc(t("sp_forgot"))}</button></form>`;
   else if(V.view === "reset") body = `<div class="sp-form"><h3>${esc(t("sp_reset_t"))}</h3><p>${esc(t("sp_reset_d"))}</p>
       <div class="sp-acts"><button type="button" class="btn pri" data-a="reset">${esc(t("sp_reset"))}</button><button type="button" class="btn" data-a="pwback">${esc(t("sp_back"))}</button></div></div>`;
@@ -284,7 +285,9 @@ function act(e){
   const b = e.target.closest("[data-a]"); if(!b) return;
   const a = b.dataset.a;
   if(a === "close") dlg.close();
-  else if(a === "pay" || a === "decline") ask(a);
+  else if(a === "pay" || a === "decline"){ if(V.open){ V.act = a; done(); } else ask(a); }
+  else if(a === "confirm") go("confirm");
+  else if(a === "edit"){ const id = V.id; dlg.close(); if(window.KDStudentMake) KDStudentMake.open(id, {replace:true}); }
   else if(a === "back") go("main");
   else if(a === "forgot") go("reset");
   else if(a === "pwback") go("pw");
@@ -313,6 +316,7 @@ async function submit(f){
 /* the parent's decision, after the password */
 async function done(){
   const w = byId(V.id); if(!w || w.status !== "parent") return go("main");
+  if(V.act === "open"){ V.open = true; return go("main"); }
   if(V.act === "decline"){
     if(!SK().update(S => { S.works = S.works.filter(x => !(x && x.id === V.id && x.status === "parent")); })) return go("main", {err:"sp_e_save"});
     return go("deleted");

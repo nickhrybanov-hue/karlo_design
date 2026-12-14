@@ -71,9 +71,14 @@ function thumb(src, w){
     im.src = src;
   });
 }
+/* REP: the parent pressed «Change» on a work under review — the new version replaces it (same place in «My works») */
+const REP = "kd_sc_replace";
 function save(work){
   if(!window.KDStudent) return false;
-  return KDStudent.update(S => { S.works.push(work); });
+  const rp = ss.get(REP);
+  const ok = KDStudent.update(S => { if(rp) S.works = S.works.filter(x => !(x && x.id === rp && x.status === "parent")); S.works.push(work); });
+  if(ok) ss.rm(REP);
+  return ok;
 }
 const fired = id => document.dispatchEvent(new CustomEvent("kd:student-work", {detail:{id}}));
 
@@ -264,9 +269,10 @@ function back(){
   if(d && !calm()){ d.classList.remove("skm-pop"); void d.offsetWidth; d.classList.add("skm-pop"); }
 }
 /* reopen a saved work («parent» / «task») in its editor */
-function reopen(w){
+function reopen(w, opt){
   if(typeof w === "string") w = window.KDStudent && KDStudent.state().works.find(x => x.id === w);
   const d = w && w.design; if(!d) return false;
+  if(opt && opt.replace && w.status === "parent") ss.set(REP, w.id); else ss.rm(REP);
   if(d.go === "box"){
     ss.set(FLAG, {hide:d.hide || [], demo:/[?&]demo=student\b/.test(location.search)});
     go("box.html#s=" + b64(JSON.stringify({s:d.s, hide:d.hide || [], name:typeof w.name === "object" ? (w.name[L()] || w.name.en) : w.name})));
