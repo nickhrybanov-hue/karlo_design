@@ -5,7 +5,9 @@
 .ck{font-size:12px;color:#bfae8c}.ck b{color:#8fd18f}.ck b.no{color:#f08a7a}</style>
 <script src="../assets/js/vendor/polygon-clipping.umd.min.js"></script>
 <script type="module" src="../assets/js/studio3d.js?v=dg5"></script>
+<script src="../assets/js/studio-models.js?v=ax2" defer></script>
 <script src="../assets/js/kd-forge.js?v=fg1" defer></script>
+<script src="../assets/js/kd-forge-body.js?v=fb1" defer></script>
 <script type="module" src="../assets/js/design-render.js?v=dg3"></script>
 </head><body><div id="stStage" style="position:absolute;left:-9999px;width:400px;height:300px"></div><h1>KForge — модели из профилей (4 вида)</h1><p style="margin:0 16px"><a style="color:#d6b26e" href="photo.html">Фото изделий из этих моделей (KPhoto) →</a></p><div id="out"></div>
 <script>
@@ -15,8 +17,8 @@ addEventListener("load", async () => {
   if(!window.KDR) await new Promise(r => document.addEventListener("kdr:ready", r, {once:true}));
   const k = await KForge.kb(), want = (new URLSearchParams(location.search).get("ids") || "").split(",").filter(Boolean);
   for(const a of k.items){ if(want.length && !want.includes(a.id)) continue;
-    const o = KForge.build(a), div = document.createElement("div"); div.className = "it"; div.id = a.id;
-    div.innerHTML = `<b>${a.name.ru}</b> · ${o.parts.length} деталей · листов 300×300: ${o.sheets.length} · метод ${a.method}<div class="v"></div><div class="ck">${o.checks.map(c => `<b class="${c.pass ? "" : "no"}">${c.pass ? "✓" : "✗"}</b> ${c.id}: ${c.why}`).join("<br>")}</div>`;
+    const m = new URLSearchParams(location.search).get("method"), o = KForge.build(m ? Object.assign({}, a, {method:m}) : a), div = document.createElement("div"); div.className = "it"; div.id = a.id;
+    div.innerHTML = `<b>${a.name.ru}</b> · ${o.parts.length} деталей · листов 300×300: ${o.sheets.length} · метод ${o.spec.method}<div class="v"></div><div class="ck">${o.checks.map(c => `<b class="${c.pass ? "" : "no"}">${c.pass ? "✓" : "✗"}</b> ${c.id}: ${c.why}`).join("<br>")}</div>`;
     document.getElementById("out").appendChild(div);
     for(const view of ["front", "side", "top", "q34"]){ const img = new Image(); img.src = await KDR.render({go:"forge", model:o.model, key:"f:" + a.id}, {w:640, h:480, view}); div.querySelector(".v").appendChild(img); }
   }

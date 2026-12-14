@@ -155,13 +155,15 @@ function any(I, r, page){
     () => box({type:"lid", form:"sq", W:120, D:120, H:70, pat:"laurel", text:word, faces:["lid"]}, NOUN.gift),
     () => box({type:"lid", form:"rect", W:220, D:140, H:50, pat:"deco", text:word, faces:["front"], handle:"arch"}, NOUN.keep),
     () => box({type:"chest", form:"rect", W:160, D:120, H:0, drawers:3, pat:"frame", text:word, faces:["lid"]}, NOUN.chest),
-    () => kit("lamp", "scene", "forest"), () => kit("lamp", "scene", "space"), () => kit("lamp", "scene", "sea"),
-    () => kit("house", "style", (STM.KINDS.house && STM.KINDS.house.style[1]) || ""), () => kit("tree", "style", "stars"),
-    () => kit("car", "type", "sedan"), () => kit("dino", "type", "rex"), () => kit("plane", "type", "bi"),
+    /* owner: no unrelated toy (a dinosaur for «экскаватор»): only things that carry the request's own words */
+    () => box({type:"lid", form:"rect", W:150, D:100, H:45, pat:"geo", text:word, faces:["lid", "front"]}, L4("Box with your words", "Rasia omilla sanoilla", "Коробочка с вашими словами", "Скринька з вашими словами")),
+    () => box({type:"lid", form:"sq", W:100, D:100, H:100, pat:"flower", text:word, faces:["front"]}, L4("Tall gift box", "Korkea lahjarasia", "Высокая подарочная коробка", "Висока подарункова коробка")),
     /* + what the generator makes (design-gen.js): figures of the shapes the words name, a plate, a wall shelf, a photo stand */
     ...(window.KDV && KDV.extra ? (() => { try{ return KDV.extra(I, r, short).map(f => () => { const x = f(); if(x) out.push(x); }); }catch(e){ return []; } })() : [])
   ], rng(hash(q + page)));
   for(const f of plan){ if(out.length >= 10) break; try{ f(); }catch(e){} }
+  /* still short of ten: the night lights with the words, then the rest */
+  for(const f of [() => kit("lamp", "scene", "forest"), () => kit("lamp", "scene", "space"), () => kit("lamp", "scene", "sea")]){ if(out.length >= 10) break; try{ f(); }catch(e){} }
   return out.slice(0, 10);
 }
 

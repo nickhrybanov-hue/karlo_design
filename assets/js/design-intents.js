@@ -92,7 +92,7 @@ function wscore(tok, w){
   if(cp >= 4 && cp >= Math.min(lt, lw) - 2) return .8;                     /* stems: коробки / коробка */
   if(lt >= 4 && lw >= 4){
     const d = osa(tok, w, 2);
-    if(d <= 1) return .7;
+    if(d <= 1 && (lt >= 6 || tok[0] === w[0])) return .7;          /* котик ≠ мотик: a short word must at least start the same */
     if(d === 2 && lt >= 7) return .55;
   }
   return 0;
@@ -188,5 +188,5 @@ function near(toks){
   return FAM.filter(e => ready(e.id)).map(e => ({id:e.id, s:Math.max(0, ...toks.map(t => Math.max(0, ...e.all.map(w => dice(t, w)))))}))
     .sort((a, b) => b.s - a.s).slice(0, 5).map(x => x.id);
 }
-window.KDI = {parse, scan, near, ready, norm, words, wscore, FAM, OBJ, MOD};
+window.KDI = {parse, scan, near, ready, norm, words, wscore, STOP, FAM, OBJ, MOD};
 })();

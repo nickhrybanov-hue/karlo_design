@@ -170,7 +170,8 @@ function materials(){
   if(!FACE.length) for(let i = 0; i < 4; i++) FACE.push(birchCanvas(i + 1));
   if(!EDGE.t){ EDGE.c = edgeCanvas(); }
 }
-function product(model, paint){
+function product(model, paint, opened){
+  const piv = {}, AXV = {x:V3(1, 0, 0), y:V3(0, 1, 0), z:V3(0, 0, 1)};
   materials();
   const grp = new THREE.Group(), own = [];
   const colors = paint && paint.colors && paint.colors.length ? paint.colors : null;
@@ -201,7 +202,14 @@ function product(model, paint){
     const h = new THREE.Group();
     [[caps, face], [sides, edge]].forEach(([gr, mat]) => { const m = new THREE.Mesh(slice(geo, gr.start, gr.count), mat); m.castShadow = m.receiveShadow = true; h.add(m); });
     geo.dispose(); h.position.set(...p.pos); if(p.rot) h.rotation.set(p.rot[0], p.rot[1], p.rot[2], p.rotOrder || "XYZ");
-    grp.add(h);
+    /* «open» photo: doors, hood, trunk swung open about their hinge (the model's own moves) */
+    const mv = opened && p.move && model.moves && model.moves[p.move];
+    if(mv && mv.open){
+      let g = piv[p.move];
+      if(!g){ g = piv[p.move] = new THREE.Group(); g.position.set(...mv.origin); const ax = Array.isArray(mv.axis) ? V3(...mv.axis).normalize() : AXV[mv.axis || "y"];
+        g.quaternion.setFromAxisAngle(ax, mv.open * (opened === true ? 1 : opened)); grp.add(g); }
+      h.position.sub(g.position); g.add(h);
+    } else grp.add(h);
   });
   return {grp, own};
 }
@@ -256,7 +264,7 @@ function render(model, o){
 async function run(model, o){
   const t0 = performance.now(), R = setup();
   const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(30, o.w / o.h, 1, 1e5);
-  const {grp, own} = product(model, o.paint);
+  const {grp, own} = product(model, o.paint, o.open);
   /* the model on the floor, centred */
   grp.updateMatrixWorld(true); let bb = new THREE.Box3().setFromObject(grp); const c = bb.getCenter(V3());
   grp.position.set(-c.x, -bb.min.y, -c.z); grp.updateMatrixWorld(true); bb = new THREE.Box3().setFromObject(grp);

@@ -173,3 +173,10 @@ Poly Haven (CC0 HDRI) из песочницы недоступен (прокси
 - **Не готово для магазина**: нет глубины резкости, нет мелкой пыли/дефектов, нет контактных теней «под деталью» на столе в режиме растра.
 
 Уровни 2 и 3 (ИИ-доработка окружения, свой компьютер с ComfyUI) — **не начаты**, по брифу только после того, как владельцу понравится уровень 1.
+
+## Dec 14 — «any request gives examples at once» + car «корпус»
+- Owner: «нужно, чтобы человек написал любой запрос — 1, 2, 3 слова — и сразу получил примеры». Before: words the workshop did not know waited for the AI; when the AI was busy the page said «ИИ не ответил» and showed nothing.
+- Now every request shows the workshop's ten at once (≈2 s on a phone); the AI's ten stay on the gold button; a failed AI puts the workshop's ten back with a note — never an empty page.
+- Unfinished/inflected words reach the engine's archetypes («порш», «порша» → 911); «машина», «авто», «корабль» are words of the KB.
+- Wrong shapes removed: stop-words («для») no longer match emoji names, no one-letter-off guesses (собор ≠ «с собой», котик ≠ мотик), «морской котик» no longer beats a cat, no random animal/toy for unknown words (they get boxes, shelf, stand, tray with the words).
+- Cars in the lab: the «корпус с дверями» construction (kd-forge-body.js: side walls, doors on box-lid hinges, opening hood and trunk, axles in the walls, seats/dashboard, engraving) comes first when it passes every check; else the archetype's own. Open in the body method: gt_racer panel, rally front/spoiler, vintage ends, muscle support.

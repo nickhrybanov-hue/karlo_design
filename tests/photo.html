@@ -9,6 +9,7 @@
 <script src="../assets/js/studio-kits.js?v=w4"></script>
 <script src="../assets/js/studio-kits2.js?v=k2w"></script>
 <script src="../assets/js/kd-forge.js?v=fg1"></script>
+<script src="../assets/js/kd-forge-body.js?v=fb1"></script>
 <script type="module" src="../assets/js/kd-photo.js?v=ph1"></script>
 </head><body><h1>KPhoto — фото из настоящей 3D-модели (уровень 1)</h1>
 <p style="margin:0 16px">Каждое фото посчитано трассировкой лучей из тех же деталей, что идут на лазер. Время — на этом устройстве.
@@ -22,6 +23,7 @@ const TESTS = [
   {id:"fire", ru:"Пожарная машина", kit:["car", {type:"fire"}]},
   {id:"lamp", ru:"Ночник с LED (слои)", kit:["lamp", {scene:"forest"}]},
   {id:"supercar_wedge", ru:"Суперкар с антикрылом", forge:"supercar_wedge"},
+  {id:"muscle", ru:"Маслкар", forge:"muscle"},
 ];
 function kitModel(kind, over){
   const K = STM.KINDS[kind], o = {};
@@ -34,11 +36,11 @@ addEventListener("load", async () => {
   const kb = await KForge.kb(), ids = list("ids"), scenes = list("scenes").length ? list("scenes") : ["studio", "window", "dark"],
         views = list("views").length ? list("views") : ["q34", "side", "close"], samples = +P.get("samples") || undefined, w = +P.get("w") || 1024;
   for(const T of TESTS){ if(ids.length && !ids.includes(T.id)) continue;
-    let model; if(T.forge){ const a = kb.items.find(x => x.id === T.forge); model = KForge.build(a).model; } else model = kitModel(...T.kit);
+    let model; if(T.forge){ const a = kb.items.find(x => x.id === T.forge); model = KForge.build(P.get("method") ? Object.assign({}, a, {method:P.get("method")}) : a).model; } else model = kitModel(...T.kit);
     const div = document.createElement("div"); div.className = "it"; div.id = T.id;
     div.innerHTML = `<b>${T.ru}</b> · ${model.parts.length} деталей<div class="v"></div>`; document.getElementById("out").appendChild(div);
     for(const scene of scenes) for(const view of views){
-      const r = await KPhoto.render(model, {scene, view, w, h:Math.round(w * .75), samples});
+      const r = await KPhoto.render(model, {scene, view, w, h:Math.round(w * .75), samples, open:P.get("open") ? +P.get("open") || true : false});
       times.push({id:T.id, scene, view, ms:Math.round(r.ms), samples:r.samples, mode:r.mode});
       const f = document.createElement("figure"); f.innerHTML = `<img alt=""><figcaption>${scene} · ${view} · ${(r.ms / 1000).toFixed(1)} с · ${r.samples} проходов · ${r.mode}</figcaption>`;
       f.querySelector("img").src = r.url; div.querySelector(".v").appendChild(f);

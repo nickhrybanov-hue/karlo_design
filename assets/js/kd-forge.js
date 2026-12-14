@@ -283,7 +283,7 @@ function dxf(sheets){
 let KB = null;
 async function kb(){
   if(KB) return KB;
-  if(typeof fetch === "function" && root.document){ KB = await (await fetch(new URL("../../kb/archetypes.json?v=kb1", SRC || location.href))).json(); }
+  if(typeof fetch === "function" && root.document){ KB = await (await fetch(new URL("../../kb/archetypes.json?v=kb2", SRC || location.href))).json(); }
   else KB = JSON.parse(require("fs").readFileSync(require("path").join(__dirname, "../../kb/archetypes.json"), "utf8"));
   return KB;
 }
@@ -291,7 +291,10 @@ async function kb(){
 async function pick(words, group){
   const k = await kb(), q = String(words || "").toLowerCase();
   let best = null, bs = 0;
-  k.items.forEach(a => { if(group && a.group !== group) return; let sc = 0; a.words.forEach(w => { if(q.includes(w)) sc += w.length; }); if(sc > bs){ bs = sc; best = a; } });
+  /* whole words count fully; an unfinished or inflected word («порш», «порша») counts by the start it shares with a known word */
+  const toks = q.replace(/ё/g, "е").split(/[^a-zа-я0-9]+/).filter(x => x.length >= 4);
+  const part = w => { let b = 0; toks.forEach(x => { let c = 0; while(c < x.length && c < w.length && x[c] === w[c]) c++; if(c >= 4 && c >= x.length - 1) b = Math.max(b, c - 1); }); return b; };
+  k.items.forEach(a => { if(group && a.group !== group) return; let sc = 0; a.words.forEach(w => { sc += q.includes(w) ? w.length : part(w); }); if(sc > bs){ bs = sc; best = a; } });
   return best;
 }
 root.KForge = {build, kb, pick, layout, svg, dxf, FIT_PRESS, FIT_TURN, SHEET, BED};

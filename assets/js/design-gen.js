@@ -79,7 +79,7 @@ const KDSil = (() => {
     if(P) return P;
     P = fetch(url).then(r => r.ok ? r.json() : Promise.reject(new Error("sil " + r.status))).then(j => {
       list = j.list || [];
-      list.forEach(s => { s.k = []; ["en", "fi", "ru", "uk"].forEach(l => String((s.n || {})[l] || "").split("|").forEach((nm, i) => norm(nm).forEach(w => s.k.push([w, i ? .92 : 1])))); });
+      list.forEach(s => { s.k = []; ["en", "fi", "ru", "uk"].forEach(l => String((s.n || {})[l] || "").split("|").forEach((nm, i) => norm(nm).forEach((w, j) => s.k.push([w, (i ? .92 : 1) * (j ? .85 : 1)]))));   /* «морской котик» is a seal, not a kitten */ });
       return list;
     }).catch(e => { P = null; throw e; });
     return P;
@@ -87,12 +87,13 @@ const KDSil = (() => {
   /* the shapes whose names (4 languages) the words name best → [{e, s}] */
   async function find(text, n){
     await load();
-    const toks = norm(text).filter(w => w.length >= 3); if(!toks.length) return [];
+    const toks = norm(text).filter(w => w.length >= 3 && !(window.KDI && KDI.STOP && KDI.STOP.has(w))); if(!toks.length) return [];
     const ws = window.KDI ? KDI.wscore : (a, b) => a === b ? 1 : 0;
     const out = [];
-    list.forEach(s => { let best = 0; toks.forEach(tk => s.k.forEach(([w, k]) => { const v = ws(tk, w) * k; if(v > best) best = v; })); if(best >= .7) out.push({e:s.e, s:best}); });
-    out.sort((a, b) => b.s - a.s);   /* a near-miss spelling only when nothing matches well (кошки ≠ коньки) */
-    return (out.length && out[0].s >= .8 ? out.filter(x => x.s >= .75) : out).slice(0, n || 6);
+    /* a short name only as a whole word (рак ≠ ракета); no one-letter-off guesses (собор ≠ с собой): a wrong shape is worse than none */
+    list.forEach(s => { let best = 0; toks.forEach(tk => s.k.forEach(([w, k]) => { if(w.length < 4 && w !== tk && !(tk.startsWith(w) && tk.length - w.length <= 2)) return; const v = ws(tk, w) * k; if(v > best) best = v; })); if(best >= .78) out.push({e:s.e, s:best}); });
+    out.sort((a, b) => b.s - a.s);
+    return out.filter(x => x.s >= Math.min(.8, out[0] ? out[0].s : 1) - .05).slice(0, n || 6);
   }
   const byE = e => list && list.find(s => s.e === e);
   /* a silhouette in mm, `h` mm tall, feet at y = 0, centred on x = 0; cleaned for the laser (bridges ≥ minW). Sync: null until loaded */
@@ -565,7 +566,7 @@ function versions(){
     out.push(() => item("tray", {shape:"flower", W:150, layers:1, text:short || ""}, sub("tray", "shape", "flower")));
     out.push(() => item("shelf", {type:"wall", W:200, tiers:2, text:short || ""}, sub("shelf", "type", "wall")));
     out.push(() => item("stand", {type:"photo", W:120, ang:70, text:short || ""}, sub("stand", "type", "photo")));
-    if(!(I.sil || []).length) out.push(() => item("figure", {type:"layers", H:150, sil:s[0] || "", text:short || ""}, silName(s[0])));
+    /* no silhouette named: no random animal either (owner: a wrong shape is worse than none) */
     return out;
   };
 }
