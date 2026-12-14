@@ -89,10 +89,11 @@ Exactly 10 ideas. Every idea must be a clearly different design (not the same pi
     if(a < 0 || b <= a) return null;
     try{ return JSON.parse(s.slice(a, b + 1)); }catch(e){ return null; }
   }
+  let why = "";
   async function think(o){
     const r = await env.AI.run(TXT_MODEL, {messages:brief(o), max_tokens:2600, temperature:o.level === "dir" ? .7 : .9});
     const j = parse(r && (r.response !== undefined ? r.response : r));
-    if(!j || !Array.isArray(j.ideas)) return null;
+    if(!j || !Array.isArray(j.ideas)){ why = "parse: " + clip(JSON.stringify(r), 300); return null; }
     const seenCon = new Set(), out = [];
     for(const x of j.ideas){
       let con = clip(x && x.con, 12).toLowerCase(); if(o.level !== "dir") con = (o.dir || o.base).con; else if(!CONS[con]) con = "";
@@ -102,6 +103,7 @@ Exactly 10 ideas. Every idea must be a clearly different design (not the same pi
       out.push({con, title, desc:clip(x.desc, 200), features:(Array.isArray(x.features) ? x.features : []).map(f => clip(f, 60)).filter(Boolean).slice(0, 4), prompt});
       if(out.length === 10) break;
     }
+    if(out.length < 4) why = "few: " + out.length + " of " + j.ideas.length;
     return out.length >= 4 ? {object:clip(j.object, 40) || o.q, ideas:out} : null;
   }
 
@@ -120,8 +122,8 @@ Exactly 10 ideas. Every idea must be a clearly different design (not the same pi
     if(!env.AI) return fail(req, "no-ai", 503);
     if(!(await spend("txt", TXT_DAY))) return fail(req, "busy", 429);
     let r = null;
-    for(let i = 0; i < 2 && !r; i++){ try{ r = await think({q, lang, level, dir, base, page, seen}); }catch(e){ log("design think", e && e.message); } }
-    if(!r) return fail(req, "think", 502);
+    for(let i = 0; i < 2 && !r; i++){ try{ r = await think({q, lang, level, dir, base, page, seen}); }catch(e){ why = "run: " + clip(e && e.message, 200); log("design think", why); } }
+    if(!r) return json(req, {error:"think", why}, 502);
     const now = Date.now();
     for(const [i, x] of r.ideas.entries()){
       x.id = (await sha(key + ":" + i + ":" + x.prompt)).slice(0, 24);
