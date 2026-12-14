@@ -362,7 +362,7 @@ const schedule = () => { clearTimeout(tmr); tmr = setTimeout(build, 90); $("#stS
 
 /* sheets: a simple shelf layout of the part outlines on 300×300 mm plywood (3 mm gaps) */
 /* the plywood sheet of the classes (300×400 later: change SHEET_H), prices of the class and of each extra sheet */
-const SHEET_W = 300, SHEET_H = 300, GAP = 3, MIN_PART = 4, PRICE_CLASS = 15, PRICE_SHEET = 1.8, SHOW_PRICES = false;   /* prices hidden for now (see the end of site.css) */
+const SHEET_W = 300, SHEET_H = 300, GAP = 3, MIN_PART = 4, PRICE_CLASS = ((window.KD_STUDENT_CFG || {}).price || {}).base ?? 15, PRICE_SHEET = ((window.KD_STUDENT_CFG || {}).price || {}).sheet ?? 2, SHOW_PRICES = false;   /* prices hidden for now (see the end of site.css) */
 const SHEET_TXT = SHEET_W + "×" + SHEET_H;
 const ENDPOINT = "https://script.google.com/macros/s/AKfycbxRxy6rg3FuSNiE-lkOuybJczjOaHNdUdxenjx7NTnuYr3cEXYwpQUIsiIVgT-pBc8/exec";
 function bbox(p){ let a = 1e9, b = 1e9, c = -1e9, d = -1e9; p.outer.forEach(([x, y]) => { a = Math.min(a, x); b = Math.min(b, y); c = Math.max(c, x); d = Math.max(d, y); }); return {x:a, y:b, w:c - a, h:d - b}; }
