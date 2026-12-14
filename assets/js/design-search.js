@@ -240,7 +240,7 @@ async function aiPaint(i, my){
   if(my !== run) return;
   img.onerror = async () => {
     img.onerror = null;
-    try{ const vv = aiVersion(x); if(vv && window.KDR && KDR.ok){ img.src = await KDR.render(vv, {w:800, h:600}); return; } }catch(e){}
+    try{ const vv = aiVersion(x); if(vv && window.KDR && KDR.ok){ const src = await KDR.render(vv, {w:800, h:600}); if(my === run) put(src, false); return; } }catch(e){}
     ph.classList.add("fail"); ph.dataset.msg = tx("no3d");
   };
   if(!x.pic){ img.onerror(); return; }
@@ -260,7 +260,7 @@ function freePic(prompt, seed, alive){
         if(r.ok && /^image\//.test(r.headers.get("content-type") || "")) return URL.createObjectURL(await r.blob());
         const t = r.ok ? "" : await r.text().catch(() => ""), w = /retry after (\d+)/i.exec(t);
         await new Promise(res => setTimeout(res, Math.min(30, w ? +w[1] + 1 : 8) * 1000));
-      }catch(e){ await new Promise(res => setTimeout(res, 3000)); }
+      }catch(e){ return null; }                              /* unreachable: the workshop's own render at once */
     }
     return null;
   });
