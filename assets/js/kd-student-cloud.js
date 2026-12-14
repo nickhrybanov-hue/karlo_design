@@ -232,7 +232,7 @@ function draw(){
     b.innerHTML = `<div class="scc-bar"><span class="scc-cloud" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 18h10a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.1 9.1 4.5 4.5 0 0 0 7 18z"/></svg></span>
       <span class="scc-who"><b>${esc(t("scc_as"))}</b>${n ? `<small>${esc(n)}</small>` : ""}</span>
       <span class="scc-sync" id="sccSync" role="status"></span>
-      <button type="button" class="lnk scc-out">${esc(t("scc_out"))}</button></div>${KDC.admin ? `<a class="scc-master" href="master.html">${esc(t("scc_master"))} →</a>` : ""}${moveCard()}`;
+      <button type="button" class="lnk scc-out">${esc(t("scc_out"))}</button></div>${moveCard()}`;
     status(sync);
     return;
   }
@@ -384,5 +384,20 @@ function start(){
   if(window.KD && KD.onLang) KD.onLang(draw);
   KDC.ready.then(route);
 }
+/* the master panel: a key icon in the header, top right, only for the master's account (the server checks it again) */
+function masterLink(){
+  const tools = document.querySelector(".hdr .tools"); if(!tools) return;
+  let a = document.getElementById("sccMaster");
+  if(!(window.KDC && KDC.user && KDC.admin)){ if(a) a.remove(); return; }
+  if(!a){
+    a = document.createElement("a"); a.id = "sccMaster"; a.className = "acc-link scc-mlink"; a.href = "master.html";
+    a.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/><path d="M5 19h14"/></svg>';
+    tools.insertBefore(a, tools.firstChild);
+  }
+  a.setAttribute("aria-label", t("scc_master")); a.title = t("scc_master");
+}
+document.addEventListener("kdc:change", masterLink);
+if(window.KD && KD.onLang) KD.onLang(masterLink);
+setTimeout(masterLink, 0);
 if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => setTimeout(start)); else setTimeout(start);
 })();
