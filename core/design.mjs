@@ -239,10 +239,10 @@ Answer ONLY JSON: {"title":"<2-5 words>","desc":"<one sentence: what it is and w
 
   /* the reserve brain's one-call prompt: the analyst's brief (first level) + ten inventors' answers */
   const FREE = (lang, level) => { const [head, schema] = INVENTOR(lang).split("Answer ONLY JSON: ");
-    return head.replace("You design ONE original product", "You design TEN different original products, each") +
+    return head.replace("You design ONE original product", "You design TEN different original products, each") + "\nBe brief: every field short, no extra words — speed matters." +
       `\nConstruction architectures (a menu, not a limit): ${MKEYS.map(k => k + " = " + METHODS[k]).join("; ")}.` +
       (level === "dir" ? "\nFirst understand the child's request (any language): never replace the object with a similar one, keep every characteristic the child wrote." : "") +
-      `\nAnswer ONLY JSON: {${level === "dir" ? '"brief":{"object":"<the main object in plain English, 1-4 words>","request_en":"<the whole request in English, every detail kept>","kind":"<one English word>","features":["<every characteristic the child asked for>"],"must_show":["<3-6 visual features that make it recognisable>"],"purpose":"<toy, decoration, lamp, storage, gift…>"},' : ""}"ideas":[<exactly 10 items, ${level === "dir" ? "each with a DIFFERENT construction architecture, the most fitting first" : "all different from each other"}; each item: ${schema.trim().replace(/^\{/, '{"method":"<the construction architecture, English 2-6 words>",')}>]}`; };
+      `\nAnswer ONLY JSON: {${level === "dir" ? '"brief":{"object":"<the main object in plain English, 1-4 words>","request_en":"<the whole request in English, every detail kept>","kind":"<one English word>","features":["<every characteristic the child asked for>"],"must_show":["<3-6 visual features that make it recognisable>"],"purpose":"<toy, decoration, lamp, storage, gift…>"},' : ""}"ideas":[<exactly 10 items, ${level === "dir" ? "each with a DIFFERENT construction architecture, the most fitting first" : "all different from each other"}; each item: ${schema.trim().replace("45-80 words", "30-45 words").replace(/^\{/, '{"method":"<the construction architecture, English 2-6 words>",')}>]}`; };
   function freeUser(q, level, brief, base, seen){
     let user;
     if(level === "dir") user = `Request: "${q}"\nInvent 10 original products for this request.`;
@@ -297,7 +297,7 @@ Answer ONLY JSON: {"title":"<2-5 words>","desc":"<one sentence: what it is and w
     const briefIn = () => { const p = b0.brief && typeof b0.brief === "object" ? b0.brief : {}, l = f => (Array.isArray(p[f]) ? p[f] : []).map(x => clip(x, 60)).filter(Boolean);
       return {object:clip(p.object, 40) || q, request_en:clip(p.request_en, 300) || q, kind:kindOf(p.kind), purpose:clip(p.purpose, 40), features:l("features").slice(0, 8), must:l("must").slice(0, 6), methods:[]}; };
     if(b0.mode === "prompt"){ if(env.DESIGN_FREE === "off") return fail(req, "off", 404);
-      return json(req, {sys:FREE(lang, level), user:freeUser(q, level, level === "dir" ? null : briefIn(), base, seen), max:7000}); }
+      return json(req, {sys:FREE(lang, level), user:freeUser(q, level, level === "dir" ? null : briefIn(), base, seen), max:5000}); }
     let viaCF = !given && !!env.AI && await spend("txt", TXT_DAY);
     if(!viaCF && !freeOK) return fail(req, env.AI ? "busy" : "no-ai", env.AI ? 429 : 503);
 

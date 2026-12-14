@@ -11,28 +11,28 @@ if(!host || !window.KD || !window.KDI || !window.KDV) return;
 const $ = (s, r = host) => r.querySelector(s), $$ = (s, r = host) => Array.from(r.querySelectorAll(s));
 const esc = KD.esc, calm = () => KD.reduce.matches, L = () => KD.lang;
 const TX = {
-  en:{aigo:"✨ 10 more ideas from AI",ins:"AI idea",tsec:"{s} s",tleft:"about {s} s left",tideas:"Ideas: {n} of 10 — assembling the models",tdone:"Ready in {s} s.",tfree:"Asking the reserve AI…",ph:"For example: elephant, car, dragon, little house…", lbl:"What to make", go:"Create ideas", ait:"Design your own thing!", ais:"Write what you want to make — together we'll come up with great versions!", think2:"Ideas are arriving — pictures are being drawn…", slot:"Idea {i} is being invented…", weak:"The picture did not quite work", aipart:"Some ideas did not come out — here are the ones that did.", think:"Karlo is inventing 10 ideas…", pdir:"Choose", pvar:"More like this", make:"Create my own", back:"Back", busy:"Karlo's AI has drawn a lot today — here are the workshop's own models.", aierr:"The AI did not answer — here are the workshop's own models.", lvdir:"Ways to make it", lvvar:"Versions", lvref:"Refining", idea:"Your idea", ideanote:"The picture is the idea. The parts for the laser are built by the editor below.", aialt:"Idea {i}: {n}", clr:"Clear", try:"For example:",
+  en:{twrite:"AI is writing: idea {n} of 10",aigo:"✨ 10 more ideas from AI",ins:"AI idea",tsec:"{s} s",tleft:"about {s} s left",tideas:"Ideas: {n} of 10 — assembling the models",tdone:"Ready in {s} s.",tfree:"Asking the reserve AI…",ph:"For example: elephant, car, dragon, little house…", lbl:"What to make", go:"Create ideas", ait:"Design your own thing!", ais:"Write what you want to make — together we'll come up with great versions!", think2:"Ideas are arriving — pictures are being drawn…", slot:"Idea {i} is being invented…", weak:"The picture did not quite work", aipart:"Some ideas did not come out — here are the ones that did.", think:"Karlo is inventing 10 ideas…", pdir:"Choose", pvar:"More like this", make:"Create my own", back:"Back", busy:"Karlo's AI has drawn a lot today — here are the workshop's own models.", aierr:"The AI did not answer — here are the workshop's own models.", lvdir:"Ways to make it", lvvar:"Versions", lvref:"Refining", idea:"Your idea", ideanote:"The picture is the idea. The parts for the laser are built by the editor below.", aialt:"Idea {i}: {n}", clr:"Clear", try:"For example:",
     ex:["tea box", "phone stand", "giraffe", "spice shelf", "bird feeder", "plate", "house", "car"],
     got:"Karlo understood: {f}", wait:"Drawing 10 versions…", n:"{i} of {n}", pick:"Choose this one", more:"10 more",
     none:"I can't make «{q}» from plywood yet — and I won't pretend.", near:"Close to it:", ord:"Or Karlo designs it for you by hand:", ordb:"Ask for «{q}»", ordn:"New design: {q}",
     knob:"Joystick: drag along the line, arrows also work", prev:"Previous", next:"Next", no3d:"No 3D on this device — the picture is missing, the model is real.",
     all:"All builders", opened:"Opened in the builder below", ai:"Ask Karlo's AI — it runs on your device (one-time download ≈ {mb} MB)", aiw:"Karlo is thinking… {p}", aif:"The AI could not run here.", aiby:"AI",
     alt:"Version {i}: {n}", kinds:"Kinds", like:"More like this: {k} →", alls:"That is every version of this kind — choose one or try another kind.", anyl:"Karlo suggests «{q}»: 10 versions with your words:"},
-  fi:{aigo:"✨ 10 ideaa lisää tekoälyltä",ins:"Tekoälyn idea",tsec:"{s} s",tleft:"noin {s} s jäljellä",tideas:"Ideoita: {n}/10 — malleja kootaan",tdone:"Valmis {s} sekunnissa.",tfree:"Kysytään varatekoälyltä…",ph:"Esimerkiksi: norsu, auto, lohikäärme, talo…", lbl:"Mitä tehdään", go:"Luo ideoita", ait:"Suunnittele oma esineesi!", ais:"Kirjoita, mitä haluat tehdä — keksitään yhdessä hienoja versioita!", think2:"Ideoita tulee — kuvia piirretään…", slot:"Ideaa {i} keksitään…", weak:"Kuva ei aivan onnistunut", aipart:"Osa ideoista ei onnistunut — tässä ne, jotka onnistuivat.", think:"Karlo keksii 10 ideaa…", pdir:"Valitse", pvar:"Lisää tällaisia", make:"Tee omasi", back:"Takaisin", busy:"Karlon tekoäly on piirtänyt tänään paljon — tässä verstaan omat mallit.", aierr:"Tekoäly ei vastannut — tässä verstaan omat mallit.", lvdir:"Tekotavat", lvvar:"Versiot", lvref:"Hiominen", idea:"Sinun ideasi", ideanote:"Kuva on idea. Laserin osat tekee alla oleva editori.", aialt:"Idea {i}: {n}", clr:"Tyhjennä", try:"Esimerkiksi:",
+  fi:{twrite:"Tekoäly kirjoittaa: idea {n}/10",aigo:"✨ 10 ideaa lisää tekoälyltä",ins:"Tekoälyn idea",tsec:"{s} s",tleft:"noin {s} s jäljellä",tideas:"Ideoita: {n}/10 — malleja kootaan",tdone:"Valmis {s} sekunnissa.",tfree:"Kysytään varatekoälyltä…",ph:"Esimerkiksi: norsu, auto, lohikäärme, talo…", lbl:"Mitä tehdään", go:"Luo ideoita", ait:"Suunnittele oma esineesi!", ais:"Kirjoita, mitä haluat tehdä — keksitään yhdessä hienoja versioita!", think2:"Ideoita tulee — kuvia piirretään…", slot:"Ideaa {i} keksitään…", weak:"Kuva ei aivan onnistunut", aipart:"Osa ideoista ei onnistunut — tässä ne, jotka onnistuivat.", think:"Karlo keksii 10 ideaa…", pdir:"Valitse", pvar:"Lisää tällaisia", make:"Tee omasi", back:"Takaisin", busy:"Karlon tekoäly on piirtänyt tänään paljon — tässä verstaan omat mallit.", aierr:"Tekoäly ei vastannut — tässä verstaan omat mallit.", lvdir:"Tekotavat", lvvar:"Versiot", lvref:"Hiominen", idea:"Sinun ideasi", ideanote:"Kuva on idea. Laserin osat tekee alla oleva editori.", aialt:"Idea {i}: {n}", clr:"Tyhjennä", try:"Esimerkiksi:",
     ex:["teelaatikko", "puhelinteline", "kirahvi", "maustehylly", "lintulauta", "lautanen", "talo", "auto"],
     got:"Karlo ymmärsi: {f}", wait:"Piirretään 10 versiota…", n:"{i} / {n}", pick:"Valitse tämä", more:"10 lisää",
     none:"En vielä osaa tehdä «{q}» vanerista — enkä teeskentele.", near:"Lähellä:", ord:"Tai Karlo suunnittelee sen käsin:", ordb:"Pyydä «{q}»", ordn:"Uusi suunnitelma: {q}",
     knob:"Ohjain: vedä viivaa pitkin, myös nuolet toimivat", prev:"Edellinen", next:"Seuraava", no3d:"Tässä laitteessa ei ole 3D:tä — kuva puuttuu, malli on todellinen.",
     all:"Kaikki rakentajat", opened:"Avattu rakentajaan alla", ai:"Kysy Karlon tekoälyltä — toimii laitteellasi (kertalataus ≈ {mb} Mt)", aiw:"Karlo miettii… {p}", aif:"Tekoäly ei toimi tässä.", aiby:"tekoäly",
     alt:"Versio {i}: {n}", kinds:"Lajit", like:"Lisää tällaisia: {k} →", alls:"Siinä kaikki tämän lajin versiot — valitse yksi tai kokeile toista lajia.", anyl:"Karlo ehdottaa «{q}»: 10 versiota, kaiverrettuna sinun sanoillasi:"},
-  ru:{aigo:"✨ Ещё 10 идей от ИИ",ins:"Идея ИИ",tsec:"{s} с",tleft:"осталось ≈ {s} с",tideas:"Идеи: {n} из 10 — собираю модели",tdone:"Готово за {s} с.",tfree:"Спрашиваю запасной ИИ…",ph:"Например: слоник, машинка, дракон, домик…", lbl:"Что сделать", go:"Создать идеи", ait:"Придумай своё изделие!", ais:"Напиши или расскажи, что ты хочешь создать. Мы вместе придумаем интересные варианты!", think2:"Идеи появляются — картинки рисуются…", slot:"Придумываю идею {i}…", weak:"Картинка получилась не совсем", aipart:"Часть идей не получилась — вот те, что вышли.", think:"Карло придумывает 10 идей…", pdir:"Выбрать", pvar:"Ещё варианты этого", make:"Создать своё изделие", back:"Назад", busy:"ИИ Карло сегодня уже много нарисовал — вот модели мастерской.", aierr:"ИИ не ответил — вот модели мастерской.", lvdir:"Способы", lvvar:"Варианты", lvref:"Уточнение", idea:"Твоя идея", ideanote:"Картинка — это идея. Детали для лазера строит редактор ниже.", aialt:"Идея {i}: {n}", clr:"Очистить", try:"Например:",
+  ru:{twrite:"ИИ пишет: идея {n} из 10",aigo:"✨ Ещё 10 идей от ИИ",ins:"Идея ИИ",tsec:"{s} с",tleft:"осталось ≈ {s} с",tideas:"Идеи: {n} из 10 — собираю модели",tdone:"Готово за {s} с.",tfree:"Спрашиваю запасной ИИ…",ph:"Например: слоник, машинка, дракон, домик…", lbl:"Что сделать", go:"Создать идеи", ait:"Придумай своё изделие!", ais:"Напиши или расскажи, что ты хочешь создать. Мы вместе придумаем интересные варианты!", think2:"Идеи появляются — картинки рисуются…", slot:"Придумываю идею {i}…", weak:"Картинка получилась не совсем", aipart:"Часть идей не получилась — вот те, что вышли.", think:"Карло придумывает 10 идей…", pdir:"Выбрать", pvar:"Ещё варианты этого", make:"Создать своё изделие", back:"Назад", busy:"ИИ Карло сегодня уже много нарисовал — вот модели мастерской.", aierr:"ИИ не ответил — вот модели мастерской.", lvdir:"Способы", lvvar:"Варианты", lvref:"Уточнение", idea:"Твоя идея", ideanote:"Картинка — это идея. Детали для лазера строит редактор ниже.", aialt:"Идея {i}: {n}", clr:"Очистить", try:"Например:",
     ex:["коробочка для чая", "подставка для телефона", "жираф", "полка для специй", "кормушка для птиц", "тарелка", "дом", "машина"],
     got:"Карло понял: {f}", wait:"Рисую 10 вариантов…", n:"{i} из {n}", pick:"Выбрать эту", more:"Ещё 10",
     none:"«{q}» из фанеры я пока сделать не умею — и притворяться не буду.", near:"Похоже на:", ord:"Или Карло нарисует его вручную:", ordb:"Заказать «{q}»", ordn:"Новый проект: {q}",
     knob:"Джойстик: ведите по линии, стрелки тоже работают", prev:"Назад", next:"Вперёд", no3d:"На этом устройстве нет 3D — картинки нет, но модель настоящая.",
     all:"Все конструкторы", opened:"Открыто в конструкторе ниже", ai:"Спросить ИИ Карло — работает на вашем устройстве (загрузка один раз ≈ {mb} МБ)", aiw:"Карло думает… {p}", aif:"ИИ здесь не запустился.", aiby:"ИИ",
     alt:"Вариант {i}: {n}", kinds:"Виды", like:"Ещё такие: {k} →", alls:"Это все варианты этого вида — выберите один или другой вид.", anyl:"Карло предлагает «{q}»: 10 вариантов с вашей надписью:"},
-  uk:{aigo:"✨ Ще 10 ідей від ШІ",ins:"Ідея ШІ",tsec:"{s} с",tleft:"залишилось ≈ {s} с",tideas:"Ідеї: {n} з 10 — збираю моделі",tdone:"Готово за {s} с.",tfree:"Питаю запасний ШІ…",ph:"Наприклад: слоник, машинка, дракон, будиночок…", lbl:"Що зробити", go:"Створити ідеї", ait:"Придумай свій виріб!", ais:"Напиши або розкажи, що хочеш створити. Ми разом придумаємо цікаві варіанти!", think2:"Ідеї з'являються — малюнки малюються…", slot:"Придумую ідею {i}…", weak:"Малюнок вийшов не зовсім", aipart:"Частина ідей не вийшла — ось ті, що вдалися.", think:"Карло придумує 10 ідей…", pdir:"Обрати", pvar:"Ще варіанти цього", make:"Створити свій виріб", back:"Назад", busy:"ШІ Карло сьогодні вже багато намалював — ось моделі майстерні.", aierr:"ШІ не відповів — ось моделі майстерні.", lvdir:"Способи", lvvar:"Варіанти", lvref:"Уточнення", idea:"Твоя ідея", ideanote:"Картинка — це ідея. Деталі для лазера будує редактор нижче.", aialt:"Ідея {i}: {n}", clr:"Очистити", try:"Наприклад:",
+  uk:{twrite:"ШІ пише: ідея {n} з 10",aigo:"✨ Ще 10 ідей від ШІ",ins:"Ідея ШІ",tsec:"{s} с",tleft:"залишилось ≈ {s} с",tideas:"Ідеї: {n} з 10 — збираю моделі",tdone:"Готово за {s} с.",tfree:"Питаю запасний ШІ…",ph:"Наприклад: слоник, машинка, дракон, будиночок…", lbl:"Що зробити", go:"Створити ідеї", ait:"Придумай свій виріб!", ais:"Напиши або розкажи, що хочеш створити. Ми разом придумаємо цікаві варіанти!", think2:"Ідеї з'являються — малюнки малюються…", slot:"Придумую ідею {i}…", weak:"Малюнок вийшов не зовсім", aipart:"Частина ідей не вийшла — ось ті, що вдалися.", think:"Карло придумує 10 ідей…", pdir:"Обрати", pvar:"Ще варіанти цього", make:"Створити свій виріб", back:"Назад", busy:"ШІ Карло сьогодні вже багато намалював — ось моделі майстерні.", aierr:"ШІ не відповів — ось моделі майстерні.", lvdir:"Способи", lvvar:"Варіанти", lvref:"Уточнення", idea:"Твоя ідея", ideanote:"Картинка — це ідея. Деталі для лазера будує редактор нижче.", aialt:"Ідея {i}: {n}", clr:"Очистити", try:"Наприклад:",
     ex:["скринька для чаю", "підставка для телефона", "жираф", "полиця для спецій", "годівниця для птахів", "тарілка", "будинок", "машина"],
     got:"Карло зрозумів: {f}", wait:"Малюю 10 варіантів…", n:"{i} з {n}", pick:"Обрати цю", more:"Ще 10",
     none:"«{q}» з фанери я поки зробити не вмію — і вдавати не буду.", near:"Схоже на:", ord:"Або Карло намалює його вручну:", ordb:"Замовити «{q}»", ordn:"Новий проєкт: {q}",
@@ -101,7 +101,7 @@ let I = null, V = [], cur = 0, page = 0, run = 0, dir = "";
    the workshop's own ten models, as before. */
 const CORE = ((window.KD_CORES || [])[0] || "").replace(/\/+$/, "");
 const AIKEY = "kd_ai_path";
-let A = null;                 /* {q, lang, brief, stack:[{level, dir, base, page, ideas, seen}]} */
+let A = null, aiHold = false;                 /* {q, lang, brief, stack:[{level, dir, base, page, ideas, seen}]} */
 const PIC = new Map();        /* concept id → {src, weak} — pictures already fetched in this tab */
 const top = () => A && A.stack[A.stack.length - 1];
 const aiSave = () => { try{ if(A) sessionStorage.setItem(AIKEY, JSON.stringify(A)); else sessionStorage.removeItem(AIKEY); }catch(e){} };
@@ -116,13 +116,17 @@ async function aiLoad(my, r){
   const t = top();
   if(t.ideas && t.ideas.length){ aiShow(my); return true; }
   host.classList.add("ai-wait");
-  t.ideas = Array(10).fill(null); aiShow(my, true);
+  t.ideas = Array(10).fill(null);
+  /* the workshop's own ten stay on screen (and can be chosen) until the first idea of the AI arrives */
+  const hold = !!(V && V.length && !V[0].idea && track.children.length);
+  let shown = !hold; aiHold = hold; if(!hold) aiShow(my, true);
+  const place = () => { if(!shown && my === run){ shown = true; aiHold = false; aiShow(my, true); } };
   let got = 0, err = "", done = false;
   /* a real time report: what is happening, seconds passed, seconds left (from this device's past searches) */
   const t0 = Date.now(), avg = (() => { try{ return +localStorage.getItem("kd_ai_sec") || 0; }catch(e){ return 0; } })();
-  let stage = "think";
+  let stage = "think", wrote = 0;
   const clock = () => { if(my !== run){ clearInterval(tk); return; } const sec = Math.round((Date.now() - t0) / 1000), left = avg ? Math.max(1, Math.round(avg * (1 - got / 10) - (got ? 0 : sec))) : 0;
-    msg.textContent = (got ? fill(tx("tideas"), {n:got}) : tx(stage)) + " · " + fill(tx("tsec"), {s:sec}) + (avg && got < 10 ? " · " + fill(tx("tleft"), {s:left}) : ""); };
+    msg.textContent = (got ? fill(tx("tideas"), {n:got}) : wrote ? fill(tx("twrite"), {n:wrote}) : tx(stage)) + " · " + fill(tx("tsec"), {s:sec}) + (avg && got < 10 ? " · " + fill(tx("tleft"), {s:left}) : ""); };
   const tk = setInterval(clock, 1000); clock();
   const body = {q:A.q, lang:A.lang, level:t.level, dir:t.dir, base:t.base, brief:A.brief, page:t.page, seen:t.seen};
   const pull = async extra => { try{
@@ -131,7 +135,7 @@ async function aiLoad(my, r){
     if(!res.ok){ err = res.status === 429 ? "busy" : "aierr"; }
     else if(/json/.test(res.headers.get("content-type") || "") && !/ndjson/.test(res.headers.get("content-type"))){     /* an older core: one JSON */
       const j = await res.json().catch(() => null);
-      if(j && j.ideas){ j.ideas.slice(0, 10).forEach((x, i) => { if(my === run){ t.ideas[i] = x; aiFill(i, my); } }); got = j.ideas.length; done = true; } else err = "aierr";
+      if(j && j.ideas){ j.ideas.slice(0, 10).forEach((x, i) => { if(my === run){ t.ideas[i] = x; place(); aiFill(i, my); } }); got = j.ideas.length; done = true; } else err = "aierr";
     } else {
       const rd = res.body.getReader(), dec = new TextDecoder(); let buf = "";
       for(;;){
@@ -141,7 +145,7 @@ async function aiLoad(my, r){
           let o; try{ o = JSON.parse(line); }catch(e){ continue; }
           if(my !== run){ rd.cancel().catch(() => {}); return true; }
           if(o.t === "brief"){ if(t.level === "dir"){ A.brief = o.brief; silOf(A); } }
-          else if(o.t === "idea" && o.i >= 0 && o.i < 10){ t.ideas[o.i] = o.idea; got++; clock(); aiFill(o.i, my); }
+          else if(o.t === "idea" && o.i >= 0 && o.i < 10){ t.ideas[o.i] = o.idea; got++; place(); clock(); aiFill(o.i, my); }
           else if(o.t === "done") done = true;
           else if(o.t === "error") err = o.error === "busy" ? "busy" : "aierr";
         }
@@ -155,14 +159,16 @@ async function aiLoad(my, r){
      the workshop server checks every idea (no glue, metal, paint…) and remembers them */
   if(got === 0 && err === "busy" && my === run){
     err = ""; done = false; stage = "tfree"; clock();
-    try{ const ans = await freeBrain(body, () => my === run); if(my !== run) return true; await pull({free:ans}); }catch(e){ err = "busy"; }
+    try{ const ans = await freeBrain(body, () => my === run, n => { if(n !== wrote){ wrote = n; clock(); } }); if(my !== run) return true; await pull({free:ans}); }catch(e){ err = "busy"; }
   }
-  host.classList.remove("ai-wait"); clearInterval(tk);
+  host.classList.remove("ai-wait"); clearInterval(tk); aiHold = false;
   if(my !== run) return true;
+  if(!shown && got >= 3) place();
   const took = Math.round((Date.now() - t0) / 1000);
   if(got >= 3) try{ localStorage.setItem("kd_ai_sec", String(avg ? Math.round(avg * .6 + took * .4) : took)); }catch(e){}
   if(got < 3){
     t.ideas = null;
+    if(!shown && !t.prev && A.stack.length < 2){ A = null; aiSave(); $(".ds-aigo").hidden = false; msg.textContent = tx("aierr"); return true; }
     if(t.prev){ Object.assign(t, t.prev, {prev:null}); aiSave(); aiShow(my, true); msg.textContent = tx(err || "aierr"); return true; }   /* «10 more» failed: keep the ten we had */
     if(A.stack.length > 1){ A.stack.pop(); aiSave(); aiShow(my, true); msg.textContent = tx(err || "aierr"); return true; }
     A = null; aiSave(); const rr = await r; if(my !== run) return true;
@@ -173,19 +179,43 @@ async function aiLoad(my, r){
   if(t.ideas.length !== 10) aiShow(my, !!err);       /* drop the slots whose inventor gave up */
   return true;
 }
-async function freeBrain(body, alive){
+async function freeBrain(body, alive, prog){
   const p = await (await fetch(CORE + "/api/design/ideas", {method:"POST", headers:{"content-type":"application/json", accept:"application/json"}, body:JSON.stringify(Object.assign({}, body, {mode:"prompt"}))})).json();
   if(!p || !p.sys) throw new Error("no prompt");
-  for(const model of ["openai", "openai", "openai-fast", "openai"]){
-    if(!alive()) throw new Error("gone");
-    const r = await fetch("https://text.pollinations.ai/openai", {method:"POST", headers:{"content-type":"application/json"}, signal:AbortSignal.timeout(95000),
-      body:JSON.stringify({model, messages:[{role:"system", content:p.sys}, {role:"user", content:p.user}], max_tokens:p.max || 7000, temperature:.8,
+  const end = Date.now() + 150000;
+  /* the fast model first; the answer streams, so the page counts the ideas as they are written and gives up on a silent line */
+  for(const model of ["openai-fast", "openai-fast", "openai", "mistral"]){
+    if(!alive() || Date.now() > end) break;
+    const ac = new AbortController(); let quiet = setTimeout(() => ac.abort(), 30000);
+    const r = await fetch("https://text.pollinations.ai/openai", {method:"POST", headers:{"content-type":"application/json"}, signal:ac.signal,
+      body:JSON.stringify({model, messages:[{role:"system", content:p.sys}, {role:"user", content:p.user}], max_tokens:p.max || 7000, temperature:.8, stream:true,
         response_format:{type:"json_object"}, private:true, referrer:"karloworld.com", seed:(Math.random() * 1e9) | 0})}).catch(() => null);
-    if(r && r.ok){ const d = await r.json().catch(() => null), m = d && d.choices && d.choices[0] && d.choices[0].message, c = String(m && m.content || "");
-      const a = c.indexOf("{"), b = c.lastIndexOf("}"); if(a >= 0 && b > a){ try{ return JSON.parse(c.slice(a, b + 1)); }catch(e){} } continue; }
+    if(r && r.ok){
+      let c = "";
+      try{
+        if(/event-stream/.test(r.headers.get("content-type") || "")){
+          const rd = r.body.getReader(), dec = new TextDecoder(); let buf = "";
+          for(;;){
+            const {value, done} = await rd.read(); if(done) break;
+            clearTimeout(quiet); quiet = setTimeout(() => ac.abort(), 30000);
+            if(!alive() || Date.now() > end){ rd.cancel().catch(() => {}); break; }
+            buf += dec.decode(value, {stream:true}); let k;
+            while((k = buf.indexOf("\n")) >= 0){ const line = buf.slice(0, k).trim(); buf = buf.slice(k + 1);
+              if(!line.startsWith("data:")) continue; const d = line.slice(5).trim(); if(d === "[DONE]") continue;
+              try{ const o = JSON.parse(d), x = o.choices && o.choices[0] && o.choices[0].delta; if(x && x.content) c += x.content; }catch(e){} }
+            if(prog) prog((c.match(/"method"\s*:/g) || []).length);
+          }
+        } else { const d = await r.json(), m = d && d.choices && d.choices[0] && d.choices[0].message; c = String(m && m.content || ""); }
+      }catch(e){}
+      clearTimeout(quiet);
+      const a = c.indexOf("{"), b = c.lastIndexOf("}"); if(a >= 0 && b > a){ try{ return JSON.parse(c.slice(a, b + 1)); }catch(e){} }
+      continue;
+    }
+    clearTimeout(quiet);
     const tt = r ? await r.text().catch(() => "") : "", w = /retry after (\d+)/i.exec(tt);
     if(r && /a day/i.test(tt)) break;                        /* this visitor's free replies for today are used up */
-    await new Promise(res => setTimeout(res, Math.min(60, w ? +w[1] + 1 : 5) * 1000));
+    if(!r) continue;
+    await new Promise(res => setTimeout(res, Math.min(50, w ? +w[1] + 1 : 3) * 1000));
   }
   throw new Error("free brain: no answer");
 }
@@ -536,7 +566,7 @@ function tick(i, big){
 /* ---------- «Choose this one» → the editor ---------- */
 const b64 = s => { const u = new TextEncoder().encode(s); let b = ""; u.forEach(c => { b += String.fromCharCode(c); }); return btoa(b).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); };
 function choose(direct){
-  if(A && !direct){ aiPick(); return; }
+  if(A && !direct && !aiHold){ aiPick(); return; }
   const v = V[cur]; if(!v) return;
   tick(cur, true);
   if(v.go === "box"){
