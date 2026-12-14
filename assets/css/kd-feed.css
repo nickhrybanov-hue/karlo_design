@@ -21,3 +21,6 @@
 .fd-c small i.ok{background:var(--gold)}
 .fd-more{margin-top:12px}
 @media (prefers-reduced-motion:reduce){.fd-c figure{transition:none}.fd-c figure:hover{transform:none}}
+/* the box builder (box.html?embed=1) inside «My workshop» — kd-studio-box.js */
+.st-boxf{display:block;width:100%;height:900px;border:0;margin-top:18px;background:transparent;color-scheme:dark}
+.st-boxf[hidden]{display:none}

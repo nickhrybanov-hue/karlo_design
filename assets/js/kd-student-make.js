@@ -85,12 +85,16 @@ const fired = id => document.dispatchEvent(new CustomEvent("kd:student-work", {d
 /* ================= box.html ================= */
 if(document.getElementById("bxStage")){
   const flag = ss.get(FLAG);
-  if(!flag || (!/(?:^#|&)s=/.test(location.hash) && !flag.fresh)) return;   /* fresh: a new box picked in the wish window */
+  const EMB = document.documentElement.classList.contains("embed");   /* inside «My workshop» (kd-studio-box.js) */
+  if(EMB){ const send = () => { const m = document.querySelector("main"); parent.postMessage({kd:"box-h", h:Math.ceil(m ? m.getBoundingClientRect().height : document.body.scrollHeight)}, location.origin); };
+    if("ResizeObserver" in window) new ResizeObserver(send).observe(document.body); addEventListener("load", send); setTimeout(send, 800); }
+  if(!EMB && (!flag || (!/(?:^#|&)s=/.test(location.hash) && !flag.fresh))) return;   /* fresh: a new box picked in the wish window */
   const start = () => {
-    const from = $(".bx-from") || $(".bx-tabs"); if(!from) return;
+    /* embedded: the button stands on its own above the builder (the side panel scrolls and would hide it) */
+    const from = EMB ? $("#build .kc") : ($(".bx-from") || $(".bx-tabs")); if(!from) return;
     const w = document.createElement("div"); w.className = "skm-bx";
     w.innerHTML = `<button type="button" class="btn pri skm-add" id="skmAdd"><span></span><span class="ar"></span></button><p class="note skm-msg" role="status" aria-live="polite"></p>`;
-    from.after(w);
+    if(EMB) from.before(w); else from.after(w);
     const b = $("#skmAdd"), put = () => { $("span", b).textContent = tx("add"); };
     put(); if(window.KD && KD.onLang) KD.onLang(put);
     b.addEventListener("click", async () => {
@@ -107,12 +111,12 @@ if(document.getElementById("bxStage")){
       if(!Ly.sheets) specs.push([tx("special"), "> 280 × 280 " + MM()]);
       let png = ""; try{ png = X.png() || ""; }catch(e){}
       const work = {id:uid(), name:nm, kind:chest ? "chest" : "box",
-        design:{go:"box", s:JSON.parse(JSON.stringify(S)), hide:Array.isArray(flag.hide) ? flag.hide : []},
+        design:{go:"box", s:JSON.parse(JSON.stringify(S)), hide:flag && Array.isArray(flag.hide) ? flag.hide : []},
         specs, sheets:Ly.sheets ? Ly.n : 0, thumb:await thumb(png, 320), status:"parent", created:Date.now()};
       if(!save(work)){ work.thumb = ""; if(!save(work)){ $(".skm-msg", w).textContent = tx("full"); b.disabled = false; put(); return; } }
       fired(work.id);
       ss.rm(FLAG); ss.set(DONE, {id:work.id});
-      go("studio.html#me");
+      if(EMB) parent.postMessage({kd:"box-added", id:work.id}, location.origin); else go("studio.html#me");
     });
   };
   if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => setTimeout(start)); else setTimeout(start);
@@ -207,7 +211,7 @@ function ask(q){
 /* no search on the page: a pick opens its builder at once (the box: box.html, with «Add to my works») */
 function direct(k){
   dlg.close();
-  if(k === "box"){ ss.set(FLAG, {hide:[], fresh:true, demo:/[?&]demo=student\b/.test(location.search)}); go("box.html"); return; }
+  if(k === "box"){ if(window.KDStudioBox){ KDStudioBox.open(); return; } ss.set(FLAG, {hide:[], fresh:true, demo:/[?&]demo=student\b/.test(location.search)}); go("box.html"); return; }
   if(!window.STUDIO || !STM.KINDS[k]) return;
   STUDIO.open(k); made = true; mark();
   const st = document.getElementById("stStage") || document.getElementById("make"); if(st) st.scrollIntoView({behavior:calm() ? "auto" : "smooth", block:"start"});
@@ -275,9 +279,11 @@ function reopen(w, opt){
   if(opt && opt.replace && w.status === "parent") ss.set(REP, w.id); else ss.rm(REP);
   if(d.go === "box"){
     ss.set(FLAG, {hide:d.hide || [], demo:/[?&]demo=student\b/.test(location.search)});
-    go("box.html#s=" + b64(JSON.stringify({s:d.s, hide:d.hide || [], name:typeof w.name === "object" ? (w.name[L()] || w.name.en) : w.name})));
+    const hs = "#s=" + b64(JSON.stringify({s:d.s, hide:d.hide || [], name:typeof w.name === "object" ? (w.name[L()] || w.name.en) : w.name}));
+    if(window.KDStudioBox) KDStudioBox.open(hs); else go("box.html" + hs);
     return true;
   }
+  if(window.KDStudioBox) KDStudioBox.close();
   if(d.go !== "kit" || !window.STUDIO || !STM.KINDS[d.kind]) return false;
   const mk = document.getElementById("make"); if(mk) mk.classList.remove("ds-off");
   (STUDIO.openExact || STUDIO.open)(d.kind, Object.assign({}, d.params));
