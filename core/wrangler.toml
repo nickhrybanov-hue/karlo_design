@@ -17,6 +17,10 @@ database_id = "00000000-0000-0000-0000-000000000000"   # filled in only inside t
 # bucket_name = "karlo-core-photos"                     # `npx wrangler r2 bucket create karlo-core-photos --jurisdiction eu`
 # jurisdiction = "eu"
 
+# Workers AI (free daily allocation of the owner's Cloudflare account): the AI product designer, core/design.mjs
+[ai]
+binding = "AI"
+
 [triggers]
 crons = ["*/5 * * * *"]                                 # pull from the other cores every 5 minutes
 
@@ -24,4 +28,7 @@ crons = ["*/5 * * * *"]                                 # pull from the other co
 NODE_NAME = "cloudflare"
 ALLOWED_ORIGINS = "https://karloworld.com,https://www.karloworld.com,https://nickhrybanov-hue.github.io"
 PEERS = ""                                              # other cores, e.g. "https://core2.example.fi https://core3.example.fi"
-ADMINS = ""                                             # the master's e-mail or phone, e.g. "+358415778406"
+ADMINS = ""
+DESIGN_IMG_DAY = "150"                                  # AI pictures per day for the whole site (free tier ≈ 10 000 neurons/day)
+DESIGN_TXT_DAY = "120"                                  # AI concept sets per day
+DESIGN_IMG_IP = "60"                                    # AI pictures per visitor per day                                             # the master's e-mail or phone, e.g. "+358415778406"

@@ -1,8 +1,9 @@
 /* Karlo Core on Cloudflare Workers: D1 database (binding DB) + R2 bucket for photos (binding BLOBS).
    Secrets: `npx wrangler secret put CORE_KEY` and `... TOKEN_KEY` (the same values on every core). */
 import {makeCore} from "./app.mjs";
+import {makeDesign} from "./design.mjs";
 
-let core = null;
+let core = null, design = null;
 function get(env){
   if(core) return core;
   const store = {
@@ -20,9 +21,25 @@ function get(env){
     get: async h => { const r = await store.first("SELECT b FROM blobs WHERE h=?", h).catch(() => null); return r ? new Uint8Array(r.b) : null; },
     put: async (h, b) => { await store.run("CREATE TABLE IF NOT EXISTS blobs(h TEXT PRIMARY KEY, b BLOB)"); await store.run("INSERT OR IGNORE INTO blobs(h,b) VALUES(?,?)", h, b); }
   };
-  return core = makeCore({store, blobs, env});
+  core = makeCore({store, blobs, env});
+  /* the AI product designer (design.mjs) shares the database and the picture store */
+  const ORIGINS = String(env.ALLOWED_ORIGINS || "").split(/[\s,]+/).filter(Boolean);
+  const cors = req => { const o = req.headers.get("origin") || "";
+    return ORIGINS.includes("*") || ORIGINS.includes(o) || /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(o)
+      ? {"access-control-allow-origin":o, "access-control-allow-headers":"content-type", "access-control-allow-methods":"GET,POST,OPTIONS", "vary":"origin"} : {}; };
+  design = Object.assign(makeDesign({store, blobs, env, cors}), {cors});
+  return core;
+}
+async function route(req, env){
+  const c = get(env), path = new URL(req.url).pathname.replace(/\/+$/, "");
+  if(path.startsWith("/api/design/")){
+    if(req.method === "OPTIONS") return new Response(null, {status:204, headers:design.cors(req)});
+    try{ return await design.handle(req, path); }
+    catch(e){ console.log("design error", e && e.stack || e); return new Response(JSON.stringify({error:"server"}), {status:500, headers:Object.assign({"content-type":"application/json"}, design.cors(req))}); }
+  }
+  return c.handle(req);
 }
 export default {
-  fetch: (req, env) => get(env).handle(req),
+  fetch: (req, env) => route(req, env),
   scheduled: (ev, env, ctx) => ctx.waitUntil(get(env).syncOnce())
 };
