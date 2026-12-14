@@ -506,6 +506,52 @@ function versions(){
       item("shelf", {type:"wall", W:200, tiers:2, text:word}, sub("shelf", "type", "wall"))
     ]);
   });
+  /* ---------- DIRECTIONS: one named thing («хомячок») made every way the workshop can — then «more of this kind», endlessly ----------
+     V.dirs.list(I) → the directions that fit; V.dirs.make(I, dir|"", page) → up to 10 versions never shown before in this search
+     (dir "" = one of each direction). Every version keeps the requested shape — no other animals sneak in. */
+  const DIRN = {all:L4("All kinds", "Kaikki", "Все виды", "Усі види"), vol:L4("3D figures", "3D-hahmot", "Объёмные", "Об'ємні"),
+    panel:L4("Wall pictures", "Taulut", "Панно", "Панно"), engr:L4("Engraved", "Kaiverretut", "Гравировка", "Гравіювання"),
+    stand:L4("Holders", "Telineet", "Подставки", "Підставки"), tag:L4("Key rings", "Avaimenperät", "Брелоки", "Брелоки")};
+  const DIRS = ["vol", "panel", "engr", "stand", "tag"];
+  const seen = new Map(), done = new Map();
+  const pickR = (r, a) => a[Math.floor(r() * a.length)];
+  const word = I => { const w = fit(String(I.q || "").trim(), 12); return w ? w.charAt(0).toUpperCase() + w.slice(1) : ""; };
+  const mainSil = I => (I.sil || []).filter((x, i, a) => i === 0 || x.s >= a[0].s - .05).map(x => x.e).slice(0, 3);
+  const named = (e, k) => { const a = silName(e), b = each(l => d(l, k)); return a ? each(l => `${a[l]} · ${b[l]}`) : b; };
+  const H10 = (r, a, b) => a + 10 * Math.floor(r() * ((b - a) / 10 + 1));
+  const GEN = {
+    vol:(I, r, e) => { const sym = (KDSil.get(e, 150, 4) || {}).sym || 0, ty = pickR(r, sym >= .82 ? ["stand", "layers", "duo", "layers"] : ["stand", "layers", "layers"]);
+      const txt = ty !== "duo" && r() < .4 ? word(I) : "";
+      return item("figure", {type:ty, H:H10(r, 90, 240), sil:e, text:txt, wood:r() < .3 ? "walnut" : "birch"}, named(e, "ty_" + ty)); },
+    panel:(I, r, e) => item("figure", {type:"panel", H:H10(r, 110, 250), sil:e, text:r() < .55 ? word(I) : "", wood:r() < .3 ? "walnut" : "birch"}, named(e, "ty_panel")),
+    engr:(I, r, e) => { const sh = pickR(r, ["round", "oval", "square", "hex", "flower", "heart"]);
+      return item("tray", {shape:sh, W:H10(r, 110, 240), layers:r() < .3 ? 2 : 1, sil:e, text:r() < .45 ? word(I) : "", wood:r() < .3 ? "walnut" : "birch"},
+        each(l => `${(silName(e) || {})[l] || ""} · ${d(l, "sh_" + sh)}`.replace(/^ · /, ""))); },
+    stand:(I, r, e) => { const ty = pickR(r, ["phone", "phone", "tablet", "photo", "book"]), Wb = {phone:[80, 110], tablet:[160, 230], photo:[100, 160], book:[130, 200], plate:[130, 190]}[ty];
+      const sy = pickR(r, ["arch", "plain", "window", "wave"]);
+      return item("stand", {type:ty, style:sy, W:Wb[0] + 5 * Math.floor(r() * ((Wb[1] - Wb[0]) / 5 + 1)), ang:62 + Math.floor(r() * 14), sil:e, text:"", wood:r() < .3 ? "walnut" : "birch"},
+        each(l => `${(silName(e) || {})[l] || ""} · ${d(l, "ty_" + ty)} · ${d(l, "sy_" + sy)}`.replace(/^ · /, ""))); },
+    tag:(I, r, e) => item("figure", {type:"tag", H:H10(r, 120, 210), sil:e, wood:r() < .4 ? "walnut" : "birch"}, named(e, "ty_tag"))
+  };
+  V.dirs = {
+    name:k => DIRN[k] || DIRN.all,
+    list:I => mainSil(I).length ? DIRS.slice() : [],
+    make(I, dir, page){
+      const ss = mainSil(I); if(!ss.length) return [];
+      const id = KDI.norm(I.q || "") + "|" + (dir || ""), ck = id + "|" + page;
+      if(done.has(ck)) return done.get(ck);           /* the same page again (a language switch): the same ten */
+      if(!page || !seen.has(id)) seen.set(id, new Set());
+      const used = seen.get(id), out = [], r = V.rng(V.hash(id + "|" + page));
+      for(let n = 0; out.length < 10 && n < 400; n++){
+        const k = dir || DIRS[(out.length + page) % DIRS.length], e = ss[n % ss.length];
+        let x = null; try{ x = GEN[k](I, r, e); }catch(err){ x = null; }
+        if(!x || used.has(x.key)) continue;
+        used.add(x.key); x.dir = k; out.push(x);
+      }
+      done.set(ck, out);
+      return out;
+    }
+  };
   /* «anything»: what the generator adds to the ten things the workshop makes now */
   V.extra = (I, r, short) => {
     const s = sils(I, r, 3), out = [];

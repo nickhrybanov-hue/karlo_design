@@ -17,28 +17,28 @@ const TX = {
     none:"I can't make «{q}» from plywood yet — and I won't pretend.", near:"Close to it:", ord:"Or Karlo designs it for you by hand:", ordb:"Ask for «{q}»", ordn:"New design: {q}",
     knob:"Joystick: drag along the line, arrows also work", prev:"Previous", next:"Next", no3d:"No 3D on this device — the picture is missing, the model is real.",
     all:"All builders", opened:"Opened in the builder below", ai:"Ask Karlo's AI — it runs on your device (one-time download ≈ {mb} MB)", aiw:"Karlo is thinking… {p}", aif:"The AI could not run here.", aiby:"AI",
-    alt:"Version {i}: {n}", anyl:"Karlo suggests «{q}»: 10 versions with your words:"},
+    alt:"Version {i}: {n}", kinds:"Kinds", like:"More like this: {k} →", alls:"That is every version of this kind — choose one or try another kind.", anyl:"Karlo suggests «{q}»: 10 versions with your words:"},
   fi:{ph:"Mitä tehdään? Teelaatikko, puhelinteline…", lbl:"Mitä tehdään", go:"Luo", clr:"Tyhjennä", try:"Esimerkiksi:",
     ex:["teelaatikko", "puhelinteline", "kirahvi", "maustehylly", "lintulauta", "lautanen", "talo", "auto"],
     got:"Karlo ymmärsi: {f}", wait:"Piirretään 10 versiota…", n:"{i} / {n}", pick:"Valitse tämä", more:"10 lisää",
     none:"En vielä osaa tehdä «{q}» vanerista — enkä teeskentele.", near:"Lähellä:", ord:"Tai Karlo suunnittelee sen käsin:", ordb:"Pyydä «{q}»", ordn:"Uusi suunnitelma: {q}",
     knob:"Ohjain: vedä viivaa pitkin, myös nuolet toimivat", prev:"Edellinen", next:"Seuraava", no3d:"Tässä laitteessa ei ole 3D:tä — kuva puuttuu, malli on todellinen.",
     all:"Kaikki rakentajat", opened:"Avattu rakentajaan alla", ai:"Kysy Karlon tekoälyltä — toimii laitteellasi (kertalataus ≈ {mb} Mt)", aiw:"Karlo miettii… {p}", aif:"Tekoäly ei toimi tässä.", aiby:"tekoäly",
-    alt:"Versio {i}: {n}", anyl:"Karlo ehdottaa «{q}»: 10 versiota, kaiverrettuna sinun sanoillasi:"},
+    alt:"Versio {i}: {n}", kinds:"Lajit", like:"Lisää tällaisia: {k} →", alls:"Siinä kaikki tämän lajin versiot — valitse yksi tai kokeile toista lajia.", anyl:"Karlo ehdottaa «{q}»: 10 versiota, kaiverrettuna sinun sanoillasi:"},
   ru:{ph:"Что сделаем? Коробочка для чая, подставка для телефона…", lbl:"Что сделать", go:"Создать", clr:"Очистить", try:"Например:",
     ex:["коробочка для чая", "подставка для телефона", "жираф", "полка для специй", "кормушка для птиц", "тарелка", "дом", "машина"],
     got:"Карло понял: {f}", wait:"Рисую 10 вариантов…", n:"{i} из {n}", pick:"Выбрать эту", more:"Ещё 10",
     none:"«{q}» из фанеры я пока сделать не умею — и притворяться не буду.", near:"Похоже на:", ord:"Или Карло нарисует его вручную:", ordb:"Заказать «{q}»", ordn:"Новый проект: {q}",
     knob:"Джойстик: ведите по линии, стрелки тоже работают", prev:"Назад", next:"Вперёд", no3d:"На этом устройстве нет 3D — картинки нет, но модель настоящая.",
     all:"Все конструкторы", opened:"Открыто в конструкторе ниже", ai:"Спросить ИИ Карло — работает на вашем устройстве (загрузка один раз ≈ {mb} МБ)", aiw:"Карло думает… {p}", aif:"ИИ здесь не запустился.", aiby:"ИИ",
-    alt:"Вариант {i}: {n}", anyl:"Карло предлагает «{q}»: 10 вариантов с вашей надписью:"},
+    alt:"Вариант {i}: {n}", kinds:"Виды", like:"Ещё такие: {k} →", alls:"Это все варианты этого вида — выберите один или другой вид.", anyl:"Карло предлагает «{q}»: 10 вариантов с вашей надписью:"},
   uk:{ph:"Що зробимо? Скринька для чаю, підставка для телефона…", lbl:"Що зробити", go:"Створити", clr:"Очистити", try:"Наприклад:",
     ex:["скринька для чаю", "підставка для телефона", "жираф", "полиця для спецій", "годівниця для птахів", "тарілка", "будинок", "машина"],
     got:"Карло зрозумів: {f}", wait:"Малюю 10 варіантів…", n:"{i} з {n}", pick:"Обрати цю", more:"Ще 10",
     none:"«{q}» з фанери я поки зробити не вмію — і вдавати не буду.", near:"Схоже на:", ord:"Або Карло намалює його вручну:", ordb:"Замовити «{q}»", ordn:"Новий проєкт: {q}",
     knob:"Джойстик: ведіть по лінії, стрілки теж працюють", prev:"Назад", next:"Вперед", no3d:"На цьому пристрої немає 3D — картинки немає, але модель справжня.",
     all:"Усі конструктори", opened:"Відкрито в конструкторі нижче", ai:"Запитати ШІ Карло — працює на вашому пристрої (завантаження один раз ≈ {mb} МБ)", aiw:"Карло думає… {p}", aif:"ШІ тут не запустився.", aiby:"ШІ",
-    alt:"Варіант {i}: {n}", anyl:"Карло пропонує «{q}»: 10 варіантів з вашим написом:"}
+    alt:"Варіант {i}: {n}", kinds:"Види", like:"Ще такі: {k} →", alls:"Це всі варіанти цього виду — оберіть один або інший вид.", anyl:"Карло пропонує «{q}»: 10 варіантів з вашим написом:"}
 };
 /* family and «for what» names for the «understood» line and the chips */
 const FN = {
@@ -71,6 +71,7 @@ host.innerHTML = `<form class="ss-f ds-f" role="search" novalidate>
   <div class="ss-try ds-try"></div>
   <p class="ds-msg" aria-live="polite"></p>
   <div class="ds-res" hidden>
+    <div class="ds-dirs" role="group" hidden></div>
     <div class="ds-view"><div class="ds-track" tabindex="-1"></div></div>
     <div class="ds-joy sj"><div class="sj-rail"><div class="sj-notches" aria-hidden="true"></div><button type="button" class="sj-knob" role="slider" aria-valuemin="1"></button></div></div>
     <div class="ds-acts"><button type="button" class="btn pri ds-pick"><span></span><span class="ar"></span></button><button type="button" class="lnk ds-more"></button></div>
@@ -89,7 +90,7 @@ document.addEventListener("click", e => { if(e.target.closest("#stWorks [data-op
 if(works){ const wl = document.getElementById("stWorks"), upd = () => { works.hidden = !wl.children.length; }; upd(); new MutationObserver(upd).observe(wl, {childList:true}); }
 
 /* ---------- state ---------- */
-let I = null, V = [], cur = 0, page = 0, run = 0;
+let I = null, V = [], cur = 0, page = 0, run = 0, dir = "";
 const N = () => V.length;
 
 function texts(){
@@ -106,7 +107,7 @@ async function go(q, keepPage){
   setUrl(q);
   if(KDI.norm(q).length < 2){ res.hidden = true; none.hidden = true; msg.textContent = ""; host.classList.remove("has"); return; }
   host.classList.add("has");
-  if(!keepPage) page = 0;
+  if(!keepPage){ page = 0; dir = ""; }
   msg.textContent = tx("wait");
   if(window.KDSil && KDSil.load) await KDSil.load().catch(() => {});
   const r = await KDI.parse(q);
@@ -120,7 +121,15 @@ function understood(r){
   return fill(tx("got"), {f}) + (r.by === "ai" ? ` · ${tx("aiby")}` : "");
 }
 function show(r, my){
-  I = r; V = KDV.make(r, page);
+  I = r;
+  const dl = KDV.dirs ? KDV.dirs.list(r) : [];
+  V = dl.length ? KDV.dirs.make(r, dir, page) : KDV.make(r, page);
+  const dd = $(".ds-dirs"); dd.hidden = !dl.length;
+  if(dl.length){
+    dd.setAttribute("aria-label", tx("kinds"));
+    dd.innerHTML = ["", ...dl].map(k => `<button type="button" class="ds-dir${k === dir ? " on" : ""}" data-dir="${k}" aria-pressed="${k === dir}">${esc(loc(KDV.dirs.name(k || "all")))}</button>`).join("");
+    if(!V.length){ none.hidden = true; res.hidden = false; track.innerHTML = ""; notches.innerHTML = ""; msg.textContent = tx("alls"); return; }
+  }
   if(!V.length){ nothing(r.q, Object.assign(r, {near:KDI.near(r.toks || [])})); return; }
   none.hidden = true; res.hidden = false;
   const od = $(".ds-ord"); od.hidden = r.fam !== "any";
@@ -130,7 +139,7 @@ function show(r, my){
   cur = 0;
   track.innerHTML = V.map((v, i) => `<figure class="ds-slide${i ? "" : " on"}" data-i="${i}">
     <div class="ds-ph"><img alt="${esc(fill(tx("alt"), {i:i + 1, n:loc(v.name)}))}" hidden></div>
-    <figcaption><i>${String(i + 1).padStart(2, "0")} <s>/ ${String(N()).padStart(2, "0")}</s></i><b>${esc(loc(v.name))}</b><span>${v.specs.map(s => esc(loc(s))).join(" · ")}</span></figcaption></figure>`).join("");
+    <figcaption><i>${String(i + 1).padStart(2, "0")} <s>/ ${String(N()).padStart(2, "0")}</s></i><b>${esc(loc(v.name))}</b><span>${v.specs.map(s => esc(loc(s))).join(" · ")}</span>${v.dir && v.dir !== dir ? `<button type="button" class="ds-like" data-dir="${v.dir}">${esc(fill(tx("like"), {k:loc(KDV.dirs.name(v.dir))}))}</button>` : ""}</figcaption></figure>`).join("");
   notches.innerHTML = V.map((v, i) => `<i style="left:${pos(i) * 100}%"></i>`).join("");
   knob.setAttribute("aria-valuemax", N());
   mark(); requestAnimationFrame(() => to(0, true));
@@ -248,7 +257,10 @@ function choose(){
     window.scrollTo({top:Math.max(0, st.getBoundingClientRect().top + scrollY - top - 10), behavior:calm() ? "auto" : "smooth"}); }
 }
 $(".ds-pick").addEventListener("click", choose);
-$(".ds-more").addEventListener("click", () => { page++; go(inp.value, true); });
+$(".ds-more").addEventListener("click", () => { page++; if(I && KDV.dirs && KDV.dirs.list(I).length){ show(Object.assign(I, {lang:L()}), ++run); toRes(!calm()); } else go(inp.value, true); });
+/* a kind of thing (3D figures, wall pictures…): ten of that kind, then «10 more» of it, endlessly */
+host.addEventListener("click", e => { const b = e.target.closest("[data-dir]"); if(!b || !I) return;
+  dir = b.dataset.dir; page = 0; tick(0, true); show(Object.assign(I, {lang:L()}), ++run); toRes(!calm()); });
 
 /* ---------- field, chips, URL ---------- */
 function setUrl(q){
