@@ -143,12 +143,12 @@ Exactly 10 ideas. Every idea must be a clearly different design (not the same pi
     if(row.h){ const b = await blobs.get(row.h); if(b) return send(b); }
     if(!env.AI) return fail(req, "no-ai", 503);
     if(!(await spend("img", IMG_DAY, await who(req), IMG_IP))) return fail(req, "busy", 429);
-    let bytes = null;
+    let bytes = null, why = "";
     try{
       const r = await env.AI.run(IMG_MODEL, {prompt:row.prompt.slice(0, 2000), steps:4, seed:row.seed});
-      const b64 = r && r.image; if(b64){ const s = atob(b64); bytes = new Uint8Array(s.length); for(let i = 0; i < s.length; i++) bytes[i] = s.charCodeAt(i); }
-    }catch(e){ log("design image", e && e.message); }
-    if(!bytes || bytes.length < 1000) return fail(req, "draw", 502);
+      const b64 = r && r.image; if(!b64) why = "no image: " + clip(JSON.stringify(r), 200); if(b64){ const s = atob(b64); bytes = new Uint8Array(s.length); for(let i = 0; i < s.length; i++) bytes[i] = s.charCodeAt(i); }
+    }catch(e){ why = "run: " + clip(e && e.message, 200); log("design image", why); }
+    if(!bytes || bytes.length < 1000) return json(req, {error:"draw", why}, 502);
     const h = await sha(bytes); if(!(await blobs.has(h))) await blobs.put(h, bytes);
     await store.run("UPDATE design_img SET h=? WHERE id=?", h, id);
     return send(bytes);
