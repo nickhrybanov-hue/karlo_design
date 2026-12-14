@@ -1,0 +1,49 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>KPhoto — фото изделий из 3D-модели</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>body{margin:0;background:#16120d;color:#ecd6aa;font:14px Manrope,Arial,sans-serif}h1{font:600 22px Georgia,serif;margin:16px}
+.it{margin:16px;padding:12px;border:1px solid #3a2f22;border-radius:12px}.v{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.v figure{margin:0}.v img{width:100%;border-radius:8px;background:#2a2219;display:block}.v figcaption{font-size:12px;color:#bfae8c;padding:3px 2px}
+@media(max-width:700px){.v{grid-template-columns:1fr}}</style>
+<script src="../assets/js/vendor/polygon-clipping.umd.min.js"></script>
+<script src="../assets/js/studio-models.js?v=ax2"></script>
+<script src="../assets/js/studio-kits.js?v=w4"></script>
+<script src="../assets/js/studio-kits2.js?v=k2w"></script>
+<script src="../assets/js/kd-forge.js?v=fg1"></script>
+<script type="module" src="../assets/js/kd-photo.js?v=ph1"></script>
+</head><body><h1>KPhoto — фото из настоящей 3D-модели (уровень 1)</h1>
+<p style="margin:0 16px">Каждое фото посчитано трассировкой лучей из тех же деталей, что идут на лазер. Время — на этом устройстве.
+Параметры: <code>?ids=sport_fastback,fire</code> · <code>&amp;scenes=studio,window</code> · <code>&amp;views=q34,side</code> · <code>&amp;samples=64</code> · <code>&amp;w=1024</code></p><div id="out"></div>
+<script>
+/* window.done = true when every photo is in; window.times = [{id, scene, view, ms, samples, mode}] */
+const P = new URLSearchParams(location.search), list = k => (P.get(k) || "").split(",").filter(Boolean);
+const TESTS = [
+  {id:"sport_fastback", ru:"Porsche 911 (спорткар фастбэк)", forge:"sport_fastback"},
+  {id:"speedboat", ru:"Катер", forge:"speedboat"},
+  {id:"fire", ru:"Пожарная машина", kit:["car", {type:"fire"}]},
+  {id:"lamp", ru:"Ночник с LED (слои)", kit:["lamp", {scene:"forest"}]},
+  {id:"supercar_wedge", ru:"Суперкар с антикрылом", forge:"supercar_wedge"},
+];
+function kitModel(kind, over){
+  const K = STM.KINDS[kind], o = {};
+  Object.entries(K).forEach(([f, v]) => { o[f] = typeof v[0] === "string" ? v[0] : v[2]; });
+  return STM.build(kind, Object.assign(o, over));
+}
+window.times = [];
+addEventListener("load", async () => {
+  if(!window.KPhoto) await new Promise(r => document.addEventListener("kphoto:ready", r, {once:true}));
+  const kb = await KForge.kb(), ids = list("ids"), scenes = list("scenes").length ? list("scenes") : ["studio", "window", "dark"],
+        views = list("views").length ? list("views") : ["q34", "side", "close"], samples = +P.get("samples") || undefined, w = +P.get("w") || 1024;
+  for(const T of TESTS){ if(ids.length && !ids.includes(T.id)) continue;
+    let model; if(T.forge){ const a = kb.items.find(x => x.id === T.forge); model = KForge.build(a).model; } else model = kitModel(...T.kit);
+    const div = document.createElement("div"); div.className = "it"; div.id = T.id;
+    div.innerHTML = `<b>${T.ru}</b> · ${model.parts.length} деталей<div class="v"></div>`; document.getElementById("out").appendChild(div);
+    for(const scene of scenes) for(const view of views){
+      const r = await KPhoto.render(model, {scene, view, w, h:Math.round(w * .75), samples});
+      times.push({id:T.id, scene, view, ms:Math.round(r.ms), samples:r.samples, mode:r.mode});
+      const f = document.createElement("figure"); f.innerHTML = `<img alt=""><figcaption>${scene} · ${view} · ${(r.ms / 1000).toFixed(1)} с · ${r.samples} проходов · ${r.mode}</figcaption>`;
+      f.querySelector("img").src = r.url; div.querySelector(".v").appendChild(f);
+    }
+  }
+  window.done = true;
+});
+</script></body></html>

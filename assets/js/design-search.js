@@ -498,12 +498,13 @@ function forgeOpen(v){
   const o = v.forge, url = (txt, type) => URL.createObjectURL(new Blob([txt], {type}));
   const base = (v.arch.id + "-" + o.spec.method).replace(/[^a-z0-9_-]/gi, "");
   const ip = I && I.ask && I.ask.ip ? `<p class="ds-kip">${esc(tx("fip"))}</p>` : "";
-  box.innerHTML = `<h3>${esc(loc(v.name))}</h3>${ip}<p>${esc(tx("fasm"))}</p>
+  box.innerHTML = `<h3>${esc(loc(v.name))}</h3>${ip}<div class="ds-kph"></div><p>${esc(tx("fasm"))}</p>
     <div class="ds-kdl">${o.sheets.map((sh, i) => `<a class="btn" download="${base}-sheet${i + 1}.svg" href="${url(o.svg(i), "image/svg+xml")}">${esc(fill(tx("fsvg"), {i:i + 1}))}</a>`).join("")}
     <a class="btn" download="${base}.dxf" href="${url(o.dxf(), "application/dxf")}">${esc(tx("fdxf"))}</a></div>
     <div class="ds-ksh">${o.sheets.map((sh, i) => `<img alt="${esc(fill(tx("fsvg"), {i:i + 1}))}" src="${url(o.svg(i), "image/svg+xml")}">`).join("")}</div>
     <h4>${esc(tx("ffeat"))}</h4><ul>${o.features.map(f => `<li>${esc(f.name[L()] || f.name.ru || f.name.en)} → № ${f.parts.slice(0, 8).join(", ")}${f.parts.length > 8 ? "…" : ""}</li>`).join("")}</ul>
     <h4>${esc(tx("fck"))}</h4><ul>${o.checks.map(c => `<li>${c.pass ? "✓" : "✗"} ${esc(/^(ru|uk)$/.test(L()) && c.ru ? c.ru : c.why)}</li>`).join("")}</ul>`;
+  if(window.KPhotoUI) KPhotoUI.mount($(".ds-kph", box), o.model, loc(v.name));   /* photo of the piece from the same parts (kd-photo.js) */
   box.scrollIntoView({behavior:calm() ? "auto" : "smooth", block:"start"});
 }
 async function aiGo(){
