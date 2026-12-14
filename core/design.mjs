@@ -40,7 +40,7 @@ export const CONS = {
 const STYLE = "Professional product photo of a real handmade wooden object made ONLY of 3 mm birch plywood, laser cut: visible thin plywood layers on the edges, "
   + "laser-darkened brown cut edges, natural pale birch wood grain, crisp engraved lines, accurate proportions, clean construction with real slots and tabs. "
   + "One single object, centered, three-quarter view from slightly above, soft studio light, realistic shadow, plain warm light-grey seamless background, sharp focus, "
-  + "no people, no text, no logo, no paint, no plastic, no metal parts, no rings or hooks on top unless they are part of the design.";
+  + "no people, no text, no logo, no paint, no plastic, no metal parts, no glue, nothing hanging above it, no ring or loop on top.";
 
 const LANGN = {ru:"Russian", fi:"Finnish", uk:"Ukrainian", en:"English"};
 const clip = (s, n) => String(s == null ? "" : s).replace(/[\u0000-\u001f]/g, " ").replace(/\s+/g, " ").trim().slice(0, n);
@@ -79,13 +79,13 @@ export function makeDesign({store, blobs, env, cors, log = console.log}){
         as mandatory context, it does not invent it);
      4. the knowledge base design_kb remembers every principle used; the most used ones are named in the next brief so that most
         new concepts invent something else. */
-  const SYS = lang => `You are the chief product designer and mechanical engineer of Karlo Workshop (Tampere). Children design things that are laser cut from FLAT 3 mm birch plywood sheets (300x300 mm) and assembled by hand in a 2-hour class: laser cutting, laser engraving, slot joints, finger/tab joints, stacked layers aligned on toothpick dowels, frames, segments, crossed profiles, ribs on a spine, hinges made of plywood, axles made of plywood strips. There are NO solid, turned, carved or moulded parts, no cylinders, no paint, no plastic, no electronics except an LED in a lamp. A round or complex shape is always built from many flat plywood pieces.
+  const SYS = lang => `You are the chief product designer and mechanical engineer of Karlo Workshop (Tampere). Children design things that are laser cut from FLAT 3 mm birch plywood sheets (300x300 mm) and assembled by hand in a 2-hour class: laser cutting, laser engraving, slot joints, finger/tab joints, stacked layers aligned on toothpick dowels, frames, segments, crossed profiles, ribs on a spine, hinges made of plywood, axles made of plywood strips. There are NO solid, turned, carved or moulded parts, no cylinders, no glue (everything holds by slots, tabs, press fits, wedges or toothpick dowels), no paint, no plastic, no metal, no electronics except an LED in a lamp. A round or complex shape is always built from many flat plywood pieces.
 You THINK before you draw: for each concept you first invent the CONSTRUCTION — how the 3D volume is created from flat parts, how the parts join, how many parts and where, how it is assembled, what it does — and check that it can really be cut from 3 mm plywood and assembled by a child.
 Different concepts must differ in their ARCHITECTURE (way of making volume, joint principle, body form, number and arrangement of parts, assembly, function, geometry of components). A different colour, stand, engraving or decoration is NOT a different concept. Ten versions of one silhouette with different overlays are forbidden.
 Inspiration (not a closed list — invent your own): frame/skeleton, crossed profiles, segments, stacked layers, flat parts assembled into a volume, moving parts, interlocking slots, ribs on a spine (sliceform), shell of facets, combined constructions, mechanisms with plywood axles, boxes, lamps, puzzles, wall reliefs.
 Every concept must be clearly recognisable as the child's object.
 Write "title", "desc", "how" and "features" in ${LANGN[lang]} for a child (short, natural, correct language); every other field in English.
-Answer ONLY with JSON: {"object":"<English, 1-4 words>","ideas":[{"principle":"<construction principle, 3-8 words>","volume":"<how the 3D shape is made from flat parts>","joints":"<how the parts connect>","parts":"<main parts with counts>","moving":"<moving part, or none>","function":"<toy, decoration, lamp, box, holder…>","look":"<what the finished object looks like: pose, proportions, characteristic details, 15-30 words>","nearest":"<the closest workshop model: ${Object.keys(CONS).join("|")}>","title":"<2-5 words>","desc":"<one sentence>","how":"<one sentence: how it is made>","features":["<2-3 short features>"]}]}`;
+Answer ONLY with JSON: {"object":"<the object in plain English words only, 1-3 words, e.g. elephant>","ideas":[{"principle":"<construction principle, 3-8 words>","volume":"<how the 3D shape is made from flat parts, 12-25 words, specific>","joints":"<how the parts connect>","parts":"<main parts with counts>","moving":"<moving part, or none>","function":"<toy, decoration, lamp, box, holder…>","look":"<what the finished object looks like: pose, proportions, characteristic details, 15-30 words>","nearest":"<the closest workshop model: ${Object.keys(CONS).join("|")}>","title":"<2-5 words>","desc":"<one sentence>","how":"<one specific sentence for a child: which parts are cut and how they lock together — never a generic phrase>","features":["<2-3 short features>"]}]}`;
   const STOP = new Set("a an the of from and or with on in to into by for each its it is are as at that this two three four five six many several flat plywood parts part 3mm mm made volume shape body figure object create build built using together assemble assembled form piece pieces elephant animal".split(" "));
   const words = s => new Set(String(s || "").toLowerCase().split(/[^a-z]+/).filter(w => w.length > 2 && !STOP.has(w)).map(w => w.replace(/(ing|ed|es|s)$/, "")));
   const jac = (a, b) => { let n = 0; a.forEach(w => { if(b.has(w)) n++; }); return n / Math.max(1, Math.min(a.size, b.size)); };
@@ -132,16 +132,17 @@ Answer ONLY with JSON: {"object":"<English, 1-4 words>","ideas":[{"principle":"<
     const take = list => { for(const raw of list || []){ const x = clean(raw, keep); if(!x) continue; const sg = sigOf(x.eng, o.level);
       if(sigs.some(t => same(t, sg, o.level))) continue; sigs.push(sg); out.push(x); if(out.length === 10) break; } };
     let j = await ask([{role:"system", content:SYS(o.lang)}, {role:"user", content:task}]);
-    take(j && j.ideas); const object = clip(j && j.object, 40) || o.q;
+    take(j && j.ideas);
+    let object = clip(j && j.object, 40); if(!object || /[^\x20-\x7e]/.test(object)) object = "";      /* a mixed-alphabet name would confuse the picture */
     for(let k = 0; k < 2 && out.length < 10; k++){          /* too similar or too few: ask for the missing ones, different from all chosen */
       const need = 10 - out.length;
       j = await ask([{role:"system", content:SYS(o.lang)}, {role:"user", content:task + ` These ${out.length} are already chosen: ${out.map(x => x.eng.principle + " (" + x.eng.volume + ")").join("; ")}. Invent ${need} MORE concepts whose ${o.level === "dir" ? "construction principle and way of making volume" : "form, parts and geometry"} differ from every one of them. Return exactly ${need} ideas.`}]);
       take(j && j.ideas);
     }
     if(out.length < 6){ why = "few: " + out.length; return null; }
-    return {object, ideas:out};
+    return {object:object || "wooden toy", ideas:out};
   }
-  const picOf = (object, x) => clip(`A ${object}: ${x.eng.look}. Built as ${x.eng.principle}: ${x.eng.volume}. Parts: ${x.eng.parts}. Joints: ${x.eng.joints}.`
+  const picOf = (object, x) => clip(`A ${object} made of 3 mm plywood: ${x.eng.look}. Built as ${x.eng.principle}: ${x.eng.volume}. Parts: ${x.eng.parts}. Joints: ${x.eng.joints}.`
     + (x.eng.moving && !/^none/i.test(x.eng.moving) ? ` Moving part: ${x.eng.moving}.` : "") + ` Function: ${x.eng.function}.`, 1100) + " " + STYLE;
 
   async function ideas(req){
@@ -155,7 +156,7 @@ Answer ONLY with JSON: {"object":"<English, 1-4 words>","ideas":[{"principle":"<
     const dir = level === "var" ? pick(b.dir) : null, base = level === "ref" ? pick(b.base) : null;
     if((level === "var" && !dir) || (level === "ref" && !base)) return fail(req, "no-base");
     const seen = (Array.isArray(b.seen) ? b.seen : []).map(s => clip(s, 60)).filter(Boolean).slice(-40);
-    const key = (await sha(JSON.stringify(["v5", q.toLowerCase(), lang, level, dir, base, page]))).slice(0, 32);
+    const key = (await sha(JSON.stringify(["v6", q.toLowerCase(), lang, level, dir, base, page]))).slice(0, 32);
     const hit = await store.first("SELECT j FROM design_ideas WHERE k=?", key);
     if(hit) return json(req, JSON.parse(hit.j));
     if(!env.AI) return fail(req, "no-ai", 503);
