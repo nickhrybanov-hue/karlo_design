@@ -113,3 +113,4 @@
 .ds-slide.ds-ai figcaption b{white-space:normal}
 .ds-slide.ds-ai figcaption span{white-space:normal}
 @media(max-width:700px){.ds-slide.ds-ai .ds-ph{aspect-ratio:5/4}.ds-feat li:nth-child(n+3){display:none}}
+.ds-slide.ds-ai figcaption .ds-how{color:#d9c49a;font-size:13px}
