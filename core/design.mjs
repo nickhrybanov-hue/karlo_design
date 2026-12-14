@@ -117,7 +117,7 @@ Exactly 10 ideas. Every idea must be a clearly different design (not the same pi
     const dir = level === "var" ? pick(b.dir) : null, base = level === "ref" ? pick(b.base) : null;
     if((level === "var" && !dir) || (level === "ref" && !base)) return fail(req, "no-base");
     const seen = (Array.isArray(b.seen) ? b.seen : []).map(s => clip(s, 60)).filter(Boolean).slice(-40);
-    const key = (await sha(JSON.stringify([q.toLowerCase(), lang, level, dir && [dir.con, dir.title], base && [base.con, base.title, base.prompt], page]))).slice(0, 32);
+    const key = (await sha(JSON.stringify(["v2", q.toLowerCase(), lang, level, dir && [dir.con, dir.title], base && [base.con, base.title, base.prompt], page]))).slice(0, 32);
     const hit = await store.first("SELECT j FROM design_ideas WHERE k=?", key);
     if(hit) return json(req, JSON.parse(hit.j));
     if(!env.AI) return fail(req, "no-ai", 503);
