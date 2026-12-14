@@ -20,7 +20,7 @@ export const CONS = {
   ribs:"3D puzzle model built from parallel plywood ribs on a spine (sliceform), assembled without glue",
   panel:"wall art panel: layered plywood picture inside a plywood frame, hanging on a nail",
   plaque:"round birch plywood plaque with a detailed laser-engraved illustration, dark burnt lines",
-  tag:"small plywood keychain with engraved details and a metal key ring",
+  tag:"small flat plywood keychain pendant with engraved details, a round hole with a metal key ring",
   lamp:"layered plywood night light: cut-out scene panels lit from behind by a warm LED",
   phone:"plywood phone stand with decorative shaped side panels",
   box:"plywood box with finger joints and a hinged lid, the design engraved and cut on the lid",
@@ -39,7 +39,7 @@ export const CONS = {
 const STYLE = "Professional product photo of a real handmade wooden object made ONLY of 3 mm birch plywood, laser cut: visible thin plywood layers on the edges, "
   + "laser-darkened brown cut edges, natural pale birch wood grain, crisp engraved lines, accurate proportions, clean construction with real slots and tabs. "
   + "One single object, centered, three-quarter view from slightly above, soft studio light, realistic shadow, plain warm light-grey seamless background, sharp focus, "
-  + "no people, no text, no logo, no paint, no plastic, no metal except a key ring.";
+  + "no people, no text, no logo, no paint, no plastic, no metal parts, no rings or hooks on top unless they are part of the design.";
 
 const LANGN = {ru:"Russian", fi:"Finnish", uk:"Ukrainian", en:"English"};
 const clip = (s, n) => String(s == null ? "" : s).replace(/[\u0000-\u001f]/g, " ").replace(/\s+/g, " ").trim().slice(0, n);
@@ -47,7 +47,7 @@ const day = () => new Date().toISOString().slice(0, 10);
 
 export function makeDesign({store, blobs, env, cors, log = console.log}){
   const lim = (k, d) => { const v = +env[k]; return v > 0 ? v : d; };
-  const IMG_DAY = lim("DESIGN_IMG_DAY", 150), TXT_DAY = lim("DESIGN_TXT_DAY", 120), IMG_IP = lim("DESIGN_IMG_IP", 60);
+  const IMG_DAY = lim("DESIGN_IMG_DAY", 140), TXT_DAY = lim("DESIGN_TXT_DAY", 30), IMG_IP = lim("DESIGN_IMG_IP", 60);
   let ready = null;
   const init = () => ready || (ready = (async () => {
     await store.run("CREATE TABLE IF NOT EXISTS design_ideas(k TEXT PRIMARY KEY, j TEXT, at INTEGER)");
@@ -76,6 +76,7 @@ You think like a professional product designer: every concept is a REAL, buildab
 Constructions the workshop can make (use the key in "con"):
 ${cons}
 Answer ONLY with JSON: {"object":"<what the child wants, in English, 1-4 words>","ideas":[{"con":"<key>","title":"<2-5 words in ${LANGN[o.lang]}>","desc":"<one short sentence in ${LANGN[o.lang]} for a child>","features":["<2-4 short design features in ${LANGN[o.lang]}>"],"prompt":"<English, 25-45 words: exactly what the photo shows — the object, its pose/shape, parts, layers, engraved details, how it is built from this construction>"}]}
+Titles are short, natural and precise (e.g. "Elephant night light", "Layered elephant on a stand") — never silly mixes of two animals or impossible features; features are real plywood details (layers, engraving, slots, moving parts), never paint, plastic or electronics except an LED in a night light.
 Exactly 10 ideas. Every idea must be a clearly different design (not the same picture with another colour or angle). Keep the child's object in every idea.`;
     let task;
     if(o.level === "dir") task = `The child wrote: "${o.q}". Give 10 DIFFERENT directions — 10 different constructions (all different "con" values), the most interesting and fitting ones for this object first.`;
@@ -128,7 +129,8 @@ Exactly 10 ideas. Every idea must be a clearly different design (not the same pi
     for(const [i, x] of r.ideas.entries()){
       x.id = (await sha(key + ":" + i + ":" + x.prompt)).slice(0, 24);
       const seed = parseInt(x.id.slice(0, 7), 16);
-      await store.run("INSERT OR IGNORE INTO design_img(id, prompt, seed, at) VALUES(?,?,?,?)", x.id, `${x.prompt} Construction: ${CONS[x.con]}. ${STYLE}`, seed, now);
+      x.pic = `${x.prompt} Construction: ${CONS[x.con]}. ${STYLE}`;            /* the whole picture prompt: the site may draw it elsewhere when we are busy */
+      await store.run("INSERT OR IGNORE INTO design_img(id, prompt, seed, at) VALUES(?,?,?,?)", x.id, x.pic, seed, now);
       x.img = "/api/design/img/" + x.id;
     }
     const out = {object:r.object, level, ideas:r.ideas.map(({prompt, ...x}) => Object.assign(x, {prompt}))};
