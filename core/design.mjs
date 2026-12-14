@@ -54,6 +54,7 @@ export function makeDesign({store, blobs, env, cors, log = console.log}){
     await store.run("CREATE TABLE IF NOT EXISTS design_ideas(k TEXT PRIMARY KEY, j TEXT, at INTEGER)");
     await store.run("CREATE TABLE IF NOT EXISTS design_img(id TEXT PRIMARY KEY, prompt TEXT, seed INTEGER, h TEXT DEFAULT '', at INTEGER)");
     await store.run("CREATE TABLE IF NOT EXISTS design_use(k TEXT PRIMARY KEY, n INTEGER)");
+    await store.run("CREATE TABLE IF NOT EXISTS design_kb(sig TEXT PRIMARY KEY, principle TEXT, n INTEGER, at INTEGER)");   /* the workshop's engineering memory */
   })());
   const json = (req, o, status = 200, cache) => new Response(JSON.stringify(o), {status, headers:Object.assign({"content-type":"application/json; charset=utf-8", "cache-control":cache || "no-store"}, cors(req))});
   const fail = (req, code, status = 400) => json(req, {error:code}, status);
@@ -69,21 +70,36 @@ export function makeDesign({store, blobs, env, cors, log = console.log}){
   }
   const who = async req => (await sha("ip:" + (req.headers.get("cf-connecting-ip") || "?") + ":" + day())).slice(0, 16);
 
-  /* ---------- the designer's thinking: one text call → ten concepts ---------- */
-  function brief(o){
-    const cons = Object.entries(CONS).map(([k, v]) => `${k}: ${v}`).join("\n");
-    const sys = `You are the lead industrial designer of Karlo Workshop (Tampere): children design wooden things that are laser cut from 3 mm birch plywood and assembled in a 2-hour class.
-You think like a professional product designer: every concept is a REAL, buildable plywood product, clearly recognisable as what the child asked for, never abstract.
-Constructions the workshop can make (use the key in "con"):
-${cons}
-Answer ONLY with JSON: {"object":"<what the child wants, in English, 1-4 words>","ideas":[{"con":"<key>","title":"<2-5 words in ${LANGN[o.lang]}>","desc":"<one short sentence in ${LANGN[o.lang]} for a child>","features":["<2-4 short design features in ${LANGN[o.lang]}>"],"prompt":"<English, 25-45 words: exactly what the photo shows — the object, its pose/shape, parts, layers, engraved details, how it is built from this construction>"}]}
-Titles are short, natural and precise (e.g. "Elephant night light", "Layered elephant on a stand") — never silly mixes of two animals or impossible features; features are real plywood details (layers, engraving, slots, moving parts), never paint, plastic or electronics except an LED in a night light.
-Exactly 10 ideas. Every idea must be a clearly different design (not the same picture with another colour or angle). Keep the child's object in every idea.`;
-    let task;
-    if(o.level === "dir") task = `The child wrote: "${o.q}". Give 10 DIFFERENT directions — 10 different constructions (all different "con" values), the most interesting and fitting ones for this object first.`;
-    else if(o.level === "var") task = `The child wrote: "${o.q}" and chose the direction "${o.dir.title}" (construction "${o.dir.con}": ${o.dir.desc}). Give 10 different versions of THIS direction: all with con "${o.dir.con}", the same object, but different poses, shapes, styles, decorations, sizes and details. Page ${o.page + 1}: avoid these already shown: ${(o.seen || []).join("; ") || "none"}.`;
-    else task = `The child wrote: "${o.q}" and chose this design: "${o.base.title}" — ${o.base.desc} (construction "${o.base.con}", picture: ${o.base.prompt}). Give 10 refinements of THIS design: keep its main idea, object and construction "${o.base.con}", change only the form, proportions, decorative elements, construction details or style a little in each. Page ${o.page + 1}. Already shown: ${(o.seen || []).join("; ") || "none"}.`;
-    return [{role:"system", content:sys}, {role:"user", content:task}];
+  /* ---------- the designer THINKS FIRST (owner, Dec 2026: «invent ways to make it, then draw») ----------
+     1. an engineering call: ten concepts, each with its own construction principle — how the volume is made from flat 3 mm parts,
+        the joints, the parts, moving parts, the function, the look — plus a child's title / explanation in the visitor's language;
+     2. a diversity check here, in code: two concepts whose principle + volume words overlap too much count as one; the missing
+        ones are asked for again «with principles different from all of these» (up to two more calls), before any picture exists;
+     3. only then a picture per concept, its prompt BUILT from that engineering description (the image model gets the construction
+        as mandatory context, it does not invent it);
+     4. the knowledge base design_kb remembers every principle used; the most used ones are named in the next brief so that most
+        new concepts invent something else. */
+  const SYS = lang => `You are the chief product designer and mechanical engineer of Karlo Workshop (Tampere). Children design things that are laser cut from FLAT 3 mm birch plywood sheets (300x300 mm) and assembled by hand in a 2-hour class: laser cutting, laser engraving, slot joints, finger/tab joints, stacked layers aligned on toothpick dowels, frames, segments, crossed profiles, ribs on a spine, hinges made of plywood, axles made of plywood strips. There are NO solid, turned, carved or moulded parts, no cylinders, no paint, no plastic, no electronics except an LED in a lamp. A round or complex shape is always built from many flat plywood pieces.
+You THINK before you draw: for each concept you first invent the CONSTRUCTION — how the 3D volume is created from flat parts, how the parts join, how many parts and where, how it is assembled, what it does — and check that it can really be cut from 3 mm plywood and assembled by a child.
+Different concepts must differ in their ARCHITECTURE (way of making volume, joint principle, body form, number and arrangement of parts, assembly, function, geometry of components). A different colour, stand, engraving or decoration is NOT a different concept. Ten versions of one silhouette with different overlays are forbidden.
+Inspiration (not a closed list — invent your own): frame/skeleton, crossed profiles, segments, stacked layers, flat parts assembled into a volume, moving parts, interlocking slots, ribs on a spine (sliceform), shell of facets, combined constructions, mechanisms with plywood axles, boxes, lamps, puzzles, wall reliefs.
+Every concept must be clearly recognisable as the child's object.
+Write "title", "desc", "how" and "features" in ${LANGN[lang]} for a child (short, natural, correct language); every other field in English.
+Answer ONLY with JSON: {"object":"<English, 1-4 words>","ideas":[{"principle":"<construction principle, 3-8 words>","volume":"<how the 3D shape is made from flat parts>","joints":"<how the parts connect>","parts":"<main parts with counts>","moving":"<moving part, or none>","function":"<toy, decoration, lamp, box, holder…>","look":"<what the finished object looks like: pose, proportions, characteristic details, 15-30 words>","nearest":"<the closest workshop model: ${Object.keys(CONS).join("|")}>","title":"<2-5 words>","desc":"<one sentence>","how":"<one sentence: how it is made>","features":["<2-3 short features>"]}]}`;
+  const STOP = new Set("a an the of from and or with on in to into by for each its it is are as at that this two three four five six many several flat plywood parts part 3mm mm made volume shape body figure object create build built using together assemble assembled form piece pieces elephant animal".split(" "));
+  const words = s => new Set(String(s || "").toLowerCase().split(/[^a-z]+/).filter(w => w.length > 2 && !STOP.has(w)).map(w => w.replace(/(ing|ed|es|s)$/, "")));
+  const jac = (a, b) => { let n = 0; a.forEach(w => { if(b.has(w)) n++; }); return n / Math.max(1, Math.min(a.size, b.size)); };
+  /* two concepts are «the same» when their principles share most words, or share some and make the volume the same way */
+  const sigOf = (x, level) => level === "dir" ? {p:words(x.principle), v:words(x.volume)} : {p:words(x.look + " " + x.parts + " " + x.moving), v:new Set()};
+  const same = (a, b, level) => level === "dir" ? jac(a.p, b.p) >= .6 || (jac(a.p, b.p) >= .34 && jac(a.v, b.v) >= .6) : jac(a.p, b.p) >= .75;
+  function clean(x, keep){
+    if(!x || typeof x !== "object") return null;
+    const e = {principle:clip(x.principle, 90), volume:clip(x.volume, 200), joints:clip(x.joints, 160), parts:clip(x.parts, 200), moving:clip(x.moving, 100),
+      function:clip(x.function, 60), look:clip(x.look, 260)};
+    if(keep) Object.assign(e, {principle:keep.principle, volume:keep.volume || e.volume});
+    let con = clip(x.nearest, 12).toLowerCase(); if(keep) con = keep.con; if(!CONS[con]) con = "layers";
+    const title = clip(x.title, 60); if(!title || !e.principle || !e.look) return null;
+    return {con, title, desc:clip(x.desc, 200), how:clip(x.how, 220), features:(Array.isArray(x.features) ? x.features : []).map(f => clip(f, 60)).filter(Boolean).slice(0, 3), eng:e};
   }
   function parse(txt){
     if(txt && typeof txt === "object") return txt;
@@ -93,55 +109,71 @@ Exactly 10 ideas. Every idea must be a clearly different design (not the same pi
   }
   let why = "", used = "";
   const bad = new Set();
-  async function think(o){
+  async function ask(messages){
     const list = (env.DESIGN_TXT_MODEL ? [env.DESIGN_TXT_MODEL] : []).concat(TXT_MODELS).filter(m => !bad.has(m));
-    let r = null, err = null;
+    let err = null;
     for(const m of list){
-      try{ r = await env.AI.run(m, {messages:brief(o), max_tokens:2600, temperature:o.level === "dir" ? .7 : .9}); used = m; break; }
+      try{ const r = await env.AI.run(m, {messages, max_tokens:4000, temperature:.85}); used = m; return parse(r && (r.response !== undefined ? r.response : r)); }
       catch(e){ err = e; if(/not allowed|5018|5007|No such model|not found/i.test(String(e && e.message))) bad.add(m); else throw e; }
     }
-    if(!r) throw err || new Error("no text model");
-    const j = parse(r && (r.response !== undefined ? r.response : r));
-    if(!j || !Array.isArray(j.ideas)){ why = "parse: " + clip(JSON.stringify(r), 300); return null; }
-    const seenCon = new Set(), out = [];
-    for(const x of j.ideas){
-      let con = clip(x && x.con, 12).toLowerCase(); if(o.level !== "dir") con = (o.dir || o.base).con; else if(!CONS[con]) con = "";
-      if(!con || (o.level === "dir" && seenCon.has(con))) continue;
-      const title = clip(x.title, 60), prompt = clip(x.prompt, 400); if(!title || !prompt) continue;
-      seenCon.add(con);
-      out.push({con, title, desc:clip(x.desc, 200), features:(Array.isArray(x.features) ? x.features : []).map(f => clip(f, 60)).filter(Boolean).slice(0, 4), prompt});
-      if(out.length === 10) break;
-    }
-    if(out.length < 4) why = "few: " + out.length + " of " + j.ideas.length;
-    return out.length >= 4 ? {object:clip(j.object, 40) || o.q, ideas:out} : null;
+    throw err || new Error("no text model");
   }
+  const brief = x => `${x.title} — principle: ${x.eng.principle}; volume: ${x.eng.volume}; joints: ${x.eng.joints}; parts: ${x.eng.parts}; moving: ${x.eng.moving}; look: ${x.eng.look}`;
+  async function think(o, kb){
+    const keep = o.level === "dir" ? null : {con:(o.dir || o.base).con, principle:(o.dir || o.base).eng.principle, volume:(o.dir || o.base).eng.volume};
+    let task;
+    if(o.level === "dir") task = `The child wrote: "${o.q}". Invent 10 concepts with 10 DIFFERENT construction principles for this object.`
+      + (kb.length ? ` The workshop has already used these principles often: ${kb.join("; ")}. At least 6 of your 10 must use principles that are NOT in this list.` : "");
+    else if(o.level === "var") task = `The child wrote: "${o.q}" and chose this construction: ${brief(o.dir)}. Invent 10 versions that ALL keep this construction principle ("${keep.principle}") but differ in body form, proportions, pose, number and arrangement of parts, geometry of components, moving parts or function (decoration alone does not count).`
+      + (o.seen.length ? ` Already shown, do not repeat: ${o.seen.join("; ")}.` : "");
+    else task = `The child wrote: "${o.q}" and chose this design: ${brief(o.base)}. Invent 10 refinements of THIS design: keep its idea and its principle ("${keep.principle}"); in each change something real — form, proportions, a component's geometry, a joint, a moving part or the style.`
+      + (o.seen.length ? ` Already shown, do not repeat: ${o.seen.join("; ")}.` : "");
+    const out = [], sigs = [];
+    const take = list => { for(const raw of list || []){ const x = clean(raw, keep); if(!x) continue; const sg = sigOf(x.eng, o.level);
+      if(sigs.some(t => same(t, sg, o.level))) continue; sigs.push(sg); out.push(x); if(out.length === 10) break; } };
+    let j = await ask([{role:"system", content:SYS(o.lang)}, {role:"user", content:task}]);
+    take(j && j.ideas); const object = clip(j && j.object, 40) || o.q;
+    for(let k = 0; k < 2 && out.length < 10; k++){          /* too similar or too few: ask for the missing ones, different from all chosen */
+      const need = 10 - out.length;
+      j = await ask([{role:"system", content:SYS(o.lang)}, {role:"user", content:task + ` These ${out.length} are already chosen: ${out.map(x => x.eng.principle + " (" + x.eng.volume + ")").join("; ")}. Invent ${need} MORE concepts whose ${o.level === "dir" ? "construction principle and way of making volume" : "form, parts and geometry"} differ from every one of them. Return exactly ${need} ideas.`}]);
+      take(j && j.ideas);
+    }
+    if(out.length < 6){ why = "few: " + out.length; return null; }
+    return {object, ideas:out};
+  }
+  const picOf = (object, x) => clip(`A ${object}: ${x.eng.look}. Built as ${x.eng.principle}: ${x.eng.volume}. Parts: ${x.eng.parts}. Joints: ${x.eng.joints}.`
+    + (x.eng.moving && !/^none/i.test(x.eng.moving) ? ` Moving part: ${x.eng.moving}.` : "") + ` Function: ${x.eng.function}.`, 1100) + " " + STYLE;
 
   async function ideas(req){
     const b = await req.json().catch(() => ({}));
     const q = clip(b.q, 80), lang = LANGN[b.lang] ? b.lang : "en", level = ["dir", "var", "ref"].includes(b.level) ? b.level : "dir";
     const page = Math.max(0, Math.min(50, (b.page | 0)));
     if(q.length < 2) return fail(req, "short");
-    const pick = x => x && typeof x === "object" && CONS[clip(x.con, 12)] ? {con:clip(x.con, 12), title:clip(x.title, 60), desc:clip(x.desc, 200), prompt:clip(x.prompt, 400)} : null;
+    const pick = x => { if(!x || typeof x !== "object" || !CONS[clip(x.con, 12)] || !x.eng) return null;
+      const e = x.eng, c = {principle:clip(e.principle, 90), volume:clip(e.volume, 200), joints:clip(e.joints, 160), parts:clip(e.parts, 200), moving:clip(e.moving, 100), function:clip(e.function, 60), look:clip(e.look, 260)};
+      return c.principle ? {con:clip(x.con, 12), title:clip(x.title, 60), eng:c} : null; };
     const dir = level === "var" ? pick(b.dir) : null, base = level === "ref" ? pick(b.base) : null;
     if((level === "var" && !dir) || (level === "ref" && !base)) return fail(req, "no-base");
     const seen = (Array.isArray(b.seen) ? b.seen : []).map(s => clip(s, 60)).filter(Boolean).slice(-40);
-    const key = (await sha(JSON.stringify(["v4", q.toLowerCase(), lang, level, dir && [dir.con, dir.title], base && [base.con, base.title, base.prompt], page]))).slice(0, 32);
+    const key = (await sha(JSON.stringify(["v5", q.toLowerCase(), lang, level, dir, base, page]))).slice(0, 32);
     const hit = await store.first("SELECT j FROM design_ideas WHERE k=?", key);
     if(hit) return json(req, JSON.parse(hit.j));
     if(!env.AI) return fail(req, "no-ai", 503);
     if(!(await spend("txt", TXT_DAY))) return fail(req, "busy", 429);
+    const kb = level === "dir" ? (await store.all("SELECT principle FROM design_kb ORDER BY n DESC LIMIT 12")).map(r => r.principle) : [];
     let r = null;
-    for(let i = 0; i < 2 && !r; i++){ try{ r = await think({q, lang, level, dir, base, page, seen}); }catch(e){ why = "run: " + clip(e && e.message, 200); log("design think", why); } }
+    for(let i = 0; i < 2 && !r; i++){ try{ r = await think({q, lang, level, dir, base, page, seen}, kb); }catch(e){ why = "run: " + clip(e && e.message, 200); log("design think", why); } }
     if(!r) return json(req, {error:"think", why}, 502);
     const now = Date.now();
     for(const [i, x] of r.ideas.entries()){
-      x.id = (await sha(key + ":" + i + ":" + x.prompt)).slice(0, 24);
-      const seed = parseInt(x.id.slice(0, 7), 16);
-      x.pic = `${x.prompt} Construction: ${CONS[x.con]}. ${STYLE}`;            /* the whole picture prompt: the site may draw it elsewhere when we are busy */
-      await store.run("INSERT OR IGNORE INTO design_img(id, prompt, seed, at) VALUES(?,?,?,?)", x.id, x.pic, seed, now);
+      x.id = (await sha(key + ":" + i + ":" + JSON.stringify(x.eng))).slice(0, 24);
+      x.pic = picOf(r.object, x);                       /* the whole picture prompt: the site may draw it elsewhere when we are busy */
+      await store.run("INSERT OR IGNORE INTO design_img(id, prompt, seed, at) VALUES(?,?,?,?)", x.id, x.pic, parseInt(x.id.slice(0, 7), 16), now);
       x.img = "/api/design/img/" + x.id;
+      if(level === "dir"){ const sg = [...words(x.eng.principle)].sort().join(" ");
+        if(sg) await store.run("INSERT INTO design_kb(sig, principle, n, at) VALUES(?,?,1,?) ON CONFLICT(sig) DO UPDATE SET n=n+1, at=excluded.at", sg, x.eng.principle, now); }
     }
-    const out = {object:r.object, level, ideas:r.ideas.map(({prompt, ...x}) => Object.assign(x, {prompt}))};
+    const out = {object:r.object, level, ideas:r.ideas};
     await store.run("INSERT OR REPLACE INTO design_ideas(k, j, at) VALUES(?,?,?)", key, JSON.stringify(out), now);
     return json(req, out);
   }

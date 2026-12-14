@@ -82,3 +82,34 @@
 .ds-dir:focus-visible,.ds-like:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
 .ds-like{align-self:flex-start;min-height:40px;margin-top:6px;padding:0 14px;border-radius:999px;border:1px solid var(--gold);background:none;color:var(--gold);font:600 13px/1 var(--fb);cursor:pointer}
 .ds-like:hover{background:rgba(212,170,90,.12)}
+/* Karlo's AI designer: title, path with «Back», concept captions, «Create my own», the idea card above the editor */
+.ds-hd{margin:0 0 14px}
+.ds-t{margin:0;font:500 clamp(28px,6vw,44px)/1.05 var(--fd);color:#fbefd6}
+.ds-s{margin:6px 0 0;color:var(--mut);font-size:15px;line-height:1.45;max-width:46ch}
+.ds-path{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 10px}
+.ds-path ol{display:flex;flex-wrap:wrap;gap:4px 0;margin:0;padding:0;list-style:none;color:var(--mut);font-size:13px}
+.ds-path li+li::before{content:"›";margin:0 8px;color:rgba(236,214,170,.45)}
+.ds-path li.on{color:var(--gold);font-weight:600}
+.ds-back{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid rgba(236,214,170,.35);background:none;color:#ecd6aa;font:600 14px/1 var(--fb);cursor:pointer}
+.ds-back[hidden]{display:none}
+.ds-back:focus-visible,.ds-make:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.ds-slide.ds-ai .ds-ph{aspect-ratio:1/1}
+.ds-feat{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 0;padding:0;list-style:none}
+.ds-feat li{padding:4px 10px;border-radius:999px;background:rgba(236,214,170,.1);color:#ecd6aa;font-size:12px}
+.ds-make{min-height:48px;border-color:var(--gold);color:var(--gold)}
+.ds-make[hidden]{display:none}
+#ss.ai-wait .ds-msg{color:var(--gold)}
+#ss.ai-wait .ds-msg::after{content:"";display:inline-block;width:1em;margin-left:4px;animation:dsDots 1.2s steps(4) infinite;overflow:hidden;vertical-align:bottom;white-space:nowrap}
+@keyframes dsDots{0%{content:""}25%{content:"·"}50%{content:"··"}75%{content:"···"}}
+.ds-idea{display:flex;gap:14px;align-items:center;margin:0 0 14px;padding:12px;border-radius:18px;border:1px solid rgba(236,214,170,.22);background:rgba(255,255,255,.03)}
+.ds-idea img{width:92px;height:92px;flex:none;border-radius:12px;object-fit:cover}
+.ds-idea div{display:flex;flex-direction:column;gap:3px;min-width:0}
+.ds-idea small{color:var(--gold);font:700 11px/1 var(--fb);letter-spacing:.16em;text-transform:uppercase}
+.ds-idea b{font:500 20px/1.15 var(--fd);color:#fbefd6}
+.ds-idea span{color:var(--mut);font-size:13px;line-height:1.4}
+.ds-idea em{color:rgba(236,214,170,.6);font-size:12px;font-style:normal}
+@media(prefers-reduced-motion:reduce){#ss.ai-wait .ds-msg::after{animation:none;content:"…"}}
+.ds-slide.ds-ai figcaption{display:flex;flex-direction:column;gap:3px}
+.ds-slide.ds-ai figcaption b{white-space:normal}
+.ds-slide.ds-ai figcaption span{white-space:normal}
+@media(max-width:700px){.ds-slide.ds-ai .ds-ph{aspect-ratio:5/4}.ds-feat li:nth-child(n+3){display:none}}
