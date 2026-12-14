@@ -10,7 +10,8 @@
    DESIGN_IMG_IP); over the limit the answer is 429 «busy» and the site falls back to its own renders. */
 import {sha} from "./app.mjs";
 
-const TXT_MODEL0 = "@cf/google/gemma-3-12b-it";            /* good in ru / fi / uk; DESIGN_TXT_MODEL may name another */
+/* the best multilingual model this account may use first; one that refuses is skipped (DESIGN_TXT_MODEL puts another in front) */
+const TXT_MODELS = ["@cf/meta/llama-4-scout-17b-16e-instruct", "@cf/mistralai/mistral-small-3.1-24b-instruct", "@cf/meta/llama-3.3-70b-instruct-fp8-fast", "@cf/meta/llama-3.1-8b-instruct-fast"];
 const IMG_MODEL = "@cf/black-forest-labs/flux-1-schnell";
 /* the constructions the workshop really makes (3 mm birch, laser) — the model must pick one of these for each concept */
 export const CONS = {
@@ -90,9 +91,16 @@ Exactly 10 ideas. Every idea must be a clearly different design (not the same pi
     if(a < 0 || b <= a) return null;
     try{ return JSON.parse(s.slice(a, b + 1)); }catch(e){ return null; }
   }
-  let why = "";
+  let why = "", used = "";
+  const bad = new Set();
   async function think(o){
-    const r = await env.AI.run(env.DESIGN_TXT_MODEL || TXT_MODEL0, {messages:brief(o), max_tokens:2600, temperature:o.level === "dir" ? .7 : .9});
+    const list = (env.DESIGN_TXT_MODEL ? [env.DESIGN_TXT_MODEL] : []).concat(TXT_MODELS).filter(m => !bad.has(m));
+    let r = null, err = null;
+    for(const m of list){
+      try{ r = await env.AI.run(m, {messages:brief(o), max_tokens:2600, temperature:o.level === "dir" ? .7 : .9}); used = m; break; }
+      catch(e){ err = e; if(/not allowed|5018|5007|No such model|not found/i.test(String(e && e.message))) bad.add(m); else throw e; }
+    }
+    if(!r) throw err || new Error("no text model");
     const j = parse(r && (r.response !== undefined ? r.response : r));
     if(!j || !Array.isArray(j.ideas)){ why = "parse: " + clip(JSON.stringify(r), 300); return null; }
     const seenCon = new Set(), out = [];
@@ -117,7 +125,7 @@ Exactly 10 ideas. Every idea must be a clearly different design (not the same pi
     const dir = level === "var" ? pick(b.dir) : null, base = level === "ref" ? pick(b.base) : null;
     if((level === "var" && !dir) || (level === "ref" && !base)) return fail(req, "no-base");
     const seen = (Array.isArray(b.seen) ? b.seen : []).map(s => clip(s, 60)).filter(Boolean).slice(-40);
-    const key = (await sha(JSON.stringify(["v3", q.toLowerCase(), lang, level, dir && [dir.con, dir.title], base && [base.con, base.title, base.prompt], page]))).slice(0, 32);
+    const key = (await sha(JSON.stringify(["v4", q.toLowerCase(), lang, level, dir && [dir.con, dir.title], base && [base.con, base.title, base.prompt], page]))).slice(0, 32);
     const hit = await store.first("SELECT j FROM design_ideas WHERE k=?", key);
     if(hit) return json(req, JSON.parse(hit.j));
     if(!env.AI) return fail(req, "no-ai", 503);
@@ -161,7 +169,7 @@ Exactly 10 ideas. Every idea must be a clearly different design (not the same pi
     if(path === "/api/design/ideas" && req.method === "POST") return ideas(req);
     const im = /^\/api\/design\/img\/([0-9a-f]{24})$/.exec(path);
     if(im && req.method === "GET") return image(req, im[1]);
-    if(path === "/api/design/health") return json(req, {ai:!!env.AI, day:day()});
+    if(path === "/api/design/health") return json(req, {ai:!!env.AI, day:day(), text:used || null});
     return fail(req, "not-found", 404);
   }
   return {handle};
