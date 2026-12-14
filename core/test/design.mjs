@@ -30,7 +30,7 @@ const freeFetch = async (url, o) => { freeCalls++; const m = JSON.parse(o.body).
   const one = i => ({method:"arch " + i, title:(ru ? "Лодка " : "Boat ") + i, desc:ru ? "лодка" : "a boat", how:ru ? "вырезаем борта и вставляем в пазы" : "cut sides, slot them", features:["sail"], principle:"ribs on a keel", volume:"ribs " + i,
     joints:i === 3 ? "glued" : "slots", parts:"12 parts", moving:"none", function:"toy", nearest:"ribs", scene:"table", picture:"A sailing boat with a tall sail, plywood ribs " + i});
   return new Response(JSON.stringify({choices:[{message:{content:JSON.stringify(Object.assign(dir ? {brief:{object:"sailing boat", request_en:"a sailing boat", kind:"vehicle", features:["tall sail"], must_show:["hull", "sail"], purpose:"toy"}} : {}, {ideas:[...Array(11)].map((_, i) => one(i))}))}}]}), {headers:{"content-type":"application/json"}}); };
-const D = makeDesign({store, blobs, env:{AI, DESIGN_IMG_DAY:"8", DESIGN_IMG_IP:"7", DESIGN_TXT_DAY:"5"}, cors:() => ({}), log:() => {}, freeFetch});
+const D = makeDesign({store, blobs, env:{AI, DESIGN_IMG_DAY:"8", DESIGN_IMG_IP:"7", DESIGN_TXT_DAY:"5", DESIGN_FREE:"server"}, cors:() => ({}), log:() => {}, freeFetch});
 const call = (path, body, accept) => D.handle(new Request("https://x" + path, body ? {method:"POST", body:JSON.stringify(body), headers:accept ? {accept} : {}} : {}), path);
 const lines = async r => (await r.text()).trim().split("\n").map(l => JSON.parse(l));
 
@@ -87,8 +87,17 @@ ok(fi.length === 10 && !fi.some(x => /glued/.test(x.eng.joints)) && fi.every(x =
 const Doff = makeDesign({store, blobs, env:{AI, DESIGN_TXT_DAY:"5", DESIGN_FREE:"off"}, cors:() => ({}), log:() => {}, freeFetch});
 r = await Doff.handle(new Request("https://x/api/design/ideas", {method:"POST", body:JSON.stringify({q:"one more", lang:"en", level:"dir"})}), "/api/design/ideas");
 ok(r.status === 429, "without the reserve the daily concept limit answers «busy»");
-const Dnoai = makeDesign({store:{run:store.run, all:store.all, first:store.first}, blobs, env:{}, cors:() => ({}), log:() => {}, freeFetch});
+const Dnoai = makeDesign({store:{run:store.run, all:store.all, first:store.first}, blobs, env:{DESIGN_FREE:"server"}, cors:() => ({}), log:() => {}, freeFetch});
 L = await lines(await Dnoai.handle(new Request("https://x/api/design/ideas", {method:"POST", body:JSON.stringify({q:"boat two", lang:"en", level:"dir"})}), "/api/design/ideas"));
 ok(L.filter(l => l.t === "idea").length === 10, "no Workers AI at all: the reserve still gives ten ideas");
+/* the browser path: the core gives its prompt, the visitor's browser asks the free service, the core checks the answer */
+const Dbr = makeDesign({store, blobs, env:{AI, DESIGN_TXT_DAY:"5"}, cors:() => ({}), log:() => {}, freeFetch:async () => { throw new Error("the core must not call it"); }});
+const ask2 = b => Dbr.handle(new Request("https://x/api/design/ideas", {method:"POST", body:JSON.stringify(b)}), "/api/design/ideas");
+r = await ask2({q:"ракета", lang:"ru", level:"dir"}); ok(r.status === 429, "the core alone: over the limit it says «busy» (the browser takes over)");
+const pr = await (await ask2({q:"ракета", lang:"ru", level:"dir", mode:"prompt"})).json();
+ok(/TEN different/.test(pr.sys) && /"brief"/.test(pr.sys) && /ракета/.test(pr.user), "mode:prompt gives the browser our KARLO prompt");
+const ans = JSON.parse((await (await freeFetch("u", {body:JSON.stringify({messages:[{content:pr.sys}, {content:pr.user}]})})).json()).choices[0].message.content);
+L = await lines(await ask2({q:"ракета", lang:"ru", level:"dir", free:ans}));
+ok(L.filter(l => l.t === "idea").length === 10 && L.at(-1).t === "done" && L.at(-1).model === "free:browser", "the browser's answer is checked and stored by the core");
 ok(Object.keys(METHODS).length >= 15, "a general menu of architectures, no object templates");
 console.log(fails ? `\n${fails} failed` : "\nall design tests passed"); process.exit(fails ? 1 : 0);

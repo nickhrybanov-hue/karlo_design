@@ -118,9 +118,10 @@ async function aiLoad(my, r){
   msg.textContent = tx("think"); host.classList.add("ai-wait");
   t.ideas = Array(10).fill(null); aiShow(my, true);
   let got = 0, err = "", done = false;
-  try{
+  const body = {q:A.q, lang:A.lang, level:t.level, dir:t.dir, base:t.base, brief:A.brief, page:t.page, seen:t.seen};
+  const pull = async extra => { try{
     const res = await fetch(CORE + "/api/design/ideas", {method:"POST", headers:{"content-type":"application/json", accept:"application/x-ndjson"}, signal:AbortSignal.timeout(100000),
-      body:JSON.stringify({q:A.q, lang:A.lang, level:t.level, dir:t.dir, base:t.base, brief:A.brief, page:t.page, seen:t.seen})});
+      body:JSON.stringify(Object.assign({}, body, extra))});
     if(!res.ok){ err = res.status === 429 ? "busy" : "aierr"; }
     else if(/json/.test(res.headers.get("content-type") || "") && !/ndjson/.test(res.headers.get("content-type"))){     /* an older core: one JSON */
       const j = await res.json().catch(() => null);
@@ -136,13 +137,20 @@ async function aiLoad(my, r){
           if(o.t === "brief"){ if(t.level === "dir") A.brief = o.brief; }
           else if(o.t === "idea" && o.i >= 0 && o.i < 10){ t.ideas[o.i] = o.idea; got++; if(got === 1) msg.textContent = tx("think2"); aiFill(o.i, my); }
           else if(o.t === "done") done = true;
-          else if(o.t === "error") err = "aierr";
+          else if(o.t === "error") err = o.error === "busy" ? "busy" : "aierr";
         }
         if(end) break;
       }
       if(!done && !err) err = "aierr";
     }
-  }catch(e){ err = "aierr"; }
+  }catch(e){ err = "aierr"; } };
+  await pull({});
+  /* Karlo's own AI has spent today's free allowance: the reserve brain — this browser asks a free AI with Karlo's prompt,
+     the workshop server checks every idea (no glue, metal, paint…) and remembers them */
+  if(got === 0 && err === "busy" && my === run){
+    err = ""; done = false;
+    try{ const ans = await freeBrain(body, () => my === run); if(my !== run) return true; await pull({free:ans}); }catch(e){ err = "busy"; }
+  }
   host.classList.remove("ai-wait");
   if(my !== run) return true;
   if(got < 3){
@@ -156,6 +164,22 @@ async function aiLoad(my, r){
   msg.textContent = err ? tx("aipart") : "";
   if(t.ideas.length !== 10) aiShow(my, !!err);       /* drop the slots whose inventor gave up */
   return true;
+}
+async function freeBrain(body, alive){
+  const p = await (await fetch(CORE + "/api/design/ideas", {method:"POST", headers:{"content-type":"application/json", accept:"application/json"}, body:JSON.stringify(Object.assign({}, body, {mode:"prompt"}))})).json();
+  if(!p || !p.sys) throw new Error("no prompt");
+  for(const model of ["openai", "openai", "openai-fast", "openai"]){
+    if(!alive()) throw new Error("gone");
+    const r = await fetch("https://text.pollinations.ai/openai", {method:"POST", headers:{"content-type":"application/json"}, signal:AbortSignal.timeout(95000),
+      body:JSON.stringify({model, messages:[{role:"system", content:p.sys}, {role:"user", content:p.user}], max_tokens:p.max || 7000, temperature:.8,
+        response_format:{type:"json_object"}, private:true, referrer:"karloworld.com", seed:(Math.random() * 1e9) | 0})}).catch(() => null);
+    if(r && r.ok){ const d = await r.json().catch(() => null), m = d && d.choices && d.choices[0] && d.choices[0].message, c = String(m && m.content || "");
+      const a = c.indexOf("{"), b = c.lastIndexOf("}"); if(a >= 0 && b > a){ try{ return JSON.parse(c.slice(a, b + 1)); }catch(e){} } continue; }
+    const tt = r ? await r.text().catch(() => "") : "", w = /retry after (\d+)/i.exec(tt);
+    if(r && /a day/i.test(tt)) break;                        /* this visitor's free replies for today are used up */
+    await new Promise(res => setTimeout(res, Math.min(60, w ? +w[1] + 1 : 5) * 1000));
+  }
+  throw new Error("free brain: no answer");
 }
 function aiChrome(){
   const t = top(), nav = $(".ds-path"); nav.hidden = !A;
@@ -219,8 +243,29 @@ async function aiPaint(i, my){
     try{ const vv = aiVersion(x); if(vv && window.KDR && KDR.ok){ img.src = await KDR.render(vv, {w:800, h:600}); return; } }catch(e){}
     ph.classList.add("fail"); ph.dataset.msg = tx("no3d");
   };
-  if(x.pic) put("https://image.pollinations.ai/prompt/" + encodeURIComponent(x.pic.slice(0, 900)) + "?width=768&height=768&model=flux&nologo=true&seed=" + (parseInt(x.id.slice(0, 6), 16) % 100000));
-  else img.onerror();
+  if(!x.pic){ img.onerror(); return; }
+  /* the free service draws one picture at a time per visitor and says «retry after N s» when busy: queue, wait, try again */
+  ph.classList.add("drawing");
+  const src = await freePic(x.pic, parseInt(x.id.slice(0, 6), 16) % 100000, () => my === run);
+  ph.classList.remove("drawing");
+  if(my !== run) return;
+  if(src){ PIC.set(x.id, {src, weak:false}); put(src, false); } else img.onerror();
+}
+let PQ = Promise.resolve();
+function freePic(prompt, seed, alive){
+  const job = PQ.then(async () => {
+    for(let k = 0; k < 4 && alive(); k++){
+      try{
+        const r = await fetch("https://image.pollinations.ai/prompt/" + encodeURIComponent(prompt.slice(0, 900)) + "?width=768&height=768&model=flux&nologo=true&private=true&seed=" + seed, {signal:AbortSignal.timeout(60000)});
+        if(r.ok && /^image\//.test(r.headers.get("content-type") || "")) return URL.createObjectURL(await r.blob());
+        const t = r.ok ? "" : await r.text().catch(() => ""), w = /retry after (\d+)/i.exec(t);
+        await new Promise(res => setTimeout(res, Math.min(30, w ? +w[1] + 1 : 8) * 1000));
+      }catch(e){ await new Promise(res => setTimeout(res, 3000)); }
+    }
+    return null;
+  });
+  PQ = job.catch(() => null);
+  return job;
 }
 const aiTold = x => { if(CORE && x && x.id) fetch(CORE + "/api/design/pick", {method:"POST", headers:{"content-type":"application/json"}, body:JSON.stringify({id:x.id})}).catch(() => {}); };
 function aiPick(){

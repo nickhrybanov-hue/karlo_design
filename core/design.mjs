@@ -243,13 +243,19 @@ Answer ONLY JSON: {"title":"<2-5 words>","desc":"<one sentence: what it is and w
       `\nConstruction architectures (a menu, not a limit): ${MKEYS.map(k => k + " = " + METHODS[k]).join("; ")}.` +
       (level === "dir" ? "\nFirst understand the child's request (any language): never replace the object with a similar one, keep every characteristic the child wrote." : "") +
       `\nAnswer ONLY JSON: {${level === "dir" ? '"brief":{"object":"<the main object in plain English, 1-4 words>","request_en":"<the whole request in English, every detail kept>","kind":"<one English word>","features":["<every characteristic the child asked for>"],"must_show":["<3-6 visual features that make it recognisable>"],"purpose":"<toy, decoration, lamp, storage, gift…>"},' : ""}"ideas":[<exactly 10 items, ${level === "dir" ? "each with a DIFFERENT construction architecture, the most fitting first" : "all different from each other"}; each item: ${schema.trim().replace(/^\{/, '{"method":"<the construction architecture, English 2-6 words>",')}>]}`; };
-  async function freeRun(q, lang, level, brief, base, seen){
+  function freeUser(q, level, brief, base, seen){
     let user;
     if(level === "dir") user = `Request: "${q}"\nInvent 10 original products for this request.`;
     else user = `${briefText(brief)}\nThe child chose this design: "${base.title}" — principle: ${base.eng.principle}; volume: ${base.eng.volume}; parts: ${base.eng.parts}; joints: ${base.eng.joints}.\n`
       + (level === "var" ? `Make 10 VERSIONS that keep this construction principle; each changes one of: ${AXES.var.join("; ")}.` : `Make 10 REFINEMENTS of this design (keep its idea and principle); each improves one of: ${AXES.ref.join("; ")}.`)
       + (seen.length ? ` Already shown, do not repeat: ${seen.join("; ")}.` : "");
-    const j = await askFree(FREE(lang, level), user, 7000);
+    return user;
+  }
+  /* given = the answer the visitor's browser got from the free service with OUR prompt (the free tier counts per visitor);
+     every idea still goes through the engineer's check here */
+  async function freeRun(q, lang, level, brief, base, seen, given){
+    const j = given || await askFree(FREE(lang, level), freeUser(q, level, brief, base, seen), 7000);
+    if(given) used = "free:browser";
     if(level === "dir"){ const b = j && typeof j.brief === "object" && j.brief ? Object.assign({}, j.brief) : {}; b.methods = (Array.isArray(j && j.ideas) ? j.ideas : []).map(x => ({m:x && x.method, why:""})); brief = await analyse(q, b); }
     const out = [];
     for(const raw of (Array.isArray(j && j.ideas) ? j.ideas : []).slice(0, 12)){
@@ -285,8 +291,14 @@ Answer ONLY JSON: {"title":"<2-5 words>","desc":"<one sentence: what it is and w
       (async () => { await put({t:"brief", brief:c.brief}); for(const [i, x] of c.ideas.entries()) await put({t:"idea", i, idea:x}); await put({t:"done", object:c.object, level, n:c.ideas.length, cached:true}); await finish(); })();
       return streamed();
     }
-    const freeOK = env.DESIGN_FREE !== "off";
-    let viaCF = !!env.AI && await spend("txt", TXT_DAY);
+    /* the reserve brain: the visitor's browser asks the free service (mode:"prompt" gives it our prompt, free:{…} brings
+       the answer back); DESIGN_FREE=server lets the core ask it itself (its shared address is usually over the free limit) */
+    const given = b0.free && typeof b0.free === "object" && !Array.isArray(b0.free) ? b0.free : null, serverFree = env.DESIGN_FREE === "server", freeOK = !!given || serverFree;
+    const briefIn = () => { const p = b0.brief && typeof b0.brief === "object" ? b0.brief : {}, l = f => (Array.isArray(p[f]) ? p[f] : []).map(x => clip(x, 60)).filter(Boolean);
+      return {object:clip(p.object, 40) || q, request_en:clip(p.request_en, 300) || q, kind:kindOf(p.kind), purpose:clip(p.purpose, 40), features:l("features").slice(0, 8), must:l("must").slice(0, 6), methods:[]}; };
+    if(b0.mode === "prompt"){ if(env.DESIGN_FREE === "off") return fail(req, "off", 404);
+      return json(req, {sys:FREE(lang, level), user:freeUser(q, level, level === "dir" ? null : briefIn(), base, seen), max:7000}); }
+    let viaCF = !given && !!env.AI && await spend("txt", TXT_DAY);
     if(!viaCF && !freeOK) return fail(req, env.AI ? "busy" : "no-ai", env.AI ? 429 : 503);
 
     const got = [], now = Date.now();
@@ -305,7 +317,7 @@ Answer ONLY JSON: {"title":"<2-5 words>","desc":"<one sentence: what it is and w
     /* the reserve brain fills every slot still empty (all ten when Workers AI could not think at all) */
     const reserve = async (brief, sentBrief) => {
       let r;
-      try{ r = await freeRun(q, lang, level, brief, base, seen); }
+      try{ r = await freeRun(q, lang, level, brief, base, seen, given); }
       catch(e){ log("design free", clip(e && e.message, 160)); await put({t:"error", error:got.filter(Boolean).length ? "think" : "busy", why:"free: " + clip(e && e.message, 160)}); return finish(); }
       if(!sentBrief) await put({t:"brief", brief:r.brief});
       const b = sentBrief ? brief : r.brief; let k = 0;
@@ -315,17 +327,12 @@ Answer ONLY JSON: {"title":"<2-5 words>","desc":"<one sentence: what it is and w
     };
     const work = (async () => {
       let brief;
-      if(!viaCF){
-        let b0x = null;
-        if(level !== "dir"){ const p = b0.brief && typeof b0.brief === "object" ? b0.brief : {}, l = f => (Array.isArray(p[f]) ? p[f] : []).map(x => clip(x, 60)).filter(Boolean);
-          b0x = {object:clip(p.object, 40) || q, request_en:clip(p.request_en, 300) || q, kind:kindOf(p.kind), purpose:clip(p.purpose, 40), features:l("features").slice(0, 8), must:l("must").slice(0, 6), methods:[]}; }
-        return reserve(b0x, false);
-      }
+      if(!viaCF) return reserve(level === "dir" ? null : briefIn(), false);
       try{
         if(level === "dir") brief = await analyse(q);
         else{ const p = b0.brief && typeof b0.brief === "object" ? b0.brief : {}, l = f => (Array.isArray(p[f]) ? p[f] : []).map(x => clip(x, 60)).filter(Boolean);
           brief = {object:clip(p.object, 40) || q, request_en:clip(p.request_en, 300) || q, kind:kindOf(p.kind), purpose:clip(p.purpose, 40), features:l("features").slice(0, 8), must:l("must").slice(0, 6), methods:[]}; }
-      }catch(e){ log("design analyst", clip(e && e.message, 160)); if(freeOK) return reserve(level === "dir" ? null : brief, false); await put({t:"error", error:"think", why:"analyst: " + clip(e && e.message, 160)}); return finish(); }
+      }catch(e){ log("design analyst", clip(e && e.message, 160)); if(freeOK) return reserve(level === "dir" ? null : brief, false); await put({t:"error", error:"busy", why:"analyst: " + clip(e && e.message, 160)}); return finish(); }
       await put({t:"brief", brief});
       const slots = level === "dir" ? brief.methods.slice(0, 10) : AXES[level].map((m, i) => ({m:AXES[level][(i + page * 3) % 10], seen:seen.join("; ")}));
       await Promise.all(slots.map(async (slot, i) => {         /* ten inventors at once; each answer is sent the moment it is ready */
