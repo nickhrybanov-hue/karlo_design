@@ -5,6 +5,9 @@
 
 /* the old «works on this device» note of the hidden cabinet: replaced by this cabinet */
 #stMode{display:none!important}
+/* the cabinet now sits right under the title: the shortcut is not needed; the search lives below the works */
+#scPill{display:none!important}
+.st-find{padding-top:clamp(10px,2vw,24px)!important}
 /* the way in at the top of the page */
 .sc-pill{display:inline-flex;align-items:center;gap:12px;margin:6px 0 16px;padding:6px 16px 6px 6px;min-height:52px;border-radius:99px;text-decoration:none;color:var(--ww);
   background:linear-gradient(135deg,rgba(47,163,160,.22),rgba(217,164,65,.14));border:1px solid rgba(217,164,65,.45);box-shadow:0 8px 24px rgba(0,0,0,.35);transition:border-color .2s,transform .2s var(--ease)}
