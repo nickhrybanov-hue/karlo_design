@@ -10,7 +10,7 @@
    DESIGN_IMG_IP); over the limit the answer is 429 «busy» and the site falls back to its own renders. */
 import {sha} from "./app.mjs";
 
-const TXT_MODEL = "@cf/meta/llama-3.1-8b-instruct-fast";
+const TXT_MODEL0 = "@cf/google/gemma-3-12b-it";            /* good in ru / fi / uk; DESIGN_TXT_MODEL may name another */
 const IMG_MODEL = "@cf/black-forest-labs/flux-1-schnell";
 /* the constructions the workshop really makes (3 mm birch, laser) — the model must pick one of these for each concept */
 export const CONS = {
@@ -47,7 +47,7 @@ const day = () => new Date().toISOString().slice(0, 10);
 
 export function makeDesign({store, blobs, env, cors, log = console.log}){
   const lim = (k, d) => { const v = +env[k]; return v > 0 ? v : d; };
-  const IMG_DAY = lim("DESIGN_IMG_DAY", 140), TXT_DAY = lim("DESIGN_TXT_DAY", 30), IMG_IP = lim("DESIGN_IMG_IP", 60);
+  const IMG_DAY = lim("DESIGN_IMG_DAY", 110), TXT_DAY = lim("DESIGN_TXT_DAY", 30), IMG_IP = lim("DESIGN_IMG_IP", 60);
   let ready = null;
   const init = () => ready || (ready = (async () => {
     await store.run("CREATE TABLE IF NOT EXISTS design_ideas(k TEXT PRIMARY KEY, j TEXT, at INTEGER)");
@@ -92,7 +92,7 @@ Exactly 10 ideas. Every idea must be a clearly different design (not the same pi
   }
   let why = "";
   async function think(o){
-    const r = await env.AI.run(TXT_MODEL, {messages:brief(o), max_tokens:2600, temperature:o.level === "dir" ? .7 : .9});
+    const r = await env.AI.run(env.DESIGN_TXT_MODEL || TXT_MODEL0, {messages:brief(o), max_tokens:2600, temperature:o.level === "dir" ? .7 : .9});
     const j = parse(r && (r.response !== undefined ? r.response : r));
     if(!j || !Array.isArray(j.ideas)){ why = "parse: " + clip(JSON.stringify(r), 300); return null; }
     const seenCon = new Set(), out = [];
@@ -117,7 +117,7 @@ Exactly 10 ideas. Every idea must be a clearly different design (not the same pi
     const dir = level === "var" ? pick(b.dir) : null, base = level === "ref" ? pick(b.base) : null;
     if((level === "var" && !dir) || (level === "ref" && !base)) return fail(req, "no-base");
     const seen = (Array.isArray(b.seen) ? b.seen : []).map(s => clip(s, 60)).filter(Boolean).slice(-40);
-    const key = (await sha(JSON.stringify(["v2", q.toLowerCase(), lang, level, dir && [dir.con, dir.title], base && [base.con, base.title, base.prompt], page]))).slice(0, 32);
+    const key = (await sha(JSON.stringify(["v3", q.toLowerCase(), lang, level, dir && [dir.con, dir.title], base && [base.con, base.title, base.prompt], page]))).slice(0, 32);
     const hit = await store.first("SELECT j FROM design_ideas WHERE k=?", key);
     if(hit) return json(req, JSON.parse(hit.j));
     if(!env.AI) return fail(req, "no-ai", 503);
