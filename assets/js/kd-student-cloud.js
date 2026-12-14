@@ -1,0 +1,388 @@
+/* Karlo_design — the student's cabinet in the cloud (studio.html «My workshop», box.html): Karlo Core through window.KDC.
+   - KDC not configured (core-config.js empty), ?demo=student, or the core does not answer → nothing changes: the cabinet
+     stays in this browser exactly as before (a tiny note when the core is down).
+   - configured, not signed in → a compact «Sign in / Register» card instead of the cabinet («continue without an account» keeps
+     the old local cabinet for this visit).
+   - signed in → KDStudent.attach(backend, state): profile (name, photo) via KDC.student, works via KDC.works, stars = the core's
+     stars (finished works + the master's stars), so what the master sets shows here. Changes go to an outbox in localStorage
+     first (survives a page change, e.g. box.html → studio.html) and are sent in order; the next page sends what is left.
+   - first sign-in on a device with local works → offer once to move them into the account (the local copy stays).
+   The parent password and the demo payment stay per device (kd-student-parent.js); the work statuses go to the core. */
+(() => {
+"use strict";
+const D = {
+en:{scc_t:"My workshop account",scc_lead:"Sign in and your works and stars are kept in the workshop: the master sees them and lights your stars.",
+  scc_in:"Sign in",scc_join:"Register",scc_first:"Child's first name",scc_last:"Surname",scc_contact:"E-mail or parent's phone",scc_contact_ph:"name@mail.com or +358 40 …",
+  scc_pw:"Password",scc_pw2:"Repeat the password",scc_pw_hint:"At least 6 characters.",
+  scc_consent:"I am the parent (or the student is 15+) and I agree that Karlo_design keeps the name, contact, works and photos for the Workshop cabinet (<a class=\"lnk\" href=\"privacy.html\">privacy</a>).",
+  scc_b_in:"Sign in",scc_b_join:"Create my cabinet",scc_local:"Continue without an account (this device only)",scc_forgot:"Forgot the password? The master sets a new one — write in WhatsApp.",
+  scc_e_first:"Enter the first name.",scc_e_contact:"Enter an e-mail or a phone number.",scc_e_pw:"The password must be at least 6 characters.",scc_e_pw2:"The passwords do not match.",
+  scc_e_consent:"Please tick the consent.",scc_e_exists:"This student already has a cabinet — sign in.",scc_e_bad:"Wrong login or password.",scc_e_net:"No connection. Please try again.",
+  scc_e_many:"Too many attempts. Please wait a minute.",scc_e_any:"Something went wrong. Please try again.",scc_busy:"One moment…",
+  scc_as:"Workshop account",scc_out:"Sign out",scc_sync:"Saving…",scc_synced:"Saved in the workshop",scc_wait:"No connection — will be saved later",
+  scc_signin:"Sign in",scc_only:"Kept on this device only.",scc_down:"The workshop server is not answering — everything is kept on this device for now.",
+  scc_load:"Loading your cabinet…",scc_lerr:"Could not load your cabinet.",scc_retry:"Try again",
+  scc_mv_t:"Move this device's works into your account?",scc_mv_d:"Works on this device: {n}. The profile comes too if the account has none.",scc_mv_yes:"Move",scc_mv_no:"No, thanks",scc_mv_ok:"Moved to your account!"},
+fi:{scc_t:"Oma verstastili",scc_lead:"Kirjaudu, niin työsi ja tähtesi tallentuvat verstaalle: mestari näkee ne ja sytyttää tähtesi.",
+  scc_in:"Kirjaudu",scc_join:"Rekisteröidy",scc_first:"Lapsen etunimi",scc_last:"Sukunimi",scc_contact:"Sähköposti tai huoltajan puhelin",scc_contact_ph:"nimi@mail.com tai +358 40 …",
+  scc_pw:"Salasana",scc_pw2:"Toista salasana",scc_pw_hint:"Vähintään 6 merkkiä.",
+  scc_consent:"Olen huoltaja (tai oppilas on 15+) ja hyväksyn, että Karlo_design säilyttää nimen, yhteystiedon, työt ja kuvat Workshop-kabinettia varten (<a class=\"lnk\" href=\"privacy.html\">tietosuoja</a>).",
+  scc_b_in:"Kirjaudu",scc_b_join:"Luo kabinetti",scc_local:"Jatka ilman tiliä (vain tällä laitteella)",scc_forgot:"Unohtuiko salasana? Mestari asettaa uuden — kirjoita WhatsAppissa.",
+  scc_e_first:"Kirjoita etunimi.",scc_e_contact:"Kirjoita sähköposti tai puhelinnumero.",scc_e_pw:"Salasanassa on oltava vähintään 6 merkkiä.",scc_e_pw2:"Salasanat eivät täsmää.",
+  scc_e_consent:"Hyväksy suostumus.",scc_e_exists:"Oppilaalla on jo kabinetti — kirjaudu sisään.",scc_e_bad:"Väärä tunnus tai salasana.",scc_e_net:"Ei yhteyttä. Yritä uudelleen.",
+  scc_e_many:"Liian monta yritystä. Odota hetki.",scc_e_any:"Jokin meni pieleen. Yritä uudelleen.",scc_busy:"Hetki…",
+  scc_as:"Verstastili",scc_out:"Kirjaudu ulos",scc_sync:"Tallennetaan…",scc_synced:"Tallennettu verstaalle",scc_wait:"Ei yhteyttä — tallennetaan myöhemmin",
+  scc_signin:"Kirjaudu",scc_only:"Tallennetaan vain tälle laitteelle.",scc_down:"Verstaan palvelin ei vastaa — kaikki tallennetaan toistaiseksi tälle laitteelle.",
+  scc_load:"Ladataan kabinettia…",scc_lerr:"Kabinettia ei voitu ladata.",scc_retry:"Yritä uudelleen",
+  scc_mv_t:"Siirretäänkö tämän laitteen työt tilillesi?",scc_mv_d:"Töitä tällä laitteella: {n}. Myös profiili siirtyy, jos tilillä ei ole sitä.",scc_mv_yes:"Siirrä",scc_mv_no:"Ei kiitos",scc_mv_ok:"Siirretty tilillesi!"},
+ru:{scc_t:"Мой аккаунт мастерской",scc_lead:"Войди — и твои работы и звёзды сохранятся в мастерской: мастер их видит и зажигает тебе звёзды.",
+  scc_in:"Войти",scc_join:"Регистрация",scc_first:"Имя ребёнка",scc_last:"Фамилия",scc_contact:"Почта или телефон родителя",scc_contact_ph:"name@mail.com или +358 40 …",
+  scc_pw:"Пароль",scc_pw2:"Повторите пароль",scc_pw_hint:"Не меньше 6 символов.",
+  scc_consent:"Я родитель (или ученику 15+) и согласен(на), что Karlo_design хранит имя, контакт, работы и фото для кабинета Workshop (<a class=\"lnk\" href=\"privacy.html\">конфиденциальность</a>).",
+  scc_b_in:"Войти",scc_b_join:"Создать кабинет",scc_local:"Продолжить без аккаунта (только на этом устройстве)",scc_forgot:"Забыли пароль? Новый поставит мастер — напишите в WhatsApp.",
+  scc_e_first:"Введите имя.",scc_e_contact:"Введите почту или номер телефона.",scc_e_pw:"Пароль — не меньше 6 символов.",scc_e_pw2:"Пароли не совпадают.",
+  scc_e_consent:"Поставьте галочку согласия.",scc_e_exists:"У этого ученика уже есть кабинет — войдите.",scc_e_bad:"Неверный логин или пароль.",scc_e_net:"Нет связи. Попробуйте ещё раз.",
+  scc_e_many:"Слишком много попыток. Подождите минуту.",scc_e_any:"Что-то пошло не так. Попробуйте ещё раз.",scc_busy:"Секунду…",
+  scc_as:"Аккаунт мастерской",scc_out:"Выйти",scc_sync:"Сохраняю…",scc_synced:"Сохранено в мастерской",scc_wait:"Нет связи — сохраню позже",
+  scc_signin:"Войти",scc_only:"Хранится только на этом устройстве.",scc_down:"Сервер мастерской не отвечает — пока всё хранится на этом устройстве.",
+  scc_load:"Загружаю кабинет…",scc_lerr:"Не получилось загрузить кабинет.",scc_retry:"Ещё раз",
+  scc_mv_t:"Перенести работы с этого устройства в аккаунт?",scc_mv_d:"Работ на этом устройстве: {n}. Профиль тоже перенесётся, если в аккаунте его нет.",scc_mv_yes:"Перенести",scc_mv_no:"Нет, спасибо",scc_mv_ok:"Перенесено в аккаунт!"},
+uk:{scc_t:"Мій акаунт майстерні",scc_lead:"Увійди — і твої роботи та зірки збережуться в майстерні: майстер їх бачить і запалює тобі зірки.",
+  scc_in:"Увійти",scc_join:"Реєстрація",scc_first:"Ім'я дитини",scc_last:"Прізвище",scc_contact:"Пошта або телефон батьків",scc_contact_ph:"name@mail.com або +358 40 …",
+  scc_pw:"Пароль",scc_pw2:"Повторіть пароль",scc_pw_hint:"Не менше 6 символів.",
+  scc_consent:"Я батько/мати (або учню 15+) і погоджуюсь, що Karlo_design зберігає ім'я, контакт, роботи й фото для кабінету Workshop (<a class=\"lnk\" href=\"privacy.html\">конфіденційність</a>).",
+  scc_b_in:"Увійти",scc_b_join:"Створити кабінет",scc_local:"Продовжити без акаунта (лише на цьому пристрої)",scc_forgot:"Забули пароль? Новий поставить майстер — напишіть у WhatsApp.",
+  scc_e_first:"Введіть ім'я.",scc_e_contact:"Введіть пошту або номер телефону.",scc_e_pw:"Пароль — не менше 6 символів.",scc_e_pw2:"Паролі не збігаються.",
+  scc_e_consent:"Поставте позначку згоди.",scc_e_exists:"У цього учня вже є кабінет — увійдіть.",scc_e_bad:"Невірний логін або пароль.",scc_e_net:"Немає зв'язку. Спробуйте ще раз.",
+  scc_e_many:"Забагато спроб. Зачекайте хвилину.",scc_e_any:"Щось пішло не так. Спробуйте ще раз.",scc_busy:"Секунду…",
+  scc_as:"Акаунт майстерні",scc_out:"Вийти",scc_sync:"Зберігаю…",scc_synced:"Збережено в майстерні",scc_wait:"Немає зв'язку — збережу пізніше",
+  scc_signin:"Увійти",scc_only:"Зберігається лише на цьому пристрої.",scc_down:"Сервер майстерні не відповідає — поки все зберігається на цьому пристрої.",
+  scc_load:"Завантажую кабінет…",scc_lerr:"Не вдалося завантажити кабінет.",scc_retry:"Ще раз",
+  scc_mv_t:"Перенести роботи з цього пристрою в акаунт?",scc_mv_d:"Робіт на цьому пристрої: {n}. Профіль теж перенесеться, якщо в акаунті його немає.",scc_mv_yes:"Перенести",scc_mv_no:"Ні, дякую",scc_mv_ok:"Перенесено в акаунт!"}
+};
+window.STUDIO_DICT = window.STUDIO_DICT || {};
+Object.keys(D).forEach(l => { window.STUDIO_DICT[l] = Object.assign(window.STUDIO_DICT[l] || {}, D[l]); });
+
+const $ = (s, r = document) => r.querySelector(s);
+const lang = () => (window.KD && KD.lang) || "en";
+const t = k => (D[lang()] && D[lang()][k]) ?? D.en[k] ?? k;
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"}[c]));
+const fill = (s, o) => String(s).replace(/\{(\w+)\}/g, (_, k) => o[k] ?? "");
+const ls = {get(k){ try{ return JSON.parse(localStorage.getItem(k) || "null"); }catch(e){ return null; } },
+  set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); return true; }catch(e){ return false; } }, rm(k){ try{ localStorage.removeItem(k); }catch(e){} }};
+const SKIP = "kd_sc_skip";                           /* sessionStorage: «continue without an account» for this visit */
+const OUT = uid => "kd_sc_out_" + uid;               /* localStorage: changes not yet confirmed by the core */
+const ASKED = uid => "kd_sc_moved_" + uid;           /* localStorage: the «move local works» question was answered */
+const NET = c => c === "unavailable" || c === "auth/network-request-failed";
+
+let mode = "local";        /* local | wait | gate | cloud | down */
+let tabNow = "in", msg = "", busy = false, sync = "", loadErr = false, moveMsg = "";
+let uid = "", base = {}, srv = {}, prof = {}, starList = [], fresh = new Set(), queue = [], flushing = false, retryT = 0, profT = 0;
+
+/* ---------- the cloud backend handed to kd-student.js ---------- */
+/* what the core gets for a work: our fields, pictures as the hash when they did not change (the core keeps the file) */
+function payload(w){
+  const o = {}, s = srv[w.id] || {};
+  Object.keys(w).forEach(k => { if(k[0] !== "_" && !/^(thumbHash|photoHash)$/.test(k)) o[k] = w[k]; });
+  if(o.thumb && s.thumbHash && o.thumb === s.thumb) o.thumb = s.thumbHash;
+  if(o.photo && s.photoHash && o.photo === s.photo) o.photo = s.photoHash;
+  return o;
+}
+const sig = w => JSON.stringify(payload(w));
+const back = {
+  save(S){
+    /* profile: first / last after a short pause, the photo at once */
+    const p = S.profile || {};
+    if(p.first !== prof.first || p.last !== prof.last || p.photo !== prof.photo){ clearTimeout(profT); profT = setTimeout(sendProfile, 700); }
+    /* works: new or changed → put, gone → remove */
+    const ids = new Set();
+    (S.works || []).forEach(w => {
+      if(!w || !w.id) return; ids.add(w.id);
+      const s = sig(w);
+      if(base[w.id] !== s){
+        if(w.status === "done" && !(base[w.id] && JSON.parse(base[w.id]).status === "done")) fresh.add(w.id);
+        enqueue({op:"put", id:w.id, work:payload(w)});
+      }
+    });
+    Object.keys(base).forEach(id => { if(!ids.has(id)) enqueue({op:"del", id}); });
+    kick();
+    return true;
+  },
+  /* the core's stars, plus a work finished just now that the core has not starred yet (so the star lights at once) */
+  stars(S){
+    const notes = new Set(starList.map(s => s && s.note));
+    let n = starList.length;
+    fresh.forEach(id => { if(!notes.has("work:" + id)) n++; });
+    return n;
+  }
+};
+function enqueue(op){
+  queue = queue.filter(o => o.id !== op.id).concat(op);
+  base[op.id] = op.op === "put" ? JSON.stringify(op.work) : undefined;
+  if(op.op === "del") delete base[op.id];
+  if(uid) ls.set(OUT(uid), queue);
+}
+function kick(){ clearTimeout(retryT); retryT = setTimeout(flush, 30); }
+async function flush(){
+  if(flushing || !uid || !queue.length) return;
+  flushing = true; status("sync");
+  let stopped = false, starsMayChange = false;
+  while(queue.length){
+    const op = queue[0];
+    try{
+      if(op.op === "put"){
+        const r = await KDC.works.put(op.work);
+        afterPut(op, r || {});
+        if(op.work.status === "done") starsMayChange = true;
+      }else await KDC.works.remove(op.id);
+    }catch(e){
+      if(NET(e.code)){ stopped = true; break; }
+      if(e.code === "kd/auth") { stopped = true; break; }
+      console.warn("Karlo Core: a change was not accepted", op.id, e.code);   /* a refused change is dropped, the rest go on */
+    }
+    queue = queue.filter(o => o !== op);
+    ls.set(OUT(uid), queue); if(!queue.length) ls.rm(OUT(uid));
+  }
+  flushing = false;
+  if(stopped){ status("wait"); clearTimeout(retryT); retryT = setTimeout(flush, 15000); return; }
+  status("ok");
+  if(starsMayChange) refreshStars();
+}
+/* the saved work comes back with picture addresses: show those and send only the hash next time */
+function afterPut(op, r){
+  const S = window.KDStudent && KDStudent.state(), w = S && S.works.find(x => x && x.id === op.id);
+  const s = srv[op.id] = Object.assign({}, srv[op.id]);
+  ["thumb", "photo"].forEach(k => {
+    const H = k + "Hash";
+    if(r[H]){
+      s[H] = r[H]; s[k] = r[k] || s[k];
+      if(w && r[k] && w[k] === op.work[k]) w[k] = r[k];       /* still the same picture: show the core's copy */
+    }
+  });
+  /* what the core holds now; a change made meanwhile still differs from it and goes with the next save */
+  if(op.id in base) base[op.id] = JSON.stringify(Object.assign({}, op.work, picHashes(op.work, s)));
+}
+const picHashes = (o, s) => { const x = {}; if(o.thumb && s.thumbHash && /^data:/.test(o.thumb)) x.thumb = s.thumbHash; if(o.photo && s.photoHash && /^data:/.test(o.photo)) x.photo = s.photoHash; return x; };
+async function sendProfile(){
+  const p = (window.KDStudent && KDStudent.state().profile) || {}, o = {};
+  if(p.first !== prof.first) o.first = p.first || "";
+  if(p.last !== prof.last) o.last = p.last || "";
+  if(p.photo !== prof.photo && /^data:image\//.test(p.photo || "")) o.photo = p.photo;
+  if(!Object.keys(o).length) return;
+  status("sync");
+  try{ await KDC.student.save(o); Object.assign(prof, o); status(queue.length ? "sync" : "ok"); }
+  catch(e){ status(NET(e.code) ? "wait" : "ok"); if(NET(e.code)){ clearTimeout(profT); profT = setTimeout(sendProfile, 15000); } }
+}
+async function refreshStars(){
+  try{ if(KDC.refresh) KDC.refresh(); starList = (await KDC.student.stars()) || []; fresh.forEach(id => { if(starList.some(s => s.note === "work:" + id)) fresh.delete(id); }); }catch(e){}
+  if(mode === "cloud" && window.KDStudent) KDStudent.render();
+}
+
+/* ---------- loading the account into the cabinet ---------- */
+async function load(){
+  const me = await KDC.student.get();
+  if(!me) throw Object.assign(new Error("me"), {code:"kd/me"});
+  uid = (KDC.user && KDC.user.uid) || me.uid || "";
+  queue = (ls.get(OUT(uid)) || []).filter(o => o && o.id && (o.op === "del" || o.work));
+  /* what this browser still owes the core goes first */
+  if(queue.length){ flushing = false; await flush(); }
+  const [works, stars] = await Promise.all([KDC.works.list(), KDC.student.stars()]);
+  starList = stars || []; fresh = new Set(); base = {}; srv = {};
+  const list = (works || []).filter(w => w && w.id).map(w => {
+    srv[w.id] = {thumb:w.thumb || "", photo:w.photo || "", thumbHash:w.thumbHash || "", photoHash:w.photoHash || ""};
+    const o = Object.assign({}, w); delete o.thumbHash; delete o.photoHash;
+    Object.keys(o).forEach(k => { if(o[k] === null || o[k] === undefined) delete o[k]; });
+    return o;
+  });
+  /* changes still waiting (offline) stay on top of what the core sent */
+  queue.forEach(op => { const i = list.findIndex(w => w.id === op.id);
+    if(op.op === "del"){ if(i >= 0) list.splice(i, 1); } else if(i >= 0) list[i] = Object.assign({}, list[i], op.work); else list.push(Object.assign({}, op.work)); });
+  list.forEach(w => { base[w.id] = sig(w); });
+  queue.forEach(op => { if(op.op === "put") base[op.id] = JSON.stringify(op.work); });
+  prof = {first:me.first || "", last:me.last || "", photo:me.photo || ""};
+  return {v:1, profile:Object.assign({}, prof), works:list};
+}
+
+/* ---------- the view: a card at the top of #me ---------- */
+let box = null;
+function host(){
+  if(box && box.isConnected) return box;
+  const w = $("#me .wrap"); if(!w) return null;
+  box = document.createElement("div"); box.className = "scc"; box.id = "scc"; box.setAttribute("aria-live", "polite");
+  w.prepend(box);
+  return box;
+}
+function setMode(m){
+  mode = m;
+  const me = $("#me"); if(me){ me.classList.toggle("scc-lock", m === "gate" || m === "wait"); me.classList.toggle("scc-on", m === "cloud"); }
+  draw();
+}
+function status(s){ sync = s; const b = $("#sccSync"); if(b) b.textContent = s === "sync" ? t("scc_sync") : s === "wait" ? t("scc_wait") : s === "ok" ? t("scc_synced") : ""; if(b) b.className = "scc-sync " + s; }
+function draw(){
+  const b = host(); if(!b) return;
+  if(mode === "wait"){ b.innerHTML = `<p class="scc-load">${loadErr ? `${esc(t("scc_lerr"))} <button type="button" class="lnk scc-retry">${esc(t("scc_retry"))}</button>` : esc(t("scc_load"))}</p>`; return; }
+  if(mode === "down"){ b.innerHTML = `<p class="scc-mini scc-down">${esc(t("scc_down"))}</p>`; return; }
+  if(mode === "local"){
+    b.innerHTML = window.KDC && KDC.configured && !(window.KDStudent && KDStudent.demo)
+      ? `<p class="scc-mini"><span>${esc(t("scc_only"))}</span> <button type="button" class="lnk scc-signin">${esc(t("scc_signin"))}</button></p>` : "";
+    return;
+  }
+  if(mode === "cloud"){
+    const n = KDC.user && KDC.user.name;
+    b.innerHTML = `<div class="scc-bar"><span class="scc-cloud" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 18h10a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.1 9.1 4.5 4.5 0 0 0 7 18z"/></svg></span>
+      <span class="scc-who"><b>${esc(t("scc_as"))}</b>${n ? `<small>${esc(n)}</small>` : ""}</span>
+      <span class="scc-sync" id="sccSync" role="status"></span>
+      <button type="button" class="lnk scc-out">${esc(t("scc_out"))}</button></div>${moveCard()}`;
+    status(sync);
+    return;
+  }
+  /* the gate: sign in / register (typed values survive a redraw, e.g. a language switch or an error) */
+  const j = tabNow === "join", keep = {}, old = $("#sccForm");
+  if(old) Array.from(old.elements).forEach(i => { if(i.name) keep[i.name] = i.type === "checkbox" ? i.checked : i.value; });
+  b.innerHTML = `<section class="scc-gate" aria-labelledby="sccT">
+    <h2 class="scc-t" id="sccT">${esc(t("scc_t"))}</h2>
+    <p class="scc-lead">${esc(t("scc_lead"))}</p>
+    <div class="scc-tabs" role="tablist">
+      <button type="button" role="tab" data-scc-tab="in" aria-selected="${!j}">${esc(t("scc_in"))}</button>
+      <button type="button" role="tab" data-scc-tab="join" aria-selected="${j}">${esc(t("scc_join"))}</button></div>
+    <form class="scc-form" id="sccForm" novalidate>
+      ${j ? `<div class="scc-two"><label><span>${esc(t("scc_first"))}</span><input name="first" autocomplete="given-name" maxlength="40" required></label>
+        <label><span>${esc(t("scc_last"))}</span><input name="last" autocomplete="family-name" maxlength="40"></label></div>` : ""}
+      <label><span>${esc(t("scc_contact"))}</span><input name="contact" autocomplete="username" inputmode="email" required placeholder="${esc(t("scc_contact_ph"))}"></label>
+      ${j ? `<div class="scc-two"><label><span>${esc(t("scc_pw"))}</span><input name="pw" type="password" autocomplete="new-password" minlength="6" required></label>
+        <label><span>${esc(t("scc_pw2"))}</span><input name="pw2" type="password" autocomplete="new-password" minlength="6" required></label></div>
+        <small class="scc-hint">${esc(t("scc_pw_hint"))}</small>
+        <label class="scc-chk"><input type="checkbox" name="consent"><span>${t("scc_consent")}</span></label>`
+      : `<label><span>${esc(t("scc_pw"))}</span><input name="pw" type="password" autocomplete="current-password" required></label>`}
+      <button class="btn pri scc-go" type="submit"${busy ? " disabled" : ""}><span>${esc(busy ? t("scc_busy") : t(j ? "scc_b_join" : "scc_b_in"))}</span><span class="ar"></span></button>
+      <p class="err scc-msg" role="alert">${esc(msg)}</p>
+      ${j ? "" : `<p class="scc-small">${esc(t("scc_forgot"))}</p>`}
+    </form>
+    <button type="button" class="lnk scc-skip">${esc(t("scc_local"))}</button>
+  </section>`;
+  const F = $("#sccForm");
+  Object.keys(keep).forEach(n => { const i = F.elements[n]; if(!i || i.type === "checkbox" && i.checked === keep[n]) return; if(i.type === "checkbox") i.checked = keep[n]; else i.value = keep[n]; });
+}
+function moveCard(){
+  if(moveMsg) return `<p class="scc-mini scc-moved" role="status">${esc(moveMsg)}</p>`;
+  const n = movable().length;
+  if(!uid || ls.get(ASKED(uid)) || !n) return "";
+  return `<div class="scc-move"><div><b>${esc(t("scc_mv_t"))}</b><small>${esc(fill(t("scc_mv_d"), {n}))}</small></div>
+    <div class="scc-mvb"><button type="button" class="btn pri sm scc-mv-yes">${esc(t("scc_mv_yes"))}</button><button type="button" class="lnk scc-mv-no">${esc(t("scc_mv_no"))}</button></div></div>`;
+}
+/* this device's works that the account does not have yet */
+function movable(){
+  if(!window.KDStudent) return [];
+  const have = new Set(KDStudent.state().works.map(w => w && w.id));
+  return KDStudent.local().works.filter(w => w && w.id && !have.has(w.id));
+}
+function move(){
+  const loc = KDStudent.local(), list = movable();
+  KDStudent.update(S => {
+    list.forEach(w => S.works.push(JSON.parse(JSON.stringify(w))));
+    if(!S.profile.first && !S.profile.last){ S.profile.first = loc.profile.first || ""; S.profile.last = loc.profile.last || ""; }
+    if(!S.profile.photo && loc.profile.photo) S.profile.photo = loc.profile.photo;
+  });
+  ls.set(ASKED(uid), {at:Date.now(), n:list.length});
+  moveMsg = t("scc_mv_ok"); draw(); setTimeout(() => { moveMsg = ""; draw(); }, 4000);
+}
+
+function errText(e){
+  const c = (e && e.code) || "";
+  if(c === "kd/contact") return t("scc_e_contact");
+  if(c === "auth/email-already-in-use") return t("scc_e_exists");
+  if(/invalid-credential|wrong-password|user-not-found|invalid-email/.test(c)) return t("scc_e_bad");
+  if(c === "auth/weak-password") return t("scc_e_pw");
+  if(c === "kd/consent") return t("scc_e_consent");
+  if(c === "auth/too-many-requests") return t("scc_e_many");
+  if(NET(c)) return t("scc_e_net");
+  return t("scc_e_any");
+}
+async function submit(f){
+  const v = n => (f.elements[n] && f.elements[n].value || "").trim(), j = tabNow === "join";
+  const bad = (k, n) => { msg = t(k); draw(); const i = $("#sccForm") && $("#sccForm").elements[n]; if(i){ i.setAttribute("aria-invalid", "true"); i.focus(); } };
+  if(j && !v("first")) return bad("scc_e_first", "first");
+  if(!KDC.login(v("contact"))) return bad("scc_e_contact", "contact");
+  const pw = f.elements.pw.value;
+  if(pw.length < 6) return bad("scc_e_pw", "pw");
+  if(j && pw !== f.elements.pw2.value) return bad("scc_e_pw2", "pw2");
+  if(j && !f.elements.consent.checked) return bad("scc_e_consent", "consent");
+  busy = true; msg = ""; draw();
+  try{
+    if(j) await KDC.pw.join(v("contact"), pw, v("first"), v("last"));
+    else await KDC.pw.login(v("contact"), pw);
+    busy = false;                     /* kdc:change takes it from here */
+  }catch(e){ busy = false; msg = errText(e); draw(); }
+}
+
+/* ---------- routing ---------- */
+let routing = 0, routedFor = null;
+async function route(){
+  const my = ++routing;
+  routedFor = KDC.user ? KDC.user.uid : "";
+  if(KDC.user){
+    if(mode === "cloud" && uid === KDC.user.uid) return;
+    setMode("wait"); loadErr = false; draw();
+    try{
+      const st = await load();
+      if(my !== routing) return;
+      KDStudent.attach(back, st);
+      setMode("cloud");
+    }catch(e){
+      if(my !== routing) return;
+      if(NET(e.code)){ uid = ""; KDStudent.detach(); setMode("down"); return; }
+      loadErr = true; setMode("wait");
+    }
+    return;
+  }
+  /* signed out */
+  if(KDStudent.cloud()) KDStudent.detach();
+  uid = ""; queue = []; base = {}; srv = {}; starList = []; fresh = new Set();
+  if(sessionStorage.getItem(SKIP)){ setMode("local"); return; }
+  /* is any core there at all? if not, the cabinet just stays on this device */
+  let up = true;
+  try{ const c = KDC.student.cores ? await KDC.student.cores() : [{up:true}]; up = c.some(x => x && x.up); }catch(e){ up = true; }
+  if(my !== routing) return;
+  setMode(up ? "gate" : "down");
+}
+
+/* box.html (no cabinet on the page): a work made while signed in goes to the account */
+function boxPage(){
+  if(!KDC.user || KDStudent.cloud()) return;
+  uid = KDC.user.uid;
+  queue = (ls.get(OUT(uid)) || []).filter(o => o && o.id);
+  base = {}; srv = {}; prof = {};
+  KDStudent.attach(back, {v:1, profile:{}, works:[]});      /* only new works are sent from here; the cabinet loads the rest */
+  if(queue.length) kick();
+}
+
+function start(){
+  if(!window.KDC || !KDC.configured || !window.KDStudent || KDStudent.demo) return;
+  const onPage = !!$("#me");
+  if(!onPage){
+    KDC.ready.then(boxPage);
+    document.addEventListener("kdc:change", () => { if(KDC.user) boxPage(); else if(KDStudent.cloud()) KDStudent.detach(); });
+    return;
+  }
+  setMode("wait");
+  document.addEventListener("click", e => {
+    const tb = e.target.closest("[data-scc-tab]");
+    if(tb){ tabNow = tb.dataset.sccTab; msg = ""; draw(); const f = $("#sccForm"); if(f) f.elements[0].focus(); return; }
+    if(e.target.closest(".scc-skip")){ try{ sessionStorage.setItem(SKIP, "1"); }catch(x){} setMode("local"); return; }
+    if(e.target.closest(".scc-signin")){ try{ sessionStorage.removeItem(SKIP); }catch(x){} setMode("gate"); const f = $("#sccForm"); if(f) f.elements[0].focus(); return; }
+    if(e.target.closest(".scc-out")){ KDC.signOut(); return; }
+    if(e.target.closest(".scc-retry")){ route(); return; }
+    if(e.target.closest(".scc-mv-yes")){ move(); return; }
+    if(e.target.closest(".scc-mv-no")){ ls.set(ASKED(uid), {at:Date.now(), n:0, no:true}); draw(); return; }
+  });
+  document.addEventListener("submit", e => { if(e.target.id === "sccForm"){ e.preventDefault(); if(!busy) submit(e.target); } });
+  const clear = e => { if(!(e.target.closest && e.target.closest("#sccForm"))) return; e.target.removeAttribute("aria-invalid"); if(msg){ msg = ""; const m = $(".scc-msg"); if(m) m.textContent = ""; } };
+  document.addEventListener("input", clear); document.addEventListener("change", clear);
+  document.addEventListener("kdc:change", () => { if(routedFor !== null && (KDC.user ? KDC.user.uid : "") !== routedFor) route(); });
+  /* back to the page: the master may have changed the stars */
+  document.addEventListener("visibilitychange", () => { if(document.visibilityState === "visible" && mode === "cloud" && !queue.length) refreshStars(); });
+  if(window.KD && KD.onLang) KD.onLang(draw);
+  KDC.ready.then(route);
+}
+if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => setTimeout(start)); else setTimeout(start);
+})();

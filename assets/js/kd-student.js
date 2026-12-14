@@ -2,7 +2,8 @@
    Parts (kept apart on purpose):
    - settings: kd-student-config.js (window.KD_STUDENT_CFG) — levels, stars per level, prices;
    - store:    KDStudent.store — reads/writes the student's data in this browser.
-               ▸ FUTURE SERVER: replace store.load/store.save with calls to the workshop server (same data shape);
+               ▸ CLOUD: kd-student-cloud.js calls KDStudent.attach(backend, state) when the student signs in to Karlo Core
+                 (store.save then goes to the backend, the stars come from the server); detach() = back to this browser;
    - progress: KDStudent.progress() — stars, levels, lit slots, computed only from the finished works
                (one finished work = one star, counted by its id: never twice);
    - view:     the profile, the medallions and the feed below (re-rendered on every change and language switch);
@@ -55,13 +56,15 @@ Object.keys(D).forEach(l => { window.STUDIO_DICT[l] = Object.assign(window.STUDI
 
 /* ---------- store (prototype: localStorage) ---------- */
 const empty = () => ({v:1, profile:{first:"", last:"", photo:""}, works:[]});
+/* a cloud copy (kd-student-cloud.js) can take over saving and the star count: KDStudent.attach(backend, state) */
+let BACK = null;
 const store = {
   load(){
     try{ const s = JSON.parse(localStorage.getItem(KEY) || "null"); if(s && s.v === 1 && Array.isArray(s.works)) return Object.assign(empty(), s); }catch(e){}
     return empty();
   },
   /* returns false when the browser has no room left (photos are the big part) */
-  save(s){ try{ localStorage.setItem(KEY, JSON.stringify(s)); return true; }catch(e){ return false; } }
+  save(s){ if(BACK) return BACK.save(s); try{ localStorage.setItem(KEY, JSON.stringify(s)); return true; }catch(e){ return false; } }
 };
 let S = store.load();
 if(DEMO && !S.works.length) S = demo();
@@ -70,7 +73,18 @@ if(DEMO && !S.works.length) S = demo();
 function progress(){
   const seen = new Set(), done = [];
   S.works.forEach(w => { if(w && w.status === "done" && w.id && !seen.has(w.id)){ seen.add(w.id); done.push(w); } });
-  let left = done.length;
+  /* in cloud mode the stars come from the server (finished works + the master's stars) */
+  const stars = BACK && BACK.stars ? Math.max(0, BACK.stars(S, done) | 0) : done.length;
+  const levels = levelsOf(stars);
+  /* an active task (paid, not finished yet) makes the next free star blink */
+  const tasks = S.works.filter(w => w && w.status === "task");
+  const cur = levels.find(L => L.open && !L.full);
+  if(cur && tasks.length) cur.next = cur.lit;
+  return {stars, done, levels, tasks, level:cur || levels[levels.length - 1]};
+}
+/* the medallions for a number of stars (also used by the master page, master.js) */
+function levelsOf(count){
+  let left = Math.max(0, count | 0);
   const levels = CFG.levels.map((L, i) => {
     const lit = Math.max(0, Math.min(L.stars, left));
     left -= lit;
@@ -78,11 +92,7 @@ function progress(){
   });
   /* a medallion is open from the start (L1) or when the one before it is full */
   levels.forEach((L, i) => { L.open = i === 0 || levels[i - 1].full; });
-  /* an active task (paid, not finished yet) makes the next free star blink */
-  const tasks = S.works.filter(w => w && w.status === "task");
-  const cur = levels.find(L => L.open && !L.full);
-  if(cur && tasks.length) cur.next = cur.lit;
-  return {stars:done.length, done, levels, tasks, level:cur || levels[levels.length - 1]};
+  return levels;
 }
 
 /* ---------- view ---------- */
@@ -97,8 +107,8 @@ function star(x, y, r1, r2){
   return p.join(" ");
 }
 /* a plywood medallion: coloured plywood ring (laser-dark edges), walnut veneer centre, engraved text, the stars in a ring */
-function medal(L){
-  const id = "scm" + L.n, slots = [];
+function medal(L, pre){
+  const id = (pre || "scm") + L.n, slots = [];
   for(let i = 0; i < L.stars; i++){
     const a = -Math.PI / 2 + i * Math.PI * 2 / L.stars, x = Math.cos(a) * 70, y = Math.sin(a) * 70, on = i < L.lit;
     slots.push(`<g class="sc-st${on ? " on" : ""}${i === L.next ? " next" : ""}"><polygon class="sc-cell" points="${star(x, y, 12.5, 5.6)}"/>${on ? `<polygon class="sc-lit" points="${star(x, y, 10, 4.4)}" style="--d:${(i * .06).toFixed(2)}s"/>` : ""}</g>`);
@@ -171,7 +181,7 @@ function build(){
 /* the name is shown in a script hand; tapping it opens the two fields */
 function names(open){
   $("#scNames").hidden = !open; $("#scName").hidden = open;
-  if(open) $("#scFirst").focus(); else render();
+  if(open){ $("#scFirst").value = S.profile.first || ""; $("#scLast").value = S.profile.last || ""; $("#scFirst").focus(); } else render();
 }
 function save(){ return store.save(S); }
 function err(s){ const e = $("#scErr"); if(e) e.textContent = s; }
@@ -254,7 +264,13 @@ function demo(){
   return s;
 }
 
-window.KDStudent = {cfg:CFG, store, progress, state:() => S, render, txt,
+window.KDStudent = {cfg:CFG, store, progress, state:() => S, render, txt, demo:DEMO,
+  levels:levelsOf, medal,
+  /* cloud mode: the backend saves ({save(S) → true/false, stars(S, done) → count}), the state comes from the server */
+  attach(back, state){ BACK = back; S = Object.assign(empty(), state); render(); },
+  detach(){ BACK = null; S = store.load(); if(DEMO && !S.works.length) S = demo(); render(); },
+  cloud:() => !!BACK,
+  local:() => store.load(),          /* this device's own copy (never the cloud one) */
   /* for the next stages: change the data, then save and show it everywhere at once */
   update(fn){ const was = JSON.stringify(S); fn(S); const ok = save(); if(!ok) S = JSON.parse(was); render(); return ok; }};
 document.addEventListener("DOMContentLoaded", () => { render(); if(window.KD && KD.onLang) KD.onLang(render); });

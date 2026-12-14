@@ -1,0 +1,73 @@
+/* Karlo_design — the cabinet in the cloud (kd-student-cloud.js): the sign-in card, the account bar, the «move» offer */
+/* while the card is shown, the local cabinet underneath is hidden */
+#me.scc-lock .wrap>:not(#scc){display:none!important}
+.scc:empty{display:none}
+.scc{margin:0 0 clamp(10px,2vw,18px)}
+
+/* the sign-in / register card */
+.scc-gate{max-width:520px;margin:0 auto;padding:clamp(6px,2vw,14px) 2px 6px}
+@media (min-width:700px){
+  .scc-gate{max-width:560px;padding:30px 34px 22px;border-radius:24px;border:1px solid rgba(217,164,65,.32);
+    background:radial-gradient(120% 90% at 0% 0%,rgba(47,163,160,.16),transparent 60%),radial-gradient(90% 80% at 100% 100%,rgba(217,164,65,.12),transparent 60%),var(--wb2);box-shadow:0 20px 50px rgba(0,0,0,.45)}
+}
+.scc-t{font:500 clamp(28px,4vw,38px)/1.1 var(--fd);margin:0 0 6px;color:#f5e2b0}
+.scc-lead{color:var(--mut);font-size:14.5px;line-height:1.55;margin:0 0 16px}
+.scc-tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:999px;border:1px solid var(--line2);margin-bottom:14px}
+.scc-tabs button{min-height:44px;border:0;border-radius:999px;background:transparent;color:var(--ww);font:600 13px/1.15 var(--fb);letter-spacing:0;cursor:pointer;padding:4px 6px;transition:background .25s,color .25s}
+.scc-tabs button[aria-selected=true]{background:var(--gold);color:#15120f}
+.scc-tabs button:focus-visible,.scc-form input:focus-visible,.scc .lnk:focus-visible,.scc .btn:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.scc-form{display:flex;flex-direction:column;gap:10px}
+.scc-form label{display:flex;flex-direction:column;gap:4px}
+.scc-form label>span{font:600 11px/1.3 var(--fb);letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
+.scc-form input:not([type=checkbox]){min-height:46px;padding:0 14px;border-radius:12px;border:1px solid var(--line2);background:rgba(0,0,0,.28);color:var(--ww);font:500 16px/1.2 var(--fb)}
+.scc-form input:focus{border-color:var(--gold);outline:none}
+.scc-form input[aria-invalid=true]{border-color:#e07a5f}
+.scc-two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.scc-hint,.scc-small{font:500 12px/1.4 var(--fb);color:var(--mut);margin:0}
+.scc-chk{flex-direction:row!important;align-items:flex-start;gap:10px!important;cursor:pointer;min-height:44px}
+.scc-chk input{width:22px;height:22px;flex:none;margin-top:1px;accent-color:var(--gold)}
+.scc-chk>span{font:400 13px/1.5 var(--fb)!important;letter-spacing:0!important;text-transform:none!important;color:var(--mut)!important}
+.scc-chk a{color:var(--gold);text-decoration:underline;text-underline-offset:3px}
+.scc-go{margin-top:6px;min-height:52px;width:100%}
+.scc-go[disabled]{opacity:.7;cursor:progress}
+.scc-msg{margin:0;min-height:0;font-size:13.5px}
+.scc-msg:empty{display:none}
+.scc-skip{display:block;margin:14px auto 0;min-height:44px;padding:0 6px;background:none;border:0;color:var(--mut);font:500 13px/1.3 var(--fb);text-decoration:underline;text-underline-offset:3px;cursor:pointer;text-align:center}
+.scc-skip:hover{color:var(--ww)}
+.scc-load{color:var(--mut);text-align:center;padding:30px 0;font-size:14px}
+
+/* small lines: «kept on this device · sign in», the server is down */
+.scc-mini{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin:0;font:500 12.5px/1.4 var(--fb);color:var(--mut)}
+.scc-mini .lnk,.scc-bar .lnk{min-height:44px;padding:0 4px;background:none;border:0;color:var(--gold);font:600 12.5px/1 var(--fb);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.scc-down::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#c98b3a;margin-right:4px}
+
+/* signed in: the account bar */
+.scc-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:4px 4px 4px 4px}
+.scc-cloud{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;flex:none;background:rgba(47,163,160,.2);border:1px solid rgba(47,163,160,.5)}
+.scc-cloud svg{width:18px;height:18px;fill:none;stroke:#8fd6d2;stroke-width:1.7;stroke-linejoin:round}
+.scc-who{display:flex;flex-direction:column;line-height:1.2;min-width:0}
+.scc-who b{font:600 12px/1.2 var(--fb);letter-spacing:.08em;text-transform:uppercase;color:var(--gold)}
+.scc-who small{font:500 13px/1.3 var(--fb);color:var(--ww);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.scc-sync{font:500 12px/1.3 var(--fb);color:var(--mut);margin-left:auto}
+.scc-sync.ok::before{content:"✓ ";color:#8fd6d2}
+.scc-sync.wait{color:#e0a85f}
+.scc-out{margin-left:0}
+
+/* «move this device's works into the account?» */
+.scc-move{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;margin-top:10px;padding:14px 16px;border-radius:16px;
+  background:linear-gradient(135deg,rgba(217,164,65,.16),rgba(47,163,160,.12));border:1px solid rgba(217,164,65,.45)}
+.scc-move b{display:block;font:500 20px/1.2 var(--fd)}
+.scc-move small{display:block;font:500 12.5px/1.4 var(--fb);color:var(--mut);margin-top:2px}
+.scc-mvb{display:flex;align-items:center;gap:12px}
+.scc-move .btn.sm{min-height:44px!important;padding:0 20px!important;font:600 12px/1 var(--fb);letter-spacing:.06em}
+.scc-mv-no{min-height:44px;background:none;border:0;color:var(--mut);font:500 13px/1 var(--fb);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.scc-moved{color:#8fd6d2;margin-top:8px}
+
+@media (max-width:520px){
+  .scc-two{grid-template-columns:1fr}
+  .scc-tabs button{font-size:12.5px}
+  .scc-sync{margin-left:0;flex-basis:100%;order:5}
+}
+@media (prefers-reduced-motion:reduce){
+  .scc-tabs button{transition:none}
+}
