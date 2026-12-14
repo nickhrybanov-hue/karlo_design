@@ -104,7 +104,8 @@ function medal(L){
     slots.push(`<g class="sc-st${on ? " on" : ""}${i === L.next ? " next" : ""}"><polygon class="sc-cell" points="${star(x, y, 12.5, 5.6)}"/>${on ? `<polygon class="sc-lit" points="${star(x, y, 10, 4.4)}" style="--d:${(i * .06).toFixed(2)}s"/>` : ""}</g>`);
   }
   const lab = fill(t("sc_med_alt"), {l:L.id, n:L.lit, m:L.stars}) + ". " + (!L.open ? t("sc_lock") : L.full ? t("sc_full") : "");
-  const lock = t("sc_lock").split(" "), h = Math.ceil(lock.length / 2);
+  /* «mission not completed yet» wrapped to fit the walnut centre (≤ 12 letters a line) */
+  const lock = t("sc_lock").split(" ").reduce((a, w) => { const l = a[a.length - 1]; if(l && (l + " " + w).length <= 12) a[a.length - 1] = l + " " + w; else a.push(w); return a; }, []);
   return `<svg viewBox="-100 -100 200 200" role="img" aria-label="${esc(lab)}"><defs>
     <radialGradient id="${id}p" cx="-.25" cy="-.35" r="1.15"><stop offset="0" stop-color="${L.base}" stop-opacity=".78"/><stop offset=".75" stop-color="${L.base}"/><stop offset="1" stop-color="#1c2a2a"/></radialGradient>
     <pattern id="${id}g" width="200" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(-8)"><path d="M0 3c40-2 80 2 120 0s60 1 80 0" fill="none" stroke="#000" stroke-opacity=".09" stroke-width="1.2"/></pattern>
@@ -116,7 +117,7 @@ function medal(L){
     <circle r="94" fill="none" stroke="#2b1a0e" stroke-width="2.2"/><circle cy="-86" r="3.6" fill="#120d09"/>
     <circle r="49" fill="#2b1a0e"/><circle r="47" fill="url(#${id}w)"/><circle r="47" fill="url(#${id}v)"/>
     <text y="-4" text-anchor="middle" class="sc-ml">${esc(L.id)}</text>${L.open ? `<text y="19" text-anchor="middle" class="sc-ms">${esc(t("sc_karlo"))}</text>`
-      : `<text y="14" text-anchor="middle" class="sc-ms sc-mx">${esc(lock.slice(0, h).join(" "))}</text><text y="25" text-anchor="middle" class="sc-ms sc-mx">${esc(lock.slice(h).join(" "))}</text>`}
+      : lock.map((l, j) => `<text y="${(13 + j * 9.5 - (lock.length > 2 ? 4 : 0)).toFixed(1)}" text-anchor="middle" class="sc-ms sc-mx">${esc(l)}</text>`).join("")}
     ${slots.join("")}
     <g clip-path="url(#${id}c)" aria-hidden="true"><g transform="rotate(22)"><rect class="sc-sheen" x="-30" y="-130" width="44" height="260" fill="url(#${id}s)"/></g></g></svg>`;
 }

@@ -5,6 +5,19 @@
 
 /* the old «works on this device» note of the hidden cabinet: replaced by this cabinet */
 #stMode{display:none!important}
+/* owner: only «My workshop» as a title — the brand line, the kicker and the section headings go
+   (headings stay for screen readers, visually hidden) */
+.hdr .logo{visibility:hidden}
+#top .kick{display:none}
+#scT,.sc-h{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
+.sc-head{margin-bottom:0}
+#top{padding-bottom:0!important}
+#me.sc{padding-top:clamp(4px,1.5vw,16px)}
+.sc-empty{display:none}
+.sc-actions{margin-bottom:clamp(8px,2vw,18px)}
+.sc-head:not(:has(.sc-demo)){display:contents}
+.sc-meds{margin-top:clamp(18px,3vw,30px)}
+.sc-feed{margin-top:clamp(18px,3vw,30px)}
 /* the cabinet now sits right under the title: the shortcut is not needed; the search lives below the works */
 #scPill{display:none!important}
 .st-find{padding-top:clamp(10px,2vw,24px)!important}
@@ -60,7 +73,7 @@
 .sc-mi svg{display:block;width:100%;height:auto}
 .sc-med:first-child .sc-mi{max-width:240px}
 .sc-med.lock .sc-mi{filter:grayscale(.7) brightness(.5) drop-shadow(0 8px 16px rgba(0,0,0,.5));opacity:.85}
-.sc-mx{font-size:8.6px;letter-spacing:.04em;text-transform:none;fill:#fff3d0}
+.sc-mx{font-size:8px;letter-spacing:.04em;text-transform:none;fill:#fff3d0}
 .sc-ml{font:600 30px/1 var(--fd);fill:#f2d79a;letter-spacing:.02em}
 .sc-ms{font:600 11.5px/1 var(--fb);fill:#e9c98a;letter-spacing:.06em;text-transform:uppercase}
 .sc-ml,.sc-ms{paint-order:stroke;stroke:#2a170a;stroke-width:1.2px}
