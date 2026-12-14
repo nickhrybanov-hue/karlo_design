@@ -1,0 +1,93 @@
+# Karlo Core — deploys the core (core/) to the owner's free Cloudflare account at https://api.karloworld.com
+# Runs on every push to main that touches core/**, or by hand (Actions → «Karlo Core deploy» → Run workflow).
+# Needs, in GitHub → Settings → Secrets and variables → Actions (step by step: docs/karlo-core-setup.md):
+#   secret   CLOUDFLARE_API_TOKEN   (Workers Scripts edit, D1 edit, Workers Routes edit + DNS edit for karloworld.com, Account settings read)
+#   variable CLOUDFLARE_ACCOUNT_ID
+#   secret   CORE_KEY, TOKEN_KEY    (two long random keys; the same on every core)
+#   variable KARLO_ADMINS           (the master's phone or e-mail; may be empty)
+# Without them the job only runs the core's tests and says what is missing. Keys are never printed; no id is committed.
+name: Karlo Core deploy
+on:
+  push:
+    branches: [main]
+    paths: ["core/**", ".github/workflows/karlo-core-deploy.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency: karlo-core-deploy
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: core
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+      CORE_KEY: ${{ secrets.CORE_KEY }}
+      TOKEN_KEY: ${{ secrets.TOKEN_KEY }}
+      KARLO_ADMINS: ${{ vars.KARLO_ADMINS }}
+      WRANGLER: npx --yes wrangler@4
+      WRANGLER_SEND_METRICS: "false"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Tests of the core
+        run: |
+          node test/works.mjs
+          node test/kdc.mjs
+          node test/cluster.mjs
+      - name: Deployment connected?
+        id: ready
+        run: |
+          miss=""
+          [ -n "$CLOUDFLARE_API_TOKEN" ] || miss="$miss CLOUDFLARE_API_TOKEN"
+          [[ "$CLOUDFLARE_ACCOUNT_ID" =~ ^[0-9a-f]{32}$ ]] || miss="$miss CLOUDFLARE_ACCOUNT_ID"
+          [ "${#CORE_KEY}" -ge 32 ] || miss="$miss CORE_KEY(32+)"
+          [ "${#TOKEN_KEY}" -ge 32 ] || miss="$miss TOKEN_KEY(32+)"
+          if [ -z "$miss" ]; then echo "ok=1" >> "$GITHUB_OUTPUT";
+          else echo "::notice::Karlo Core: deployment is not connected yet (missing:$miss). See docs/karlo-core-setup.md."; fi
+      - name: Find or create the D1 database «karlo-core»
+        if: steps.ready.outputs.ok == '1'
+        run: |
+          list() { $WRANGLER d1 list --json 2>/dev/null | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{try{const a=JSON.parse(s.slice(s.indexOf("[")));const d=a.find(x=>x.name==="karlo-core");process.stdout.write(d?d.uuid:"")}catch(e){}})'; }
+          id="$(list)"
+          if [ -z "$id" ]; then
+            echo "Creating the D1 database karlo-core (Western Europe)…"
+            $WRANGLER d1 create karlo-core --location=weur > /dev/null
+            id="$(list)"
+          fi
+          if ! [[ "$id" =~ ^[0-9a-f-]{36}$ ]]; then echo "::error::Could not find or create the D1 database karlo-core (check the token's D1 permission)."; exit 1; fi
+          # the id goes into wrangler.toml only here, inside the job; it is never committed
+          sed -i "s/00000000-0000-0000-0000-000000000000/${id}/" wrangler.toml
+          echo "D1 database karlo-core is ready."
+      - name: Settings (vars)
+        if: steps.ready.outputs.ok == '1'
+        run: |
+          node -e '
+            const fs = require("fs"); let t = fs.readFileSync("wrangler.toml", "utf8");
+            const set = (k, v) => { t = t.replace(new RegExp("^" + k + " = .*$", "m"), k + " = " + JSON.stringify(v)); };
+            set("NODE_NAME", "cloudflare");
+            set("ALLOWED_ORIGINS", "https://karloworld.com,https://www.karloworld.com,https://nickhrybanov-hue.github.io");
+            set("ADMINS", String(process.env.KARLO_ADMINS || "").trim());
+            fs.writeFileSync("wrangler.toml", t);'
+      - name: Deploy
+        if: steps.ready.outputs.ok == '1'
+        run: $WRANGLER deploy
+      - name: Keys (secrets)
+        if: steps.ready.outputs.ok == '1'
+        run: |
+          printf '%s' "$CORE_KEY" | $WRANGLER secret put CORE_KEY > /dev/null
+          printf '%s' "$TOKEN_KEY" | $WRANGLER secret put TOKEN_KEY > /dev/null
+          echo "CORE_KEY and TOKEN_KEY are set on Cloudflare."
+      - name: Is the core alive?
+        if: steps.ready.outputs.ok == '1'
+        run: |
+          for i in $(seq 1 12); do
+            if out="$(curl -fsS --max-time 10 https://api.karloworld.com/core/health)"; then
+              echo "$out"; echo "### Karlo Core is live: https://api.karloworld.com/core/health" >> "$GITHUB_STEP_SUMMARY"; exit 0; fi
+            sleep 15
+          done
+          echo "::warning::Deployed, but https://api.karloworld.com/core/health does not answer yet (a new address can take up to 15 minutes). Open it later in a browser."

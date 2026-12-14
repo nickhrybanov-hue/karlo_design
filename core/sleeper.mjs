@@ -67,6 +67,7 @@ function photoHashes(events){
     let d; try{ d = JSON.parse(e.data); }catch(x){ continue; }
     if(e.type === "post.new" && d.img) hs.add(d.img);
     if(e.type === "acc.set" && d.photo) hs.add(d.photo);
+    if(e.type === "work.set" && d.f){ if(d.f.thumb) hs.add(d.f.thumb); if(d.f.photo) hs.add(d.f.photo); }
   }
   return [...hs].filter(h => /^[0-9a-f]{64}$/.test(h));
 }

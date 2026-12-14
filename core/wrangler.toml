@@ -3,11 +3,13 @@ name = "karlo-core"
 main = "worker.mjs"
 compatibility_date = "2026-11-01"
 workers_dev = true
+# the core's own address on the owner's domain (Cloudflare makes the DNS record and the certificate itself)
+routes = [{ pattern = "api.karloworld.com", custom_domain = true }]
 
 [[d1_databases]]
 binding = "DB"
 database_name = "karlo-core"
-database_id = "00000000-0000-0000-0000-000000000000"   # replace after `npx wrangler d1 create karlo-core --location=weur`
+database_id = "00000000-0000-0000-0000-000000000000"   # filled in only inside the deploy job (.github/workflows/karlo-core-deploy.yml); never commit the id
 
 # Photos are kept in D1 (free, no card). Later, to keep them in R2 instead, uncomment:
 # [[r2_buckets]]

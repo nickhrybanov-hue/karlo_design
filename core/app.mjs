@@ -17,7 +17,7 @@
    worker.mjs runs it on Cloudflare (D1 + R2). The store gives: exec(sql), all(sql,...a), first(sql,...a), run(sql,...a);
    blobs give: has(h), get(h) → Uint8Array|null, put(h, bytes). */
 
-export const VERSION = "1.0.0";
+export const VERSION = "1.1.0";
 export const SCHEMA = `
 CREATE TABLE IF NOT EXISTS events(seq INTEGER PRIMARY KEY AUTOINCREMENT, id TEXT NOT NULL UNIQUE, at INTEGER NOT NULL, node TEXT NOT NULL,
   type TEXT NOT NULL, data TEXT NOT NULL, nonce TEXT NOT NULL, prev TEXT NOT NULL, hash TEXT NOT NULL);
@@ -29,6 +29,10 @@ CREATE TABLE IF NOT EXISTS posts(id TEXT PRIMARY KEY, uid TEXT, img TEXT, title 
 CREATE INDEX IF NOT EXISTS posts_uid ON posts(uid);
 CREATE TABLE IF NOT EXISTS stars(id TEXT PRIMARY KEY, uid TEXT, note TEXT, at INTEGER, gone INTEGER DEFAULT 0);
 CREATE INDEX IF NOT EXISTS stars_uid ON stars(uid);
+CREATE TABLE IF NOT EXISTS works(uid TEXT NOT NULL, id TEXT NOT NULL, f TEXT DEFAULT '{}', ts TEXT DEFAULT '{}', status TEXT DEFAULT '',
+  thumb TEXT DEFAULT '', photo TEXT DEFAULT '', created INTEGER DEFAULT 0, at INTEGER DEFAULT 0, gone INTEGER DEFAULT 0, PRIMARY KEY(uid, id));
+CREATE INDEX IF NOT EXISTS works_thumb ON works(thumb);
+CREATE INDEX IF NOT EXISTS works_photo ON works(photo);
 CREATE TABLE IF NOT EXISTS peers(url TEXT PRIMARY KEY, cursor INTEGER DEFAULT 0, seen INTEGER DEFAULT 0, err TEXT DEFAULT '');
 `;
 
@@ -73,6 +77,53 @@ function photoBytes(dataUrl, max){
   return (m[1] === "jpeg" ? jpeg : webp) ? {bytes:b, type:"image/" + m[1]} : null;
 }
 const imgType = b => b[0] === 0xff && b[1] === 0xd8 ? "image/jpeg" : "image/webp";
+
+/* ---------- cabinet works ---------- */
+export const WORK_FIELDS = ["name", "kind", "design", "specs", "sheets", "status", "created", "notified", "paid", "cost", "done", "thumb", "photo", "payRef", "payDemo"];
+const WORK_STATUS = ["parent", "task", "done"];
+/* one finished work = one star, with an id every core computes the same way (so retries and replication never give two) */
+export const workStarId = async (uid, id) => (await sha("work:" + uid + ":" + id)).slice(0, 20);
+const cmp = v => JSON.stringify(v === undefined ? null : v);
+const wins = (at, v, tOld, vOld) => tOld === undefined || at > tOld || (at === tOld && cmp(v) > cmp(vOld));
+const LANGS4 = ["en", "fi", "ru", "uk"];
+/* a text: a string, or {en,fi,ru,uk}; returns undefined when it is neither */
+function text4(v, n){
+  if(typeof v === "string" || typeof v === "number") return str(v, n);
+  if(v && typeof v === "object" && !Array.isArray(v)){ const o = {}; for(const l of LANGS4) if(l in v) o[l] = str(v[l], n); return o; }
+  return undefined;
+}
+const when = v => v === true ? Date.now() : Math.max(0, Math.min(Date.now() + 864e5, Math.round(+v) || 0));
+/* checks and clamps the fields of a work sent by the site (pictures are handled by the caller) */
+export function cleanWork(b){
+  const f = {}, bad = k => Object.assign(new Error("work"), {code:"work-" + k});
+  if("name" in b){ f.name = text4(b.name, 80); if(f.name === undefined) throw bad("name"); }
+  if("kind" in b) f.kind = str(b.kind, 40).replace(/[^\w.-]/g, "");
+  if("design" in b){
+    const v = b.design == null ? {} : b.design;
+    if(typeof v !== "object" || Array.isArray(v) || JSON.stringify(v).length > 20480) throw bad("design");
+    f.design = v;
+  }
+  if("specs" in b){
+    if(!Array.isArray(b.specs) || b.specs.length > 40) throw bad("specs");
+    f.specs = b.specs.map(r => { if(!Array.isArray(r)) throw bad("specs"); const l = text4(r[0], 120), v = text4(r[1], 120); if(l === undefined || v === undefined) throw bad("specs"); return [l, v]; });
+  }
+  if("sheets" in b) f.sheets = Math.max(0, Math.min(50, Math.round(+b.sheets) || 0));
+  if("status" in b){ if(!WORK_STATUS.includes(b.status)) throw bad("status"); f.status = b.status; }
+  for(const k of ["created", "notified", "paid", "done"]) if(k in b) f[k] = when(b[k]);
+  if("cost" in b){
+    const v = b.cost;
+    if(v == null || v === "") f.cost = null;
+    else if(typeof v === "number") f.cost = Math.max(0, Math.min(1e6, Math.round(v * 100) / 100));
+    else if(typeof v === "object" && !Array.isArray(v) && JSON.stringify(v).length <= 2048) f.cost = v;
+    else throw bad("cost");
+  }
+  if("payRef" in b) f.payRef = str(b.payRef, 80);
+  if("payDemo" in b) f.payDemo = !!b.payDemo;
+  return f;
+}
+const DEF = {name:"", kind:"", design:{}, specs:[], sheets:0, status:"parent", created:0, notified:0, paid:0, cost:null, done:0, thumb:"", photo:"", payRef:"", payDemo:false};
+const workOut = w => Object.assign({id:w.id}, DEF, JSON.parse(w.f || "{}"), {updated:w.at || 0});
+const workSum = w => { const o = workOut(w); return {id:o.id, name:o.name, kind:o.kind, status:o.status, sheets:o.sheets, created:o.created, done:o.done, thumb:o.thumb, photo:o.photo}; };
 
 /* ---------- the core ---------- */
 export function makeCore({store, blobs, env, log = console.log}){
@@ -138,9 +189,24 @@ export function makeCore({store, blobs, env, log = console.log}){
       case "post.del":
         await store.run("INSERT INTO posts(id,gone) VALUES(?,1) ON CONFLICT(id) DO UPDATE SET gone=1", d.id); break;
       case "star.new":
-        await store.run(`INSERT INTO stars(id,uid,note,at) VALUES(?,?,?,?) ON CONFLICT(id) DO UPDATE SET uid=excluded.uid,note=excluded.note,at=excluded.at`, d.id, d.uid, d.note, at); break;
+        await store.run(`INSERT INTO stars(id,uid,note,at) VALUES(?,?,?,?) ON CONFLICT(id) DO UPDATE SET uid=excluded.uid,note=excluded.note,
+          at=CASE WHEN stars.at IS NULL OR excluded.at<stars.at THEN excluded.at ELSE stars.at END`, d.id, d.uid, d.note, at); break;
       case "star.del":
         await store.run("INSERT INTO stars(id,gone) VALUES(?,1) ON CONFLICT(id) DO UPDATE SET gone=1", d.id); break;
+      case "work.set":{                         /* a cabinet work: last writer wins, field by field (ties: the bigger value) */
+        if(!d.uid || !d.id || !d.f || typeof d.f !== "object") break;
+        await store.run("INSERT OR IGNORE INTO works(uid,id) VALUES(?,?)", d.uid, d.id);
+        const row = await store.first("SELECT f, ts, at FROM works WHERE uid=? AND id=?", d.uid, d.id);
+        const f = JSON.parse(row.f || "{}"), ts = JSON.parse(row.ts || "{}");
+        let ch = false;
+        for(const k of WORK_FIELDS) if(k in d.f && wins(at, d.f[k], ts[k], f[k])){ f[k] = d.f[k]; ts[k] = at; ch = true; }
+        if(ch) await store.run("UPDATE works SET f=?, ts=?, status=?, thumb=?, photo=?, created=?, at=? WHERE uid=? AND id=?", JSON.stringify(f), JSON.stringify(ts),
+          String(f.status || ""), String(f.thumb || ""), String(f.photo || ""), +f.created || 0, Math.max(+row.at || 0, at), d.uid, d.id);
+        break;
+      }
+      case "work.del":                          /* a tombstone; the work's own star goes with it */
+        await store.run("INSERT INTO works(uid,id,gone) VALUES(?,?,1) ON CONFLICT(uid,id) DO UPDATE SET gone=1", d.uid, d.id);
+        await store.run("INSERT INTO stars(id,gone) VALUES(?,1) ON CONFLICT(id) DO UPDATE SET gone=1", await workStarId(d.uid, d.id)); break;
     }
   }
   /* the oldest account wins a login if two cores created the same one while cut off */
@@ -192,6 +258,7 @@ export function makeCore({store, blobs, env, log = console.log}){
           if(j.events.length < 300) break;
         }
         await fetchBlobs(p.url);
+        if(got) await workStars();
         out.push({peer:p.url, got});
       }catch(err){
         await store.run("UPDATE peers SET err=? WHERE url=?", String(err.message || err).slice(0, 200), p.url);
@@ -201,7 +268,8 @@ export function makeCore({store, blobs, env, log = console.log}){
     return out;
   }
   async function fetchBlobs(peer){
-    const need = await store.all(`SELECT img AS h FROM posts WHERE gone=0 AND img<>'' UNION SELECT photo AS h FROM accounts WHERE photo<>''`);
+    const need = await store.all(`SELECT img AS h FROM posts WHERE gone=0 AND img<>'' UNION SELECT photo AS h FROM accounts WHERE photo<>''
+      UNION SELECT thumb AS h FROM works WHERE gone=0 AND thumb<>'' UNION SELECT photo AS h FROM works WHERE gone=0 AND photo<>''`);
     for(const {h} of need){
       if(!/^[0-9a-f]{64}$/.test(h) || await blobs.has(h)) continue;
       const r = await fetch(peerUrl(peer, `/core/blob/${h}`), {headers:{"x-core-key":CORE_KEY}, signal:AbortSignal.timeout(20000)}).catch(() => null);
@@ -215,11 +283,24 @@ export function makeCore({store, blobs, env, log = console.log}){
     }
   }
 
+  /* ----- a finished work (done + photo) gives its star; the id is the same on every core, so it is given once ----- */
+  async function workStar(uid, id){
+    const w = await store.first("SELECT status, photo, gone FROM works WHERE uid=? AND id=?", uid, id);
+    if(!w || w.gone || w.status !== "done" || !w.photo) return false;
+    const sid = await workStarId(uid, id);
+    if(await store.first("SELECT 1 AS x FROM stars WHERE id=?", sid)) return false;   /* given already, or taken away by the master */
+    await emit("star.new", {id:sid, uid, note:"work:" + id}); return true;
+  }
+  /* after replication: a work may have become finished from two halves written on two cores */
+  async function workStars(){
+    for(const w of await store.all("SELECT uid, id FROM works WHERE gone=0 AND status='done' AND photo<>''")) await workStar(w.uid, w.id);
+  }
+
   /* ----- HTTP ----- */
   function cors(req){
     const o = req.headers.get("origin") || "";
     const ok = ORIGINS.includes("*") || ORIGINS.includes(o) || /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(o);
-    return ok ? {"access-control-allow-origin":o, "access-control-allow-headers":"authorization,content-type", "access-control-allow-methods":"GET,POST,DELETE,OPTIONS", "vary":"origin"} : {};
+    return ok ? {"access-control-allow-origin":o, "access-control-allow-headers":"authorization,content-type", "access-control-allow-methods":"GET,POST,PUT,DELETE,OPTIONS", "vary":"origin"} : {};
   }
   const json = (req, o, status = 200) => new Response(JSON.stringify(o), {status, headers:Object.assign({"content-type":"application/json; charset=utf-8", "cache-control":"no-store"}, cors(req))});
   const fail = (req, code, status = 400) => json(req, {error:code}, status);
@@ -230,6 +311,9 @@ export function makeCore({store, blobs, env, log = console.log}){
   }
   const card = a => ({uid:a.uid, first:a.first, last:a.last, contact:a.contact, kind:a.kind, photo:a.photo, motto:a.motto, lang:a.lang, createdAt:a.created, admin:!!a.admin});
   const postOut = p => ({id:p.id, img:p.img, title:p.title, text:p.text, day:p.day, at:p.at});
+  const owns = (uid, h) => store.first(`SELECT 1 AS x FROM posts WHERE img=? AND uid=? UNION SELECT 1 FROM accounts WHERE photo=? AND uid=?
+    UNION SELECT 1 FROM works WHERE thumb=? AND uid=? UNION SELECT 1 FROM works WHERE photo=? AND uid=?`, h, uid, h, uid, h, uid, h, uid);
+  const worksOf = uid => store.all("SELECT * FROM works WHERE uid=? AND gone=0 ORDER BY created DESC, at DESC, id", uid);
   async function storeImg(dataUrl, max){
     const p = photoBytes(dataUrl, max); if(!p) return null;
     const h = await sha(p.bytes); if(!(await blobs.has(h))) await blobs.put(h, p.bytes); return h;
@@ -315,16 +399,16 @@ export function makeCore({store, blobs, env, log = console.log}){
       const im = /^\/api\/img\/([0-9a-f]{64})$/.exec(path);
       if(im){                                    /* photos: only to their owner and to the master */
         if(!me) return fail(req, "auth", 401);
-        if(!me.admin && !(await store.first("SELECT 1 AS x FROM posts WHERE img=? AND uid=? UNION SELECT 1 FROM accounts WHERE photo=? AND uid=?", im[1], me.uid, im[1], me.uid))) return fail(req, "forbidden", 403);
+        if(!me.admin && !(await owns(me.uid, im[1]))) return fail(req, "forbidden", 403);
         const b = await blobs.get(im[1]);
         return b ? new Response(b, {headers:Object.assign({"content-type":imgType(b), "cache-control":"private, max-age=31536000, immutable"}, cors(req))}) : fail(req, "no-blob", 404);
       }
       if(!me) return fail(req, "auth", 401);
       if(path === "/api/me" && m === "GET"){
-        const [posts, stars] = await Promise.all([
+        const [posts, stars, works] = await Promise.all([
           store.all("SELECT * FROM posts WHERE uid=? AND gone=0 ORDER BY at DESC", me.uid),
-          store.all("SELECT id, note, at FROM stars WHERE uid=? AND gone=0 ORDER BY at", me.uid)]);
-        return json(req, {me:card(me), posts:posts.map(postOut), stars});
+          store.all("SELECT id, note, at FROM stars WHERE uid=? AND gone=0 ORDER BY at", me.uid), worksOf(me.uid)]);
+        return json(req, {me:card(me), posts:posts.map(postOut), stars, works:works.map(workOut)});
       }
       if(path === "/api/me" && m === "POST"){
         const b = await body(req), d = {uid:me.uid};
@@ -350,6 +434,37 @@ export function makeCore({store, blobs, env, log = console.log}){
         if(!p || (p.uid !== me.uid && !me.admin)) return fail(req, "not-found", 404);
         await emit("post.del", {id:pd[1]}); return json(req, {ok:true});
       }
+      /* ---- cabinet works: the id is chosen by the site ---- */
+      const wm = /^\/api\/works\/([a-z0-9]{4,32})$/.exec(path);
+      if(wm && m === "PUT"){
+        const b = await body(req), id = wm[1], f = cleanWork(b);
+        const cur = await store.first("SELECT * FROM works WHERE uid=? AND id=?", me.uid, id);
+        if(cur && cur.gone) return fail(req, "gone", 410);                        /* a deleted id is not used again */
+        if(!cur || !cur.f || cur.f === "{}"){
+          const n = await store.first("SELECT COUNT(*) AS c FROM works WHERE uid=? AND gone=0", me.uid);
+          if(n.c >= 500) return fail(req, "too-many-works");
+        }
+        const old = cur ? JSON.parse(cur.f || "{}") : {};
+        for(const [k, max] of [["thumb", 60000], ["photo", 700000]]) if(k in b){
+          const v = b[k];
+          if(v == null || v === "") f[k] = "";
+          else if(/^[0-9a-f]{64}$/.test(v)){                                       /* sent back unchanged */
+            if(v !== old[k] && !(await owns(me.uid, v) && await blobs.has(v))) return fail(req, "work-" + k);
+            f[k] = v;
+          }else{ const h = await storeImg(v, max); if(!h) return fail(req, "work-" + k); f[k] = h; }
+        }
+        if(!cur && !("created" in f)) f.created = Date.now();
+        if(f.status === "done" && !f.done && !old.done) f.done = Date.now();
+        for(const k of Object.keys(f)) if(cmp(f[k]) === cmp(old[k])) delete f[k];   /* the journal keeps only what changed */
+        if(Object.keys(f).length) await emit("work.set", {uid:me.uid, id, f});
+        await workStar(me.uid, id);
+        return json(req, {work:workOut(await store.first("SELECT * FROM works WHERE uid=? AND id=?", me.uid, id))});
+      }
+      if(wm && m === "DELETE"){
+        const cur = await store.first("SELECT gone FROM works WHERE uid=? AND id=?", me.uid, wm[1]);
+        if(!cur || cur.gone) return fail(req, "not-found", 404);
+        await emit("work.del", {uid:me.uid, id:wm[1]}); return json(req, {ok:true});
+      }
 
       /* ---- the master ---- */
       if(path.startsWith("/api/admin/")){
@@ -358,7 +473,22 @@ export function makeCore({store, blobs, env, log = console.log}){
           const rows = await store.all(`SELECT a.*, (SELECT COUNT(*) FROM stars s WHERE s.uid=a.uid AND s.gone=0) AS nstars,
             (SELECT COUNT(*) FROM posts p WHERE p.uid=a.uid AND p.gone=0) AS nposts FROM accounts a WHERE a.login IS NOT NULL ORDER BY a.created DESC`);
           const stars = await store.all("SELECT id, uid, note, at FROM stars WHERE gone=0 ORDER BY at");
-          return json(req, {students:rows.map(a => Object.assign(card(a), {posts:a.nposts, stars:stars.filter(s => s.uid === a.uid)}))});
+          const works = await store.all("SELECT * FROM works WHERE gone=0 ORDER BY created DESC, at DESC, id");
+          return json(req, {students:rows.map(a => Object.assign(card(a), {posts:a.nposts,
+            stars:stars.filter(s => s.uid === a.uid).map(s => ({id:s.id, note:s.note, at:s.at})),
+            works:works.filter(w => w.uid === a.uid).map(workSum)}))});
+        }
+        if(path === "/api/admin/stars" && m === "POST"){   /* the master sets the total: adds «мастер» stars or takes the newest master stars away */
+          const b = await body(req), uid = str(b.uid, 40), count = Math.round(+b.count);
+          if(!Number.isFinite(count) || count < 0 || count > 1000) return fail(req, "count");
+          if(!(await store.first("SELECT 1 AS x FROM accounts WHERE uid=? AND login IS NOT NULL", uid))) return fail(req, "not-found", 404);
+          const have = await store.all("SELECT id, note, at FROM stars WHERE uid=? AND gone=0 ORDER BY at DESC, id DESC", uid);
+          if(count > have.length) for(let i = have.length; i < count; i++) await emit("star.new", {id:rnd(10), uid, note:"мастер"});
+          else if(count < have.length){
+            const master = have.filter(s => !/^work:/.test(s.note || "")), work = have.filter(s => /^work:/.test(s.note || ""));
+            for(const s of master.concat(work).slice(0, have.length - count)) await emit("star.del", {id:s.id});
+          }
+          return json(req, {stars:await store.all("SELECT id, note, at FROM stars WHERE uid=? AND gone=0 ORDER BY at", uid)});
         }
         if(path === "/api/admin/star" && m === "POST"){
           const b = await body(req);

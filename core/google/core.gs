@@ -63,7 +63,7 @@ function rows_(sh){
 }
 /* the state, rebuilt from the journal with the same rules as app.mjs */
 function build_(rows){
-  var S = {acc:{}, posts:{}, stars:{}, ids:{}};
+  var S = {acc:{}, posts:{}, stars:{}, works:{}, ids:{}};
   rows.forEach(function(e){ S.ids[e.id] = 1; apply_(S, e.type, JSON.parse(e.data), e.at); });
   return S;
 }
@@ -87,11 +87,80 @@ function apply_(S, type, d, at){
       f = S.posts[d.id] || (S.posts[d.id] = {id:d.id, gone:0});
       f.uid = d.uid; f.img = d.img; f.title = d.title; f.text = d.text; f.day = d.day; f.at = at; break;
     case "post.del": (S.posts[d.id] || (S.posts[d.id] = {id:d.id})).gone = 1; break;
-    case "star.new":
-      f = S.stars[d.id] || (S.stars[d.id] = {id:d.id, gone:0}); f.uid = d.uid; f.note = d.note; f.at = at; break;
+    case "star.new":                         /* two copies of one star keep the earliest time */
+      f = S.stars[d.id] || (S.stars[d.id] = {id:d.id, gone:0}); f.uid = d.uid; f.note = d.note; if(f.at == null || at < f.at) f.at = at; break;
     case "star.del": (S.stars[d.id] || (S.stars[d.id] = {id:d.id})).gone = 1; break;
+    case "work.set":                         /* a cabinet work: last writer wins, field by field (ties: the bigger value) */
+      if(!d.uid || !d.id || !d.f || typeof d.f !== "object") break;
+      f = work_(S, d.uid, d.id);
+      WORK_FIELDS.forEach(function(k){
+        if(!(k in d.f)) return;
+        var t = f.ts[k];
+        if(t === undefined || at > t || (at === t && cmp_(d.f[k]) > cmp_(f.f[k]))){ f.f[k] = d.f[k]; f.ts[k] = at; f.at = Math.max(f.at, at); }
+      });
+      break;
+    case "work.del":
+      work_(S, d.uid, d.id).gone = 1;
+      a = workStarId_(d.uid, d.id); (S.stars[a] || (S.stars[a] = {id:a})).gone = 1; break;
   }
 }
+/* ---------- cabinet works (the same rules as app.mjs) ---------- */
+var WORK_FIELDS = ["name", "kind", "design", "specs", "sheets", "status", "created", "notified", "paid", "cost", "done", "thumb", "photo", "payRef", "payDemo"];
+var WORK_DEF = {name:"", kind:"", design:{}, specs:[], sheets:0, status:"parent", created:0, notified:0, paid:0, cost:null, done:0, thumb:"", photo:"", payRef:"", payDemo:false};
+function cmp_(v){ return JSON.stringify(v === undefined ? null : v); }
+function work_(S, uid, id){ var k = uid + "/" + id; return S.works[k] || (S.works[k] = {uid:uid, id:id, f:{}, ts:{}, at:0, gone:0}); }
+function workStarId_(uid, id){ return sha_("work:" + uid + ":" + id).slice(0, 20); }
+function workOut_(w){ var o = {id:w.id}, k; for(k in WORK_DEF) o[k] = WORK_DEF[k]; for(k in w.f) o[k] = w.f[k]; o.updated = w.at; return o; }
+function workSum_(w){ var o = workOut_(w); return {id:o.id, name:o.name, kind:o.kind, status:o.status, sheets:o.sheets, created:o.created, done:o.done, thumb:o.thumb, photo:o.photo}; }
+function worksOf_(S, uid){
+  var l = []; for(var k in S.works){ var w = S.works[k]; if(w.uid === uid && !w.gone && w.f && Object.keys(w.f).length) l.push(w); }
+  return l.sort(function(x, y){ return ((y.f.created || 0) - (x.f.created || 0)) || (y.at - x.at) || (x.id < y.id ? -1 : 1); });
+}
+function text4_(v, n){
+  if(typeof v === "string" || typeof v === "number") return str_(v, n);
+  if(v && typeof v === "object" && !(v instanceof Array)){ var o = {}; ["en", "fi", "ru", "uk"].forEach(function(l){ if(l in v) o[l] = str_(v[l], n); }); return o; }
+  return undefined;
+}
+function when_(v){ return v === true ? Date.now() : Math.max(0, Math.min(Date.now() + DAY, Math.round(+v) || 0)); }
+/* returns {f} or {error} */
+function cleanWork_(b){
+  var f = {}, i, k;
+  if("name" in b){ f.name = text4_(b.name, 80); if(f.name === undefined) return {error:"work-name"}; }
+  if("kind" in b) f.kind = str_(b.kind, 40).replace(/[^\w.-]/g, "");
+  if("design" in b){ var d = b.design == null ? {} : b.design; if(typeof d !== "object" || d instanceof Array || JSON.stringify(d).length > 20480) return {error:"work-design"}; f.design = d; }
+  if("specs" in b){
+    if(!(b.specs instanceof Array) || b.specs.length > 40) return {error:"work-specs"};
+    f.specs = [];
+    for(i = 0; i < b.specs.length; i++){ var r = b.specs[i]; if(!(r instanceof Array)) return {error:"work-specs"};
+      var l = text4_(r[0], 120), v = text4_(r[1], 120); if(l === undefined || v === undefined) return {error:"work-specs"}; f.specs.push([l, v]); }
+  }
+  if("sheets" in b) f.sheets = Math.max(0, Math.min(50, Math.round(+b.sheets) || 0));
+  if("status" in b){ if(["parent", "task", "done"].indexOf(b.status) < 0) return {error:"work-status"}; f.status = b.status; }
+  ["created", "notified", "paid", "done"].forEach(function(k2){ if(k2 in b) f[k2] = when_(b[k2]); });
+  if("cost" in b){ var c = b.cost;
+    if(c == null || c === "") f.cost = null;
+    else if(typeof c === "number") f.cost = Math.max(0, Math.min(1e6, Math.round(c * 100) / 100));
+    else if(typeof c === "object" && !(c instanceof Array) && JSON.stringify(c).length <= 2048) f.cost = c;
+    else return {error:"work-cost"}; }
+  if("payRef" in b) f.payRef = str_(b.payRef, 80);
+  if("payDemo" in b) f.payDemo = !!b.payDemo;
+  return {f:f};
+}
+function owns_(S, me, h){
+  if(me.photo === h) return true;
+  for(var pid in S.posts){ var p = S.posts[pid]; if(p.img === h && p.uid === me.uid) return true; }
+  for(var k in S.works){ var w = S.works[k]; if(w.uid === me.uid && (w.f.thumb === h || w.f.photo === h)) return true; }
+  return false;
+}
+function hasPhoto_(h){ return photos_().getFilesByName(h).hasNext(); }
+/* a finished work (done + photo) gives one star; the id is the same on every core */
+function workStar_(ctx, uid, id){
+  var w = ctx.S.works[uid + "/" + id]; if(!w || w.gone || w.f.status !== "done" || !w.f.photo) return;
+  var sid = workStarId_(uid, id); if(ctx.S.stars[sid]) return;
+  emit_(ctx, "star.new", {id:sid, uid:uid, note:"work:" + id});
+}
+function workStars_(ctx){ for(var k in ctx.S.works){ var w = ctx.S.works[k]; workStar_(ctx, w.uid, w.id); } }
+
 /* append events (already checked) to the journal and the state; the caller holds the lock */
 function append_(sh, S, last, events){
   var prev = last ? last.hash : "genesis", seq = last ? last.seq : 0, add = [];
@@ -175,7 +244,7 @@ function route_(m, e, b){
     if(path.indexOf("/core/") === 0){
       if(path === "/core/health"){
         var sh0 = sheet_(), n0 = sh0.getLastRow() - 1, lastRow = n0 > 0 ? sh0.getRange(n0 + 1, 1, 1, 9).getValues()[0] : null;
-        return out_({karlo:"core", version:"1.0.0-google", node:prop_("NODE_NAME") || "google", seq:lastRow ? +lastRow[0] : 0, head:lastRow ? String(lastRow[8]) : "genesis",
+        return out_({karlo:"core", version:"1.1.0-google", node:prop_("NODE_NAME") || "google", seq:lastRow ? +lastRow[0] : 0, head:lastRow ? String(lastRow[8]) : "genesis",
           accounts:(function(A){ var n = 0; for(var u in A) if(A[u].login) n++; return n; })(build_(rows_(sh0)).acc), time:Date.now(), lastSync:prop_("LAST_SYNC")});
       }
       var key = prop_("CORE_KEY"); if(!key || !same_(String(q.k || b.k || ""), key)) return out_({error:"core-key"});
@@ -228,8 +297,7 @@ function route_(m, e, b){
       var im = /^\/api\/img\/([0-9a-f]{64})$/.exec(path);
       if(im){
         if(!me) return out_({error:"auth"});
-        var mine = me.photo === im[1]; for(var pid in S.posts){ var pp = S.posts[pid]; if(!pp.gone && pp.img === im[1] && pp.uid === me.uid) mine = true; }
-        if(!me.admin && !mine) return out_({error:"forbidden"});
+        if(!me.admin && !owns_(S, me, im[1])) return out_({error:"forbidden"});
         return photoOut_(im[1]);
       }
       if(!me) return out_({error:"auth"});
@@ -238,7 +306,7 @@ function route_(m, e, b){
         for(var k1 in S.posts){ var p = S.posts[k1]; if(!p.gone && p.uid === me.uid) posts.push({id:p.id, img:p.img, title:p.title, text:p.text, day:p.day, at:p.at}); }
         for(var k2 in S.stars){ var s = S.stars[k2]; if(!s.gone && s.uid === me.uid) stars.push({id:s.id, note:s.note, at:s.at}); }
         posts.sort(function(x, y){ return y.at - x.at; }); stars.sort(function(x, y){ return x.at - y.at; });
-        return out_({me:card_(me), posts:posts, stars:stars});
+        return out_({me:card_(me), posts:posts, stars:stars, works:worksOf_(S, me.uid).map(workOut_)});
       }
       if(path === "/api/me" && writing){
         var d = {uid:me.uid};
@@ -261,6 +329,30 @@ function route_(m, e, b){
         var po = S.posts[pd[1]]; if(!po || po.gone || (po.uid !== me.uid && !me.admin)) return out_({error:"not-found"});
         emit_(ctx, "post.del", {id:pd[1]}); return out_({ok:true});
       }
+      var wm = /^\/api\/works\/([a-z0-9]{4,32})(\/delete)?$/.exec(path);
+      if(wm && writing && !wm[2]){
+        var cw = cleanWork_(b); if(cw.error) return out_({error:cw.error});
+        var wf = cw.f, wk = me.uid + "/" + wm[1], cur = S.works[wk], old = cur ? cur.f : {};
+        if(cur && cur.gone) return out_({error:"gone"});
+        if(!cur || !Object.keys(cur.f).length){ if(worksOf_(S, me.uid).length >= 500) return out_({error:"too-many-works"}); }
+        var pics = [["thumb", 60000], ["photo", 700000]];
+        for(var pi = 0; pi < pics.length; pi++){ var pk = pics[pi][0]; if(!(pk in b)) continue;
+          var pv = b[pk];
+          if(pv == null || pv === "") wf[pk] = "";
+          else if(/^[0-9a-f]{64}$/.test(pv)){ if(pv !== old[pk] && !(owns_(S, me, pv) && hasPhoto_(pv))) return out_({error:"work-" + pk}); wf[pk] = pv; }
+          else { var ph = photoSave_(pv, pics[pi][1]); if(!ph) return out_({error:"work-" + pk}); wf[pk] = ph; }
+        }
+        if(!cur && !("created" in wf)) wf.created = Date.now();
+        if(wf.status === "done" && !wf.done && !old.done) wf.done = Date.now();
+        Object.keys(wf).forEach(function(k6){ if(cmp_(wf[k6]) === cmp_(old[k6])) delete wf[k6]; });
+        if(Object.keys(wf).length) emit_(ctx, "work.set", {uid:me.uid, id:wm[1], f:wf});
+        workStar_(ctx, me.uid, wm[1]);
+        return out_({work:workOut_(S.works[wk])});
+      }
+      if(wm && writing && wm[2]){
+        var dw = S.works[me.uid + "/" + wm[1]]; if(!dw || dw.gone) return out_({error:"not-found"});
+        emit_(ctx, "work.del", {uid:me.uid, id:wm[1]}); return out_({ok:true});
+      }
       if(path.indexOf("/api/admin/") === 0){
         if(!me.admin) return out_({error:"forbidden"});
         if(path === "/api/admin/students" && !writing){
@@ -269,13 +361,31 @@ function route_(m, e, b){
             var c = card_(x), st = [], np = 0;
             for(var k4 in S.stars){ var y = S.stars[k4]; if(!y.gone && y.uid === u) st.push({id:y.id, uid:u, note:y.note, at:y.at}); }
             for(var k5 in S.posts) if(!S.posts[k5].gone && S.posts[k5].uid === u) np++;
-            st.sort(function(p1, p2){ return p1.at - p2.at; }); c.stars = st; c.posts = np; list.push(c); }
+            st.sort(function(p1, p2){ return p1.at - p2.at; }); c.stars = st.map(function(z){ return {id:z.id, note:z.note, at:z.at}; }); c.posts = np;
+            c.works = worksOf_(S, u).map(workSum_); list.push(c); }
           list.sort(function(p1, p2){ return p2.createdAt - p1.createdAt; });
           return out_({students:list});
         }
         if(path === "/api/admin/star" && writing){
           if(!S.acc[str_(b.uid, 40)]) return out_({error:"not-found"});
           var sid = rnd_(10); emit_(ctx, "star.new", {id:sid, uid:str_(b.uid, 40), note:str_(b.note, 120)}); return out_({id:sid});
+        }
+        if(path === "/api/admin/stars" && writing){
+          var su = str_(b.uid, 40), want = Math.round(+b.count);
+          if(!isFinite(want) || want < 0 || want > 1000) return out_({error:"count"});
+          if(!S.acc[su] || !S.acc[su].login) return out_({error:"not-found"});
+          var have = [];
+          for(var k7 in S.stars){ var z = S.stars[k7]; if(!z.gone && z.uid === su) have.push(z); }
+          have.sort(function(p1, p2){ return (p2.at - p1.at) || (p2.id < p1.id ? -1 : 1); });
+          if(want > have.length) for(var n1 = have.length; n1 < want; n1++) emit_(ctx, "star.new", {id:rnd_(10), uid:su, note:"мастер"});
+          else if(want < have.length){
+            var isW = function(z2){ return /^work:/.test(z2.note || ""); };
+            have.filter(function(z2){ return !isW(z2); }).concat(have.filter(isW)).slice(0, have.length - want)
+              .forEach(function(z2){ emit_(ctx, "star.del", {id:z2.id}); });
+          }
+          var left = []; for(var k8 in S.stars){ var z3 = S.stars[k8]; if(!z3.gone && z3.uid === su) left.push({id:z3.id, note:z3.note, at:z3.at}); }
+          left.sort(function(p1, p2){ return p1.at - p2.at; });
+          return out_({stars:left});
         }
         var sd = /^\/api\/admin\/star\/([0-9a-f]{20})\/delete$/.exec(path);
         if(sd && writing){ emit_(ctx, "star.del", {id:sd[1]}); return out_({ok:true}); }
@@ -322,6 +432,7 @@ function sync(){
         var need = {}, f = photos_();
         for(var pid in ctx.S.posts){ var p = ctx.S.posts[pid]; if(!p.gone && p.img) need[p.img] = 1; }
         for(var u in ctx.S.acc) if(ctx.S.acc[u].photo) need[ctx.S.acc[u].photo] = 1;
+        for(var wk in ctx.S.works){ var ww = ctx.S.works[wk]; if(!ww.gone){ if(ww.f.thumb) need[ww.f.thumb] = 1; if(ww.f.photo) need[ww.f.photo] = 1; } }
         Object.keys(need).forEach(function(h){
           if(!/^[0-9a-f]{64}$/.test(h) || f.getFilesByName(h).hasNext() || Date.now() - t0 > 270000) return;
           var rb = UrlFetchApp.fetch(addr("/core/blob/" + h), {headers:{"x-core-key":key}, muteHttpExceptions:true});
@@ -331,6 +442,7 @@ function sync(){
           else bytes = rb.getContent();
           if(sha_(bytes) === h) f.createFile(Utilities.newBlob(bytes, type, h));
         });
+        if(got) workStars_(ctx);
         report.push({peer:url, got:got});
       }catch(err){ report.push({peer:url, err:String(err.message || err)}); }
     });

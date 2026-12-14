@@ -1,7 +1,9 @@
 /* Karlo_design — the site's side of Karlo Core (core/): our own servers, several copies with the same data.
    window.KD_CORES (core-config.js) lists the cores; the site uses the first one that answers and moves on to the
    next when it stops answering — the student does not notice. Gives window.KDC with the same calls as
-   kd-account.js (KDA.pw, KDA.student), so the cabinet and the admin work with either. Event: «kdc:change». */
+   kd-account.js (KDA.pw, KDA.student), so the cabinet and the admin work with either. Event: «kdc:change».
+   Cabinet works: KDC.works.list() / put(work) / remove(id) (pictures as URLs, fingerprints in thumbHash / photoHash);
+   the master: KDC.student.all() (works + stars), setStars(uid, count); KDC.picture(hash) → a URL for <img>. */
 (() => {
 "use strict";
 const CORES = (window.KD_CORES || []).filter(u => /^https?:\/\//.test(u)).map(u => u.replace(/\/+$/, ""));
@@ -68,6 +70,19 @@ async function picture(h){
   }
   return "";
 }
+/* cabinet works: pictures resolved for <img>, the fingerprints kept in thumbHash / photoHash */
+const HASH = /^[0-9a-f]{64}$/, PIC = ["thumb", "photo"];
+const WORK_KEYS = ["name", "kind", "design", "specs", "sheets", "status", "created", "notified", "paid", "cost", "done", "payRef", "payDemo"];
+const workPub = async w => Object.assign({}, w, {thumbHash:w.thumb || "", photoHash:w.photo || "", thumb:await picture(w.thumb), photo:await picture(w.photo)});
+/* what to send for a picture: a new data URL; the fingerprint when it did not change; "" to remove it; nothing when unknown */
+function picOut(w, k){
+  const v = w[k], h = w[k + "Hash"];
+  if(typeof v === "string" && /^data:image\//.test(v)) return v;
+  if(typeof v === "string" && HASH.test(v)) return v;
+  if(h && HASH.test(h) && (v === undefined || v === h || v === pics.get(h))) return h;
+  if(v === "" || v === null) return "";
+  return undefined;
+}
 const pub = async me => me ? Object.assign({}, me, {photo:await picture(me.photo)}) : null;
 let cache = null;                               /* /api/me answer, so one page load asks once */
 async function mine(force){ if(!cache || force) cache = await call("/api/me"); return cache; }
@@ -102,12 +117,32 @@ const KDC = window.KDC = {
     async addPost(p){ await call("/api/posts", {body:p, slow:true}); cache = null; },
     async removePost(id){ await call("/api/posts/" + id, {method:"DELETE"}); cache = null; },
     /* the master */
-    async all(){ return (await call("/api/admin/students")).students.map(s => Object.assign({}, s, {id:s.uid})); },
-    async give(uid, note){ await call("/api/admin/star", {body:{uid, note}}); },
-    async take(uid, id){ await call("/api/admin/star/" + id, {method:"DELETE"}); },
+    /* every student with works (summary; thumb/photo are fingerprints → KDC.picture(hash)) and stars [{id, note, at}] */
+    async all(){ return (await call("/api/admin/students")).students.map(s => Object.assign({}, s, {id:s.uid, works:s.works || [], stars:s.stars || []})); },
+    async give(uid, note){ await call("/api/admin/star", {body:{uid, note}}); cache = null; },
+    async take(uid, id){ await call("/api/admin/star/" + id, {method:"DELETE"}); cache = null; },
     async password(uid, password){ await call("/api/admin/password", {body:{uid, password}}); },
+    /* sets the student's total: adds «мастер» stars or takes the newest master stars away (work stars only below their number) */
+    async setStars(uid, count){ const j = await call("/api/admin/stars", {body:{uid, count}}); cache = null; return j.stars; },
     async cores(){ return Promise.all(CORES.map(async u => { try{ const r = await fetch(u + "/core/health", {signal:AbortSignal.timeout(isGas(u) ? 30000 : 6000)}); const j = await r.json(); return Object.assign({url:u, up:r.ok && !j.error}, j); }catch(e){ return {url:u, up:false}; } })); }
   }
+};
+/* the student's own works, kept in the core (id: 4–32 of a–z 0–9, chosen by the site) */
+KDC.picture = picture;
+KDC.refresh = () => { cache = null; };            /* ask the core again on the next read (e.g. the master changed something) */
+KDC.works = {
+  async list(){ return Promise.all(((await mine()).works || []).map(workPub)); },
+  async put(w){
+    const id = String((w && w.id) || "");
+    if(!/^[a-z0-9]{4,32}$/.test(id)) throw err("kd/work-id");
+    const o = {}; WORK_KEYS.forEach(k => { if(w[k] !== undefined) o[k] = w[k]; });
+    PIC.forEach(k => { const v = picOut(w, k); if(v !== undefined) o[k] = v; });
+    const j = await call("/api/works/" + id, {method:"PUT", body:o, slow:PIC.some(k => /^data:/.test(o[k] || ""))});
+    cache = null;
+    PIC.forEach(k => { if(/^data:/.test(o[k] || "") && HASH.test(j.work[k] || "")) pics.set(j.work[k], o[k]); });   /* shown at once, no download */
+    return workPub(j.work);
+  },
+  async remove(id){ await call("/api/works/" + id, {method:"DELETE"}); cache = null; }
 };
 KDC.ready = (async () => {
   if(!KDC.configured || !tok){ setTimeout(fire); return; }

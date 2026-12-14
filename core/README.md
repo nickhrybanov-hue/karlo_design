@@ -14,6 +14,20 @@
 - **Вход** подписан общим ключом `TOKEN_KEY`, поэтому ученик остаётся в кабинете, когда сайт переключается на другое ядро.
 - Ядра обмениваются журналом только с общим ключом `CORE_KEY`. Фото ученика видят только он сам и мастер.
 
+## Работы учеников и звёзды
+- **Работы кабинета** (модели из «Моей мастерской»): события `work.set` (поля, «последний побеждает» по каждому полю)
+  и `work.del` (метка удаления). Номер работы выбирает сайт (`[a-z0-9]{4,32}`), работа принадлежит ученику.
+  Миниатюра (≤ 60 КБ) и фото (≤ 700 КБ) хранятся как фото ядра (по отпечатку sha256).
+- **Готовая работа с фото сама даёт одну звезду** (заметка `work:<id>`). Номер звезды вычисляется из ученика и работы,
+  поэтому повторы и встреча ядер никогда не дают двух звёзд; если две половины («готово» и «фото») записаны на разных
+  ядрах, звезда появляется при их встрече. Удалили работу — её звезда уходит. Звезду, снятую мастером, работа не возвращает.
+- **Мастер** ставит ученику общее число звёзд (`/api/admin/stars`): добавляются звёзды «мастер» или снимаются последние
+  звёзды мастера; звёзды за работы снимаются, только если нужно меньше, чем их число.
+- API: `GET /api/me` (+ `works`), `PUT /api/works/:id`, `DELETE /api/works/:id`, `GET /api/admin/students` (+ `works`, `stars`),
+  `POST /api/admin/stars {uid, count}`, `POST /api/admin/star`, `DELETE /api/admin/star/:id`. Google-ядро: то же
+  (`POST …/api/works/:id`, удаление `POST …/api/works/:id/delete`).
+- Установка на Cloudflare через GitHub: **`docs/karlo-core-setup.md`** (адрес `https://api.karloworld.com`).
+
 ## Где запускать (рекомендуем три ядра)
 | Ядро | Где | Цена |
 |---|---|---|
@@ -73,7 +87,7 @@
 - Только для `node.mjs`: `PORT` (8790), `DATA_DIR` (папка с базой и фото — её копия = полная копия ядра), `SYNC_SECONDS` (60)
 
 ## Запуск
-Cloudflare: `cd core && npx wrangler d1 create karlo-core`, `npx wrangler r2 bucket create karlo-core-photos --jurisdiction eu`,
+Cloudflare (проще всего — GitHub сам, см. `docs/karlo-core-setup.md`; вручную): `cd core && npx wrangler d1 create karlo-core`, `npx wrangler r2 bucket create karlo-core-photos --jurisdiction eu`,
 вписать id базы в `wrangler.toml`, задать ключи, `npx wrangler deploy`.
 
 Сервер или компьютер: `CORE_KEY=… TOKEN_KEY=… NODE_NAME=workshop PEERS="https://karlo-core.….workers.dev" ADMINS=+358415778406 node core/node.mjs`
@@ -85,5 +99,8 @@ Cloudflare: `cd core && npx wrangler d1 create karlo-core`, `npx wrangler r2 buc
 - `node core/test/cluster.mjs` — три ядра, одно умирает, рождается четвёртое, старое возвращается; все сходятся, цепочки целы.
 - `node core/test/google.mjs` — 4 Google-ядра + обычное: один кабинет везде, вход и пароли совместимы; теряем 2 аккаунта —
   новое Google-ядро рождается из остальных; подменённую в Таблице запись не принимают (Google имитируется `test/gas-sim.mjs`).
+- `node core/test/works.mjs` — работы: сохранение, проверки и пределы, фото только владельцу и мастеру, одна звезда за
+  готовую работу (и после встречи двух ядер, и на Google-ядре), мастер ставит число звёзд вверх и вниз.
+- `node core/test/kdc.mjs` — сайт (`assets/js/kd-core.js`, `KDC.works`, `KDC.student.setStars`) против настоящего ядра.
 - `node core/test/lizard.mjs` — спящая ящерица: снимок, гибель всех ядер, тревога, пробуждение в новом обычном и новом
   Google-ядре (тот же пароль, те же фото), новая ящерица засыпает; неверный ключ и изменённый байт не принимаются.
