@@ -16,7 +16,7 @@ const AI = {run:async (model, inp) => {
   /* the first answer repeats one principle three times: the check must ask again */
   const list = Array.from({length:10}, (_, i) => { const k = more ? 10 + (i % 2) : (i < 3 ? 0 : i);
     return {principle:dir ? P[k] : "stacked layers dowels", volume:dir ? P[k] + " volume" : "layers", joints:"slots", parts:"body x" + (i + 2), moving:"none", function:"toy",
-      look:dir ? "elephant " + P[k] : "elephant pose " + ["sitting", "walking", "trunk up", "lying", "big ears", "baby", "running", "standing", "sleeping", "dancing"][i] + (more ? " v2" : ""), nearest:keys[i % 11], title:"Слоник " + i, desc:"d", how:"h", features:["a"]}; });
+      look:dir ? "elephant " + P[k] : "elephant pose " + ["sitting", "walking", "trunk up", "lying", "big ears", "baby", "running", "standing", "sleeping", "dancing"][i] + (more ? " v2" : ""), nearest:keys[i % 11], title:"Слоник " + i, desc:"описание", how:"вырезаем и вставляем в пазы", features:["a"]}; });
   return {response:"Sure! " + JSON.stringify({object:"elephant", ideas:list})};
 }};
 const D = makeDesign({store, blobs, env:{AI, DESIGN_IMG_DAY:"5", DESIGN_IMG_IP:"4"}, cors:() => ({}), log:() => {}});

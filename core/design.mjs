@@ -92,14 +92,19 @@ Answer ONLY with JSON: {"object":"<the object in plain English words only, 1-3 w
   /* two concepts are «the same» when their principles share most words, or share some and make the volume the same way */
   const sigOf = (x, level) => level === "dir" ? {p:words(x.principle), v:words(x.volume)} : {p:words(x.look + " " + x.parts + " " + x.moving), v:new Set()};
   const same = (a, b, level) => level === "dir" ? jac(a.p, b.p) >= .6 || (jac(a.p, b.p) >= .34 && jac(a.v, b.v) >= .6) : jac(a.p, b.p) >= .75;
-  function clean(x, keep){
+  const CYR = /[а-яёіїєґ]/i;
+  function clean(x, keep, lang, object){
     if(!x || typeof x !== "object") return null;
     const e = {principle:clip(x.principle, 90), volume:clip(x.volume, 200), joints:clip(x.joints, 160), parts:clip(x.parts, 200), moving:clip(x.moving, 100),
       function:clip(x.function, 60), look:clip(x.look, 260)};
     if(keep) Object.assign(e, {principle:keep.principle, volume:keep.volume || e.volume});
     let con = clip(x.nearest, 12).toLowerCase(); if(keep) con = keep.con; if(!CONS[con]) con = "layers";
     const title = clip(x.title, 60); if(!title || !e.principle || !e.look) return null;
-    return {con, title, desc:clip(x.desc, 200), how:clip(x.how, 220), features:(Array.isArray(x.features) ? x.features : []).map(f => clip(f, 60)).filter(Boolean).slice(0, 3), eng:e};
+    let how = clip(x.how, 220), desc = clip(x.desc, 200);
+    if(/^(ru|uk)$/.test(lang)){ if(!CYR.test(title)) return null; if(!CYR.test(how)) how = ""; if(!CYR.test(desc)) desc = ""; }   /* words for the child stay in the child's language */
+    if(object && !new RegExp("\\b" + object.split(" ").pop().replace(/s$/, ""), "i").test(e.look)) return null;   /* versions keep the chosen object */
+    if(keep) e.object = keep.object;
+    return {con, title, desc, how, features:(Array.isArray(x.features) ? x.features : []).map(f => clip(f, 60)).filter(Boolean).slice(0, 3), eng:e};
   }
   function parse(txt){
     if(txt && typeof txt === "object") return txt;
@@ -120,7 +125,7 @@ Answer ONLY with JSON: {"object":"<the object in plain English words only, 1-3 w
   }
   const brief = x => `${x.title} — principle: ${x.eng.principle}; volume: ${x.eng.volume}; joints: ${x.eng.joints}; parts: ${x.eng.parts}; moving: ${x.eng.moving}; look: ${x.eng.look}`;
   async function think(o, kb){
-    const keep = o.level === "dir" ? null : {con:(o.dir || o.base).con, principle:(o.dir || o.base).eng.principle, volume:(o.dir || o.base).eng.volume};
+    const pb = o.dir || o.base, keep = o.level === "dir" ? null : {con:pb.con, principle:pb.eng.principle, volume:pb.eng.volume, object:pb.eng.object || ""};
     let task;
     if(o.level === "dir") task = `The child wrote: "${o.q}". Invent 10 concepts with 10 DIFFERENT construction principles for this object.`
       + (kb.length ? ` The workshop has already used these principles often: ${kb.join("; ")}. At least 6 of your 10 must use principles that are NOT in this list.` : "");
@@ -129,7 +134,7 @@ Answer ONLY with JSON: {"object":"<the object in plain English words only, 1-3 w
     else task = `The child wrote: "${o.q}" and chose this design: ${brief(o.base)}. Invent 10 refinements of THIS design: keep its idea and its principle ("${keep.principle}"); in each change something real — form, proportions, a component's geometry, a joint, a moving part or the style.`
       + (o.seen.length ? ` Already shown, do not repeat: ${o.seen.join("; ")}.` : "");
     const out = [], sigs = [];
-    const take = list => { for(const raw of list || []){ const x = clean(raw, keep); if(!x) continue; const sg = sigOf(x.eng, o.level);
+    const take = list => { for(const raw of list || []){ const x = clean(raw, keep, o.lang, keep && keep.object); if(!x) continue; const sg = sigOf(x.eng, o.level);
       if(sigs.some(t => same(t, sg, o.level))) continue; sigs.push(sg); out.push(x); if(out.length === 10) break; } };
     let j = await ask([{role:"system", content:SYS(o.lang)}, {role:"user", content:task}]);
     take(j && j.ideas);
@@ -140,7 +145,8 @@ Answer ONLY with JSON: {"object":"<the object in plain English words only, 1-3 w
       take(j && j.ideas);
     }
     if(out.length < 6){ why = "few: " + out.length; return null; }
-    return {object:object || "wooden toy", ideas:out};
+    object = (keep && keep.object) || object || "wooden toy"; out.forEach(x => { x.eng.object = object; });
+    return {object, ideas:out};
   }
   const picOf = (object, x) => clip(`A ${object} made of 3 mm plywood: ${x.eng.look}. Built as ${x.eng.principle}: ${x.eng.volume}. Parts: ${x.eng.parts}. Joints: ${x.eng.joints}.`
     + (x.eng.moving && !/^none/i.test(x.eng.moving) ? ` Moving part: ${x.eng.moving}.` : "") + ` Function: ${x.eng.function}.`, 1100) + " " + STYLE;
@@ -151,12 +157,12 @@ Answer ONLY with JSON: {"object":"<the object in plain English words only, 1-3 w
     const page = Math.max(0, Math.min(50, (b.page | 0)));
     if(q.length < 2) return fail(req, "short");
     const pick = x => { if(!x || typeof x !== "object" || !CONS[clip(x.con, 12)] || !x.eng) return null;
-      const e = x.eng, c = {principle:clip(e.principle, 90), volume:clip(e.volume, 200), joints:clip(e.joints, 160), parts:clip(e.parts, 200), moving:clip(e.moving, 100), function:clip(e.function, 60), look:clip(e.look, 260)};
+      const e = x.eng, c = {object:/^[\x20-\x7e]{2,40}$/.test(e.object || "") ? e.object : "", principle:clip(e.principle, 90), volume:clip(e.volume, 200), joints:clip(e.joints, 160), parts:clip(e.parts, 200), moving:clip(e.moving, 100), function:clip(e.function, 60), look:clip(e.look, 260)};
       return c.principle ? {con:clip(x.con, 12), title:clip(x.title, 60), eng:c} : null; };
     const dir = level === "var" ? pick(b.dir) : null, base = level === "ref" ? pick(b.base) : null;
     if((level === "var" && !dir) || (level === "ref" && !base)) return fail(req, "no-base");
     const seen = (Array.isArray(b.seen) ? b.seen : []).map(s => clip(s, 60)).filter(Boolean).slice(-40);
-    const key = (await sha(JSON.stringify(["v6", q.toLowerCase(), lang, level, dir, base, page]))).slice(0, 32);
+    const key = (await sha(JSON.stringify(["v7", q.toLowerCase(), lang, level, dir, base, page]))).slice(0, 32);
     const hit = await store.first("SELECT j FROM design_ideas WHERE k=?", key);
     if(hit) return json(req, JSON.parse(hit.j));
     if(!env.AI) return fail(req, "no-ai", 503);

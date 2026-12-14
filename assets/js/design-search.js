@@ -116,7 +116,7 @@ async function aiLoad(my, r){
   msg.textContent = tx("think"); host.classList.add("ai-wait");
   let j = null, err = "";
   try{
-    const res = await fetch(CORE + "/api/design/ideas", {method:"POST", headers:{"content-type":"application/json"}, signal:AbortSignal.timeout(45000),
+    const res = await fetch(CORE + "/api/design/ideas", {method:"POST", headers:{"content-type":"application/json"}, signal:AbortSignal.timeout(100000),
       body:JSON.stringify({q:A.q, lang:A.lang, level:t.level, dir:t.dir, base:t.base, page:t.page, seen:t.seen})});
     j = await res.json().catch(() => null); if(!res.ok || !j || !j.ideas){ err = res.status === 429 ? "busy" : "aierr"; j = null; }
   }catch(e){ err = "aierr"; }
@@ -149,7 +149,7 @@ function aiShow(my, keepMsg){
   cur = 0;
   track.innerHTML = V.map((v, i) => { const x = v.idea; return `<figure class="ds-slide ds-ai${i ? "" : " on"}" data-i="${i}">
     <div class="ds-ph"><img alt="${esc(fill(tx("aialt"), {i:i + 1, n:x.title}))}" hidden decoding="async"></div>
-    <figcaption><i>${String(i + 1).padStart(2, "0")} <s>/ ${String(N()).padStart(2, "0")}</s></i><b>${esc(x.title)}</b><span>${esc(x.desc || "")}</span>
+    <figcaption><i>${String(i + 1).padStart(2, "0")} <s>/ ${String(N()).padStart(2, "0")}</s></i><b>${esc(x.title)}</b><span>${esc(x.desc || "")}</span>${x.how ? `<span class="ds-how">${esc(x.how)}</span>` : ""}
     ${(x.features || []).length ? `<ul class="ds-feat">${x.features.map(f => `<li>${esc(f)}</li>`).join("")}</ul>` : ""}</figcaption></figure>`; }).join("");
   notches.innerHTML = V.map((v, i) => `<i style="left:${pos(i) * 100}%"></i>`).join("");
   knob.setAttribute("aria-valuemax", N());
@@ -207,7 +207,7 @@ function aiVersion(x){
 function aiMake(){
   const x = V[cur] && V[cur].idea; if(!x) return;
   const v = aiVersion(x); if(!v) return;
-  try{ sessionStorage.setItem("kd_ai_idea", JSON.stringify({q:A.q, title:x.title, desc:x.desc, features:x.features, con:x.con, img:CORE + x.img, id:x.id,
+  try{ sessionStorage.setItem("kd_ai_idea", JSON.stringify({q:A.q, title:x.title, desc:x.desc, how:x.how, features:x.features, con:x.con, eng:x.eng, img:CORE + x.img, id:x.id,
     path:A.stack.map(s => ({level:s.level, title:(s.dir || s.base || {}).title || ""}))})); }catch(e){}
   const keep = V[cur]; V[cur] = v; choose(true); V[cur] = keep;
   ideaCard();
@@ -218,7 +218,7 @@ function ideaCard(){
   let d = null; try{ d = JSON.parse(sessionStorage.getItem("kd_ai_idea") || "null"); }catch(e){}
   if(!d){ if(c) c.remove(); return; }
   if(!c){ c = document.createElement("aside"); c.id = "dsIdea"; c.className = "ds-idea"; st.parentNode.insertBefore(c, st); }
-  c.innerHTML = `<img src="${esc(d.img)}" alt=""><div><small>${esc(tx("idea"))}</small><b>${esc(d.title)}</b><span>${esc(d.desc || "")}</span><em>${esc(tx("ideanote"))}</em></div>`;
+  c.innerHTML = `<img src="${esc(d.img)}" alt=""><div><small>${esc(tx("idea"))}</small><b>${esc(d.title)}</b><span>${esc(d.how || d.desc || "")}</span><em>${esc(tx("ideanote"))}</em></div>`;
 }
 const N = () => V.length;
 
