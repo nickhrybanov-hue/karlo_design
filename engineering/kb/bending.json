@@ -1,0 +1,187 @@
+{
+ "version": 1,
+ "updated": "2026-12-14",
+ "title": "Kerf bending / living hinges",
+ "status_ladder": [
+  "hypothesis",
+  "literature",
+  "geometry-checked",
+  "prototype-tested"
+ ],
+ "entries": [
+  {
+   "id": "straight",
+   "name": "Straight interrupted kerf (offset rows)",
+   "status": "geometry-checked",
+   "principle": "Parallel interrupted cuts across the bend; offset rows let the strip twist into a curve.",
+   "params": {
+    "pitch": "1.5–2.5 mm",
+    "cut": "15–25 mm",
+    "link": "3–5 mm",
+    "offset": "½ period"
+   },
+   "rules": [
+    "cuts along the bend axis; works across the face grain",
+    "the flexible zone must stay one piece: never cut right across"
+   ],
+   "errors": [
+    "pitch < 1.2 mm → strips break",
+    "2 cm wave on 3 mm ply broke at Sorbonne fablab"
+   ],
+   "sources": [
+    "docs/plywood-construction.md §1.10",
+    "https://www.troteclaser.com/en-za/helpcenter/materials/application-techniques/bending-technique",
+    "https://instructables.com/Developing-Kerf-Hinges",
+    "https://www.mdpi.com/2076-3417/16/8/3897"
+   ],
+   "added": "2026-12-14",
+   "version": 1,
+   "generator": "hinge"
+  },
+  {
+   "id": "zigzag",
+   "name": "Zigzag interrupted kerf",
+   "status": "geometry-checked",
+   "principle": "Interrupted zigzag lines: a compromise between strength and flex.",
+   "params": {
+    "amp": "≤ pitch/3 (our start)",
+    "period": "≈ 6 mm"
+   },
+   "rules": [
+    "a slanted line leaves less wood: the generator measures square to the line"
+   ],
+   "errors": [],
+   "sources": [
+    "docs/plywood-construction.md §1.10",
+    "https://www.troteclaser.com/en-za/helpcenter/materials/application-techniques/bending-technique"
+   ],
+   "added": "2026-12-14",
+   "version": 1,
+   "generator": "hinge"
+  },
+  {
+   "id": "wave",
+   "name": "Wave interrupted kerf",
+   "status": "geometry-checked",
+   "principle": "Interrupted sine lines.",
+   "params": {
+    "amp": "≤ pitch/3",
+    "period": "≈ 6 mm"
+   },
+   "rules": [],
+   "errors": [
+    "big waves (2 cm) broke on 3 mm ply"
+   ],
+   "sources": [
+    "docs/plywood-construction.md §1.10",
+    "https://fabacademy.org/2023/labs/sorbonne/students/clara-devanz/group_assignments/week03_group_assignment/"
+   ],
+   "added": "2026-12-14",
+   "version": 1,
+   "generator": "hinge"
+  },
+  {
+   "id": "variable",
+   "name": "Variable-density kerf",
+   "status": "geometry-checked",
+   "principle": "Pitch changes along the strip: tighter bend in the middle, stiffer at the ends.",
+   "params": {
+    "pitch": "s (dense) → s2 (sparse)"
+   },
+   "rules": [],
+   "errors": [],
+   "sources": [
+    "https://www.mdpi.com/2076-3417/16/8/3897",
+    "https://instructables.com/Developing-Kerf-Hinges"
+   ],
+   "added": "2026-12-14",
+   "version": 1,
+   "generator": "hinge"
+  },
+  {
+   "id": "meander",
+   "name": "Meander / greek-key kerf",
+   "status": "hypothesis",
+   "principle": "Known pattern family; no generator yet — needs a coupon before it is offered.",
+   "params": {},
+   "rules": [
+    "flexible area must stay connected"
+   ],
+   "errors": [],
+   "sources": [
+    "https://instructables.com/Developing-Kerf-Hinges",
+    "https://craftcloset.com/blogs/news/how-to-design-files-with-a-living-hinge"
+   ],
+   "added": "2026-12-14",
+   "version": 1
+  },
+  {
+   "id": "snake",
+   "name": "Snake kerf",
+   "status": "hypothesis",
+   "principle": "Known pattern family; no generator yet — needs a coupon before it is offered.",
+   "params": {},
+   "rules": [
+    "flexible area must stay connected"
+   ],
+   "errors": [],
+   "sources": [
+    "https://instructables.com/Developing-Kerf-Hinges",
+    "https://craftcloset.com/blogs/news/how-to-design-files-with-a-living-hinge"
+   ],
+   "added": "2026-12-14",
+   "version": 1
+  },
+  {
+   "id": "lattice",
+   "name": "Lattice kerf",
+   "status": "hypothesis",
+   "principle": "Known pattern family; no generator yet — needs a coupon before it is offered.",
+   "params": {},
+   "rules": [
+    "flexible area must stay connected"
+   ],
+   "errors": [],
+   "sources": [
+    "https://instructables.com/Developing-Kerf-Hinges",
+    "https://craftcloset.com/blogs/news/how-to-design-files-with-a-living-hinge"
+   ],
+   "added": "2026-12-14",
+   "version": 1
+  },
+  {
+   "id": "honeycomb",
+   "name": "Honeycomb kerf",
+   "status": "hypothesis",
+   "principle": "Known pattern family; no generator yet — needs a coupon before it is offered.",
+   "params": {},
+   "rules": [
+    "flexible area must stay connected"
+   ],
+   "errors": [],
+   "sources": [
+    "https://instructables.com/Developing-Kerf-Hinges",
+    "https://craftcloset.com/blogs/news/how-to-design-files-with-a-living-hinge"
+   ],
+   "added": "2026-12-14",
+   "version": 1
+  },
+  {
+   "id": "double-curvature",
+   "name": "Double-curvature kerf (bends in two directions)",
+   "status": "hypothesis",
+   "principle": "Known pattern family; no generator yet — needs a coupon before it is offered.",
+   "params": {},
+   "rules": [
+    "flexible area must stay connected"
+   ],
+   "errors": [],
+   "sources": [
+    "https://instructables.com/Developing-Kerf-Hinges",
+    "https://craftcloset.com/blogs/news/how-to-design-files-with-a-living-hinge"
+   ],
+   "added": "2026-12-14",
+   "version": 1
+  }
+ ]
+}

@@ -1,0 +1,318 @@
+{
+ "version": 1,
+ "updated": "2026-12-14",
+ "title": "Joints for glue-free laser-cut plywood",
+ "status_ladder": [
+  "hypothesis",
+  "literature",
+  "geometry-checked",
+  "prototype-tested"
+ ],
+ "entries": [
+  {
+   "id": "finger",
+   "name": "Finger / box joint",
+   "status": "geometry-checked",
+   "principle": "Two plates meet at a corner; fingers of one fill the notches of the other.",
+   "params": {
+    "pitch": "2–3·T (6–9 mm)",
+    "count": "odd, end fingers ≥ 4 mm",
+    "length": "T_real (flush)",
+    "fit_width": "slide"
+   },
+   "rules": [
+    "no interference across the finger width — it only stops assembly",
+    "T-bone 0.3–0.5 mm only where a sharp corner enters"
+   ],
+   "errors": [
+    "interference adds up along a box: 12 tight fingers do not close"
+   ],
+   "sources": [
+    "docs/plywood-construction.md §1.1",
+    "https://sendcutsend.com/blog/mastering-tab-and-slot-design-for-efficient-metal-fabrication/",
+    "https://wiki.freecad.org/Path_DressupDogbone"
+   ],
+   "added": "2026-12-14",
+   "version": 1,
+   "generator": "finger"
+  },
+  {
+   "id": "tab-slot",
+   "name": "Tab in a closed slot (mortise and tenon in sheet)",
+   "status": "geometry-checked",
+   "principle": "A tab of one plate passes a closed window of another.",
+   "params": {
+    "tab": "8–15 mm",
+    "slot_edge": "≥ max(T, 4) mm",
+    "slot_width": "T + gap − k"
+   },
+   "rules": [
+    "two tabs per edge rather than one long",
+    "lead-in 0.4–0.6 mm × 45°"
+   ],
+   "errors": [
+    "slot drawn = 3.0 → loose",
+    "slot too close to an edge → breaks out"
+   ],
+   "sources": [
+    "docs/plywood-construction.md §1.2",
+    "https://fabacademy.org/2021/docs/tutorials/week03_computer_controlled_cutting/press_fit.html",
+    "https://help.ponoko.com/en/articles/4527166-interlocking-3d-laser-cut-designs"
+   ],
+   "added": "2026-12-14",
+   "version": 1,
+   "generator": "tab-slot"
+  },
+  {
+   "id": "cross-lap",
+   "name": "Cross-lap / slotted joint (half-lap in sheet)",
+   "status": "geometry-checked",
+   "principle": "Two plates with opposite slots of half height slide into each other.",
+   "params": {
+    "slot": "slotForSheet(press) ≈ 2.80",
+    "depth": "½ height each",
+    "lead": "V 0.5 mm per side"
+   },
+   "rules": [
+    "≥ 4 mm wood under and beside each slot"
+   ],
+   "errors": [
+    "depths that do not add up leave a gap or do not close"
+   ],
+   "sources": [
+    "docs/plywood-construction.md §1.9",
+    "https://help.ponoko.com/en/articles/4527166-interlocking-3d-laser-cut-designs"
+   ],
+   "added": "2026-12-14",
+   "version": 1,
+   "generator": "cross-lap"
+  },
+  {
+   "id": "wedge-tenon",
+   "name": "Through tenon with a wedge (tusk tenon)",
+   "status": "geometry-checked",
+   "principle": "A tenon sticks through a wall; a tapered wedge through a window in it pulls the parts together.",
+   "params": {
+    "taper": "1:8–1:10",
+    "wedge_narrow": "≥ 6 mm (4 min)",
+    "pull": "window 0.2 mm inside the wall face"
+   },
+   "rules": [
+    "wedge across the grain of the tenon face veneer",
+    "a holding tooth on the wedge — it loosens with vibration"
+   ],
+   "errors": [
+    "too sharp a wedge splits the tenon",
+    "with a 6 mm wedge and 4 mm of wood beyond, T + 4…6 stick-out is not enough (generator computes it)"
+   ],
+   "sources": [
+    "docs/plywood-construction.md §1.6",
+    "https://hackaday.com/2023/12/04/this-laser-cut-one-piece-wedge-tenon-locks-wood-joints-tight",
+    "https://hackaday.io/page/4797-three-point-clamped-wedge-secured-laser-cutter-joinery"
+   ],
+   "added": "2026-12-14",
+   "version": 1,
+   "generator": "wedge-tenon"
+  },
+  {
+   "id": "snap-fit",
+   "name": "Cantilever snap-fit in the sheet plane",
+   "status": "literature",
+   "principle": "A beam cut free in the sheet bends and its tooth catches.",
+   "params": {
+    "strain": "ε = 1.5·h·y/L² ≤ 0.5 % (assumed)",
+    "lead_angle": "30–45°",
+    "hold_angle": "80–90° permanent, 45° take-apart"
+   },
+   "rules": [
+    "grain of the face veneer along the beam",
+    "short plywood clips break: lengthen the beam"
+   ],
+   "errors": [
+    "ε over the limit → cracks after a few uses"
+   ],
+   "sources": [
+    "docs/plywood-construction.md §1.4",
+    "https://jotaros.github.io/project/springfit",
+    "https://fictiv.com/?p=1238",
+    "https://infoscience.epfl.ch/record/201810/files/acadia14_189.content.pdf?version=1"
+   ],
+   "added": "2026-12-14",
+   "version": 1,
+   "limits": {
+    "strain_limit": "assumed, measure on samples"
+   },
+   "generator": "snap-fit"
+  },
+  {
+   "id": "dovetail",
+   "name": "Planar dovetail / puzzle joint",
+   "status": "geometry-checked",
+   "principle": "Two parts in one plane lock like puzzle pieces.",
+   "params": {
+    "angle": "8–14°",
+    "neck": "≥ 4 mm",
+    "fit": "real gap ≈ 0"
+   },
+   "rules": [
+    "add a cover strip or cross batten — it bends"
+   ],
+   "errors": [
+    "neck under 4 mm breaks"
+   ],
+   "sources": [
+    "docs/plywood-construction.md §1.11"
+   ],
+   "added": "2026-12-14",
+   "version": 1,
+   "generator": "dovetail"
+  },
+  {
+   "id": "spring-tab",
+   "name": "Accordion spring tab (owner's method)",
+   "status": "literature",
+   "principle": "A tab with alternating slits from tip and root is compliant along the slot, so it press-fits despite kerf scatter.",
+   "params": {
+    "interference": "0.3–0.5 mm per tab",
+    "beams": "1.2–1.5 mm",
+    "slit": "≥ 6 mm",
+    "end_bridge": "≥ 1.2 mm"
+   },
+   "rules": [
+    "flex zone: thin wood on purpose, top-quality birch only",
+    "ε = 3·b·y/L² with y = δ/beams"
+   ],
+   "errors": [
+    "DOC example (3–5 slits, 12 mm tab) gives ~2 mm beams; generator picks the slit count for 1.35 mm beams"
+   ],
+   "sources": [
+    "docs/plywood-construction.md §1.13",
+    "https://jotaros.github.io/project/springfit",
+    "https://fab.cba.mit.edu/classes/863.14/people/andrew_mao/week1/"
+   ],
+   "added": "2026-12-14",
+   "version": 1,
+   "generator": "spring-tab"
+  },
+  {
+   "id": "press-fit",
+   "name": "Press / friction fit",
+   "status": "literature",
+   "principle": "Parts hold by interference only.",
+   "params": {
+    "press": "real −0.05…−0.10",
+    "friction": "0…−0.03"
+   },
+   "rules": [
+    "children must push it in with fingers, no hammer"
+   ],
+   "errors": [
+    "needing a mallet = too tight"
+   ],
+   "sources": [
+    "docs/plywood-construction.md §1.5",
+    "https://community.glowforge.com/t/the-hammer-joint/128366"
+   ],
+   "added": "2026-12-14",
+   "version": 1
+  },
+  {
+   "id": "sliding",
+   "name": "Sliding fit (drawers, sliders)",
+   "status": "literature",
+   "principle": "A part moves along a slot with clearance.",
+   "params": {
+    "real_gap": "+0.15…+0.25"
+   },
+   "rules": [
+    "grain along the slide"
+   ],
+   "errors": [
+    "swelling in humid season"
+   ],
+   "sources": [
+    "docs/plywood-construction.md §3.2"
+   ],
+   "added": "2026-12-14",
+   "version": 1
+  },
+  {
+   "id": "locking-key",
+   "name": "Locking key through a strip shaft",
+   "status": "literature",
+   "principle": "A flat key through a window of the strip shaft holds a hub.",
+   "params": {
+    "fit": "press across thickness"
+   },
+   "rules": [
+    "key ≥ 4 mm"
+   ],
+   "errors": [],
+   "sources": [
+    "docs/plywood-construction.md §1.7",
+    "docs/plywood-construction.md §2.3"
+   ],
+   "added": "2026-12-14",
+   "version": 1
+  },
+  {
+   "id": "twist-lock",
+   "name": "Twist-lock / bayonet",
+   "status": "hypothesis",
+   "principle": "A head passes a window, turns 90° and locks.",
+   "params": {
+    "neck": "≥ 4 mm",
+    "head": "neck + 2×(≥ 3 mm)",
+    "click_step": "0.3–0.5 mm"
+   },
+   "rules": [],
+   "errors": [],
+   "sources": [
+    "docs/plywood-construction.md §1.8"
+   ],
+   "added": "2026-12-14",
+   "version": 1
+  },
+  {
+   "id": "rubber-band",
+   "name": "Rubber-band hook joint",
+   "status": "literature",
+   "principle": "Hook notches hold a rubber band for tension.",
+   "params": {
+    "width": "2–2.5 mm",
+    "depth": "4–6 mm",
+    "bottom_r": "≥ 1 mm"
+   },
+   "rules": [
+    "rounded mouth — a sharp notch cuts the band"
+   ],
+   "errors": [],
+   "sources": [
+    "docs/plywood-construction.md §1.12"
+   ],
+   "added": "2026-12-14",
+   "version": 1
+  },
+  {
+   "id": "toothpick-dowel",
+   "name": "Toothpick dowels for tight layer stacks (owner's method)",
+   "status": "literature",
+   "principle": "Round toothpicks through 2–4 aligned holes keep pressed layers aligned.",
+   "params": {
+    "toothpick": "Ø 1.8 mm (measure the pack)",
+    "hole_drawn": "1.7 mm",
+    "edge": "≥ 4 mm"
+   },
+   "rules": [
+    "holes at the same spots through the whole stack, not symmetric"
+   ],
+   "errors": [],
+   "sources": [
+    "docs/plywood-construction.md §5.3",
+    "https://www.webstaurantstore.com/royal-paper-r820-round-wooden-toothpicks-box/485R820.html"
+   ],
+   "added": "2026-12-14",
+   "version": 1
+  }
+ ]
+}

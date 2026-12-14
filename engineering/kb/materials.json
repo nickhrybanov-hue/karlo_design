@@ -1,0 +1,95 @@
+{
+ "version": 1,
+ "updated": "2026-12-14",
+ "title": "Materials and machine",
+ "status_ladder": [
+  "hypothesis",
+  "literature",
+  "geometry-checked",
+  "prototype-tested"
+ ],
+ "entries": [
+  {
+   "id": "birch-3",
+   "name": "Birch plywood 3 mm on xTool S1 20 W",
+   "status": "literature",
+   "principle": "Studio standard sheet.",
+   "params": {
+    "t_real": "3.0 assumed (2.7–3.2 seen)",
+    "kerf": "0.15 assumed (0.1–0.25)",
+    "mode": "7–8 mm/s, 75–85 %, 1 pass, air assist"
+   },
+   "rules": [
+    "calibrate with the coupon sheet on every new batch / lens / season"
+   ],
+   "errors": [
+    "unmeasured thickness → slots wrong by up to 0.3 mm"
+   ],
+   "sources": [
+    "docs/plywood-construction.md §3.1",
+    "https://support.xtool.com/community-support/detail/13998",
+    "https://www.atomm.com/fr/blog/2819-xtool-s1-materials",
+    "https://hackaday.com/2023/04/15/better-laser-cuts-know-your-kerf"
+   ],
+   "added": "2026-12-14",
+   "version": 1
+  },
+  {
+   "id": "birch-4",
+   "name": "Birch plywood 4 mm on xTool S1 20 W",
+   "status": "hypothesis",
+   "principle": "Not studied yet: no kerf, mode or radius is assumed. Cut the coupon sheet first.",
+   "params": {
+    "t_real": "unknown",
+    "kerf": "unknown"
+   },
+   "rules": [
+    "the code refuses to draw fits until the kerf is measured"
+   ],
+   "errors": [],
+   "sources": [
+    "https://support.xtool.com/article/1190"
+   ],
+   "added": "2026-12-14",
+   "version": 1
+  },
+  {
+   "id": "birch-5",
+   "name": "Birch plywood 5 mm on xTool S1 20 W",
+   "status": "hypothesis",
+   "principle": "Not studied yet: no kerf, mode or radius is assumed. Cut the coupon sheet first.",
+   "params": {
+    "t_real": "unknown",
+    "kerf": "unknown"
+   },
+   "rules": [
+    "the code refuses to draw fits until the kerf is measured"
+   ],
+   "errors": [],
+   "sources": [
+    "https://support.xtool.com/article/1190"
+   ],
+   "added": "2026-12-14",
+   "version": 1
+  },
+  {
+   "id": "birch-6",
+   "name": "Birch plywood 6 mm on xTool S1 20 W",
+   "status": "hypothesis",
+   "principle": "Not studied yet: no kerf, mode or radius is assumed. Cut the coupon sheet first.",
+   "params": {
+    "t_real": "unknown",
+    "kerf": "unknown"
+   },
+   "rules": [
+    "the code refuses to draw fits until the kerf is measured"
+   ],
+   "errors": [],
+   "sources": [
+    "https://support.xtool.com/article/1190"
+   ],
+   "added": "2026-12-14",
+   "version": 1
+  }
+ ]
+}
