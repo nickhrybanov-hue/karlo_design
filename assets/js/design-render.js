@@ -96,6 +96,38 @@ function render(v, opt){
   chain = job.catch(() => {});
   return job;
 }
+/* one assembly step (kd-plan.js): the whole model frames the camera so every step is seen the same way; parts not yet built are hidden,
+   the parts of this step glow gold; returns the picture and where each new part's number goes (px). KDR.shot(model, {show, hl, w, h}) */
+function shot(model, opt){
+  const w = opt.w || 640, h = opt.h || 480;
+  const job = chain.then(async () => {
+    if(!setup()) throw new Error("WebGL");
+    if(!window.ST3D) throw new Error("no studio 3D");
+    await ST3D.wood;
+    const g = ST3D.meshes(model, {wood:opt.wood, wheel:opt.wheel, lit:false}), own = [];
+    g.traverse(o => { if(o.isMesh){ o.castShadow = true; o.receiveShadow = false; } });
+    const holder = new THREE.Group(); holder.add(g); holder.updateMatrixWorld(true);
+    const bb = new THREE.Box3().setFromObject(g), c = bb.getCenter(V());
+    g.position.set(-c.x, -bb.min.y, -c.z); holder.updateMatrixWorld(true);
+    scene.add(holder); R.setSize(w, h, false); frame(holder, w, h, opt.view || "");
+    const show = new Set(opt.show || []), hl = new Set(opt.hl || []), pts = [];
+    g.children.forEach((m, i) => {
+      m.visible = show.has(i) || hl.has(i);
+      if(hl.has(i)){
+        m.material = m.material.map(x => { const y = x.clone(); y.emissive = new THREE.Color(0xd99a2b); y.emissiveIntensity = .55; own.push(y); return y; });
+        const q = new THREE.Box3().setFromObject(m).getCenter(V()).project(camera);
+        pts.push({i, x:(q.x + 1) / 2 * w, y:(1 - q.y) / 2 * h});
+      }
+    });
+    R.render(scene, camera);
+    const url = R.domElement.toDataURL("image/jpeg", .85);
+    scene.remove(holder); ST3D.drop(g); own.forEach(x => x.dispose());
+    await new Promise(r => setTimeout(r, 0));
+    return {url, pts, w, h};
+  });
+  chain = job.catch(() => {});
+  return job;
+}
 const probe = (() => { try{ const c = document.createElement("canvas"); return !!(c.getContext("webgl2") || c.getContext("webgl")); }catch(e){ return false; } })();
-window.KDR = {render, ok:probe, cache};
+window.KDR = {render, shot, ok:probe, cache};
 document.dispatchEvent(new CustomEvent("kdr:ready"));

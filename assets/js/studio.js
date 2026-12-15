@@ -420,20 +420,26 @@ function marksSvg(marks, tr, rot){
     return "";
   }).join("");
 }
-function svgFile(m){
-  const L = layout(m), W = L.sheets.length * (SHEET_W + 20);
+function svgFile(m, look){
+  const L = layout(m), W = L.sheets.length * (SHEET_W + 20), pv = look && look.preview;
+  const NO = window.KDPlan ? KDPlan.plan(m, KD.lang).no : null, idx = new Map(m.parts.map((p, i) => [p, i]));
   const path = pts => "M" + pts.map(([x, y]) => x.toFixed(2) + " " + y.toFixed(2)).join("L") + "Z";
-  const body = L.sheets.map((s, i) => {
-    const ox = i * (SHEET_W + 20);
-    return `<g><rect x="${ox}" width="${SHEET_W}" height="${SHEET_H}" fill="none" stroke="#999" stroke-width=".2" stroke-dasharray="2 2"/>` + s.place.map(q => {
+  const bodies = L.sheets.map((s, i) => {
+    const ox = pv ? 0 : i * (SHEET_W + 20);
+    return `<g><rect x="${ox}" width="${SHEET_W}" height="${SHEET_H}" ${pv ? `fill="#f6efe2" stroke="#b49a76" stroke-width="1"` : `fill="none" stroke="#999" stroke-width=".2" stroke-dasharray="2 2"`}/>` + s.place.map(q => {
       const tr = sheetTf(q, ox);
-      let g = `<path d="${path(tr(q.p.outer))}${(q.p.holes || []).map(h => path(tr(h))).join("")}" fill="none" stroke="#ff0000" stroke-width=".1"/>`;
+      let g = pv ? `<path d="${path(tr(q.p.outer))}${(q.p.holes || []).map(h => path(tr(h))).join("")}" fill="#e7cfa1" fill-rule="evenodd" stroke="#6b3f17" stroke-width=".6"/>`
+        : `<path d="${path(tr(q.p.outer))}${(q.p.holes || []).map(h => path(tr(h))).join("")}" fill="none" stroke="#ff0000" stroke-width=".1"/>`;
       if(q.p.engrave){ const [[x, y]] = tr([[q.p.engrave.x, q.p.engrave.y]]);
         g += `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" font-family="Arial" font-size="${q.p.engrave.size.toFixed(1)}" text-anchor="middle" dominant-baseline="middle" fill="#000"${q.rot ? ` transform="rotate(-90 ${x.toFixed(1)} ${y.toFixed(1)})"` : ""}>${esc(q.p.engrave.text)}</text>`; }
       g += marksSvg(q.p.marks || [], tr, q.rot);
-      return g + `<text x="${(ox + q.x + 2).toFixed(1)}" y="${(q.y + 5).toFixed(1)}" font-family="Arial" font-size="3" fill="#0000ff">${esc(q.p.name)}</text>`;
+      const no = NO ? NO[idx.get(q.p)] : 0, bw = q.rot ? q.b.h : q.b.w, bh = q.rot ? q.b.w : q.b.h;
+      if(pv){ const r = Math.max(3.2, Math.min(7, Math.min(bw, bh) * .32)), cx = ox + q.x + bw / 2, cy = q.y + bh / 2;
+        return g + (no ? `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r.toFixed(1)}" fill="#1f5fd1" stroke="#fff" stroke-width=".6"/><text x="${cx.toFixed(1)}" y="${(cy + r * .36).toFixed(1)}" font-family="Arial" font-weight="700" font-size="${(r * 1.05).toFixed(1)}" text-anchor="middle" fill="#fff">${no}</text>` : ""); }
+      return g + `<text x="${(ox + q.x + 2).toFixed(1)}" y="${(q.y + 5).toFixed(1)}" font-family="Arial" font-size="3" fill="#0000ff">${no ? "№" + no + " · " : ""}${esc(q.p.name)}</text>`;
     }).join("") + `</g>`;
-  }).join("");
+  }), body = bodies.join("");
+  if(pv) return bodies.map(b => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 ${SHEET_W + 4} ${SHEET_H + 4}" role="img">${b}</svg>`);
   return `<?xml version="1.0" encoding="UTF-8"?>\n<!-- Karlo_design Workshop · ${kindNow} · red = cut, black = engrave, blue = part names (do not cut). Plywood ${P.ply || 3} mm; slots = plywood thickness. -->\n<svg xmlns="http://www.w3.org/2000/svg" width="${W}mm" height="${SHEET_H}mm" viewBox="0 0 ${W} ${SHEET_H}">${body}</svg>`;
 }
 /* the same layout as DXF for the laser: mm, layer CUT (red) — outlines and holes, layer ENGRAVE (blue) — the engraving */
@@ -541,6 +547,7 @@ function build(){
     + (lim ? `<span class="st-lim">${esc(fill(t("i_lim"), {a:lim.lo, b:lim.hi, s:SHEET_TXT, m:MIN_PART}))}${lim.one !== null ? " " + esc(fill(t("i_one"), {v:lim.one})) : ""}</span>` : "");
   $("#stPrice").innerHTML = `<span>${esc(fill(t("pr_class"), {c:PRICE_CLASS}))}</span>` + (c.k ? `<span class="warn">${esc(fill(t("pr_extra"), {k:c.k, p:money(PRICE_SHEET), x:money(c.extra)}))}</span>` : `<span>${esc(t("pr_one"))}</span>`)
     + `<b>${esc(fill(t("pr_total"), {t:money(c.total)}))}</b>`;
+  document.dispatchEvent(new CustomEvent("st:model"));
   if(window.ST3D) ST3D.show(model, {wood:P.wood, wheel:P.wheel, alt:fill(t("gl_alt"), {k:t("k_" + kindNow)}), tap:t("tap")});
   openBtn();
 }
@@ -673,7 +680,7 @@ window.STUDIO = {D, OPT, sizeKey, get kind(){ return kindNow; },
   openExact(k, params){ if(!KINDS[k]) return; pick(k, params); editing = null; $("#stSave").textContent = t("b_save"); applyLim(); controls(); schedule(); },
   refresh(){ if(model) schedule(); },
   /* read-only view of the piece in the editor now (kd-student-make.js: «Add to my works») — the studio's own numbers */
-  get params(){ return Object.assign({}, P); }, get model(){ return model; }, kLab,
+  get params(){ return Object.assign({}, P); }, get model(){ return model; }, kLab, sheetSvg(){ return model ? svgFile(model, {preview:true}) : ""; }, get look(){ return {wood:P.wood, wheel:P.wheel}; },
   sheets(){ return model ? layout(model).sheets.length : 0; }, fits(){ return model ? !layout(model).big : true; },
   snap(w){ return window.ST3D && ST3D.snap ? ST3D.snap(w) : ""; }};
 

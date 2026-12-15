@@ -92,3 +92,5 @@ Read this file first. Keep it up to date: add what you learn.
 - Serve the repo: `python3 -m http.server <port>` from the repo root; Playwright + Chromium are preinstalled (`require('playwright')`), WebGL via `--use-gl=swiftshader`.
 - Check: phone (iPhone 13 profile) and desktop, all 4 languages, no console errors, reduced motion.
 - Same-document hash links do not reload the page: click the UI instead.
+
+**Part numbers and the children's assembly guide (Dec 15): `kd-plan.js` (KDPlan.plan(model, lang) → steps + `no[]`: base, parts pushed into what is built (≤ 4 a step), toothpick layers, moving units by `model.moves` — axle/spin/hinge/slide —, numbers in assembly order; short child texts in 4 languages) + `kd-plan-ui.js`/`kd-plan.css` (folded «📐» panel under `#stPrice`: sheets with blue numbers via `STUDIO.sheetSvg()`, one card per step rendered by `KDR.shot(model,{show,hl})` in design-render.js — new parts glow gold with their numbers). The SVG download labels each part «№n · name». studio.js fires `st:model` after every build.**
