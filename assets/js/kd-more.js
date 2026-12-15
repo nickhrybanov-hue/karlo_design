@@ -129,9 +129,9 @@ function puzzle(o){
 
 root.STK = Object.assign(root.STK || {}, {keyholder:ply(keyholder), frame:ply(frame), puzzle:ply(puzzle)});
 Object.assign(STM.KINDS, {
-  keyholder:{board:["house", "plain", "cloud", "key"], W:[140, 280, 200, 10], hooks:[2, 7, 4, 1], wood:["birch", "walnut"]},
-  frame:{photo:["10x15", "13x18", "9x13", "sq"], top:["plain", "arch", "wave", "scallop"], orient:["port", "land"], hang:["stand", "wall"], wood:["birch", "walnut"]},
-  puzzle:{grid:["4x3", "3x3", "2x2", "4x4", "5x4"], W:[120, 260, 180, 10], tray:["tray", "plain"], wood:["birch", "walnut"]}
+  keyholder:{board:["house", "plain", "cloud", "key"], W:[140, 280, 200, 10], hooks:[2, 7, 4, 1]},
+  frame:{photo:["10x15", "13x18", "9x13", "sq"], top:["plain", "arch", "wave", "scallop"], orient:["port", "land"], hang:["stand", "wall"]},
+  puzzle:{grid:["4x3", "3x3", "2x2", "4x4", "5x4"], W:[120, 260, 180, 10], tray:["tray", "plain"]}
 });
 root.STUDIO_OPT = Object.assign(root.STUDIO_OPT || {}, {photo:"ph_", orient:"or_", grid:"gr_", board:"kt_", hang:"ft_", top:"fs_", tray:"pt_"});
 const DICT = {

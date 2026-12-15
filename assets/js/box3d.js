@@ -4,7 +4,7 @@
    or close it, tap a drawer to pull it out or push it back. box.js calls BX3D.show(model, woodImage, wood). */
 import * as THREE from "./vendor/three.module.min.js";
 import {OrbitControls} from "./vendor/OrbitControls.js";
-import {makeBox, LID_MAX} from "./box3d-parts.js?v=dg1";
+import {makeBox, LID_MAX} from "./box3d-parts.js?v=dg1b";
 
 const stage = document.getElementById("bxStage");
 const t_ = k => (window.KD ? KD.t(k) : k);

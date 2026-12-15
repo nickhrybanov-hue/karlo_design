@@ -78,7 +78,7 @@ function own(ctx){
 const glowMats = g => { const out = []; g.traverse(o => { if(o.isMesh) (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => { if(!out.includes(m)) out.push(m); }); }); return out; };
 
 export function makeBox(M, img, wood){
-  const {p, parts} = M, walnut = wood === "walnut", t = p.t, disposables = [];
+  const {p, parts} = M, walnut = false /* birch only */, t = p.t, disposables = [];
   const mats = baseMats(img, walnut); disposables.push(mats.wood, mats.edge);
   const ctx = {mats, cache:new Map(), t, disposables, tag:"", eng:""};
   const face = (pt, list, outer) => list.some(([d]) => d) ? {mat:engraved(pt, list, img, walnut, disposables), outer} : null;

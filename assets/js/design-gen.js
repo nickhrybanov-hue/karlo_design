@@ -380,13 +380,12 @@ function tag(o){
 }
 
 window.STK = Object.assign(window.STK || {}, {stand:ply(stand), shelf:ply(shelf), feeder:ply(feeder), tray:ply(tray), figure:ply(figure)});
-const WOOD2 = ["birch", "walnut"];
 Object.assign(STM.KINDS, {
-  stand:{type:["phone", "tablet", "plate", "book", "photo"], style:["plain", "arch", "wave", "window"], W:[60, 260, 90, 5], ang:[55, 80, 68, 1], wood:WOOD2},
-  shelf:{type:["wall", "table"], W:[120, 280, 200, 10], tiers:[1, 3, 2, 1], wood:WOOD2},
-  feeder:{type:["feeder", "house"], W:[100, 240, 160, 10], wood:WOOD2},
-  tray:{shape:["round", "oval", "square", "hex", "flower", "heart"], W:[90, 280, 140, 10], layers:[1, 3, 1, 1], wood:WOOD2},
-  figure:{type:["stand", "layers", "duo", "panel", "tag"], H:[70, 250, 150, 10], wood:WOOD2}
+  stand:{type:["phone", "tablet", "plate", "book", "photo"], style:["plain", "arch", "wave", "window"], W:[60, 260, 90, 5], ang:[55, 80, 68, 1]},
+  shelf:{type:["wall", "table"], W:[120, 280, 200, 10], tiers:[1, 3, 2, 1]},
+  feeder:{type:["feeder", "house"], W:[100, 240, 160, 10]},
+  tray:{shape:["round", "oval", "square", "hex", "flower", "heart"], W:[90, 280, 140, 10], layers:[1, 3, 1, 1]},
+  figure:{type:["stand", "layers", "duo", "panel", "tag"], H:[70, 250, 150, 10]}
 });
 
 /* ---------- the builder's texts (merged into studio.js's dictionary) ---------- */
@@ -460,21 +459,21 @@ function versions(){
     const A = [68, 72, 62, 75, 65, 70];
     const txt = fit((I.rest || []).filter(w => !/^\d+$/.test(w)).join(" "), 12);
     const STY = ["arch", "plain", "window", "wave"], ss = sils(I, r, 4), named = (I.sil || []).length;
-    return ten(order.map((ty, i) => item("stand", {type:ty, style:STY[i % 4], W:Wb[ty][i % 4], ang:A[i % A.length], wood:i % 5 === 4 ? "walnut" : "birch",
+    return ten(order.map((ty, i) => item("stand", {type:ty, style:STY[i % 4], W:Wb[ty][i % 4], ang:A[i % A.length], wood:"birch",
       sil:named ? ss[0] : i % 3 === 1 ? ss[i % ss.length] || "" : "", text:!named && i % 3 === 2 && txt ? txt : ""}, each(l => `${d(l, "k_stand")} · ${d(l, "ty_" + ty)} · ${d(l, "sy_" + STY[i % 4])}`))));
   });
   V.add("shelf", (I, r) => {
     const spice = has(I, "spice"), list = [];
     const Ws = spice ? [200, 240, 180, 260, 220, 160, 280, 200, 240, 180] : [220, 180, 260, 200, 240, 160, 280, 200, 220, 180];
     const T = [2, 3, 1, 2, 3, 2, 1, 3, 2, 2];
-    Ws.forEach((W, i) => list.push(item("shelf", {type:i % 3 === 2 ? "table" : "wall", W, tiers:T[i], wood:i % 4 === 3 ? "walnut" : "birch"}, sub("shelf", "type", i % 3 === 2 ? "table" : "wall"),
+    Ws.forEach((W, i) => list.push(item("shelf", {type:i % 3 === 2 ? "table" : "wall", W, tiers:T[i], wood:"birch"}, sub("shelf", "type", i % 3 === 2 ? "table" : "wall"),
       [each(l => ({en:`tiers: ${T[i]}`, fi:`tasoja: ${T[i]}`, ru:`ярусов: ${T[i]}`, uk:`ярусів: ${T[i]}`})[l])])));
     return ten(list);
   });
   V.add("feeder", (I, r) => {
     const house = /скворе|шпак|house|pönt|domik|домик/i.test(I.q || "");
     const ty = i => (house ? i % 3 !== 2 : i % 3 === 2) ? "house" : "feeder";
-    return ten([120, 110, 130, 140, 100, 120, 130, 110, 140, 150].map((W, i) => item("feeder", {type:ty(i), W, wood:i % 4 === 3 ? "walnut" : "birch"}, sub("feeder", "type", ty(i)))));
+    return ten([120, 110, 130, 140, 100, 120, 130, 110, 140, 150].map((W, i) => item("feeder", {type:ty(i), W, wood:"birch"}, sub("feeder", "type", ty(i)))));
   });
   V.add("tray", (I, r) => {
     const s = sils(I, r, 4), shapes = shuffle(["round", "flower", "oval", "hex", "heart", "square"], r);
@@ -482,7 +481,7 @@ function versions(){
     if(wantShape){ shapes.splice(shapes.indexOf(wantShape), 1); shapes.unshift(wantShape, wantShape, wantShape); }
     const W = [140, 160, 120, 180, 150, 130, 170, 140, 200, 110];
     return ten(W.map((w, i) => { const sh = shapes[i % shapes.length], e = I.sil && I.sil.length ? s[i % s.length] : (i % 3 === 1 ? s[i % s.length] : "");
-      return item("tray", {shape:sh, W:w, layers:i % 4 === 3 ? 2 : 1, sil:e || "", wood:i % 5 === 4 ? "walnut" : "birch"}, sub("tray", "shape", sh)); }));
+      return item("tray", {shape:sh, W:w, layers:i % 4 === 3 ? 2 : 1, sil:e || "", wood:"birch"}, sub("tray", "shape", sh)); }));
   });
   V.add("figure", (I, r) => {
     const s = sils(I, r, 6), named = (I.sil || []).length, out = [];
@@ -490,7 +489,7 @@ function versions(){
     for(let i = 0; i < 10; i++){
       const e = named ? s[i < 6 ? (i < 4 ? 0 : i - 3) % s.length : i % s.length] : s[i % s.length], ty = types[i % types.length];
       const nm = silName(e), tn = each(l => d(l, "ty_" + ty));
-      out.push(item("figure", {type:ty, H:H[i], sil:e, wood:i % 4 === 3 ? "walnut" : "birch"}, nm ? each(l => `${nm[l]} · ${tn[l]}`) : sub("figure", "type", ty)));
+      out.push(item("figure", {type:ty, H:H[i], sil:e, wood:"birch"}, nm ? each(l => `${nm[l]} · ${tn[l]}`) : sub("figure", "type", ty)));
     }
     return ten(out);
   });
@@ -529,16 +528,16 @@ function versions(){
   const GEN = {
     vol:(I, r, e) => { const sym = (KDSil.get(e, 150, 4) || {}).sym || 0, ty = pickR(r, sym >= .82 ? ["stand", "layers", "duo", "layers"] : ["stand", "layers", "layers"]);
       const txt = ty !== "duo" && r() < .4 ? word(I) : "";
-      return item("figure", {type:ty, H:H10(r, 90, 240), sil:e, text:txt, wood:r() < .3 ? "walnut" : "birch"}, named(e, "ty_" + ty)); },
-    panel:(I, r, e) => item("figure", {type:"panel", H:H10(r, 110, 250), sil:e, text:r() < .55 ? word(I) : "", wood:r() < .3 ? "walnut" : "birch"}, named(e, "ty_panel")),
+      return item("figure", {type:ty, H:H10(r, 90, 240), sil:e, text:txt, wood:"birch"}, named(e, "ty_" + ty)); },
+    panel:(I, r, e) => item("figure", {type:"panel", H:H10(r, 110, 250), sil:e, text:r() < .55 ? word(I) : "", wood:"birch"}, named(e, "ty_panel")),
     engr:(I, r, e) => { const sh = pickR(r, ["round", "oval", "square", "hex", "flower", "heart"]);
-      return item("tray", {shape:sh, W:H10(r, 110, 240), layers:r() < .3 ? 2 : 1, sil:e, text:r() < .45 ? word(I) : "", wood:r() < .3 ? "walnut" : "birch"},
+      return item("tray", {shape:sh, W:H10(r, 110, 240), layers:r() < .3 ? 2 : 1, sil:e, text:r() < .45 ? word(I) : "", wood:"birch"},
         each(l => `${(silName(e) || {})[l] || ""} · ${d(l, "sh_" + sh)}`.replace(/^ · /, ""))); },
     stand:(I, r, e) => { const ty = pickR(r, ["phone", "phone", "tablet", "photo", "book"]), Wb = {phone:[80, 110], tablet:[160, 230], photo:[100, 160], book:[130, 200], plate:[130, 190]}[ty];
       const sy = pickR(r, ["arch", "plain", "window", "wave"]);
-      return item("stand", {type:ty, style:sy, W:Wb[0] + 5 * Math.floor(r() * ((Wb[1] - Wb[0]) / 5 + 1)), ang:62 + Math.floor(r() * 14), sil:e, text:"", wood:r() < .3 ? "walnut" : "birch"},
+      return item("stand", {type:ty, style:sy, W:Wb[0] + 5 * Math.floor(r() * ((Wb[1] - Wb[0]) / 5 + 1)), ang:62 + Math.floor(r() * 14), sil:e, text:"", wood:"birch"},
         each(l => `${(silName(e) || {})[l] || ""} · ${d(l, "ty_" + ty)} · ${d(l, "sy_" + sy)}`.replace(/^ · /, ""))); },
-    tag:(I, r, e) => item("figure", {type:"tag", H:H10(r, 120, 210), sil:e, wood:r() < .4 ? "walnut" : "birch"}, named(e, "ty_tag"))
+    tag:(I, r, e) => item("figure", {type:"tag", H:H10(r, 120, 210), sil:e, wood:"birch"}, named(e, "ty_tag"))
   };
   V.dirs = {
     name:k => DIRN[k] || DIRN.all,

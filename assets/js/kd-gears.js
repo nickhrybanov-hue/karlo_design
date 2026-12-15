@@ -136,7 +136,7 @@ if(!root.STM || !root.document) return;
 
 /* ---------- studio kind + texts + ten versions in the design search ---------- */
 root.STK = Object.assign(root.STK || {}, {gears:kit});
-STM.KINDS.gears = {type:["pair", "train", "clock", "crank"], Z:[12, 22, 14, 1], m:[3, 4, 3, .5], wood:["birch", "walnut"]};
+STM.KINDS.gears = {type:["pair", "train", "clock", "crank"], Z:[12, 22, 14, 1], m:[3, 4, 3, .5]};
 const DICT = {
   en:{k_gears:"Gears", k_gears_d:"Real involute gears that mesh, on strip axles in round holes of a stand — turn one, all turn", w_gears:"Gears",
     o_gears_type:"Train", o_Z:"Teeth (small gear)", o_m:"Module, mm", gt_pair:"Pair 1:2", gt_train:"Three in a row", gt_clock:"Four, clock train", gt_crank:"With a crank"},

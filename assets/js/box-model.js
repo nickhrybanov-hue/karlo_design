@@ -15,7 +15,7 @@ const FONTS = {
   serif:{file:"lora.ttf", css:"KC Lora", name:"Lora Bold"},
   round:{file:"comfortaa.ttf", css:"KC Comfortaa", name:"Comfortaa Bold"}
 };
-const WOODS = {birch:{img:"assets/img/birch.webp"}, walnut:{img:"assets/img/oak.webp"}};
+const WOODS = {birch:{img:"assets/img/birch.webp"}};   /* owner, Dec 15: birch only — a saved «walnut» becomes birch (state()) */
 const fontCache = {}, imgCache = {};
 function loadFont(key){
   if(!fontCache[key]) fontCache[key] = fetch("assets/fonts/" + FONTS[key].file)

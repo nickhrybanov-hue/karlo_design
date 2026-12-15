@@ -167,7 +167,7 @@ function show(model, look){
     pivots[k] = Object.assign({cur:0, on:false}, mv, sameModel && keep[k] ? keep[k] : {}, {g, axis:Array.isArray(mv.axis) ? new THREE.Vector3(...mv.axis).normalize() : AX[mv.axis || "y"]});
   }
   model.parts.forEach(p => {
-    const kind = p.mat === "wheel" ? look.wheel || "walnut" : p.mat === "wood2" ? (look.wood === "birch" ? "walnut" : "birch") : look.wood || "birch";
+    const kind = "birch" /* owner, Dec 15: birch only, no walnut anywhere */;
     const glow = p.mat === "glow" && lightOn ? model.light && model.light.color : 0;
     const mesh = new THREE.Mesh(extrude(p), [faceMat(kind, glow), edgeMat(p.t), markedMat(p, kind, glow)]);
     mesh.castShadow = true; mesh.receiveShadow = true;
@@ -276,7 +276,7 @@ resize();
 function meshes(model, look){
   const g = new THREE.Group();
   model.parts.forEach(p => {
-    const kind = p.mat === "wheel" ? look.wheel || "walnut" : p.mat === "wood2" ? (look.wood === "birch" ? "walnut" : "birch") : look.wood || "birch";
+    const kind = "birch" /* owner, Dec 15: birch only, no walnut anywhere */;
     const glow = p.mat === "glow" && look.lit ? model.light && model.light.color : 0;
     const mesh = new THREE.Mesh(extrude(p), [faceMat(kind, glow), edgeMat(p.t), markedMat(p, kind, glow)]);
     mesh.castShadow = true; mesh.receiveShadow = true;

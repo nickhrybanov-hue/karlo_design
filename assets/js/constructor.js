@@ -9,7 +9,7 @@ const ORDER_ENDPOINT = "https://script.google.com/macros/s/AKfycbxRxy6rg3FuSNiE-
 
 const PHONE = "358415778406";
 const PRICE = 2;                 /* € per keychain, light birch */
-const WOOD_EXTRA = {walnut:4};   /* walnut veneer: always +4 € on top of the base price */
+const WOOD_EXTRA = {};   /* owner, Dec 15: birch only */
 const unitPrice = () => PRICE + (WOOD_EXTRA[S.wood] || 0);
 const MAX_CHARS = 14;
 const $ = (s, r = document) => r.querySelector(s);
@@ -23,12 +23,12 @@ en:{sh_star:"Star",sh_bone:"Bone",sh_bear:"Teddy bear",sh_ginger:"Gingerbread",s
  b_shape:"Shape",sh_circle:"Circle",sh_rect:"Rectangle",sh_heart:"Heart",sh_shield:"Shield",sh_house:"House",
  b_text:"Text",line1:"Line 1",line2:"Line 2 (optional)",b_hint:"Up to 14 characters per line. The text shrinks automatically to fit.",
  b_font:"Font",f_hand:"Handwritten",f_bold:"Bold sans",f_serif:"Classic serif",f_round:"Rounded",
- b_wood:"Wood",w_birch:"Light birch",w_walnut:"Dark walnut",
+ b_wood:"Wood",w_birch:"Birch",
  size:"Size",loading:"Loading fonts…",stage_alt:"Live preview of your keychain",
  o_k:"Order",o_t:"Order your <em>keychain</em>",o_d:"Leave your contacts and delivery address, then pay via MobilePay. As soon as the payment arrives, the order goes into production.",
  s_sum:"Your design",o_name:"Name",o_phone:"Phone",o_email:"E-mail",o_street:"Street and house number",o_zip:"Postal code",o_city:"City",o_country:"Country",o_qty:"Quantity",o_msg:"Comment",
  country_def:"Finland",o_privacy:"Your data is used only to fulfil and deliver the order.",o_consent:"I agree to the processing of my data for this order.",
- o_pay:"Light birch 2 €, dark walnut 6 € (+4 €) per keychain. Payment via MobilePay right after you place the order.",o_send:"Continue to payment",o_sending:"Sending…",
+ o_pay:"Birch, 2 € per keychain. Payment via MobilePay right after you place the order.",o_send:"Continue to payment",o_sending:"Sending…",
  o_thanks:"The order is created — one step left: payment.",o_num:"Order number",o_again:"Design another one",
  o_price:"Price",o_each:"/ pc",o_total:"Total",p_amt:"Amount",p_to:"MobilePay to",p_msg:"Message with the payment",p_s1:"Open MobilePay on your phone.",p_s2:"Send the amount to the number below.",p_s3:"Write the order number in the message — that is how we find your payment.",p_after:"As soon as the payment arrives, we mark the order as paid and send you an e-mail. Then we start making it.",p_copy:"Copy",p_copied:"Copied",
  e_text:"Please write the text for the keychain.",e_req:"Please fill in this field.",e_email:"Please check your e-mail address.",
@@ -41,12 +41,12 @@ fi:{sh_star:"Tähti",sh_bone:"Luu",sh_bear:"Nalle",sh_ginger:"Piparkakku",sh_tre
  b_shape:"Muoto",sh_circle:"Ympyrä",sh_rect:"Suorakulmio",sh_heart:"Sydän",sh_shield:"Kilpi",sh_house:"Talo",
  b_text:"Teksti",line1:"Rivi 1",line2:"Rivi 2 (valinnainen)",b_hint:"Enintään 14 merkkiä riville. Teksti pienenee automaattisesti mahtuakseen.",
  b_font:"Fontti",f_hand:"Käsinkirjoitettu",f_bold:"Lihava groteski",f_serif:"Klassinen antiikva",f_round:"Pyöristetty",
- b_wood:"Puu",w_birch:"Vaalea koivu",w_walnut:"Tumma pähkinä",
+ b_wood:"Puu",w_birch:"Koivu",
  size:"Koko",loading:"Ladataan fontteja…",stage_alt:"Avaimenperäsi esikatselu",
  o_k:"Tilaus",o_t:"Tilaa oma <em>avaimenperä</em>",o_d:"Jätä yhteystietosi ja toimitusosoitteesi ja maksa MobilePaylla. Kun maksu on saapunut, tilaus menee valmistukseen.",
  s_sum:"Mallisi",o_name:"Nimi",o_phone:"Puhelin",o_email:"Sähköposti",o_street:"Katuosoite",o_zip:"Postinumero",o_city:"Kaupunki",o_country:"Maa",o_qty:"Määrä",o_msg:"Kommentti",
  country_def:"Suomi",o_privacy:"Tietoja käytetään vain tilauksen toteuttamiseen ja toimitukseen.",o_consent:"Hyväksyn tietojeni käsittelyn tätä tilausta varten.",
- o_pay:"Vaalea koivu 2 €, tumma pähkinä 6 € (+4 €) / avaimenperä. Maksu MobilePaylla heti tilauksen jälkeen.",o_send:"Siirry maksamaan",o_sending:"Lähetetään…",
+ o_pay:"Koivu, 2 € / avaimenperä. Maksu MobilePaylla heti tilauksen jälkeen.",o_send:"Siirry maksamaan",o_sending:"Lähetetään…",
  o_thanks:"Tilaus on luotu — enää maksu puuttuu.",o_num:"Tilausnumero",o_again:"Suunnittele toinen",
  o_price:"Hinta",o_each:"/ kpl",o_total:"Yhteensä",p_amt:"Summa",p_to:"MobilePay numeroon",p_msg:"Viesti maksuun",p_s1:"Avaa MobilePay puhelimessasi.",p_s2:"Lähetä summa alla olevaan numeroon.",p_s3:"Kirjoita tilausnumero viestiin — niin tunnistamme maksusi.",p_after:"Kun maksu on saapunut, merkitsemme tilauksen maksetuksi ja lähetämme sinulle sähköpostin. Sitten aloitamme valmistuksen.",p_copy:"Kopioi",p_copied:"Kopioitu",
  e_text:"Kirjoita avaimenperän teksti.",e_req:"Täytä tämä kenttä.",e_email:"Tarkista sähköpostiosoite.",
@@ -59,12 +59,12 @@ ru:{sh_star:"Звезда",sh_bone:"Косточка",sh_bear:"Мишка",sh_gi
  b_shape:"Форма",sh_circle:"Круг",sh_rect:"Прямоугольник",sh_heart:"Сердце",sh_shield:"Щит",sh_house:"Домик",
  b_text:"Надпись",line1:"Строка 1",line2:"Строка 2 (необязательно)",b_hint:"До 14 символов в строке. Текст сам уменьшается, чтобы поместиться.",
  b_font:"Шрифт",f_hand:"Рукописный",f_bold:"Жирный гротеск",f_serif:"Классический с засечками",f_round:"Округлый",
- b_wood:"Дерево",w_birch:"Светлая берёза",w_walnut:"Тёмный орех",
+ b_wood:"Дерево",w_birch:"Берёза",
  size:"Размер",loading:"Загружаем шрифты…",stage_alt:"Живое превью вашего брелка",
  o_k:"Заказ",o_t:"Заказать <em>брелок</em>",o_d:"Оставьте контакты и адрес доставки, затем оплатите через MobilePay. Как только оплата поступит, заказ уходит в работу.",
  s_sum:"Ваш дизайн",o_name:"Имя",o_phone:"Телефон",o_email:"E-mail",o_street:"Улица и дом",o_zip:"Индекс",o_city:"Город",o_country:"Страна",o_qty:"Количество",o_msg:"Комментарий",
  country_def:"Финляндия",o_privacy:"Данные используются только для выполнения заказа и доставки.",o_consent:"Я согласен(на) на обработку моих данных для выполнения заказа.",
- o_pay:"Светлая берёза — 2 €, тёмный орех — 6 € (+4 €) за брелок. Оплата через MobilePay сразу после оформления заказа.",o_send:"Перейти к оплате",o_sending:"Отправляем…",
+ o_pay:"Берёза — 2 € за брелок. Оплата через MobilePay сразу после оформления заказа.",o_send:"Перейти к оплате",o_sending:"Отправляем…",
  o_thanks:"Заказ создан — остался один шаг: оплата.",o_num:"Номер заказа",o_again:"Создать ещё один",
  o_price:"Цена",o_each:"/ шт.",o_total:"Итого",p_amt:"Сумма",p_to:"MobilePay на номер",p_msg:"Сообщение к переводу",p_s1:"Откройте MobilePay в телефоне.",p_s2:"Переведите сумму на номер ниже.",p_s3:"В сообщении к переводу укажите номер заказа — по нему мы найдём вашу оплату.",p_after:"Как только оплата поступит, мы отметим заказ как оплаченный и пришлём вам письмо. После этого начинаем изготовление.",p_copy:"Копировать",p_copied:"Скопировано",
  e_text:"Напишите надпись для брелка.",e_req:"Заполните это поле.",e_email:"Проверьте адрес e-mail.",
@@ -77,12 +77,12 @@ uk:{sh_star:"Зірка",sh_bone:"Кісточка",sh_bear:"Ведмедик",s
  b_shape:"Форма",sh_circle:"Коло",sh_rect:"Прямокутник",sh_heart:"Серце",sh_shield:"Щит",sh_house:"Будиночок",
  b_text:"Напис",line1:"Рядок 1",line2:"Рядок 2 (необов’язково)",b_hint:"До 14 символів у рядку. Текст сам зменшується, щоб поміститися.",
  b_font:"Шрифт",f_hand:"Рукописний",f_bold:"Жирний гротеск",f_serif:"Класичний із засічками",f_round:"Заокруглений",
- b_wood:"Дерево",w_birch:"Світла береза",w_walnut:"Темний горіх",
+ b_wood:"Дерево",w_birch:"Береза",
  size:"Розмір",loading:"Завантажуємо шрифти…",stage_alt:"Живий перегляд вашого брелока",
  o_k:"Замовлення",o_t:"Замовити <em>брелок</em>",o_d:"Залиште контакти й адресу доставки, потім оплатіть через MobilePay. Щойно оплата надійде, замовлення йде в роботу.",
  s_sum:"Ваш дизайн",o_name:"Ім’я",o_phone:"Телефон",o_email:"E-mail",o_street:"Вулиця і будинок",o_zip:"Індекс",o_city:"Місто",o_country:"Країна",o_qty:"Кількість",o_msg:"Коментар",
  country_def:"Фінляндія",o_privacy:"Дані використовуються лише для виконання замовлення та доставки.",o_consent:"Я погоджуюсь на обробку моїх даних для виконання замовлення.",
- o_pay:"Світла береза — 2 €, темний горіх — 6 € (+4 €) за брелок. Оплата через MobilePay одразу після оформлення замовлення.",o_send:"Перейти до оплати",o_sending:"Надсилаємо…",
+ o_pay:"Береза — 2 € за брелок. Оплата через MobilePay одразу після оформлення замовлення.",o_send:"Перейти до оплати",o_sending:"Надсилаємо…",
  o_thanks:"Замовлення створено — залишився один крок: оплата.",o_num:"Номер замовлення",o_again:"Створити ще один",
  o_price:"Ціна",o_each:"/ шт.",o_total:"Разом",p_amt:"Сума",p_to:"MobilePay на номер",p_msg:"Повідомлення до переказу",p_s1:"Відкрийте MobilePay у телефоні.",p_s2:"Перекажіть суму на номер нижче.",p_s3:"У повідомленні до переказу вкажіть номер замовлення — за ним ми знайдемо вашу оплату.",p_after:"Щойно оплата надійде, ми позначимо замовлення як оплачене й надішлемо вам лист. Після цього починаємо виготовлення.",p_copy:"Копіювати",p_copied:"Скопійовано",
  e_text:"Напишіть напис для брелока.",e_req:"Заповніть це поле.",e_email:"Перевірте адресу e-mail.",
@@ -196,7 +196,7 @@ const FONTS = {
   serif:{file:"lora.ttf", css:"KC Lora", name:"Lora Bold"},
   round:{file:"comfortaa.ttf", css:"KC Comfortaa", name:"Comfortaa Bold"}
 };
-const WOODS = {birch:{img:"assets/img/birch.webp"}, walnut:{img:"assets/img/oak.webp"}};
+const WOODS = {birch:{img:"assets/img/birch.webp"}};   /* owner, Dec 15: birch only (no walnut anywhere) */
 
 /* ---------- state ---------- */
 const S = {shape:"circle", font:"bold", wood:"birch", l1:"Karlo", l2:""};
@@ -264,7 +264,7 @@ function render(cv, shape, text, img){
   const ox = (W - shape.w * s) / 2, oy = (H - (shape.h + SCENE.ring) * s) / 2 + SCENE.ring * s;
   ctx.setTransform(s, 0, 0, s, ox, oy);
   const outline = new Path2D(shape.d), [hx, hy, hr] = shape.hole, hole = new Path2D(circlePath(hx, hy, hr));
-  const walnut = S.wood === "walnut";
+  const walnut = false;
 
   /* soft shadow under the piece */
   ctx.save(); ctx.shadowColor = "rgba(0,0,0,.6)"; ctx.shadowBlur = 5 * s; ctx.shadowOffsetY = 2.2 * s;
@@ -465,6 +465,7 @@ $$(".kc-copy").forEach(b => b.addEventListener("click", async () => {
 buildOptions();
 document.addEventListener("change", e => {
   const t = e.target;
+  if(t.name === "wood" && !WOODS[t.value]) return;
   if(t.name === "shape" || t.name === "font" || t.name === "wood"){ S[t.name] = t.value; schedule(); if(t.name === "wood") total(); }
 });
 [["kcL1", "l1"], ["kcL2", "l2"]].forEach(([id, k]) => {

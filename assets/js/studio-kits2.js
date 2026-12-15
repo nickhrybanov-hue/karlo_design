@@ -899,10 +899,10 @@ function deerMarks(x, y, s){ const k = Math.sign(s) || 1; s = Math.abs(s); const
 
 /* ---------- registration ---------- */
 window.STK = Object.assign(window.STK || {}, {dino:kitDino, plane:kitPlane, lamp:kitLamp, tree:kitTree});
-STM.KINDS.lamp = {scene:["mountains", "forest", "sea", "city", "space", "castle", "farm", "winter", "safari", "dino"], layers:[3, 6, 3], W:[70, 200, 90, 5], wood:["birch", "walnut"], light:["warm", "moon", "rose", "mint"], ply:["3", "2"]};
-STM.KINDS.dino = {type:["rex", "tricera", "stego", "brachio", "raptor", "ptero", "ankylo", "spino", "parasaur", "diplo"], L:[140, 320, 200, 10], wood:["birch", "walnut"], ply:["3", "2"]};
-STM.KINDS.plane = {type:["bi", "mono", "jet", "liner", "sea", "glider", "heli", "freighter", "fighter", "stunt"], L:[140, 320, 200, 10], wood:["birch", "walnut"], wheel:["walnut", "birch"], ply:["3", "2"]};
-STM.KINDS.tree = {style:["balls", "stars", "snow", "spiral", "pine", "modern", "hearts", "garland", "candles", "deer"], H:[120, 300, 200, 10], tiers:[3, 6, 4], wood:["birch", "walnut"], light:["warm", "moon", "rose", "mint"], ply:["3", "2"]};
+STM.KINDS.lamp = {scene:["mountains", "forest", "sea", "city", "space", "castle", "farm", "winter", "safari", "dino"], layers:[3, 6, 3], W:[70, 200, 90, 5], light:["warm", "moon", "rose", "mint"], ply:["3", "2"]};
+STM.KINDS.dino = {type:["rex", "tricera", "stego", "brachio", "raptor", "ptero", "ankylo", "spino", "parasaur", "diplo"], L:[140, 320, 200, 10], ply:["3", "2"]};
+STM.KINDS.plane = {type:["bi", "mono", "jet", "liner", "sea", "glider", "heli", "freighter", "fighter", "stunt"], L:[140, 320, 200, 10], ply:["3", "2"]};
+STM.KINDS.tree = {style:["balls", "stars", "snow", "spiral", "pine", "modern", "hearts", "garland", "candles", "deer"], H:[120, 300, 200, 10], tiers:[3, 6, 4], light:["warm", "moon", "rose", "mint"], ply:["3", "2"]};
 /* old saved designs: the triceratops was "trike" (studio.js maps saved params through STM.legacy) */
 STM.legacy = Object.assign(STM.legacy || {}, {dino:{type:DALIAS}});
 })();

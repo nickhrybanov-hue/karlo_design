@@ -93,7 +93,7 @@ function orb(o){
 }
 
 window.STK = Object.assign(window.STK || {}, {orb});
-STM.KINDS.orb = {shape:["planet", "saturn", "moon", "ball", "egg", "pumpkin", "apple"], D:[60, 150, 90, 5], slices:[3, 6, 4, 1], wood:["birch", "walnut"]};
+STM.KINDS.orb = {shape:["planet", "saturn", "moon", "ball", "egg", "pumpkin", "apple"], D:[60, 150, 90, 5], slices:[3, 6, 4, 1]};
 window.KForm = {SOLIDS, orb};
 const T = {
   en:{k_orb:"3D ball shapes", k_orb_d:"A real round solid from flat slices crossed like a honeycomb — planet, Saturn, moon, ball, egg, pumpkin, apple",
@@ -120,7 +120,7 @@ const reg = () => {
   V.add("orb", (I, r, page) => {
     const q = String(I.q || (I.toks || []).join(" ")), w = (WANT.find(([rx]) => rx.test(q)) || [0, ["planet", "saturn", "moon", "ball"]])[1];
     const all = w.concat(Object.keys(SOLIDS).filter(k => !w.includes(k))), L = [];
-    [[90, 4], [110, 5], [75, 3], [130, 5], [100, 4]].forEach(([D, n], i) => all.forEach((sh, j) => L.push({shape:sh, D, slices:n, wood:(i + j) % 3 === 2 ? "walnut" : "birch", rank:j * 2 + i})));
+    [[90, 4], [110, 5], [75, 3], [130, 5], [100, 4]].forEach(([D, n], i) => all.forEach((sh, j) => L.push({shape:sh, D, slices:n, wood:"birch", rank:j * 2 + i})));
     L.sort((a, b) => a.rank - b.rank);
     const out = [], seen = new Set();
     for(const p of (page ? V.shuffle(L, r) : L)){

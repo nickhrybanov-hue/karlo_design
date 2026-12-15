@@ -912,7 +912,7 @@ function bike(o){
 /* ---- the kinds and their options ---- */
 Object.assign(STM.KINDS.car, {type:["fire", "police", "ambulance", "bus", "taxi", "jeep", "pickup", "dump", "tractor", "race"], L:[140, 260, 200, 10]});
 delete STM.KINDS.car.layers; delete STM.KINDS.car.wheels;
-STM.KINDS.moto = {type:["sport", "chopper", "cross", "scooter", "cruiser", "touring", "cafe", "enduro", "mpolice", "sidecar"], L:[140, 260, 200, 10], wood:["birch", "walnut"], wheel:["walnut", "birch"], ply:["3", "2"]};
-STM.KINDS.bike = {type:["city", "mtb", "bmx", "road", "balance", "tandem", "cargo", "fatbike", "beach", "trike"], L:[140, 260, 200, 10], wood:["birch", "walnut"], wheel:["walnut", "birch"], ply:["3", "2"]};
+STM.KINDS.moto = {type:["sport", "chopper", "cross", "scooter", "cruiser", "touring", "cafe", "enduro", "mpolice", "sidecar"], L:[140, 260, 200, 10], ply:["3", "2"]};
+STM.KINDS.bike = {type:["city", "mtb", "bmx", "road", "balance", "tandem", "cargo", "fatbike", "beach", "trike"], L:[140, 260, 200, 10], ply:["3", "2"]};
 window.STK = {car, moto, bike};
 })();

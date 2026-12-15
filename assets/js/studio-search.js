@@ -232,7 +232,7 @@ function draw(model, look, W, H){
     const f0 = face(0), f1 = face(t);
     let dep = 0; f1[0].forEach(q => dep += dot(q, C)); dep /= f1[0].length || 1;
     const front = dot(n, C) >= 0;
-    const kind = p.mat === "glow" ? "glow" : p.mat === "wheel" ? look.wheel || "walnut" : p.mat === "wood2" ? (look.wood === "birch" ? "walnut" : "birch") : look.wood || "birch";
+    const kind = p.mat === "glow" ? "glow" : "birch" /* owner, Dec 15: birch only, no walnut anywhere */;
     return {back:front ? f0 : f1, top:front ? f1 : f0, dep, lit:.52 + .55 * Math.abs(dot(n, LIGHT)), col:WOOD[kind] || WOOD.birch};
   }).sort((a, b) => a.dep - b.dep);
   let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;

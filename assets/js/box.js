@@ -21,7 +21,7 @@ en:{fc_lid:"Lid",fc_top:"Top",fc_front:"Front",fc_dr:"Top drawer",fc_back:"Back"
  b_form:"Shape",f_sq:"Square",f_rect:"Rectangular",
  b_size:"Size, mm (outside)",s_w:"Width",s_d:"Depth",s_h:"Height",s_note:"Width and depth 40–280 mm, height 25–150 mm. Up to 290 × 400 mm as a special order.",inner:"Inside",
  b_ply:"Plywood",ply2:"2 mm · light",ply3:"3 mm · sturdy",
- b_wood:"Wood",w_birch:"Light birch",w_walnut:"Dark walnut",
+ b_wood:"Wood",w_birch:"Birch",
  b_pat:"Lid pattern",p_none:"No pattern",p_frame:"Frame",p_frame2:"Double frame",p_arch:"Arch",p_lace:"Lace",p_deco:"Art deco",p_sun:"Sun rays",
  p_swirl:"Swirls",p_flower:"Flowers",p_laurel:"Laurel",p_snow:"Snowflakes",p_hearts:"Hearts",p_geo:"Geometry",
  b_text:"Text (optional)",t_ph:"e.g. For Anna with love",t_hint:"Up to 40 characters. The text shrinks automatically to fit.",
@@ -46,7 +46,7 @@ fi:{fc_lid:"Kansi",fc_top:"Kansilevy",fc_front:"Etuseinä",fc_dr:"Ylin laatikko"
  b_form:"Muoto",f_sq:"Neliö",f_rect:"Suorakulmio",
  b_size:"Koko, mm (ulkomitat)",s_w:"Leveys",s_d:"Syvyys",s_h:"Korkeus",s_note:"Leveys ja syvyys 40–280 mm, korkeus 25–150 mm. Erikoistilauksena enintään 290 × 400 mm.",inner:"Sisämitat",
  b_ply:"Vaneri",ply2:"2 mm · kevyt",ply3:"3 mm · tukeva",
- b_wood:"Puu",w_birch:"Vaalea koivu",w_walnut:"Tumma pähkinä",
+ b_wood:"Puu",w_birch:"Koivu",
  b_pat:"Kannen kuvio",p_none:"Ei kuviota",p_frame:"Kehys",p_frame2:"Kaksoiskehys",p_arch:"Kaari",p_lace:"Pitsi",p_deco:"Art deco",p_sun:"Auringonsäteet",
  p_swirl:"Kiehkurat",p_flower:"Kukat",p_laurel:"Laakeri",p_snow:"Lumihiutaleet",p_hearts:"Sydämet",p_geo:"Geometria",
  b_text:"Teksti (valinnainen)",t_ph:"esim. Annalle rakkaudella",t_hint:"Enintään 40 merkkiä. Teksti pienenee automaattisesti mahtuakseen.",
@@ -71,7 +71,7 @@ ru:{fc_lid:"Крышка",fc_top:"Верх",fc_front:"Передняя",fc_dr:"�
  b_form:"Форма",f_sq:"Квадратная",f_rect:"Прямоугольная",
  b_size:"Размер, мм (снаружи)",s_w:"Ширина",s_d:"Глубина",s_h:"Высота",s_note:"Ширина и глубина 40–280 мм, высота 25–150 мм. До 290 × 400 мм — спецзаказ.",inner:"Внутри",
  b_ply:"Фанера",ply2:"2 мм · лёгкая",ply3:"3 мм · прочная",
- b_wood:"Дерево",w_birch:"Светлая берёза",w_walnut:"Тёмный орех",
+ b_wood:"Дерево",w_birch:"Берёза",
  b_pat:"Узор на крышке",p_none:"Без узора",p_frame:"Рамка",p_frame2:"Двойная рамка",p_arch:"Арка",p_lace:"Кружево",p_deco:"Ар-деко",p_sun:"Лучи",
  p_swirl:"Завитки",p_flower:"Цветы",p_laurel:"Лавр",p_snow:"Снежинки",p_hearts:"Сердечки",p_geo:"Геометрия",
  b_text:"Надпись (необязательно)",t_ph:"например: Для Анны с любовью",t_hint:"До 40 символов. Текст сам уменьшается, чтобы поместиться.",
@@ -96,7 +96,7 @@ uk:{fc_lid:"Кришка",fc_top:"Верх",fc_front:"Передня",fc_dr:"В�
  b_form:"Форма",f_sq:"Квадратна",f_rect:"Прямокутна",
  b_size:"Розмір, мм (зовні)",s_w:"Ширина",s_d:"Глибина",s_h:"Висота",s_note:"Ширина й глибина 40–280 мм, висота 25–150 мм. До 290 × 400 мм — спецзамовлення.",inner:"Усередині",
  b_ply:"Фанера",ply2:"2 мм · легка",ply3:"3 мм · міцна",
- b_wood:"Дерево",w_birch:"Світла береза",w_walnut:"Темний горіх",
+ b_wood:"Дерево",w_birch:"Береза",
  b_pat:"Візерунок на кришці",p_none:"Без візерунка",p_frame:"Рамка",p_frame2:"Подвійна рамка",p_arch:"Арка",p_lace:"Мереживо",p_deco:"Ар-деко",p_sun:"Промені",
  p_swirl:"Завитки",p_flower:"Квіти",p_laurel:"Лавр",p_snow:"Сніжинки",p_hearts:"Серця",p_geo:"Геометрія",
  b_text:"Напис (необов’язково)",t_ph:"наприклад: Для Анни з любов’ю",t_hint:"До 40 символів. Текст сам зменшується, щоб поміститися.",
@@ -306,7 +306,7 @@ function render(cv, M, img){
   const bx0 = Math.min(...pts.map(q => q[0])), bx1 = Math.max(...pts.map(q => q[0])), by0 = Math.min(...pts.map(q => q[1])), by1 = Math.max(...pts.map(q => q[1]));
   const k = Math.min(CW * .8 / (bx1 - bx0), CH * .74 / (by1 - by0));
   const ox = (CW - (bx1 - bx0) * k) / 2 - bx0 * k, oy = (CH - (by1 - by0) * k) / 2 - by0 * k + CH * .02;
-  const walnut = S.wood === "walnut";
+  const walnut = false;
   const pat = img ? ctx.createPattern(img, "repeat") : null;
   if(pat && pat.setTransform) pat.setTransform(new DOMMatrix().scale(.11));
   const GRAIN = walnut ? "#3a2416" : "#b8885a", BASE = walnut ? "#5b3b28" : "#dcc39a";
@@ -995,7 +995,7 @@ setTimeout(() => Object.keys(FONTS).forEach(k => loadFont(k).catch(() => {})), 1
 /* for testing from the console */
 window.BX = {svg:() => current && laserSVG(current.M), plan:() => current && planSVG(current.M), png:() => current && pngData(),
   state:S, model:() => current && current.M, params, cparams, buildParts, chestParts, lidArt, PATTERNS, CORNER, FULL, offsetPoly, layout, setView, setCount,
-  set:(o) => { Object.assign(S, o); S.t = 3; applyType(); compInputs(); if(view === "in") renderInside(); return update(); }};
+  set:(o) => { Object.assign(S, o); S.t = 3; if(!WOODS[S.wood]) S.wood = "birch"; applyType(); compInputs(); if(view === "in") renderInside(); return update(); }};
 })();
 
 /* builders polish (assets/css/fx-make.css): a short pulse on the option just chosen, numbers that tick

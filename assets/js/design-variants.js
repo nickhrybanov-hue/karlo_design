@@ -155,7 +155,7 @@ function kits(I, r, page){
   if(page) vars = shuffle(vars, r);
   const woods = K.wood || ["birch"];
   return vars.slice(0, 10).map((v, i) => {
-    const p = Object.assign(STM.defaults(k), f ? {[f]:v} : {}, {wood:woods[(i + page) % woods.length] === "walnut" && i % 4 === 3 ? "walnut" : "birch"});
+    const p = Object.assign(STM.defaults(k), f ? {[f]:v} : {}, {wood:"birch"});
     let m = null; try{ m = STM.build(k, Object.assign({}, p, {lang:"en"})); }catch(e){}
     const kn = each(l => dict(l, "k_" + k) || k), vn = each(l => f ? dict(l, (OPT[f] || f + "_") + v) || v : kn[l]);
     const specs = m ? [each(l => ({en:`${m.parts.length} parts`, fi:`${m.parts.length} osaa`, ru:`деталей: ${m.parts.length}`, uk:`деталей: ${m.parts.length}`})[l]),

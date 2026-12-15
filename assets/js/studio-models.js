@@ -16,7 +16,7 @@ const smooth = (pts, k) => {   /* Chaikin corner cutting: softer, more «hand-ma
   for(let n = 0; n < (k || 2); n++){ const q = []; for(let i = 0; i < p.length; i++){ const a = p[i], b = p[(i + 1) % p.length]; q.push([a[0] * .75 + b[0] * .25, a[1] * .75 + b[1] * .25], [a[0] * .25 + b[0] * .75, a[1] * .25 + b[1] * .75]); } p = q; }
   return p;
 };
-const T = {birch:3, walnut:3};
+const T = {birch:3};
 
 /* ======================= NIGHT LIGHT: a layered scene in a frame ======================= */
 function lamp(o){
@@ -849,12 +849,12 @@ function tree(o){
 
 window.STM = {
   KINDS:{
-    lamp:{scene:["mountains", "forest", "sea", "city"], layers:[3, 7, 5], W:[120, 200, 150, 10], wood:["birch", "walnut"], light:["warm", "moon", "rose", "mint"], ply:["3", "2"]},
-    car:{type:["fire", "sedan", "jeep", "bus", "race"], L:[140, 260, 200, 10], layers:[4, 8, 6], wheels:["S", "M", "L"], wood:["birch", "walnut"], wheel:["walnut", "birch"], ply:["3", "2"]},
-    moto:{type:["sport", "chopper", "cross"], L:[120, 220, 170, 10], rims:["spokes", "solid"], wood:["birch", "walnut"], wheel:["walnut", "birch"], ply:["3", "2"]},
-    dino:{type:["rex", "trike", "stego", "brachio"], L:[140, 260, 200, 10], ribs:[2, 5, 3], wood:["birch", "walnut"], ply:["3", "2"]},
-    plane:{type:["bi", "mono", "jet"], L:[140, 260, 200, 10], wood:["birch", "walnut"], wheel:["walnut", "birch"], ply:["3", "2"]},
-    tree:{style:["balls", "stars", "snow"], H:[120, 240, 180, 10], tiers:[3, 6, 4], wood:["birch", "walnut"], light:["warm", "moon", "rose", "mint"], ply:["3", "2"]}
+    lamp:{scene:["mountains", "forest", "sea", "city"], layers:[3, 7, 5], W:[120, 200, 150, 10], light:["warm", "moon", "rose", "mint"], ply:["3", "2"]},
+    car:{type:["fire", "sedan", "jeep", "bus", "race"], L:[140, 260, 200, 10], layers:[4, 8, 6], wheels:["S", "M", "L"], ply:["3", "2"]},
+    moto:{type:["sport", "chopper", "cross"], L:[120, 220, 170, 10], rims:["spokes", "solid"], ply:["3", "2"]},
+    dino:{type:["rex", "trike", "stego", "brachio"], L:[140, 260, 200, 10], ribs:[2, 5, 3], ply:["3", "2"]},
+    plane:{type:["bi", "mono", "jet"], L:[140, 260, 200, 10], ply:["3", "2"]},
+    tree:{style:["balls", "stars", "snow"], H:[120, 240, 180, 10], tiers:[3, 6, 4], light:["warm", "moon", "rose", "mint"], ply:["3", "2"]}
   },
   defaults(kind){ const K = this.KINDS[kind], o = {}; for(const k in K){ const v = K[k]; o[k] = typeof v[0] === "number" ? v[2] : v[0]; } o.text = ""; return o; },
   /* raw: the kit as drawn; build: + the studio finish (rounded outer corners, see mech.round) — layout, SVG/DXF and 3D all use it */
