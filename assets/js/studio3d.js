@@ -199,7 +199,7 @@ function show(model, look){
   if(!look.keepCam){
     controls.target.set(0, sz.y * .42, 0);
     camera.position.set(R * 1.3, sz.y * .42 + R * .5, R * 1.75);
-    controls.minDistance = R * .7; controls.maxDistance = R * 5;
+    controls.minDistance = R * 1.15; controls.maxDistance = R * 5;   /* a pinch never goes inside the model */
   }
   cv.setAttribute("aria-label", look.alt || "");
   const lit = model.light && lightOn;

@@ -8,6 +8,10 @@
 const STM = window.STM; if(!STM) return;
 const {arc, circle, rect, rrect, smooth} = STM.geo, PI = Math.PI, M = STM.mech;
 const RR = (x, y, w, h, r) => rrect(x, y, w, h, Math.max(.3, Math.min(r, w / 2 - .01, h / 2 - .01)));
+const hull = pts => { const p = pts.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]), cr = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]), lo = [], up = [];
+  p.forEach(q => { while(lo.length > 1 && cr(lo[lo.length - 2], lo[lo.length - 1], q) <= 0) lo.pop(); lo.push(q); });
+  p.slice().reverse().forEach(q => { while(up.length > 1 && cr(up[up.length - 2], up[up.length - 1], q) <= 0) up.pop(); up.push(q); });
+  return [...lo.slice(0, -1), ...up.slice(0, -1)]; };
 const swap = pts => pts.map(([a, b]) => [b, a]);
 const mx = (pts, L) => pts.map(([x, y]) => [L - x, y]);
 const mxMarks = (ms, L) => ms.map(k => Object.assign({}, k, k.pts ? {pts:mx(k.pts, L)} : {}, k.x !== undefined ? {x:L - k.x - (k.k === "rect" ? k.w : 0)} : {}));
@@ -482,6 +486,7 @@ function twoWheel(o, sp){
   /* wood round the rear axle, the crank axle, the stand pivot and the spacer slots */
   const bosses = [[...R, rbossR(AW)], ...Bs.map(b => [...b, rbossR(AW)]), ...(P ? [[...P, rbossR(LW)]] : []), ...spacers.map(([x, y]) => [x, y, Math.hypot(t, h5) / 2 + WALL])];
   ({outer:frame, holes} = grow(frame, bosses, holes));
+  const openings = holes.slice();                      /* the frame's own windows (the main triangle) before the axle holes */
   holes.push(rdH(...R, AW));
   Bs.forEach(b => holes.push(rdH(...b, AW)));
   if(P) holes.push(rdH(...P, LW));
@@ -492,6 +497,32 @@ function twoWheel(o, sp){
     parts.push({name:"SP" + i, outer:[[-z1, y - h / 2 - S(1.5)], [z1, y - h / 2 - S(1.5)], [z1, y - h / 2], [z2, y - h / 2], [z2, y + h / 2], [z1, y + h / 2], [z1, y + h / 2 + S(1.5)], [-z1, y + h / 2 + S(1.5)], [-z1, y + h / 2], [-z2, y + h / 2], [-z2, y - h / 2], [-z1, y - h / 2]],
       holes:[], t, pos:[x - t / 2, 0, 0], rot:V, mat:"wood2"});
   });
+  /* «корпус» (owner: «добавить корпуса велосипеду»): a FRAME BAG — a panel in the middle between the two frames filling the
+     main triangle; both spacers pass through rectangular holes in it (drawn FIT_PRESS smaller: a press fit), so it is held
+     at two points, no glue; it keeps clear of what turns in the gap (crank axle, stand pivot, rear wheel, steering strip) */
+  if(sp.bag && spacers.length >= 2 && window.polygonClipping){
+    const PC = window.polygonClipping, cl = p => [[...p, p[0]]], FP = M.FIT_PRESS, h = h5, hy = h / 2 + S(1.5);
+    /* the main triangle = the biggest window clear of the rear wheel; a step-through frame has none: the bag then spans
+       the seat tube and the down tube (the hull of the spacers and the seat-tube top) */
+    const nearW = q => q.some(([x, y]) => Math.hypot(x - R[0], y - R[1]) < r + 2);
+    const tri = openings.filter(q => !nearW(q) && area(q) > 400).sort((a, b) => area(b) - area(a))[0];
+    const boxes = spacers.map(([x, y]) => RR(x - t / 2 - WALL, y - hy - WALL, t + 2 * WALL, 2 * hy + 2 * WALL, 2));
+    const A = sp.pts && sp.pts.A ? SP([sp.pts.A])[0] : null;
+    const base = hull([...(tri || []), ...boxes.flat(), ...(!tri && A ? circle(...A, WALL + 1, 12) : [])]);
+    if(area(base) > 400){
+      let g = PC.union(cl(base), ...boxes.map(cl));
+      const free = [circle(...R, r + 2, 40), ...Bs.map(b => circle(...b, rr0(AW) + 1.2, 22)), ...(P ? [circle(...P, rr0(LW) + 1.2, 20)] : []), strip(H1, H2, 2 * (half(CW) + 2))];
+      g = PC.difference(g, ...free.map(cl));
+      const pcs = g.map(pg => pg.map(ring => ring.slice(0, -1))).sort((a, b) => area(b[0]) - area(a[0]));
+      const inBag = (pg, [x, y]) => { const P0 = [x, y]; let c = false; const q = pg[0]; for(let i = 0, j = q.length - 1; i < q.length; j = i++){ const [xi, yi] = q[i], [xj, yj] = q[j];
+        if((yi > P0[1]) !== (yj > P0[1]) && P0[0] < (xj - xi) * (P0[1] - yi) / (yj - yi) + xi) c = !c; } return c; };
+      const best = pcs[0];
+      if(best && spacers.every(p => inBag(best, p))){
+        const bh = spacers.map(([x, y]) => rect(x - t / 2 + FP, y - hy + FP, t - 2 * FP, 2 * hy - 2 * FP));
+        parts.push({name:"BG", outer:best[0], holes:[...best.slice(1).filter(q => area(q) > 25), ...bh], t, pos:[0, 0, -t / 2], mat:"wood2", marks:[]});
+      }
+    }
+  }
   const fMarks = sp.frameMarks ? sp.frameMarks(ctx) : [];
   const Lm = S(400);
   const FRp = {name:"FR", outer:frame, holes, t, pos:[0, 0, z1], mat:"wood", marks:fMarks};
@@ -865,7 +896,7 @@ const BIKES = {
 function bike(o){
   /* volume (owner: «велосипед слишком плоский»): every wheel is two plies (a fat bike three) pressed together on the square
      axle strip, so tyres are chunky and the frames stand wider apart; the saddle gets a cushion on toothpicks */
-  const B0 = BIKES[o.type] || BIKES.city, M = Object.assign({}, B0, {wl:B0.fat ? 3 : 2, cushion:true}), m = twoWheel(o, M);
+  const B0 = BIKES[o.type] || BIKES.city, M = Object.assign({}, B0, {wl:B0.fat ? 3 : 2, cushion:true, bag:true}), m = twoWheel(o, M);
   if(o.type === "trike") m.parts = m.parts.filter(p => !/^WR/.test(p.name));
   if(o.type === "trike") m.size.d = Math.max(m.size.d, 2 * 24 * o.L / 200 + 8);
   return m;
