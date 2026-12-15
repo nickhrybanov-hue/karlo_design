@@ -163,7 +163,10 @@ function show(model, look){
   group = new THREE.Group();
   const moves = model.moves || {};
   for(const k in moves){
-    const mv = moves[k], g = new THREE.Group(); g.position.set(...mv.origin); group.add(g);
+    /* a move may ride on another one (the tank gun on its turret): its group sits in the parent's group */
+    const mv = moves[k], g = new THREE.Group(), par = mv.parent && pivots[mv.parent];
+    if(par){ g.position.set(mv.origin[0] - par.origin[0], mv.origin[1] - par.origin[1], mv.origin[2] - par.origin[2]); par.g.add(g); }
+    else { g.position.set(...mv.origin); group.add(g); }
     pivots[k] = Object.assign({cur:0, on:false}, mv, sameModel && keep[k] ? keep[k] : {}, {g, axis:Array.isArray(mv.axis) ? new THREE.Vector3(...mv.axis).normalize() : AX[mv.axis || "y"]});
   }
   model.parts.forEach(p => {
@@ -174,7 +177,7 @@ function show(model, look){
     const holder = new THREE.Group(); holder.add(mesh);
     const pv = p.move && pivots[p.move];
     holder.position.set(...p.pos); if(p.rot) holder.rotation.set(p.rot[0], p.rot[1], p.rot[2], p.rotOrder || "XYZ");
-    if(pv){ holder.position.sub(pv.g.position); pv.g.add(holder); mesh.userData.move = p.move; }
+    if(pv){ holder.position.sub(new THREE.Vector3(...pv.origin)); pv.g.add(holder); mesh.userData.move = p.move; }
     else group.add(holder);
   });
   /* no volumes (the owner's standard): shafts are plywood strips among the parts; old round extras are ignored */
@@ -297,7 +300,7 @@ window.ST3D = {
   openAll(on){ for(const k in pivots) if(!pivots[k].spin) pivots[k].on = on; wake(); },
   toggle,
   /* turn a moving part to an angle (a «live» slider, e.g. the tank turret); 0 = home position */
-  aim(key, a){ const p = pivots[key]; if(!p || p.spin) return; p.open = a; p.on = true; if(hint) hint.classList.add("gone"); wake(); },
+  aim(key, a){ const p = pivots[key]; if(!p || p.spin) return; if(a){ p.open = a; p.on = true; } else { p.on = false; if(p.tap !== undefined) p.open = p.tap; } wake(); },   /* 0 = home; a tap then opens to `tap` */
   get moving(){ return Object.keys(pivots).length > 0; },
   /* a small picture of the current view for «My works» */
   snap(w){

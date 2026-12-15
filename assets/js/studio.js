@@ -335,7 +335,7 @@ function controls(){
     if(typeof v[0] === "number") return "";   /* under the 3D view */
     if(v.length < 2) return "";   /* nothing to choose */
     return `<fieldset class="st-f" data-f="${k}"><legend>${esc(kLab(t, k))}</legend><div class="st-chips">${v.map(o => `<label><input type="radio" name="${k}" value="${o}"${P[k] === o ? " checked" : ""}><span>${esc(t(OPT[k] + o))}</span></label>`).join("")}</div></fieldset>`;
-  }).join("") + `<label class="st-f"><span>${esc(t("o_text"))} <output id="stTc">${P.text.length}/12</output></span><input type="text" name="text" maxlength="12" autocomplete="off" spellcheck="false" placeholder="${esc(t("o_text_ph"))}" value="${esc(P.text)}"><p class="note kc-tinfo" id="stTn" aria-live="polite"></p></label>`;
+  }).join("") + `<label class="st-f"><span>${esc(kLab(t, "text"))} <output id="stTc">${P.text.length}/12</output></span><input type="text" name="text" maxlength="12" autocomplete="off" spellcheck="false" placeholder="${esc(t("o_text_ph"))}" value="${esc(P.text)}"><p class="note kc-tinfo" id="stTn" aria-live="polite"></p></label>`;
   $("#stLight").hidden = !K.light;
   fieldsFor();
 }

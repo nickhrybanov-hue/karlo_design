@@ -252,7 +252,10 @@ function hingeDoor1(o){
   parts.push({name:nm + "l", outer:mx(outer, Lf), holes:win ? [mx(win, Lf)] : [], t, pos:[Lf, 0, -hw + t], rot:[0, PI, 0], mat:"wood", marks:mxMarks(marks, Lf), move:kl});
   /* a rail in (x, z) of the right side: the band through the slot and out, the flange inside, the round hole with its mouth */
   const zi = hw - t, rr = Math.min(2.5, out - .3);
-  const holeXZ = union(circle(xa, zc, rT, 20), rect(xa - TONGUE / 2 - .15, zi - FL - 1, TONGUE + .3, zc - (zi - FL - 1)));
+  /* the mouth runs out through the inner edge of the ear (KDFit, Dec 15: it stopped inside the ear, so the hole was a closed
+     inner hole and got lost — the rail had no hole at all) */
+  const mz = Math.min(zi - FL, zc - rk) - 1;
+  const holeXZ = union(circle(xa, zc, rT, 20), rect(xa - TONGUE / 2 - .15, mz, TONGUE + .3, zc - mz));
   const railOf = (rx0, rx1) => cut(union(rrect(rx0, zi, rx1 - rx0, t + out, rr), rect(rx0 - 2.5, zi - FL, rx1 - rx0 + 5, FL + .01), circle(xa, zc, rk, 28)), holeXZ);
   const loc = (pts, sg) => pts.map(([x, z]) => [x, -sg * z]);
   [[kT, "t", rT0, rT1], [kB, "b", rB0, rB1]].forEach(([y, w, rx0, rx1]) => [1, -1].forEach(sg => {

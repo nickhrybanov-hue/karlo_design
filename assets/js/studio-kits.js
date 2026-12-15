@@ -121,13 +121,22 @@ function kitCar(o, sp){
   /* plates along the profile: each segment becomes a plate inset by t, its tabs going through slots in both sides.
      A hinged plate (hood, trunk lid, tailgate, back hatch) has no tabs: it sits cOff deep, and two tongues at its hinge end
      go into round holes of the sides and turn there, like the lid of the box. */
+  /* fixed plates meeting at a corner must not run into each other (KDFit, Dec 15: at a right angle both reached the same
+     t × t square): their ends are pulled back from the corner, a little at a time, until the two footprints keep .2 mm apart */
+  const PU = prof.slice(0, -1).map((A, i) => { const B = prof[i + 1], len = Math.hypot(B[0] - A[0], B[1] - A[1]), c = segCfg(i);
+    return c.open || c.move || len < 5 * t ? null : {A, d:[(B[0] - A[0]) / len, (B[1] - A[1]) / len], len, u0:E, u1:len - E}; });
+  const footP = g => { const n = [g.d[1], -g.d[0]], P = (u, o) => [g.A[0] + g.d[0] * u + n[0] * o, g.A[1] + g.d[1] * u + n[1] * o]; return [P(g.u0, E), P(g.u1, E), P(g.u1, E + t), P(g.u0, E + t)]; };
+  for(let k = 0; k < 60; k++){ let moved = false;
+    for(let i = 0; i + 1 < PU.length; i++){ const g = PU[i], h = PU[i + 1]; if(!g || !h) continue;
+      const q = M.meet(footP(g), footP(h)); if((q && Math.abs(M.area(q)) > .005) || polyGap(footP(g), footP(h)) < .2){ g.u1 -= .25; h.u0 += .25; moved = true; } }
+    if(!moved) break; }
   for(let i = 0; i < prof.length - 1; i++){
     const A = prof[i], B = prof[i + 1], dx = B[0] - A[0], dy = B[1] - A[1], len = Math.hypot(dx, dy);
     const cfg = segCfg(i);
     if(cfg.open || len < 5 * t) continue;
     const d = [dx / len, dy / len], n = [d[1], -d[0]], mv = cfg.move;
     const P = (u, off) => [A[0] + d[0] * u + n[0] * off, A[1] + d[1] * u + n[1] * off];
-    let u0 = E, u1 = len - E, off = E + t, tabs = [];
+    let u0 = PU[i] ? PU[i].u0 : E, u1 = PU[i] ? PU[i].u1 : len - E, off = E + t, tabs = [];
     if(!mv){
       const fr = cfg.tabs || (() => { const k = Math.max(1, Math.round(len / S(38))); return Array.from({length:k}, (_, j) => (j + .5) / k); })();
       const w = Math.min(S(10), (len - 4 * t) / (2 * fr.length));
@@ -136,8 +145,8 @@ function kitCar(o, sp){
       /* a tab's slot also keeps WOOD from the slots already cut (the neighbouring plates' at a corner): moved along, made narrower, or as before */
       const slot = (a, b) => [P(a, E), P(b, E), P(b, E + t), P(a, E + t)], free = (a, b) => sideHoles.every(h => polyGap(slot(a, b), h) >= M.WOOD - .1);
       const SH = [0, 2, -2, 4, -4, 6, -6, 8, -8, 10, -10, 12, -12];
-      fr.forEach(q => { for(const ww of [w, w * .7, Math.max(3, w * .45)]) for(const sh of SH){ const a = q * len - ww / 2 + sh, b = a + ww; if(a >= E + t && b <= len - E - t && !near(a, b) && free(a, b)){ tabs.push([a, b]); return; } }
-        for(const sh of SH){ const a = q * len - w / 2 + sh, b = a + w; if(a >= E + t && b <= len - E - t && !near(a, b)){ tabs.push([a, b]); return; } } });
+      fr.forEach(q => { for(const ww of [w, w * .7, Math.max(3, w * .45)]) for(const sh of SH){ const a = q * len - ww / 2 + sh, b = a + ww; if(a >= u0 + t && b <= u1 - t && !near(a, b) && free(a, b)){ tabs.push([a, b]); return; } }
+        for(const sh of SH){ const a = q * len - w / 2 + sh, b = a + w; if(a >= u0 + t && b <= u1 - t && !near(a, b)){ tabs.push([a, b]); return; } } });
       tabs.forEach(([a, b]) => sideHoles.push([P(a, E), P(b, E), P(b, E + t), P(a, E + t)]));
     } else {
       const hg = hingeOf(i), ax = hg.ax;
@@ -160,7 +169,8 @@ function kitCar(o, sp){
 
   /* floor with tabs, and the axle brackets under it */
   const low = sideHoles.map(h => { const xs = h.map(p => p[0]), ys = h.map(p => p[1]); return [Math.min(...xs), Math.max(...xs), Math.min(...ys)]; }).filter(b => b[2] < yF + t + 4);   /* slots and holes low on the sides */
-  const busy = x => axles.some(a => !a.thru && Math.abs(x - a.x) < a.r + S(8)) || (sp.walls || []).some(w => Math.abs(x - S(w.x)) < S(8)) || low.some(b => x > b[0] - 4 && x < b[1] + 4);
+  const busy = x => axles.some(a => !a.thru && Math.abs(x - a.x) < a.r + S(8)) || (sp.walls || []).some(w => Math.abs(x - S(w.x)) < S(8)) || low.some(b => x > b[0] - 4 && x < b[1] + 4)
+    || (sp.keepX || []).some(([a, b]) => x + S(10) > a && x < b);   /* places the caller keeps free of floor tabs (kd-tank: the trunnion holes) */
   const mvEnd = j => sp.seg && sp.seg[j] && sp.seg[j].move;
   const fx0 = prof[0][0] + (mvEnd(0) ? cOff + t / 2 + .5 : E + t), fx1 = Lf - (mvEnd(prof.length - 2) ? cOff + t / 2 + .5 : E + t), fTabs = [];
   for(let x = fx0 + S(10); x < fx1 - S(12); x += S(6)){ if(!busy(x) && !busy(x + S(10)) && (!fTabs.length || x - fTabs[fTabs.length - 1][1] > S(26))){ fTabs.push([x, x + S(10)]); } }
