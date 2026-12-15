@@ -297,6 +297,34 @@ function round(poly, r, holes){
   }
   return out.every(v => isFinite(v[0]) && isFinite(v[1])) && out.length >= 3 ? out : poly.map(q => q.slice());
 }
+/* BRAND: every kit carries a small engraved «karlo_design» (owner, Dec 2026) — on the biggest part that has a free spot: the text box
+   stays inside the outline, ≥ 1.5 mm from the edge, from every hole and from the other engraving; 3.2 mm letters (2.6 mm if tight). */
+const BRAND = "karlo_design";
+function brand(m){
+  if(!m || !m.parts || m.brand === false || m.parts.some(p => (p.marks || []).some(k => k.brand))) return m;
+  const inside = (pt, poly) => { let c = false; for(let i = 0, j = poly.length - 1; i < poly.length; j = i++){ const [xi, yi] = poly[i], [xj, yj] = poly[j];
+    if((yi > pt[1]) !== (yj > pt[1]) && pt[0] < (xj - xi) * (pt[1] - yi) / (yj - yi) + xi) c = !c; } return c; };
+  const bb = pts => { let a = 1e9, b = 1e9, c = -1e9, d = -1e9; pts.forEach(([x, y]) => { a = Math.min(a, x); b = Math.min(b, y); c = Math.max(c, x); d = Math.max(d, y); }); return [a, b, c, d]; };
+  const markBox = k => k.k === "circle" || k.k === "shield" ? [k.x - k.r, k.y - k.r, k.x + k.r, k.y + k.r] : k.k === "rect" ? [k.x, k.y, k.x + k.w, k.y + k.h]
+    : k.k === "text" ? [k.x - k.size * .35 * String(k.text).length, k.y - k.size * .7, k.x + k.size * .35 * String(k.text).length, k.y + k.size * .7]
+    : k.k === "rings" ? bb([].concat(...k.rings)) : k.pts ? bb(k.pts) : null;
+  const order = m.parts.map((p, i) => [i, Math.abs(area(p.outer || []))]).filter(([i]) => !m.parts[i].noBrand).sort((a, b) => b[1] - a[1]).slice(0, 6);
+  for(const size of [3.2, 2.6]) for(const [i] of order){
+    const p = m.parts[i], [x0, y0, x1, y1] = bb(p.outer), w = size * .62 * BRAND.length, h = size * 1.2, M = 1.5;
+    const busy = (p.holes || []).map(bb).concat((p.marks || []).map(markBox).filter(Boolean), p.engrave ? [markBox({k:"text", ...p.engrave})] : []);
+    const cx = (x0 + x1) / 2; let best = null;
+    for(let y = y0 + h / 2 + M; y <= y1 - h / 2 - M; y += 1.5) for(let x = x0 + w / 2 + M; x <= x1 - w / 2 - M; x += 1.5){
+      const L = x - w / 2, R = x + w / 2, B = y - h / 2, T = y + h / 2;
+      if(busy.some(([a, b, c, d]) => a < R + M && c > L - M && b < T + M && d > B - M)) continue;
+      const ring = [[L - M, B - M], [R + M, B - M], [R + M, T + M], [L - M, T + M], [x, B - M], [x, T + M], [L - M, y], [R + M, y]];
+      if(!ring.every(q => inside(q, p.outer))) continue;
+      if((p.holes || []).some(hh => hh.some(q => q[0] > L - M && q[0] < R + M && q[1] > B - M && q[1] < T + M))) continue;
+      const sc = Math.abs(x - cx) + .6 * (y - y0); if(!best || sc < best.sc) best = {x, y, sc};
+    }
+    if(best){ p.marks = (p.marks || []).concat([{k:"text", text:BRAND, x:best.x, y:best.y, size, brand:true}]); return m; }
+  }
+  return m;
+}
 /* the studio's default fillet for a part: 3 mm, smaller on small parts (≈ 8 % of the short side, ≥ 1 mm) */
 const roundR = p => { let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; p.outer.forEach(([x, y]) => { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }); return Math.min(3, Math.max(1, Math.min(x1 - x0, y1 - y0) * .08)); };
 /* every part of a built model gets rounded outer corners, unless part.sharp; part.round = its own radius */
@@ -753,7 +781,7 @@ window.STM = {
   defaults(kind){ const K = this.KINDS[kind], o = {}; for(const k in K){ const v = K[k]; o[k] = typeof v[0] === "number" ? v[2] : v[0]; } o.text = ""; return o; },
   /* raw: the kit as drawn; build: + the studio finish (rounded outer corners, see mech.round) — layout, SVG/DXF and 3D all use it */
   raw(kind, o){ const K = window.STK || {}; return (K[kind] ? K[kind] : ({lamp, car, moto, dino, plane, tree}[kind] || lamp))(o); },
-  build(kind, o){ return finish(this.raw(kind, o)); },
+  build(kind, o){ return brand(finish(this.raw(kind, o))); },
   T, fire, mech,
   geo:{arc, circle, rect, rrect, smooth, scale, capsule, star}
 };

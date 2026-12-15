@@ -428,7 +428,7 @@ function kitPlane(o){
     wheelPair(parts, moves, "wheels", x, r, zg, t);
   }
   if(g && g.type === "center"){ const x = g.x * s, r = Math.max(8, g.r * s); fus = U(fus, circle(x, r, RO, 28), rect(x - 6, r, 12, 20 * s)); fholes.push(circle(x, r, holeS(t), 20)); wheelPair(parts, moves, "wheels", x, r, t / 2, t); }
-  if(sp.nose){ const x = sp.nose.x * s, r = Math.max(7.5, sp.nose.r * s); fus = U(fus, circle(x, r, RO, 28)); fholes.push(circle(x, r, holeS(t), 20)); wheelPair(parts, moves, "wheelsN", x, r, t / 2, t); }
+  if(sp.nose){ const x = sp.nose.x * s, r = Math.max(7.5, sp.nose.r * s); fus = U(fus, circle(x, r, RO, 28), rect(x - 5, r, 10, 40 * s));   /* a nose leg joins the wheel boss to the body */ fholes.push(circle(x, r, holeS(t), 20)); wheelPair(parts, moves, "wheelsN", x, r, t / 2, t); }
   /* floats and skids hang from a stub through the fuselage */
   if(sp.floats){
     const f = sp.floats, x0 = f.x0 * s, x1 = f.x1 * s, y = f.y * s, r = Math.max(6, f.r * s);

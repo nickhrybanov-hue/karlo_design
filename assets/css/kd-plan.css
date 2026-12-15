@@ -22,3 +22,9 @@
 .kp-nos i{font-style:normal;font-weight:700;min-width:1.9em;height:1.9em;line-height:1.9em;text-align:center;border-radius:1em;background:#1f5fd1;color:#fff;font-size:.85rem}
 .kp-done .kp-tx b{font-size:1.2rem}
 @media (max-width:640px){.kp-step{grid-template-columns:1fr}}
+/* pictures on the builder tabs and choice chips (kd-chip-pics.js) */
+.cp-img{display:block;width:100%;height:auto;border-radius:8px;background:#efe4d1;margin-bottom:.3rem;aspect-ratio:4/3;object-fit:cover}
+.st-chips label.cp-has{display:inline-flex;flex-direction:column;width:7.2rem;vertical-align:top}
+.st-chips label.cp-has > span{text-align:center}
+.st-tab.cp-has .cp-img{max-width:9rem;margin:0 auto .35rem}
+@media (prefers-reduced-motion:no-preference){.cp-img{animation:cpIn .35s ease-out}@keyframes cpIn{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}}

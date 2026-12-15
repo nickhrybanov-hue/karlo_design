@@ -81,10 +81,15 @@ const unitOf = key => { const k = String(key).toLowerCase();
     : /board/.test(k) ? "board" : /^g\d/.test(k) ? "gear" : /prop/.test(k) ? "prop" : /elev/.test(k) ? "elev" : /leg/.test(k) ? "leg"
     : /jaw/.test(k) ? "jaw" : /tail/.test(k) ? "tail" : /turn/.test(k) ? "turn" : /^a\d|wheel|spin/.test(k) ? "wheel" : "unit"; };
 
+const rx = a => [[1, 0, 0], [0, Math.cos(a), -Math.sin(a)], [0, Math.sin(a), Math.cos(a)]];
+const ry = a => [[Math.cos(a), 0, Math.sin(a)], [0, 1, 0], [-Math.sin(a), 0, Math.cos(a)]];
+const rz = a => [[Math.cos(a), -Math.sin(a), 0], [Math.sin(a), Math.cos(a), 0], [0, 0, 1]];
+const mul = (A, B) => A.map((r, i) => [0, 1, 2].map(j => r[0] * B[0][j] + r[1] * B[1][j] + r[2] * B[2][j]));
 /* world box of a part: three.js Euler XYZ (matrix Rx·Ry·Rz), the plate extruded along its own z from 0 to t */
 function wbox(p){
-  const [a, b, c] = p.rot || [0, 0, 0], ca = Math.cos(a), sa = Math.sin(a), cb = Math.cos(b), sb = Math.sin(b), cc = Math.cos(c), sc = Math.sin(c);
-  const M = [[cb * cc, -cb * sc, sb], [ca * sc + sa * sb * cc, ca * cc - sa * sb * sc, -sa * cb], [sa * sc - ca * sb * cc, sa * cc + ca * sb * sc, ca * cb]];
+  /* three.js: order «XYZ» → matrix Rx·Ry·Rz, «ZYX» → Rz·Ry·Rx */
+  const [a, b, c] = p.rot || [0, 0, 0], R1 = {X:rx(a), Y:ry(b), Z:rz(c)}, ord = (p.rotOrder || "XYZ").split("");
+  const M = mul(mul(R1[ord[0]], R1[ord[1]]), R1[ord[2]]);
   const pos = (p.pos || [0, 0, 0]).map(v => isFinite(v) ? v : 0), lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9];
   let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; p.outer.forEach(([x, y]) => { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); });
   [[x0, y0], [x1, y0], [x0, y1], [x1, y1]].forEach(([x, y]) => [0, p.t || 3].forEach(z => {

@@ -302,11 +302,11 @@ function figure(o){
   if(o.type === "tag") return tag(o);
   const H = o.H || 150, sil = (o.sil && KDSil.get(o.sil, H - 3, 4)) || starSil(H - 3);
   let type = o.type || "stand"; if(type === "duo" && sil.sym < .82) type = "layers";
-  const S = sil.outer.map(([x, y]) => [x, y + 3]), b = bb(S);
+  const fy = Math.min(...sil.outer.map(q => q[1])), S = sil.outer.map(([x, y]) => [x, y - fy + 3]), b = bb(S);   /* feet on the bar, whatever the shape's own origin */
   /* the bar under the feet: spans the lowest wood, at least 24 mm */
   const low = S.filter(p => p[1] < b.y0 + 6).map(p => p[0]), lx0 = Math.min(...low) - 4, lx1 = Math.max(...low) + 4, cx = (lx0 + lx1) / 2;
   const bw = Math.min(b.w, Math.max(type === "duo" ? 44 : 24, lx1 - lx0)), x0 = cx - bw / 2, x1 = cx + bw / 2;
-  const det = sil.det.map(r => r.map(([x, y]) => [x, y + 3]));
+  const det = sil.det.map(r => r.map(([x, y]) => [x, y - fy + 3]));
   const plates = [], tl = clamp(bw * .25, 8, 16);
   const fig = (name, f, notch) => { const A = plate(name, f, M.union(S, R(x0, 0, x1, 7))); if(notch) A.cuts.push(notch); return A; };
   let base;
