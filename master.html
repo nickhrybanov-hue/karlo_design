@@ -19,7 +19,7 @@
 <link rel="stylesheet" href="assets/css/master.css?v=ms3">
 <link rel="stylesheet" href="assets/css/kd-plan.css?v=pl3">
 <link rel="stylesheet" href="assets/css/kd-orders.css?v=mo1">
-<link rel="stylesheet" href="assets/css/kd-admin.css?v=ka2">
+<link rel="stylesheet" href="assets/css/kd-admin.css?v=ka3">
 <script>document.documentElement.classList.add("js")</script>
 </head>
 <body>
@@ -138,8 +138,7 @@
 
     <div class="ms-box" data-ms="off" hidden>
       <h2 class="ms-h">Сервер ещё не подключён</h2>
-      <p>Эта страница показывает учеников из Karlo Core — нашего собственного сервера. Пока его адрес не вписан в <code>assets/js/core-config.js</code> (список <code>KD_CORES</code> пуст), кабинеты учеников работают только в браузере каждого ребёнка, и здесь нечего показать.</p>
-      <p>Как запустить сервер и вписать адрес — по шагам в инструкции: <a class="lnk" href="https://github.com/nickhrybanov-hue/karlo_design/blob/main/docs/karlo-core-setup.md" target="_blank" rel="noopener">docs/karlo-core-setup.md</a>.</p>
+      <p>Эта страница показывает учеников из Karlo Core — нашего собственного сервера. Пока сервер не подключён, кабинеты учеников работают только в браузере каждого ребёнка, и здесь нечего показать.</p>
     </div>
 
     <div class="ms-box" data-ms="down" hidden>
@@ -153,7 +152,7 @@
       <label><span>Почта или телефон</span><input name="contact" autocomplete="username" required></label>
       <label><span>Пароль</span><input name="pw" type="password" autocomplete="current-password" required></label>
       <label class="ms-new" hidden><span>Повторите пароль</span><input name="pw2" type="password" autocomplete="new-password"></label>
-      <p class="ms-new note" hidden>Аккаунт мастера: без имён детей и без анкеты. Права мастера получает только тот телефон или почта, что записаны в настройке <code>KARLO_ADMINS</code> на GitHub.</p>
+      <p class="ms-new note" hidden>Аккаунт мастера: без имён детей и без анкеты. Права мастера получает только тот телефон или почта, что записаны в настройках сервера как мастер.</p>
       <button class="btn pri" type="submit"><span class="ms-go">Войти</span><span class="ar"></span></button>
       <p class="err" id="msLoginErr" role="alert"></p>
       <button type="button" class="ms-mode">Первый раз здесь? Создать аккаунт мастера</button>
@@ -162,7 +161,7 @@
     <div class="ms-box" data-ms="deny" hidden>
       <h2 class="ms-h">Нет доступа</h2>
       <p>Вы вошли как <b id="msWho"></b>. Эта страница — только для мастера мастерской.</p>
-      <p class="note">Если это ваш аккаунт мастера: впишите его телефон или почту в настройку <code>KARLO_ADMINS</code> (GitHub → Settings → Secrets and variables → Actions → Variables), запустите «Karlo Core deploy» и войдите снова.</p>
+      <p class="note">Если это ваш аккаунт мастера, но доступа нет — значит, этот телефон или почта ещё не записаны как мастер. Попросите добавить их, затем войдите снова.</p>
       <button type="button" class="lnk ms-out">Выйти и войти другим аккаунтом</button>
     </div>
 
@@ -211,7 +210,7 @@
 <script src="assets/js/kd-student-config.js?v=sc3" defer></script>
 <script src="assets/js/kd-student.js?v=sc8" defer></script>
 <script src="assets/js/master.js?v=ms2" defer></script>
-<script src="assets/js/kd-admin.js?v=ka2" defer></script>
+<script src="assets/js/kd-admin.js?v=ka3" defer></script>
 <script src="assets/js/kd-admin-pages.js?v=kp1" defer></script>
 <script src="assets/js/kd-master-tabs.js?v=mt3" defer></script>
 <script src="assets/js/kd-orders.js?v=mo4e" defer></script>
