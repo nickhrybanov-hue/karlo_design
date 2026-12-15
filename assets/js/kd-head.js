@@ -13,7 +13,7 @@ const T = {
 };
 const t = k => (T[(window.KD && KD.lang) || "en"] || T.en)[k];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"}[c]));
-const V = "kc3";
+const V = "kc6";
 function script(src){ return new Promise(res => { const s = document.createElement("script"); s.src = src; s.onload = res; s.onerror = res; document.head.appendChild(s); }); }
 let coreP = null;
 function core(){

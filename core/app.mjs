@@ -34,6 +34,8 @@ CREATE TABLE IF NOT EXISTS works(uid TEXT NOT NULL, id TEXT NOT NULL, f TEXT DEF
 CREATE INDEX IF NOT EXISTS works_thumb ON works(thumb);
 CREATE INDEX IF NOT EXISTS works_photo ON works(photo);
 CREATE TABLE IF NOT EXISTS orders(k TEXT PRIMARY KEY, f TEXT DEFAULT '{}', ts TEXT DEFAULT '{}', at INTEGER DEFAULT 0);
+CREATE TABLE IF NOT EXISTS site(k TEXT PRIMARY KEY, v TEXT DEFAULT 'null', at INTEGER DEFAULT 0);
+CREATE TABLE IF NOT EXISTS site_img(h TEXT PRIMARY KEY);
 CREATE TABLE IF NOT EXISTS peers(url TEXT PRIMARY KEY, cursor INTEGER DEFAULT 0, seen INTEGER DEFAULT 0, err TEXT DEFAULT '');
 `;
 
@@ -66,6 +68,9 @@ export function loginOf(contact){
   if(d.length < 8 || d.length > 15) return null;
   return {login:"tel:" + d, kind:"phone", contact:"+" + d};
 }
+
+/* the keys of the site's settings: «price», «text:index:hero_t:ru», «order:index», «img:about:hero» … */
+export const siteKey = k => typeof k === "string" && /^[a-z0-9][a-z0-9_.:\-]{0,95}$/i.test(k) ? k : "";
 
 /* a photo arrives as a data URL; only real JPEG/WebP files are kept */
 function photoBytes(dataUrl, max){
@@ -241,6 +246,15 @@ export function makeCore({store, blobs, env, log = console.log}){
         if(ch) await store.run("UPDATE orders SET f=?, ts=?, at=? WHERE k=?", JSON.stringify(f), JSON.stringify(ts), Math.max(+row.at || 0, at), d.k);
         break;
       }
+      case "site.set":{                         /* a setting of the site («Карло админ»): last writer wins (ties: the bigger value) */
+        if(!siteKey(d.k)) break;
+        const v = JSON.stringify(d.v === undefined ? null : d.v), row = await store.first("SELECT v, at FROM site WHERE k=?", d.k);
+        if(!row || at > row.at || (at === row.at && v > row.v)){
+          await store.run("INSERT INTO site(k,v,at) VALUES(?,?,?) ON CONFLICT(k) DO UPDATE SET v=excluded.v, at=excluded.at", d.k, v, at);
+          for(const h of v.match(/[0-9a-f]{64}/g) || []) await store.run("INSERT OR IGNORE INTO site_img(h) VALUES(?)", h);
+        }
+        break;
+      }
       case "work.del":                          /* a tombstone; the work's own star goes with it */
         await store.run("INSERT INTO works(uid,id,gone) VALUES(?,?,1) ON CONFLICT(uid,id) DO UPDATE SET gone=1", d.uid, d.id);
         await store.run("INSERT INTO stars(id,gone) VALUES(?,1) ON CONFLICT(id) DO UPDATE SET gone=1", await workStarId(d.uid, d.id)); break;
@@ -306,7 +320,7 @@ export function makeCore({store, blobs, env, log = console.log}){
   }
   async function fetchBlobs(peer){
     const need = await store.all(`SELECT img AS h FROM posts WHERE gone=0 AND img<>'' UNION SELECT photo AS h FROM accounts WHERE photo<>''
-      UNION SELECT thumb AS h FROM works WHERE gone=0 AND thumb<>'' UNION SELECT photo AS h FROM works WHERE gone=0 AND photo<>''`);
+      UNION SELECT thumb AS h FROM works WHERE gone=0 AND thumb<>'' UNION SELECT photo AS h FROM works WHERE gone=0 AND photo<>'' UNION SELECT h FROM site_img`);
     for(const {h} of need){
       if(!/^[0-9a-f]{64}$/.test(h) || await blobs.has(h)) continue;
       const r = await fetch(peerUrl(peer, `/core/blob/${h}`), {headers:{"x-core-key":CORE_KEY}, signal:AbortSignal.timeout(20000)}).catch(() => null);
@@ -445,6 +459,18 @@ export function makeCore({store, blobs, env, log = console.log}){
         const b = await blobs.get(fi[1]);
         return b ? new Response(b, {headers:Object.assign({"content-type":imgType(b), "cache-control":"public, max-age=86400"}, cors(req))}) : fail(req, "no-blob", 404);
       }
+      /* the site's own settings («Карло админ»): public, every page reads them; photos only when a setting uses them */
+      if(path === "/api/site" && m === "GET"){
+        const site = {}; let last = 0;
+        for(const r of await store.all("SELECT k, v, at FROM site")){ const v = JSON.parse(r.v); if(v !== null) site[r.k] = v; last = Math.max(last, r.at); }
+        return json(req, {site, at:last});
+      }
+      const sim = /^\/api\/site\/img\/([0-9a-f]{64})$/.exec(path);
+      if(sim && m === "GET"){
+        if(!(await store.first("SELECT 1 AS x FROM site_img WHERE h=?", sim[1]))) return fail(req, "not-found", 404);
+        const b = await blobs.get(sim[1]);
+        return b ? new Response(b, {headers:Object.assign({"content-type":imgType(b), "cache-control":"public, max-age=31536000, immutable"}, cors(req))}) : fail(req, "no-blob", 404);
+      }
       const me0 = await who(req, url);
       if(me0 && me0.notYet) return fail(req, "not-yet", 503);   /* the site will ask another core */
       const me = me0;
@@ -569,6 +595,22 @@ export function makeCore({store, blobs, env, log = console.log}){
           const f = cleanOrder(b.f); if(Object.keys(f).length) await emit("ord.set", {k, f});
           const o = await store.first("SELECT f, at FROM orders WHERE k=?", k);
           return json(req, {k, order:o ? Object.assign(JSON.parse(o.f || "{}"), {at:o.at}) : {}});
+        }
+        if(path === "/api/admin/site" && m === "POST"){   /* {set:[{k, v}]} — v null puts the site's own value back */
+          const b = await body(req), list = Array.isArray(b.set) ? b.set : [{k:b.k, v:b.v}];
+          if(!list.length || list.length > 60) return fail(req, "site-count");
+          for(const it of list){
+            if(!it || !siteKey(it.k)) return fail(req, "site-key");
+            if(JSON.stringify(it.v === undefined ? null : it.v).length > 60000) return fail(req, "site-size");
+          }
+          const n = await store.first("SELECT COUNT(*) AS c FROM site");
+          if(n.c + list.length > 5000) return fail(req, "site-full");
+          for(const it of list) await emit("site.set", {k:it.k, v:it.v === undefined ? null : it.v});
+          return json(req, {ok:true});
+        }
+        if(path === "/api/admin/site/img" && m === "POST"){   /* a photo for the site: stored now, public once a setting uses it */
+          const h = await storeImg((await body(req)).img, 1400000); if(!h) return fail(req, "photo");
+          return json(req, {h});
         }
         if(path === "/api/admin/cores" && m === "GET"){
           const head = await store.first("SELECT seq, hash FROM events ORDER BY seq DESC LIMIT 1") || {seq:0, hash:"genesis"};

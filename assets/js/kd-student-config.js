@@ -20,3 +20,5 @@ window.KD_STUDENT_CFG = {
      registrations through its QR code (?src=banner) before this day ends. */
   launch: "2027-02-15T00:00:00+02:00"
 };
+/* prices changed by the master in «Карло админ» (Karlo Core /api/site, key «price») win over the numbers above */
+(function(c){ try{ var p = window.KD && KD.site && KD.site.get("price"); if(p && typeof p === "object") ["base", "sheet"].forEach(function(k){ if(typeof p[k] === "number" && p[k] >= 0 && p[k] < 1000) c.price[k] = p[k]; }); }catch(e){} })(window.KD_STUDENT_CFG);

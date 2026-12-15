@@ -162,6 +162,12 @@ KDC.works = {
   },
   async remove(id){ await call("/api/works/" + id, {method:"DELETE"}); cache = null; }
 };
+/* the site's own settings («Карло админ»): everyone reads, only the master writes (the core checks); photos become public once used */
+KDC.site = {
+  async all(){ return (await call("/api/site")).site || {}; },
+  async set(list){ for(let i = 0; i < list.length; i += 60) await call("/api/admin/site", {body:{set:list.slice(i, i + 60)}}); },
+  async img(dataUrl){ return (await call("/api/admin/site/img", {body:{img:dataUrl}, slow:true})).h; }
+};
 KDC.ready = (async () => {
   if(!KDC.configured || !tok){ setTimeout(fire); return; }
   try{ const j = await mine(true); KDC.user = {uid:j.me.uid, name:[j.me.first, j.me.last].filter(Boolean).join(" ")}; KDC.admin = !!j.me.admin; KDC.wait = +j.me.wait || 0; }

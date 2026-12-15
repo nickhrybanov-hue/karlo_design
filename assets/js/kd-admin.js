@@ -96,9 +96,12 @@ function drawSettings(){
       row("Дата запуска", `<b>${esc(day(L))}</b>${dl > 0 ? ` · через ${dl} ${plural(dl, "день", "дня", "дней")}` : " · уже открыта"}`, "assets/js/kd-student-config.js", `поле ${code("launch")}`),
       row("Та же дата на сервере", "Karlo Core", "core/app.mjs", `${code("LAUNCH")} — меняйте вместе с первой`),
       row("Та же дата в письмах", "Apps Script", "apps-script/Code.gs", `${code("LAUNCH_AT")} — после правки перевыпустите скрипт вручную`)]),
-    block("💶", "Цены", "Одно место для цен занятия и листов. Посетители цен пока не видят.", [
-      row("Занятие (с одним листом)", `<b>${esc(P.base ?? "—")} ${esc(cur)}</b>`, "assets/js/kd-student-config.js", `поле ${code("price.base")}`),
-      row("Дополнительный лист 300×300", `<b>${esc(P.sheet ?? "—")} ${esc(cur)}</b>`, "assets/js/kd-student-config.js", `поле ${code("price.sheet")}`),
+    block("💶", "Цены", "Меняются прямо здесь: «Сохранить цены» — и сайт берёт новые. Посетители цен пока не видят.", [
+      row("Цены занятия и листов", `<form class="ka-price" id="kaPrice" novalidate>
+        <label>Занятие (с одним листом), ${esc(cur)}<input name="base" type="number" min="0" max="999" step="0.5" inputmode="decimal" value="${esc(P.base ?? "")}"></label>
+        <label>Доп. лист 300×300, ${esc(cur)}<input name="sheet" type="number" min="0" max="999" step="0.1" inputmode="decimal" value="${esc(P.sheet ?? "")}"></label>
+        <button class="btn pri" type="submit"><span>Сохранить цены</span></button></form>`, "", `хранятся на сервере Karlo Core; без сохранения действуют числа из ${code("kd-student-config.js")}`),
+      row("Цены в письмах мастеру", "Apps Script", "apps-script/Code.gs", `${code("CLASS_PRICE")} / ${code("SHEET_PRICE")} — свои числа, после правки перевыпустите скрипт`),
       row("Показ цен на сайте", `<b>скрыты</b>`, "assets/js/studio.js", `${code("SHOW_PRICES")} в studio.js и блок в конце ${code("site.css")}`)]),
     block("🏅", "Медальоны и звёзды", "Сколько звёзд (готовых работ) нужно для каждого медальона.", [
       row("Уровни", `<span class="ka-lv">${(C.levels || []).map(l => `<span><i style="background:${esc(l.base)}"></i>${esc(l.id)} · ${esc(l.stars)}★</span>`).join("")}</span>`, "assets/js/kd-student-config.js", `список ${code("levels")}`),
@@ -127,7 +130,7 @@ function drawSettings(){
     block("🌐", "Языки", "Каждый текст сайта — на всех четырёх языках.", [
       row("Языки", "English (основной) · Suomi · Русский · Українська", "assets/js/site.js", code("LANGS"))])
   ];
-  box.innerHTML = `<p class="ka-note ka-how"><b>Как менять.</b> Настройки хранятся в файлах сайта. «Изменить» открывает нужный файл на GitHub: поправьте значение → зелёная кнопка «Commit changes» → через 1–2 минуты сайт обновится сам. Сохранять настройки прямо здесь, без GitHub, — следующий этап (нужно место для них на сервере).</p>
+  box.innerHTML = `<p class="ka-note ka-how"><b>Как менять.</b> Тексты, фото и порядок блоков на страницах — в разделе <a class="lnk" href="#pages">«Страницы»</a>, цены — прямо здесь. Остальное хранится в файлах сайта: «Изменить» открывает нужный файл на GitHub → поправьте значение → зелёная кнопка «Commit changes» → через 1–2 минуты сайт обновится сам.</p>
     <div class="ka-blks">${blocks.join("")}</div>`;
   box.dataset.done = "1";
 }
@@ -161,6 +164,21 @@ function drawTools(){
   ].join("");
   box.dataset.done = "1";
 }
+
+/* prices: saved on Karlo Core (key «price»), the site reads them (kd-student-config.js) */
+document.addEventListener("submit", async e => {
+  const f = e.target.closest("#kaPrice"); if(!f) return; e.preventDefault();
+  const base = Math.round(+f.base.value * 100) / 100, sheet = Math.round(+f.sheet.value * 100) / 100, b = f.querySelector("button");
+  if(!(f.base.value !== "" && base >= 0 && base < 1000 && f.sheet.value !== "" && sheet >= 0 && sheet < 1000)){ alert("Впишите цены числами от 0 до 999."); return; }
+  b.disabled = true;
+  try{
+    await KDC.site.set([{k:"price", v:{base, sheet}}]);
+    Object.assign((window.KD_STUDENT_CFG || {}).price || {}, {base, sheet});
+    try{ const c = JSON.parse(localStorage.getItem("kd_site_v1") || "{}"), s = c.site || {}; s.price = {base, sheet}; localStorage.setItem("kd_site_v1", JSON.stringify({at:Date.now(), site:s})); }catch(err){}
+    b.firstElementChild.textContent = "Сохранено ✓"; setTimeout(() => { b.firstElementChild.textContent = "Сохранить цены"; }, 2500);
+  }catch(err){ alert("Цены не сохранились: " + (err.message || err)); }
+  b.disabled = false;
+});
 
 /* ---------- tabs ---------- */
 function onTab(t){

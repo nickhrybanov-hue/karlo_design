@@ -54,8 +54,57 @@ uk:{n_priv:"Конфіденційність",n_acc:"Особистий кабі
  m:["Вітаю! Хочу записатися.","Ім'я","Телефон","Напрям","Коментар"]}
 };
 
-let T = COMMON, L = "en";
+let T = COMMON, L = "en", BASE = null;
 const hooks = [];
+/* ---------- the master's own settings («Карло админ» → Karlo Core /api/site): texts, blocks, photos, prices ----------
+   Keys: text:<page|all>:<i18n key>:<lang> → a string · blocks:<page> → {order:[ids], hide:[ids]} · img:<page>:<n> → {h}
+   (the n-th picture of <main>) · price → {base, sheet}. Kept in localStorage, so a page shows them at once, then refreshed. */
+const PAGE = (location.pathname.split("/").pop() || "index").replace(/\.html?$/, "") || "index";
+const CORE = () => (window.KD_CORES && window.KD_CORES[0]) || "https://api.karloworld.com";
+let SITE = {}; try{ SITE = JSON.parse(localStorage.getItem("kd_site_v1") || "{}").site || {}; }catch(e){}
+/* only these tags may come from a setting, without attributes; any other «<» is shown as a sign */
+const safe = v => String(v).replace(/<(?!\/?(?:em|b|i|strong|br)\s*\/?>)/gi, "&lt;");
+function overrides(l){
+  const o = {};
+  ["all", PAGE].forEach(pg => { for(const k in SITE){ const m = /^text:([\w-]+):([\w.-]+):(en|fi|ru|uk)$/.exec(k); if(m && m[1] === pg && m[3] === l && typeof SITE[k] === "string") o[m[2]] = safe(SITE[k]); } });
+  return o;
+}
+function dicts(){ T = {}; LANGS.forEach(l => { T[l] = Object.assign({}, COMMON[l], BASE && BASE[l], overrides(l)); }); }
+function layout(){
+  const main = document.querySelector("main"); if(!main) return;
+  const secs = Array.from(main.children).filter(e => e.tagName === "SECTION");
+  secs.forEach((e, i) => { if(!e.dataset.kaB) e.dataset.kaB = e.id || "b" + i; });
+  if(!layout.n){ layout.n = 1; main.querySelectorAll("img").forEach((e, i) => { e.dataset.kaN = String(i); }); }   /* the page's own pictures, numbered once */
+  const B = SITE["blocks:" + PAGE] || {}, order = Array.isArray(B.order) ? B.order : [], hide = Array.isArray(B.hide) ? B.hide : [];
+  if(order.length && secs.length > 1){
+    const ids = secs.map(e => e.dataset.kaB), want = order.filter(x => ids.includes(x));
+    ids.forEach((x, i) => { if(!want.includes(x)){ const prev = ids.slice(0, i).reverse().find(y => want.includes(y)); want.splice(prev ? want.indexOf(prev) + 1 : 0, 0, x); } });
+    let at = secs[0].previousSibling; const mark = document.createComment("ka");
+    main.insertBefore(mark, at ? at.nextSibling : main.firstChild);
+    want.map(x => secs.find(e => e.dataset.kaB === x)).reduce((prev, e) => { main.insertBefore(e, prev.nextSibling); return e; }, mark);
+    mark.remove();
+  }
+  secs.forEach(e => e.classList.toggle("ka-off", hide.includes(e.dataset.kaB)));
+  main.querySelectorAll("img[data-ka-n]").forEach(e => {
+    const v = SITE["img:" + PAGE + ":" + e.dataset.kaN], h = v && /^[0-9a-f]{64}$/.test(v.h) ? v.h : "";
+    if(!h){ if(e.dataset.kaOrig){ e.src = e.dataset.kaOrig; delete e.dataset.kaOrig; } return; }
+    if(!e.dataset.kaOrig) e.dataset.kaOrig = e.getAttribute("src") || "";
+    const pic = e.closest("picture"); if(pic) pic.querySelectorAll("source").forEach(x => x.remove());
+    e.removeAttribute("srcset"); e.removeAttribute("sizes"); e.src = CORE() + "/api/site/img/" + h;
+  });
+}
+function siteSet(next){ SITE = next || {}; if(BASE) dicts(); if(BASE) setLang(L); layout(); document.dispatchEvent(new CustomEvent("kd:site")); }
+async function siteFetch(){
+  if(/^(localhost|127\.)/.test(location.hostname)){ try{ if(!sessionStorage.getItem("kd_site_dev")) return; }catch(e){ return; } }
+  try{
+    const j = await (await fetch(CORE() + "/api/site", {signal:AbortSignal.timeout(8000)})).json();
+    if(!j || typeof j.site !== "object") return;
+    if(JSON.stringify(j.site) === JSON.stringify(SITE)) return;
+    try{ localStorage.setItem("kd_site_v1", JSON.stringify({at:j.at, site:j.site})); }catch(e){}
+    siteSet(j.site);
+  }catch(e){}
+}
+const st = document.createElement("style"); st.textContent = ".ka-off{display:none!important}"; document.head.appendChild(st);
 const KD = window.KD = {
   get lang(){ return L; },
   t: k => (T[L] && T[L][k] !== undefined ? T[L][k] : T.en[k]),
@@ -83,11 +132,26 @@ const KD = window.KD = {
   },
   /* page scripts call KD.page(dict) to merge their texts and start */
   page(dict){
-    T = {};
-    LANGS.forEach(l => { T[l] = Object.assign({}, COMMON[l], dict && dict[l]); });
+    BASE = dict || {}; dicts();
     setLang(pickLang());
+  },
+  /* the master's settings for this page (read-only here; «Карло админ» writes them, kd-site-edit.js previews them) */
+  site:{
+    page:PAGE, core:CORE,
+    get all(){ return SITE; },
+    get(k){ return SITE[k]; },
+    raw:k => (BASE && BASE[L] && BASE[L][k] !== undefined ? BASE[L][k] : COMMON[L] && COMMON[L][k]),
+    common:k => !!(COMMON.en && k in COMMON.en),
+    preview(k, v){ const n = Object.assign({}, SITE); if(v === null || v === undefined) delete n[k]; else n[k] = v; siteSet(n); },
+    layout
   }
 };
+document.addEventListener("DOMContentLoaded", () => {
+  layout(); setTimeout(siteFetch, 50);
+  if(new URLSearchParams(location.search).get("kaedit") === "1" && window.parent !== window){
+    const sc = document.createElement("script"); sc.src = "assets/js/kd-site-edit.js?v=se1"; document.body.appendChild(sc);
+  }
+});
 
 function pickLang(){
   let l = "";
@@ -630,7 +694,7 @@ document.addEventListener("DOMContentLoaded", lift);
     if(e.ctrlKey || e.metaKey || e.shiftKey) return;
     e.preventDefault(); e.stopImmediatePropagation();
     if(window.KDHead){ KDHead.toggle(a); return; }
-    if(!hp) hp = new Promise(res => { const s = document.createElement("script"); s.src = "assets/js/kd-head.js?v=hd1"; s.onload = res; s.onerror = res; document.head.appendChild(s); });
+    if(!hp) hp = new Promise(res => { const s = document.createElement("script"); s.src = "assets/js/kd-head.js?v=hd2"; s.onload = res; s.onerror = res; document.head.appendChild(s); });
     hp.then(() => { if(window.KDHead) KDHead.toggle(a); else location.href = a.href; });
   }, true);
   const name = () => a.setAttribute("aria-label", lbl[L] || lbl.en); name(); hooks.push(name);

@@ -4,7 +4,7 @@
    Shown to the master only (KDC.admin); the sign-in screens stay as they were. The chosen tab: html class mt-<tab>, event «mt:tab». */
 (() => {
 "use strict";
-const TABS = ["overview", "orders", "students", "lab", "settings", "tools"], H = document.documentElement;
+const TABS = ["overview", "orders", "students", "lab", "pages", "settings", "tools"], H = document.documentElement;
 let tab = "";
 function fromHash(){
   const h = location.hash.slice(1);

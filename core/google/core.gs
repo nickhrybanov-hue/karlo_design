@@ -63,7 +63,7 @@ function rows_(sh){
 }
 /* the state, rebuilt from the journal with the same rules as app.mjs */
 function build_(rows){
-  var S = {acc:{}, posts:{}, stars:{}, works:{}, orders:{}, ids:{}};
+  var S = {acc:{}, posts:{}, stars:{}, works:{}, orders:{}, site:{}, ids:{}};
   rows.forEach(function(e){ S.ids[e.id] = 1; apply_(S, e.type, JSON.parse(e.data), e.at); });
   return S;
 }
@@ -107,6 +107,11 @@ function apply_(S, type, d, at){
         var t = f.ts[k];
         if(t === undefined || at > t || (at === t && cmp_(d.f[k]) > cmp_(f.f[k]))){ f.f[k] = d.f[k]; f.ts[k] = at; f.at = Math.max(f.at, at); }
       });
+      break;
+    case "site.set":                         /* a setting of the site (the same rules as app.mjs) */
+      if(typeof d.k !== "string" || !/^[a-z0-9][a-z0-9_.:\-]{0,95}$/i.test(d.k)) break;
+      a = JSON.stringify(d.v === undefined ? null : d.v); f = S.site[d.k];
+      if(!f || at > f.at || (at === f.at && a > f.v)) S.site[d.k] = {v:a, at:at};
       break;
     case "work.del":
       work_(S, d.uid, d.id).gone = 1;
@@ -302,6 +307,11 @@ function route_(m, e, b){
     if(writing && !lock.tryLock(25000)) return out_({error:"busy"});
     try{
       var ctx = open_(), S = ctx.S;
+      if(path === "/api/site" && !writing){   /* the site's settings (photos stay on the main cores) */
+        var site = {}, last = 0;
+        for(var sk in S.site){ var sv = JSON.parse(S.site[sk].v); if(sv !== null) site[sk] = sv; last = Math.max(last, S.site[sk].at); }
+        return out_({site:site, at:last});
+      }
       if(path === "/api/join" && writing){
         var l = loginOf_(b.contact); if(!l) return out_({error:"contact"});
         if(slow_(l.login)) return out_({error:"too-many"});
@@ -432,6 +442,16 @@ function route_(m, e, b){
           var co = cleanOrder_(b.f); if(co.error) return out_({error:co.error});
           if(Object.keys(co.f).length)emit_(ctx, "ord.set", {k:ok2, f:co.f});
           return out_({k:ok2, order:orderOut_(S.orders[ok2])});
+        }
+        if(path === "/api/admin/site" && writing){
+          var sl = (b.set instanceof Array) ? b.set : [{k:b.k, v:b.v}];
+          if(!sl.length || sl.length > 60) return out_({error:"site-count"});
+          for(var si = 0; si < sl.length; si++){
+            if(!sl[si] || typeof sl[si].k !== "string" || !/^[a-z0-9][a-z0-9_.:\-]{0,95}$/i.test(sl[si].k)) return out_({error:"site-key"});
+            if(JSON.stringify(sl[si].v === undefined ? null : sl[si].v).length > 60000) return out_({error:"site-size"});
+          }
+          sl.forEach(function(it){ emit_(ctx, "site.set", {k:it.k, v:it.v === undefined ? null : it.v}); });
+          return out_({ok:true});
         }
         if(path === "/api/admin/password" && writing){
           var npw = String(b.password || ""); if(npw.length < 6) return out_({error:"weak-password"});

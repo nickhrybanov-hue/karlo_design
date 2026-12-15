@@ -87,3 +87,27 @@ a.ka-tile:hover{border-color:var(--gold);transform:translateY(-2px)}
 .ka-tool b{font:600 15px/1.3 var(--fb);align-self:end}
 .ka-tool small{color:var(--mut);font-size:12.5px;line-height:1.4}
 @media (prefers-reduced-motion:reduce){.ka-tile,.ka-tool{transition:none}a.ka-tile:hover,.ka-tool:hover{transform:none}}
+
+/* pages: the site in a frame, edited in place (kd-admin-pages.js) */
+.mt-on:not(.mt-pages) #kaPages{display:none!important}
+.ka-pg-bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:0 0 12px}
+.ka-pg-sel{display:flex;align-items:center;gap:8px;color:var(--mut);font-size:13px}
+.ka-pg-sp{flex:1}
+.ka-pg-bar .btn:disabled{opacity:.45;pointer-events:none}
+.ka-seg{display:inline-flex;border:1px solid var(--line2);border-radius:12px;overflow:hidden}
+.ka-seg button{min-height:44px;padding:0 12px;border:0;background:none;color:var(--ww);font:600 13px/1 var(--fb);cursor:pointer}
+.ka-seg button+button{border-left:1px solid var(--line2)}
+.ka-seg button.on{background:var(--gold);color:#1b120a}
+.ka-pg-wrap{border:1px solid var(--line2);border-radius:18px;overflow:hidden;background:#050505;display:flex;justify-content:center}
+.ka-pg-wrap iframe{display:block;width:100%;height:min(78vh,900px);border:0;background:#090909}
+.ka-pg-wrap.phone{padding:18px 0;background:repeating-linear-gradient(45deg,#0c0c0c 0 12px,#101010 12px 24px)}
+.ka-pg-wrap.phone iframe{width:390px;max-width:100%;border-radius:26px;border:6px solid #222}
+.ka-pg-foot{margin-top:12px;color:var(--mut);font-size:14px}
+.ka-pg-photo{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:0 0 12px;padding:12px;border-radius:16px;border:1px solid #78beff;background:rgba(120,190,255,.07)}
+.ka-pg-photo img{width:72px;height:72px;object-fit:cover;border-radius:10px;background:#111}
+.ka-pg-photo div{display:flex;flex-direction:column;gap:3px;flex:1;min-width:160px}
+.ka-pg-photo small{color:var(--mut)}
+.ka-price{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
+.ka-price label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--mut)}
+.ka-price input{width:110px}
+.ms-toast.bad{border-color:#d0584a;color:#ffb3a6}
