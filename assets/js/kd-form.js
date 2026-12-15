@@ -30,7 +30,7 @@ const SOLIDS = {
 };
 
 function orb(o){
-  const t = 3, slot = t - 2 * M.FIT_PRESS, ty = SOLIDS[o.shape] ? o.shape : "planet", S0 = SOLIDS[ty];
+  const t = +o.ply || 3, slot = t - 2 * M.FIT_PRESS, ty = SOLIDS[o.shape] ? o.shape : "planet", S0 = SOLIDS[ty];
   const R = (+o.D || 90) / 2, HY = R * S0.hy, n = Math.max(2, Math.min(6, Math.round(+o.slices || 4)));
   const y0 = S0.cut * HY, yc = -y0;              /* table at y = 0: the solid's centre sits yc above it */
   const rho = y => S0.rho(Math.max(-1, Math.min(1, y / HY))) * R;       /* y from the centre */

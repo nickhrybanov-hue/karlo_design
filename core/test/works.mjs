@@ -146,6 +146,21 @@ try{
   await sync(2);
   ok((await me(2, A.token)).stars.length === 3, "the master's stars reach the other core");
 
+  console.log("7b. Workshop orders: the master's plywood thickness and guide edits");
+  ok((await api(1, "/api/admin/orders", {}, A.token)).status === 403, "a student cannot see the orders");
+  const o0 = await api(1, "/api/admin/orders", {}, M.token);
+  ok(o0.status === 200 && o0.j.works.some(w => w.id === "mk1abc" && w.uid === A.me.uid && "design" in w && w.who), "the master sees every work with its design and the student");
+  ok((await api(1, "/api/admin/order", {body:{k:"_all", f:{ply:2.85}}}, M.token)).j.order.ply === 2.85, "sets the thickness for all works");
+  const k1 = A.me.uid + "/mk1abc";
+  const o1 = await api(1, "/api/admin/order", {body:{k:k1, f:{ply:3.2, note:"шлифовать", names:{"0":"Дно"}, steps:[{i:2, tx:"Сначала колёса"}, {i:0}, {i:1}]}}}, M.token);
+  ok(o1.j.order.ply === 3.2 && o1.j.order.steps.length === 3 && o1.j.order.names["0"] === "Дно", "and for one work: thickness, note, names, steps");
+  ok((await api(1, "/api/admin/order", {body:{k:k1, f:{ply:20}}}, M.token)).status === 400, "a wrong thickness is refused");
+  ok((await api(1, "/api/admin/order", {body:{k:"../x", f:{ply:3}}}, M.token)).status === 400, "a wrong key is refused");
+  await api(1, "/api/admin/order", {body:{k:k1, f:{ply:null}}}, M.token);
+  await sync(2);
+  const o2 = (await api(2, "/api/admin/orders", {}, M.token)).j;
+  ok(o2.all.ply === 2.85 && o2.works.find(w => w.id === "mk1abc").order.ply === null && o2.works.find(w => w.id === "mk1abc").order.note === "шлифовать", "the orders reach the other core (own thickness cleared → follows all)");
+
   console.log("8. The Google core keeps the same works");
   await google([url(1), url(2)]); await gsync();
   const gv = await gget("/api/me", A.token), nv = await me(1, A.token);
@@ -164,6 +179,9 @@ try{
   const gs = await gpost("/api/admin/stars", {uid:A.me.uid, count:1}, M.token);
   ok(gs.stars && gs.stars.length === 1 && gs.stars[0].note === "work:mk5jkl", "the master sets stars on the Google core (master stars go first)");
   ok((await gget("/api/admin/students", M.token)).students.find(s => s.uid === A.me.uid).works.length === 3, "and sees the works there");
+  const go = await gget("/api/admin/orders", M.token);
+  ok(go.all && go.all.ply === 2.85 && go.works.find(w => w.id === "mk1abc").order.note === "шлифовать", "the Google core has the same orders");
+  ok((await gpost("/api/admin/order", {k:"_all", f:{ply:3.1}}, M.token)).order.ply === 3.1 && (await gpost("/api/admin/order", {k:"_all", f:{ply:9}}, M.token)).error === "order-ply", "and sets and checks them");
   ok((await gpost("/api/works/mk5jkl/delete", {}, A.token)).ok, "a work is deleted on the Google core");
   await sync(1);
   ok(!(await me(1, A.token)).stars.some(s => s.note === "work:mk5jkl"), "its star is gone on the other cores");

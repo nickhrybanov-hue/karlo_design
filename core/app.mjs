@@ -33,6 +33,7 @@ CREATE TABLE IF NOT EXISTS works(uid TEXT NOT NULL, id TEXT NOT NULL, f TEXT DEF
   thumb TEXT DEFAULT '', photo TEXT DEFAULT '', created INTEGER DEFAULT 0, at INTEGER DEFAULT 0, gone INTEGER DEFAULT 0, PRIMARY KEY(uid, id));
 CREATE INDEX IF NOT EXISTS works_thumb ON works(thumb);
 CREATE INDEX IF NOT EXISTS works_photo ON works(photo);
+CREATE TABLE IF NOT EXISTS orders(k TEXT PRIMARY KEY, f TEXT DEFAULT '{}', ts TEXT DEFAULT '{}', at INTEGER DEFAULT 0);
 CREATE TABLE IF NOT EXISTS peers(url TEXT PRIMARY KEY, cursor INTEGER DEFAULT 0, seen INTEGER DEFAULT 0, err TEXT DEFAULT '');
 `;
 
@@ -121,6 +122,27 @@ export function cleanWork(b){
   if("payDemo" in b) f.payDemo = !!b.payDemo;
   return f;
 }
+/* the master's workshop orders (master.html «Заказы мастерской»): the plywood thickness measured for all works ("_all") or for one
+   work ("uid/id"), notes on the cutting sheet, own part names, the assembly guide re-ordered / re-worded. Last writer wins, field by field. */
+export const ORDER_FIELDS = ["ply", "note", "names", "steps", "state"];
+const ORDER_STATE = ["new", "ready", "sent"];
+export const orderKey = k => { k = String(k || ""); return k === "_all" || /^[\w-]{1,40}\/[\w-]{1,80}$/.test(k) ? k : ""; };
+export function cleanOrder(b){
+  const f = {}, bad = k => Object.assign(new Error("order"), {code:"order-" + k});
+  if(!b || typeof b !== "object" || Array.isArray(b) || JSON.stringify(b).length > 40960) throw bad("size");
+  if("ply" in b){ const v = b.ply; if(v == null || v === "") f.ply = null; else { const n = Math.round(+v * 100) / 100; if(!(n >= 1 && n <= 8)) throw bad("ply"); f.ply = n; } }
+  if("note" in b) f.note = str(b.note, 2000);
+  if("names" in b){
+    const v = b.names || {}; if(typeof v !== "object" || Array.isArray(v) || Object.keys(v).length > 400) throw bad("names");
+    f.names = {}; for(const k in v) if(/^\d{1,3}$/.test(k) && str(v[k], 60)) f.names[k] = str(v[k], 60);
+  }
+  if("steps" in b){
+    const v = b.steps; if(v != null && !Array.isArray(v) || (v || []).length > 120) throw bad("steps");
+    f.steps = v == null ? null : v.map(s => { const i = Math.round(+(s && s.i)); if(!(i >= 0 && i < 1000)) throw bad("steps"); const o = {i}; if(s.tx != null) o.tx = str(s.tx, 800); if(s.title != null) o.title = str(s.title, 120); return o; });
+  }
+  if("state" in b){ if(!ORDER_STATE.includes(b.state)) throw bad("state"); f.state = b.state; }
+  return f;
+}
 const DEF = {name:"", kind:"", design:{}, specs:[], sheets:0, status:"parent", created:0, notified:0, paid:0, cost:null, done:0, thumb:"", photo:"", payRef:"", payDemo:false};
 const workOut = w => Object.assign({id:w.id}, DEF, JSON.parse(w.f || "{}"), {updated:w.at || 0});
 const workSum = w => { const o = workOut(w); return {id:o.id, name:o.name, kind:o.kind, status:o.status, sheets:o.sheets, created:o.created, done:o.done, thumb:o.thumb, photo:o.photo}; };
@@ -202,6 +224,16 @@ export function makeCore({store, blobs, env, log = console.log}){
         for(const k of WORK_FIELDS) if(k in d.f && wins(at, d.f[k], ts[k], f[k])){ f[k] = d.f[k]; ts[k] = at; ch = true; }
         if(ch) await store.run("UPDATE works SET f=?, ts=?, status=?, thumb=?, photo=?, created=?, at=? WHERE uid=? AND id=?", JSON.stringify(f), JSON.stringify(ts),
           String(f.status || ""), String(f.thumb || ""), String(f.photo || ""), +f.created || 0, Math.max(+row.at || 0, at), d.uid, d.id);
+        break;
+      }
+      case "ord.set":{                          /* a workshop order of the master: last writer wins, field by field */
+        if(!d.k || !d.f || typeof d.f !== "object") break;
+        await store.run("INSERT OR IGNORE INTO orders(k) VALUES(?)", d.k);
+        const row = await store.first("SELECT f, ts, at FROM orders WHERE k=?", d.k);
+        const f = JSON.parse(row.f || "{}"), ts = JSON.parse(row.ts || "{}");
+        let ch = false;
+        for(const k of ORDER_FIELDS) if(k in d.f && wins(at, d.f[k], ts[k], f[k])){ f[k] = d.f[k]; ts[k] = at; ch = true; }
+        if(ch) await store.run("UPDATE orders SET f=?, ts=?, at=? WHERE k=?", JSON.stringify(f), JSON.stringify(ts), Math.max(+row.at || 0, at), d.k);
         break;
       }
       case "work.del":                          /* a tombstone; the work's own star goes with it */
@@ -514,6 +546,19 @@ export function makeCore({store, blobs, env, log = console.log}){
           if(pw.length < 6) return fail(req, "weak-password");
           if(!(await store.first("SELECT 1 AS x FROM accounts WHERE uid=?", str(b.uid, 40)))) return fail(req, "not-found", 404);
           const salt = rnd(16); await emit("acc.pw", {uid:str(b.uid, 40), salt, pw:await pwHash(pw, salt)}); return json(req, {ok:true});
+        }
+        if(path === "/api/admin/orders" && m === "GET"){   /* every work of every student, with its design, and the master's order settings */
+          const acc = await store.all("SELECT uid, first, last FROM accounts WHERE login IS NOT NULL");
+          const who = Object.fromEntries(acc.map(a => [a.uid, [a.first, a.last].filter(Boolean).join(" ")]));
+          const works = await store.all("SELECT * FROM works WHERE gone=0 ORDER BY created DESC, at DESC, id");
+          const ord = Object.fromEntries((await store.all("SELECT k, f, at FROM orders")).map(o => [o.k, Object.assign(JSON.parse(o.f || "{}"), {at:o.at})]));
+          return json(req, {all:ord._all || {}, works:works.filter(w => w.uid in who && w.f && w.f !== "{}").map(w => Object.assign(workOut(w), {uid:w.uid, who:who[w.uid], order:ord[w.uid + "/" + w.id] || {}}))});
+        }
+        if(path === "/api/admin/order" && m === "POST"){
+          const b = await body(req), k = orderKey(b.k); if(!k) return fail(req, "order-key");
+          const f = cleanOrder(b.f); if(Object.keys(f).length) await emit("ord.set", {k, f});
+          const o = await store.first("SELECT f, at FROM orders WHERE k=?", k);
+          return json(req, {k, order:o ? Object.assign(JSON.parse(o.f || "{}"), {at:o.at}) : {}});
         }
         if(path === "/api/admin/cores" && m === "GET"){
           const head = await store.first("SELECT seq, hash FROM events ORDER BY seq DESC LIMIT 1") || {seq:0, hash:"genesis"};

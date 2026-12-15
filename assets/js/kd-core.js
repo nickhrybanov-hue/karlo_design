@@ -124,6 +124,10 @@ const KDC = window.KDC = {
     async password(uid, password){ await call("/api/admin/password", {body:{uid, password}}); },
     /* sets the student's total: adds «мастер» stars or takes the newest master stars away (work stars only below their number) */
     async setStars(uid, count){ const j = await call("/api/admin/stars", {body:{uid, count}}); cache = null; return j.stars; },
+    /* the workshop orders (master.html «Заказы мастерской»): every work with its design + the master's settings {ply, note, names, steps, state};
+       key "_all" = settings for all works, "uid/id" = one work */
+    async orders(){ const j = await call("/api/admin/orders", {slow:true}); return {all:j.all || {}, works:j.works || []}; },
+    async order(k, f){ return (await call("/api/admin/order", {body:{k, f}})).order || {}; },
     async cores(){ return Promise.all(CORES.map(async u => { try{ const r = await fetch(u + "/core/health", {signal:AbortSignal.timeout(isGas(u) ? 30000 : 15000)}); const j = await r.json(); return Object.assign({url:u, up:r.ok && !j.error}, j); }catch(e){ return {url:u, up:false}; } })); }
   }
 };

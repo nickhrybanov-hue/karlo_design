@@ -8,7 +8,9 @@
 (function(root){
 "use strict";
 if(!root.STM) return;
-const PI = Math.PI, t = 3, M = STM.mech, G = STM.geo, FP = M.FIT_PRESS, TH = M.TOOTHPICK_HOLE;
+let t = 3;            /* the plywood thickness of the build running now (o.ply) */
+const ply = f => o => { t = +(o && o.ply) || 3; try{ return f(o); } finally{ t = 3; } };
+const PI = Math.PI, M = STM.mech, G = STM.geo, FP = M.FIT_PRESS, TH = M.TOOTHPICK_HOLE;
 const PC = () => root.polygonClipping;
 const R = (x0, y0, x1, y1) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
 const circ = (x, y, r, n) => G.circle(x, y, r, n || Math.max(16, Math.ceil(r * 2.4)));
@@ -125,7 +127,7 @@ function puzzle(o){
   return {parts, moves:{}, extras:[], size:{w:tray ? TW : W, h:tray ? 2 * t : t, d:tray ? TH2 : H}, cam:{}, pieces:pieces.length};
 }
 
-root.STK = Object.assign(root.STK || {}, {keyholder, frame, puzzle});
+root.STK = Object.assign(root.STK || {}, {keyholder:ply(keyholder), frame:ply(frame), puzzle:ply(puzzle)});
 Object.assign(STM.KINDS, {
   keyholder:{board:["house", "plain", "cloud", "key"], W:[140, 280, 200, 10], hooks:[2, 7, 4, 1], wood:["birch", "walnut"]},
   frame:{photo:["10x15", "13x18", "9x13", "sq"], top:["plain", "arch", "wave", "scallop"], orient:["port", "land"], hang:["stand", "wall"], wood:["birch", "walnut"]},

@@ -63,7 +63,7 @@ function rows_(sh){
 }
 /* the state, rebuilt from the journal with the same rules as app.mjs */
 function build_(rows){
-  var S = {acc:{}, posts:{}, stars:{}, works:{}, ids:{}};
+  var S = {acc:{}, posts:{}, stars:{}, works:{}, orders:{}, ids:{}};
   rows.forEach(function(e){ S.ids[e.id] = 1; apply_(S, e.type, JSON.parse(e.data), e.at); });
   return S;
 }
@@ -99,6 +99,15 @@ function apply_(S, type, d, at){
         if(t === undefined || at > t || (at === t && cmp_(d.f[k]) > cmp_(f.f[k]))){ f.f[k] = d.f[k]; f.ts[k] = at; f.at = Math.max(f.at, at); }
       });
       break;
+    case "ord.set":                          /* a workshop order of the master (the same rules as app.mjs) */
+      if(!d.k || !d.f || typeof d.f !== "object") break;
+      f = S.orders[d.k] || (S.orders[d.k] = {f:{}, ts:{}, at:0});
+      ORDER_FIELDS.forEach(function(k){
+        if(!(k in d.f)) return;
+        var t = f.ts[k];
+        if(t === undefined || at > t || (at === t && cmp_(d.f[k]) > cmp_(f.f[k]))){ f.f[k] = d.f[k]; f.ts[k] = at; f.at = Math.max(f.at, at); }
+      });
+      break;
     case "work.del":
       work_(S, d.uid, d.id).gone = 1;
       a = workStarId_(d.uid, d.id); (S.stars[a] || (S.stars[a] = {id:a})).gone = 1; break;
@@ -108,6 +117,28 @@ function apply_(S, type, d, at){
 var WORK_FIELDS = ["name", "kind", "design", "specs", "sheets", "status", "created", "notified", "paid", "cost", "done", "thumb", "photo", "payRef", "payDemo"];
 var WORK_DEF = {name:"", kind:"", design:{}, specs:[], sheets:0, status:"parent", created:0, notified:0, paid:0, cost:null, done:0, thumb:"", photo:"", payRef:"", payDemo:false};
 function cmp_(v){ return JSON.stringify(v === undefined ? null : v); }
+/* ---------- the master's workshop orders (the same rules as app.mjs cleanOrder) ---------- */
+var ORDER_FIELDS = ["ply", "note", "names", "steps", "state"], ORDER_STATE = ["new", "ready", "sent"];
+function orderKey_(k){ k = String(k || ""); return k === "_all" || /^[\w-]{1,40}\/[\w-]{1,80}$/.test(k) ? k : ""; }
+function orderOut_(o){ var r = {}, k; if(!o) return r; for(k in o.f) r[k] = o.f[k]; r.at = o.at; return r; }
+function cleanOrder_(b){
+  var f = {}, k, v;
+  if(!b || typeof b !== "object" || (b instanceof Array) || JSON.stringify(b).length > 40960) return {error:"order-size"};
+  if("ply" in b){ v = b.ply; if(v == null || v === "") f.ply = null; else { var n = Math.round(+v * 100) / 100; if(!(n >= 1 && n <= 8)) return {error:"order-ply"}; f.ply = n; } }
+  if("note" in b) f.note = str_(b.note, 2000);
+  if("names" in b){
+    v = b.names || {}; if(typeof v !== "object" || (v instanceof Array) || Object.keys(v).length > 400) return {error:"order-names"};
+    f.names = {}; for(k in v) if(/^\d{1,3}$/.test(k) && str_(v[k], 60)) f.names[k] = str_(v[k], 60);
+  }
+  if("steps" in b){
+    v = b.steps; if((v != null && !(v instanceof Array)) || (v || []).length > 120) return {error:"order-steps"};
+    if(v == null) f.steps = null;
+    else { f.steps = []; for(var j = 0; j < v.length; j++){ var s = v[j] || {}, i = Math.round(+s.i); if(!(i >= 0 && i < 1000)) return {error:"order-steps"};
+      var o = {i:i}; if(s.tx != null) o.tx = str_(s.tx, 800); if(s.title != null) o.title = str_(s.title, 120); f.steps.push(o); } }
+  }
+  if("state" in b){ if(ORDER_STATE.indexOf(b.state) < 0) return {error:"order-state"}; f.state = b.state; }
+  return {f:f};
+}
 function work_(S, uid, id){ var k = uid + "/" + id; return S.works[k] || (S.works[k] = {uid:uid, id:id, f:{}, ts:{}, at:0, gone:0}); }
 function workStarId_(uid, id){ return sha_("work:" + uid + ":" + id).slice(0, 20); }
 function workOut_(w){ var o = {id:w.id}, k; for(k in WORK_DEF) o[k] = WORK_DEF[k]; for(k in w.f) o[k] = w.f[k]; o.updated = w.at; return o; }
@@ -389,6 +420,19 @@ function route_(m, e, b){
         }
         var sd = /^\/api\/admin\/star\/([0-9a-f]{20})\/delete$/.exec(path);
         if(sd && writing){ emit_(ctx, "star.del", {id:sd[1]}); return out_({ok:true}); }
+        if(path === "/api/admin/orders" && !writing){
+          var ow = [];
+          for(var k9 in S.works){ var w9 = S.works[k9], a9 = S.acc[w9.uid]; if(w9.gone || !a9 || !a9.login || !w9.f || !Object.keys(w9.f).length) continue;
+            var o9 = workOut_(w9); o9.uid = w9.uid; o9.who = [a9.first, a9.last].filter(Boolean).join(" "); o9.order = orderOut_(S.orders[w9.uid + "/" + w9.id]); ow.push(o9); }
+          ow.sort(function(x, y){ return ((y.created || 0) - (x.created || 0)) || (y.updated - x.updated); });
+          return out_({all:orderOut_(S.orders._all), works:ow});
+        }
+        if(path === "/api/admin/order" && writing){
+          var ok2 = orderKey_(b.k); if(!ok2) return out_({error:"order-key"});
+          var co = cleanOrder_(b.f); if(co.error) return out_({error:co.error});
+          if(Object.keys(co.f).length)emit_(ctx, "ord.set", {k:ok2, f:co.f});
+          return out_({k:ok2, order:orderOut_(S.orders[ok2])});
+        }
         if(path === "/api/admin/password" && writing){
           var npw = String(b.password || ""); if(npw.length < 6) return out_({error:"weak-password"});
           if(!S.acc[str_(b.uid, 40)]) return out_({error:"not-found"});

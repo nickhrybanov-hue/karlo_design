@@ -13,7 +13,9 @@
 (() => {
 "use strict";
 const STM = window.STM; if(!STM || !STM.mech || !window.polygonClipping) return;
-const M = STM.mech, PI = Math.PI, FP = M.FIT_PRESS, TH = M.TOOTHPICK_HOLE, t = 3;
+const M = STM.mech, PI = Math.PI, FP = M.FIT_PRESS, TH = M.TOOTHPICK_HOLE;
+let t = 3;            /* the plywood thickness of the build running now (o.ply: the master's measured sheet, see kd-orders.js) */
+const ply = f => o => { t = +(o && o.ply) || 3; try{ return f(o); } finally{ t = 3; } };
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
 /* ---------- 3D frames (as studio-house.js): a plate's 2D outline (u, v) lies in the plane (ex, ey); thickness along ez ---------- */
@@ -377,7 +379,7 @@ function tag(o){
   return model([A]);
 }
 
-window.STK = Object.assign(window.STK || {}, {stand, shelf, feeder, tray, figure});
+window.STK = Object.assign(window.STK || {}, {stand:ply(stand), shelf:ply(shelf), feeder:ply(feeder), tray:ply(tray), figure:ply(figure)});
 const WOOD2 = ["birch", "walnut"];
 Object.assign(STM.KINDS, {
   stand:{type:["phone", "tablet", "plate", "book", "photo"], style:["plain", "arch", "wave", "window"], W:[60, 260, 90, 5], ang:[55, 80, 68, 1], wood:WOOD2},

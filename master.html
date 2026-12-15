@@ -17,6 +17,8 @@
 <link rel="stylesheet" href="assets/css/menu-btn.css?v=mb2">
 <link rel="stylesheet" href="assets/css/joymenu.css?v=jm4">
 <link rel="stylesheet" href="assets/css/master.css?v=ms3">
+<link rel="stylesheet" href="assets/css/kd-plan.css?v=pl3">
+<link rel="stylesheet" href="assets/css/kd-orders.css?v=mo1">
 <script>document.documentElement.classList.add("js")</script>
 </head>
 <body>
@@ -72,14 +74,27 @@
 <section class="kc-hero ms-hero" id="top">
   <div class="wrap">
     <div class="kick">Karlo Workshop · мастер</div>
-    <h1 class="h2">Ученики <em>и звёзды</em></h1>
-    <p><a class="lnk" href="#ai">Поиск с ИИ — 10 вариантов ↓</a> · <a class="lnk" href="lab.html">открыть на отдельной странице</a></p>
+    <h1 class="h2">Кабинет <em>мастера</em></h1>
     <p><a class="lnk" href="engineering.html">Инженерия фанеры: соединения, гибка, калибровка →</a></p>
+    <nav class="mt-tabs" id="mtTabs" hidden aria-label="Разделы кабинета">
+      <a href="#orders" class="mt-tab" data-t="orders">📦 Заказы мастерской</a>
+      <a href="#students" class="mt-tab" data-t="students">👧 Мои ученики</a>
+      <a href="#lab" class="mt-tab" data-t="lab">🧪 Лаборатория Карло</a>
+    </nav>
+  </div>
+</section>
+<section class="sec mo" id="orders" hidden aria-labelledby="moT">
+  <div class="wrap ms">
+    <h2 class="ms-h" id="moT">Заказы мастерской</h2>
+    <p class="ms-ai-d">Все работы, которые выбрали ученики. Перед отправкой эскиза впишите толщину фанеры — посадка пазов и шипов пересчитается. Здесь же макет, инструкция и правки к ним.</p>
+    <div id="moBody"></div>
+    <p class="ms-toast" id="moToast" role="status" aria-live="polite" hidden></p>
   </div>
 </section>
 <section class="sec ms-ai" id="ai" hidden aria-labelledby="msAiT">
   <div class="wrap">
-    <h2 class="ms-h" id="msAiT">Поиск с ИИ: 10 вариантов</h2>
+    <h2 class="ms-h" id="msAiT">Лаборатория Карло</h2>
+    <p class="ms-ai-d"><a class="lnk" href="lab.html">открыть на отдельной странице →</a></p>
     <p class="ms-ai-d">Напишите, что сделать из фанеры, — ИИ предложит 10 вариантов. «Выбрать этот» открывает редактор прямо здесь. Это видите только вы.</p>
     <div class="ms-ai-f" id="msAiF"></div>
   </div>
@@ -157,10 +172,12 @@
 <script src="assets/js/menu-btn.js?v=mb2" defer></script>
 <script src="assets/js/joymenu.js?v=jm2" defer></script>
 <script src="assets/js/core-config.js?v=kc2" defer></script>
-<script src="assets/js/kd-core.js?v=kc3" defer></script>
+<script src="assets/js/kd-core.js?v=kc4" defer></script>
 <script src="assets/js/kd-student-config.js?v=sc1" defer></script>
 <script src="assets/js/kd-student.js?v=sc8" defer></script>
 <script src="assets/js/master.js?v=ms2" defer></script>
-<script src="assets/js/kd-master-ai.js?v=ai1" defer></script>
+<script src="assets/js/kd-master-tabs.js?v=mt1" defer></script>
+<script src="assets/js/kd-orders.js?v=mo1" defer></script>
+<script src="assets/js/kd-master-ai.js?v=ai2" defer></script>
 </body>
 </html>

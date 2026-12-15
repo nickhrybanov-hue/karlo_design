@@ -48,7 +48,7 @@ const TYPES = {
   crank: z => [2 * z, z]
 };
 function kit(o){
-  const M = STM.mech, G = STM.geo, t = 3, m = +o.m || 3, z0 = Math.round(+o.Z || 14), type = TYPES[o.type] ? o.type : "pair";
+  const M = STM.mech, G = STM.geo, t = +o.ply || 3, m = +o.m || 3, z0 = Math.round(+o.Z || 14), type = TYPES[o.type] ? o.type : "pair";
   const zs = TYPES[type](z0), moves = {}, parts = [], notes = [];
   /* centres: a zig-zag line, each gear at the pitch distance from the one before */
   const C = [[0, 0]], ang = [0];

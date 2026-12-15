@@ -97,7 +97,7 @@ function shape(top, x, y, w, h){
 /* ======================= the kit builder ======================= */
 function house(o){
   const style = SPEC[o.style] ? o.style : "scandi", S = SPEC[style];
-  const t = 3, L = Math.max(60, +o.L || 120), s = L / 120;
+  const t = +o.ply || 3, L = Math.max(60, +o.L || 120), s = L / 120;
   const Lr = L, Wd = Math.round(S.w * L * 10) / 10, He = S.h * L, yb = t, yE = yb + He;
   const turn = !!S.gf, parts = [], moves = {}, R = turn ? v => [v[2], v[1], -v[0]] : v => v;
   const K = {o, S, s, t, L, Lr, Wd, He, yb, yE, parts, moves, style, base:{holes:[], marks:[], pts:[]}, walls:{}, panels:[], late:[]};
