@@ -20,7 +20,7 @@ async function google(n, peers){
 }
 function nodeCore(peers){
   procs.n = spawn(process.execPath, ["--no-warnings", path.join(here, "..", "node.mjs")], {stdio:["ignore", "ignore", "inherit"],
-    env:{...process.env, ...KEYS, NODE_NAME:"node1", PORT:"8791", DATA_DIR:path.join(tmp, "n1"), PEERS:peers.join(" "), ADMINS:"master@karlo.fi", SYNC_SECONDS:"3600"}});
+    env:{...process.env, ...KEYS, NODE_NAME:"node1", PORT:"8791", DATA_DIR:path.join(tmp, "n1"), PEERS:peers.join(" "), ADMINS:"master@karlo.fi", SYNC_SECONDS:"3600", LAUNCH:"2000-01-01T00:00:00Z"}});
 }
 const stop = k => new Promise(r => { procs[k].on("exit", r); procs[k].kill("SIGKILL"); });
 /* talking to a Google core the way the site does: token in the address or the body, errors in JSON */

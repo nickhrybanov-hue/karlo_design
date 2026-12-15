@@ -60,6 +60,26 @@ uk:{scc_t:"Мій акаунт майстерні",scc_lead:"Увійди — і
   scc_load:"Завантажую кабінет…",scc_lerr:"Не вдалося завантажити кабінет.",scc_retry:"Ще раз",
   scc_mv_t:"Перенести роботи з цього пристрою в акаунт?",scc_mv_d:"Робіт на цьому пристрої: {n}. Профіль теж перенесеться, якщо в акаунті його немає.",scc_mv_yes:"Перенести",scc_mv_no:"Ні, дякую",scc_mv_ok:"Перенесено в акаунт!"}
 };
+/* the printed banner's gift (QR code → ?join=1&src=banner): a star + a wooden medallion by post; the address is optional */
+const G = {
+en:{scg_t:"Gift for registering through the banner",scg_d:"A star in your cabinet and a real wooden medallion by post — for everyone who registers before 15 February 2027.",
+  scg_addr:"Address for the medallion (optional)",scg_name:"Recipient",scg_street:"Street and house",scg_zip:"Postcode",scg_city:"City",
+  scg_ok:"I agree that Karlo_design uses this address only to post the medallion and deletes it after sending.",scg_e:"Fill in the whole address and tick the agreement — or leave the address empty.",
+  scg_later:"No address now? Write to us in WhatsApp later."},
+fi:{scg_t:"Lahja bannerin kautta rekisteröityneille",scg_d:"Tähti kabinettiin ja oikea puinen mitali postitse — kaikille, jotka rekisteröityvät ennen 15.2.2027.",
+  scg_addr:"Osoite mitalia varten (vapaaehtoinen)",scg_name:"Vastaanottaja",scg_street:"Katuosoite",scg_zip:"Postinumero",scg_city:"Kaupunki",
+  scg_ok:"Hyväksyn, että Karlo_design käyttää osoitetta vain mitalin lähettämiseen ja poistaa sen lähetyksen jälkeen.",scg_e:"Täytä koko osoite ja hyväksy ehto — tai jätä osoite tyhjäksi.",
+  scg_later:"Eikö osoitetta nyt? Kirjoita meille myöhemmin WhatsAppissa."},
+ru:{scg_t:"Подарок за регистрацию по баннеру",scg_d:"Звезда в кабинете и настоящий деревянный медальон по почте — всем, кто зарегистрируется до 15 февраля 2027.",
+  scg_addr:"Адрес для медальона (необязательно)",scg_name:"Получатель",scg_street:"Улица и дом",scg_zip:"Индекс",scg_city:"Город",
+  scg_ok:"Согласен(на), что Karlo_design использует адрес только для отправки медальона и удалит его после отправки.",scg_e:"Заполните адрес полностью и поставьте галочку — или оставьте адрес пустым.",
+  scg_later:"Нет адреса под рукой? Напишите нам позже в WhatsApp."},
+uk:{scg_t:"Подарунок за реєстрацію через банер",scg_d:"Зірка в кабінеті та справжній дерев'яний медальйон поштою — усім, хто зареєструється до 15 лютого 2027.",
+  scg_addr:"Адреса для медальйона (необов'язково)",scg_name:"Отримувач",scg_street:"Вулиця й будинок",scg_zip:"Індекс",scg_city:"Місто",
+  scg_ok:"Погоджуюсь, що Karlo_design використовує адресу лише для надсилання медальйона й видалить її після відправлення.",scg_e:"Заповніть адресу повністю й поставте позначку — або залиште адресу порожньою.",
+  scg_later:"Немає адреси під рукою? Напишіть нам пізніше у WhatsApp."}
+};
+Object.keys(G).forEach(l => Object.assign(D[l], G[l]));
 window.STUDIO_DICT = window.STUDIO_DICT || {};
 Object.keys(D).forEach(l => { window.STUDIO_DICT[l] = Object.assign(window.STUDIO_DICT[l] || {}, D[l]); });
 
@@ -79,6 +99,10 @@ let mode = "local";        /* local | wait | gate | cloud | down */
 /* ?join (QR on the printed banner) opens the «Register» tab and scrolls to it */
 const JOIN = /[?&]join(=|&|$)/.test(location.search) || location.hash === "#join";
 let joinScrolled = false;
+/* ?src=banner (the banner's QR code): kept for this visit, so a language switch or a page change does not lose it */
+const SRC = (() => { let v = new URLSearchParams(location.search).get("src") || ""; try{ if(v) sessionStorage.setItem("kd_src", v); else v = sessionStorage.getItem("kd_src") || ""; }catch(e){} return v === "banner" ? "banner" : ""; })();
+const LAUNCH = Date.parse((window.KD_STUDENT_CFG || {}).launch || "2027-02-15T00:00:00+02:00");
+const gift = () => SRC === "banner" && Date.now() < LAUNCH + 864e5;
 let tabNow = JOIN ? "join" : "in", msg = "", busy = false, sync = "", loadErr = false, moveMsg = "";
 let uid = "", base = {}, srv = {}, prof = {}, starList = [], fresh = new Set(), queue = [], flushing = false, retryT = 0, profT = 0;
 
@@ -257,7 +281,15 @@ function draw(){
       ${j ? `<div class="scc-two"><label><span>${esc(t("scc_pw"))}</span><input name="pw" type="password" autocomplete="new-password" minlength="6" required></label>
         <label><span>${esc(t("scc_pw2"))}</span><input name="pw2" type="password" autocomplete="new-password" minlength="6" required></label></div>
         <small class="scc-hint">${esc(t("scc_pw_hint"))}</small>
-        <label class="scc-chk"><input type="checkbox" name="consent"><span>${t("scc_consent")}</span></label>`
+        <label class="scc-chk"><input type="checkbox" name="consent"><span>${t("scc_consent")}</span></label>
+        ${gift() ? `<fieldset class="scc-gift"><legend>🎁 ${esc(t("scg_t"))}</legend><p>${esc(t("scg_d"))}</p>
+          <b class="scc-gh">${esc(t("scg_addr"))}</b>
+          <label><span>${esc(t("scg_name"))}</span><input name="g_name" autocomplete="name" maxlength="80"></label>
+          <label><span>${esc(t("scg_street"))}</span><input name="g_street" autocomplete="street-address" maxlength="120"></label>
+          <div class="scc-two"><label><span>${esc(t("scg_zip"))}</span><input name="g_zip" autocomplete="postal-code" inputmode="numeric" maxlength="12"></label>
+          <label><span>${esc(t("scg_city"))}</span><input name="g_city" autocomplete="address-level2" maxlength="60"></label></div>
+          <label class="scc-chk"><input type="checkbox" name="g_ok"><span>${esc(t("scg_ok"))}</span></label>
+          <small class="scc-hint">${esc(t("scg_later"))}</small></fieldset>` : ""}`
       : `<label><span>${esc(t("scc_pw"))}</span><input name="pw" type="password" autocomplete="current-password" required></label>`}
       <button class="btn pri scc-go" type="submit"${busy ? " disabled" : ""}><span>${esc(busy ? t("scc_busy") : t(j ? "scc_b_join" : "scc_b_in"))}</span><span class="ar"></span></button>
       <p class="err scc-msg" role="alert">${esc(msg)}</p>
@@ -312,9 +344,22 @@ async function submit(f){
   if(pw.length < 6) return bad("scc_e_pw", "pw");
   if(j && pw !== f.elements.pw2.value) return bad("scc_e_pw2", "pw2");
   if(j && !f.elements.consent.checked) return bad("scc_e_consent", "consent");
+  let addr = null;
+  if(j && gift()){
+    const a = {name:v("g_name"), street:v("g_street"), zip:v("g_zip"), city:v("g_city")};
+    if(Object.values(a).some(Boolean)){
+      const miss = ["name", "street", "zip", "city"].find(k => !a[k]);
+      if(miss) return bad("scg_e", "g_" + miss);
+      if(!f.elements.g_ok.checked) return bad("scg_e", "g_ok");
+      addr = a;
+    }
+  }
   busy = true; msg = ""; draw();
   try{
-    if(j) await KDC.pw.join(v("contact"), pw, v("first"), v("last"));
+    if(j){
+      await KDC.pw.join(v("contact"), pw, v("first"), v("last"), {src:SRC});
+      if(KDC.welcome) KDC.welcome({src:SRC, addr});          /* the letter (and the medallion address) — never blocks the cabinet */
+    }
     else await KDC.pw.login(v("contact"), pw);
     busy = false;                     /* kdc:change takes it from here */
   }catch(e){ busy = false; msg = errText(e); draw(); }

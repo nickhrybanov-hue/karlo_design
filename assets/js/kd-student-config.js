@@ -14,5 +14,9 @@ window.KD_STUDENT_CFG = {
   ],
   price: {base: 15, sheet: 2, currency: "€"},
   /* where the data lives in this browser (prototype). A server can replace KDStudent.store later (see kd-student.js). */
-  storageKey: "kd_student_v1"
+  storageKey: "kd_student_v1",
+  /* the start of «My workshop» (Europe/Helsinki). Until then a new student may only look at the cabinet (the core refuses
+     changes; core/app.mjs LAUNCH must be the same). The printed banner's gift (a star + a wooden medallion by post) is for
+     registrations through its QR code (?src=banner) before this day ends. */
+  launch: "2027-02-15T00:00:00+02:00"
 };

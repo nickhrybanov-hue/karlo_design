@@ -12,7 +12,7 @@ let fails = 0;
 const ok = (c, msg) => { console.log((c ? "  ✓ " : "  ✗ ") + msg); if(!c) fails++; };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const proc = spawn(process.execPath, ["--no-warnings", path.join(here, "..", "node.mjs")], {stdio:["ignore", "ignore", "inherit"],
-  env:{...process.env, CORE_KEY:"k" + Math.random(), TOKEN_KEY:"t" + Math.random(), NODE_NAME:"kdc", PORT:"8831", DATA_DIR:path.join(tmp, "c"), ADMINS:"master@karlo.fi", SYNC_SECONDS:"3600"}});
+  env:{...process.env, CORE_KEY:"k" + Math.random(), TOKEN_KEY:"t" + Math.random(), NODE_NAME:"kdc", PORT:"8831", DATA_DIR:path.join(tmp, "c"), ADMINS:"master@karlo.fi", SYNC_SECONDS:"3600", LAUNCH:"2000-01-01T00:00:00Z"}});
 /* one «browser tab» = one KDC with its own storage */
 function tab(){
   const mem = new Map(), store = {getItem:k => (mem.has(k) ? mem.get(k) : null), setItem:(k, v) => mem.set(k, String(v)), removeItem:k => mem.delete(k)};

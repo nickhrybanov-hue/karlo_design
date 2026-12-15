@@ -14,7 +14,7 @@ let tok = ""; try{ tok = localStorage.getItem(TK) || ""; }catch(e){}
 
 const err = code => Object.assign(new Error(code), {code});
 const MAP = {exists:"auth/email-already-in-use", "bad-login":"auth/invalid-credential", "too-many":"auth/too-many-requests",
-  "weak-password":"auth/weak-password", contact:"kd/contact", auth:"kd/auth"};
+  "weak-password":"auth/weak-password", contact:"kd/contact", auth:"kd/auth", "not-started":"kd/not-started"};
 /* Google cores (Apps Script web apps, address …/macros/s/<id>/exec) cannot read headers or answer with a status code:
    the token goes in the address or the body, a DELETE becomes POST …/delete, errors come as {"error":…} */
 const isGas = u => /\/macros\/s\/[^/]+\/exec$/.test(u);
@@ -96,15 +96,29 @@ function login(contact){
   d = d.replace(/^\+/, "").replace(/^00/, ""); if(/^0/.test(d)) d = "358" + d.slice(1);
   return d.length >= 8 && d.length <= 15 ? {kind:"phone", contact:"+" + d} : null;
 }
-async function signedIn(j){ setTok(j.token); cache = null; KDC.user = {uid:j.me.uid, name:[j.me.first, j.me.last].filter(Boolean).join(" ")}; KDC.admin = !!j.me.admin; fire(); }
+async function signedIn(j){ setTok(j.token); cache = null; KDC.user = {uid:j.me.uid, name:[j.me.first, j.me.last].filter(Boolean).join(" ")}; KDC.admin = !!j.me.admin; KDC.wait = +j.me.wait || 0; fire(); }
 
 const KDC = window.KDC = {
   configured:CORES.length > 0, core:true, cores:CORES, user:null, admin:false, ready:null, login,
+  /* the launch time when this account may only look (a new student before the start of «My workshop»), else 0 */
+  wait:0,
   now:() => CORES[cur],
-  signOut(){ setTok(""); cache = null; KDC.user = null; KDC.admin = false; fire(); return Promise.resolve(); },
+  signOut(){ setTok(""); cache = null; KDC.user = null; KDC.admin = false; KDC.wait = 0; fire(); return Promise.resolve(); },
+  /* after a registration: the workshop's mail script (KD_MAIL_ENDPOINT, Google Apps Script) checks the token with the core and
+     writes to the new student (welcome letter; the start letter later). The address for the banner's medallion goes there only,
+     never into the core. Best effort: a failure here never stops the cabinet. */
+  async welcome(extra){
+    const u = window.KD_MAIL_ENDPOINT; if(!u || !tok) return false;
+    try{
+      const r = await fetch(u, {method:"POST", headers:{"content-type":"text/plain;charset=utf-8"},
+        body:JSON.stringify(Object.assign({kind:"welcome", token:tok, core:CORES[cur] || "", lang:(window.KD && KD.lang) || ""}, extra || {})), signal:AbortSignal.timeout(30000)});
+      return !!(await r.json()).ok;
+    }catch(e){ return false; }
+  },
   pw:{
-    async join(contact, password, first, last){
-      await signedIn(await call("/api/join", {body:{contact, password, first, last, consent:true, lang:(window.KD && KD.lang) || ""}}));
+    async join(contact, password, first, last, extra){
+      const src = extra && extra.src === "banner" ? "banner" : undefined;
+      await signedIn(await call("/api/join", {body:{contact, password, first, last, consent:true, lang:(window.KD && KD.lang) || "", src}}));
     },
     async login(contact, password){ await signedIn(await call("/api/login", {body:{contact, password}})); },
     async reset(){ throw err("kd/reset-phone"); }        /* the master sets a new password in the admin */
@@ -150,7 +164,7 @@ KDC.works = {
 };
 KDC.ready = (async () => {
   if(!KDC.configured || !tok){ setTimeout(fire); return; }
-  try{ const j = await mine(true); KDC.user = {uid:j.me.uid, name:[j.me.first, j.me.last].filter(Boolean).join(" ")}; KDC.admin = !!j.me.admin; }
+  try{ const j = await mine(true); KDC.user = {uid:j.me.uid, name:[j.me.first, j.me.last].filter(Boolean).join(" ")}; KDC.admin = !!j.me.admin; KDC.wait = +j.me.wait || 0; }
   catch(e){ if(e.code === "kd/auth") setTok(""); }
   fire();
 })();

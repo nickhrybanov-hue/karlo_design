@@ -5,3 +5,5 @@ window.KD_CORES = [
   // "https://karlo-core.<your-account>.workers.dev",
   // "https://core2.example.fi"
 ];
+/* the workshop's mail script (apps-script/Code.gs, the same web app as the order forms): letters to new students */
+window.KD_MAIL_ENDPOINT = "https://script.google.com/macros/s/AKfycbxRxy6rg3FuSNiE-lkOuybJczjOaHNdUdxenjx7NTnuYr3cEXYwpQUIsiIVgT-pBc8/exec";

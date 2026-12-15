@@ -155,6 +155,11 @@ export function makeCore({store, blobs, env, log = console.log}){
   const ORIGINS = String(env.ALLOWED_ORIGINS || "").split(/[\s,]+/).filter(Boolean);
   const ADMINS = new Set(String(env.ADMINS || "").split(/[\s,]+/).filter(Boolean).map(c => (loginOf(c) || {}).login).filter(Boolean));
   const DAY = 864e5;
+  /* the start of «My workshop» (owner, Dec 15 2026): accounts made from WAIT_FROM on may sign in and look at their cabinet,
+     but change nothing until LAUNCH (the master and the older accounts are not held). Gift: a star for every account made
+     through the QR code of the printed banner (src «banner») before the launch day ends. */
+  const LAUNCH = Date.parse(env.LAUNCH || "2027-02-15T00:00:00+02:00"), WAIT_FROM = Date.parse(env.WAIT_FROM || "2026-12-15T00:00:00+02:00");
+  const waiting = a => !!a && !a.admin && (+a.created || 0) >= WAIT_FROM && Date.now() < LAUNCH;
   let ready = null;
 
   async function init(){
@@ -341,7 +346,8 @@ export function makeCore({store, blobs, env, log = console.log}){
     const t = await req.text(); if(t.length > 1500000) throw Object.assign(new Error("big"), {code:"too-big"});
     try{ return JSON.parse(t || "{}"); }catch(e){ throw Object.assign(new Error("json"), {code:"bad-json"}); }
   }
-  const card = a => ({uid:a.uid, first:a.first, last:a.last, contact:a.contact, kind:a.kind, photo:a.photo, motto:a.motto, lang:a.lang, createdAt:a.created, admin:!!a.admin});
+  const card = a => Object.assign({uid:a.uid, first:a.first, last:a.last, contact:a.contact, kind:a.kind, photo:a.photo, motto:a.motto, lang:a.lang, createdAt:a.created, admin:!!a.admin},
+    waiting(a) ? {wait:LAUNCH} : {});
   const postOut = p => ({id:p.id, img:p.img, title:p.title, text:p.text, day:p.day, at:p.at});
   const owns = (uid, h) => store.first(`SELECT 1 AS x FROM posts WHERE img=? AND uid=? UNION SELECT 1 FROM accounts WHERE photo=? AND uid=?
     UNION SELECT 1 FROM works WHERE thumb=? AND uid=? UNION SELECT 1 FROM works WHERE photo=? AND uid=?`, h, uid, h, uid, h, uid, h, uid);
@@ -414,6 +420,8 @@ export function makeCore({store, blobs, env, log = console.log}){
         if(await byLogin(l.login)) return fail(req, "exists", 409);
         const uid = rnd(12), salt = rnd(16);
         await emit("acc.new", {uid, login:l.login, first, last, contact:l.contact, kind:l.kind, lang:str(b.lang, 5), salt, pw:await pwHash(pw, salt)});
+        if(b.src === "banner" && Date.now() < LAUNCH + DAY)                  /* the banner's gift: one star, given once */
+          await emit("star.new", {id:(await sha("gift:banner:" + uid)).slice(0, 20), uid, note:"gift:banner"});
         const a = await store.first("SELECT * FROM accounts WHERE uid=?", uid); a.admin = ADMINS.has(a.login);
         return json(req, {token:await token(uid), me:card(a)});
       }
@@ -448,6 +456,8 @@ export function makeCore({store, blobs, env, log = console.log}){
         return b ? new Response(b, {headers:Object.assign({"content-type":imgType(b), "cache-control":"private, max-age=31536000, immutable"}, cors(req))}) : fail(req, "no-blob", 404);
       }
       if(!me) return fail(req, "auth", 401);
+      /* before the launch a new student only looks: every change is refused here, not only hidden on the site */
+      if(waiting(me) && m !== "GET" && !path.startsWith("/api/admin/")) return fail(req, "not-started", 403);
       if(path === "/api/me" && m === "GET"){
         const [posts, stars, works] = await Promise.all([
           store.all("SELECT * FROM posts WHERE uid=? AND gone=0 ORDER BY at DESC", me.uid),

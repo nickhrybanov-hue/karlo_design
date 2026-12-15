@@ -16,7 +16,7 @@ const ok = (c, msg) => { console.log((c ? "  ✓ " : "  ✗ ") + msg); if(!c) fa
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 function core(n, peers){
   procs[n] = spawn(process.execPath, ["--no-warnings", path.join(here, "..", "node.mjs")], {stdio:["ignore", "ignore", "inherit"],
-    env:{...process.env, ...KEYS, NODE_NAME:"core" + n, PORT:String(8820 + n), DATA_DIR:path.join(tmp, "c" + n), PEERS:peers.join(" "), ADMINS:"master@karlo.fi", SYNC_SECONDS:"3600"}});
+    env:{...process.env, ...KEYS, NODE_NAME:"core" + n, PORT:String(8820 + n), DATA_DIR:path.join(tmp, "c" + n), PEERS:peers.join(" "), ADMINS:"master@karlo.fi", SYNC_SECONDS:"3600", LAUNCH:"2000-01-01T00:00:00Z"}});
 }
 async function google(){
   const f = path.join(tmp, "g.json"); fs.writeFileSync(f, JSON.stringify({...KEYS, NODE_NAME:"google-new", PEERS:"", ADMINS:"master@karlo.fi"}));

@@ -1,0 +1,59 @@
+/* Karlo Core: the start of «My workshop». An account made from WAIT_FROM on may sign in and look, but every change is
+   refused until LAUNCH; older accounts and the master are not held; an account made through the banner's QR code
+   (src «banner») gets one gift star, once. Run: node core/test/launch.mjs   (Node 22+, port 8841) */
+import {spawn} from "node:child_process";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+
+const here = path.dirname(new URL(import.meta.url).pathname), tmp = fs.mkdtempSync(path.join(os.tmpdir(), "karlo-launch-"));
+let fails = 0, proc = null;
+const ok = (c, msg) => { console.log((c ? "  ✓ " : "  ✗ ") + msg); if(!c) fails++; };
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const U = "http://127.0.0.1:8841";
+async function start(env){
+  if(proc){ proc.kill(); await sleep(300); }
+  proc = spawn(process.execPath, ["--no-warnings", path.join(here, "..", "node.mjs")], {stdio:["ignore", "ignore", "inherit"],
+    env:{...process.env, CORE_KEY:"k", TOKEN_KEY:"t", NODE_NAME:"launch", PORT:"8841", DATA_DIR:path.join(tmp, "c"), ADMINS:"master@karlo.fi", SYNC_SECONDS:"3600", ...env}});
+  for(let i = 0; i < 50; i++){ try{ if((await fetch(U + "/core/health")).ok) return; }catch(e){} await sleep(100); }
+  throw new Error("core did not start");
+}
+const api = async (p, opt = {}, tok) => { const r = await fetch(U + p, {method:opt.method || (opt.body ? "POST" : "GET"),
+  headers:Object.assign({"content-type":"application/json"}, tok ? {authorization:"Bearer " + tok} : {}), body:opt.body ? JSON.stringify(opt.body) : undefined});
+  return {status:r.status, j:await r.json().catch(() => null)}; };
+const join = (contact, extra = {}) => api("/api/join", {body:Object.assign({first:"Kid", contact, password:"secret1", consent:true}, extra)});
+const day = 864e5, iso = t => new Date(t).toISOString();
+
+try{
+  const now = Date.now();
+  console.log("1. Before the launch: an old account, the master, a new account, a banner account");
+  /* «old» accounts are made first, then WAIT_FROM is set to the moment after them */
+  await start({WAIT_FROM:iso(now + 10 * day), LAUNCH:iso(now + 60 * day)});
+  const old = (await join("old@karlo.fi")).j, master = (await join("master@karlo.fi")).j;
+  ok(old.token && !old.me.wait, "an account made before WAIT_FROM is not held");
+  await sleep(20); const cut = Date.now(); await sleep(20);
+  await start({WAIT_FROM:iso(cut), LAUNCH:iso(now + 60 * day)});
+  const kid = (await join("kid@karlo.fi")).j, ban = (await join("+358 40 123 4567", {src:"banner"})).j;
+  ok(kid.token && kid.me.wait === Date.parse(iso(now + 60 * day)), "a new account signs in and is told the launch time");
+  ok(master.me.admin && !(await api("/api/me", {}, master.token)).j.me.wait, "the master is never held");
+  ok((await api("/api/me", {}, kid.token)).status === 200, "the new account may read its cabinet");
+  const w = await api("/api/works/abcd1234", {method:"PUT", body:{name:"Box", kind:"box"}}, kid.token);
+  ok(w.status === 403 && w.j.error === "not-started", "a new account cannot save a work before the launch");
+  ok((await api("/api/me", {body:{motto:"hi"}}, kid.token)).j.error === "not-started", "nor change its card");
+  ok((await api("/api/works/abcd1234", {method:"PUT", body:{name:"Box", kind:"box"}}, old.token)).status === 200, "an old account still saves works");
+  const bs = (await api("/api/me", {}, ban.token)).j.stars;
+  ok(bs.length === 1 && bs[0].note === "gift:banner", "the banner account has its gift star");
+  ok((await api("/api/me", {}, kid.token)).j.stars.length === 0, "an account not from the banner has no gift star");
+  console.log("2. After the launch");
+  await start({WAIT_FROM:iso(cut), LAUNCH:iso(now - 1000)});
+  const k2 = (await api("/api/me", {}, kid.token)).j;
+  ok(!k2.me.wait, "the cabinet opens by itself on the launch day");
+  ok((await api("/api/works/abcd1234", {method:"PUT", body:{name:"Box", kind:"box"}}, kid.token)).status === 200, "the new account saves works now");
+  ok((await join("late@karlo.fi", {src:"banner"})).j.token && (await join("late2@karlo.fi", {src:"banner"})).j.me, "registration still works after the launch");
+  await start({WAIT_FROM:iso(cut), LAUNCH:iso(now - 3 * day)});
+  const late = (await join("late3@karlo.fi", {src:"banner"})).j;
+  ok((await api("/api/me", {}, late.token)).j.stars.length === 0, "no gift star once the launch day has passed");
+}catch(e){ console.error(e); fails++; }
+finally{ if(proc) proc.kill(); }
+console.log(fails ? `\n${fails} FAILED` : "\nall passed");
+process.exit(fails ? 1 : 0);

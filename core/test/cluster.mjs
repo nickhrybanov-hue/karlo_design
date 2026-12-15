@@ -14,7 +14,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 function start(n, peers){
   procs[n] = spawn(process.execPath, ["--no-warnings", path.join(here, "..", "node.mjs")], {stdio:["ignore", "pipe", "pipe"],
     env:{...process.env, ...KEYS, NODE_NAME:"core" + n, PORT:String(8790 + n), DATA_DIR:path.join(tmp, "c" + n), PEERS:peers.map(url).join(" "),
-      ADMINS:"master@karlo.fi", SYNC_SECONDS:"5"}});
+      ADMINS:"master@karlo.fi", SYNC_SECONDS:"5", LAUNCH:"2000-01-01T00:00:00Z"}});
   procs[n].stderr.on("data", d => process.stderr.write(`[core${n}] ${d}`));
 }
 const stop = n => new Promise(r => { procs[n].on("exit", r); procs[n].kill("SIGKILL"); });

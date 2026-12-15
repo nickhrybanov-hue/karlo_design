@@ -96,6 +96,7 @@ function doPost(e) {
     if (d.kind === 'game') return json_(gameCode_(d));
     if (d.kind === 'face') return json_(face_(d));
     if (d.kind === 'studio') return json_(studio_(d));
+    if (d.kind === 'welcome') return json_(welcome_(d));
     // из Firebase (Cloud Functions): только с общим секретом FN_SECRET (Свойства скрипта)
     if (d.kind === 'cert' || d.kind === 'order2') {
       var sec = PropertiesService.getScriptProperties().getProperty('FN_SECRET');
@@ -727,3 +728,156 @@ function face_(d) {
   var j = JSON.parse(r.getContentText()), b = j && j.data && j.data[0] && j.data[0].b64_json;
   return b ? {ok: true, image: 'data:image/jpeg;base64,' + b} : {ok: false, error: 'ai'};
 }
+
+/* ---------------- «Моя мастерская»: письма новым ученикам до старта (декабрь 2026) ----------------
+ * Сайт после регистрации шлёт сюда {kind:'welcome', token, lang, src, addr}. Скрипт НЕ верит сайту на слово: он спрашивает
+ * ядро (https://api.karloworld.com/api/me) с этим токеном и пишет только на почту, которая записана в аккаунте, и только один раз.
+ *  - лист «Кабинеты»: кто зарегистрировался, почта или телефон, пришёл ли по баннеру, когда ушло письмо;
+ *  - лист «Медальоны»: адреса для подарочного медальона (баннер) — поставьте «да» в «Отправлено», и адрес сотрётся;
+ *  - телефон вместо почты: бесплатных SMS нет — в таблице готовая ссылка WhatsApp, вам приходит письмо со ссылкой;
+ *  - 15.02.2027 в 9:00 всем уходит письмо «Старт!» (функция launchMail), телефоны — списком WhatsApp-ссылок вам.
+ * Один раз после обновления скрипта запустите setupLaunch() — создаст листы и расписание. */
+var KD_CORE = 'https://api.karloworld.com';
+var LAUNCH_AT = '2027-02-15T09:00:00+02:00';
+var CAB_HEADERS = ['Дата', 'Номер ученика', 'Имя', 'Контакт', 'Тип', 'Язык', 'Баннер', 'Письмо', 'Старт', 'WhatsApp'];
+var MED_HEADERS = ['Дата', 'Ребёнок', 'Получатель', 'Улица', 'Индекс', 'Город', 'Контакт', 'Отправлено'];
+var SITE = 'https://karloworld.com/studio.html';
+
+var KDW_TX = {
+  ru: {s1: 'Добро пожаловать в «Мою мастерскую»!', h1: 'Привет, {name}!',
+    b1: 'Твой кабинет в «Моей мастерской» создан. Он откроется 15 февраля 2027 — в этот день мы напишем тебе ещё раз. А пока можно заходить, смотреть и крутить модели в конструкторах.',
+    g: 'Ты зарегистрировался по QR-коду с баннера — в кабинете уже горит подарочная звезда, а деревянный медальон мы пришлём по почте.',
+    ga: 'Чтобы получить медальон, пришли нам почтовый адрес в WhatsApp.',
+    s2: 'Старт! «Моя мастерская» открыта', h2: 'Привет, {name}!', b2: 'Сегодня старт: твой кабинет открыт — поехали! Придумай модель, добавь её в свои работы и собирай звёзды.',
+    go: 'Открыть мой кабинет', test: 'Сайт пока в тестовом режиме — ничего не нужно оплачивать.', q: 'Вопросы: WhatsApp ' + SHOP_PHONE},
+  fi: {s1: 'Tervetuloa «Omaan työpajaan»!', h1: 'Hei, {name}!',
+    b1: 'Kabinettisi «Omassa työpajassa» on luotu. Se avautuu 15.2.2027 — silloin kirjoitamme sinulle uudelleen. Sitä ennen voit kirjautua, katsella ja pyöritellä malleja suunnittelutyökaluissa.',
+    g: 'Rekisteröidyit bannerin QR-koodilla — kabinetissasi palaa jo lahjatähti, ja puisen mitalin lähetämme postitse.',
+    ga: 'Lähetä meille postiosoitteesi WhatsAppissa, niin saat mitalin.',
+    s2: 'Aloitetaan! «Oma työpaja» on auki', h2: 'Hei, {name}!', b2: 'Tänään aloitetaan: kabinettisi on auki! Suunnittele malli, lisää se omiin töihisi ja kerää tähtiä.',
+    go: 'Avaa kabinettini', test: 'Sivusto on vielä testitilassa — mitään ei tarvitse maksaa.', q: 'Kysymykset: WhatsApp ' + SHOP_PHONE},
+  uk: {s1: 'Ласкаво просимо до «Моєї майстерні»!', h1: 'Привіт, {name}!',
+    b1: 'Твій кабінет у «Моїй майстерні» створено. Він відкриється 15 лютого 2027 — цього дня ми напишемо тобі ще раз. А поки можна заходити, дивитися й крутити моделі в конструкторах.',
+    g: 'Ти зареєструвався через QR-код із банера — у кабінеті вже світиться зірка-подарунок, а дерев\'яний медальйон ми надішлемо поштою.',
+    ga: 'Щоб отримати медальйон, надішли нам поштову адресу у WhatsApp.',
+    s2: 'Старт! «Моя майстерня» відкрита', h2: 'Привіт, {name}!', b2: 'Сьогодні старт: твій кабінет відкрито — поїхали! Придумай модель, додай її до своїх робіт і збирай зірки.',
+    go: 'Відкрити мій кабінет', test: 'Сайт поки в тестовому режимі — нічого не потрібно оплачувати.', q: 'Питання: WhatsApp ' + SHOP_PHONE},
+  en: {s1: 'Welcome to «My workshop»!', h1: 'Hi, {name}!',
+    b1: 'Your cabinet in «My workshop» is ready. It opens on 15 February 2027 — we will write to you again that day. Until then you can sign in, look around and turn the models in the builders.',
+    g: 'You registered through the QR code of our banner — a gift star is already shining in your cabinet, and we will post you a wooden medallion.',
+    ga: 'To get the medallion, send us your postal address in WhatsApp.',
+    s2: 'We start! «My workshop» is open', h2: 'Hi, {name}!', b2: 'Today we start: your cabinet is open — let\'s go! Design a model, add it to your works and collect stars.',
+    go: 'Open my cabinet', test: 'The site is still in test mode — nothing needs to be paid.', q: 'Questions: WhatsApp ' + SHOP_PHONE}
+};
+function kdwT_(lang) { return KDW_TX[lang] || KDW_TX.en; }
+function kdwSheet_(name, headers) {
+  var ss = getSheet_().getParent(), sh = ss.getSheetByName(name);
+  if (!sh) { sh = ss.insertSheet(name); sh.appendRow(headers); sh.setFrozenRows(1); sh.getRange(1, 1, 1, headers.length).setFontWeight('bold'); }
+  return sh;
+}
+function kdwHtml_(L, head, body, extra, lang) {
+  var url = SITE + '?lang=' + (KDW_TX[lang] ? lang : 'en');
+  return '<div style="font:16px/1.55 Arial,sans-serif;color:#1d150d;max-width:560px">' +
+    '<p style="font-size:20px;margin:0 0 12px"><b>' + esc_(head) + '</b></p><p>' + esc_(body) + '</p>' + (extra || '') +
+    '<p><a href="' + url + '" style="display:inline-block;background:#d9a441;color:#1d150d;text-decoration:none;padding:12px 22px;border-radius:24px;font-weight:bold">' + esc_(L.go) + '</a></p>' +
+    '<p style="color:#6b5a45;font-size:13px">' + esc_(L.test) + '<br>' + esc_(L.q) + '</p><p style="color:#6b5a45;font-size:13px">Karlo_design · Keskustori 4, Tampere</p></div>';
+}
+function kdwWa_(contact, text) { return 'https://wa.me/' + String(contact).replace(/\D/g, '') + '?text=' + encodeURIComponent(text); }
+
+/** Сайт → письмо новому ученику. Проверка токена у ядра, одно письмо на ученика. */
+function welcome_(d) {
+  var token = String(d.token || '');
+  if (!/^[\w-]+\.[\w-]+$/.test(token) || token.length > 600) return {ok: false, error: 'token'};
+  var r = UrlFetchApp.fetch(KD_CORE + '/api/me', {headers: {authorization: 'Bearer ' + token}, muteHttpExceptions: true});
+  if (r.getResponseCode() !== 200) return {ok: false, error: 'core'};
+  var j = JSON.parse(r.getContentText()), me = j.me || {};
+  if (!me.uid || me.admin) return {ok: false, error: 'me'};
+  var lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    var sh = kdwSheet_('Кабинеты', CAB_HEADERS), n = sh.getLastRow();
+    var uids = n > 1 ? sh.getRange(2, 2, n - 1, 1).getValues().map(function (x) { return String(x[0]); }) : [];
+    if (uids.indexOf(me.uid) >= 0) return {ok: true, again: true};
+    var lang = KDW_TX[me.lang] ? me.lang : (KDW_TX[d.lang] ? d.lang : 'en'), L = kdwT_(lang), name = me.first || '';
+    var gift = (j.stars || []).some(function (s) { return s.note === 'gift:banner'; });
+    var a = d.addr && typeof d.addr === 'object' ? d.addr : null;
+    var addr = gift && a && a.name && a.street && a.zip && a.city ? {name: String(a.name).slice(0, 80), street: String(a.street).slice(0, 120), zip: String(a.zip).slice(0, 12), city: String(a.city).slice(0, 60)} : null;
+    var head = L.h1.replace('{name}', name), body = me.wait ? L.b1 : L.b2;   // после старта кабинет сразу открыт
+    var extra = gift ? '<p>🎁 ' + esc_(L.g) + (addr ? '' : ' ' + esc_(L.ga)) + '</p>' : '';
+    var status = '', wa = '';
+    if (me.kind === 'email') {
+      if (MailApp.getRemainingDailyQuota() > 3) {
+        MailApp.sendEmail({to: me.contact, subject: L.s1 + ' — ' + SHOP_NAME, htmlBody: kdwHtml_(L, head, body, extra, lang), name: SHOP_NAME, replyTo: ownerEmail_()});
+        status = 'отправлено';
+      } else status = 'очередь';
+    } else {
+      wa = kdwWa_(me.contact, head + ' ' + body + (gift ? ' ' + L.g + (addr ? '' : ' ' + L.ga) : '') + ' ' + SITE + '?lang=' + lang);
+      status = 'WhatsApp';
+    }
+    sh.appendRow([new Date(), me.uid, t_([me.first, me.last].filter(Boolean).join(' ')), t_(me.contact), me.kind, lang, gift ? 'да' : '', status, '', wa]);
+    var lines = ['Новый ученик: ' + [me.first, me.last].filter(Boolean).join(' '), 'Контакт: ' + me.contact, 'Язык: ' + lang, gift ? 'Пришёл по баннеру (подарок: звезда + медальон)' : ''];
+    if (addr) {
+      kdwSheet_('Медальоны', MED_HEADERS).appendRow([new Date(), t_(name), t_(addr.name), t_(addr.street), t_(addr.zip), t_(addr.city), t_(me.contact), '']);
+      lines.push('Адрес для медальона: ' + addr.name + ', ' + addr.street + ', ' + addr.zip + ' ' + addr.city + ' (лист «Медальоны»)');
+    }
+    if (wa) lines.push('Телефон вместо почты — отправьте сообщение сами: ' + wa);
+    MailApp.sendEmail({to: ownerEmail_(), subject: '🪵 Новый ученик «Моей мастерской»: ' + name, body: lines.filter(Boolean).join('\n')});
+    return {ok: true};
+  } finally { lock.releaseLock(); }
+}
+
+/** Письма, которые не ушли из-за дневного лимита почты, — раз в день. Ставится в setupLaunch(). */
+function welcomeQueue() {
+  var sh = kdwSheet_('Кабинеты', CAB_HEADERS), n = sh.getLastRow(); if (n < 2) return;
+  var rows = sh.getRange(2, 1, n - 1, CAB_HEADERS.length).getValues();
+  rows.forEach(function (r, i) {
+    if (r[7] !== 'очередь' || MailApp.getRemainingDailyQuota() <= 3) return;
+    var L = kdwT_(r[5]), name = String(r[2]).replace(/^'/, '').split(' ')[0];
+    MailApp.sendEmail({to: String(r[3]).replace(/^'/, ''), subject: L.s1 + ' — ' + SHOP_NAME,
+      htmlBody: kdwHtml_(L, L.h1.replace('{name}', name), L.b1, r[6] === 'да' ? '<p>🎁 ' + esc_(L.g) + '</p>' : '', r[5]), name: SHOP_NAME, replyTo: ownerEmail_()});
+    sh.getRange(i + 2, 8).setValue('отправлено');
+  });
+}
+
+/** 15.02.2027, 9:00: «Старт!» всем ученикам из листа «Кабинеты». Можно запустить и вручную — второй раз никому не напишет. */
+function launchMail() {
+  var sh = kdwSheet_('Кабинеты', CAB_HEADERS), n = sh.getLastRow(); if (n < 2) return;
+  var rows = sh.getRange(2, 1, n - 1, CAB_HEADERS.length).getValues(), wa = [];
+  rows.forEach(function (r, i) {
+    if (r[8]) return;
+    var lang = r[5], L = kdwT_(lang), name = String(r[2]).replace(/^'/, '').split(' ')[0], contact = String(r[3]).replace(/^'/, '');
+    var head = L.h2.replace('{name}', name);
+    if (r[4] === 'email') {
+      if (MailApp.getRemainingDailyQuota() <= 3) return;          // остальные — завтра (запустите launchMail ещё раз)
+      MailApp.sendEmail({to: contact, subject: L.s2 + ' — ' + SHOP_NAME, htmlBody: kdwHtml_(L, head, L.b2, '', lang), name: SHOP_NAME, replyTo: ownerEmail_()});
+      sh.getRange(i + 2, 9).setValue(new Date());
+    } else {
+      var link = kdwWa_(contact, head + ' ' + L.b2 + ' ' + SITE + '?lang=' + lang);
+      sh.getRange(i + 2, 10).setValue(link); sh.getRange(i + 2, 9).setValue('WhatsApp: отправьте сами');
+      wa.push(String(r[2]).replace(/^'/, '') + ' — ' + link);
+    }
+  });
+  if (wa.length) MailApp.sendEmail({to: ownerEmail_(), subject: '🚀 Старт «Моей мастерской»: сообщения в WhatsApp (' + wa.length + ')',
+    body: 'Этим ученикам нужно написать в WhatsApp — нажмите ссылку, сообщение уже готово:\n\n' + wa.join('\n\n')});
+}
+
+/** Лист «Медальоны»: «да» в «Отправлено» стирает адрес (храним его только до отправки). */
+function onMedalEdit(e) {
+  if (!e || !e.range) return;
+  var sh = e.range.getSheet(); if (sh.getName() !== 'Медальоны' || e.range.getColumn() !== 8) return;
+  for (var r = e.range.getRow(); r <= e.range.getLastRow(); r++) {
+    if (r < 2) continue;
+    if (/^(да|yes|x|✓)$/i.test(String(sh.getRange(r, 8).getValue()).trim())) sh.getRange(r, 3, 1, 4).setValues([['стёрто', '', '', '']]);
+  }
+}
+
+/** Запустите один раз после обновления скрипта: листы + расписание (очередь писем каждый день, «Старт!» 15.02.2027 в 9:00). */
+function setupLaunch() {
+  var ss = getSheet_().getParent();
+  kdwSheet_('Кабинеты', CAB_HEADERS); kdwSheet_('Медальоны', MED_HEADERS);
+  var have = ScriptApp.getProjectTriggers().map(function (t) { return t.getHandlerFunction(); });
+  if (have.indexOf('welcomeQueue') < 0) ScriptApp.newTrigger('welcomeQueue').timeBased().everyDays(1).atHour(9).inTimezone('Europe/Helsinki').create();
+  if (have.indexOf('launchMail') < 0) ScriptApp.newTrigger('launchMail').timeBased().at(new Date(LAUNCH_AT)).create();
+  if (have.indexOf('onMedalEdit') < 0) ScriptApp.newTrigger('onMedalEdit').forSpreadsheet(ss).onEdit().create();
+  Logger.log('Готово: листы «Кабинеты» и «Медальоны», письмо «Старт!» запланировано на ' + LAUNCH_AT);
+}
+

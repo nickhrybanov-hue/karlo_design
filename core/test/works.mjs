@@ -16,7 +16,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 function start(n, peers){
   procs[n] = spawn(process.execPath, ["--no-warnings", path.join(here, "..", "node.mjs")], {stdio:["ignore", "ignore", "pipe"],
     env:{...process.env, ...KEYS, NODE_NAME:"core" + n, PORT:String(8810 + n), DATA_DIR:path.join(tmp, "c" + n), PEERS:peers.join(" "),
-      ADMINS:"master@karlo.fi", SYNC_SECONDS:"3600"}});
+      ADMINS:"master@karlo.fi", SYNC_SECONDS:"3600", LAUNCH:"2000-01-01T00:00:00Z"}});
   procs[n].stderr.on("data", d => process.stderr.write(`[core${n}] ${d}`));
 }
 async function google(peers){

@@ -1,0 +1,13 @@
+/* Karlo_design — «My workshop» before the start (kd-launch.js) */
+.kl-plq{display:flex;align-items:center;gap:14px;margin:0 0 clamp(14px,2.4vw,22px);padding:14px 18px;border-radius:18px;border:1px solid rgba(217,164,65,.5);
+  background:linear-gradient(120deg,rgba(217,164,65,.16),rgba(47,163,160,.10));flex-wrap:wrap}
+.kl-ic{width:44px;height:44px;flex:none;border-radius:50%;display:grid;place-items:center;background:var(--gold);color:#15120f;font-size:22px}
+.kl-tx{flex:1 1 240px;min-width:0}
+.kl-tx b{display:block;font:500 clamp(20px,2.6vw,26px)/1.15 var(--fd);color:#f5e2b0}
+.kl-tx p{margin:4px 0 0;font-size:14px;line-height:1.5;color:var(--ww)}
+.kl-n{flex:none;padding:8px 14px;border-radius:999px;border:1px solid var(--gold);color:var(--gold);font:700 13px/1.2 var(--fb);white-space:nowrap}
+html.kd-wait :is(#stSave,#stPick,#stSvg,#stDxf,#stWa,#skmAdd,.skm-add,.sc-add,#scPhotoB,.sc-ready,#kcSend,[data-launch-lock]){opacity:.45;filter:grayscale(.6);cursor:not-allowed}
+.kl-tip{position:fixed;z-index:9999;width:280px;padding:10px 14px;border-radius:12px;background:#15120f;color:#f5e2b0;border:1px solid var(--gold);
+  font:600 13px/1.4 var(--fb);box-shadow:0 10px 30px rgba(0,0,0,.5);opacity:0;transform:translateY(6px);pointer-events:none;transition:opacity .2s,transform .2s}
+.kl-tip.on{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.kl-tip{transition:none}}
