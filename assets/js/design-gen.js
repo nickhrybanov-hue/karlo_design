@@ -78,7 +78,7 @@ const KDSil = (() => {
   function load(){
     if(P) return P;
     P = fetch(url).then(r => r.ok ? r.json() : Promise.reject(new Error("sil " + r.status))).then(j => {
-      list = j.list || [];
+      list = (j.list || []).concat(window.KDSIL_EXTRA || []);       /* + Karlo's own shapes (kd-shapes.js): cathedral, lighthouse, windmill, key, puzzle */
       list.forEach(s => { s.k = []; ["en", "fi", "ru", "uk"].forEach(l => String((s.n || {})[l] || "").split("|").forEach((nm, i) => norm(nm).forEach((w, j) => s.k.push([w, (i ? .92 : 1) * (j ? .85 : 1)]))));   /* «морской котик» is a seal, not a kitten */ });
       return list;
     }).catch(e => { P = null; throw e; });
