@@ -131,7 +131,7 @@ let dlg = null, home = null, made = false, lastMsg = "";
 const SD = l => (window.STUDIO && STUDIO.D && STUDIO.D[l]) || {};
 const kname = (k, l) => /^(box|chest|caddy)$/.test(k) ? tx(k, l) : (SD(l)["k_" + k] || (SD("en")["k_" + k]) || k);
 /* «My workshop» for the children has no AI search (it lives in the master's lab.html): only these, opened straight away */
-const KIDS = ["car", "moto", "house", "box"];
+const KIDS = ["car", "moto", "bike", "plane", "house", "box"];
 const noSearch = () => !document.getElementById("ss");
 const picks = () => noSearch() ? KIDS.filter(k => k === "box" || (window.STM && STM.KINDS[k])) : Object.keys(KN).filter(k => /^(box|chest)$/.test(k) || (window.STM && STM.KINDS[k]));
 
