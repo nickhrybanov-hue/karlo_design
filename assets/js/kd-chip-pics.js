@@ -4,7 +4,7 @@
 (() => {
 "use strict";
 const $$ = (s, r) => [...(r || document).querySelectorAll(s)];
-const FIELDS = ["type", "scene", "style"];
+const FIELDS = ["type", "scene", "style", "shape"];
 let round = 0, tmr = 0;
 const defaults = k => (window.STM && STM.defaults) ? STM.defaults(k) : {};
 async function paint(){
