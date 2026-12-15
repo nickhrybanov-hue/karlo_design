@@ -421,7 +421,7 @@ function twoWheel(o, sp){
   const r = S(sp.r), rf = S(sp.rf || sp.r), R = [S(sp.xr), r];
   const rake = sp.rake * PI / 180, ax = [-Math.sin(rake), Math.cos(rake)], nx = [ax[1], -ax[0]];
   const F = [S(sp.xf), rf], H2 = [F[0] + ax[0] * S(sp.fl), F[1] + ax[1] * S(sp.fl)], H1 = [H2[0] + ax[0] * S(sp.hl), H2[1] + ax[1] * S(sp.hl)];
-  const wt = sp.fat ? 2 * t : t;                        /* wheel thickness */
+  const wl = sp.wl || (sp.fat ? 2 : 1), wt = wl * t;   /* wheel layers (bicycles: 2, a fat bike 3 — pressed together on the square axle strip) and thickness */
   const z1 = wt / 2 + 1, z2 = z1 + t;                  /* frames: z1..z2 each side (the gap lets the steering strip turn) */
   const WALL = 4;                                      /* 4 mm of wood round every hole */
   const zf = Math.max(z2 + .8, wt / 2 + t + .3, t / 2 + WALL + .2), zf2 = zf + t; /* fork legs (their slots in the crowns keep 4 mm from the middle hole) */
@@ -519,7 +519,7 @@ function twoWheel(o, sp){
     }
     const tr = sp.knobby ? 22 : 30;
     for(let i = 0; i < tr; i++){ const q = i * 2 * PI / tr, a = rr - S(sp.knobby ? 2.8 : 1.6); m.push({k:"line", pts:[[Math.cos(q) * a, Math.sin(q) * a], [Math.cos(q) * (rr - S(.5)), Math.sin(q) * (rr - S(.5))]], lw:sp.knobby ? 1.4 : .5}); }
-    for(let l = 0; l < (sp.fat ? 2 : 1); l++) parts.push({name:name + l, outer:circle(0, 0, rr, 56), holes:hs, t, pos:[c[0], c[1], z - wt / 2 + l * t], mat:"wheel", marks:m, move:key});
+    for(let l = 0; l < wl; l++) parts.push({name:name + l, outer:circle(0, 0, rr, 56), holes:hs, t, pos:[c[0], c[1], z - wt / 2 + l * t], mat:"wheel", marks:m, move:key});
   };
   wheel("WR", R, r, 0, "spinR");
   moves.spinR = {origin:[R[0], R[1], 0], axis:"z", spin:true};
@@ -618,8 +618,13 @@ function twoWheel(o, sp){
     parts.push({name:"ST" + i, outer:[[a[0], a[1] + S(1.6)], [a[0] + S(len) * .7, a[1]], [a[0] + S(len), a[1] + S(1)], [a[0] + S(len), a[1] + S(4.6)], [a[0] + S(len) * .6, a[1] + S(6.4)], [a[0] + S(2), a[1] + S(8)], [a[0], a[1] + S(6.4)]],
       holes:[], t, pos:[0, 0, -t / 2], mat:"wood2"});
     const tw = S(wz);
-    parts.push({name:"SS" + i, outer:[...arc(a[0] + tw, a[1] * 0, tw, PI / 2, PI * 1.5, 12).map(([xx, yy]) => [xx, yy]), [a[0] + S(len), -S(2.2)], [a[0] + S(len), S(2.2)]],
-      holes:[], t, pos:[0, a[1] + S(6.4), 0], rot:H, mat:"wood2", marks:[{k:"line", pts:[[a[0] + S(3), 0], [a[0] + S(len) - S(3), 0]], lw:.5}]});
+    const ssOut = [...arc(a[0] + tw, a[1] * 0, tw, PI / 2, PI * 1.5, 12).map(([xx, yy]) => [xx, yy]), [a[0] + S(len), -S(2.2)], [a[0] + S(len), S(2.2)]];
+    /* a cushion on top (sp.cushion): a smaller copy pressed on the seat, two toothpicks where both have 4 mm of wood round them */
+    const TH = M.TOOTHPICK_HOLE, cush = sp.cushion && tw >= 4 + TH / 2 + 1.5;
+    const tps = cush ? [a[0] + tw, a[0] + tw + Math.min(S(len) * .35, tw * 1.6)].map(x => circle(x, 0, TH / 2, 12)) : [];
+    parts.push({name:"SS" + i, outer:ssOut, holes:tps.slice(), t, pos:[0, a[1] + S(6.4), 0], rot:H, mat:"wood2", marks:cush ? [] : [{k:"line", pts:[[a[0] + S(3), 0], [a[0] + S(len) - S(3), 0]], lw:.5}]});
+    if(cush){ const c1 = tw - 1.4, cOut = [...arc(a[0] + tw, 0, c1, PI / 2, PI * 1.5, 12), [a[0] + S(len) * .72, -Math.max(S(1.6), c1 * .45)], [a[0] + S(len) * .72, Math.max(S(1.6), c1 * .45)]];
+      parts.push({name:"SC" + i, outer:cOut, holes:tps.slice(), t, pos:[0, a[1] + S(6.4) + t, 0], rot:H, mat:"wood", marks:[{k:"line", pts:[[a[0] + S(3), 0], [a[0] + S(len) * .66, 0]], lw:.5}], layer:true}); }
   });
   Bs.forEach((B, i) => {
     const key = "crank" + i, cl = S(sp.crank || 15), rg = gearR(S(sp.ring || 10));
@@ -858,7 +863,9 @@ const BIKES = {
 };
 /* the trike's rear wheel between the frames is replaced by the two outside ones */
 function bike(o){
-  const M = BIKES[o.type] || BIKES.city, m = twoWheel(o, M);
+  /* volume (owner: «велосипед слишком плоский»): every wheel is two plies (a fat bike three) pressed together on the square
+     axle strip, so tyres are chunky and the frames stand wider apart; the saddle gets a cushion on toothpicks */
+  const B0 = BIKES[o.type] || BIKES.city, M = Object.assign({}, B0, {wl:B0.fat ? 3 : 2, cushion:true}), m = twoWheel(o, M);
   if(o.type === "trike") m.parts = m.parts.filter(p => !/^WR/.test(p.name));
   if(o.type === "trike") m.size.d = Math.max(m.size.d, 2 * 24 * o.L / 200 + 8);
   return m;

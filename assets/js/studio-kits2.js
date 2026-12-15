@@ -504,6 +504,55 @@ function kitPlane(o){
     fus = D(fus, U(circle(px, py, holeT(t), 20), rect(-50, py - (t + .3) / 2, px + 50, t + .3)));
     moves.elev = {origin:[px, py, 0], axis:"z", open:.3};
   }
+  /* VOLUME (owner: «самолёт слишком плоский, должен быть объёмный»): the body is LAYERED — the keel (with every slot and
+     mechanism) in the middle, on each side layers pressed face to face on toothpicks (owner's method), each one an inward offset
+     of the one before, so the body comes out thick and rounded. The layers keep clear of what turns or hangs at the keel
+     (tail with the elevator, nose propeller, rotor mast, wheels beside the keel); the wings and the stub go through them too. */
+  const layers = [];
+  {
+    const TH = STM.mech.TOOTHPICK_HOLE, body0 = main(fus).outer, B0 = bb(body0), len = B0.x1 - B0.x0;
+    const slots = [...wings.map(w => ({x0:w.x0, x1:w.x1, y:w.y})), ...(stub ? [{x0:sp.stub.x0 * s - 4, x1:sp.stub.x1 * s + 4, y:stub.y}] : [])];
+    const keep = [];     /* what the layers must leave free */
+    if(sp.stab) keep.push(rect(-1e3, -1e3, Math.max(sp.stab.x1, sp.stab.px) * s + 6 + 1e3, 2e3));
+    if(sp.prop) keep.push(rect(sp.prop.x * s - 22, -1e3, 1e3, 2e3));
+    if(sp.heli){ const mx = sp.heli.mx * s, yr = sp.heli.yr * s; keep.push(rect(mx - 24, yr - 2 * t - 8, 46, 1e3)); const [xt, yt] = z.p(sp.heli.tail); keep.push(circle(xt, yt, 15, 24)); }
+    const wheelKeep = (x, r) => keep.push(circle(x, r, r + 3.5, 28));     /* the wheel turns beside the keel; its leg is the keel's own */
+    if(sp.nose) wheelKeep(sp.nose.x * s, Math.max(7.5, sp.nose.r * s));
+    if(g && g.type === "center") wheelKeep(g.x * s, Math.max(8, g.r * s));
+    fholes.forEach(h => { const b = bb(h); if(!slots.some(q => Math.abs(b.x0 + .2 - q.x0) < 1 && Math.abs(b.y0 + .1 - q.y) < 1)) keep.push(rect(b.x0 - 5, b.y0 - 5, b.x1 - b.x0 + 10, b.y1 - b.y0 + 10)); });
+    /* the body proper: no fin above the tail, no gear legs below */
+    const hh = (() => { let m = 0; for(let f = .3; f <= .7; f += .1){ const x = B0.x0 + len * f, ys = []; for(let i = 0; i < body0.length; i++){ const [x0, y0] = body0[i], [x1, y1] = body0[(i + 1) % body0.length]; if((x0 <= x) !== (x1 <= x)) ys.push(y0 + (x - x0) / (x1 - x0) * (y1 - y0)); }
+      ys.sort((p, q) => p - q); for(let i = 0; i + 1 < ys.length; i += 2) m = Math.max(m, ys[i + 1] - ys[i]); } return m / 2; })();
+    const n = hh >= 18 ? 3 : hh >= 12 ? 2 : hh >= 8 ? 1 : 0;
+    let prev = null;
+    for(let k = 1; k <= n; k++){
+      /* a round section: layer k sits k·t off the middle, its edge comes in like a circle of the body's half-height (+ a small step) */
+      const q0 = k / (n + .7), inset = hh * (1 - Math.sqrt(1 - q0 * q0)) + k * 1.4;
+      let L = D([body0], band(body0, inset), ...keep);
+      const areaOf = g => !ok(g) ? 0 : toMP(g).reduce((a, pl) => a + Math.abs(area(openR(pl[0]))), 0);
+      slots.forEach(q => { const sr = rect(q.x0 - .5, q.y - .5, q.x1 - q.x0 + 1, t + 1);
+        if(areaOf(I(L, sr)) > 4) L = U(L, I(rect(q.x0 - 4, q.y - 4, q.x1 - q.x0 + 8, t + 8), U([body0], rect(q.x0 - 4.5, q.y - 4.5, q.x1 - q.x0 + 9, t + 9)))); });
+      if(prev) L = I(L, [prev]);
+      if(k === 1 && sp.pods) L = D(U(L, ...sp.pods(z)), ...keep);     /* the jet's engine pods become part of the first layer */
+      if(!ok(L)) break;
+      const m = main(L); if(!m.outer || Math.abs(area(m.outer)) < 400) break;
+      const hl = slots.filter(q => areaOf(I([m.outer], rect(q.x0 - .2, q.y - .1, q.x1 - q.x0 + .4, t + .2))) > 1).map(q => rect(q.x0 - .2, q.y - .1, q.x1 - q.x0 + .4, t + .2));
+      layers.push({k, outer:m.outer, holes:hl}); prev = m.outer;
+    }
+    /* toothpicks: 2–3 spots in solid wood of the smallest layer (and so of all of them), ≥ 4 mm from every edge and slot */
+    if(layers.length){
+      const top = layers[layers.length - 1], probe = {outer:top.outer, holes:[...top.holes, ...fholes]}, b = bb(top.outer), pts = [];
+      for(const f of [.2, .5, .8, .35, .65, .12, .9, .28, .58, .72, .42]){
+        const x = b.x0 + (b.x1 - b.x0) * f; let best = null;
+        for(let y = b.y0; y <= b.y1; y += .5) if(inside([x, y], probe, 4 + TH / 2) && (!best || Math.abs(y - (b.y0 + b.y1) / 2) < Math.abs(best - (b.y0 + b.y1) / 2))) best = y;
+        if(best != null && pts.every(p => Math.hypot(p[0] - x, p[1] - best) > 12)) pts.push([x, best]);
+        if(pts.length >= 3) break;
+      }
+      const tp = pts.map(([x, y]) => circle(x, y, TH / 2, 12));
+      fholes.push(...tp);
+      layers.forEach(Lr => { Lr.holes.push(...tp); [[t / 2 + (Lr.k - 1) * t, "r"], [-t / 2 - Lr.k * t, "l"]].forEach(([zp, sd]) => parts.push({name:"LY" + Lr.k + sd, outer:Lr.outer, holes:Lr.holes.slice(), t, pos:[0, 0, zp], mat:Lr.k % 2 ? "wood2" : "wood", marks:[], layer:true})); });
+    }
+  }
   /* engraving on the fuselage: windows, panels, the name */
   const fm = main(fus), fpart = {name:"FU", outer:fm.outer, holes:[...fm.holes, ...fholes], t, pos:[0, 0, -t / 2], mat:"wood", marks:fmarks};
   const box = bb(fm.outer), lk = sp.look;
@@ -527,10 +576,23 @@ function kitPlane(o){
     if(lk === "bi" || lk === "mono" || lk === "sea" || lk === "glider") for(let q = 8 * s; q < zc * 1.5; q += 7 * s) [1, -1].forEach(sg => w.part.marks.push({k:"line", pts:[[w.x0 + 2, sg * q], [w.x1 - 2, sg * q]], lw:.4}));
     if(lk === "stunt") for(let q = 6 * s; q < zc * 1.5; q += 6 * s) [1, -1].forEach(sg => w.part.marks.push({k:"line", pts:[[w.x0 + 2, sg * q], [w.x1 - 2, sg * q]], lw:1.2}));
   });
-  if(sp.pods){ const pod = outerOf(U(...sp.pods(z))); [[t / 2, "r"], [-t / 2 - t, "l"]].forEach(([zp, sd]) => parts.push({name:"PD" + sd, outer:pod, holes:[], t, pos:[0, 0, zp], mat:"wood2", marks:[{k:"circle", x:42 * s - 4, y:38.5 * s, r:4 * s, lw:.6}]})); }
+  if(sp.pods && !layers.length){ const pod = outerOf(U(...sp.pods(z))); [[t / 2, "r"], [-t / 2 - t, "l"]].forEach(([zp, sd]) => parts.push({name:"PD" + sd, outer:pod, holes:[], t, pos:[0, 0, zp], mat:"wood2", marks:[{k:"circle", x:42 * s - 4, y:38.5 * s, r:4 * s, lw:.6}]})); }
   const txt = o.text || "";
   if(txt){ const [x, y] = z.p(sp.tx); fpart.engrave = {text:txt, x, y, size:Math.min(textSize(txt, 30 * s, 8), 8)}; }
   parts.unshift(fpart);
+  /* a layered body: the engraving the keel would hide (windows, panels) goes on the outside layers, where it is seen */
+  if(layers.length){
+    const ptsOf = m => m.pts || m.rings && m.rings[0] || (m.k === "rect" ? [[m.x, m.y], [m.x + m.w, m.y + m.h]] : [[m.x, m.y]]);
+    /* each mark goes to the outermost layer that holds all of it (both sides) */
+    fpart.marks = fpart.marks.filter(m => {
+      for(let k = layers[layers.length - 1].k; k >= 1; k--){
+        const outs = parts.filter(p => p.layer && p.name.startsWith("LY" + k));
+        if(outs.length && ptsOf(m).every(p => inside(p, outs[0], .8))){ outs.forEach(p => p.marks.push(Object.assign({}, m))); return false; }
+      }
+      return true;
+    });
+    if(sp.pods) parts.filter(p => p.layer && p.name.startsWith("LY1")).forEach(p => p.marks.push({k:"circle", x:42 * s - 4, y:38.5 * s, r:4 * s, lw:.6}));
+  }
   let spanW = 0; parts.forEach(p => { if(p.rot === H) spanW = Math.max(spanW, ...p.outer.map(q => Math.abs(q[1]))); });
   return {parts, extras:[], moves, light:null, size:{w:box.x1 - box.x0, h:box.y1 + (sp.heli ? 20 : 0), d:2 * spanW}, cam:{}};
 }
