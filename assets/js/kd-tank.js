@@ -269,6 +269,27 @@ function gearOutline(cx, cy, r, n){ const p = []; for(let i = 0; i < n * 4; i++)
 function discInPoly(P, q, m){ return q.every(p => discIn(P, p[0], p[1], m)); }
 
 STM.KINDS.tank = {type:Object.keys(TANKS), L:[180, 260, 200, 10]};
+
+/* the ten tanks in the lab's design search («танк» → ten versions; design-variants.js KDV) */
+const reg = () => {
+  const V = window.KDV; if(!V || reg.done) return; reg.done = true;
+  const d = (l, k) => ((root.STUDIO_DICT || {})[l] || {})[k] || DICT[l][k] || DICT.en[k] || k;
+  const PL = l => ({en:"plywood 3 mm, no glue, the turret turns", fi:"vaneri 3 mm, ei liimaa, torni kääntyy", ru:"фанера 3 мм, без клея, башня поворачивается", uk:"фанера 3 мм, без клею, башта повертається"})[l];
+  V.add("tank", (I, r, page) => {
+    const types = Object.keys(TANKS), sizes = [200, 220, 180, 240];
+    const L = page ? V.shuffle(types, r) : types, out = [];
+    L.forEach(ty => {
+      const params = Object.assign(STM.defaults("tank"), {type:ty, L:sizes[(page || 0) % sizes.length]}); let m = null;
+      try{ m = STM.build("tank", Object.assign({}, params, {lang:"en"})); }catch(e){ m = null; }
+      if(!m || !m.parts.length) return;
+      const sz = [m.size.w, m.size.d, m.size.h].map(Math.round);
+      out.push({go:"kit", kind:"tank", params, key:"kit:tank:" + ty + params.L, name:V.each(l => d(l, "ty_" + ty) + " · " + d(l, "k_tank")),
+        specs:[V.each(l => ({en:`${m.parts.length} parts`, fi:`${m.parts.length} osaa`, ru:`деталей: ${m.parts.length}`, uk:`деталей: ${m.parts.length}`})[l]), V.each(l => `${sz.join("×")} ${V.MM(l)}`), V.each(PL)]});
+    });
+    return out;
+  });
+};
+reg(); document.addEventListener("DOMContentLoaded", reg);
 root.STK = Object.assign(root.STK || {}, {tank});
 
 const DICT = {
