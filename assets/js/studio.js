@@ -319,29 +319,37 @@ for(const k in KINDS) if(KINDS[k].ply) KINDS[k].ply = ["3"];
 /* a field label can be kind-specific: o_<kind>_<field> (the house «style» is not the tree «ornaments») */
 const kLab = (tr, k) => { const key = "o_" + kindNow + "_" + k, v = tr(key); return v && v !== key ? v : tr("o_" + k); };
 const OPT = Object.assign({scene:"sc_", wood:"wd_", wheel:"wd_", light:"lt_", type:"ty_", wheels:"wh_", rims:"rm_", style:"sy_", ply:"pl_"}, window.STUDIO_OPT || {});   /* + chip prefixes of kits from other scripts (design-gen.js) */
+/* the sliders (size and the other numbers) sit right under the 3D view: the child sees the model change while dragging (owner, Dec 15) */
+const SZ = (() => { let b = $("#stSz"); if(!b){ b = document.createElement("div"); b.id = "stSz"; b.className = "st-ctl st-sz"; const st = $("#stStage"); if(st) st.after(b); } return b; })();
+const LIVE = k => ((STM.LIVE || {})[kindNow] || {})[k];   /* a slider that only turns a part in the 3D (no rebuild) */
+function liveAll(){ const L = (STM.LIVE || {})[kindNow]; if(!L || !window.ST3D || !ST3D.aim) return; for(const f in L) if(P[f] !== undefined) ST3D.aim(L[f], (+P[f] || 0) * Math.PI / 180); }
 function controls(){
   const K = KINDS[kindNow], box = $("#stCtl");
+  SZ.innerHTML = Object.keys(K).filter(k => typeof K[k][0] === "number").map(k => {
+    const v = K[k], step = v[3] || 1, L = k === sizeKey(kindNow) ? limits(kindNow, P) : null;   /* the size slider is drawn with the same range the note shows */
+    return `<label class="st-f st-r" data-f="${k}"><span>${esc(L ? t("o_size") : kLab(t, k))} <output>${P[k]}</output></span><input type="range" name="${k}" min="${L ? L.lo : v[0]}" max="${L ? L.hi : v[1]}" step="${step}" value="${P[k]}"></label>`;
+  }).join("");
+  SZ.hidden = !SZ.innerHTML;
   box.innerHTML = Object.keys(K).map(k => {
     const v = K[k];
-    if(typeof v[0] !== "number" && v.length < 2) return "";   /* nothing to choose */
-    if(typeof v[0] === "number"){
-      const step = v[3] || 1, L = k === sizeKey(kindNow) ? limits(kindNow, P) : null;   /* the size slider is drawn with the same range the note shows */
-      return `<label class="st-f st-r" data-f="${k}"><span>${esc(t(L ? "o_size" : "o_" + k))} <output>${P[k]}</output></span><input type="range" name="${k}" min="${L ? L.lo : v[0]}" max="${L ? L.hi : v[1]}" step="${step}" value="${P[k]}"></label>`;
-    }
+    if(typeof v[0] === "number") return "";   /* under the 3D view */
+    if(v.length < 2) return "";   /* nothing to choose */
     return `<fieldset class="st-f" data-f="${k}"><legend>${esc(kLab(t, k))}</legend><div class="st-chips">${v.map(o => `<label><input type="radio" name="${k}" value="${o}"${P[k] === o ? " checked" : ""}><span>${esc(t(OPT[k] + o))}</span></label>`).join("")}</div></fieldset>`;
   }).join("") + `<label class="st-f"><span>${esc(t("o_text"))} <output id="stTc">${P.text.length}/12</output></span><input type="text" name="text" maxlength="12" autocomplete="off" spellcheck="false" placeholder="${esc(t("o_text_ph"))}" value="${esc(P.text)}"><p class="note kc-tinfo" id="stTn" aria-live="polite"></p></label>`;
   $("#stLight").hidden = !K.light;
   fieldsFor();
 }
 /* the fire truck is a box on tabs: the glued-layer settings of the other cars do not apply to it */
-function fieldsFor(){ $$("[data-f]", $("#stCtl")).forEach(f => { f.hidden = kindNow === "car" && P.type === "fire" && (f.dataset.f === "layers" || f.dataset.f === "wheels"); }); }
-$("#stCtl").addEventListener("input", e => {
+function fieldsFor(){ $$("[data-f]", $("#stCtl")).concat($$("[data-f]", SZ)).forEach(f => { f.hidden = kindNow === "car" && P.type === "fire" && (f.dataset.f === "layers" || f.dataset.f === "wheels"); }); }
+function onField(e){
   const el = e.target; if(!el.name) return;
+  if(el.type === "range" && LIVE(el.name)){ P[el.name] = +el.value; const o = el.parentElement.querySelector("output"); if(o) o.textContent = el.value; liveAll(); return; }
   if(el.name === "text"){ P.text = KD.engraveText(el, $("#stTn")).slice(0, 12); $("#stTc").textContent = P.text.length + "/12"; }
   else if(el.type === "range"){ P[el.name] = +el.value; const o = el.parentElement.querySelector("output"); if(o) o.textContent = el.value; }
   else if(el.type === "radio" && el.checked){ P[el.name] = el.value; fieldsFor(); if(el.name === "type" || el.name === "scene" || el.name === "style") fitOne(); applyLim(); }
   schedule();
-});
+}
+$("#stCtl").addEventListener("input", onField); SZ.addEventListener("input", onField);
 $$(".st-tab[data-k]").forEach(b => b.addEventListener("click", () => pick(b.dataset.k)));
 $(".st-tabs").addEventListener("keydown", e => {
   const m = {ArrowRight:1, ArrowLeft:-1}[e.key]; if(!m) return;
@@ -496,7 +504,8 @@ function woodOk(m){
 }
 function limits(kind, p){
   const sk = sizeKey(kind); if(!sk) return null;
-  const key = kind + JSON.stringify(Object.assign({}, p, {text:"", [sk]:0}));
+  /* fields in STM.LIMFREE[kind] never change which part is the biggest / smallest: they do not recompute the range */
+  const key = kind + JSON.stringify(Object.assign({}, p, {text:"", [sk]:0}, ...Object.keys((STM.LIVE || {})[kind] || {}).concat((STM.LIMFREE || {})[kind] || []).map(f => ({[f]:0}))));
   if(limCache[key]) return limCache[key];
   const LIM = Math.min(SHEET_W, SHEET_H) - 2 * GAP, step = KINDS[kind][sk][3] || 10;
   const at = v => partDims(kind, Object.assign({}, p, {[sk]:v}));
@@ -526,13 +535,13 @@ function fitOne(){
   const L = limits(kindNow, P); if(!L) return;
   const d = STM.defaults(kindNow)[L.sk];
   P[L.sk] = L.one !== null ? Math.min(d, L.one) : L.lo;
-  const el = $(`#stCtl input[name="${L.sk}"]`); if(el){ el.value = P[L.sk]; const o = el.parentElement.querySelector("output"); if(o) o.textContent = P[L.sk]; }
+  const el = $(`#stSz input[name="${L.sk}"]`); if(el){ el.value = P[L.sk]; const o = el.parentElement.querySelector("output"); if(o) o.textContent = P[L.sk]; }
 }
 /* the size slider follows the limits of the model chosen now */
 function applyLim(){
   const L = limits(kindNow, P); if(!L) return null;
   P[L.sk] = Math.max(L.lo, Math.min(L.hi, P[L.sk]));
-  const el = $(`#stCtl input[name="${L.sk}"]`);
+  const el = $(`#stSz input[name="${L.sk}"]`);
   if(el){ el.setAttribute("min", L.lo); el.setAttribute("max", L.hi); el.value = P[L.sk]; const o = el.parentElement.querySelector("output"); if(o) o.textContent = P[L.sk]; }
   return L;
 }
@@ -548,7 +557,7 @@ function build(){
   $("#stPrice").innerHTML = `<span>${esc(fill(t("pr_class"), {c:PRICE_CLASS}))}</span>` + (c.k ? `<span class="warn">${esc(fill(t("pr_extra"), {k:c.k, p:money(PRICE_SHEET), x:money(c.extra)}))}</span>` : `<span>${esc(t("pr_one"))}</span>`)
     + `<b>${esc(fill(t("pr_total"), {t:money(c.total)}))}</b>`;
   document.dispatchEvent(new CustomEvent("st:model"));
-  if(window.ST3D) ST3D.show(model, {wood:P.wood, wheel:P.wheel, alt:fill(t("gl_alt"), {k:t("k_" + kindNow)}), tap:t("tap")});
+  if(window.ST3D){ ST3D.show(model, {wood:P.wood, wheel:P.wheel, alt:fill(t("gl_alt"), {k:t("k_" + kindNow)}), tap:t("tap")}); liveAll(); }
   openBtn();
 }
 document.addEventListener("st3d:ready", () => { $("#stStage").classList.add("ready"); build(); });

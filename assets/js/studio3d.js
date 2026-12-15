@@ -296,6 +296,8 @@ window.ST3D = {
   /* open or close every moving part at once (doors, hatch, ladder); wheels keep their own state */
   openAll(on){ for(const k in pivots) if(!pivots[k].spin) pivots[k].on = on; wake(); },
   toggle,
+  /* turn a moving part to an angle (a «live» slider, e.g. the tank turret); 0 = home position */
+  aim(key, a){ const p = pivots[key]; if(!p || p.spin) return; p.open = a; p.on = true; if(hint) hint.classList.add("gone"); wake(); },
   get moving(){ return Object.keys(pivots).length > 0; },
   /* a small picture of the current view for «My works» */
   snap(w){

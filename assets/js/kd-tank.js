@@ -60,8 +60,15 @@ const TANKS = {
 };
 
 function tank(o){
-  const sp = TANKS[o.type] || TANKS.medium, t = +o.ply || 3, s = (+o.L || 200) / 200, S = v => v * s, E = Math.max(t, WOOD);
-  const tp = sp.tur;
+  const t = +o.ply || 3, s = (+o.L || 200) / 200, S = v => v * s, E = Math.max(t, WOOD);
+  /* the child's own settings on top of the model: gun length, hull width, turret height (%), road wheels, one or two guns,
+     muzzle brake, cupola, storage boxes, track skirts («auto» = as the model has it) */
+  const base = TANKS[o.type] || TANKS.medium, pc = (v, d) => (isFinite(+v) && +v > 0 ? +v : d) / 100, yes = (v, d) => v === "on" ? true : v === "off" ? false : !!d;
+  const sp = Object.assign({}, base, {W:base.W * pc(o.wid, 100), n:/^[4-7]$/.test(o.rw) ? +o.rw : base.n, boxes:yes(o.boxes, base.boxes), skirt:yes(o.skirt, base.skirt)});
+  const tp = Object.assign({}, base.tur, {gun:base.tur.gun * pc(o.gun, 100), h:base.tur.h * pc(o.tur, 100), brake:yes(o.brake, base.tur.brake), cup:yes(o.cup, base.tur.cup)});
+  if(o.guns === "1") tp.twin = 0;
+  if(o.guns === "2" && !tp.twin){ tp.twin = 11; tp.w = Math.max(tp.w, 54); }
+  sp.tur = tp;
 
   /* ---------- HULL (the car body engine) ---------- */
   /* heights never shrink below what the tracks, wheels and the turret pivot need (base units: real mm / s) */
@@ -87,7 +94,7 @@ function tank(o){
   const yDeck = S(deck) - E;   /* the deck plate's top */
 
   /* ---------- TRACKS ---------- */
-  const TW = S(sp.TW), h = Math.min(S(deck) - E - t - WOOD - t, S(deck) - 14), x0 = -S(4), x1 = Lf + S(6);
+  const TW = Math.max(S(sp.TW), 20), h = Math.min(S(deck) - E - t - WOOD - t, S(deck) - 14), x0 = -S(4), x1 = Lf + S(6);
   const Q = [[x0, h * .42], [x0 + S(13), h], [x1 - S(13), h], [x1, h * .55], [x1 - S(18), 0], [x0 + S(18), 0]];
   const zI = hw, zO = hw + TW - t, zc = hw + TW / 2, vh = TW / 2 - t;
   const tiHoles = [], toHoles = [], rightParts = [];
@@ -110,13 +117,14 @@ function tank(o){
   });
   /* the room inside the track, the road wheels along its bottom, a sprocket at the front and an idler at the rear */
   const room = M.erode(Q, E + t + .6) || Q, AW = 4, capR = Math.hypot(AW, t) / 2 + WOOD + .2;
-  let rw = Math.max(capR + 1.5, (h - 2 * (E + t) - 1.4) / 2), xs = [];
-  for(let tries = 0; tries < 30; tries++){
+  const rw0 = Math.max(capR + 1.5, (h - 2 * (E + t) - 1.4) / 2);
+  let rw = rw0, xs = [], nW = sp.n;   /* too many wheels for this length: as many as really fit */
+  for(let tries = 0; tries < 200; tries++){
     const y = E + t + .9 + rw; let xa = null, xb = null;
     for(let x = x0; x < x1; x += .25) if(discIn(room, x, y, rw, .1)){ xa = x; break; }
     for(let x = x1; x > x0; x -= .25) if(discIn(room, x, y, rw, .1)){ xb = x; break; }
-    if(xa !== null && xb !== null && (xb - xa) / Math.max(1, sp.n - 1) >= 2 * rw + 1.2){ xs = Array.from({length:sp.n}, (_, i) => xa + (xb - xa) * i / Math.max(1, sp.n - 1)); break; }
-    rw -= .5; if(rw < capR + .5) break;
+    if(xa !== null && xb !== null && (xb - xa) / Math.max(1, nW - 1) >= 2 * rw + 1.2){ xs = Array.from({length:nW}, (_, i) => xa + (xb - xa) * i / Math.max(1, nW - 1)); break; }
+    rw -= .5; if(rw < Math.max(capR + .5, rw0 * .62)){ if(nW <= 3) break; nW--; rw = rw0; }
   }
   const wy = E + t + .9 + rw, wheels = xs.map(x => ({x, y:wy, r:rw, kind:"road"}));
   /* sprocket and idler: the biggest disc that fits the front / rear corner of the room, clear of the road wheels */
@@ -218,7 +226,8 @@ function tank(o){
   [0, 1, 2].forEach(k => pv("PV" + (k + 1), ringR, yRing + k * t, k === 0 ? [{k:"circle", x:xT, y:0, r:ringR - 1.5, lw:.5}] : []));
   const yTop = ty + yFt + t;
   parts.push({name:"PVs", outer:rect(xT - 3, yRet, 6, yTop - yRet), holes:[], t, pos:[0, 0, -t / 2], mat:"wood2", move:"tur", sharp:true});
-  moves.tur = {origin:[xT, 0, 0], axis:"y", open:.85};
+  const aim = +o.aim || 0;   /* «turn the turret» slider (degrees, live in the 3D: STM.LIVE) */
+  moves.tur = {origin:[xT, 0, 0], axis:"y", open:aim ? aim * PI / 180 : .85};
 
   /* roof extras: cupola (3 discs on toothpicks), periscope (a plate with a tab in a roof slot) */
   const roof = tur.parts.find(p => p.name === "TP1"), yRoof = ty + S(Ht) - E;
@@ -237,7 +246,7 @@ function tank(o){
   }
 
   /* ---------- GUN: two strips cross-halved, discs on it ---------- */
-  const xr = tx + S(wallX) - 1, xf = tx + S(lt) + S(tp.gun), Lg = xf - xr, half = Lg / 2, yG = ty + S(gunY);
+  const xr = tx + S(wallX) - 1, xf = Math.min(tx + S(lt) + S(tp.gun), xr + 288), Lg = xf - xr, half = Lg / 2, yG = ty + S(gunY);
   gz.forEach((z, i) => {
     const id = gz.length > 1 ? "G" + (i + 1) : "G";
     parts.push({name:id + "v", outer:M.cut(rect(xr, yG - g, Lg, 2 * g), rect(xr - 1, yG - t / 2, half + 1, t)), holes:[], t, pos:[0, 0, z - t / 2], mat:"wood2", move:"tur", sharp:true,
@@ -268,7 +277,13 @@ function gearOutline(cx, cy, r, n){ const p = []; for(let i = 0; i < n * 4; i++)
 /* every corner of a small polygon at least m inside a polygon */
 function discInPoly(P, q, m){ return q.every(p => discIn(P, p[0], p[1], m)); }
 
-STM.KINDS.tank = {type:Object.keys(TANKS), L:[180, 260, 200, 10]};
+STM.KINDS.tank = {type:Object.keys(TANKS), L:[180, 260, 200, 10], gun:[50, 150, 100, 5], wid:[85, 125, 100, 5], tur:[80, 130, 100, 5], aim:[-120, 120, 0, 5],
+  rw:["auto", "4", "5", "6", "7"], guns:["auto", "1", "2"], brake:["auto", "on", "off"], cup:["auto", "on", "off"], boxes:["auto", "on", "off"], skirt:["auto", "on", "off"]};
+/* sliders that only move a part in the 3D view (no new parts): field → move key, degrees about the move's axis */
+STM.LIVE = Object.assign(STM.LIVE || {}, {tank:{aim:"tur"}});
+/* settings that do not move the size range (the gun strips are capped to the sheet): the studio keeps its range while dragging them */
+STM.LIMFREE = Object.assign(STM.LIMFREE || {}, {tank:["gun", "wid", "tur", "rw", "guns", "brake", "cup", "boxes", "skirt"]});
+root.STUDIO_OPT = Object.assign(root.STUDIO_OPT || {}, {rw:"trw_", guns:"tgn_", brake:"tyn_", cup:"tyn_", boxes:"tyn_", skirt:"tyn_"});
 
 /* the ten tanks in the lab's design search («танк» → ten versions; design-variants.js KDV) */
 const reg = () => {
@@ -293,13 +308,17 @@ reg(); document.addEventListener("DOMContentLoaded", reg);
 root.STK = Object.assign(root.STK || {}, {tank});
 
 const DICT = {
-  en:{k_tank:"Tank", k_tank_d:"Hull and turret on tabs, the turret turns, tracks on frames", o_tank_type:"Model",
+  en:{o_gun:"Gun length, %", o_wid:"Tank width, %", o_tur:"Turret height, %", o_aim:"Turn the turret, °", o_rw:"Road wheels", o_guns:"Guns", o_brake:"Muzzle brake", o_cup:"Commander's cupola", o_boxes:"Boxes on the fenders", o_skirt:"Track skirts", trw_auto:"As the model", trw_4:"4", trw_5:"5", trw_6:"6", trw_7:"7", tgn_auto:"As the model", tgn_1:"One", tgn_2:"Two", tyn_auto:"As the model", tyn_on:"Yes", tyn_off:"No",
+    k_tank:"Tank", k_tank_d:"Hull and turret on tabs, the turret turns, tracks on frames", o_tank_type:"Model",
     ty_medium:"Medium", ty_heavy:"Heavy", ty_light:"Light", ty_classic:"Classic", ty_modern:"Modern", ty_destroyer:"Tank destroyer", ty_antiair:"Anti-aircraft", ty_rocket:"Rocket", ty_recon:"Recon", ty_cartoon:"Cartoon"},
-  fi:{k_tank:"Panssarivaunu", k_tank_d:"Runko ja torni tapeilla, torni kääntyy, telat kehyksillä", o_tank_type:"Malli",
+  fi:{o_gun:"Tykin pituus, %", o_wid:"Vaunun leveys, %", o_tur:"Tornin korkeus, %", o_aim:"Käännä tornia, °", o_rw:"Kantopyörät", o_guns:"Tykit", o_brake:"Suujarru", o_cup:"Johtajan kupoli", o_boxes:"Laatikot lokasuojilla", o_skirt:"Telojen suojalevyt", trw_auto:"Kuten mallissa", trw_4:"4", trw_5:"5", trw_6:"6", trw_7:"7", tgn_auto:"Kuten mallissa", tgn_1:"Yksi", tgn_2:"Kaksi", tyn_auto:"Kuten mallissa", tyn_on:"Kyllä", tyn_off:"Ei",
+    k_tank:"Panssarivaunu", k_tank_d:"Runko ja torni tapeilla, torni kääntyy, telat kehyksillä", o_tank_type:"Malli",
     ty_medium:"Keskiraskas", ty_heavy:"Raskas", ty_light:"Kevyt", ty_classic:"Klassinen", ty_modern:"Moderni", ty_destroyer:"Rynnäkkötykki", ty_antiair:"Ilmatorjunta", ty_rocket:"Raketti", ty_recon:"Tiedustelu", ty_cartoon:"Piirretty"},
-  ru:{k_tank:"Танк", k_tank_d:"Корпус и башня на шипах, башня поворачивается, гусеницы на рамах", o_tank_type:"Модель",
+  ru:{o_gun:"Длина пушки, %", o_wid:"Ширина танка, %", o_tur:"Высота башни, %", o_aim:"Поверни башню, °", o_rw:"Катки", o_guns:"Пушки", o_brake:"Дульный тормоз", o_cup:"Командирская башенка", o_boxes:"Ящики на крыльях", o_skirt:"Экраны на гусеницах", trw_auto:"Как у модели", trw_4:"4", trw_5:"5", trw_6:"6", trw_7:"7", tgn_auto:"Как у модели", tgn_1:"Одна", tgn_2:"Две", tyn_auto:"Как у модели", tyn_on:"Есть", tyn_off:"Нет",
+    k_tank:"Танк", k_tank_d:"Корпус и башня на шипах, башня поворачивается, гусеницы на рамах", o_tank_type:"Модель",
     ty_medium:"Средний", ty_heavy:"Тяжёлый", ty_light:"Лёгкий", ty_classic:"Классический", ty_modern:"Современный", ty_destroyer:"Истребитель танков", ty_antiair:"Зенитный", ty_rocket:"Ракетный", ty_recon:"Разведчик", ty_cartoon:"Мультяшный"},
-  uk:{k_tank:"Танк", k_tank_d:"Корпус і башта на шипах, башта повертається, гусениці на рамах", o_tank_type:"Модель",
+  uk:{o_gun:"Довжина гармати, %", o_wid:"Ширина танка, %", o_tur:"Висота башти, %", o_aim:"Поверни башту, °", o_rw:"Котки", o_guns:"Гармати", o_brake:"Дульне гальмо", o_cup:"Командирська башточка", o_boxes:"Ящики на крилах", o_skirt:"Екрани на гусеницях", trw_auto:"Як у моделі", trw_4:"4", trw_5:"5", trw_6:"6", trw_7:"7", tgn_auto:"Як у моделі", tgn_1:"Одна", tgn_2:"Дві", tyn_auto:"Як у моделі", tyn_on:"Є", tyn_off:"Немає",
+    k_tank:"Танк", k_tank_d:"Корпус і башта на шипах, башта повертається, гусениці на рамах", o_tank_type:"Модель",
     ty_medium:"Середній", ty_heavy:"Важкий", ty_light:"Легкий", ty_classic:"Класичний", ty_modern:"Сучасний", ty_destroyer:"Винищувач танків", ty_antiair:"Зенітний", ty_rocket:"Ракетний", ty_recon:"Розвідник", ty_cartoon:"Мультяшний"}
 };
 root.STUDIO_DICT = root.STUDIO_DICT || {};

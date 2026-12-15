@@ -237,3 +237,8 @@
   .fx-ring,.fx-rays,.fx-sheen{display:none}
   .cb-tabs::before{transition:none}
 }
+/* sliders right under the 3D view (studio.js #stSz): the child sees the model change while dragging */
+.st-sz{margin-top:12px;padding:14px 16px;gap:12px;border:1px solid var(--line);border-radius:18px;background:rgba(255,255,255,.025)}
+.st-sz[hidden]{display:none}
+@media(min-width:600px){.st-sz{grid-template-columns:repeat(auto-fit,minmax(210px,1fr));column-gap:22px}}
+@media(min-width:901px){.st-view{position:sticky;top:96px;align-self:start}}

@@ -16,7 +16,7 @@ const STATUS = {parent:"ждёт родителя", task:"задание", done:
 const STATE = {new:"новый", ready:"готов к резке", sent:"отправлен"};
 /* the studio's building scripts, in the order lab.html loads them (bump with lab.html) */
 const LIBS = ["vendor/polygon-clipping.umd.min.js", "studio-models.js?v=ax4b", "studio-kits.js?v=w9c", "studio-kits2.js?v=k2zb", "studio-house.js?v=hs2",
-  "design-geo.js?v=dg4", "kd-shapes.js?v=sh2", "design-gen.js?v=dg12b", "kd-gears.js?v=gr4b", "kd-more.js?v=mo2b", "kd-form.js?v=fo3b", "kd-tank.js?v=tk2",
+  "design-geo.js?v=dg4", "kd-shapes.js?v=sh2", "design-gen.js?v=dg12b", "kd-gears.js?v=gr4b", "kd-more.js?v=mo2b", "kd-form.js?v=fo3b", "kd-tank.js?v=tk3",
   "kd-plan.js?v=pl4", "kd-sheet.js?v=sh1"];
 let data = null, filt = "new", libs = null, busy = false, cur = null;
 
@@ -48,7 +48,7 @@ function need(){
     /* pictures of the guide: optional, a phone without WebGL still gets the texts. The studio 3D (meshes of the parts) wants its stage:
        a hidden one here, it never draws on screen */
     if(!document.getElementById("stStage")){ const st = document.createElement("div"); st.id = "stStage"; st.hidden = true; st.setAttribute("aria-hidden", "true"); document.body.appendChild(st); }
-    import("./studio3d.js?v=dg7b").then(() => import("./design-render.js?v=dg4")).catch(() => null);
+    import("./studio3d.js?v=dg8").then(() => import("./design-render.js?v=dg4")).catch(() => null);
   })().catch(e => { libs = null; throw e; });
   return libs;
 }
