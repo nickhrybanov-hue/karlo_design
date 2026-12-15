@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Мастер · ученики · Karlo_design</title>
-<meta name="description" content="Karlo Workshop: страница мастера — все ученики, их работы и звёзды.">
+<title>Карло админ · Karlo_design</title>
+<meta name="description" content="Карло админ: управление мастерской и сайтом — заказы, ученики, лаборатория, настройки.">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#090909">
 <meta name="color-scheme" content="dark">
@@ -19,6 +19,7 @@
 <link rel="stylesheet" href="assets/css/master.css?v=ms3">
 <link rel="stylesheet" href="assets/css/kd-plan.css?v=pl3">
 <link rel="stylesheet" href="assets/css/kd-orders.css?v=mo1">
+<link rel="stylesheet" href="assets/css/kd-admin.css?v=ka1">
 <script>document.documentElement.classList.add("js")</script>
 </head>
 <body>
@@ -73,14 +74,27 @@
 <main id="main">
 <section class="kc-hero ms-hero" id="top">
   <div class="wrap">
-    <div class="kick">Karlo Workshop · мастер</div>
-    <h1 class="h2">Кабинет <em>мастера</em></h1>
-    <p><a class="lnk" href="engineering.html">Инженерия фанеры: соединения, гибка, калибровка →</a></p>
-    <nav class="mt-tabs" id="mtTabs" hidden aria-label="Разделы кабинета">
-      <a href="#orders" class="mt-tab" data-t="orders">📦 Заказы мастерской</a>
-      <a href="#students" class="mt-tab" data-t="students">👧 Мои ученики</a>
-      <a href="#lab" class="mt-tab" data-t="lab">🧪 Лаборатория Карло</a>
-    </nav>
+    <div class="kick">Karlo_design · управление</div>
+    <h1 class="h2">Карло <em>админ</em></h1>
+  </div>
+</section>
+<div class="ka" id="ka">
+<nav class="mt-tabs ka-side" id="mtTabs" hidden aria-label="Разделы управления">
+  <p class="ka-g">Главное</p>
+  <a href="#overview" class="mt-tab" data-t="overview"><i aria-hidden="true">📊</i>Обзор</a>
+  <p class="ka-g">Мастерская</p>
+  <a href="#orders" class="mt-tab" data-t="orders"><i aria-hidden="true">📦</i>Заказы</a>
+  <a href="#students" class="mt-tab" data-t="students"><i aria-hidden="true">👧</i>Ученики</a>
+  <a href="#lab" class="mt-tab" data-t="lab"><i aria-hidden="true">🧪</i>Лаборатория</a>
+  <p class="ka-g">Сайт</p>
+  <a href="#settings" class="mt-tab" data-t="settings"><i aria-hidden="true">⚙</i>Настройки</a>
+  <a href="#tools" class="mt-tab" data-t="tools"><i aria-hidden="true">🧰</i>Инструменты</a>
+</nav>
+<div class="ka-main">
+<section class="sec ka-sec" id="kaOverview" hidden aria-labelledby="kaOvT">
+  <div class="wrap ms">
+    <h2 class="ms-h" id="kaOvT">Обзор</h2>
+    <div id="kaOvw"></div>
   </div>
 </section>
 <section class="sec mo" id="orders" hidden aria-labelledby="moT">
@@ -97,6 +111,18 @@
     <p class="ms-ai-d"><a class="lnk" href="lab.html">открыть на отдельной странице →</a></p>
     <p class="ms-ai-d">Напишите, что сделать из фанеры, — ИИ предложит 10 вариантов. «Выбрать этот» открывает редактор прямо здесь. Это видите только вы.</p>
     <div class="ms-ai-f" id="msAiF"></div>
+  </div>
+</section>
+<section class="sec ka-sec" id="kaSettings" hidden aria-labelledby="kaSetT">
+  <div class="wrap ms">
+    <h2 class="ms-h" id="kaSetT">Настройки сайта</h2>
+    <div id="kaSet"></div>
+  </div>
+</section>
+<section class="sec ka-sec" id="kaToolsSec" hidden aria-labelledby="kaToolT">
+  <div class="wrap ms">
+    <h2 class="ms-h" id="kaToolT">Инструменты</h2>
+    <div id="kaTools"></div>
   </div>
 </section>
 <section class="sec ms-sec">
@@ -152,6 +178,8 @@
     <p class="ms-toast" id="msToast" role="status" aria-live="polite" hidden></p>
   </div>
 </section>
+</div>
+</div>
 </main>
 
 <footer class="foot">
@@ -176,7 +204,8 @@
 <script src="assets/js/kd-student-config.js?v=sc2" defer></script>
 <script src="assets/js/kd-student.js?v=sc8" defer></script>
 <script src="assets/js/master.js?v=ms2" defer></script>
-<script src="assets/js/kd-master-tabs.js?v=mt1" defer></script>
+<script src="assets/js/kd-admin.js?v=ka1" defer></script>
+<script src="assets/js/kd-master-tabs.js?v=mt2" defer></script>
 <script src="assets/js/kd-orders.js?v=mo4e" defer></script>
 <script src="assets/js/kd-master-ai.js?v=ai2" defer></script>
 </body>

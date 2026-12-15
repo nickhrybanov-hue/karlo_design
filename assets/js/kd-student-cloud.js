@@ -19,7 +19,7 @@ en:{scc_t:"My workshop account",scc_lead:"Sign in and your works and stars are k
   scc_e_first:"Enter the first name.",scc_e_contact:"Enter an e-mail or a phone number.",scc_e_pw:"The password must be at least 6 characters.",scc_e_pw2:"The passwords do not match.",
   scc_e_consent:"Please tick the consent.",scc_e_exists:"This student already has a cabinet — sign in.",scc_e_bad:"Wrong login or password. Not registered in the workshop yet? Open «Register» — an account from elsewhere on the site does not work here.",scc_e_net:"No connection. Please try again.",
   scc_e_many:"Too many attempts. Please wait a minute.",scc_e_any:"Something went wrong. Please try again.",scc_busy:"One moment…",
-  scc_as:"Workshop account",scc_out:"Sign out",scc_master:"Master panel · all students",scc_sync:"Saving…",scc_synced:"Saved in the workshop",scc_wait:"No connection — will be saved later",
+  scc_as:"Workshop account",scc_out:"Sign out",scc_master:"Karlo admin",scc_sync:"Saving…",scc_synced:"Saved in the workshop",scc_wait:"No connection — will be saved later",
   scc_signin:"Sign in",scc_only:"Kept on this device only.",scc_down:"The workshop server is slow to answer right now — try signing in, or wait a minute.",
   scc_load:"Loading your cabinet…",scc_lerr:"Could not load your cabinet.",scc_retry:"Try again",
   scc_mv_t:"Move this device's works into your account?",scc_mv_d:"Works on this device: {n}. The profile comes too if the account has none.",scc_mv_yes:"Move",scc_mv_no:"No, thanks",scc_mv_ok:"Moved to your account!"},
@@ -31,7 +31,7 @@ fi:{scc_t:"Oma verstastili",scc_lead:"Kirjaudu, niin työsi ja tähtesi tallentu
   scc_e_first:"Kirjoita etunimi.",scc_e_contact:"Kirjoita sähköposti tai puhelinnumero.",scc_e_pw:"Salasanassa on oltava vähintään 6 merkkiä.",scc_e_pw2:"Salasanat eivät täsmää.",
   scc_e_consent:"Hyväksy suostumus.",scc_e_exists:"Oppilaalla on jo kabinetti — kirjaudu sisään.",scc_e_bad:"Väärä tunnus tai salasana. Etkö ole vielä rekisteröitynyt verstaalle? Avaa «Rekisteröidy» — sivuston muu tili ei toimi täällä.",scc_e_net:"Ei yhteyttä. Yritä uudelleen.",
   scc_e_many:"Liian monta yritystä. Odota hetki.",scc_e_any:"Jokin meni pieleen. Yritä uudelleen.",scc_busy:"Hetki…",
-  scc_as:"Verstastili",scc_out:"Kirjaudu ulos",scc_master:"Mestarin näkymä · kaikki oppilaat",scc_sync:"Tallennetaan…",scc_synced:"Tallennettu verstaalle",scc_wait:"Ei yhteyttä — tallennetaan myöhemmin",
+  scc_as:"Verstastili",scc_out:"Kirjaudu ulos",scc_master:"Karlo admin",scc_sync:"Tallennetaan…",scc_synced:"Tallennettu verstaalle",scc_wait:"Ei yhteyttä — tallennetaan myöhemmin",
   scc_signin:"Kirjaudu",scc_only:"Tallennetaan vain tälle laitteelle.",scc_down:"Verstaan palvelin vastaa nyt hitaasti — yritä kirjautua tai odota hetki.",
   scc_load:"Ladataan kabinettia…",scc_lerr:"Kabinettia ei voitu ladata.",scc_retry:"Yritä uudelleen",
   scc_mv_t:"Siirretäänkö tämän laitteen työt tilillesi?",scc_mv_d:"Töitä tällä laitteella: {n}. Myös profiili siirtyy, jos tilillä ei ole sitä.",scc_mv_yes:"Siirrä",scc_mv_no:"Ei kiitos",scc_mv_ok:"Siirretty tilillesi!"},
@@ -43,7 +43,7 @@ ru:{scc_t:"Мой аккаунт мастерской",scc_lead:"Войди — 
   scc_e_first:"Введите имя.",scc_e_contact:"Введите почту или номер телефона.",scc_e_pw:"Пароль — не меньше 6 символов.",scc_e_pw2:"Пароли не совпадают.",
   scc_e_consent:"Поставьте галочку согласия.",scc_e_exists:"У этого ученика уже есть кабинет — войдите.",scc_e_bad:"Неверный логин или пароль. Ещё не регистрировались в мастерской? Откройте «Регистрация» — аккаунт из другого раздела сайта здесь не подходит.",scc_e_net:"Нет связи. Попробуйте ещё раз.",
   scc_e_many:"Слишком много попыток. Подождите минуту.",scc_e_any:"Что-то пошло не так. Попробуйте ещё раз.",scc_busy:"Секунду…",
-  scc_as:"Аккаунт мастерской",scc_out:"Выйти",scc_master:"Панель мастера · все ученики",scc_sync:"Сохраняю…",scc_synced:"Сохранено в мастерской",scc_wait:"Нет связи — сохраню позже",
+  scc_as:"Аккаунт мастерской",scc_out:"Выйти",scc_master:"Карло админ",scc_sync:"Сохраняю…",scc_synced:"Сохранено в мастерской",scc_wait:"Нет связи — сохраню позже",
   scc_signin:"Войти",scc_only:"Хранится только на этом устройстве.",scc_down:"Сервер мастерской сейчас отвечает медленно — попробуйте войти или подождите минуту.",
   scc_load:"Загружаю кабинет…",scc_lerr:"Не получилось загрузить кабинет.",scc_retry:"Ещё раз",
   scc_mv_t:"Перенести работы с этого устройства в аккаунт?",scc_mv_d:"Работ на этом устройстве: {n}. Профиль тоже перенесётся, если в аккаунте его нет.",scc_mv_yes:"Перенести",scc_mv_no:"Нет, спасибо",scc_mv_ok:"Перенесено в аккаунт!"},
@@ -55,7 +55,7 @@ uk:{scc_t:"Мій акаунт майстерні",scc_lead:"Увійди — і
   scc_e_first:"Введіть ім'я.",scc_e_contact:"Введіть пошту або номер телефону.",scc_e_pw:"Пароль — не менше 6 символів.",scc_e_pw2:"Паролі не збігаються.",
   scc_e_consent:"Поставте позначку згоди.",scc_e_exists:"У цього учня вже є кабінет — увійдіть.",scc_e_bad:"Невірний логін або пароль. Ще не реєструвалися в майстерні? Відкрийте «Реєстрація» — акаунт з іншого розділу сайту тут не підходить.",scc_e_net:"Немає зв'язку. Спробуйте ще раз.",
   scc_e_many:"Забагато спроб. Зачекайте хвилину.",scc_e_any:"Щось пішло не так. Спробуйте ще раз.",scc_busy:"Секунду…",
-  scc_as:"Акаунт майстерні",scc_out:"Вийти",scc_master:"Панель майстра · усі учні",scc_sync:"Зберігаю…",scc_synced:"Збережено в майстерні",scc_wait:"Немає зв'язку — збережу пізніше",
+  scc_as:"Акаунт майстерні",scc_out:"Вийти",scc_master:"Карло адмін",scc_sync:"Зберігаю…",scc_synced:"Збережено в майстерні",scc_wait:"Немає зв'язку — збережу пізніше",
   scc_signin:"Увійти",scc_only:"Зберігається лише на цьому пристрої.",scc_down:"Сервер майстерні зараз відповідає повільно — спробуйте увійти або зачекайте хвилину.",
   scc_load:"Завантажую кабінет…",scc_lerr:"Не вдалося завантажити кабінет.",scc_retry:"Ще раз",
   scc_mv_t:"Перенести роботи з цього пристрою в акаунт?",scc_mv_d:"Робіт на цьому пристрої: {n}. Профіль теж перенесеться, якщо в акаунті його немає.",scc_mv_yes:"Перенести",scc_mv_no:"Ні, дякую",scc_mv_ok:"Перенесено в акаунт!"}
@@ -261,7 +261,7 @@ function draw(){
     b.innerHTML = `<div class="scc-bar"><span class="scc-cloud" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 18h10a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.1 9.1 4.5 4.5 0 0 0 7 18z"/></svg></span>
       <span class="scc-who"><b>${esc(t("scc_as"))}</b>${n ? `<small>${esc(n)}</small>` : ""}</span>
       <span class="scc-sync" id="sccSync" role="status"></span>
-      <button type="button" class="lnk scc-out">${esc(t("scc_out"))}</button></div>${KDC.admin ? `<p class="scc-master"><b>Вы вошли как мастер.</b> <a class="btn pri" href="master.html">Панель мастера: ученики, звёзды, работы</a> <a class="btn" href="lab.html">Лаборатория Карло</a></p>` : ""}${moveCard()}`;
+      <button type="button" class="lnk scc-out">${esc(t("scc_out"))}</button></div>${KDC.admin ? `<p class="scc-master"><b>Вы вошли как мастер.</b> <a class="btn pri scc-admin" href="master.html#overview"><span>⚙ Карло админ</span><span class="ar"></span></a></p>` : ""}${moveCard()}`;
     status(sync);
     return;
   }
@@ -443,7 +443,7 @@ function masterLink(){
   let a = document.getElementById("sccMaster");
   if(!(window.KDC && KDC.user && KDC.admin)){ if(a) a.remove(); return; }
   if(!a){
-    a = document.createElement("a"); a.id = "sccMaster"; a.className = "acc-link scc-mlink"; a.href = "master.html";
+    a = document.createElement("a"); a.id = "sccMaster"; a.className = "acc-link scc-mlink"; a.href = "master.html#overview";
     a.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/><path d="M5 19h14"/></svg>';
     tools.insertBefore(a, tools.firstChild);
   }
