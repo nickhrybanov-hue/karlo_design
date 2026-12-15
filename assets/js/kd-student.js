@@ -21,29 +21,29 @@ const D = {
 en:{sc_t:"My cabinet",sc_note:"Kept in this browser on this device.",sc_photo_add:"Add a photo",sc_photo_new:"Change the photo",
   sc_first:"First name",sc_last:"Surname",sc_first_ph:"Your first name",sc_last_ph:"Your surname",sc_stars:"stars",
   sc_med_t:"Medallions",sc_lock:"Mission not completed yet",sc_full:"Level completed",sc_prog:"{n} of {m} ★",
-  sc_karlo:"Papa Karlo",sc_med_alt:"Medallion {l}: {n} of {m} stars",sc_feed_t:"My finished works",
-  sc_feed_empty:"Your finished works will appear here: a photo, the name, the date and the sizes.",
+  sc_karlo:"Papa Karlo",sc_med_alt:"Medallion {l}: {n} of {m} stars",sc_feed_t:"My works",
+  sc_feed_empty:"No works of mine yet",sc_add:"Add a work",sc_add_d:"Choose a model to make in class",
   sc_size:"Size",sc_sheets:"Plywood",sc_sheet_n:"{n} sheet(s) 300×300",sc_done:"Finished",sc_saved:"Saved",
   sc_e_big:"This photo could not be read. Try another one.",sc_e_full:"The browser memory is full: the photo was not saved.",sc_demo:"Sample data (demo)"},
 fi:{sc_t:"Oma huone",sc_note:"Tallennetaan tähän selaimeen tällä laitteella.",sc_photo_add:"Lisää kuva",sc_photo_new:"Vaihda kuva",
   sc_first:"Etunimi",sc_last:"Sukunimi",sc_first_ph:"Etunimesi",sc_last_ph:"Sukunimesi",sc_stars:"tähteä",
   sc_med_t:"Mitalit",sc_lock:"Tehtävä ei ole vielä suoritettu",sc_full:"Taso suoritettu",sc_prog:"{n}/{m} ★",
-  sc_karlo:"Papa Karlo",sc_med_alt:"Mitali {l}: {n}/{m} tähteä",sc_feed_t:"Valmiit työni",
-  sc_feed_empty:"Valmiit työsi näkyvät tässä: kuva, nimi, päivä ja mitat.",
+  sc_karlo:"Papa Karlo",sc_med_alt:"Mitali {l}: {n}/{m} tähteä",sc_feed_t:"Työni",
+  sc_feed_empty:"Minulla ei ole vielä töitä",sc_add:"Lisää työ",sc_add_d:"Valitse malli, jonka teet tunnilla",
   sc_size:"Koko",sc_sheets:"Vaneri",sc_sheet_n:"{n} levy(ä) 300×300",sc_done:"Valmis",sc_saved:"Tallennettu",
   sc_e_big:"Kuvaa ei voitu lukea. Kokeile toista.",sc_e_full:"Selaimen muisti on täynnä: kuvaa ei tallennettu.",sc_demo:"Esimerkkitiedot (demo)"},
 ru:{sc_t:"Мой кабинет",sc_note:"Хранится в этом браузере на этом устройстве.",sc_photo_add:"Добавить фото",sc_photo_new:"Заменить фото",
   sc_first:"Имя",sc_last:"Фамилия",sc_first_ph:"Твоё имя",sc_last_ph:"Твоя фамилия",sc_stars:"звёзд",
   sc_med_t:"Медальоны",sc_lock:"Миссия ещё не выполнена",sc_full:"Уровень пройден",sc_prog:"{n} из {m} ★",
-  sc_karlo:"Папа Карло",sc_med_alt:"Медальон {l}: {n} звёзд из {m}",sc_feed_t:"Мои готовые работы",
-  sc_feed_empty:"Здесь появятся твои готовые работы: фото, название, дата и размеры.",
+  sc_karlo:"Папа Карло",sc_med_alt:"Медальон {l}: {n} звёзд из {m}",sc_feed_t:"Мои работы",
+  sc_feed_empty:"Пока моих работ нет",sc_add:"Добавить работу",sc_add_d:"Выбери модель, которую сделаешь на занятии",
   sc_size:"Размер",sc_sheets:"Фанера",sc_sheet_n:"листов 300×300: {n}",sc_done:"Готово",sc_saved:"Сохранено",
   sc_e_big:"Не получилось прочитать это фото. Попробуй другое.",sc_e_full:"Память браузера заполнена: фото не сохранилось.",sc_demo:"Пример данных (демо)"},
 uk:{sc_t:"Мій кабінет",sc_note:"Зберігається в цьому браузері на цьому пристрої.",sc_photo_add:"Додати фото",sc_photo_new:"Замінити фото",
   sc_first:"Ім'я",sc_last:"Прізвище",sc_first_ph:"Твоє ім'я",sc_last_ph:"Твоє прізвище",sc_stars:"зірок",
   sc_med_t:"Медальйони",sc_lock:"Місію ще не виконано",sc_full:"Рівень пройдено",sc_prog:"{n} з {m} ★",
-  sc_karlo:"Тато Карло",sc_med_alt:"Медальйон {l}: {n} зірок з {m}",sc_feed_t:"Мої готові роботи",
-  sc_feed_empty:"Тут з'являться твої готові роботи: фото, назва, дата й розміри.",
+  sc_karlo:"Тато Карло",sc_med_alt:"Медальйон {l}: {n} зірок з {m}",sc_feed_t:"Мої роботи",
+  sc_feed_empty:"Поки моїх робіт немає",sc_add:"Додати роботу",sc_add_d:"Обери модель, яку зробиш на занятті",
   sc_size:"Розмір",sc_sheets:"Фанера",sc_sheet_n:"аркушів 300×300: {n}",sc_done:"Готово",sc_saved:"Збережено",
   sc_e_big:"Не вдалося прочитати це фото. Спробуй інше.",sc_e_full:"Пам'ять браузера заповнена: фото не збереглося.",sc_demo:"Приклад даних (демо)"}
 };
@@ -155,9 +155,11 @@ function build(){
   <h3 class="st-h3 sc-h" data-i18n="sc_med_t"></h3>
   <ol class="sc-meds" id="scMeds"></ol>
   <section class="sc-tasks" id="scTasks" aria-live="polite"></section>
-  <h3 class="st-h3 sc-h" data-i18n="sc_feed_t"></h3>
-  <ol class="sc-feed" id="scFeed"></ol>
-  <p class="note sc-empty" id="scEmpty" data-i18n="sc_feed_empty"></p>`;
+  <h3 class="st-h3 sc-h sc-wh" data-i18n="sc_feed_t"></h3>
+  <ol class="sc-feed" id="scFeed"></ol>`;
+  /* «Add a work» (the last card of «My works») opens the wish window of kd-student-make.js */
+  $("#scFeed").addEventListener("click", e => { if(!e.target.closest(".sc-add")) return;
+    if(window.KDStudentMake) KDStudentMake.wish(); else { const b = document.getElementById("skmGo"); if(b) b.click(); } });
   root = host;
   $("#scFirst").value = S.profile.first || ""; $("#scLast").value = S.profile.last || "";
   let tm = 0;
@@ -205,7 +207,10 @@ function render(){
     <div class="sc-wimg">${w.photo ? `<img src="${esc(w.photo)}" alt="" loading="lazy" decoding="async">` : ""}</div>
     <div class="sc-wtx"><b>${esc(nameOf(w))}</b><small>${esc(t("sc_done"))} · ${esc(w.done ? new Date(w.done).toLocaleDateString(loc(), {day:"numeric", month:"long", year:"numeric"}) : "")}</small>
     <dl>${(w.specs || []).map(([k, v]) => `<div><dt>${esc(txt(k))}</dt><dd>${esc(txt(v))}</dd></div>`).join("")}${w.sheets ? `<div><dt>${esc(t("sc_sheets"))}</dt><dd>${esc(fill(t("sc_sheet_n"), {n:w.sheets}))}</dd></div>` : ""}</dl></div></li>`).join("");
-  $("#scEmpty").hidden = done.length > 0;
+  /* owner, Dec 15: «My works» — empty: «No works of mine yet» + «Add a work»; then the works and «Add a work» under the last one */
+  $("#scFeed").insertAdjacentHTML("beforeend", `<li class="sc-addi${done.length ? "" : " only"}"><button type="button" class="sc-add">
+    <span class="sc-addp" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span>
+    ${done.length ? "" : `<span class="sc-adde">${esc(t("sc_feed_empty"))}</span>`}<b>${esc(t("sc_add"))}</b><small>${esc(t("sc_add_d"))}</small></button></li>`);
   pill(P);
   /* other cabinet scripts (kd-student-make.js, kd-student-parent.js) draw their parts on this */
   document.dispatchEvent(new CustomEvent("kd:student", {detail:P}));

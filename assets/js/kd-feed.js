@@ -45,14 +45,11 @@ function card(w){
 }
 function draw(){
   if(!sec) return;
-  sec.querySelector(".fd-k").textContent = t("fd_k");
-  sec.querySelector(".fd-t").innerHTML = t("fd_t");
-  sec.querySelector(".fd-d").textContent = t("fd_d");
-  sec.querySelector(".fd-more").textContent = t("fd_more");
   const ab = sec.querySelector(".fd-about");
   if(ab){ const L = (window.KD && KD.lang) || "en", pts = (TX[L] || TX.en).fd_ab;
     ab.innerHTML = `<h3 class="fd-abt">${KD.esc(t("fd_ab_t"))}</h3><ol class="fd-abl">${pts.map(x => `<li>${KD.esc(x)}</li>`).join("")}</ol>
       <a class="btn pri fd-go" href="#me"><span>${KD.esc(t("fd_go"))}</span><span class="ar"></span></a><p class="fd-god">${KD.esc(t("fd_go_d"))}</p>`; }
+  if(!track) return;
   const one = items.map(card).join("");
   /* the list twice, so the moving ribbon loops without a gap; the copy is hidden from screen readers */
   track.innerHTML = `<ul class="fd-row" role="list">${one}</ul><ul class="fd-row" aria-hidden="true">${one}</ul>`;
@@ -77,6 +74,8 @@ const pause = ms => { hold++; setTimeout(() => { hold = Math.max(0, hold - 1); }
 async function start(){
   sec = document.getElementById("feed"); if(!sec) return;
   track = sec.querySelector(".fd-track");
+  /* owner, Dec 15: the students' works ribbon is off for now — only «What is My workshop» stays for guests */
+  if(!track){ draw(); KD.onLang(draw); sec.addEventListener("click", go); return; }
   await load(); draw();
   track.addEventListener("pointerdown", () => pause(4000));
   track.addEventListener("wheel", () => pause(3000), {passive:true});
@@ -90,9 +89,10 @@ async function start(){
   });
   requestAnimationFrame(tick);
   KD.onLang(draw);
-  sec.addEventListener("click", e => { if(!e.target.closest(".fd-go")) return; e.preventDefault();
-    const me = document.getElementById("me"); if(!me) return; me.scrollIntoView({behavior:KD.reduce && KD.reduce.matches ? "auto" : "smooth", block:"start"});
-    setTimeout(() => { const i = me.querySelector("#sccForm input"); if(i) i.focus({preventScroll:true}); }, 500); });
+  sec.addEventListener("click", go);
 }
+function go(e){ if(!e.target.closest(".fd-go")) return; e.preventDefault();
+  const me = document.getElementById("me"); if(!me) return; me.scrollIntoView({behavior:KD.reduce && KD.reduce.matches ? "auto" : "smooth", block:"start"});
+  setTimeout(() => { const i = me.querySelector("#sccForm input"); if(i) i.focus({preventScroll:true}); }, 500); }
 if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
 })();
