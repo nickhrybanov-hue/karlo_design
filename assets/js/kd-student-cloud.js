@@ -76,7 +76,10 @@ const ASKED = uid => "kd_sc_moved_" + uid;           /* localStorage: the «move
 const NET = c => c === "unavailable" || c === "auth/network-request-failed";
 
 let mode = "local";        /* local | wait | gate | cloud | down */
-let tabNow = "in", msg = "", busy = false, sync = "", loadErr = false, moveMsg = "";
+/* ?join (QR on the printed banner) opens the «Register» tab and scrolls to it */
+const JOIN = /[?&]join(=|&|$)/.test(location.search) || location.hash === "#join";
+let joinScrolled = false;
+let tabNow = JOIN ? "join" : "in", msg = "", busy = false, sync = "", loadErr = false, moveMsg = "";
 let uid = "", base = {}, srv = {}, prof = {}, starList = [], fresh = new Set(), queue = [], flushing = false, retryT = 0, profT = 0;
 
 /* ---------- the cloud backend handed to kd-student.js ---------- */
@@ -263,6 +266,7 @@ function draw(){
   </section>`;
   const F = $("#sccForm");
   Object.keys(keep).forEach(n => { const i = F.elements[n]; if(!i || i.type === "checkbox" && i.checked === keep[n]) return; if(i.type === "checkbox") i.checked = keep[n]; else i.value = keep[n]; });
+  if(JOIN && !joinScrolled){ joinScrolled = true; const g = $(".scc-gate"); if(g) setTimeout(() => g.scrollIntoView({behavior:"auto", block:"start"}), 300); }
 }
 function moveCard(){
   if(moveMsg) return `<p class="scc-mini scc-moved" role="status">${esc(moveMsg)}</p>`;
