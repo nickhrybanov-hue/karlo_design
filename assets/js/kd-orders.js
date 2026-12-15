@@ -48,7 +48,7 @@ function need(){
     /* pictures of the guide: optional, a phone without WebGL still gets the texts. The studio 3D (meshes of the parts) wants its stage:
        a hidden one here, it never draws on screen */
     if(!document.getElementById("stStage")){ const st = document.createElement("div"); st.id = "stStage"; st.hidden = true; st.setAttribute("aria-hidden", "true"); document.body.appendChild(st); }
-    import("./studio3d.js?v=dg9").then(() => import("./design-render.js?v=dg4")).catch(() => null);
+    import("./studio3d.js?v=dg9").then(() => import("./design-render.js?v=dg5")).catch(() => null);
   })().catch(e => { libs = null; throw e; });
   return libs;
 }
@@ -218,11 +218,11 @@ async function shots(){
     const st = c.pl.steps[c.order[k].i], show = st.kind === "done" ? all : done.slice(), hl = st.kind === "done" ? [] : st.parts;
     const key = show.slice().sort((a, b) => a - b).join(",") + "|" + hl.join(",");
     let r = c.shots.get(key);
-    if(!r){ try{ r = await KDR.shot(c.m, {show, hl, w:640, h:440, wood:P.wood, wheel:P.wheel}); }catch(e){ r = null; } c.shots.set(key, r); }
+    if(!r){ try{ r = await KDR.shot(c.m, {show, hl, w:640, h:440, pad:64, wood:P.wood, wheel:P.wheel}); }catch(e){ r = null; } c.shots.set(key, r); }
     st.parts.forEach(i => done.push(i));
     if(my !== c.gen || c !== cur) return;
     const el = $(`#moDlg .kp-step[data-k="${k}"] .kp-pic`); if(!el) continue;
-    el.innerHTML = r ? `<img src="${r.url}" alt="" width="${r.w}" height="${r.h}">` + r.pts.map(p => `<span class="kp-n" style="left:${(p.x / r.w * 100).toFixed(1)}%;top:${(p.y / r.h * 100).toFixed(1)}%">${c.pl.no[p.i]}</span>`).join("") : "";
+    el.innerHTML = r ? `<img src="${r.url}" alt="" width="${r.w}" height="${r.h}">` + KDR.callouts(r, i => c.pl.no[i]) : "";
   }
 }
 function dirty(){ if(!cur) return; cur.dirty = true; const d = $("#moDlg .mo-dirty"), b = $("#moDlg .mo-keep"); if(d) d.textContent = "Есть несохранённые изменения"; if(b) b.disabled = false; }

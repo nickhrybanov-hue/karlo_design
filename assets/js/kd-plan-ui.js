@@ -37,11 +37,11 @@ function draw(){
     for(let k = 0; k < pl.steps.length; k++){
       if(my !== gen) return;
       const s = pl.steps[k], show = s.kind === "done" ? all : done.slice(), hl = s.kind === "done" ? [] : s.parts;
-      let r = null; try{ r = await KDR.shot(m, {show, hl, w:640, h:440, wood:look.wood, wheel:look.wheel}); }catch(e){ r = null; }
+      let r = null; try{ r = await KDR.shot(m, {show, hl, w:640, h:440, pad:64, wood:look.wood, wheel:look.wheel}); }catch(e){ r = null; }
       s.parts.forEach(i => done.push(i));
       if(my !== gen) return;
       const pic = $(`.kp-step[data-k="${k}"] .kp-pic`, box); if(!pic) continue;
-      pic.innerHTML = r ? `<img src="${r.url}" alt="" width="${r.w}" height="${r.h}">` + r.pts.map(p => `<span class="kp-n" style="left:${(p.x / r.w * 100).toFixed(1)}%;top:${(p.y / r.h * 100).toFixed(1)}%">${pl.no[p.i]}</span>`).join("") : "";
+      pic.innerHTML = r ? `<img src="${r.url}" alt="" width="${r.w}" height="${r.h}">` + KDR.callouts(r, i => pl.no[i]) : "";
     }
   })();
 }

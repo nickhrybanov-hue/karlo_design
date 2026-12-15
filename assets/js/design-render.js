@@ -109,7 +109,10 @@ function shot(model, opt){
     const holder = new THREE.Group(); holder.add(g); holder.updateMatrixWorld(true);
     const bb = new THREE.Box3().setFromObject(g), c = bb.getCenter(V());
     g.position.set(-c.x, -bb.min.y, -c.z); holder.updateMatrixWorld(true);
-    scene.add(holder); R.setSize(w, h, false); frame(holder, w, h, opt.view || "");
+    scene.add(holder); R.setSize(w, h, false);
+    /* pad = an empty strip left and right for the numbers: the model is framed into the middle, the picture keeps its full width */
+    const pad = Math.max(0, Math.min(opt.pad || 0, w / 4)); frame(holder, w - 2 * pad, h, opt.view || "");
+    if(pad){ camera.aspect = w / h; camera.updateProjectionMatrix(); }
     const show = new Set(opt.show || []), hl = new Set(opt.hl || []), pts = [];
     g.children.forEach((m, i) => {
       m.visible = show.has(i) || hl.has(i);
@@ -123,11 +126,41 @@ function shot(model, opt){
     const url = R.domElement.toDataURL("image/jpeg", .85);
     scene.remove(holder); ST3D.drop(g); own.forEach(x => x.dispose());
     await new Promise(r => setTimeout(r, 0));
-    return {url, pts, w, h};
+    return {url, pts, w, h, pad};
   });
   chain = job.catch(() => {});
   return job;
 }
+/* assembly-guide callouts (owner: numbers never on the parts): the numbers stand in a neat column in the empty strip
+   on the left and the right, sorted top to bottom so no lines cross, each joined to its part by a thin line with a dot;
+   parts with the same number share one label. callouts({pts, w, h, pad}, i => number) → SVG to lay over the picture */
+function callouts(r, no){
+  if(!r || !r.pts || !r.pts.length) return "";
+  const w = r.w, h = r.h, pad = r.pad || Math.round(w * .09), by = new Map();
+  r.pts.forEach(p => { const n = no(p.i); if(n == null) return; const g = by.get(n) || {n, a:[]}; g.a.push(p); by.set(n, g); });
+  const gs = [...by.values()].map(g => ({...g, x:g.a.reduce((s, p) => s + p.x, 0) / g.a.length, y:g.a.reduce((s, p) => s + p.y, 0) / g.a.length}));
+  const L = [], Rt = [];
+  gs.sort((a, b) => a.x - b.x).forEach(g => (g.x < w / 2 ? L : Rt).push(g));
+  /* a crowded side hands its innermost labels to the other one */
+  while(Math.abs(L.length - Rt.length) > 1 && Math.max(L.length, Rt.length) > 6){ if(L.length > Rt.length) Rt.unshift(L.pop()); else L.push(Rt.shift()); }
+  const most = Math.max(L.length, Rt.length, 1), m = 8, rad = Math.max(10, Math.min(pad * .36, ((h - 2 * m) / most - 6) / 2)), gap = 2 * rad + 6;
+  const col = (list, cx) => {
+    list.sort((a, b) => a.y - b.y);
+    const ys = list.map(g => Math.min(h - m - rad, Math.max(m + rad, g.y)));
+    for(let k = 1; k < ys.length; k++) ys[k] = Math.max(ys[k], ys[k - 1] + gap);
+    if(ys.length && ys[ys.length - 1] > h - m - rad){ ys[ys.length - 1] = h - m - rad; for(let k = ys.length - 2; k >= 0; k--) ys[k] = Math.min(ys[k], ys[k + 1] - gap); }
+    return list.map((g, k) => ({g, cx, cy:ys[k]}));
+  };
+  const items = [...col(L, pad / 2), ...col(Rt, w - pad / 2)], f = v => v.toFixed(1);
+  let lines = "", halo = "", dots = "", tags = "";
+  items.forEach(({g, cx, cy}) => g.a.forEach(p => {
+    const dx = p.x - cx, dy = p.y - cy, d = Math.hypot(dx, dy) || 1, sx = cx + dx / d * rad, sy = cy + dy / d * rad;
+    const seg = `M${f(sx)} ${f(sy)}L${f(p.x)} ${f(p.y)}`; halo += seg; lines += seg;
+    dots += `<circle cx="${f(p.x)}" cy="${f(p.y)}" r="3.2"/>`;
+  }));
+  items.forEach(({g, cx, cy}) => { tags += `<g><circle cx="${f(cx)}" cy="${f(cy)}" r="${f(rad)}"/><text x="${f(cx)}" y="${f(cy)}" font-size="${f(rad * (String(g.n).length > 2 ? .8 : 1))}">${g.n}</text></g>`; });
+  return `<svg class="kp-co" viewBox="0 0 ${w} ${h}" aria-hidden="true"><path class="kp-co-h" d="${halo}"/><path class="kp-co-l" d="${lines}"/><g class="kp-co-d">${dots}</g><g class="kp-co-n">${tags}</g></svg>`;
+}
 const probe = (() => { try{ const c = document.createElement("canvas"); return !!(c.getContext("webgl2") || c.getContext("webgl")); }catch(e){ return false; } })();
-window.KDR = {render, shot, ok:probe, cache};
+window.KDR = {render, shot, callouts, ok:probe, cache};
 document.dispatchEvent(new CustomEvent("kdr:ready"));
