@@ -193,12 +193,19 @@ function kitCar(o, sp){
     /* the knuckles stand out of the opening: if they come too near another hole, the hinge (and the door's front edge) moves back */
     const hp = clearOfHoles(pts) || pts, x1 = Math.max(...hp.map(p => p[0]));
     let hole = null;
-    for(let dx = 0; dx <= 8; dx++){
+    /* the hinge rails need room: the hinge (and the door's front edge) may move back up to 16 mm; the place that leaves the
+       biggest door clear of every other hole wins */
+    let best = null;
+    for(let dx = 0; dx <= 16; dx++){
       const n = parts.length, h2 = dx ? M.cut(hp, rect(x1 - dx, -1e4, 1e4, 2e4)) : hp;
-      hole = M.hingeDoor({hole:h2, xh:x1 - dx, t, hw, lim, win, marks:dm, key:"d" + i, name:"D" + i, Lf, mx, mxMarks, parts, moves});
-      if(!hole || sideHoles.every(q => polyGap(hole, q) >= M.WOOD - .1) || dx === 8) break;
+      const hh = h2 ? M.hingeDoor({hole:h2, xh:x1 - dx, t, hw, lim, win, avoid:sideHoles, marks:dm, key:"d" + i, name:"D" + i, Lf, mx, mxMarks, parts, moves}) : null;
+      if(hh && sideHoles.every(q => polyGap(hh, q) >= M.WOOD - .1)){
+        const dp = parts.find((p, j) => j >= n && p.name === "D" + i + "r"), a = dp ? Math.abs(M.area(dp.outer)) : 0;
+        if(!best || a > best.a + 1) best = {a, hole:hh, add:parts.slice(n), mv:Object.assign({}, moves)};
+      }
       parts.length = n;
     }
+    if(best){ hole = best.hole; parts.push(...best.add); Object.assign(moves, best.mv); }
     if(hole) sideHoles.push(hole);
     else sideMarks.push({k:"poly", pts}, ...(win ? [{k:"poly", pts:win}] : []), ...dm);   /* too small to hinge: the door is engraved */
   });
@@ -287,7 +294,7 @@ const CARS = {
       c.topY = y + t + S(11);
     }},
   ambulance:{W:72, prof:[[0, 20], [0, 96], [146, 96], [164, 70], [192, 64], [197, 58], [197, 20]], axles:[{x:42, r:16}, {x:160, r:16}],
-    doors:[{pts:[[130, 42], [166, 42], [166, 58], [152, 76], [130, 76]], win:[[134, 58], [160, 58], [149, 72], [134, 72]]}],
+    doors:[{pts:[[116, 42], [143, 42], [143, 76], [116, 76]], win:[[120, 58], [139, 58], [139, 72], [120, 72]]}],   /* under the flat cab roof: room for the hinge rails */
     wins:[[[18, 70], [44, 70], [44, 86], [18, 86]]],
     seg:{0:{move:{key:"hatch", at:"end", open:-1.45}, marks:(f, c) => [...tail(c, 34, 30), {k:"line", pts:[[0, c.S(30)], [0, c.S(88)]], lw:.6},
         ...[-1, 1].flatMap(sg => [{k:"rect", x:sg > 0 ? c.S(5) : -c.S(19), y:c.S(64), w:c.S(14), h:c.S(18), r:c.S(2)}, {k:"rect", x:sg * c.S(3) - c.S(1), y:c.S(54), w:c.S(2), h:c.S(7), r:c.S(1), fill:true}])]},
@@ -296,7 +303,7 @@ const CARS = {
       5:{marks:(f, c) => [...grille(-c.S(16), c.S(16), c.S(26), c.S(46), 7, c.S)]}},
     bumpF:[15, 10], bumpR:[16, 9], lights:[[26, 48, 5]],
     sideMarks:c => { const {S} = c, cx = S(92), cy = S(74), a = S(4), b = S(12);
-      return [{k:"line", pts:[[S(3), S(52)], [S(126), S(52)]], lw:.6}, {k:"line", pts:[[S(3), S(58)], [S(126), S(58)]], lw:.6},
+      return [{k:"line", pts:[[S(3), S(52)], [S(111), S(52)]], lw:.6}, {k:"line", pts:[[S(3), S(58)], [S(111), S(58)]], lw:.6},
         {k:"text", text:c.word("amb"), x:S(92), y:S(55), size:S(4.2)},
         {k:"poly", pts:[[cx - a, cy - b], [cx + a, cy - b], [cx + a, cy - a], [cx + b, cy - a], [cx + b, cy + a], [cx + a, cy + a], [cx + a, cy + b], [cx - a, cy + b], [cx - a, cy + a], [cx - b, cy + a], [cx - b, cy - a], [cx - a, cy - a]], fill:true}]; },
     extra:c => {

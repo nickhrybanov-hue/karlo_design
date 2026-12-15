@@ -166,22 +166,27 @@ function body(spec){
   const mxMarks = (ms, Lf) => ms.map(k => Object.assign({}, k, k.pts ? {pts:mx(k.pts, Lf)} : {}, k.x !== undefined ? {x:Lf - k.x - (k.k === "rect" ? k.w : 0)} : {}));
   if(M && wf && wr && s.doors !== false){
     const lim = M.sideLimits(wallOuter, yFt, t), rk = tongueR(t) + WOOD;
-    /* the hinge goes as far forward as the hinge knuckles find room (≥ 6 mm between them) */
-    let xh = wf.X - wf.R2 - 3;
-    for(let k = 0; k < 40; k++, xh -= 1.5){ const xa = xh - .4 - rk; if(lim.hi(xa - rk, xa + rk) - lim.lo(xa - rk, xa + rk) - 2 * t - 2 >= 7) break; }
-    const xd0 = Math.max(wr.X + wr.R2 + 3, xh - .3 * L);
-    if(xh - xd0 >= 22){
-      const doorMP = PC.intersection(deepIn, [R(xd0, yFt + WOOD, xh, 1e3)]), dr = biggest(doorMP);
-      if(dr){
-        const dOut = area(dr.outer) > 0 ? dr.outer : dr.outer.slice().reverse();
-        const winP = biggest(PC.intersection([dOut], [greenhouse]));
-        const bl = belt((xd0 + xh) / 2);
-        const dMarks = [{k:"rect", x:xd0 + 4, y:Math.max(yFt + 6, bl - 6), w:9, h:2.2, r:1.1, fill:true}];
-        try { doorHole = M.hingeDoor({hole:dOut, xh, t, hw, lim, win:winP ? winP.outer : null, marks:dMarks, key:"door", keyR:"doorR", keyL:"doorL", name:"door ", Lf:L, mx, mxMarks, parts:dparts, moves}); }
-        catch(e){ doorHole = null; dparts.length = 0; notes.push("door error: " + e.message); }
-        if(doorHole) doorBox = bbox(doorHole); else notes.push("door: no room for hinges, engraved");
-      }
-    } else notes.push("door: too short between the wheels");
+    /* the hinge rails (rain gutter + running board, STM.mech.hingeDoor) need 4 mm of wood over and under the opening: the hinge
+       goes back from the front wheel step by step; of the places that work, the one with the biggest door wins */
+    let best = null, tried = 0;
+    for(let k = 0, xh = wf.X - wf.R2 - 3; k < 50 && tried < 12; k++, xh -= 1.5){
+      const xa = xh - .4 - rk; if(lim.hi(xa - rk, xa + rk) - lim.lo(xa - rk, xa + rk) - 2 * t - 2 * WOOD < 6) continue;
+      const xd0 = Math.max(wr.X + wr.R2 + 3, xh - .3 * L); if(xh - xd0 < 22) break;
+      const doorMP = PC.intersection(deepIn, [R(xd0, yFt + WOOD, xh, 1e3)]), dr = biggest(doorMP); if(!dr) continue;
+      const dOut = area(dr.outer) > 0 ? dr.outer : dr.outer.slice().reverse();
+      const winP = biggest(PC.intersection([dOut], [greenhouse]));
+      const bl = belt((xd0 + xh) / 2);
+      const dMarks = [{k:"rect", x:xd0 + 4, y:Math.max(yFt + 6, bl - 6), w:9, h:2.2, r:1.1, fill:true}];
+      const dp = [], mv = {}; let hole = null;
+      try { hole = M.hingeDoor({hole:dOut, xh, t, hw, lim, win:winP ? winP.outer : null, marks:dMarks, key:"door", keyR:"doorR", keyL:"doorL", name:"door ", Lf:L, mx, mxMarks, parts:dp, moves:mv}); }
+      catch(e){ hole = null; notes.push("door error: " + e.message); }
+      if(!hole) continue;
+      tried++;
+      const d = dp.find(p => p.name === "door r"), a = d ? Math.abs(area(d.outer)) : 0;
+      if(!best || a > best.a + 1) best = {a, hole, dp, mv};
+    }
+    if(best){ doorHole = best.hole; dparts.push(...best.dp); Object.assign(moves, best.mv); doorBox = bbox(doorHole); }
+    else notes.push("door: no room for hinges, engraved");
   }
   let winHoles = [];
   { let g = PC.intersection(deepIn, [greenhouse]);
@@ -374,7 +379,7 @@ function body(spec){
   if(PC.difference([[wallOuter]], ...wHoles.map(h => [h])).length > 1) notes.push("wall: falls apart");
   add({name:"side R", outer:wallOuter, holes:wHoles, pos:[0, 0, hw - t], marks:wMarks}, ["side", "spine", "ribs:rear", "ribs"]);
   add({name:"side L", outer:mx(wallOuter, L), holes:wHoles.map(h => mx(h, L)), pos:[L, 0, -hw + t], rot:[0, PI, 0], marks:mxMarks(wMarks, L)}, ["side", "spine", "ribs:rear", "ribs"]);
-  dparts.forEach(p => add({name:p.name.replace(/^K/, "hinge "), outer:p.outer, holes:p.holes || [], pos:p.pos, rot:p.rot, move:p.move, mat:p.mat === "wood2" ? "wood2" : undefined, marks:p.marks || []}, /^door/.test(p.name) ? ["doors"] : ["doors", "hinges"]));
+  dparts.forEach(p => add({name:p.name.replace(/^K/, "hinge "), outer:p.outer, holes:p.holes || [], pos:p.pos, rot:p.rot, move:p.move, after:p.after, mat:p.mat === "wood2" ? "wood2" : undefined, marks:p.marks || []}, /^door/.test(p.name) ? ["doors"] : ["doors", "hinges"]));
 
   /* engraved part numbers (assembly order) */
   parts.forEach(p => { const bb = bbox(p.outer); p.marks = (p.marks || []).concat([{k:"text", text:String(p.no), x:bb.x0 + bb.w * .5, y:bb.y0 + Math.min(6, bb.h * .3), size:Math.max(2.5, Math.min(5, bb.h * .14))}]); });

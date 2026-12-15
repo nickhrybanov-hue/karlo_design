@@ -14,6 +14,8 @@ const TX = {
     layer:"Надень {D} на зубочистки. Плотно прижми к {G}.",
     axle:"{U} Просунь ось {A} в круглые дырочки {G}. Надень {D} на ось. Покрути — крутится?",
     axle0:"{U} Надень {D} на ось {A}. Вставь её в круглые дырочки {G}. Покрути — крутится?",
+    door:"{U} Поставь {D} в проём — один язычок вверх, другой вниз.",
+    rail:"Вдвинь {D} изнутри в длинные щели, пока не упрутся, — язычки двери зайдут в их дырочки. Открой и закрой дверь — двигается?",
     hinge:"{U} Вставь квадратные язычки {D1} в круглые дырочки {G}. Открой и закрой — двигается?",
     hinge2:"{U} Сложи {D} вместе, как на картинке. Потом вставь квадратные язычки в круглые дырочки {G}. Открой и закрой — двигается?",
     spin:"{U} Надень {D} на ось, как на картинке. Покрути — крутится легко?",
@@ -31,6 +33,8 @@ const TX = {
     layer:"Надягни {D} на зубочистки. Щільно притисни до {G}.",
     axle:"{U} Просунь вісь {A} у круглі дірочки {G}. Надягни {D} на вісь. Покрути — крутиться?",
     axle0:"{U} Надягни {D} на вісь {A}. Встав її в круглі дірочки {G}. Покрути — крутиться?",
+    door:"{U} Постав {D} у проріз — один язичок вгору, інший вниз.",
+    rail:"Всунь {D} зсередини в довгі щілини до упору — язички дверей зайдуть у їхні дірочки. Відкрий і закрий двері — рухаються?",
     hinge:"{U} Встав квадратні язички {D1} у круглі дірочки {G}. Відкрий і закрий — рухається?",
     hinge2:"{U} Склади {D} разом, як на малюнку. Потім встав квадратні язички в круглі дірочки {G}. Відкрий і закрий — рухається?",
     spin:"{U} Надягни {D} на вісь, як на малюнку. Покрути — крутиться легко?",
@@ -48,6 +52,8 @@ const TX = {
     layer:"Put {D} on the toothpicks. Press it tight to {G}.",
     axle:"{U} Push axle {A} through the round holes of {G}. Slide {D} onto the axle. Spin it — does it turn?",
     axle0:"{U} Slide {D} onto axle {A}. Put it into the round holes of {G}. Spin it — does it turn?",
+    door:"{U} Set {D} into the opening — one tongue up, the other down.",
+    rail:"Push {D} from inside into the long slots as far as they go — the door's tongues slip into their holes. Open and close the door — does it move?",
     hinge:"{U} Put the square tongues of {D1} into the round holes of {G}. Open and close it — does it move?",
     hinge2:"{U} Put {D} together like in the picture. Then put the square tongues into the round holes of {G}. Open and close it — does it move?",
     spin:"{U} Slide {D} onto the axle like in the picture. Spin it — does it turn easily?",
@@ -65,6 +71,8 @@ const TX = {
     layer:"Pujota {D} hammastikkuihin. Paina tiukasti kiinni: {G}.",
     axle:"{U} Työnnä akseli {A} {G} pyöreisiin reikiin. Pujota {D} akseliin. Pyöritä — pyöriikö?",
     axle0:"{U} Pujota {D} akseliin {A}. Laita se {G} pyöreisiin reikiin. Pyöritä — pyöriikö?",
+    door:"{U} Aseta {D} aukkoon — toinen kieli ylös, toinen alas.",
+    rail:"Työnnä {D} sisältä pitkiin rakoihin pohjaan asti — oven kielet menevät niiden reikiin. Avaa ja sulje ovi — liikkuuko?",
     hinge:"{U} Laita {D1} neliökielet pyöreisiin reikiin: {G}. Avaa ja sulje — liikkuuko?",
     hinge2:"{U} Kokoa {D} yhteen kuten kuvassa. Laita sitten neliökielet pyöreisiin reikiin: {G}. Avaa ja sulje — liikkuuko?",
     spin:"{U} Pujota {D} akseliin kuten kuvassa. Pyöritä — pyöriikö kevyesti?",
@@ -77,7 +85,7 @@ const TX = {
        gear:"⚙️ Hammaspyörä.", prop:"🌀 Potkuri.", elev:"✈️ Korkeusperäsin.", leg:"🦖 Jalat.", jaw:"🦖 Leuka.", tail:"🦖 Häntä.", turn:"🔄 Kääntölevy.", unit:"⚙️ Liikkuva osa."}}
 };
 const unitOf = key => { const k = String(key).toLowerCase();
-  return /door/.test(k) ? "door" : /hatch/.test(k) ? "hatch" : /ladder/.test(k) ? "ladder" : /steer/.test(k) ? "steer" : /stand/.test(k) ? "stand"
+  return /door|^d\d+[rl]$/.test(k) ? "door" : /hatch/.test(k) ? "hatch" : /ladder/.test(k) ? "ladder" : /steer/.test(k) ? "steer" : /stand/.test(k) ? "stand"
     : /board/.test(k) ? "board" : /^g\d/.test(k) ? "gear" : /prop/.test(k) ? "prop" : /elev/.test(k) ? "elev" : /leg/.test(k) ? "leg"
     : /jaw/.test(k) ? "jaw" : /tail/.test(k) ? "tail" : /turn/.test(k) ? "turn" : /^a\d|wheel|spin/.test(k) ? "wheel" : "unit"; };
 
@@ -105,7 +113,9 @@ const tooth = p => (p.holes || []).some(h => { let x0 = 1e9, x1 = -1e9; h.forEac
 function plan(model, lang){
   const P = model.parts, N = P.length, B = P.map(wbox), A = P.map(p => area(p.outer)), T = P.map(p => p.t || 3);
   const moving = {}, still = [];
-  P.forEach((p, i) => { if(p.move) (moving[p.move] = moving[p.move] || []).push(i); else still.push(i); });
+  /* parts that go in after a moving unit (the door's hinge rails: door first, then the rails over its tongues) */
+  const after = {};
+  P.forEach((p, i) => { if(p.after && !p.move) (after[p.after] = after[p.after] || []).push(i); else if(p.move) (moving[p.move] = moving[p.move] || []).push(i); else still.push(i); });
   const steps = [], got = new Set(), near = (i, set) => [...set].filter(j => touch(B[i], B[j], Math.max(T[i], T[j]) * .6 + .5));
   /* puzzle pieces: one «put the picture together» step at the end */
   const pieces = still.filter(i => /^piece\b/.test(P[i].name)), body = still.filter(i => !pieces.includes(i));
@@ -137,8 +147,10 @@ function plan(model, lang){
     const rest = ids.filter(i => !strip.includes(i)).sort((a, b) => A[b] - A[a]);
     const to = [...new Set(ids.flatMap(i => near(i, got)))].slice(0, 3);
     const kind = mv.spin ? (strip.length ? (got.size ? "axle" : "axle0") : "spin") : mv.open !== undefined ? (strip.length ? "axle" : "hinge") : "slide";
-    steps.push({kind:kind === "hinge" && ids.length > 2 ? "hinge2" : kind, unit:unitOf(key), key, parts:[...strip, ...rest], strip, to});
+    const kk = after[key] && kind === "hinge" ? "door" : kind === "hinge" && ids.length > 2 ? "hinge2" : kind;
+    steps.push({kind:kk, unit:unitOf(key), key, parts:[...strip, ...rest], strip, to});
     ids.forEach(i => got.add(i));
+    if(after[key]){ steps.push({kind:"rail", parts:after[key], to:ids}); after[key].forEach(i => got.add(i)); }
   });
   if(pieces.length) steps.push({kind:"puzzle", parts:pieces, to:[]});
   /* numbers in the order of the steps */

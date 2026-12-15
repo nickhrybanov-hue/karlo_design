@@ -183,28 +183,65 @@ function erode(poly, d){
 }
 /* holes trimmed so that WOOD mm of the part stays round them (windows near an edge) */
 function keepIn(outer, holes){ const k = erode(outer, WOOD); return k ? holes.map(h => meet(h, k)).filter(h => h && Math.abs(area(h)) > 4) : holes; }
-/* a side door hinged near its front edge xh, the box-lid way: two small knuckle plates go through slots of the side panel
-   above and below the door, each with a round hole; the door has a tongue up and a tongue down that turn in them.
+/* a side door hinged near its front edge xh. Owner (Dec 15): «петли ненадёжные и не в стиле машины — никогда так не делай»:
+   no small round knuckles sticking out of the side any more. The hinge holes are in two long RAILS along the side — a rain
+   gutter over the door and a running board under it — each pressed into a long closed slot of the side panel (4 mm of wood
+   between the slot and the opening), so it is held along its whole length and its grain runs along it: it cannot break off.
+   The door has a tongue up and a tongue down that turn in the rails' round holes. Assembly: door into the opening, then each
+   rail pushed OUT from inside the car through its slot: the hole has a mouth on the inner side as wide as the tongue, so the
+   closed door's tongue slips in; a flange inside stops the rail flush, the press fit holds it; once the door turns, the
+   tongue cannot leave the round hole.
    o: {hole (the opening in the right side panel), xh, t, hw, lim (sideLimits), win, marks, key, name, Lf, mx, mxMarks, parts, moves}.
-   Pushes both doors and four knuckles; returns the hole to cut in the right side panel (opening + tongue notches + knuckle slots). */
-function hingeDoor(o){
+   Pushes both doors and four rails; returns the hole to cut in the right side panel (opening + tongue notches + rail slots). */
+function hingeDoor1(o){
   const {t, hw, xh, lim, parts, moves} = o, rT = tongueR(t), rk = knuckleR(t), xa = xh - .4 - rk, zc = hw - t / 2, big = 1e4;
-  const k0 = xa - rk, k1 = xa + rk;
+  const k0 = xa - rk, k1 = xa + rk, FP = FIT_PRESS, out = rk - t / 2, FL = 3, EXT = 0;
   /* room for a hinged door: else the door is only engraved on the side (the caller gets null) */
-  if(lim.hi(k0, k1) - t - 1 - (lim.lo(k0, k1) + t + 1) < 6) return null;
+  if(lim.hi(k0, k1) - t - 1 - (lim.lo(k0, k1) + t + 1) < 6)return null;
   /* keep wood over the floor slots and under the plates of the top edge, all along the opening */
   let h = cut(o.hole, rect(-big, -big, 2 * big, big + lim.floor + WOOD));
   const xs = o.hole.map(p => p[0]), xl = Math.min(...xs) - 1, xr = Math.max(...xs) + 1, top = [], bot = [];
   for(let x = xl; x <= xr + 1e-9; x += 1){ top.push([x, lim.hi(x, x)]); bot.push([x, lim.lo(x, x)]); }
   if(top.every(p => isFinite(p[1]))) h = cut(h, [...top, [xr, big], [xl, big]]);
   if(bot.every(p => isFinite(p[1]))) h = cut(h, [[xl, -big], [xr, -big], ...bot.reverse()]);
-  /* the top knuckle sits 1 mm above the opening; if that would reach the plates under the roof, the opening is cut lower there */
-  let kT = spanY(h, k0, k1, "max") + 1; const hiY = lim.hi(k0, k1);
-  if(kT + t > hiY){ kT = hiY - t; h = cut(h, rect(k0 - 1, kT - 1, 2 * rk + 2, big)); }
-  let kB = spanY(h, k0, k1, "min") - 1 - t; const loY = lim.lo(k0, k1);
-  if(kB < loY){ kB = loY; h = cut(h, rect(k0 - 1, -big, 2 * rk + 2, big + kB + t + 1)); }
+  /* each rail sits 4 mm of side wood above (below) the opening at the hinge and runs back along the door as far as the opening
+     stays 4 mm away and the roof plates (floor) leave room — to 6 mm behind the door; at least 12 mm behind the hinge, there
+     the opening is cut lower (higher) if it has to be */
+  const ox0 = Math.min(...h.map(p => p[0])), LMIN = 12;
+  const hiH = lim.hi(k0, k1), loH = lim.lo(k0, k1);
+  let kT = spanY(h, k0, k1, "max") + WOOD;
+  if(kT + t > hiH){ kT = hiH - t; h = cut(h, rect(k0 - 1, kT - WOOD, 2 * rk + 2, big)); }
+  let kB = spanY(h, k0, k1, "min") - WOOD - t;
+  if(kB < loH){ kB = loH; h = cut(h, rect(-big, -big, 2 * big, big + kB + t + WOOD)); }   /* the door's bottom comes up along its whole width */
+  const walk = (ok, dir, lim0) => { let x = dir < 0 ? k0 : k1; while(dir < 0 ? x - 1 >= lim0 : x + 1 <= lim0){ if(!ok(dir < 0 ? x - 1 : x + 1)) break; x += dir; } return x; };
+  /* the side's other holes (windows, other doors, slots): every rail slot keeps 4 mm of wood from them */
+  const avoid = (o.avoid || []).map(q => { const xs = q.map(p => p[0]), ys = q.map(p => p[1]); return {q, x0:Math.min(...xs), x1:Math.max(...xs), y0:Math.min(...ys), y1:Math.max(...ys)}; });
+  const WG = WOOD - .15, free = (x, y) => avoid.every(a => x + .5 + WG < a.x0 || x - .5 - WG > a.x1 || y + t + WG < a.y0 || y - WG > a.y1 || !meet(a.q, rect(x - .5 - WG, y - WG, 1 + 2 * WG, t + 2 * WG)));
+  const okT = x => spanY(h, x - .5, x + .5, "max") <= kT - WOOD + 1e-6 && lim.hi(x - .5, x + .5) >= kT + t - 1e-6 && free(x, kT);
+  const okB = x => spanY(h, x - .5, x + .5, "min") >= kB + t + WOOD - 1e-6 && lim.lo(x - .5, x + .5) <= kB + 1e-6 && free(x, kB);
+  /* a rail: back along the door as far as it fits (to 6 mm behind it), else forward of the hinge; at least LMIN beyond the hinge */
+  const span = (ok, cutF) => {
+    const a = walk(ok, -1, ox0 - EXT);
+    if(k0 - a >= LMIN - 1e-6) return [a, k1];
+    const a2 = k0 - LMIN; if(cutF(a2)) return [a2, k1];
+    const b = walk(ok, 1, k1 + LMIN - (k0 - a));            /* last: forward of the hinge, into the pillar */
+    return (k0 - a) + (b - k1) >= LMIN - 1e-6 ? [a, b] : null;
+  };
+  /* a rail too near another hole moves down (the top one) or up (the bottom one) as far as the door keeps 6 mm at the hinge */
+  { const kT0 = kT, kB0 = kB, gapOk = () => kT - WOOD - (kB + t + WOOD) >= 6;
+    while(![k0, xa, k1].every(x => free(x, kT)) && (kT -= .5, gapOk()));
+    while(![k0, xa, k1].every(x => free(x, kB)) && (kB += .5, gapOk()));
+    if(!gapOk() || ![k0, xa, k1].every(x => free(x, kT) && free(x, kB))) return null;
+    if(kT < kT0) h = cut(h, rect(k0 - 1, kT - WOOD, 2 * rk + 2, big));
+    if(kB > kB0) h = cut(h, rect(-big, -big, 2 * big, big + kB + t + WOOD)); }
+  const sT = span(okT, a2 => { const hv = lim.hi(a2, k0); if(hv < kT + t - 1e-6){ kT = hv - t; h = cut(h, rect(-big, kT - WOOD, 2 * big, big)); } if(![a2, (a2 + k0) / 2, xa].every(x => free(x, kT))) return false; h = cut(h, rect(a2 - 1, kT - WOOD, k1 - a2 + 2, big)); return true; });
+  const sB = span(okB, a2 => { const lv = lim.lo(a2, k0); if(lv > kB + 1e-6){ kB = lv; h = cut(h, rect(-big, -big, 2 * big, big + kB + t + WOOD)); } if(![a2, (a2 + k0) / 2, xa].every(x => free(x, kB)))return false; h = cut(h, rect(a2 - 1, -big, k1 - a2 + 2, big + kB + t + WOOD)); return true; });
+  if(!sT || !sB)return null;
+  const [rT0, rT1] = sT, [rB0, rB1] = sB;
+  if(!h || Math.abs(area(h)) < 100 || spanY(h, xa - 3, xa + 3, "max") - spanY(h, xa - 3, xa + 3, "min") < 6) return null;
   const topH = spanY(h, xa - 3, xa + 3, "max"), botL = spanY(h, xa - 3, xa + 3, "min");
-  const sideHole = union(h, rect(xa - 3, topH - 1, 6, kT - topH + 1.1), rect(k0 - .1, kT, 2 * rk + .2, t), rect(xa - 3, kB + t - .1, 6, botL - kB - t + 1.1), rect(k0 - .1, kB, 2 * rk + .2, t));
+  const sideHole = union(h, rect(xa - 3, topH - 1, 6, kT - topH + 1.1), rect(rT0, kT + FP, rT1 - rT0, t - 2 * FP),
+    rect(xa - 3, kB + t - .1, 6, botL - kB - t + 1.1), rect(rB0, kB + FP, rB1 - rB0, t - 2 * FP));
   const door = inset(h, .4);
   const topT = spanY(h, xa - 2.5, xa + 2.5, "min"), botT = spanY(h, xa - 2.5, xa + 2.5, "max");
   const outer = union(door, rect(xa - 2.5, topT - 2, 5, kT + t - topT + 2), rect(xa - 2.5, kB, 5, botT + 2 - kB));
@@ -213,12 +250,53 @@ function hingeDoor(o){
   const kr = o.keyR || key + "r", kl = o.keyL || key + "l";
   parts.push({name:nm + "r", outer, holes:win ? [win] : [], t, pos:[0, 0, hw - t], mat:"wood", marks, move:kr});
   parts.push({name:nm + "l", outer:mx(outer, Lf), holes:win ? [mx(win, Lf)] : [], t, pos:[Lf, 0, -hw + t], rot:[0, PI, 0], mat:"wood", marks:mxMarks(marks, Lf), move:kl});
-  [[kT, "t"], [kB, "b"]].forEach(([y, w]) => [1, -1].forEach(sg => {
-    parts.push({name:"K" + nm + w + (sg > 0 ? "r" : "l"), outer:circle(xa, -sg * zc, rk, 28), holes:[circle(xa, -sg * zc, rT, 20)], t, pos:[0, y, 0], rot:LID_H, mat:"wood2"});
+  /* a rail in (x, z) of the right side: the band through the slot and out, the flange inside, the round hole with its mouth */
+  const zi = hw - t, rr = Math.min(2.5, out - .3);
+  const holeXZ = union(circle(xa, zc, rT, 20), rect(xa - TONGUE / 2 - .15, zi - FL - 1, TONGUE + .3, zc - (zi - FL - 1)));
+  const railOf = (rx0, rx1) => cut(union(rrect(rx0, zi, rx1 - rx0, t + out, rr), rect(rx0 - 2.5, zi - FL, rx1 - rx0 + 5, FL + .01), circle(xa, zc, rk, 28)), holeXZ);
+  const loc = (pts, sg) => pts.map(([x, z]) => [x, -sg * z]);
+  [[kT, "t", rT0, rT1], [kB, "b", rB0, rB1]].forEach(([y, w, rx0, rx1]) => [1, -1].forEach(sg => {
+    const ln = w === "t" ? [{k:"line", pts:loc([[rx0 + 3, hw + out * .5], [k0 - 3, hw + out * .5]], sg), lw:.4}]
+      : Array.from({length:Math.max(0, Math.floor((k0 - rx0 - 6) / 4))}, (_, i) => ({k:"line", pts:loc([[rx0 + 4 + i * 4, hw + 1.2], [rx0 + 4 + i * 4, hw + out - 1.2]], sg), lw:.35}));
+    parts.push({name:"K" + nm + w + (sg > 0 ? "r" : "l"), outer:loc(railOf(rx0, rx1), sg), holes:[], t, pos:[0, y, 0], rot:LID_H, mat:"wood2", marks:ln, sharp:true, after:sg > 0 ? kr : kl});
   }));
   moves[kr] = {origin:[xa, 0, zc], axis:"y", open:1.15};
   moves[kl] = {origin:[xa, 0, -zc], axis:"y", open:-1.15};
   return sideHole;
+}
+/* the door hinged at its front edge or at its rear edge (the same hinge seen in a mirror), whichever leaves the bigger door:
+   under a sloping windscreen the front hinge has no room, the rear edge often has */
+function hingeDoor(o){
+  const run = (mir) => {
+    const Lf = o.Lf, m = pts => pts.map(([x, y]) => [Lf - x, y]), parts = [], moves = {};
+    const q = mir ? Object.assign({}, o, {hole:m(o.hole), xh:Lf - Math.min(...o.hole.map(p => p[0])), win:o.win ? m(o.win) : null, marks:o.mxMarks(o.marks || [], Lf),
+      lim:{floor:o.lim.floor, hi:(x0, x1) => o.lim.hi(Lf - x1, Lf - x0), lo:(x0, x1) => o.lim.lo(Lf - x1, Lf - x0)}, avoid:(o.avoid || []).map(m), parts, moves})
+      : Object.assign({}, o, {parts, moves});
+    let hole = null; try { hole = hingeDoor1(q); } catch(e){ hole = null; }
+    if(!hole) return null;
+    if(mir){
+      hole = m(hole);
+      parts.forEach(p => { p.outer = m(p.outer); p.holes = (p.holes || []).map(m); if(p.marks) p.marks = o.mxMarks(p.marks, Lf); });
+      Object.values(moves).forEach(v => { v.origin = [Lf - v.origin[0], v.origin[1], v.origin[2]]; v.open = -v.open; });
+    }
+    const d = parts.find(p => p.name === o.name + "r");
+    return {hole, parts, moves, a:d ? Math.abs(area(d.outer)) : 0};
+  };
+  const f = run(false);
+  /* the rear hinge may move forward too (walls of the cab stand behind many doors) */
+  let r = null;
+  if(o.Lf !== undefined && o.mx && o.mxMarks){
+    const x0 = Math.min(...o.hole.map(p => p[0])), h0 = o.hole;
+    for(let dx = 0; dx <= 12; dx += 1.5){
+      const hh = dx ? cut(h0, rect(-1e4, -1e4, 1e4 + x0 + dx, 2e4)) : h0; if(!hh) continue;
+      o.hole = hh; const q = run(true); o.hole = h0;
+      if(q && (!r || q.a > r.a + 1)) r = q;
+    }
+  }
+  const b = f && r ? (r.a > f.a * 1.15 ? r : f) : f || r;
+  if(!b) return null;
+  o.parts.push(...b.parts); Object.assign(o.moves, b.moves);
+  return b.hole;
 }
 /* THE STANDARD ROTATING JOINT (the owner's standard, CLAUDE.md): a shaft of plywood strips along Z through (x, y);
    at every bearing plate a round HUB (a disc with the shaft's rectangular cut-out, pressed on the shaft) turns in a round hole of
