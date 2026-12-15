@@ -915,4 +915,6 @@ delete STM.KINDS.car.layers; delete STM.KINDS.car.wheels;
 STM.KINDS.moto = {type:["sport", "chopper", "cross", "scooter", "cruiser", "touring", "cafe", "enduro", "mpolice", "sidecar"], L:[140, 260, 200, 10], ply:["3", "2"]};
 STM.KINDS.bike = {type:["city", "mtb", "bmx", "road", "balance", "tandem", "cargo", "fatbike", "beach", "trike"], L:[140, 260, 200, 10], ply:["3", "2"]};
 window.STK = {car, moto, bike};
+/* the car body engine, shared with other kits built the same way (kd-tank.js: hull and turret) */
+STM.kitCar = kitCar;
 })();
