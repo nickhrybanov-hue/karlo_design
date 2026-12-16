@@ -194,6 +194,8 @@ function keepIn(outer, holes){ const k = erode(outer, WOOD); return k ? holes.ma
    o: {hole (the opening in the right side panel), xh, t, hw, lim (sideLimits), win, marks, key, name, Lf, mx, mxMarks, parts, moves}.
    Pushes both doors and four rails; returns the hole to cut in the right side panel (opening + tongue notches + rail slots). */
 function hingeDoor1(o){
+  /* an opening cut away to nothing (a tiny model) has no door — and no endless walk from an infinite edge (L 130 jeep froze) */
+  if(!o.hole || o.hole.length < 3 || !isFinite(o.xh)) return null;
   const {t, hw, xh, lim, parts, moves} = o, rT = tongueR(t), rk = knuckleR(t), xa = xh - .4 - rk, zc = hw - t / 2, big = 1e4;
   const k0 = xa - rk, k1 = xa + rk, FP = FIT_PRESS, out = rk - t / 2, FL = 3, EXT = 0;
   /* room for a hinged door: else the door is only engraved on the side (the caller gets null) */
@@ -224,7 +226,7 @@ function hingeDoor1(o){
     const a = walk(ok, -1, ox0 - EXT);
     if(k0 - a >= LMIN - 1e-6) return [a, k1];
     const a2 = k0 - LMIN; if(cutF(a2)) return [a2, k1];
-    const b = walk(ok, 1, k1 + LMIN - (k0 - a));            /* last: forward of the hinge, into the pillar */
+    const b = walk(ok, 1, Math.min(k1 + LMIN - (k0 - a), o.xMax !== undefined ? o.xMax - 2.5 : 1e9));   /* last: forward of the hinge, into the pillar (never into a plate across, o.xMax) */
     return (k0 - a) + (b - k1) >= LMIN - 1e-6 ? [a, b] : null;
   };
   /* a rail too near another hole moves down (the top one) or up (the bottom one) as far as the door keeps 6 mm at the hinge */
@@ -238,6 +240,9 @@ function hingeDoor1(o){
   const sB = span(okB, a2 => { const lv = lim.lo(a2, k0); if(lv > kB + 1e-6){ kB = lv; h = cut(h, rect(-big, -big, 2 * big, big + kB + t + WOOD)); } if(![a2, (a2 + k0) / 2, xa].every(x => free(x, kB)))return false; h = cut(h, rect(a2 - 1, -big, k1 - a2 + 2, big + kB + t + WOOD)); return true; });
   if(!sT || !sB)return null;
   const [rT0, rT1] = sT, [rB0, rB1] = sB;
+  /* the rails' flanges (2.5 mm beyond their ends, inside the body) keep clear of the plates across the body (o.xMin … o.xMax) */
+  if(o.xMax !== undefined && Math.max(rT1, rB1) + 2.5 > o.xMax) return null;
+  if(o.xMin !== undefined && Math.min(rT0, rB0) - 2.5 < o.xMin) return null;
   if(!h || Math.abs(area(h)) < 100 || spanY(h, xa - 3, xa + 3, "max") - spanY(h, xa - 3, xa + 3, "min") < 6) return null;
   const topH = spanY(h, xa - 3, xa + 3, "max"), botL = spanY(h, xa - 3, xa + 3, "min");
   const sideHole = union(h, rect(xa - 3, topH - 1, 6, kT - topH + 1.1), rect(rT0, kT + FP, rT1 - rT0, t - 2 * FP),
@@ -245,6 +250,8 @@ function hingeDoor1(o){
   const door = inset(h, .4);
   const topT = spanY(h, xa - 2.5, xa + 2.5, "min"), botT = spanY(h, xa - 2.5, xa + 2.5, "max");
   const outer = union(door, rect(xa - 2.5, topT - 2, 5, kT + t - topT + 2), rect(xa - 2.5, kB, 5, botT + 2 - kB));
+  /* the door and its tongues must lie in the side's cut-out (a door squeezed too small leaves its tongues in the wood: no door) */
+  { const P = PCL(), rg = q => [...q, q[0]]; if(P){ const st = P.difference([rg(outer)], [rg(sideHole)]); if(st.some(pg => Math.abs(area(pg[0].slice(0, -1))) > .5)) return null; } }
   const inner = erode(door, WOOD), win = o.win && inner ? meet(o.win, inner) : null;
   const {key, Lf, mx, mxMarks, marks} = o, nm = o.name;
   const kr = o.keyR || key + "r", kl = o.keyL || key + "l";
@@ -270,10 +277,12 @@ function hingeDoor1(o){
 /* the door hinged at its front edge or at its rear edge (the same hinge seen in a mirror), whichever leaves the bigger door:
    under a sloping windscreen the front hinge has no room, the rear edge often has */
 function hingeDoor(o){
+  if(!o.hole || o.hole.length < 3) return null;
   const run = (mir) => {
     const Lf = o.Lf, m = pts => pts.map(([x, y]) => [Lf - x, y]), parts = [], moves = {};
     const q = mir ? Object.assign({}, o, {hole:m(o.hole), xh:Lf - Math.min(...o.hole.map(p => p[0])), win:o.win ? m(o.win) : null, marks:o.mxMarks(o.marks || [], Lf),
-      lim:{floor:o.lim.floor, hi:(x0, x1) => o.lim.hi(Lf - x1, Lf - x0), lo:(x0, x1) => o.lim.lo(Lf - x1, Lf - x0)}, avoid:(o.avoid || []).map(m), parts, moves})
+      lim:{floor:o.lim.floor, hi:(x0, x1) => o.lim.hi(Lf - x1, Lf - x0), lo:(x0, x1) => o.lim.lo(Lf - x1, Lf - x0)}, avoid:(o.avoid || []).map(m), parts, moves,
+      xMax:o.xMin !== undefined ? Lf - o.xMin : undefined, xMin:o.xMax !== undefined ? Lf - o.xMax : undefined})
       : Object.assign({}, o, {parts, moves});
     let hole = null; try { hole = hingeDoor1(q); } catch(e){ hole = null; }
     if(!hole) return null;
@@ -291,7 +300,8 @@ function hingeDoor(o){
   if(o.Lf !== undefined && o.mx && o.mxMarks){
     const x0 = Math.min(...o.hole.map(p => p[0])), h0 = o.hole;
     for(let dx = 0; dx <= 12; dx += 1.5){
-      const hh = dx ? cut(h0, rect(-1e4, -1e4, 1e4 + x0 + dx, 2e4)) : h0; if(!hh) continue;
+      const hh = dx ? cut(h0, rect(-1e4, -1e4, 1e4 + x0 + dx, 2e4)) : h0; if(!hh || hh.length < 3) continue;
+      if(r && Math.abs(area(hh)) + 80 <= r.a + 1) break;            /* smaller from here on: no bigger door can come */
       o.hole = hh; const q = run(true); o.hole = h0;
       if(q && (!r || q.a > r.a + 1)) r = q;
     }
@@ -486,7 +496,8 @@ function fire(o){
   /* ---- cab doors, hinged near the front edge like the box lid: knuckles with round holes above and below, tongues of the door turn in them ---- */
   const dMarks = [{k:"rect", x:xd0 + S(3), y:S(60), w:S(8), h:S(1.8), r:S(.9), fill:true},
     {k:"shield", x:(xd0 + xd1) / 2, y:S(56), r:S(6.5)}, {k:"line", pts:[[xd0 + S(3), S(66)], [xd1 - S(3), S(66)]], lw:.4}];
-  const doorHole = M.hingeDoor({hole:door, xh:xd1, t, hw, lim:M.sideLimits(side, yF + t, t), win, marks:dMarks, key:"door", keyR:"doorR", keyL:"doorL", name:"D", Lf, mx, mxMarks, parts, moves});
+  const doorHole = M.hingeDoor({hole:door, xh:xd1, t, hw, lim:M.sideLimits(side, yF + t, t), win, marks:dMarks, key:"door", keyR:"doorR", keyL:"doorL", name:"D", Lf, mx, mxMarks, parts, moves,
+    xMax:Lf - E - t - .4, xMin:xc + t + .4});   /* the cab front (FR) and the cab wall (CW) stand across there */
   if(!doorHole) sideMarks.push({k:"poly", pts:door}, {k:"poly", pts:win}, ...dMarks);   /* too small to hinge: the door is engraved */
   const sideHoles = [...slots, ...(doorHole ? [doorHole] : []), circle(cOff, yHa, rT, 20)];
   parts.push({name:"SR", outer:side, holes:sideHoles, t, pos:[0, 0, hw - t], mat:"wood", marks:sideMarks});
