@@ -460,10 +460,11 @@ Answer ONLY JSON: {"match":<0-10: how clearly it is this object with these featu
     }
     return n ? out : null;
   }
-  const READ = (sc, m, lang) => `You are KARLO READER. The picture shows a product idea: "${m.object}". The workshop builds it as a kit of FLAT laser-cut 3 mm birch plywood parts (no tubes, no turned or round solids). Look at the picture carefully and choose the kit settings that make the kit look as much as possible like the picture: proportions, how many of each part you can count, which details are there.
-Settings:
-${Object.entries(sc).map(([k, d]) => d.v ? `- ${k} (${d.label}): one of ${d.v.map((x, i) => d.names && d.names[i] ? `${x} = ${d.names[i]}` : x).join(" | ")}${d.v.includes("auto") ? " (auto = cannot tell)" : ""}` : `- ${k} (${d.label}): a number from ${d.r[0]} to ${d.r[1]}`).join("\n")}
-Answer ONLY JSON: {"params":{<setting>:<value>, ...},"seen":"<one short sentence in ${LANGN[lang] || "English"} for a child: what you saw that matters, e.g. how many wheels, long or short gun>"}`;
+  const READ = (sc, m, lang) => `You are KARLO READER, a careful engineer. The picture shows a product idea: "${m.object}". The workshop will build it as a kit of FLAT laser-cut 3 mm birch plywood parts (no tubes, no turned or round solids). Your job: make the kit look as much as possible like THIS picture.
+Study the picture closely. COUNT what can be counted (wheels on the side you see, barrels, windows…), compare proportions with an ordinary one (longer / shorter, wider / narrower, taller / lower) and note every visible detail.
+Settings of the kit:
+${Object.entries(sc).map(([k, d]) => d.v ? `- ${k} (${d.label}): one of ${d.v.map((x, i) => d.names && d.names[i] ? `${x} = ${d.names[i]}` : x).join(" | ")}${d.v.includes("auto") ? " — on/off = the detail is / is not in the picture; use auto ONLY if that part of the picture is hidden" : ""}` : `- ${k} (${d.label}): a number from ${d.r[0]} to ${d.r[1]}${d.r[0] < 100 && d.r[1] > 100 ? " (100 = an ordinary one; give your estimate from the picture, not 100 by habit)" : ""}`).join("\n")}
+Answer ONLY JSON: {"look":{<setting>:"<what you see for it, a few words>", ...},"params":{<setting>:<value>, ...},"seen":"<one short sentence in ${LANGN[lang] || "English"} for a child: the main things you saw, with the numbers you counted>"}`;
   function fitParams(sc, p){
     const out = {};
     if(!p || typeof p !== "object") return out;
@@ -489,7 +490,7 @@ Answer ONLY JSON: {"params":{<setting>:<value>, ...},"seen":"<one short sentence
       bytes = b64ToBytes(mm[2]); type = mm[1];
     }
     if(!bytes || bytes.length < 500) return fail(req, "no-image", 404);
-    const key = "read:" + (await sha(Array.from(bytes.slice(0, 4096)).join(",") + ":" + bytes.length + ":" + kind + ":" + lang + ":" + JSON.stringify(sc))).slice(0, 32);
+    const key = "read2:" + (await sha(Array.from(bytes.slice(0, 4096)).join(",") + ":" + bytes.length + ":" + kind + ":" + lang + ":" + JSON.stringify(sc))).slice(0, 32);
     const hit = await store.first("SELECT j FROM design_ideas WHERE k=?", key);
     if(hit) return json(req, Object.assign(JSON.parse(hit.j), {cached:true}));
     if(!env.AI) return fail(req, "no-ai", 503);
@@ -497,7 +498,7 @@ Answer ONLY JSON: {"params":{<setting>:<value>, ...},"seen":"<one short sentence
     let r;
     try{
       const b64 = bytesToB64(bytes);
-      const j = await env.AI.run(EYE_MODEL, {messages:[{role:"user", content:[{type:"text", text:READ(sc, meta, lang)}, {type:"image_url", image_url:{url:`data:${type};base64,${b64}`}}]}], max_tokens:300, temperature:0, response_format:{type:"json_object"}});
+      const j = await env.AI.run(EYE_MODEL, {messages:[{role:"user", content:[{type:"text", text:READ(sc, meta, lang)}, {type:"image_url", image_url:{url:`data:${type};base64,${b64}`}}]}], max_tokens:600, temperature:0, response_format:{type:"json_object"}});
       r = parse(j && (j.response !== undefined ? j.response : j));
     }catch(e){ log("design read", clip(e && e.message, 160)); return fail(req, /429|limit|neurons|capacity/i.test(String(e && e.message)) ? "busy" : "read", 503); }
     if(!r) return fail(req, "read", 502);
