@@ -5,11 +5,32 @@
 "use strict";
 const $ = (s, r) => (r || document).querySelector(s);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;"})[c]);
-let box = null, gen = 0, tmr = 0;
+let box = null, gen = 0, tmr = 0, fitM = null, fitR = null;
+/* the assembly check (kd-fit.js): every part's wood against every other part, at rest and with each moving unit turned */
+const FT = {
+  ru:{and:"и", ok:"🔍 Проверка сборки: деталей {n}, все сходятся, ничего не заходит друг в друга ✓", bad:"⚠️ Проверка сборки: детали {l} заходят друг в друга — покажи мастеру, он поправит", ok_s:"✓ проверено"},
+  uk:{and:"і", ok:"🔍 Перевірка збирання: деталей {n}, усі сходяться, ніщо не заходить одне в одне ✓", bad:"⚠️ Перевірка збирання: деталі {l} заходять одна в одну — покажи майстрові, він виправить", ok_s:"✓ перевірено"},
+  en:{and:"and", ok:"🔍 Assembly check: all {n} parts fit, nothing goes into anything else ✓", bad:"⚠️ Assembly check: parts {l} go into each other — show the master, he will fix it", ok_s:"✓ checked"},
+  fi:{and:"ja", ok:"🔍 Kokoamistarkistus: kaikki {n} osaa sopivat, mikään ei mene toisen sisään ✓", bad:"⚠️ Kokoamistarkistus: osat {l} menevät toistensa sisään — näytä mestarille, hän korjaa", ok_s:"✓ tarkistettu"}
+};
+function poses(m){   /* at rest, and with every door/lid open and every wheel turned */
+  const all = {}, mv = m.moves || {};
+  Object.keys(mv).forEach(k => { const v = mv[k]; if(v.spin) all[k] = Math.PI / 3; else if(typeof v.open === "number") all[k] = v.open; });
+  return Object.keys(all).length ? [{}, all] : [{}];
+}
+function fit(m, no){
+  if(!window.KDFit) return null;
+  if(fitM === m) return fitR;
+  const bad = new Map();
+  try{ poses(m).forEach(ps => KDFit.check(m, {poses:ps, step:1}).clashes.forEach(c => {
+    const a = m.parts.findIndex(p => p.name === c.a), b = m.parts.findIndex(p => p.name === c.b);
+    if(a >= 0 && b >= 0){ const x = [no[a], no[b]].sort((u, v) => u - v); bad.set(x.join("–"), x); } })); }catch(e){ return null; }
+  fitM = m; fitR = {n:m.parts.length, bad:[...bad.values()]}; return fitR;
+}
 function mount(){
   if(box || !$("#stPrice")) return box;
   box = document.createElement("details"); box.className = "kp"; box.id = "kpPlan";
-  box.innerHTML = `<summary class="kp-sum"></summary><div class="kp-in"><h3 class="kp-h kp-sh"></h3><p class="kp-note"></p><div class="kp-sheets"></div><h3 class="kp-h kp-st"></h3><ol class="kp-steps"></ol></div>`;
+  box.innerHTML = `<summary class="kp-sum"></summary><div class="kp-in"><h3 class="kp-h kp-sh"></h3><p class="kp-note"></p><p class="kp-fit" hidden></p><div class="kp-sheets"></div><h3 class="kp-h kp-st"></h3><ol class="kp-steps"></ol></div>`;
   $("#stPrice").after(box);
   box.addEventListener("toggle", () => { if(box.open) draw(); });
   return box;
@@ -17,9 +38,14 @@ function mount(){
 function draw(){
   const m = window.STUDIO && STUDIO.model; if(!mount() || !m || !window.KDPlan) return;
   const L = KDPlan.TX[KD.lang] || KDPlan.TX.en;
-  $(".kp-sum", box).textContent = L.sum;
+  const pl = KDPlan.plan(m, KD.lang), F = FT[KD.lang] || FT.en, fr = fit(m, pl.no);
+  $(".kp-sum", box).textContent = L.sum + (fr && !fr.bad.length ? " · " + F.ok_s : "");
+  const fe = $(".kp-fit", box);
+  if(fe){ /* a found clash is for the master (lab): the children see the line only when everything fits */
+    const lab = /lab(\.html)?$/.test(location.pathname); fe.hidden = !fr || (!!fr.bad.length && !lab); if(fr){ fe.classList.toggle("kp-bad", !!fr.bad.length);
+    fe.textContent = fr.bad.length ? F.bad.replace("{l}", fr.bad.slice(0, 4).map(x => x.join(" " + (F.and || "&") + " ")).join(", ")) : F.ok.replace("{n}", fr.n); } }
   if(!box.open) return;
-  const my = ++gen, pl = KDPlan.plan(m, KD.lang);
+  const my = ++gen;
   $(".kp-sh", box).textContent = L.sheet; $(".kp-st", box).textContent = L.title; $(".kp-note", box).textContent = L.note;
   const sv = STUDIO.sheetSvg ? STUDIO.sheetSvg() : [];
   $(".kp-sheets", box).innerHTML = (Array.isArray(sv) ? sv : [sv]).map(s => `<figure class="kp-sheet">${s}</figure>`).join("");

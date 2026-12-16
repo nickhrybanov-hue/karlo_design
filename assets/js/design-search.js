@@ -377,10 +377,24 @@ function plan(x, i){
   for(let j = 0; j < i && j < ideas.length; j++) if(ideas[j]) used.add(first(ideas[j].con));
   return first(x.con);
 }
+/* a kit family named in a text (any of the 4 languages or English): only real 3D kits, not the flat forms */
+const FLATK = ["figure", "stand", "tray", "shelf", "feeder", "caddy", "gears", "keyholder", "frame"];
+function kitFam(t){
+  if(!t || !window.KDI || !KDI.scan || !window.STM) return null;
+  const sc = KDI.scan(String(t));
+  return Object.keys(sc.fam).filter(id => { const f = KDI.FAM.find(z => z.id === id); return f && f.go === "kit" && STM.KINDS[f.kind] && !FLATK.includes(f.kind); })
+    .sort((a, b) => sc.fam[b] - sc.fam[a])[0] || null;
+}
 function aiVersion(x, i){
   const e = (A && A.silE) || (I && I.sil && I.sil[0] && I.sil[0].e), mk = (kind, p) => { const params = Object.assign(STM.defaults(kind), p);
     return {go:"kit", kind, params, name:{en:x.title, [L()]:x.title}, specs:[], key:"kit:" + kind + JSON.stringify(params)}; };
   if(!window.STM) return null;
+  /* the idea is a real workshop kit (owner, Dec 16: «танк на платформе» opened a photo stand): a tank, a car, a plane… named
+     by the idea's own title, by the AI's object or by the request opens THAT kit, unless the idea is plainly a flat form */
+  const flat = !!FIG[x.con] || ["plaque", "phone", "frame", "tray"].includes(x.con);
+  const kf = kitFam(x.title) || kitFam(A && A.brief && A.brief.object) || (!flat && I && I.go === "kit" ? kitFam(I.q || (A && A.q)) : null);
+  if(kf){ const fe = KDI.FAM.find(f => f.id === kf), vs = KDV.make(Object.assign({}, I, {fam:kf, go:"kit", kind:fe.kind, obj:null, f:{}, sil:[]}), 0) || [];
+    const kv = vs.filter(v => v && v.go === "kit" && v.kind === fe.kind); if(kv.length) return kv[Math.max(0, i) % kv.length]; }
   if(e && i >= 0 && STM.KINDS.figure){
     const [kind, ty] = CYC[plan(x, i)], phone = /phone|tablet|телефон|puhelin/i.test([x.eng && x.eng.function, A && A.brief && A.brief.purpose, A && A.brief && A.brief.object].join(" "));
     if(kind === "figure") return mk("figure", {type:ty, H:ty === "tag" ? 90 : 130 + (i * 23) % 90, sil:e, wood:"birch"});

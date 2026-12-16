@@ -36,3 +36,5 @@
 .kp-co-d circle{fill:#1f5fd1;stroke:#fff;stroke-width:1.4}
 .kp-co-n circle{fill:#1f5fd1;stroke:#fff;stroke-width:2.2}
 .kp-co-n text{fill:#fff;font-family:Manrope,Arial,sans-serif;font-weight:800;text-anchor:middle;dominant-baseline:central}
+.kp-fit{margin:.4rem 0 .8rem;padding:.55rem .8rem;border-radius:10px;background:rgba(80,170,110,.14);border:1px solid rgba(80,170,110,.45);font-size:.92rem;line-height:1.4}
+.kp-fit.kp-bad{background:rgba(220,150,60,.14);border-color:rgba(220,150,60,.5)}
