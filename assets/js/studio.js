@@ -727,4 +727,12 @@ if(!calm() && "IntersectionObserver" in window){
   ["#stMed", "#stProg", "#stWorks"].forEach(s => io.observe($(s)));
 }
 document.addEventListener("kda:change", () => { modeLine(); syncCloud(); });
+/* «Карло админ» → «Проверка конструкторов» opens the exact variant it checked: #kit=<kind>&type=…&L=… (any kit field),
+   then unfolds the assembly guide with its check line */
+(() => {
+  const q = new URLSearchParams(location.hash.slice(1)), k = q.get("kit"); if(!k || !KINDS[k]) return;
+  const P = STM.defaults(k); q.forEach((v, f) => { if(f !== "kit" && f in KINDS[k]) P[f] = v !== "" && !isNaN(+v) && typeof KINDS[k][f][0] === "number" ? +v : v; });
+  setTimeout(() => { window.STUDIO.openExact(k, P);
+    setTimeout(() => { const g = document.getElementById("kpPlan"), st = document.getElementById("stStage"); if(g) g.open = true; (st || g || document.body).scrollIntoView({block:"start"}); }, 900); }, 300);
+})();
 })();

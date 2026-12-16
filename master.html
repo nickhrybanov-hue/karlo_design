@@ -19,7 +19,7 @@
 <link rel="stylesheet" href="assets/css/master.css?v=ms3">
 <link rel="stylesheet" href="assets/css/kd-plan.css?v=pl5">
 <link rel="stylesheet" href="assets/css/kd-orders.css?v=mo1">
-<link rel="stylesheet" href="assets/css/kd-admin.css?v=ka3">
+<link rel="stylesheet" href="assets/css/kd-admin.css?v=ka6">
 <script>document.documentElement.classList.add("js")</script>
 </head>
 <body>
@@ -86,12 +86,19 @@
   <a href="#orders" class="mt-tab" data-t="orders"><i aria-hidden="true">📦</i>Заказы</a>
   <a href="#students" class="mt-tab" data-t="students"><i aria-hidden="true">👧</i>Ученики</a>
   <a href="#lab" class="mt-tab" data-t="lab"><i aria-hidden="true">🧪</i>Лаборатория</a>
+  <a href="#check" class="mt-tab" data-t="check"><i aria-hidden="true">🔍</i>Проверка конструкторов</a>
   <p class="ka-g">Сайт</p>
   <a href="#pages" class="mt-tab" data-t="pages"><i aria-hidden="true">✏️</i>Страницы</a>
   <a href="#settings" class="mt-tab" data-t="settings"><i aria-hidden="true">⚙</i>Настройки</a>
   <a href="#tools" class="mt-tab" data-t="tools"><i aria-hidden="true">🧰</i>Инструменты</a>
 </nav>
 <div class="ka-main">
+<section class="sec ka-sec" id="kaCheck" hidden aria-labelledby="kaChT">
+  <div class="wrap ms">
+    <h2 class="ms-h" id="kaChT">🔍 Проверка конструкторов</h2>
+    <div id="kaCheckBody"></div>
+  </div>
+</section>
 <section class="sec ka-sec" id="kaOverview" hidden aria-labelledby="kaOvT">
   <div class="wrap ms">
     <h2 class="ms-h" id="kaOvT">Обзор</h2>
@@ -210,9 +217,10 @@
 <script src="assets/js/kd-student-config.js?v=sc3" defer></script>
 <script src="assets/js/kd-student.js?v=sc8" defer></script>
 <script src="assets/js/master.js?v=ms2" defer></script>
-<script src="assets/js/kd-admin.js?v=ka3" defer></script>
+<script src="assets/js/kd-admin.js?v=ka4" defer></script>
+<script src="assets/js/kd-admin-check.js?v=kc2" defer></script>
 <script src="assets/js/kd-admin-pages.js?v=kp1" defer></script>
-<script src="assets/js/kd-master-tabs.js?v=mt3" defer></script>
+<script src="assets/js/kd-master-tabs.js?v=mt4" defer></script>
 <script src="assets/js/kd-orders.js?v=mo4f" defer></script>
 <script src="assets/js/kd-master-ai.js?v=ai2" defer></script>
 </body>

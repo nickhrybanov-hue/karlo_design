@@ -175,7 +175,7 @@ document.addEventListener("submit", async e => {
 /* ---------- tabs ---------- */
 function onTab(t){
   const ok = admin();
-  ["kaOverview", "kaSettings", "kaToolsSec"].forEach(id => { const el = document.getElementById(id); if(el) el.hidden = !ok; });
+  ["kaOverview", "kaSettings", "kaToolsSec", "kaCheck"].forEach(id => { const el = document.getElementById(id); if(el) el.hidden = !ok; });
   if(!ok) return;
   if(t === "overview") openOverview();
   if(t === "settings") drawSettings();

@@ -1,5 +1,5 @@
 /* Karlo_design — «Карло админ» (master.html): side menu by blocks + Обзор / Настройки / Инструменты (kd-admin.js). */
-.mt-on:not(.mt-overview) #kaOverview,.mt-on:not(.mt-settings) #kaSettings,.mt-on:not(.mt-tools) #kaToolsSec{display:none!important}
+.mt-on:not(.mt-overview) #kaOverview,.mt-on:not(.mt-check) #kaCheck,.mt-on:not(.mt-settings) #kaSettings,.mt-on:not(.mt-tools) #kaToolsSec{display:none!important}
 .ka-g{display:none}
 .mt-tabs.ka-side{margin:0}
 .mt-tab i{font-style:normal;margin-right:8px}
@@ -123,3 +123,37 @@ a.ka-tile:hover{border-color:var(--gold);transform:translateY(-2px)}
 .ka-big i{font-style:normal;color:var(--mut);font-size:13px}
 .ka-lock{width:34px;height:34px;display:grid;place-items:center;border-radius:10px;border:1px solid var(--line2);font-size:14px;opacity:.7;cursor:help}
 .ka-row .btn{min-height:44px}
+
+/* «Проверка конструкторов» (kd-admin-check.js) */
+.kc-top{display:grid;grid-template-columns:minmax(220px,320px) 1fr;gap:22px;align-items:start;margin:0 0 20px}
+.kc-g{padding:16px;border-radius:18px;background:rgba(255,255,255,.04);border:1px solid rgba(236,214,170,.18);text-align:center}
+.kc-dial{width:100%;max-width:300px;display:block;margin:0 auto}
+.kc-dial path{fill:none;stroke-width:16}.kc-z0{stroke:#c0563f}.kc-z1{stroke:#d9a441}.kc-z2{stroke:#5fb27a}
+.kc-tk line{stroke:rgba(255,255,255,.45);stroke-width:2}
+.kc-sm{fill:rgba(255,255,255,.55);font:600 11px Manrope,Arial,sans-serif}
+.kc-pc{fill:#fbefd6;font:700 28px Manrope,Arial,sans-serif;text-anchor:middle}
+.kc-needle{transform-origin:110px 110px;transition:transform .6s cubic-bezier(.3,1.4,.5,1)}
+.kc-needle line{stroke:#f3d58c;stroke-width:4;stroke-linecap:round}.kc-needle circle{fill:#f3d58c}
+.kc-busy .kc-needle{transition-duration:.25s}
+.kc-sub{margin:6px 0 0;font-size:15px}.kc-warn{color:#f0b46a}
+.kc-when{font-weight:700;margin:0 0 8px}
+.kc-checks{list-style:none;padding:0;margin:8px 0 12px;display:grid;gap:6px}
+.kc-checks li{display:flex;gap:8px;align-items:baseline;font-size:14px;line-height:1.4}
+.kc-run{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:8px}
+.kc-now{flex-basis:100%;margin:2px 0 0;color:#f3d58c;font-size:14px;min-height:1.3em}
+.kc-kits{display:grid;gap:10px}
+.kc-kit{border-radius:16px;border:1px solid rgba(236,214,170,.18);background:rgba(255,255,255,.03)}
+.kc-kit.kc-has{border-color:rgba(217,164,65,.45)}
+.kc-kit summary{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:12px 14px;cursor:pointer;min-height:44px}
+.kc-kn{font-weight:700;min-width:120px}
+.kc-bar{flex:1;min-width:80px;height:8px;border-radius:4px;background:rgba(192,86,63,.45);overflow:hidden}
+.kc-bar i{display:block;height:100%;background:#5fb27a}
+.kc-list{list-style:none;margin:0;padding:0 14px 14px;display:grid;gap:10px}
+.kc-it{padding:10px 12px;border-radius:12px;background:rgba(0,0,0,.25)}
+.kc-ih{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}.kc-ih span{opacity:.7;font-size:13px}
+.kc-bad{list-style:none;padding:0;margin:6px 0 8px;display:grid;gap:4px;font-size:14px}
+.kc-bad li{display:flex;gap:8px}.kc-bad i{flex:none;width:1.4em;font-style:normal}.kc-bad em{font-style:normal;color:#f3d58c}
+.kc-act{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.kc-res{font-size:14px}.kc-res.ok{color:#8fd8a5}.kc-res.no{color:#f0b46a}
+.kc-frame{position:fixed;left:-10000px;top:0;width:1280px;height:900px;border:0;visibility:hidden}
+@media (max-width:760px){.kc-top{grid-template-columns:1fr}}

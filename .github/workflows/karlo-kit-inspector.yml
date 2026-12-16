@@ -1,0 +1,37 @@
+# Karlo kit inspector — the workshop's own robot (no AI, no tokens, free GitHub runner).
+# Every night it builds every studio kit in every model and in the smallest / usual / biggest size and checks what a
+# child needs at home: it builds, no part goes into another (also with doors open and wheels turned), every part fits
+# the 300×300 sheet, no part thinner than 4 mm, the assembly guide uses every part once (tests/kits/inspect.cjs).
+# The report assets/data/kit-check.json is shown in «Карло админ» → Обзор. It also runs after a kit file changes.
+name: Karlo kit inspector
+on:
+  schedule:
+    - cron: "17 1 * * *"
+  push:
+    branches: [main]
+    paths: ["assets/js/studio-*.js", "assets/js/kd-tank.js", "assets/js/kd-plan.js", "assets/js/kd-fit.js", "assets/js/design-gen.js", "assets/js/kd-more.js", "assets/js/kd-form.js", "assets/js/kd-gears.js", "tests/kits/**"]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: karlo-kit-inspector
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm i --no-save --no-package-lock playwright@1
+      - run: npx playwright install --with-deps chromium
+      - run: node tests/kits/inspect.cjs 8790
+      - name: Save the report
+        run: |
+          git config user.name "Karlo kit inspector"
+          git config user.email "inspector@users.noreply.github.com"
+          git add assets/data/kit-check.json
+          if git diff --cached --quiet; then echo "nothing new"; exit 0; fi
+          git commit -m "Kit inspector: nightly report"
+          for i in 1 2 3; do git pull --rebase -q origin main && git push -q origin HEAD:main && exit 0; sleep 10; done
+          exit 1
