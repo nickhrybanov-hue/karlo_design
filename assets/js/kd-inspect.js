@@ -38,7 +38,8 @@ function one(it){
   if(big.length) row.bad.push({c:"sheet", t:"не помещаются на лист 300×300", n:big.slice(0, 12)});
   if(thin.length) row.bad.push({c:"small", t:"тоньше 4 мм — сломаются", n:thin.slice(0, 12)});
   if(root.KDFit){
-    const open = {}, mv = m.moves || {}; Object.keys(mv).forEach(k => { const q = mv[k]; if(q.spin) open[k] = Math.PI / 3; else if(typeof q.open === "number") open[k] = q.open; });
+    /* wheels turned, doors open; meshed gears turn together, each by its own ratio (moves[k].spin = a number, as in the 3D view) */
+    const open = {}, mv = m.moves || {}; Object.keys(mv).forEach(k => { const q = mv[k]; if(q.spin) open[k] = Math.PI / 3 * (typeof q.spin === "number" ? q.spin : 1); else if(typeof q.open === "number") open[k] = q.open; });
     const hit = new Map();
     for(const ps of Object.keys(open).length ? [{}, open] : [{}]){
       try{ KDFit.check(m, {poses:ps, step:1}).clashes.forEach(c => { const ia = m.parts.findIndex(x => x.name === c.a), ib = m.parts.findIndex(x => x.name === c.b);

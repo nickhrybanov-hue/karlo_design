@@ -15,7 +15,7 @@ const FT = {
 };
 function poses(m){   /* at rest, and with every door/lid open and every wheel turned */
   const all = {}, mv = m.moves || {};
-  Object.keys(mv).forEach(k => { const v = mv[k]; if(v.spin) all[k] = Math.PI / 3; else if(typeof v.open === "number") all[k] = v.open; });
+  Object.keys(mv).forEach(k => { const v = mv[k]; if(v.spin) all[k] = Math.PI / 3 * (typeof v.spin === "number" ? v.spin : 1); else if(typeof v.open === "number") all[k] = v.open; });
   return Object.keys(all).length ? [{}, all] : [{}];
 }
 function fit(m, no){
