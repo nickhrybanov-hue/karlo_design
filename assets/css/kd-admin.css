@@ -177,3 +177,12 @@ a.ka-tile:hover{border-color:var(--gold);transform:translateY(-2px)}
 @media (max-width:860px){.kh-grid{grid-template-columns:1fr}}
 .kh-q{min-height:40px;padding:8px 14px;border-radius:999px;border:1px solid rgba(217,164,65,.55);background:rgba(217,164,65,.1);color:#f3d58c;font:600 14px/1.2 Manrope,Arial,sans-serif;cursor:pointer}
 .kh-q:hover,.kh-q:focus-visible{background:rgba(217,164,65,.25)}
+.kh-typing{opacity:.7;letter-spacing:3px;animation:khT 1.2s infinite}@keyframes khT{50%{opacity:.3}}
+@media (prefers-reduced-motion:reduce){.kh-typing{animation:none}}
+.kh-sys{border:1px dashed rgba(236,214,170,.35)}
+.kh-dd summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}
+.kh-tasks ul{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}
+.kh-t{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.05)}
+.kh-t>span:first-child{display:flex;flex-direction:column;flex:1;min-width:160px}.kh-t small{opacity:.6;font-size:12px}
+.kh-ts{display:flex;gap:4px;flex-wrap:wrap}.kh-ts .kh-q{min-height:36px;padding:6px 10px;font-size:13px}
+.kh-q.on{background:#d9a441;color:#1b140c}.kh-done-t,.kh-t.kh-done>span:first-child{opacity:.6}

@@ -1,3 +1,4 @@
+import {makeHelper} from "./helper.mjs";
 /* Karlo Core — one copy of the workshop's own server. Many copies (cores) run in different places and keep the
    same data: when one dies, the site goes to the next, and a new empty core is born by downloading everything
    from any living one.
@@ -160,6 +161,7 @@ export function makeCore({store, blobs, env, log = console.log}){
   const ORIGINS = String(env.ALLOWED_ORIGINS || "").split(/[\s,]+/).filter(Boolean);
   const ADMINS = new Set(String(env.ADMINS || "").split(/[\s,]+/).filter(Boolean).map(c => (loginOf(c) || {}).login).filter(Boolean));
   const DAY = 864e5;
+  const helper = makeHelper({store, env});   /* the master's helpers in «Карло админ» (core/helper.mjs) */
   /* the start of «My workshop» (owner, Dec 15 2026): accounts made from WAIT_FROM on may sign in and look at their cabinet,
      but change nothing until LAUNCH (the master and the older accounts are not held). Gift: a star for every account made
      through the QR code of the printed banner (src «banner») before the launch day ends. */
@@ -549,6 +551,12 @@ export function makeCore({store, blobs, env, log = console.log}){
       /* ---- the master ---- */
       if(path.startsWith("/api/admin/")){
         if(!me.admin) return fail(req, "forbidden", 403);
+        if(path === "/api/admin/helper"){            /* {who, text, facts} → the helper's reply; GET ?who= → chat + tasks */
+          if(m === "GET") return json(req, await helper.list(url.searchParams.get("who")));
+          const r = await helper.chat(await body(req)); return r.error ? fail(req, r.error, r.status || 400) : json(req, r);
+        }
+        if(path === "/api/admin/helper/task" && m === "POST"){ const r = await helper.task(await body(req)); return r.error ? fail(req, r.error) : json(req, r); }
+        if(path === "/api/admin/helper/forget" && m === "POST"){ const b = await body(req); return json(req, await helper.forget(b.who)); }
         if(path === "/api/admin/students" && m === "GET"){
           const rows = await store.all(`SELECT a.*, (SELECT COUNT(*) FROM stars s WHERE s.uid=a.uid AND s.gone=0) AS nstars,
             (SELECT COUNT(*) FROM posts p WHERE p.uid=a.uid AND p.gone=0) AS nposts FROM accounts a WHERE a.login IS NOT NULL ORDER BY a.created DESC`);

@@ -147,7 +147,14 @@ const KDC = window.KDC = {
 };
 /* the student's own works, kept in the core (id: 4–32 of a–z 0–9, chosen by the site) */
 KDC.picture = picture;
-KDC.refresh = () => { cache = null; };            /* ask the core again on the next read (e.g. the master changed something) */
+KDC.refresh = () => { cache = null; };
+/* the master's helpers in «Карло админ» → «Мои помощники» (core/helper.mjs, Workers AI of our own core) */
+KDC.helper = {
+  async list(who){ return call("/api/admin/helper?who=" + encodeURIComponent(who), {slow:true}); },
+  async say(who, text, facts){ return call("/api/admin/helper", {body:{who, text, facts}, slow:true}); },
+  async task(id, state){ return (await call("/api/admin/helper/task", {body:{id, state}})).tasks || []; },
+  async forget(who){ return call("/api/admin/helper/forget", {body:{who}}); }
+};            /* ask the core again on the next read (e.g. the master changed something) */
 KDC.works = {
   async list(){ return Promise.all(((await mine()).works || []).map(workPub)); },
   async put(w){
