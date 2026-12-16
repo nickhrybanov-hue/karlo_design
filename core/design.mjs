@@ -495,14 +495,15 @@ Answer ONLY JSON: {"look":{<setting>:"<what you see for it, a few words>", ...},
     if(hit) return json(req, Object.assign(JSON.parse(hit.j), {cached:true}));
     if(!env.AI) return fail(req, "no-ai", 503);
     if(!(await spend("read", READ_DAY, await who(req), READ_IP))) return fail(req, "busy", 429);
-    let r;
+    let r, raw = null;
     try{
       const b64 = bytesToB64(bytes);
       const j = await env.AI.run(EYE_MODEL, {messages:[{role:"user", content:[{type:"text", text:READ(sc, meta, lang)}, {type:"image_url", image_url:{url:`data:${type};base64,${b64}`}}]}], max_tokens:600, temperature:0, response_format:{type:"json_object"}});
-      r = parse(j && (j.response !== undefined ? j.response : j));
+      raw = j && (j.response !== undefined ? j.response : j); r = parse(raw);
     }catch(e){ log("design read", clip(e && e.message, 160)); return fail(req, /429|limit|neurons|capacity/i.test(String(e && e.message)) ? "busy" : "read", 503); }
-    if(!r) return fail(req, "read", 502);
-    const out = {params:fitParams(sc, r.params || r), seen:clip(String(r.seen || ""), 200), kind};
+    if(!r) return json(req, {error:"read", why:clip(typeof raw === "string" ? raw : JSON.stringify(raw), 300)}, 502);
+    const out = {params:fitParams(sc, r.params && typeof r.params === "object" ? r.params : r), seen:clip(String(r.seen || ""), 200), kind};
+    if(!Object.keys(out.params).length) return json(req, {error:"unread", why:clip(JSON.stringify(r), 300)}, 502);   /* not kept: a later try may read it */
     await store.run("INSERT OR REPLACE INTO design_ideas(k, j, at) VALUES(?,?,?)", key, JSON.stringify(out), Date.now());
     return json(req, out);
   }
