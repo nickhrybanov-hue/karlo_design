@@ -167,3 +167,9 @@
 .kp-st{font-size:12px;opacity:.8;padding:4px 2px}
 .kp-dl{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
 button[disabled].kp-ch,button[disabled].kp-go{opacity:.55;cursor:progress}
+
+/* the reader's note on «Your idea» */
+.ds-idea em.ds-rd{font-style:normal;font-size:13px;line-height:1.35}
+.ds-idea em.ds-rd-wait{color:#f3d58c}
+.ds-idea em.ds-rd-ok{color:#9be0b0}
+.ds-idea em.ds-rd-no{color:#e8c39a}

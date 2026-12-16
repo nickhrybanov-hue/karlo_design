@@ -102,6 +102,7 @@ let I = null, V = [], cur = 0, page = 0, run = 0, dir = "";
 const CORE = ((window.KD_CORES || [])[0] || "").replace(/\/+$/, "");
 const AIKEY = "kd_ai_path";
 let A = null, aiHold = false;                 /* {q, lang, brief, stack:[{level, dir, base, page, ideas, seen}]} */
+let readRun = 0;
 const PIC = new Map();        /* concept id → {src, weak} — pictures already fetched in this tab */
 const top = () => A && A.stack[A.stack.length - 1];
 const aiSave = () => { try{ if(A) sessionStorage.setItem(AIKEY, JSON.stringify(A)); else sessionStorage.removeItem(AIKEY); }catch(e){} };
@@ -417,6 +418,55 @@ function aiMake(){
     path:A.stack.map(s => ({level:s.level, title:(s.dir || s.base || {}).title || ""}))})); }catch(e){}
   const keep = V[cur]; V[cur] = v; choose(true); V[cur] = keep;
   ideaCard();
+  if(v.go === "kit") readPic(x, v);
+}
+/* READER (owner, Dec 16: «конструктор должен брать идею с картинки»): the idea's picture goes to Karlo Core's vision model,
+   which picks this kit's own settings (model, wheels, gun, details, proportions) so the flat-part kit follows the picture;
+   the kit is then rebuilt with them (parts, 3D, the fit check and the guide come from the same model). */
+const RT = {
+  ru:{wait:"🔍 Карло рассматривает картинку и строит модель по ней…", ok:"✓ Модель построена по картинке", no:"Картинку сейчас не прочитать — показана похожая модель мастерской. Настрой её ползунками.", set:"настроек"},
+  uk:{wait:"🔍 Карло роздивляється малюнок і будує модель за ним…", ok:"✓ Модель побудована за малюнком", no:"Малюнок зараз не прочитати — показана схожа модель майстерні. Налаштуй її повзунками.", set:"налаштувань"},
+  en:{wait:"🔍 Karlo is looking at the picture and building the model from it…", ok:"✓ The model is built from the picture", no:"The picture cannot be read right now — a similar workshop model is shown. Adjust it with the sliders.", set:"settings"},
+  fi:{wait:"🔍 Karlo katsoo kuvaa ja rakentaa mallin sen mukaan…", ok:"✓ Malli on rakennettu kuvan mukaan", no:"Kuvaa ei voi nyt lukea — näytetään samankaltainen pajan malli. Säädä sitä liukusäätimillä.", set:"asetusta"}
+};
+const RSKIP = new Set(["L", "ply", "text", "wood", "wheel"]);
+function readFields(kind){
+  const K = STM.KINDS[kind] || {}, live = (STM.LIVE && STM.LIVE[kind]) || {}, D = (window.STUDIO_DICT && STUDIO_DICT.en) || {}, out = {};
+  Object.keys(K).forEach(f => {
+    const d = K[f]; if(RSKIP.has(f) || f in live || !Array.isArray(d)) return;
+    const label = D["o_" + kind + "_" + f] || D["o_" + f] || f;
+    if(typeof d[0] === "string"){ if(d.length < 2) return; out[f] = {label, v:d.slice(0, 16)}; if(f === "type") out[f].names = d.slice(0, 16).map(x => D["ty_" + x] || x); }
+    else if(d.length >= 2) out[f] = {label, r:[d[0], d[1], d[3] || 1]};
+  });
+  return out;
+}
+const small = async src => {      /* the picture as a small JPEG data URL (≤ 640 px) for the reader */
+  const bl = await (await fetch(src)).blob(), bm = await createImageBitmap(bl), k = Math.min(1, 640 / Math.max(bm.width, bm.height));
+  const c = document.createElement("canvas"); c.width = Math.round(bm.width * k); c.height = Math.round(bm.height * k); c.getContext("2d").drawImage(bm, 0, 0, c.width, c.height);
+  return c.toDataURL("image/jpeg", .82);
+};
+function readNote(st, seen){
+  let d = null; try{ d = JSON.parse(sessionStorage.getItem("kd_ai_idea") || "null"); }catch(e){}
+  if(!d) return; d.read = {st, seen:seen || ""}; try{ sessionStorage.setItem("kd_ai_idea", JSON.stringify(d)); }catch(e){} ideaCard();
+}
+async function readPic(x, v){
+  const kind = v.kind, fields = readFields(kind); if(!CORE || !Object.keys(fields).length) return;
+  const my = ++readRun; readNote("wait");
+  const body = {kind, lang:L(), object:(A && A.brief && A.brief.object) || kind, fields}, id = /^[0-9a-f]{24}$/.test(x.id || "") ? x.id : "";
+  const ask = async b => { const r = await fetch(CORE + "/api/design/read", {method:"POST", headers:{"content-type":"application/json"}, body:JSON.stringify(b), signal:AbortSignal.timeout(60000)}); return {s:r.status, j:await r.json().catch(() => ({}))}; };
+  let res = null;
+  try{
+    if(id) res = await ask(Object.assign({id}, body));
+    if(!res || res.s === 404){   /* a picture drawn elsewhere (free reserve): wait for it to arrive in this tab, then send it */
+      for(let t = 0; t < 50 && !PIC.get(x.id) && my === readRun; t++) await new Promise(r => setTimeout(r, 500));
+      if(PIC.get(x.id) && my === readRun) res = await ask(Object.assign({img:await small(PIC.get(x.id).src)}, body));
+    }
+  }catch(e){ res = null; }
+  if(my !== readRun) return;
+  const p = res && res.s === 200 && res.j && res.j.params;
+  if(!p || !Object.keys(p).length || !window.STUDIO || STUDIO.kind !== kind){ readNote("no"); return; }
+  STUDIO.openExact(kind, Object.assign({}, v.params, p));
+  readNote("ok", res.j.seen);
 }
 /* «Your idea» above the editor: the picture and words the child chose */
 function ideaCard(){
@@ -424,7 +474,9 @@ function ideaCard(){
   let d = null; try{ d = JSON.parse(sessionStorage.getItem("kd_ai_idea") || "null"); }catch(e){}
   if(!d){ if(c) c.remove(); return; }
   if(!c){ c = document.createElement("aside"); c.id = "dsIdea"; c.className = "ds-idea"; st.parentNode.insertBefore(c, st); }
-  c.innerHTML = `<img src="${esc(d.img)}" alt=""><div><small>${esc(tx("idea"))}</small><b>${esc(d.title)}</b><span>${esc(d.how || d.desc || "")}</span><em>${esc(tx("ideanote"))}</em></div>`;
+  const R = RT[L()] || RT.en, rd = d.read || null, pc = d.id && PIC.get(d.id);
+  const note = !rd ? tx("ideanote") : rd.st === "wait" ? R.wait : rd.st === "ok" ? R.ok + (rd.seen ? ": " + rd.seen : "") : R.no;
+  c.innerHTML = `<img src="${esc(pc ? pc.src : d.img)}" alt=""><div><small>${esc(tx("idea"))}</small><b>${esc(d.title)}</b><span>${esc(d.how || d.desc || "")}</span><em class="${rd ? "ds-rd ds-rd-" + rd.st : ""}">${esc(note)}</em></div>`;
 }
 const N = () => V.length;
 

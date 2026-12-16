@@ -90,7 +90,7 @@ const LOOK = "Made entirely of laser-cut 3 mm birch plywood: pale birch grain, t
 
 export function makeDesign({store, blobs, env, cors, log = console.log, freeFetch = (...a) => fetch(...a)}){
   const lim = (k, d) => { const v = +env[k]; return v > 0 ? v : d; };
-  const IMG_DAY = lim("DESIGN_IMG_DAY", 50), TXT_DAY = lim("DESIGN_TXT_DAY", 12), IMG_IP = lim("DESIGN_IMG_IP", 40), QC_DAY = lim("DESIGN_QC_DAY", 50);
+  const IMG_DAY = lim("DESIGN_IMG_DAY", 50), TXT_DAY = lim("DESIGN_TXT_DAY", 12), IMG_IP = lim("DESIGN_IMG_IP", 40), QC_DAY = lim("DESIGN_QC_DAY", 50), READ_DAY = lim("DESIGN_READ_DAY", 60), READ_IP = lim("DESIGN_READ_IP", 30);
   let ready = null;
   const init = () => ready || (ready = (async () => {
     await store.run("CREATE TABLE IF NOT EXISTS design_ideas(k TEXT PRIMARY KEY, j TEXT, at INTEGER)");
@@ -384,6 +384,7 @@ Answer ONLY JSON: {"title":"<2-5 words, with the requested name>","object_name":
 
   /* ---------- picture + INSPECTOR ---------- */
   const b64ToBytes = b64 => { const s = atob(b64); const u = new Uint8Array(s.length); for(let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u; };
+  const bytesToB64 = u => { let s = ""; for(let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); };
   const typeOf = u => u[0] === 0x89 && u[1] === 0x50 ? "image/png" : u[0] === 0x52 && u[1] === 0x49 ? "image/webp" : "image/jpeg";
   let drew = "";
   async function draw(prompt, seed){
@@ -442,6 +443,68 @@ Answer ONLY JSON: {"match":<0-10: how clearly it is this object with these featu
     await store.run("UPDATE design_img SET h=?, qc=?, ct=? WHERE id=?", h, best.qc ? JSON.stringify(best.qc) : "", best.type, id);
     return send(best.bytes, best.type, best.qc);
   }
+  /* ---------- READER (owner, Dec 16: «конструктор должен брать идею с картинки»): the vision model reads the idea's picture
+     and picks the settings of the workshop's own flat-part kit that make the kit look like it. The site sends the kit's
+     fields (values or ranges, English labels); the answer is checked against them, so only real kit settings come back. */
+  const LANGN = {ru:"Russian", uk:"Ukrainian", fi:"Finnish", en:"English"};
+  function schemaOf(f){
+    if(!f || typeof f !== "object" || Array.isArray(f)) return null;
+    const out = {}; let n = 0;
+    for(const [k, d] of Object.entries(f)){
+      if(++n > 20 || !/^[a-z][a-z0-9_]{0,23}$/i.test(k) || !d || typeof d !== "object") return null;
+      const label = clip(String(d.label || k), 60);
+      if(Array.isArray(d.v)){ const v = d.v.map(String).filter(x => /^[a-z0-9_.\-]{1,24}$/i.test(x)).slice(0, 16); if(!v.length) return null;
+        out[k] = {label, v, names:Array.isArray(d.names) ? d.names.slice(0, 16).map(x => clip(String(x), 40)) : null}; }
+      else if(Array.isArray(d.r) && d.r.length >= 2 && d.r.every(x => Number.isFinite(+x))){ const [lo, hi, st] = d.r.map(Number); if(!(hi > lo)) return null; out[k] = {label, r:[lo, hi, st > 0 ? st : 1]}; }
+      else return null;
+    }
+    return n ? out : null;
+  }
+  const READ = (sc, m, lang) => `You are KARLO READER. The picture shows a product idea: "${m.object}". The workshop builds it as a kit of FLAT laser-cut 3 mm birch plywood parts (no tubes, no turned or round solids). Look at the picture carefully and choose the kit settings that make the kit look as much as possible like the picture: proportions, how many of each part you can count, which details are there.
+Settings:
+${Object.entries(sc).map(([k, d]) => d.v ? `- ${k} (${d.label}): one of ${d.v.map((x, i) => d.names && d.names[i] ? `${x} = ${d.names[i]}` : x).join(" | ")}${d.v.includes("auto") ? " (auto = cannot tell)" : ""}` : `- ${k} (${d.label}): a number from ${d.r[0]} to ${d.r[1]}`).join("\n")}
+Answer ONLY JSON: {"params":{<setting>:<value>, ...},"seen":"<one short sentence in ${LANGN[lang] || "English"} for a child: what you saw that matters, e.g. how many wheels, long or short gun>"}`;
+  function fitParams(sc, p){
+    const out = {};
+    if(!p || typeof p !== "object") return out;
+    for(const [k, d] of Object.entries(sc)){
+      if(!(k in p)) continue;
+      if(d.v){ const v = String(p[k]).trim().toLowerCase(), hit = d.v.find(x => x.toLowerCase() === v); if(hit) out[k] = hit; }
+      else { const n = +p[k]; if(Number.isFinite(n)){ const [lo, hi, st] = d.r; out[k] = Math.round(Math.min(hi, Math.max(lo, Math.round((n - lo) / st) * st + lo)) * 1000) / 1000; } }
+    }
+    return out;
+  }
+  async function read(req){
+    const b = await req.json().catch(() => ({}));
+    const sc = schemaOf(b.fields), kind = /^[a-z][a-z0-9_]{0,23}$/.test(b.kind || "") ? b.kind : "", lang = LANGN[b.lang] ? b.lang : "en";
+    if(!sc || !kind) return fail(req, "bad-fields");
+    let bytes = null, type = "", meta = {object:clip(String(b.object || kind), 80)};
+    if(/^[0-9a-f]{24}$/.test(b.id || "")){
+      const row = await store.first("SELECT h, ct, meta FROM design_img WHERE id=?", b.id);
+      if(row && row.h){ bytes = await blobs.get(row.h); if(bytes) bytes = new Uint8Array(bytes.buffer ? bytes.buffer.slice(bytes.byteOffset || 0, (bytes.byteOffset || 0) + bytes.byteLength) : bytes); type = row.ct || (bytes && typeOf(bytes)); if(row.meta){ try{ const m = JSON.parse(row.meta); if(m.object) meta.object = m.object; }catch(e){} } }
+    }
+    if(!bytes && typeof b.img === "string"){
+      const mm = /^data:(image\/(?:jpeg|webp|png));base64,([A-Za-z0-9+/=]+)$/.exec(b.img);
+      if(!mm || mm[2].length > 800000) return fail(req, "bad-image");
+      bytes = b64ToBytes(mm[2]); type = mm[1];
+    }
+    if(!bytes || bytes.length < 500) return fail(req, "no-image", 404);
+    const key = "read:" + (await sha(Array.from(bytes.slice(0, 4096)).join(",") + ":" + bytes.length + ":" + kind + ":" + lang + ":" + JSON.stringify(sc))).slice(0, 32);
+    const hit = await store.first("SELECT j FROM design_ideas WHERE k=?", key);
+    if(hit) return json(req, Object.assign(JSON.parse(hit.j), {cached:true}));
+    if(!env.AI) return fail(req, "no-ai", 503);
+    if(!(await spend("read", READ_DAY, await who(req), READ_IP))) return fail(req, "busy", 429);
+    let r;
+    try{
+      const b64 = bytesToB64(bytes);
+      const j = await env.AI.run(EYE_MODEL, {messages:[{role:"user", content:[{type:"text", text:READ(sc, meta, lang)}, {type:"image_url", image_url:{url:`data:${type};base64,${b64}`}}]}], max_tokens:300, temperature:0, response_format:{type:"json_object"}});
+      r = parse(j && (j.response !== undefined ? j.response : j));
+    }catch(e){ log("design read", clip(e && e.message, 160)); return fail(req, /429|limit|neurons|capacity/i.test(String(e && e.message)) ? "busy" : "read", 503); }
+    if(!r) return fail(req, "read", 502);
+    const out = {params:fitParams(sc, r.params || r), seen:clip(String(r.seen || ""), 200), kind};
+    await store.run("INSERT OR REPLACE INTO design_ideas(k, j, at) VALUES(?,?,?)", key, JSON.stringify(out), Date.now());
+    return json(req, out);
+  }
   async function pick(req){
     const b = await req.json().catch(() => ({})), id = /^[0-9a-f]{24}$/.test(b.id || "") ? b.id : "";
     const row = id ? await store.first("SELECT meta FROM design_img WHERE id=?", id) : null;
@@ -457,6 +520,7 @@ Answer ONLY JSON: {"match":<0-10: how clearly it is this object with these featu
     await init();
     if(path === "/api/design/ideas" && req.method === "POST") return ideas(req);
     if(path === "/api/design/pick" && req.method === "POST") return pick(req);
+    if(path === "/api/design/read" && req.method === "POST") return read(req);
     const im = /^\/api\/design\/(img|qc)\/([0-9a-f]{24})$/.exec(path);
     if(im && req.method === "GET"){
       if(im[1] === "img") return image(req, im[2]);
