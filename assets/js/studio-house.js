@@ -153,7 +153,14 @@ function house(o){
   let a = [1e9, 1e9, 1e9], b = [-1e9, -1e9, -1e9];
   parts.forEach(p => { const f = p._f; p.outer.forEach(([u, v]) => [0, t].forEach(w => { const q = R(P3(f, u, v, w)); for(let k = 0; k < 3; k++){ a[k] = Math.min(a[k], q[k]); b[k] = Math.max(b[k], q[k]); } })); delete p._f; });
   for(const k in moves) moves[k].origin = R(moves[k].origin);
-  return {parts, moves, extras:[], light:null, size:{w:b[0] - a[0], h:b[1] - a[1], d:b[2] - a[2]}, cam:{}};
+  /* a door opens as far as it really can: until it would touch a porch roof, a stair, a rail (the kit inspector's own test) —
+     that is where it stops when a child opens it */
+  if(STM.fit) for(const k in moves){ const mv = moves[k], D = parts.filter(p => p.move === k); if(!D.length || mv.axis !== "y" || typeof mv.open !== "number") continue;
+    const others = parts.filter(p => p.move !== k), hits = an => D.some(q => STM.fit.sweep(q, others, mv.origin, [0, 1, 0], [an, an * .75, an * .5, an * .25]));
+    let an = mv.open; for(let i = 0; i < 30 && Math.abs(an) > .2 && hits(an); i++) an *= .93;
+    if(an !== mv.open) mv.open = an * .96; }
+  /* a base or a roof longer than the sheet: two pieces joined by a dovetail key */
+  return {parts:STM.sheetSplit ? STM.sheetSplit(parts) : parts, moves, extras:[], light:null, size:{w:b[0] - a[0], h:b[1] - a[1], d:b[2] - a[2]}, cam:{}};
 }
 
 /* ======================= walls, base, roof ======================= */
@@ -257,7 +264,10 @@ function roofPanels(K){
     const ex = cross(d3, n3);                                 /* +X on the front side, −X behind */
     const O = [ex[0] > 0 ? 0 : Lr, g.A[1] - e0 * g.d[1], sg * (g.A[0] - e0 * g.d[0])];
     const f = {O, ex, ey:d3, ez:n3};
-    const P = {name:"R" + (i + 1) + (sg > 0 ? "f" : "b"), f, sg, i, seg:g, e0, len:e0 + g.len + eR, u0:ends ? t : -og, u1:ends ? Lr - t : Lr + og, holes:[], marks:K.roofMarks, round:Math.min(4, 2 + s)};
+    /* no ridge board: the front top panel runs on over the ridge (e1), the back one stops under it (its outer corner touches
+       the front panel's underside) */
+    const eB = i === nSeg - 1 && sg < 0 && !S.ridge ? t / Math.tan(2 * top.alpha) + .2 : 0;
+    const P = {name:"R" + (i + 1) + (sg > 0 ? "f" : "b"), f, sg, i, seg:g, e0, len:e0 + g.len + eR - eB, u0:ends ? t : -og, u1:ends ? Lr - t : Lr + og, holes:[], marks:K.roofMarks, round:Math.min(4, 2 + s)};
     /* v (along the panel) of a point of the segment r */
     P.vAt = r => e0 + (g.A[0] - r) / Math.cos(g.alpha);
     if(ends){   /* the canal house: end tabs through the gables */
@@ -507,6 +517,7 @@ function canopy(K, W, sp){
       W.noTab.push([u - 6, u + t + 6]);
       const f = K.perp(W, u);
       K.baseSlot(K.tab3(f, [[t + dep - tbw, y0 - t], [t + dep, y0 - t], [t + dep, y0], [t + dep - tbw, y0]]));
+      K.wallSlot(W, K.tab3(f, [[0, y0 + 4], [t, y0 + 4], [t, y0 + 10], [0, y0 + 10]]));   /* the lower tab of the frame goes into the wall too */
     } else {
       const bh = Math.min(dep * .9, yW - K.doorTop - 2);
       pts = [[t, yW - 1], [0, yW - 1], [0, yW - Math.min(9, bh * .5)], [t, yW - Math.min(9, bh * .5)], [t, yW - bh], [t + 3, yW - bh], ...arc(t + dep + 2, yW - bh - 1, dep - 1, PI * .96, PI * .55, 8).slice(1), [t + dep, yO], ...top];
@@ -526,7 +537,9 @@ function canopy(K, W, sp){
     const A = [t + dep, yO], dd = [-Math.cos(b), Math.sin(b)], nn = [dd[1], -dd[0]];
     const qq = [[A[0] + dd[0] * g0, A[1] + dd[1] * g0], [A[0] + dd[0] * g1, A[1] + dd[1] * g1]]; qq.push([qq[1][0] + nn[0] * t, qq[1][1] + nn[1] * t], [qq[0][0] + nn[0] * t, qq[0][1] + nn[1] * t]);
     return K.slot(f, K.tab3(ff, qq)); });
-  const u0 = uu[0] - ext, u1 = uu[1] + ext;
+  let u0 = uu[0] - ext, u1 = uu[1] + ext;
+  /* the panel stops before a wall that stands across its end (sp.uMax / sp.uMin: wall u) */
+  [sp.uMax, sp.uMin].forEach(um => { if(um == null) return; const q = loc(f, P3(W.f, um, yO, t + dep))[0]; if(q > (uu[0] + uu[1]) / 2) u1 = Math.min(u1, q); else u0 = Math.max(u0, q); });
   const mk = []; for(let u = u0 + 2.5; u < u1 - 1; u += 2.8) mk.push({k:"line", pts:[[u, 1], [u, lenV - 1]], lw:.35});
   K.plate((sp.name || "P") + "R", rect(u0, 0, u1 - u0, lenV), holes, f, {mat:"wood2", marks:sp.marks || mk});
 }
@@ -675,7 +688,9 @@ function balcony(K, W, sp){
   /* corbels under the floor: a tab through the wall, a curved brace */
   [u0 + (u1 - u0) * .08, u1 - (u1 - u0) * .08 - t].forEach((u, i) => {
     const ch = Math.min(d, 9 * s + 2);
-    wallBracket(K, W, u, [[0, y - 10], [t, y - 10], [t, y - ch - 3], [t + 2, y - ch - 3], ...arc(t + d, y - ch - 3, d - 2, PI, PI / 2, 8).slice(1), [t + d, y], [t, y], [t, y - 4], [0, y - 4]], [y - 10, y - 4], "BC" + (i + 1), {});
+    /* the brace curves up to the floor's underside and no further (a deep balcony: an oval curve) */
+    const rx = d - 2, ry = Math.min(d - 2, ch + 3), brace = Array.from({length:8}, (_, k) => { const a = PI - (k + 1) * PI / 16; return [t + d + rx * Math.cos(a), y - ry + ry * Math.sin(a)]; });
+    wallBracket(K, W, u, [[0, y - 10], [t, y - 10], [t, y - ry], [t + 2, y - ry], ...brace, [t + d, y], [t, y], [t, y - 4], [0, y - 4]], [y - 10, y - 4], "BC" + (i + 1), {});
   });
   /* side rails: perpendicular plates standing in the floor, notched from the top for the front rail */
   su.forEach((u, i) => {
@@ -921,7 +936,8 @@ SPEC.japanese = {w:.56, h:.3, pitch:[36], ridge:true, dims(K){
   door(K, F, {u0:du - dw / 2, u1:du + dw / 2, top:dTop, pivot:{f:hf, y:yD, holes:deckPart.holes}, deco:"shoji", hinge:"l"});
   F.noTab.push([d0, d1]);
   /* skirt roof (hisashi) over the veranda: brackets at the ends */
-  canopy(K, F, {u0:d0 + 2, u1:d1 - 2 - t, y:yC, depth:dd + 2, pitch:24, name:"H", marks:(() => [])()});
+  /* it runs parallel to the main roof just under its eave (a flatter one would go up into it) */
+  canopy(K, F, {u0:d0 + 2, u1:d1 - 2 - t, y:yC, depth:dd + 2, pitch:K.S.pitch[0], name:"H", marks:(() => [])()});
   const sw = 13 * s + 2, sh = Math.max(8, dTop - yD - 6 * s);
   [Lr * .2, Lr * .8].forEach(c => win(K, F, {x:c - sw / 2, y:yD + 5 * s, w:sw, h:sh, cols:3, rows:2, frame:"shoji"}));
   [Lr * .25, Lr * .5, Lr * .75].forEach(c => win(K, Bk, {x:c - sw / 2, y:yb + (yE - yb) * .3, w:sw, h:(yE - yb) * .45, cols:3, rows:2, frame:"shoji"}));
@@ -1015,7 +1031,8 @@ SPEC.modern = {w:.55, h:.44, roof:"slab", make(K){
 /* --- RUSSIAN IZBA: a log house with its gable to the street, log ends crossing at the corners, three windows with carved frames
    (nalichniki), a carved barge board with a «towel», a ridge log with a horse head, a porch with a canopy --- */
 SPEC.izba = {w:.56, h:.33, pitch:[40], gf:true, corner:"log", ridge:true, dims(K){
-  const {s, t} = K; K.oe = 7 * s + 1; K.og = Math.max(13, 12 * s + 2); K.logE = Math.max(6, 6 * s); K.logH = 4.2 * s + .6;
+  /* the barge boards stand outside the log ends (logE + their scallop), and keep 4 mm of the roof panel beyond their tabs */
+  const {s, t} = K; K.logE = Math.max(6, 6 * s); K.logH = 4.2 * s + .6; K.oe = 7 * s + 1; K.og = Math.max(13, 12 * s + 2, K.logE + 2.1 + t + WOOD + .8);
 }, make(K){
   const {s, t, Lr, Wd, yb, yE} = K;
   K.ridgeTab = 5; K.ridgeH = 5 + WOOD + 3 * s + 1; K.ridgeOut = 0;
@@ -1030,7 +1047,7 @@ SPEC.izba = {w:.56, h:.33, pitch:[40], gf:true, corner:"log", ridge:true, dims(K
   const du = Lr * .72, dw = 13 * s + 2, yC = yE - 4 * s - 2;
   const dTop = Math.min(doorCeil(K, yC, 30) - 4.5, yE - 8 * s);
   door(K, Sd, {u0:du - dw / 2, u1:du + dw / 2, top:dTop, pivot:{f:K.BF, y:yb, holes:K.base.holes}, deco:"planks", hinge:"r"});
-  canopy(K, Sd, {u0:du - dw / 2 - 4 - 3.5 * s, u1:du + dw / 2 + 3.5 + 8.5 + 3, y:yC, depth:15 * s + 4, pitch:30, name:"P", posts:true});
+  canopy(K, Sd, {u0:du - dw / 2 - 4 - 3.5 * s, u1:Math.min(du + dw / 2 + 3.5 + 8.5 + 3, Lr - 2 * t - 1), y:yC, depth:15 * s + 4, pitch:30, name:"P", posts:true, uMax:Lr - t - .8});
   [Lr * .2, Lr * .42].forEach(c => win(K, Sd, {x:c - ww / 2, y:wy, w:ww, h:wh, cols:2, rows:2, frame:"nal"}));
   [Lr * .3, Lr * .7].forEach(c => win(K, Sb, {x:c - ww / 2, y:wy, w:ww, h:wh, cols:2, rows:2, frame:"nal"}));
   /* logs */
@@ -1040,12 +1057,12 @@ SPEC.izba = {w:.56, h:.33, pitch:[40], gf:true, corner:"log", ridge:true, dims(K
     if(W.gable) for(let y = yE + 3.2 * s; y < y1; y += 3.2 * s) m.push(...lines([x0, y], [x1, y], outer, W.avoid, .3));
     return m; }; });
   /* the carved barge board with the towel, at the street end; a plain one behind */
-  const db = 5 * s + 2, xb = -K.og + WOOD + .8;
-  const tw = 7 * s + 2, th = 16 * s + 4, yTop = K.yR, pend = tidy([[-tw / 2, yTop - 2], [tw / 2, yTop - 2], [tw / 2, yTop - th + tw * .5], [tw * .2, yTop - th], [0, yTop - th + 2.5], [-tw * .2, yTop - th], [-tw / 2, yTop - th + tw * .5]]);
+  const db = 5 * s + 2, xb = Math.min(-K.og + WOOD + .8, -K.logE - 2.1 - t), xb2 = Math.max(Lr + K.og - WOOD - .8 - t, Lr + K.logE + 2.1);
+  const tw = 7 * s + 2, th = 16 * s + 4, yTop = K.yR, pend = tidy([[-tw / 2, Math.min(yTop - 2, K.under(tw / 2) - .4)], [tw / 2, Math.min(yTop - 2, K.under(tw / 2) - .4)], [tw / 2, yTop - th + tw * .5], [tw * .2, yTop - th], [0, yTop - th + 2.5], [-tw * .2, yTop - th], [-tw / 2, yTop - th + tw * .5]]);
   const pendHoles = [];
   bargeBoard(K, xb, db, {name:"BB1", lower:(z, y) => y - db + 1.3 * Math.abs(Math.sin(z * PI / (3.2 * s + .8))), pend, holes:pendHoles,
     marks:[{k:"poly", pts:[[-tw / 2 + 1.2, yTop - 4], [tw / 2 - 1.2, yTop - 4], [tw / 2 - 1.2, yTop - th + tw * .5 + 1], [0, yTop - th + 3.6], [-tw / 2 + 1.2, yTop - th + tw * .5 + 1]], lw:.4}]});
-  bargeBoard(K, Lr + K.og - WOOD - .8 - t, db, {name:"BB2", lower:(z, y) => y - db + 1.3 * Math.abs(Math.sin(z * PI / (3.2 * s + .8)))});
+  bargeBoard(K, xb2, db, {name:"BB2", lower:(z, y) => y - db + 1.3 * Math.abs(Math.sin(z * PI / (3.2 * s + .8)))});
   /* the ridge log with the horse head at the street end (x < 0) */
   ridgeBoard(K, (x, dir, y0, H) => { const k = 6 * s + 3;
     return dir > 0 ? [[x, y0], [x + 2, y0 + H * .5], [x, y0 + H]] :
