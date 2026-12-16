@@ -464,7 +464,8 @@ Answer ONLY JSON: {"match":<0-10: how clearly it is this object with these featu
 Study the picture closely. COUNT what can be counted (wheels on the side you see, barrels, windows…), compare proportions with an ordinary one (longer / shorter, wider / narrower, taller / lower) and note every visible detail.
 Settings of the kit:
 ${Object.entries(sc).map(([k, d]) => d.v ? `- ${k} (${d.label}): one of ${d.v.map((x, i) => d.names && d.names[i] ? `${x} = ${d.names[i]}` : x).join(" | ")}${d.v.includes("auto") ? " — on/off = the detail is / is not in the picture; use auto ONLY if that part of the picture is hidden" : ""}` : `- ${k} (${d.label}): a number from ${d.r[0]} to ${d.r[1]}${d.r[0] < 100 && d.r[1] > 100 ? " (100 = an ordinary one; give your estimate from the picture, not 100 by habit)" : ""}`).join("\n")}
-Answer ONLY JSON: {"look":{<setting>:"<what you see for it, a few words>", ...},"params":{<setting>:<value>, ...},"seen":"<one short sentence in ${LANGN[lang] || "English"} for a child: the main things you saw, with the numbers you counted>"}`;
+Answer ONLY with this JSON, every key filled in (replace each "?" with your answer):
+${JSON.stringify({look:Object.fromEntries(Object.keys(sc).map(k => [k, "? what you see"])), params:Object.fromEntries(Object.keys(sc).map(k => [k, "?"])), seen:"? one short sentence in " + (LANGN[lang] || "English") + " for a child: the main things you saw, with the numbers you counted"})}`;
   function fitParams(sc, p){
     const out = {};
     if(!p || typeof p !== "object") return out;
@@ -490,7 +491,7 @@ Answer ONLY JSON: {"look":{<setting>:"<what you see for it, a few words>", ...},
       bytes = b64ToBytes(mm[2]); type = mm[1];
     }
     if(!bytes || bytes.length < 500) return fail(req, "no-image", 404);
-    const key = "read2:" + (await sha(Array.from(bytes.slice(0, 4096)).join(",") + ":" + bytes.length + ":" + kind + ":" + lang + ":" + JSON.stringify(sc))).slice(0, 32);
+    const key = "read3:" + (await sha(Array.from(bytes.slice(0, 4096)).join(",") + ":" + bytes.length + ":" + kind + ":" + lang + ":" + JSON.stringify(sc))).slice(0, 32);
     const hit = await store.first("SELECT j FROM design_ideas WHERE k=?", key);
     if(hit){ const o = JSON.parse(hit.j); if(o.params && Object.keys(o.params).length) return json(req, Object.assign(o, {cached:true})); }
     if(!env.AI) return fail(req, "no-ai", 503);
