@@ -132,7 +132,7 @@ const KDC = window.KDC = {
     async removePost(id){ await call("/api/posts/" + id, {method:"DELETE"}); cache = null; },
     /* the master */
     /* every student with works (summary; thumb/photo are fingerprints → KDC.picture(hash)) and stars [{id, note, at}] */
-    async all(){ return (await call("/api/admin/students")).students.map(s => Object.assign({}, s, {id:s.uid, works:s.works || [], stars:s.stars || []})); },
+    async all(){ return (await call("/api/admin/students", {slow:true})).students.map(s => Object.assign({}, s, {id:s.uid, works:s.works || [], stars:s.stars || []})); },
     async give(uid, note){ await call("/api/admin/star", {body:{uid, note}}); cache = null; },
     async take(uid, id){ await call("/api/admin/star/" + id, {method:"DELETE"}); cache = null; },
     async password(uid, password){ await call("/api/admin/password", {body:{uid, password}}); },

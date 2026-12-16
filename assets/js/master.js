@@ -68,7 +68,10 @@ async function route(){
   await KDC.ready;
   if(!KDC.user){
     let up = true;
-    try{ up = (await KDC.student.cores()).some(c => c && c.up); }catch(e){}
+    for(let i = 0; i < 3; i++){                       /* a sleeping server can take a few seconds to wake: ask again before saying it is down */
+      try{ up = (await KDC.student.cores()).some(c => c && c.up); }catch(e){ up = false; }
+      if(up) break; await new Promise(r => setTimeout(r, 2500 * (i + 1)));
+    }
     view(up ? "auth" : "down"); if(up) setTimeout(() => { const i = $("#msLogin input"); if(i) i.focus(); }); return;
   }
   if(!KDC.admin){ $("#msWho").textContent = KDC.user.name || "ученик"; view("deny"); return; }
@@ -78,8 +81,13 @@ async function route(){
   if(m && list.some(s => uidOf(s) === decodeURIComponent(m[1]))) open(decodeURIComponent(m[1]), true); else showList();
 }
 async function reload(){
-  try{ list = ((await KDC.student.all()) || []).filter(s => s && !s.admin); }      /* the master's own account is not a student */
-  catch(e){ toast(errText(e), true); if(!list.length){ view("down"); } return false; }
+  for(let i = 0; ; i++){
+    try{ list = ((await KDC.student.all()) || []).filter(s => s && !s.admin); break; }      /* the master's own account is not a student */
+    catch(e){
+      if(i < 2 && !e.final){ await new Promise(r => setTimeout(r, 2500 * (i + 1))); continue; }   /* slow server: try again, quietly */
+      toast(errText(e), true); if(!list.length){ view("down"); } return false;
+    }
+  }
   return true;
 }
 
