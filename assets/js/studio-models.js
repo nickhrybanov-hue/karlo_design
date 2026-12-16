@@ -850,7 +850,52 @@ function tree(o){
   return {parts, extras:[], light:{color:glow, pos:[0, H * .3, 0]}, size:{w:W, h:cy + R, d:W}, cam:{}};
 }
 
+/* ---- fit: does part A put wood into one of the parts Bs? The kit inspector's own test (kd-fit.js): A's wood sampled on a grid at
+   three depths; a point deeper than m inside B's wood = a clash. Kits use it while they are drawn, to place what turns or opens so
+   that it really clears what stands still (opt.T moves A: a turn about an axis, see turn()). ---- */
+const fit = (() => {
+  const rx = a => [[1, 0, 0], [0, Math.cos(a), -Math.sin(a)], [0, Math.sin(a), Math.cos(a)]];
+  const ry = a => [[Math.cos(a), 0, Math.sin(a)], [0, 1, 0], [-Math.sin(a), 0, Math.cos(a)]];
+  const rz = a => [[Math.cos(a), -Math.sin(a), 0], [Math.sin(a), Math.cos(a), 0], [0, 0, 1]];
+  const mul = (A, B) => A.map(r => [0, 1, 2].map(j => r[0] * B[0][j] + r[1] * B[1][j] + r[2] * B[2][j]));
+  const app = (M, v) => [0, 1, 2].map(i => M[i][0] * v[0] + M[i][1] * v[1] + M[i][2] * v[2]);
+  const tr = M => [0, 1, 2].map(i => [M[0][i], M[1][i], M[2][i]]);
+  const mat = p => { const [a, b, c] = p.rot || [0, 0, 0], R = {X:rx(a), Y:ry(b), Z:rz(c)}, o = (p.rotOrder || "XYZ").split(""); return mul(mul(R[o[0]], R[o[1]]), R[o[2]]); };
+  const inP = (P, x, y) => { let c = false; for(let i = 0, j = P.length - 1; i < P.length; j = i++){ const [xi, yi] = P[i], [xj, yj] = P[j]; if((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) c = !c; } return c; };
+  const edD = (P, x, y) => { let d = 1e9; for(let i = 0, j = P.length - 1; i < P.length; j = i++){ const [ax, ay] = P[j], [bx, by] = P[i], dx = bx - ax, dy = by - ay, l = dx * dx + dy * dy || 1, k = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / l)); d = Math.min(d, Math.hypot(x - ax - k * dx, y - ay - k * dy)); } return d; };
+  const bb = P => { let a = 1e9, b = 1e9, c = -1e9, d = -1e9; P.forEach(([x, y]) => { a = Math.min(a, x); b = Math.min(b, y); c = Math.max(c, x); d = Math.max(d, y); }); return [a, b, c, d]; };
+  const wood = (q, x, y, m) => { if(x < q.bb[0] || x > q.bb[2] || y < q.bb[1] || y > q.bb[3] || !inP(q.p.outer, x, y)) return false;
+    const hs = q.p.holes || []; for(let i = 0; i < hs.length; i++){ const b = q.hb[i]; if(x >= b[0] - m && x <= b[2] + m && y >= b[1] - m && y <= b[3] + m && (inP(hs[i], x, y) || edD(hs[i], x, y) < m)) return false; }
+    return edD(q.p.outer, x, y) >= m; };
+  const prep = (p, T) => { let R = mat(p), pos = (p.pos || [0, 0, 0]).slice(); if(T){ R = mul(T.R, R); pos = app(T.R, pos).map((v, i) => v + T.d[i]); }
+    const q = {p, R, Ri:tr(R), pos, t:p.t || 3, bb:bb(p.outer), hb:(p.holes || []).map(bb)}, lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9];
+    [[q.bb[0], q.bb[1]], [q.bb[2], q.bb[1]], [q.bb[0], q.bb[3]], [q.bb[2], q.bb[3]]].forEach(([x, y]) => [0, q.t].forEach(z => { const w = app(R, [x, y, z]);
+      for(let i = 0; i < 3; i++){ lo[i] = Math.min(lo[i], w[i] + pos[i]); hi[i] = Math.max(hi[i], w[i] + pos[i]); } }));
+    q.lo = lo; q.hi = hi; return q; };
+  /* a turn by angle a about the axis through point o along direction v (Rodrigues) → {R, d} */
+  const turn = (o, v, a) => { const l = Math.hypot(...v) || 1, [x, y, z] = v.map(c => c / l), c = Math.cos(a), s = Math.sin(a), C = 1 - c;
+    const R = [[c + x * x * C, x * y * C - z * s, x * z * C + y * s], [y * x * C + z * s, c + y * y * C, y * z * C - x * s], [z * x * C - y * s, z * y * C + x * s, c + z * z * C]], ro = app(R, o);
+    return {R, d:[o[0] - ro[0], o[1] - ro[1], o[2] - ro[2]]}; };
+  function hit(A, Bs, opt){
+    opt = opt || {}; const m = opt.m === undefined ? .22 : opt.m, st = opt.step || 1, a = prep(A, opt.T);
+    const bs = Bs.filter(Boolean).map(B => prep(B)).filter(B => [0, 1, 2].every(k => a.lo[k] < B.hi[k] - m && B.lo[k] < a.hi[k] - m));
+    if(!bs.length) return null;
+    for(let y = a.bb[1] + st / 2; y < a.bb[3]; y += st) for(let x = a.bb[0] + st / 2; x < a.bb[2]; x += st){
+      if(!wood(a, x, y, m)) continue;
+      for(const z of [a.t * .2, a.t * .5, a.t * .8]){ const w = app(a.R, [x, y, z]).map((v, k) => v + a.pos[k]);
+        for(const B of bs){ if(w[0] < B.lo[0] || w[0] > B.hi[0] || w[1] < B.lo[1] || w[1] > B.hi[1] || w[2] < B.lo[2] || w[2] > B.hi[2]) continue;
+          const l = app(B.Ri, [w[0] - B.pos[0], w[1] - B.pos[1], w[2] - B.pos[2]]);
+          if(l[2] >= m && l[2] <= B.t - m && wood(B, l[0], l[1], m)) return B.p; } }
+    }
+    return null;
+  }
+  /* A turned about (o, v) to every angle of the list: the first part it hits, or null */
+  const sweep = (A, Bs, o, v, angles, opt) => { for(const an of angles){ const h = hit(A, Bs, Object.assign({}, opt, {T:an ? turn(o, v, an) : null})); if(h) return h; } return null; };
+  return {hit, sweep, turn};
+})();
+
 window.STM = {
+  fit,
   KINDS:{
     lamp:{scene:["mountains", "forest", "sea", "city"], layers:[3, 7, 5], W:[120, 200, 150, 10], light:["warm", "moon", "rose", "mint"], ply:["3", "2"]},
     car:{type:["fire", "sedan", "jeep", "bus", "race"], L:[140, 260, 200, 10], layers:[4, 8, 6], wheels:["S", "M", "L"], ply:["3", "2"]},
