@@ -216,7 +216,7 @@ function patternMarks(kind, part, t, s, avoid){
 }
 function kitDino(o){
   const t = +o.ply || 3, L = +o.L || 200, s = L / 100, z = Z(s), sp = DINO[DALIAS[o.type] || o.type] || DINO.rex;
-  const parts = [], moves = {}, bodyHoles = [], avoid = [];
+  const parts = [], moves = {}, bodyHoles = [], avoid = [], legsAt = [];
   const zs = t / 2 + .5, zEnd = zs + t + 1.8;      /* side plates: right z ∈ [zs, zs+t], left [−zs−t, −zs] */
   let body = U(...sp.body(z));
   /* legs on both sides, turning together with their strip in a round hole of the body */
@@ -230,7 +230,7 @@ function kitDino(o){
     parts.push({name:"LG" + i + "l", outer:shape, holes:[sqZ(hx, hy, t)], t, pos:[0, 0, -zs - t], mat:"wood", move:lg.key});
     parts.push(stripZ("SL" + i, hx, hy, -zEnd, zEnd, t, lg.key));
     body = U(body, circle(hx, hy, RO, 24)); bodyHoles.push(circle(hx, hy, holeS(t), 20)); avoid.push([hx, hy, Math.max(RQ, lg.r[0] * s) + 2]);
-    moves[lg.key] = {origin:[hx, hy, 0], axis:"z", open:lg.open};
+    moves[lg.key] = {origin:[hx, hy, 0], axis:"z", open:lg.open}; legsAt.push([hx, hy, Math.max(RQ, lg.r[0] * s)]);
   });
   /* jaw and tail: a piece in the body's plane on a strip between two cheeks; the cheeks hang on a fixed strip in the body */
   const joint = (key, J, open, cut, mat) => {
@@ -240,6 +240,16 @@ function kitDino(o){
     const piece = U(...J.shape(z), circle(P[0], P[1], rp, 28)), po = outerOf(piece);
     /* the fixed strip goes where 4 mm of body stays round it, clear of the turning piece */
     for(let k = 0; k < 40 && (inPoly(F, po) || edgeD(F, po) < RQ + 1.2); k++){ const e = Math.hypot(F[0] - P[0], F[1] - P[1]); F = [P[0] + (F[0] - P[0]) / e * (e + 1), P[1] + (F[1] - P[1]) / e * (e + 1)]; }
+    /* the cheeks stand beside the body like the legs: they keep clear of every leg's hip disc (a leg turns there) */
+    const legC = legsAt.slice(), segD = (A, B, q) => { const dx = B[0] - A[0], dy = B[1] - A[1], l = dx * dx + dy * dy || 1, k = Math.max(0, Math.min(1, ((q[0] - A[0]) * dx + (q[1] - A[1]) * dy) / l)); return Math.hypot(q[0] - A[0] - k * dx, q[1] - A[1] - k * dy); };
+    const clear = Fq => legC.every(([x, y, r]) => segD(P, Fq, [x, y]) >= rp + r + .8);
+    if(!clear(F)){ const bo = outerOf(body), a0 = Math.atan2(F[1] - P[1], F[0] - P[0]), d0 = Math.hypot(F[0] - P[0], F[1] - P[1]); let best = null;
+      for(let da = 0; da <= PI && !best; da += PI / 36) for(const a of da ? [a0 + da, a0 - da] : [a0]) for(let e = Math.max(need, d0); e <= d0 + 14 && !best; e += 1){
+        const q = [P[0] + Math.cos(a) * e, P[1] + Math.sin(a) * e];
+        if(clear(q) && inPoly(q, bo) && edgeD(q, bo) >= RQ - rp + 4 && !inPoly(q, po) && edgeD(q, po) >= RQ + 1.2) best = q; }
+      if(best) F = best; }
+    /* still touching (the pivot itself is next to a hip): the cheeks stand outside the legs instead */
+    const zc = clear(F) ? zs : zs + t + .6, zE = zc + t + 1.8;
     body = D(body, grow(piece, .9));
     if(cut) body = D(body, cut(P));
     body = U(body, circle(F[0], F[1], rp, 24));
@@ -248,9 +258,9 @@ function kitDino(o){
     if(J.teeth){ const b = bb(pc), n = Math.max(3, Math.round((b.x1 - P[0] - rp) / 4.5)); for(let i = 0; i < n; i++){ const x = P[0] + rp + i * 4.5 + 1; const top = b.y1 - .2; if(x < b.x1 - 3) marks.push({k:"poly", pts:[[x, top - .3], [x + 1.6, top - 2.6], [x + 3.2, top - .3]], lw:.5}); } }
     parts.push({name:key.toUpperCase(), outer:pc, holes:[sqZ(P[0], P[1], t)], t, pos:[0, 0, -t / 2], mat:mat || "wood", marks, move:key});
     const ch = outerOf(tap(F, rp, P, rp));
-    [[zs, "r"], [-zs - t, "l"]].forEach(([zp, sd]) => parts.push({name:"CH" + key + sd, outer:ch, holes:[sqZ(F[0], F[1], t), circle(P[0], P[1], holeS(t), 20)], t, pos:[0, 0, zp], mat:"wood2"}));
-    parts.push(stripZ("SF" + key, F[0], F[1], -zEnd, zEnd, t));
-    parts.push(stripZ("SP" + key, P[0], P[1], -zEnd, zEnd, t, key));
+    [[zc, "r"], [-zc - t, "l"]].forEach(([zp, sd]) => parts.push({name:"CH" + key + sd, outer:ch, holes:[sqZ(F[0], F[1], t), circle(P[0], P[1], holeS(t), 20)], t, pos:[0, 0, zp], mat:"wood2"}));
+    parts.push(stripZ("SF" + key, F[0], F[1], -zE, zE, t));
+    parts.push(stripZ("SP" + key, P[0], P[1], -zE, zE, t, key));
     bodyHoles.push(sqZ(F[0], F[1], t)); avoid.push([F[0], F[1], rp + 2], [P[0], P[1], rp + 3]);
     moves[key] = {origin:[P[0], P[1], 0], axis:"z", open};
   };
@@ -269,7 +279,9 @@ function kitDino(o){
   if(sp.wings){
     const W = sp.wings, x0 = W.x0 * s, x1 = W.x1 * s, wy = W.y * s, zr = zs + t + 1, span = W.span * s, ext = .8 + t + 1.2, cy = wy + t / 2;
     const half = [[x0, zr], [x1, zr], [x1 + span * .12, zr + span * .45], [x1 + span * .18, zr + span], [x1 - span * .06, zr + span * .86], [x0 + (x1 - x0) * .2, zr + span * .5], [x0 - span * .04, zr + span * .25]];
-    const wing = outerOf(U(half, rect(x0 - ext, zr, x1 - x0 + 2 * ext, 5)));
+    /* the wing root keeps out of the shoulder plates (only its tongue goes through them), whatever its flap */
+    const hwS = zr + 2.5 + holeT(t) + 4.4;
+    const wing = outerOf(U(D(half, rect(x1 + .3, zr + 4.6, 60, hwS - zr - 4.6 + 1), rect(x0 - .3 - 60, zr + 4.6, 60, hwS - zr - 4.6 + 1)), rect(x0 - ext, zr, x1 - x0 + 2 * ext, 5)));
     const fing = [{k:"line", pts:[[x1, zr + 2], [x1 + span * .12, zr + span * .45], [x1 + span * .17, zr + span * .97]], lw:.7}, {k:"line", pts:[[x0 + (x1 - x0) * .5, zr + 4], [x1 - span * .02, zr + span * .7]], lw:.5}];
     ["R", "L"].forEach((sd, j) => {
       const sg = j ? -1 : 1;
@@ -279,8 +291,14 @@ function kitDino(o){
     });
     /* shoulders: YZ plates front and back of the wing roots, crossing the body */
     [[x1 + .8, "f"], [x0 - .8 - t, "b"]].forEach(([xs, sd]) => {
-      const sl = bb(I(body, rect(xs, -1e3, t, 2e3))), ym = Math.min(cy - 5, (sl.y0 + sl.y1) / 2), hw = zr + 2.5 + holeT(t) + 4.4;
-      const sh = outerOf(D(rrect(-hw, Math.min(sl.y0 + 2, ym - 6), 2 * hw, cy + 7 - Math.min(sl.y0 + 2, ym - 6), 4), rect(-t / 2 - .05, Math.min(sl.y0 + 2, ym - 6) - 1, t + .1, ym - Math.min(sl.y0 + 2, ym - 6) + 1)));
+      const sl = bb(I(body, rect(xs, -1e3, t, 2e3))), hw = hwS;
+      /* the shoulder stops above the hip discs of the legs it would cross; it is half-lapped with the body (slot from below,
+         the body's from above) or, too short for that, stands in the body's slot */
+      let y0 = sl.y0 + 2; legsAt.forEach(([x, y, r]) => { const dx = Math.max(0, xs - x, x - xs - t); if(dx < r + .8) y0 = Math.max(y0, y + Math.sqrt(Math.max(0, (r + .8) ** 2 - dx * dx)) + .6); });
+      let ym = Math.min(cy - 5, (sl.y0 + sl.y1) / 2); const lap = ym - 6 >= y0;
+      if(!lap) ym = y0;
+      const yb = lap ? Math.min(y0, ym - 6) : y0;
+      const sh = outerOf(lap ? D(rrect(-hw, yb, 2 * hw, cy + 7 - yb, 4), rect(-t / 2 - .05, yb - 1, t + .1, ym - yb + 1)) : rrect(-hw, yb, 2 * hw, cy + 7 - yb, 4));
       parts.push({name:"SH" + sd, outer:sh, holes:[circle(-(zr + 2.5), cy, holeT(t), 18), circle(zr + 2.5, cy, holeT(t), 18)], t, pos:[xs, 0, 0], rot:V, mat:"wood"});
       body = D(body, rect(xs - .05, ym, t + .1, 400));
     });
