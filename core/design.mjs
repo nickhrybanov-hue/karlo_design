@@ -492,7 +492,7 @@ Answer ONLY JSON: {"look":{<setting>:"<what you see for it, a few words>", ...},
     if(!bytes || bytes.length < 500) return fail(req, "no-image", 404);
     const key = "read2:" + (await sha(Array.from(bytes.slice(0, 4096)).join(",") + ":" + bytes.length + ":" + kind + ":" + lang + ":" + JSON.stringify(sc))).slice(0, 32);
     const hit = await store.first("SELECT j FROM design_ideas WHERE k=?", key);
-    if(hit) return json(req, Object.assign(JSON.parse(hit.j), {cached:true}));
+    if(hit){ const o = JSON.parse(hit.j); if(o.params && Object.keys(o.params).length) return json(req, Object.assign(o, {cached:true})); }
     if(!env.AI) return fail(req, "no-ai", 503);
     if(!(await spend("read", READ_DAY, await who(req), READ_IP))) return fail(req, "busy", 429);
     let r, raw = null;
