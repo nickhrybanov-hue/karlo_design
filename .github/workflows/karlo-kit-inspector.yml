@@ -30,7 +30,7 @@ jobs:
         run: |
           git config user.name "Karlo kit inspector"
           git config user.email "inspector@users.noreply.github.com"
-          git add assets/data/kit-check.json
+          git add assets/data/kit-check.json assets/data/kit-check-history.json
           if git diff --cached --quiet; then echo "nothing new"; exit 0; fi
           git commit -m "Kit inspector: nightly report"
           for i in 1 2 3; do git pull --rebase -q origin main && git push -q origin HEAD:main && exit 0; sleep 10; done

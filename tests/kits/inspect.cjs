@@ -31,7 +31,11 @@ const srv = http.createServer((q, r) => { const u = decodeURIComponent(q.url.spl
   const by = {}; all.forEach(x => { const g = by[x.kind] || (by[x.kind] = {kind:x.kind, name:names[x.kind] || x.kind, total:0, ok:0, issues:[]}); g.total++;
     if(!x.bad.length) g.ok++; else g.issues.push({vf:x.vf, v:x.v, vl:x.vl, sf:x.sf, size:x.size, parts:x.parts, bad:x.bad}); });
   const rep = {at:new Date().toISOString(), total:all.length, ok:all.filter(x => !x.bad.length).length, kinds:Object.values(by).map(g => Object.assign(g, {issues:g.issues.slice(0, 40)})), page:errs.slice(0, 5)};
-  if(!ONLY){ fs.mkdirSync(path.join(ROOT, "assets/data"), {recursive:true}); fs.writeFileSync(path.join(ROOT, "assets/data/kit-check.json"), JSON.stringify(rep, null, 1) + "\n"); }
+  if(!ONLY){ fs.mkdirSync(path.join(ROOT, "assets/data"), {recursive:true}); fs.writeFileSync(path.join(ROOT, "assets/data/kit-check.json"), JSON.stringify(rep, null, 1) + "\n");
+    /* the robot's memory: one line per run (kept: 400), so the owner sees how the errors go down */
+    const hf = path.join(ROOT, "assets/data/kit-check-history.json"); let hist = []; try{ hist = JSON.parse(fs.readFileSync(hf, "utf8")); }catch(e){}
+    hist.push({at:rep.at, ok:rep.ok, total:rep.total, k:Object.fromEntries(rep.kinds.map(g => [g.kind, [g.ok, g.total]]))});
+    fs.writeFileSync(hf, JSON.stringify(hist.slice(-400)) + "\n"); }
   console.log(`\nИТОГ: ${rep.ok} из ${rep.total} вариантов без замечаний`);
   await b.close(); srv.close();
 })().catch(e => { console.error(e); process.exit(1); });
