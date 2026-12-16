@@ -1,5 +1,5 @@
 /* Karlo_design — «Карло админ» (master.html): side menu by blocks + Обзор / Настройки / Инструменты (kd-admin.js). */
-.mt-on:not(.mt-overview) #kaOverview,.mt-on:not(.mt-check) #kaCheck,.mt-on:not(.mt-settings) #kaSettings,.mt-on:not(.mt-tools) #kaToolsSec{display:none!important}
+.mt-on:not(.mt-overview) #kaOverview,.mt-on:not(.mt-check) #kaCheck,.mt-on:not(.mt-helpers) #kaHelpers,.mt-on:not(.mt-settings) #kaSettings,.mt-on:not(.mt-tools) #kaToolsSec{display:none!important}
 .ka-g{display:none}
 .mt-tabs.ka-side{margin:0}
 .mt-tab i{font-style:normal;margin-right:8px}
@@ -157,3 +157,23 @@ a.ka-tile:hover{border-color:var(--gold);transform:translateY(-2px)}
 .kc-res{font-size:14px}.kc-res.ok{color:#8fd8a5}.kc-res.no{color:#f0b46a}
 .kc-frame{position:fixed;left:-10000px;top:0;width:1280px;height:900px;border:0;visibility:hidden}
 @media (max-width:760px){.kc-top{grid-template-columns:1fr}}
+
+/* «Мои помощники» (kd-admin-helpers.js) */
+.kh-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.kh-card{padding:16px;border-radius:18px;background:rgba(255,255,255,.04);border:1px solid rgba(236,214,170,.18);display:flex;flex-direction:column;gap:10px;min-width:0}
+.kh-hd{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.kh-hd div{display:flex;flex-direction:column;flex:1;min-width:150px}.kh-hd small{opacity:.75}
+.kh-av{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-size:24px;background:rgba(217,164,65,.18);border:1px solid rgba(217,164,65,.5)}
+.kh-chat{display:flex;flex-direction:column;gap:8px;max-height:340px;overflow:auto;padding:8px;border-radius:14px;background:rgba(0,0,0,.25)}
+.kh-m{margin:0;padding:9px 12px;border-radius:14px;max-width:92%;font-size:14px;line-height:1.45;display:flex;flex-direction:column;gap:3px}
+.kh-it{align-self:flex-start;background:rgba(255,255,255,.07);border-bottom-left-radius:4px}
+.kh-me{align-self:flex-end;background:rgba(217,164,65,.25);border-bottom-right-radius:4px}
+.kh-m small{opacity:.6;font-size:12px}
+.kh-qs{display:flex;flex-wrap:wrap;gap:6px}
+.kh-ask{display:flex;gap:8px;align-items:stretch}.kh-ask input,.kh-ask textarea{flex:1;min-width:0;min-height:44px;padding:10px 12px;border-radius:12px;border:1px solid rgba(236,214,170,.3);background:rgba(0,0,0,.3);color:inherit;font:inherit}
+.kh-to{flex-direction:column}
+.kh-spark{margin:0}.kh-spark svg{width:100%;height:60px}.kh-spark polyline{fill:none;stroke:#5fb27a;stroke-width:2.5}.kh-spark circle{fill:#f3d58c}
+.kh-spark figcaption{font-size:13px;opacity:.75}
+.kh-done{margin:0;color:#8fd8a5;font-size:14px;min-height:1.2em}
+@media (max-width:860px){.kh-grid{grid-template-columns:1fr}}
+.kh-q{min-height:40px;padding:8px 14px;border-radius:999px;border:1px solid rgba(217,164,65,.55);background:rgba(217,164,65,.1);color:#f3d58c;font:600 14px/1.2 Manrope,Arial,sans-serif;cursor:pointer}
+.kh-q:hover,.kh-q:focus-visible{background:rgba(217,164,65,.25)}
