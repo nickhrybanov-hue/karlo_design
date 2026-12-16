@@ -15,7 +15,7 @@ const DEF_PLY = 3, SHEET = "300×300 мм";
 const STATUS = {parent:"ждёт родителя", task:"задание", done:"готово"};
 const STATE = {new:"новый", ready:"готов к резке", sent:"отправлен"};
 /* the studio's building scripts, in the order lab.html loads them (bump with lab.html) */
-const LIBS = ["vendor/polygon-clipping.umd.min.js", "studio-models.js?v=fit1", "studio-kits.js?v=fit1", "studio-kits2.js?v=k2zb", "studio-house.js?v=hs2",
+const LIBS = ["vendor/polygon-clipping.umd.min.js", "studio-models.js?v=fit2", "studio-kits.js?v=fit1", "studio-kits2.js?v=fit1", "studio-house.js?v=hs2",
   "design-geo.js?v=dg4", "kd-shapes.js?v=sh2", "design-gen.js?v=dg12b", "kd-gears.js?v=gr4b", "kd-more.js?v=mo2b", "kd-form.js?v=fo3b", "kd-tank.js?v=tk4",
   "kd-plan.js?v=pl4", "kd-sheet.js?v=sh1"];
 let data = null, filt = "new", libs = null, busy = false, cur = null;

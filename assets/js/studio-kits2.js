@@ -104,7 +104,8 @@ function wheelPair(parts, moves, key, x, r, zIn, t){
 }
 /* a plate hung under (or standing on) a horizontal mount plate, held by tabs through it; zp = its z (it fills zp .. zp + t) */
 function hang(mount, name, shape, tabs, zp, t, extra){
-  const my = mount.y, out = outerOf(U(shape, ...tabs.map(([a, b]) => rect(a, my - 1, b - a, t + 1))));
+  /* the part stops under the mount plate: only its tabs go up through the plate's slots */
+  const my = mount.y, out = outerOf(U(I(shape, rect(-1e4, -1e4, 2e4, my + 1e4)), ...tabs.map(([a, b]) => rect(a, my - 1, b - a, t + 1))));
   tabs.forEach(([a, b]) => mount.part.holes.push(rect(a - .1, -zp - t - .1, b - a + .2, t + .2)));
   return Object.assign({name, outer:out, holes:[], t, pos:[0, 0, zp], mat:"wood"}, extra || {});
 }
@@ -456,7 +457,7 @@ function kitPlane(o){
   if(sp.missiles) hangUnder(sp.missiles, "MS", "wood2", (x0, x1, y, r) => [{k:"line", pts:[[x0 + r, y], [x1 - r, y]], lw:.5}]);
   /* the nose propeller: nose plate, strip, washer in a notch of the fuselage, propeller and spinner */
   if(sp.prop){
-    const xn = sp.prop.x * s, cy = sp.prop.y * s, nh = 6.5, nd = t + 2.4, R = Math.max(14, sp.prop.R * s);
+    const xn = sp.prop.x * s, cy = sp.prop.y * s, nh = RQ + .6, nd = t + 2.4, R = Math.max(14, sp.prop.R * s);   /* the notch is taller than the washer that turns in it */
     fus = U(fus, rect(xn - 18, cy - nh - 4.5, 18, 2 * nh + 16));
     fus = I(fus, rect(-1e3, -1e3, xn + 1e3, 2e3));
     fus = U(fus, rect(xn - 1, cy + nh + 1.5, t + 1, 4));
@@ -467,8 +468,10 @@ function kitPlane(o){
   /* propellers on the wing (freighter): an engine plate on a tab of the wing's leading edge */
   if(sp.wprops){
     const w = wings[0], xl = sp.wprops.x * s, cy = w.y + t + 8.5, R = Math.max(13, sp.wprops.R * s);
-    sp.wprops.z.forEach((zu, i) => [1, -1].forEach(sg => {
-      const ze = sg * zu * s, key = "prop" + (sg > 0 ? "R" : "L") + i;
+    /* neighbouring propellers stand far enough apart that their blades never meet */
+    const zs = []; sp.wprops.z.forEach((zu, i) => zs.push(i ? Math.max(zu * s, zs[i - 1] + 2 * R + 2) : zu * s));
+    zs.forEach((zu, i) => [1, -1].forEach(sg => {
+      const ze = sg * zu, key = "prop" + (sg > 0 ? "R" : "L") + i;
       w.part.outer = outerOf(U(w.part.outer, rect(xl - 1, -ze - 4, t + 1, 8)));
       parts.push({name:"EP" + key, outer:rrect(-ze - 8.5, w.y - 7, 17, cy + 8.5 - (w.y - 7), 4), holes:[rect(-ze - 4.1, w.y - .1, 8.2, t + .2), circle(-ze, cy, holeS(t), 20)], t, pos:[xl, 0, 0], rot:V, mat:"wood2"});
       propUnit(parts, moves, key, xl + t + .8, xl - t - .8, cy, ze, R, 3, t);
@@ -518,6 +521,7 @@ function kitPlane(o){
     if(sp.stab){ keep.push(rect(-1e3, -1e3, Math.max(sp.stab.x1, sp.stab.px) * s + 6 + 1e3, 2e3)); busy.push([-1e4, Math.max(sp.stab.x1, sp.stab.px) * s + 7]); }
     if(sp.prop){ keep.push(rect(sp.prop.x * s - 22, -1e3, 1e3, 2e3)); busy.push([sp.prop.x * s - 24, 1e4]); }
     if(sp.heli){ const mx = sp.heli.mx * s, yr = sp.heli.yr * s; keep.push(rect(mx - 24, yr - 2 * t - 8, 46, 1e3)); busy.push([mx - 26, mx + 22]);
+      const xtR = z.p(sp.heli.tail)[0], rtR = Math.max(13, sp.heli.tr * s); busy.push([xtR - rtR - 3, xtR + rtR + 3]);   /* the tail rotor turns there */
       const [xt, yt] = z.p(sp.heli.tail); keep.push(circle(xt, yt, 15, 24)); busy.push([xt - 14, xt + 14]); }
     const wheelKeep = (x, r) => { keep.push(circle(x, r, r + 3.5, 28)); busy.push([x - r - 4, x + r + 4]); };
     if(sp.nose) wheelKeep(sp.nose.x * s, Math.max(7.5, sp.nose.r * s));
@@ -622,7 +626,8 @@ function kitPlane(o){
     if(sp.pods) parts.filter(p => p.layer && p.name.startsWith("LY1")).forEach(p => p.marks.push({k:"circle", x:42 * s - 4, y:38.5 * s, r:4 * s, lw:.6}));
   }
   let spanW = 0; parts.forEach(p => { if(p.rot === H) spanW = Math.max(spanW, ...p.outer.map(q => Math.abs(q[1]))); });
-  return {parts, extras:[], moves, light:null, size:{w:box.x1 - box.x0, h:box.y1 + (sp.heli ? 20 : 0), d:2 * spanW}, cam:{}};
+  /* a keel or a wing longer than the sheet: two pieces joined by a dovetail key */
+  return {parts:STM.sheetSplit(parts), extras:[], moves, light:null, size:{w:box.x1 - box.x0, h:box.y1 + (sp.heli ? 20 : 0), d:2 * spanW}, cam:{}};
 }
 /* a propeller on an x strip: the strip turns in the plate in front of xw (its washer is at xw), the propeller and the spinner sit at xp */
 function propUnit(parts, moves, key, xp, xw, cy, ze, R, n, t){

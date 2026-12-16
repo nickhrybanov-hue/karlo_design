@@ -894,8 +894,50 @@ const fit = (() => {
   return {hit, sweep, turn};
 })();
 
+/* ---- a part longer than the 300 × 300 sheet is cut in two across its length and joined again by a DOVETAIL — a puzzle key in the
+   plate's own plane, the socket drawn FIT_PRESS smaller (a press fit, no glue). The cut goes where the plate is tall enough for the
+   key with 4 mm of wood all round it and crosses no hole, as near the middle as it can; both pieces keep the part's place, moves and
+   marks. A part that would need three pieces is left as it is (the kit inspector reports it). ---- */
+function sheetSplit(parts, max){
+  max = max || 300; const PC = window.polygonClipping; if(!PC) return parts;
+  const bx = P => { let a = 1e9, b = 1e9, c = -1e9, d = -1e9; P.forEach(([x, y]) => { a = Math.min(a, x); b = Math.min(b, y); c = Math.max(c, x); d = Math.max(d, y); }); return [a, b, c, d]; };
+  const ring = P => [...P, P[0]], unring = r => r.slice(0, -1), out = [];
+  const D = 7, WN = 8, WH = 13, W = 4, FP = FIT_PRESS;
+  parts.forEach(p => {
+    const B0 = bx(p.outer); if(Math.max(B0[2] - B0[0], B0[3] - B0[1]) <= max + .01){ out.push(p); return; }
+    const along = B0[2] - B0[0] >= B0[3] - B0[1], sw = P => along ? P : P.map(([x, y]) => [y, x]);
+    const O = sw(p.outer), Hs = (p.holes || []).map(sw), B = bx(O), HB = Hs.map(bx);
+    if(B[2] - B[0] > 2 * max - D - 2 || B[3] - B[1] > max){ out.push(p); return; }
+    const lo = B[2] - max + .5, hi = B[0] + max - D - .5, mid = (B[0] + B[2]) / 2, cands = [];
+    for(let x = lo; x <= hi; x += .5) cands.push(x);
+    cands.sort((a, b) => Math.abs(a - mid) - Math.abs(b - mid));
+    let done = null;
+    for(const xc of cands){
+      if(HB.some(b => b[0] - W < xc && b[2] + W > xc)) continue;   /* the cut never crosses a hole */
+      const ys = []; O.forEach((a, i) => { const b = O[(i + 1) % O.length]; if((a[0] - xc) * (b[0] - xc) < 0) ys.push(a[1] + (b[1] - a[1]) * (xc - a[0]) / (b[0] - a[0])); });
+      ys.sort((a, b) => a - b); if(ys.length !== 2) continue;      /* one straight cut through one piece of wood */
+      const yc = (ys[0] + ys[1]) / 2, key = [xc - W, yc - WH / 2 - W, D + 2 * W, WH + 2 * W];
+      const R = [[key[0], key[1]], [key[0] + key[2], key[1]], [key[0] + key[2], key[1] + key[3]], [key[0], key[1] + key[3]]];
+      if(PC.difference([ring(R)], [ring(O)]).length) continue;      /* 4 mm of wood all round the key */
+      if(HB.some(b => b[0] < key[0] + key[2] && b[2] > key[0] && b[1] < key[1] + key[3] && b[3] > key[1])) continue;
+      const half = (a, b) => [ring([[a, B[1] - 50], [b, B[1] - 50], [b, B[3] + 50], [a, B[3] + 50]])];
+      const tongue = (n, h, d) => [ring([[xc - 1, yc - n / 2], [xc, yc - n / 2], [xc + d, yc - h / 2], [xc + d, yc + h / 2], [xc, yc + n / 2], [xc - 1, yc + n / 2]])];
+      const A = PC.union(PC.intersection([ring(O)], half(B[0] - 50, xc)), tongue(WN, WH, D));
+      const Bp = PC.difference(PC.intersection([ring(O)], half(xc, B[2] + 50)), tongue(WN - 2 * FP, WH - 2 * FP, D - FP));
+      if(A.length !== 1 || Bp.length !== 1) continue;
+      done = [A[0], Bp[0]]; done.xc = xc; break;
+    }
+    if(!done){ out.push(p); return; }
+    const xc = done.xc, side = P => { const b = bx(sw(P)); return (b[0] + b[2]) / 2 < xc ? 0 : 1; };
+    const mside = m => { const pts = m.pts || [[m.x || 0, m.y || 0]], c = sw(pts).reduce((s, q) => s + q[0], 0) / pts.length; return c < xc ? 0 : 1; };
+    done.forEach((pg, k) => out.push(Object.assign({}, p, {name:p.name + (k ? "b" : "a"), outer:sw(unring(pg[0])), holes:[...pg.slice(1).map(r => sw(unring(r))), ...(p.holes || []).filter(h => side(h) === k)],
+      marks:(p.marks || []).filter(m => mside(m) === k), engrave:p.engrave && (k === (p.engrave.x != null && sw([[p.engrave.x, p.engrave.y || 0]])[0][0] >= xc ? 1 : 0)) ? p.engrave : null})));
+  });
+  return out;
+}
+
 window.STM = {
-  fit,
+  fit, sheetSplit,
   KINDS:{
     lamp:{scene:["mountains", "forest", "sea", "city"], layers:[3, 7, 5], W:[120, 200, 150, 10], light:["warm", "moon", "rose", "mint"], ply:["3", "2"]},
     car:{type:["fire", "sedan", "jeep", "bus", "race"], L:[140, 260, 200, 10], layers:[4, 8, 6], wheels:["S", "M", "L"], ply:["3", "2"]},
