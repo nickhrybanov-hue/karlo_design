@@ -2,6 +2,13 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<script>/* the master's page always runs the newest version (owner, Dec 16: an old cached page still sent him to another app):
+   ask the server for this page without any cache; when its script versions differ from the ones loaded, reload once */
+(function(){try{var k="kd_fresh",now=Date.now(),last=+sessionStorage.getItem(k)||0;if(now-last<60000)return;
+var mine=function(t){return(t.match(/\?v=[\w-]+/g)||[]).join(",")};
+window.addEventListener("load",function(){fetch(location.pathname+"?fresh="+now,{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){
+if(!t)return;var cur=document.documentElement.outerHTML;if(mine(t).split(",").some(function(v){return v&&cur.indexOf(v)<0})){sessionStorage.setItem(k,String(now));
+var u=new URL(location.href);u.searchParams.set("r",String(now));location.replace(u.toString());}}).catch(function(){});});}catch(e){}})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Карло админ · Karlo_design</title>
 <meta name="description" content="Карло админ: управление мастерской и сайтом — заказы, ученики, лаборатория, настройки.">
