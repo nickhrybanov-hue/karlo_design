@@ -517,7 +517,7 @@ function limits(kind, p){
     if(sM > .05) hi = Math.min(hi, 200 + (LIM - a[nm][0]) / sM);
     if(sm > .02) lo = Math.max(lo, 200 + (MIN_PART - a[nm][1]) / sm);
   }
-  hi = Math.floor(hi / step) * step; lo = Math.max(60, Math.ceil(lo / step) * step);
+  hi = Math.floor(hi / step) * step; lo = Math.max((STM.SIZEMIN || {})[kind] || 60, Math.ceil(lo / step) * step);   /* STM.SIZEMIN: smaller, a kit's parts would meet (kd-ship.js) */
   const fits = v => Object.values(at(v)).every(d => d[0] <= LIM);
   while(hi > lo && !fits(hi)) hi -= step;
   if(lo > hi) lo = hi;
@@ -534,7 +534,7 @@ function limits(kind, p){
 function fitOne(){
   const L = limits(kindNow, P); if(!L) return;
   const d = STM.defaults(kindNow)[L.sk];
-  P[L.sk] = L.one !== null ? Math.min(d, L.one) : L.lo;
+  P[L.sk] = L.one !== null ? Math.min(d, L.one) : (STM.SIZEMIN || {})[kindNow] ? d : L.lo;   /* (a ship never fits one sheet: it starts at its usual size) */
   const el = $(`#stSz input[name="${L.sk}"]`); if(el){ el.value = P[L.sk]; const o = el.parentElement.querySelector("output"); if(o) o.textContent = P[L.sk]; }
 }
 /* the size slider follows the limits of the model chosen now */

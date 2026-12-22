@@ -283,7 +283,7 @@ function dxf(sheets){
 let KB = null;
 async function kb(){
   if(KB) return KB;
-  if(typeof fetch === "function" && root.document){ KB = await (await fetch(new URL("../../kb/archetypes.json?v=kb2", SRC || location.href))).json(); }
+  if(typeof fetch === "function" && root.document){ KB = await (await fetch(new URL("../../kb/archetypes.json?v=kb3", SRC || location.href))).json(); }
   else KB = JSON.parse(require("fs").readFileSync(require("path").join(__dirname, "../../kb/archetypes.json"), "utf8"));
   return KB;
 }

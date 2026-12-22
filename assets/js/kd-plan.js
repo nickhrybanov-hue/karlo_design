@@ -119,6 +119,16 @@ function plan(model, lang){
   const steps = [], got = new Set(), near = (i, set) => [...set].filter(j => touch(B[i], B[j], Math.max(T[i], T[j]) * .6 + .5));
   /* puzzle pieces: one «put the picture together» step at the end */
   const pieces = still.filter(i => /^piece\b/.test(P[i].name)), body = still.filter(i => !pieces.includes(i));
+  /* a kit that knows its own order (kd-ship.js): part.seq = the step, part.stage + model.say = its name; long steps are cut into bites */
+  if(body.length && body.every(i => P[i].seq !== undefined)){
+    const by = {}; body.forEach(i => { const k = P[i].seq; (by[k] = by[k] || []).push(i); });
+    Object.keys(by).map(Number).sort((a, b) => a - b).forEach(k => {
+      const ids = by[k], stage = P[ids[0]].stage, max = /^(shields|oars|guns|sail)$/.test(stage) ? 6 : 4;
+      for(let q = 0; q < ids.length; q += max){ const grp = ids.slice(q, q + max), to = [...new Set(grp.flatMap(i => near(i, got)))].slice(0, 3);
+        const on = [...new Set(grp.map(i => P[i].dowel).filter(Boolean))].map(n => P.findIndex(q => q.name.replace(/[ab]$/, "") === n || q.name === n)).filter(i => i >= 0);   /* part.dowel = the part it lies on, on toothpicks */
+        steps.push({kind:on.length ? "layer" : steps.length ? (to.length ? "join" : "joinf") : "base", parts:grp, to:on.length ? on : to, stage, own:true}); grp.forEach(i => got.add(i)); }
+    });
+  } else
   if(body.length){
     const first = body.slice().sort((a, b) => A[b] - A[a])[0];
     steps.push({kind:"base", parts:[first], to:[]}); got.add(first);
@@ -136,7 +146,7 @@ function plan(model, lang){
   /* fewer, bigger steps for a child: neighbouring «push in» steps join while they only need parts built before them (≤ 4 parts a step) */
   for(let k = 1; k < steps.length; k++){
     const a = steps[k - 1], b = steps[k];
-    if(a.kind === "base" || a.kind !== b.kind || a.parts.length + b.parts.length > 4) continue;
+    if(a.own || a.kind === "base" || a.kind !== b.kind || a.parts.length + b.parts.length > 4) continue;
     if(b.to.some(j => a.parts.includes(j))) continue;
     a.parts = a.parts.concat(b.parts); a.to = [...new Set(a.to.concat(b.to))].slice(0, 3); steps.splice(k, 1); k--;
   }
@@ -167,6 +177,7 @@ function plan(model, lang){
     const own = s.strip && s.strip.length ? s.parts.filter(i => !s.strip.includes(i)) : s.parts;
     s.text = (L[s.kind] || L.joinf).replace("{U}", s.unit ? L.U[s.unit] : "").replace("{A}", s.strip ? list(s.strip) : "")
       .replace("{D1}", G(s.parts)).replace("{D}", D(own.length ? own : s.parts)).replace("{G}", s.to.length ? G(s.to) : G(s.parts)).replace("{L}", list(s.parts)).trim();
+    const say = s.stage && model.say && model.say[s.stage]; if(say) s.text = (say[lang] || say.en) + " " + s.text;
   });
   steps.push({kind:"done", parts:[], to:[], text:L.done});
   return {steps, no, tx:L};
