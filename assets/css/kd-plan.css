@@ -27,6 +27,7 @@
 .st-chips label.cp-has{display:inline-flex;flex-direction:column;width:7.2rem;vertical-align:top}
 .st-chips label.cp-has > span{text-align:center}
 .st-tab.cp-has .cp-img{max-width:9rem;margin:0 auto .35rem}
+@media(max-width:620px){.st-tab.cp-has{justify-content:flex-start}:lang(fi) .st-tab.cp-has b{font-size:15px}}
 @media (prefers-reduced-motion:no-preference){.cp-img{animation:cpIn .35s ease-out}@keyframes cpIn{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}}
 
 /* callouts: numbers in a column beside the model, thin leader lines (design-render.js callouts) */
