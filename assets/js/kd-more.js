@@ -60,19 +60,22 @@ function frame(o){
   const ph = PHOTO[o.photo] || PHOTO["10x15"], land = o.orient === "land", pw = land ? ph[1] : ph[0], phh = land ? ph[0] : ph[1];
   const b = 18, W = pw + 2 * b, H = phh + 2 * b, style = pick(["plain", "arch", "wave", "scallop"], o.top), foot = o.hang !== "wall";
   const y0 = foot ? t : 0, top = y0 + H;
+  const arch = (r, lo, cy) => [[-r, lo], [r, lo]].concat(Array.from({length:33}, (_, i) => [r * Math.cos(PI * i / 32), cy + r * Math.sin(PI * i / 32)]));
   let outer = R(-W / 2, y0, W / 2, top);
-  if(style === "arch") outer = U(R(-W / 2, y0, W / 2, top - W / 2), circ(0, top - W / 2, W / 2, 64));
+  if(style === "arch") outer = arch(W / 2, y0, top - W / 2);
   else if(style === "wave"){ const p = [[-W / 2, y0], [W / 2, y0], [W / 2, top - 8]]; for(let i = 0; i <= 24; i++){ const x = W / 2 - W * i / 24; p.push([x, top - 8 + 6 * Math.sin(i / 24 * PI * 4)]); } outer = p; }
-  else if(style === "scallop"){ const k = Math.max(3, Math.round(W / 34)), r = W / k / 2; outer = U(R(-W / 2, y0, W / 2, top - r), ...Array.from({length:k}, (_, i) => circ(-W / 2 + r + i * 2 * r, top - r, r, 24))); }
-  const wy0 = y0 + b, win = style === "arch" ? U(R(-pw / 2 + 4, wy0 + 4, pw / 2 - 4, wy0 + phh - 4 - (pw / 2 - 4)), circ(0, wy0 + phh - 4 - (pw / 2 - 4), pw / 2 - 4, 48)) : R(-pw / 2 + 4, wy0 + 4, pw / 2 - 4, wy0 + phh - 4);
+  else if(style === "scallop"){ const k = Math.max(3, Math.round(W / 34)) | 1, r = W / k / 2; outer = U(R(-W / 2, y0, W / 2, top - r), ...Array.from({length:k}, (_, i) => circ(-W / 2 + r + i * 2 * r, top - r, r, 24))); }
+  const wy0 = y0 + b, win = style === "arch" ? arch(pw / 2 - 4, wy0 + 4, wy0 + phh - pw / 2) : R(-pw / 2 + 4, wy0 + 4, pw / 2 - 4, wy0 + phh - 4);
   /* toothpick dowels in the border, the same spots in all three layers */
-  const tp = [[-W / 2 + b / 2, y0 + b / 2], [W / 2 - b / 2, y0 + b / 2], [-W / 2 + b / 2, y0 + H * .7], [W / 2 - b / 2, y0 + H * .7]].map(([x, y]) => circ(x, y, TH / 2, 12));
+  const ty = style === "arch" ? Math.min(y0 + H * .7, top - W / 2 + .8 * Math.sqrt(4 * W - 56)) : y0 + H * .7;   /* under an arch the border ends lower */
+  const tp = [[-W / 2 + b / 2, y0 + b / 2], [W / 2 - b / 2, y0 + b / 2], [-W / 2 + b / 2, ty], [W / 2 - b / 2, ty]].map(([x, y]) => circ(x, y, TH / 2, 12));
   const tabs = foot ? [[-W * .28, 16], [W * .28, 16]] : [];
   const tabbed = ring => { if(!foot) return ring; return U(ring, ...tabs.map(([x, w]) => R(x - w / 2, 0, x + w / 2, y0 + 1))); };
+  const hy = Math.min(top, ...outer.filter(q => q[1] > y0 + H / 2 && Math.abs(q[0]) <= 9).map(q => q[1]));   /* the keyhole keeps 4 mm of wood under a wavy top */
   const parts = [];
   /* the spacer: a U open at the top, the photo slides in from above */
   const spacer = D(tabbed(outer), U(R(-pw / 2 - .5, wy0 - .5, pw / 2 + .5, top + 20)));
-  parts.push({name:"back", outer:tabbed(outer), holes:tp.map(h => h.slice()).concat(foot ? [] : [U(circ(0, top - 14, 4.5, 24), R(-1.8, top - 14, 1.8, top - 6), circ(0, top - 6, 1.8, 16))]), t, pos:[0, 0, 0], mat:"wood"});
+  parts.push({name:"back", outer:tabbed(outer), holes:tp.map(h => h.slice()).concat(foot ? [] : [U(circ(0, hy - 14, 4.5, 24), R(-1.8, hy - 14, 1.8, hy - 6), circ(0, hy - 6, 1.8, 16))]), t, pos:[0, 0, 0], mat:"wood"});
   parts.push({name:"spacer", outer:spacer, holes:tp.map(h => h.slice()), t, pos:[0, 0, t], mat:"wood"});
   parts.push({name:"front", outer:tabbed(outer), holes:[win].concat(tp.map(h => h.slice())), t, pos:[0, 0, 2 * t], mat:"wood",
     marks:[{k:"rings", rings:[style === "arch" ? win.map(([x, y]) => [x * (pw + 10) / (pw - 8), wy0 + (y - wy0) * 1]) : R(-pw / 2 - 5, wy0 - 5, pw / 2 + 5, wy0 + phh + 5)], lw:.6}]});

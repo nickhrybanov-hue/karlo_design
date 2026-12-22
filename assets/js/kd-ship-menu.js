@@ -39,6 +39,7 @@ function icon(f, v, P){
   else if(f === "fig") s = figure(v); else if(YES[f]) s = v === "on" ? YES[f] : `<g opacity=".35">${YES[f]}</g>` + p("M9 9L39 39", "l");
   return (cache[key] = s || TYPE[P.type]); }
 root.KDDockBox = Object.assign(root.KDDockBox || {}, {ship:{icon,
+  tap:N("Turn and zoom the ship with your finger", "Käännä ja suurenna laivaa sormella", "Крутите и приближайте корабль пальцем", "Крутіть і наближайте корабель пальцем"),
   tabs:[["model", '<path d="M4 15h16l-2.5 5h-11z"/><path d="M12 15V3M12 4.5c4 1.500 5.500 4.500 6 8h-6M10 7c-2.500 1.500-3.500 3.500-4 5.500h4"/>', N("Ship", "Laiva", "Корабль", "Корабель"), ["type"]],
     ["size", '<path d="M3 16L16 3l5 5L8 21z"/><path d="M7 12l2 2M10 9l2 2M13 6l2 2"/>', N("Size", "Koko", "Размер", "Розмір"), ["L", "wid", "mh"]],
     ["decks", '<path d="M12 4l9 4.500-9 4.500-9-4.500z"/><path d="M3 12.500l9 4.500 9-4.500M3 16.500l9 4.500 9-4.500"/>', N("Decks", "Kannet", "Ярусы", "Яруси"), ["tiers", "fore"]],

@@ -126,7 +126,7 @@ if(document.getElementById("bxStage")){
 /* ================= studio.html ================= */
 const me = document.getElementById("me");
 if(!me) return;
-const KN = {lamp:"💡", car:"🚗", moto:"🏍️", bike:"🚲", dino:"🦖", plane:"✈️", tree:"🎄", house:"🏠", tank:"🛡️", ship:"🚢", box:"📦", chest:"🗄️", stand:"📱", shelf:"📚", feeder:"🐦", tray:"🍽️", figure:"🦒"};
+const KN = {lamp:"💡", car:"🚗", moto:"🏍️", bike:"🚲", dino:"🦖", plane:"✈️", tree:"🎄", house:"🏠", room:"☕", tank:"🛡️", ship:"🚢", box:"📦", chest:"🗄️", stand:"📱", shelf:"📚", feeder:"🐦", tray:"🍽️", figure:"🦒"};
 let dlg = null, home = null, made = false, lastMsg = "";
 const SD = l => (window.STUDIO && STUDIO.D && STUDIO.D[l]) || {};
 const kname = (k, l) => /^(box|chest|caddy)$/.test(k) ? tx(k, l) : (SD(l)["k_" + k] || (SD("en")["k_" + k]) || k);

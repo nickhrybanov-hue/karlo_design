@@ -6,19 +6,22 @@
    - the cutting sheets (layout) with the part numbers: own part names, a note to the sheet, SVG / DXF downloads;
    - the assembly guide: slides (picture + text) moved up and down, titles and texts re-worded; «back to the original» any time.
    Saved on the core: KDC.student.order(key, fields) — key "_all" or "uid/id" (core/app.mjs cleanOrder). Kits are built by the same scripts as the
-   studio, loaded on the first visit of the tab. Boxes (box.html) keep their own layout: thickness and sheets here, the sheet opens in the box builder. */
+   studio, loaded on the first visit of the tab. Boxes (box.html) keep their own layout: thickness and sheets here, the sheet opens in the box builder.
+   Confirmation of orders (owner, Dec 22 2026: «ввёл толщину, сгрузил, поставил галочку, они добавились в работы… чтобы я не путался»): three trays —
+   new → in work → done. Tick the orders, «Сгрузить макеты» = one ZIP: Фанера N мм / ученик / изделие — лист i.dxf + Список.txt (kd-cut.js), then move the
+   ticked ones on; the thickness they were cut with is frozen on the order (f.ply), a later change for all touches only the new ones. */
 (() => {
 "use strict";
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"}[c]));
 const DEF_PLY = 3, SHEET = "300×300 мм";
 const STATUS = {parent:"ждёт родителя", task:"задание", done:"готово"};
-const STATE = {new:"новый", ready:"готов к резке", sent:"отправлен"};
+const STATE = {new:"новый", ready:"в работе", sent:"выполнен"};   /* the core knows these three words */
 /* the studio's building scripts, in the order lab.html loads them (bump with lab.html) */
 const LIBS = ["vendor/polygon-clipping.umd.min.js", "studio-models.js?v=fit3", "studio-kits.js?v=fit2", "studio-kits2.js?v=fit2", "studio-house.js?v=fit1",
-  "design-geo.js?v=dg4", "kd-shapes.js?v=sh2", "design-gen.js?v=dg12b", "kd-gears.js?v=gr4b", "kd-more.js?v=mo2b", "kd-form.js?v=fo3b", "kd-tank.js?v=tk4", "kd-ship-fig.js?v=sf2", "kd-ship.js?v=sp3",
-  "kd-plan.js?v=pl5", "kd-sheet.js?v=sh1"];
-let data = null, filt = "new", libs = null, busy = false, cur = null;
+  "design-geo.js?v=dg4", "kd-shapes.js?v=sh2", "design-gen.js?v=dg12b", "kd-gears.js?v=gr4b", "kd-more.js?v=mo2c", "kd-form.js?v=fo3b", "kd-tank.js?v=tk4", "kd-ship-fig.js?v=sf2", "kd-ship.js?v=sp3", "kd-art.js?v=ar1", "kd-room-fig.js?v=rf1", "kd-room.js?v=ro2",
+  "kd-plan.js?v=pl5", "kd-sheet.js?v=sh2"];
+let data = null, filt = "new", libs = null, busy = false, cur = null, off = new Set(), last = null, work = "";   /* off = unticked orders, last = {keys, n} just downloaded */
 
 /* ---------- helpers ---------- */
 const msOf = v => { if(!v) return 0; const n = typeof v === "number" ? v : Date.parse(v); return isFinite(n) ? n : 0; };
@@ -48,7 +51,7 @@ function need(){
     /* pictures of the guide: optional, a phone without WebGL still gets the texts. The studio 3D (meshes of the parts) wants its stage:
        a hidden one here, it never draws on screen */
     if(!document.getElementById("stStage")){ const st = document.createElement("div"); st.id = "stStage"; st.hidden = true; st.setAttribute("aria-hidden", "true"); document.body.appendChild(st); }
-    import("./studio3d.js?v=dga").then(() => import("./design-render.js?v=dg5")).catch(() => null);
+    import("./studio3d.js?v=dgb").then(() => import("./design-render.js?v=dg5")).catch(() => null);
   })().catch(e => { libs = null; throw e; });
   return libs;
 }
@@ -72,45 +75,57 @@ function modelOf(w){
 const sheetsOf = w => { const m = modelOf(w); return m && window.KDSheet ? KDSheet.count(m) : Math.max(1, +w.sheets || 1); };
 
 /* ---------- the list ---------- */
-function list(){ return (data ? data.works : []).filter(w => filt === "all" || (w.status !== "done" && (w.order || {}).state !== "sent")); }
+const stOf = w => { const s = (w.order || {}).state || "new"; return s === "sent" || (w.status === "done" && s === "new") ? "sent" : s; };
+const list = () => (data ? data.works : []).filter(w => filt === "all" || stOf(w) === filt);
+const picked = () => list().filter(w => filt !== "all" && filt !== "sent" && !off.has(keyOf(w)));
+const worksWord = n => n % 10 === 1 && n % 100 !== 11 ? "заказ" : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? "заказа" : "заказов";
+const sizeOf = w => { const m = modelOf(w), z = m && m.size, d = (w.design || {}).s; return z ? [z.w, z.d, z.h].map(v => Math.round(v)).join(" × ") + " мм" : d && d.W ? [d.W, d.D, d.H].join(" × ") + " мм" : ""; };
 function draw(){
   const box = $("#moBody"); if(!box || !data) return;
-  const L = list(), by = {};
+  const L = list(), by = {}, P = picked(), cnt = {new:0, ready:0, sent:0}; data.works.forEach(w => cnt[stOf(w)]++);
+  const newOwn = data.works.filter(w => stOf(w) === "new" && own(w)).length;
   let total = 0;
-  L.forEach(w => { const n = sheetsOf(w), t = fmt(plyOf(w)); total += n; by[t] = (by[t] || 0) + n; });
+  (filt === "all" || filt === "sent" ? L : P).forEach(w => { const n = sheetsOf(w), t = fmt(plyOf(w)); total += n; by[t] = (by[t] || 0) + n; });
   const g = data.all.ply != null ? +data.all.ply : DEF_PLY;
   box.innerHTML = `
     <div class="mo-top">
       <form class="mo-set" id="moAll" novalidate>
-        <h3>Общие настройки — на все работы</h3>
-        <label class="mo-ply"><span>Толщина фанеры, мм</span><input type="number" name="ply" min="1" max="8" step="0.01" inputmode="decimal" value="${fmt(g)}"></label>
-        <button type="submit" class="btn pri"><span>Сохранить для всех</span></button>
-        <p class="mo-hint">Измерьте лист штангенциркулем в 3–4 местах и впишите среднее. Прорези, шипы и петли всех работ пересчитаются под эту толщину. Лист — ${SHEET}.</p>
+        <h3>1. Точная толщина фанеры</h3>
+        <label class="mo-ply"><span>Для всех новых заказов, мм</span><input type="text" name="ply" inputmode="decimal" autocomplete="off" value="${fmt(g)}"></label>
+        <button type="submit" class="btn pri"><span>Применить ко всем</span></button>
+        <p class="mo-hint">Измерьте лист штангенциркулем в 3–4 местах и впишите среднее. Можно с запятой: 3,1. Прорези, шипы и петли пересчитаются. Другой лист для одного изделия — впишите толщину в его карточке.</p>
+        ${newOwn ? `<p class="mo-hint">Со своей толщиной: ${newOwn}. <button type="button" class="lnk mo-unown">Убрать, пусть будет как у всех</button></p>` : ""}
       </form>
       <div class="mo-need" aria-live="polite">
         <span class="mo-big">${total}</span><span>${sheetsWord(total)} фанеры ${SHEET} нужно для резки</span>
-        <small>${L.length} ${L.length === 1 ? "работа" : L.length >= 2 && L.length <= 4 ? "работы" : "работ"}${Object.keys(by).length ? " · " + Object.entries(by).map(([t, n]) => `${t} мм — ${n} ${sheetsWord(n)}`).join(" · ") : ""}</small>
+        <small>${P.length || L.length} ${worksWord(P.length || L.length)}${Object.keys(by).length ? " · " + Object.entries(by).map(([t, n]) => `${t} мм — ${n} ${sheetsWord(n)}`).join(" · ") : ""}</small>
       </div>
     </div>
     <div class="mo-bar" role="group" aria-label="Какие работы показать">
-      <button type="button" class="mo-f${filt === "new" ? " on" : ""}" data-f="new" aria-pressed="${filt === "new"}">Новые и в работе</button>
-      <button type="button" class="mo-f${filt === "all" ? " on" : ""}" data-f="all" aria-pressed="${filt === "all"}">Все работы · ${data.works.length}</button>
+      ${[["new", "Новые"], ["ready", "В работе"], ["sent", "Выполненные"], ["all", "Все"]].map(([k, t]) => `<button type="button" class="mo-f${filt === k ? " on" : ""}" data-f="${k}" aria-pressed="${filt === k}">${t} · ${k === "all" ? data.works.length : cnt[k]}</button>`).join("")}
       <button type="button" class="ms-ib mo-reload" title="Обновить" aria-label="Обновить"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button>
     </div>
-    <ol class="mo-list">${L.map(card).join("") || `<li class="mo-none">${data.works.length ? "Новых работ нет. Нажмите «Все работы»." : "Пока ни один ученик не выбрал работу. Когда ребёнок нажмёт «Добавить в мои работы» в «Моей мастерской», она появится здесь."}</li>`}</ol>`;
+    ${filt === "new" || filt === "ready" ? `<div class="mo-act">
+      <label class="mo-all"><input type="checkbox" data-allpick${L.length && P.length === L.length ? " checked" : ""}${L.length ? "" : " disabled"}><span>${filt === "new" ? "2. Выбрано" : "Выбрано"}: <b>${P.length}</b> из ${L.length}</span></label>
+      <button type="button" class="btn pri mo-zip"${P.length && !work ? "" : " disabled"}><span>${filt === "new" ? "3. " : ""}Сгрузить макеты · DXF</span></button>
+      ${filt === "new" ? `<button type="button" class="btn" data-to="ready"${P.length && !work ? "" : " disabled"}><span>✓ В работу</span></button>` : `<button type="button" class="btn" data-to="new"${P.length && !work ? "" : " disabled"}><span>↩ Вернуть в новые</span></button>`}
+      <button type="button" class="btn" data-to="sent"${P.length && !work ? "" : " disabled"}><span>✓ Выполнены</span></button>
+      <p class="mo-hint" role="status" aria-live="polite">${work ? esc(work) : last ? `Скачано: ${esc(last.name)}. Там папки «Фанера … мм» → имя ученика → файлы DXF по листам и «Список.txt». Теперь отметьте: <b>в работу</b> или <b>выполнены</b> — и они уйдут из новых.` : "Один архив: папка по толщине фанеры, в ней папка каждого ученика с его макетами, плюс список."}</p>
+    </div>` : ""}
+    <ol class="mo-list">${L.map(card).join("") || `<li class="mo-none">${data.works.length ? {new:"Новых заказов нет.", ready:"В работе ничего нет.", sent:"Выполненных пока нет."}[filt] || "" : "Пока ни один ученик не выбрал работу. Когда ребёнок нажмёт «Добавить в мои работы» в «Моей мастерской», она появится здесь."}</li>`}</ol>`;
   loadPics(box);
 }
 function card(w){
-  const k = keyOf(w), m = modelOf(w), n = sheetsOf(w), st = (w.order || {}).state || "new", kit = !!m, boxy = (w.design || {}).go === "box";
-  return `<li class="mo-w" data-k="${esc(k)}">
-    <div class="mo-wi">${w.photo || w.thumb ? `<img data-h="${esc(w.photo || w.thumb)}" alt="" loading="lazy">` : `<span aria-hidden="true">✦</span>`}</div>
+  const k = keyOf(w), m = modelOf(w), n = sheetsOf(w), st = stOf(w), done = st === "sent", tick = filt === "new" || filt === "ready", kit = !!m, boxy = (w.design || {}).go === "box";
+  return `<li class="mo-w${done ? " mo-off" : ""}${tick && !off.has(k) ? " mo-sel" : ""}" data-k="${esc(k)}">
+    <div class="mo-wi">${w.photo || w.thumb ? `<img data-h="${esc(w.photo || w.thumb)}" alt="" loading="lazy">` : `<span aria-hidden="true">✦</span>`}${tick ? `<label class="mo-ck"><input type="checkbox" data-pick${off.has(k) ? "" : " checked"} aria-label="Выбрать: ${esc(wname(w))}, ${esc(w.who || "ученик")}"></label>` : ""}</div>
     <div class="mo-wt">
       <b>${esc(wname(w))}</b>
-      <small>${esc(w.who || "ученик")} · ${esc(day(w.created))} · <span class="ms-tag ${esc({parent:"wait"}[w.status] || w.status || "")}">${esc(STATUS[w.status] || w.status || "—")}</span></small>
+      <small><strong>${esc(w.who || "ученик")}</strong> · ${esc(day(w.created))} · <span class="ms-tag ${esc({parent:"wait"}[w.status] || w.status || "")}">${esc(STATUS[w.status] || w.status || "—")}</span></small>
       <div class="mo-row">
-        <label class="mo-ply mo-one"><span>Фанера, мм</span><input type="number" min="1" max="8" step="0.01" inputmode="decimal" data-ply value="${own(w) ? fmt(w.order.ply) : ""}" placeholder="${fmt(plyOf(w))} — как у всех"></label>
+        <label class="mo-ply mo-one"><span>Фанера, мм</span><input type="text" inputmode="decimal" autocomplete="off" data-ply${done ? " disabled" : ""} value="${own(w) ? fmt(w.order.ply) : ""}" placeholder="${fmt(plyOf(w))} — как у всех"></label>
         <label class="mo-st"><span>Заказ</span><select data-state>${Object.entries(STATE).map(([v, t]) => `<option value="${v}"${v === st ? " selected" : ""}>${t}</option>`).join("")}</select></label>
-        <span class="mo-n"><b>${n}</b> ${sheetsWord(n)}${m ? ` · деталей ${m.parts.length}` : ""}</span>
+        <span class="mo-n"><b>${n}</b> ${sheetsWord(n)}${m ? ` · деталей ${m.parts.length}` : ""}${sizeOf(w) ? ` · <span class="mo-sz">${sizeOf(w)}</span>` : ""}</span>
       </div>
       <div class="mo-row">
         ${kit ? `<button type="button" class="btn mo-open" data-open="lay"><span>📐 Макет</span></button><button type="button" class="btn mo-open" data-open="plan"><span>🧩 Инструкция</span></button>`
@@ -170,7 +185,7 @@ function drawDlg(){
   const dlg = $("#moDlg"); if(!dlg || !cur) return;
   const {w, m, pl} = cur, ply = plyOf(w);
   dlg.innerHTML = `<div class="mo-dh">
-      <div><h2>${esc(wname(w))}</h2><p>${esc(w.who || "")} · фанера <b>${fmt(ply)} мм</b>${own(w) ? " (своя)" : ""} · ${sheetsOf(w)} ${sheetsWord(sheetsOf(w))} ${SHEET} · деталей ${m.parts.length}</p></div>
+      <div><h2>${esc(wname(w))}</h2><p>${esc(w.who || "")} · фанера <b>${fmt(ply)} мм</b>${own(w) ? " (своя)" : ""} · ${sheetsOf(w)} ${sheetsWord(sheetsOf(w))} ${SHEET} · деталей ${m.parts.length} · размер ${sizeOf(w)}</p></div>
       <button type="button" class="mo-x" aria-label="Закрыть">×</button></div>
     <div class="mo-tabs" role="tablist">
       <button type="button" role="tab" class="mo-tab${cur.tab === "lay" ? " on" : ""}" data-tab="lay" aria-selected="${cur.tab === "lay"}">📐 Макет</button>
@@ -241,11 +256,49 @@ function download(kind){
   document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
 }
 
+/* ---------- the trays: one ZIP of the ticked orders, then on to «в работе» / «выполненные» ---------- */
+async function zipAll(){
+  if(work) return; const L = picked(); if(!L.length) return;
+  const files = [], rows = [], bad = [], C = KDCut.clean, day0 = new Date().toLocaleDateString("sv-SE");
+  for(let i = 0; i < L.length; i++){
+    const w = L[i], ply = plyOf(w), nm = C(wname(w)), who = C(w.who || "Ученик"), dir = `Фанера ${fmt(ply).replace(".", ",")} мм/${who}/`, note = (w.order || {}).note; let n = 0, size = sizeOf(w);
+    work = `Готовлю макеты: ${i + 1} из ${L.length} — ${nm}…`; const h = $("#moBody .mo-act .mo-hint"), z = $("#moBody .mo-zip"); if(h) h.textContent = work; if(z) z.disabled = true; await new Promise(r => setTimeout(r, 20));
+    try{
+      const m = modelOf(w);
+      if(m){ n = KDSheet.count(m); for(let k = 0; k < n; k++) files.push({name:dir + nm + (n > 1 ? ` — лист ${k + 1} из ${n}` : "") + ".dxf", text:KDSheet.dxf(m, k)}); }
+      else if((w.design || {}).go === "box"){ const r = await KDCut.box(w.design, ply); n = r.sheets; size = r.size.replace(/x/g, " × ") + " мм"; files.push({name:dir + nm + ".dxf", text:r.dxf}); }
+      else throw 0;
+      rows.push(`${who} — ${nm}\r\n   фанера ${fmt(ply).replace(".", ",")} мм · листов ${SHEET}: ${n}${size ? " · размер " + size : ""}${note ? "\r\n   заметка: " + String(note).replace(/\s*\n\s*/g, " / ") : ""}`);
+    }catch(e){ bad.push(`${who} — ${nm}`); }
+  }
+  work = "";
+  if(!files.length){ toast("Не получилось построить ни одного макета.", true); draw(); return; }
+  files.unshift({name:"Список.txt", text:"\uFEFF" + `Макеты Karlo_design · ${new Date().toLocaleDateString("ru-RU")}\r\nСлой CUT — резать, слой ENGRAVE — гравировать. Размеры в мм.\r\n\r\n` + rows.join("\r\n\r\n") + (bad.length ? "\r\n\r\nНЕ ПОПАЛИ В АРХИВ (макет не построился):\r\n" + bad.join("\r\n") : "") + "\r\n"});
+  const name = `Karlo-makety-${day0}.zip`; KDCut.save(KDCut.zip(files), name); last = {name};
+  if(bad.length) toast("Не построились: " + bad.join("; "), true); else toast(`Скачано: ${L.length} ${worksWord(L.length)}`);
+  draw();
+}
+/* into another tray; the plywood it is cut from stays written on the order */
+async function move(L, to, text){
+  if(!L.length || work || busy) return; busy = true; let n = 0;
+  try{ for(const w of L){ work = `Сохраняю: ${n + 1} из ${L.length}…`; const f = {state:to}; if(to !== "new" && stOf(w) === "new") f.ply = plyOf(w); w.order = await KDC.student.order(keyOf(w), f); n++; } toast(text || `${n} ${worksWord(n)} → ${{new:"новые", ready:"в работе", sent:"выполненные"}[to]}`); }
+  catch(e){ toast(`Сохранено ${n} из ${L.length}. Проверьте связь и повторите.`, true); }
+  busy = false; work = ""; last = null; built.clear(); draw();
+}
+async function unown(){
+  if(busy) return; busy = true;
+  try{ for(const w of data.works.filter(x => stOf(x) === "new" && own(x))) w.order = await KDC.student.order(keyOf(w), {ply:null}); toast("Толщина как у всех"); }catch(e){ toast("Не сохранилось. Попробуйте ещё раз.", true); }
+  busy = false; built.clear(); draw();
+}
+
 /* ---------- events ---------- */
 document.addEventListener("click", e => {
   const t = e.target;
   if(t.closest(".mo-reload")){ load(); return; }
-  const f = t.closest(".mo-f"); if(f){ filt = f.dataset.f; draw(); return; }
+  const f = t.closest(".mo-f"); if(f){ filt = f.dataset.f; last = null; draw(); return; }
+  if(t.closest(".mo-zip")){ zipAll(); return; }
+  const to = t.closest("[data-to]"); if(to){ move(picked(), to.dataset.to); return; }
+  if(t.closest(".mo-unown")){ unown(); return; }
   const op = t.closest("[data-open]"); if(op){ openWork(op.closest(".mo-w").dataset.k, op.dataset.open); return; }
   if(!cur) return;
   if(t.closest(".mo-x")){ if(!cur.dirty || confirm("Закрыть без сохранения?")) $("#moDlg").close(); return; }
@@ -270,19 +323,21 @@ document.addEventListener("input", e => {
 document.addEventListener("change", e => {
   const t = e.target;
   if(cur && t.matches("#moDlg [data-name]")){ const sv = KDSheet.svg(cur.m, {preview:true, no:cur.pl.no, names:cur.names}); $$("#moDlg .kp-sheet").forEach((fg, i) => { const s = (Array.isArray(sv) ? sv : [sv])[i]; if(s) fg.innerHTML = `<figcaption>Лист ${i + 1}</figcaption>${s}`; }); return; }
+  if(t.matches("[data-allpick]") && data){ list().forEach(w => t.checked ? off.delete(keyOf(w)) : off.add(keyOf(w))); draw(); return; }
   const li = t.closest(".mo-w"); if(!li || !data) return;
   if(t.matches("[data-ply]")){
     const v = t.value.trim();
-    if(v && !(+v >= 1 && +v <= 8)){ toast("Толщина — от 1 до 8 мм.", true); return; }
-    save(li.dataset.k, {ply:v ? +(+v).toFixed(2) : null}, v ? `Своя толщина: ${fmt(v)} мм` : "Толщина как у всех").then(o => { if(o) draw(); });
+    if(v && !KDCut.okPly(KDCut.num(v))){ toast("Толщина — от 2 до 6 мм, например 3,1.", true); return; }
+    save(li.dataset.k, {ply:v ? KDCut.num(v) : null}, v ? `Своя толщина: ${fmt(KDCut.num(v))} мм` : "Толщина как у всех").then(o => { if(o) draw(); });
   }
-  if(t.matches("[data-state]")) save(li.dataset.k, {state:t.value}, "Заказ: " + STATE[t.value]).then(o => { if(o) draw(); });
+  if(t.matches("[data-state]")) move([data.works.find(x => keyOf(x) === li.dataset.k)], t.value, "Заказ: " + STATE[t.value]);
+  if(t.matches("[data-pick]")){ if(t.checked) off.delete(li.dataset.k); else off.add(li.dataset.k); draw(); }
 });
 document.addEventListener("submit", e => {
   if(e.target.id !== "moAll") return;
   e.preventDefault();
-  const v = +e.target.elements.ply.value;
-  if(!(v >= 1 && v <= 8)){ toast("Толщина — от 1 до 8 мм.", true); return; }
+  const v = KDCut.num(e.target.elements.ply.value);
+  if(!KDCut.okPly(v)){ toast("Толщина — от 2 до 6 мм, например 3,1.", true); return; }
   save("_all", {ply:+v.toFixed(2)}, `Для всех работ: ${fmt(v)} мм`).then(o => { if(o) draw(); });
 });
 

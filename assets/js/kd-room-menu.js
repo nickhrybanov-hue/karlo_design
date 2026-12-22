@@ -1,0 +1,40 @@
+/* The room's own menu for the box-style panel (kd-dock.js, see kd-ship-menu.js): tabs, drawings on the cards, «Inside».
+   Figures on the cards are the outlines of the real parts (ROOMFIG), so a card shows what will be cut. */
+(function(root){
+"use strict";
+const N = (en, fi, ru, uk) => ({en, fi, ru, uk}), p = (d, c) => `<path${c ? ` class="${c}"` : ""} d="${d}"/>`, o = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}"/>`;
+const TYPE = {cafe:"cup", library:"books", flower:"tulips", workshop:"saw", kids:"bear", magic:"owl", captain:"wheel", japan:"bonsai", space:"rocket", xmas:"tree"}, SETF = {cats:"cat", plants:"cactus", books:"stack", kitchen:"teapot", toys:"train", magic:"ball", sea:"bottleship", space:"saturn", xmas:"snowman"}, FRONT = {planters:"fence", stacks:"stack", crates:"rail", toys:"pyramid", bamboo:"bamboo", gifts:"gifts"};
+function figure(n){ const f = root.ROOMFIG && root.ROOMFIG.FIG[n] && root.ROOMFIG.FIG[n](); if(!f) return ""; let a = 1e9, b = 1e9, c = -1e9, d = -1e9; f.o.forEach(q => q.forEach(([x, y]) => { a = Math.min(a, x); b = Math.min(b, y); c = Math.max(c, x); d = Math.max(d, y); }));
+  const k = 44 / Math.max(c - a, d - b), v = z => z.toFixed(1), to = q => "M" + q.map(([x, y]) => v(24 + (x - (a + c) / 2) * k) + " " + v(24 - (y - (b + d) / 2) * k)).join("L") + "Z", rings = f.m.filter(m => m.rings).flatMap(m => m.rings);
+  return `<path fill-rule="evenodd" stroke-width=".8" d="${f.o.concat(f.h || []).map(to).join("")}"/>` + (rings.length ? `<path style="fill:#5a3517;stroke:none" fill-rule="evenodd" d="${rings.map(to).join("")}"/>` : p(f.m.filter(m => m.pts && m.fill).map(m => to(m.pts)).join(""), "k")); }
+const NO = s => `<g opacity=".35">${s}</g>` + p("M9 9L39 39", "l");
+const WIN = {arch:p("M12 42V20A12 12 0 0 1 36 20V42Z") + p("M8 42H40M20 41V9M28 41V9M12 21H36M12 31H36", "l"), gothic:p("M12 42V22C12 14 19 9 24 5C29 9 36 14 36 22V42Z") + p("M8 42H40M20 41V10M28 41V10M12 22H36M12 32H36", "l"), square:p("M9 8H39V40H9Z") + p("M24 8V40M9 24H39M6 42H42", "l"), round:o(24, 24, 17) + o(24, 24, 12.5) + p("M24 12V36M12 24H36", "l"), port:o(24, 24, 18) + o(24, 24, 12) + [0, 1, 2, 3, 4, 5, 6, 7].map(i => o((24 + 15 * Math.cos(i * .785 + .39)).toFixed(1), (24 + 15 * Math.sin(i * .785 + .39)).toFixed(1), 1)).join(""), shoji:p("M7 6H41V42H7Z") + p("M15.500 6V42M24 6V42M32.500 6V42M7 15H41M7 24H41M7 33H41", "l")};
+const D0 = p("M13 5H35V43H13Z"), DA = p("M12 43V17A12 12 0 0 1 36 17V43Z");
+const DOOR = {glass:DA + p("M16 24V18A8 8 0 0 1 32 18V24ZM21 10V24M27 10V24M16 28H23V39H16ZM25 28H32V39H25Z", "l"), panel:D0 + p("M16 9H22V17H16ZM26 9H32V17H26ZM16 20H22V28H16ZM26 20H32V28H26ZM16 31H22V40H16ZM26 31H32V40H26Z", "l"), plank:DA + p("M17 42V8M22 42V5M27 42V5M32 42V8M12 16H29M12 34H29", "l"), shoji:D0 + p("M20 5V32M28 5V32M13 14H35M13 23H35M13 32H35", "l"), space:D0 + o(24, 14, 5) + p("M13 23H35M13 27H35M24 27V43M17 23L20 27M24 23L27 27M31 23L34 27", "l")};
+const SQ = p("M6 6H42V42H6Z"), star = (x, y, r) => "M" + Array.from({length:10}, (_, i) => { const a = Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? r * .45 : r; return (x + q * Math.cos(a)).toFixed(1) + " " + (y - q * Math.sin(a)).toFixed(1); }).join("L") + "Z";
+const WALL = {brick:SQ + p("M6 15H42M6 24H42M6 33H42M18 6V15M32 6V15M12 15V24M25 15V24M37 15V24M18 24V33M32 24V33M12 33V42M25 33V42M37 33V42", "l"), stone:SQ + p("M9 11Q15 7 21 11Q23 16 18 18Q9 18 9 11ZM26 10Q34 7 39 12Q38 19 30 18Q24 16 26 10ZM10 24Q16 21 24 24Q26 31 18 32Q9 31 10 24ZM29 23Q36 21 39 26Q38 33 32 31Q27 28 29 23ZM12 36Q20 34 26 37Q26 40 18 40Q11 40 12 36Z", "l"), planks:SQ + p("M15 6V42M24 6V42M33 6V42", "l"), stripes:SQ + p("M13 6V42M16 6V42M23 6V42M26 6V42M33 6V42M36 6V42", "l"), panel:SQ + p("M6 24H42M6 26H42M9 29H17V39H9ZM20 29H28V39H20ZM31 29H39V39H31Z", "l"), stars:SQ + p(star(15, 16, 5) + star(32, 13, 3.500) + star(27, 27, 5.500) + star(13, 33, 3.500) + star(37, 36, 3), "k"), space:SQ + p("M24 6V42M6 24H42", "l") + [[9, 9], [21, 9], [27, 9], [39, 9], [9, 21], [21, 21], [27, 21], [39, 21], [9, 27], [21, 27], [27, 27], [39, 27], [9, 39], [21, 39], [27, 39], [39, 39]].map(q => o(q[0], q[1], .9)).join(""), plain:SQ};
+const FLOOR = {cobble:SQ + [[13, 13, 4.500], [25, 11, 4], [36, 14, 4.500], [12, 25, 4], [23, 23, 5], [35, 26, 4.500], [14, 36, 4.500], [26, 36, 4.500], [37, 37, 3.500]].map(q => o(...q)).join(""), planks:SQ + p("M6 15H42M6 24H42M6 33H42M20 6V15M32 15V24M15 24V33M28 33V42", "l"), parquet:SQ + p("M24 6V42M6 24H42M12 6V24M18 6V24M24 12H42M24 18H42M6 30H24M6 36H24M30 24V42M36 24V42", "l"), tiles:SQ + p("M18 6V42M30 6V42M6 18H42M6 30H42", "l") + p(star(12, 24, 3) + star(24, 12, 3) + star(36, 24, 3) + star(24, 36, 3), "k"), tatami:SQ + p("M30 6V42M6 18H30M18 18V42M30 24H42", "l"), plates:WALL.space};
+const ROOM = p("M5 14L24 5L43 14V36L24 45L5 36Z") + p("M24 5V26M5 36L24 26L43 36", "l"), SHELF = n => ROOM + p([14, 20].slice(0, n).map(y => `M5 ${y + 5}L24 ${y - 3}L43 ${y + 5}`).join("") || "M12 12L12 12", "l");
+const FURN = {auto:p("M8 20H40V24H8ZM14 24V40M34 24V40") + p("M14 24V40M34 24V40M4 10V40M4 27H11V40M44 10V40M44 27H37V40", "l"), few:p("M8 20H40V24H8Z") + p("M14 24V40M34 24V40", "l"), none:ROOM};
+const LAMP = p("M20 16H36L33 35H23Z") + p("M18 16H38M28 12V16M28 12C28 4 12 4 12 12V44M8 44H16M28 20V31", "l");
+const cache = {};
+function icon(f, v, P){
+  const key = f + v + (v === "auto" ? P.type : ""); if(cache[key]) return cache[key]; let s = "", ty = figure(TYPE[P.type]);
+  if(f === "type") s = figure(TYPE[v]); else if(f === "furn") s = FURN[v]; else if(v === "auto") s = ty; else if(f === "shelves") s = SHELF(+v); else if(f === "win") s = v === "none" ? NO(WIN.square) : WIN[v]; else if(f === "door") s = v === "none" ? NO(D0) : DOOR[v]; else if(f === "wall") s = WALL[v]; else if(f === "floor") s = FLOOR[v];
+  else if(f === "deco") s = figure(SETF[v]); else if(f === "front") s = v === "none" ? NO(figure("fence")) : figure(FRONT[v]); else if(f === "lamp") s = v === "on" ? LAMP : NO(LAMP); else if(f === "pet") s = v === "none" ? NO(figure("cat")) : figure(v);
+  return (cache[key] = s || ty); }
+root.KDDockBox = Object.assign(root.KDDockBox || {}, {room:{icon,
+  tabs:[["model", '<path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M12 3v10M3 17l9-4 9 4"/>', N("Style", "Tyyli", "Стиль", "Стиль"), ["type"]],
+    ["size", '<path d="M3 16L16 3l5 5L8 21z"/><path d="M7 12l2 2M10 9l2 2M13 6l2 2"/>', N("Size", "Koko", "Размер", "Розмір"), ["L", "hh"]],
+    ["furn", '<path d="M6 3v18M6 13h11v8M6 9h0M17 13l1-1"/><path d="M6 4h2v9"/>', N("Furniture", "Kalusteet", "Мебель", "Меблі"), ["furn"]],
+    ["shelf", '<path d="M3 9h18M3 19h18M5 9v2M19 9v2M5 19v2M19 19v2M7 9V4h3v5M10 5h3v4M15 19v-5h4v5"/>', N("Shelves", "Hyllyt", "Полки", "Полиці"), ["shelves", "deco"]],
+    ["win", '<path d="M5 21V10a7 7 0 0 1 14 0v11z"/><path d="M12 3v18M5 12h14"/>', N("Window", "Ikkuna", "Окно", "Вікно"), ["win"]],
+    ["door", '<path d="M6 21V3h12v18M3 21h18"/><path d="M15 12h.01"/>', N("Door", "Ovi", "Дверь", "Двері"), ["door"]],
+    ["wall", '<path d="M3 5h18v14H3zM3 9.700h18M3 14.300h18M9 5v4.700M15 5v4.700M12 9.700v4.600M6 9.700v4.600M18 9.700v4.600M9 14.300V19M15 14.300V19"/>', N("Walls", "Seinät", "Стены", "Стіни"), ["wall"]],
+    ["floor", '<path d="M12 5l10 6.500L12 18 2 11.500z"/><path d="M7 8.300l10 6.400M17 8.300L7 14.700"/>', N("Floor", "Lattia", "Пол", "Підлога"), ["floor"]],
+    ["front", '<path d="M4 21V8l2-2 2 2v13M10 21V8l2-2 2 2v13M16 21V8l2-2 2 2v13M2 12h20M2 17h20"/>', N("Entrance", "Edusta", "У входа", "Біля входу"), ["front", "lamp"]],
+    ["pet", '<path d="M5 21c-1-5 0-8 1-10L5 4l4 3h6l4-3-1 7c1 2 2 5 1 10z"/><path d="M9.500 11h.01M14.500 11h.01M11 14l1 1 1-1"/>', N("Pet", "Asukas", "Житель", "Мешканець"), ["pet"]],
+    ["name", '<path d="M5 6V4h14v2M12 4v16M9 20h6"/>', N("Sign", "Kyltti", "Вывеска", "Вивіска"), ["text"]]],
+  /* without the floor and what stands on it: the grid, the joints of the walls and the shelves are seen */
+  inside:m => Object.assign({}, m, {parts:m.parts.filter(q => q.name !== "F" && q.name !== "C" && !(q.seq >= 20))})}});
+})(window);

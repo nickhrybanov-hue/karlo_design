@@ -2,7 +2,7 @@
    The same MaxRects layout on 300×300 mm plywood as studio.js (keep the two in step), SVG previews with blue part numbers,
    the SVG file for the laser (red = cut, black = engrave, blue = names) and DXF R12 (layers CUT / ENGRAVE).
    KDSheet.layout(model) → {sheets, big}; KDSheet.svg(model, {preview, no, names, kind, ply, note}) → string | [svg per sheet];
-   KDSheet.dxf(model) → string. */
+   KDSheet.dxf(model) → string (all sheets in a row); KDSheet.dxf(model, i) → only sheet i, at 0,0 (one file per sheet for the laser). */
 (() => {
 "use strict";
 const SHEET_W = 300, SHEET_H = 300, GAP = 3;
@@ -87,7 +87,7 @@ function svgFile(m, look){
   return `<?xml version="1.0" encoding="UTF-8"?>\n<!-- Karlo_design Workshop · ${esc(look.kind || "")} · red = cut, black = engrave, blue = part names (do not cut). Plywood ${look.ply || 3} mm; slots = plywood thickness.${look.note ? " Note: " + esc(look.note).replace(/--/g, "—") : ""} -->\n<svg xmlns="http://www.w3.org/2000/svg" width="${W}mm" height="${SHEET_H}mm" viewBox="0 0 ${W} ${SHEET_H}">${body}</svg>`;
 }
 /* the same layout as DXF for the laser: mm, layer CUT (red) — outlines and holes, layer ENGRAVE (blue) — the engraving */
-function dxfFile(m){
+function dxfFile(m, only){
   const L = layout(m), out = ["0", "SECTION", "2", "HEADER", "9", "$ACADVER", "1", "AC1009", "9", "$INSUNITS", "70", "4", "0", "ENDSEC",
     "0", "SECTION", "2", "TABLES", "0", "TABLE", "2", "LAYER", "70", "2",
     "0", "LAYER", "2", "CUT", "70", "0", "62", "1", "6", "CONTINUOUS",
@@ -100,7 +100,8 @@ function dxfFile(m){
     out.push("0", "SEQEND", "8", layer);
   };
   L.sheets.forEach((sh, i) => {
-    const ox = i * (SHEET_W + 20);
+    if(only !== undefined && i !== only) return;
+    const ox = only !== undefined ? 0 : i * (SHEET_W + 20);
     sh.place.forEach(q => {
       /* the same place as in the SVG, with y up */
       const tf = sheetTf(q, ox), tr = pts => tf(pts).map(([x, y]) => [x, SHEET_H - y]), ang = q.rot ? "90" : "0";

@@ -50,7 +50,7 @@ html.embed body>*:not(main):not(dialog):not(script){display:none!important}html.
 html.embed body{background:transparent}html.embed #find{padding-top:6px;min-height:0}html.embed #find .lead{display:none}
 html.embed .ds.has{min-height:0!important}html.embed .ds-ph{height:min(76vw,460px)!important}html.embed .ds-res{padding-bottom:12px!important}</style>
 <style>html.lab-lock #me~section{display:none!important}</style>
-<link rel="stylesheet" href="assets/css/kd-dock.css?v=dk2">
+<link rel="stylesheet" href="assets/css/kd-dock.css?v=dk3">
 <link rel="stylesheet" href="assets/css/kd-plan.css?v=pl5">
 </head>
 <body data-world="workshop">
@@ -175,7 +175,19 @@ html.embed .ds.has{min-height:0!important}html.embed .ds-ph{height:min(76vw,460p
       <button type="button" role="tab" class="st-tab" data-k="tree" aria-controls="stBuilder"><b data-i18n="k_tree">Christmas tree</b><small data-i18n="k_tree_d"></small></button>
       <button type="button" role="tab" class="st-tab" data-k="tank" aria-controls="stBuilder"><b data-i18n="k_tank">Tank</b><small data-i18n="k_tank_d"></small></button>
       <button type="button" role="tab" class="st-tab" data-k="ship" aria-controls="stBuilder"><b data-i18n="k_ship">Ship</b><small data-i18n="k_ship_d"></small></button>
+      <button type="button" role="tab" class="st-tab" data-k="room" aria-controls="stBuilder"><b data-i18n="k_room">Room</b><small data-i18n="k_room_d"></small></button>
       <button type="button" role="tab" class="st-tab" data-k="house" aria-controls="stBuilder"><b data-i18n="k_house">Little house</b><small data-i18n="k_house_d"></small></button>
+      <button type="button" role="tab" class="st-tab" data-k="stand" aria-controls="stBuilder"><b data-i18n="k_stand">Little house</b><small data-i18n="k_stand_d"></small></button>
+      <button type="button" role="tab" class="st-tab" data-k="shelf" aria-controls="stBuilder"><b data-i18n="k_shelf">Little house</b><small data-i18n="k_shelf_d"></small></button>
+      <button type="button" role="tab" class="st-tab" data-k="feeder" aria-controls="stBuilder"><b data-i18n="k_feeder">Little house</b><small data-i18n="k_feeder_d"></small></button>
+      <button type="button" role="tab" class="st-tab" data-k="tray" aria-controls="stBuilder"><b data-i18n="k_tray">Little house</b><small data-i18n="k_tray_d"></small></button>
+      <button type="button" role="tab" class="st-tab" data-k="figure" aria-controls="stBuilder"><b data-i18n="k_figure">Little house</b><small data-i18n="k_figure_d"></small></button>
+      <button type="button" role="tab" class="st-tab" data-k="keyholder" aria-controls="stBuilder"><b data-i18n="k_keyholder">Little house</b><small data-i18n="k_keyholder_d"></small></button>
+      <button type="button" role="tab" class="st-tab" data-k="frame" aria-controls="stBuilder"><b data-i18n="k_frame">Little house</b><small data-i18n="k_frame_d"></small></button>
+      <button type="button" role="tab" class="st-tab" data-k="puzzle" aria-controls="stBuilder"><b data-i18n="k_puzzle">Little house</b><small data-i18n="k_puzzle_d"></small></button>
+      <button type="button" role="tab" class="st-tab" data-k="gears" aria-controls="stBuilder"><b data-i18n="k_gears">Little house</b><small data-i18n="k_gears_d"></small></button>
+      <button type="button" role="tab" class="st-tab" data-k="orb" aria-controls="stBuilder"><b data-i18n="k_orb">Little house</b><small data-i18n="k_orb_d"></small></button>
+      <a class="st-tab st-tab-go" href="box.html" role="tab" aria-selected="false" aria-controls="stBuilder"><b data-i18n="k_box">Box</b><small data-i18n="k_box_d"></small></a>
     </div>
     <div class="st-builder" id="stBuilder" role="tabpanel">
       <div class="st-view">
@@ -215,7 +227,7 @@ html.embed .ds.has{min-height:0!important}html.embed .ds-ph{height:min(76vw,460p
       <nav aria-label="Footer">
         <a href="index.html" data-i18n="home">Home</a><a href="creator.html" data-i18n="n_cr">I'm a creator</a><a href="production.html" data-i18n="n_prod">Production</a><a href="medialab.html" data-ml data-i18n="n_lab">Media Lab</a><a href="workshop.html" data-i18n="n_ws">Workshop</a><a href="game.html" data-i18n="n_game">Game</a><a href="account.html" data-i18n="n_acc">My account</a><a href="privacy.html" data-i18n="n_priv">Privacy</a><a href="index.html#reviews" data-i18n="n_rev">Reviews</a><a href="#contact" data-i18n="n_contact">Contact</a>
       </nav>
-      <span><span data-i18n="foot_tag"></span> · Tampere · © <span id="yr"></span></span>
+      <span><span data-i18n="foot_tag"></span> · Tampere · © <span id="yr"></span><br><small>Kit figures: <a href="https://game-icons.net" rel="noopener" target="_blank">game-icons.net</a> (Lorc, Delapouite and contributors), <a href="https://creativecommons.org/licenses/by/3.0/" rel="license noopener" target="_blank">CC BY 3.0</a>, adapted · Fluent Emoji © Microsoft, MIT</small></span>
       <button class="top" type="button" data-top data-i18n="to_top">Back to top</button>
     </div>
   </div>
@@ -236,11 +248,15 @@ html.embed .ds.has{min-height:0!important}html.embed .ds-ph{height:min(76vw,460p
 <script src="assets/js/kd-shapes.js?v=sh2" defer></script>
 <script src="assets/js/design-gen.js?v=dg12b" defer></script>
 <script src="assets/js/kd-gears.js?v=gr4b" defer></script>
-<script src="assets/js/kd-more.js?v=mo2b" defer></script>
+<script src="assets/js/kd-more.js?v=mo2c" defer></script>
 <script src="assets/js/kd-form.js?v=fo3b" defer></script>
 <script src="assets/js/kd-tank.js?v=tk4" defer></script>
 <script src="assets/js/kd-ship-fig.js?v=sf2" defer></script>
 <script src="assets/js/kd-ship.js?v=sp3" defer></script>
+<script src="assets/js/kd-art.js?v=ar1" defer></script>
+<script src="assets/js/kd-room-fig.js?v=rf1" defer></script>
+<script src="assets/js/kd-room.js?v=ro2" defer></script>
+<script src="assets/js/kd-room-menu.js?v=rom1" defer></script>
 <script src="assets/js/vendor/opentype.min.js" defer></script>
 <script src="assets/js/box-model.js?v=dg1b" defer></script>
 <script src="assets/js/kd-student-config.js?v=sc3" defer></script>
@@ -251,23 +267,28 @@ html.embed .ds.has{min-height:0!important}html.embed .ds-ph{height:min(76vw,460p
 <script src="assets/js/kd-launch.js?v=ln1" defer></script>
 <script src="assets/js/kd-student-price.js?v=sp1" defer></script>
 <script src="assets/js/kd-student-parent.js?v=sp3" defer></script>
-<script src="assets/js/kd-student-make.js?v=mk8" defer></script>
+<script src="assets/js/kd-student-make.js?v=mk9" defer></script>
 <script src="assets/js/kd-feed.js?v=fd2" defer></script>
 <script src="assets/js/kd-plan.js?v=pl5" defer></script>
 <script src="assets/js/kd-plan-ui.js?v=pl4" defer></script>
 <script src="assets/js/kd-fit.js?v=ft1" defer></script>
 <script src="assets/js/kd-chip-pics.js?v=cp3" defer></script>
 <script src="assets/js/studio.js?v=pr8" defer></script>
-<script src="assets/js/kd-ship-menu.js?v=sm1" defer></script>
-<script src="assets/js/kd-dock.js?v=dk2" defer></script>
+<script src="assets/js/kd-ship-menu.js?v=sm2" defer></script>
+<script src="assets/js/kd-ride-menu.js?v=rm1" defer></script>
+<script src="assets/js/kd-home-menu.js?v=hm1" defer></script>
+<script src="assets/js/kd-dock.js?v=dk3" defer></script>
 <script src="assets/js/kd-tryon.js?v=tr2" defer></script>
 <script type="module" src="assets/js/kd-ar.js?v=ar1"></script>
-<script src="assets/js/kd-kids.js?v=kk1" defer></script>
-<script src="assets/js/design-intents.js?v=mk7" defer></script>
+<script src="assets/js/kd-kids.js?v=kk2" defer></script>
+<script src="assets/js/kd-sheet.js?v=sh2" defer></script>
+<script src="assets/js/kd-studio-box.js?v=sb2" defer></script>
+<script src="assets/js/kd-cut.js?v=ct1" defer></script>
+<script src="assets/js/design-intents.js?v=mk8" defer></script>
 <script src="assets/js/design-variants.js?v=dg8b" defer></script>
 <script src="assets/js/design-ask.js?v=ak1" defer></script>
-<script src="assets/js/design-search.js?v=dg29" defer></script>
-<script type="module" src="assets/js/studio3d.js?v=dga"></script>
+<script src="assets/js/design-search.js?v=dg30" defer></script>
+<script type="module" src="assets/js/studio3d.js?v=dgb"></script>
 <script src="assets/js/kd-forge.js?v=fg3" defer></script>
 <script src="assets/js/kd-forge-body.js?v=fb2" defer></script>
 <script src="assets/js/kd-photo-ui.js?v=pu1" defer></script>

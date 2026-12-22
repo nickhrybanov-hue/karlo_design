@@ -201,7 +201,8 @@ function show(model, look){
   fill.position.set(-R, R * .6, -R);
   if(!look.keepCam){
     controls.target.set(0, sz.y * .42, 0);
-    camera.position.set(R * 1.3, sz.y * .42 + R * .5, R * 1.75);
+    const K = (model.cam || {}).k || 1;   /* a kit as deep as it is wide (the room) asks to stand further back */
+    camera.position.set(R * 1.3 * K, sz.y * .42 + R * .5 * K, R * 1.75 * K);
     controls.minDistance = R * 1.15; controls.maxDistance = R * 5;   /* a pinch never goes inside the model */
   }
   cv.setAttribute("aria-label", look.alt || "");

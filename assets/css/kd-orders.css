@@ -62,3 +62,16 @@
 .mo-dirty{color:var(--mut);font:500 13px/1.3 var(--fb)}
 .mo .ms-toast{position:fixed}
 @media (max-width:720px){.mo-top{grid-template-columns:1fr}.mo-w{grid-template-columns:64px minmax(0,1fr)}.mo-wi{width:64px;height:64px}.mo-one input{width:150px}}
+/* trays of orders: tick → one ZIP → «в работу» / «выполнены» (Dec 22) */
+.mo-act{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:14px 16px;margin:0 0 12px;border-radius:18px;border:1px solid rgba(217,164,65,.45);background:rgba(214,167,74,.08)}
+.mo-act .btn{min-height:46px}.mo-act .btn:disabled{opacity:.4;cursor:default}
+.mo-all{display:inline-flex;align-items:center;gap:10px;min-height:46px;margin-right:6px;font:600 15px/1.2 var(--fb);color:var(--ww);cursor:pointer}.mo-all b{color:var(--gold)}
+.mo-all input,.mo-ck input{width:24px;height:24px;margin:0;accent-color:#d9a441;cursor:pointer}
+.mo-wi{position:relative;overflow:visible}.mo-wi img{border-radius:14px}
+.mo-ck{position:absolute;left:-8px;top:-8px;width:44px;height:44px;display:grid;place-items:center;cursor:pointer}.mo-ck input{box-shadow:0 0 0 3px #17110c;border-radius:5px}
+.mo-sel{border-color:rgba(217,164,65,.6)}
+.mo-off{opacity:.55}.mo-off:hover,.mo-off:focus-within{opacity:.9}.mo-off .mo-wi img{filter:grayscale(.7)}
+.mo-wt>small strong{color:var(--ww)}.mo-n{line-height:1.5;align-self:center}.mo-sz{white-space:nowrap}
+@media (max-width:720px){.mo-act .btn{flex:1 1 140px}.mo-act .mo-zip,.mo-all{flex:1 0 100%}}
+.mo-all input,.mo-ck input{min-height:0;padding:0;flex:none}
+.mo-unown{background:none;border:0;padding:6px 0;font:inherit;color:var(--gold);cursor:pointer}

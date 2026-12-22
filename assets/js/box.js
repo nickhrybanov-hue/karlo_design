@@ -993,7 +993,9 @@ update();
 setTimeout(() => Object.keys(FONTS).forEach(k => loadFont(k).catch(() => {})), 1200);
 
 /* for testing from the console */
-window.BX = {svg:() => current && laserSVG(current.M), plan:() => current && planSVG(current.M), png:() => current && pngData(),
+window.BX = {/* files for the laser at the plywood the master measured (kd-cut.js); keep = put the shown thickness back afterwards */
+  async cut(ply, keep){ const t0 = S.t; S.t = ply; await update(); const L = layout(current.M), r = {svg:laserSVG(current.M), dxf:laserDXF(current.M), sheets:L.sheets ? L.n : 1, w:L.w, h:L.h, size:`${S.W}x${S.D}x${current.M.p.H}`, parts:L.items.length}; if(keep){ S.t = t0; await update(); } return r; },
+  svg:() => current && laserSVG(current.M), plan:() => current && planSVG(current.M), png:() => current && pngData(),
   state:S, model:() => current && current.M, params, cparams, buildParts, chestParts, lidArt, PATTERNS, CORNER, FULL, offsetPoly, layout, setView, setCount,
   set:(o) => { Object.assign(S, o); S.t = 3; if(!WOODS[S.wood]) S.wood = "birch"; applyType(); compInputs(); if(view === "in") renderInside(); return update(); }};
 })();
