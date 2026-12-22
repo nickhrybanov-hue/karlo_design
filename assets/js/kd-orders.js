@@ -121,7 +121,7 @@ function card(w){
     <div class="mo-wi">${w.photo || w.thumb ? `<img data-h="${esc(w.photo || w.thumb)}" alt="" loading="lazy">` : `<span aria-hidden="true">✦</span>`}${tick ? `<label class="mo-ck"><input type="checkbox" data-pick${off.has(k) ? "" : " checked"} aria-label="Выбрать: ${esc(wname(w))}, ${esc(w.who || "ученик")}"></label>` : ""}</div>
     <div class="mo-wt">
       <b>${esc(wname(w))}</b>
-      <small><strong>${esc(w.who || "ученик")}</strong> · ${esc(day(w.created))} · <span class="ms-tag ${esc({parent:"wait"}[w.status] || w.status || "")}">${esc(STATUS[w.status] || w.status || "—")}</span></small>
+      <small><strong>${esc(w.who || "ученик")}</strong> · ${esc(day(w.created))} · <span class="ms-tag ${esc({parent:"wait"}[w.status] || w.status || "")}">${esc(STATUS[w.status] || w.status || "—")}</span>${w.hidden && w.status !== "done" ? ` · <span class="ms-tag wait">ученик убрал из кабинета</span>` : ""}</small>
       <div class="mo-row">
         <label class="mo-ply mo-one"><span>Фанера, мм</span><input type="text" inputmode="decimal" autocomplete="off" data-ply${done ? " disabled" : ""} value="${own(w) ? fmt(w.order.ply) : ""}" placeholder="${fmt(plyOf(w))} — как у всех"></label>
         <label class="mo-st"><span>Заказ</span><select data-state>${Object.entries(STATE).map(([v, t]) => `<option value="${v}"${v === st ? " selected" : ""}>${t}</option>`).join("")}</select></label>

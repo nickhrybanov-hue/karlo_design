@@ -72,7 +72,7 @@ async function picture(h){
 }
 /* cabinet works: pictures resolved for <img>, the fingerprints kept in thumbHash / photoHash */
 const HASH = /^[0-9a-f]{64}$/, PIC = ["thumb", "photo"];
-const WORK_KEYS = ["name", "kind", "design", "specs", "sheets", "status", "created", "notified", "paid", "cost", "done", "payRef", "payDemo"];
+const WORK_KEYS = ["name", "kind", "design", "specs", "sheets", "status", "created", "notified", "paid", "cost", "done", "payRef", "payDemo", "hidden"];
 const workPub = async w => Object.assign({}, w, {thumbHash:w.thumb || "", photoHash:w.photo || "", thumb:await picture(w.thumb), photo:await picture(w.photo)});
 /* what to send for a picture: a new data URL; the fingerprint when it did not change; "" to remove it; nothing when unknown */
 function picOut(w, k){

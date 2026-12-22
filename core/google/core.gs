@@ -119,8 +119,8 @@ function apply_(S, type, d, at){
   }
 }
 /* ---------- cabinet works (the same rules as app.mjs) ---------- */
-var WORK_FIELDS = ["name", "kind", "design", "specs", "sheets", "status", "created", "notified", "paid", "cost", "done", "thumb", "photo", "payRef", "payDemo"];
-var WORK_DEF = {name:"", kind:"", design:{}, specs:[], sheets:0, status:"parent", created:0, notified:0, paid:0, cost:null, done:0, thumb:"", photo:"", payRef:"", payDemo:false};
+var WORK_FIELDS = ["name", "kind", "design", "specs", "sheets", "status", "created", "notified", "paid", "cost", "done", "thumb", "photo", "payRef", "payDemo", "hidden"];
+var WORK_DEF = {name:"", kind:"", design:{}, specs:[], sheets:0, status:"parent", created:0, notified:0, paid:0, cost:null, done:0, thumb:"", photo:"", payRef:"", payDemo:false, hidden:false};
 function cmp_(v){ return JSON.stringify(v === undefined ? null : v); }
 /* ---------- the master's workshop orders (the same rules as app.mjs cleanOrder) ---------- */
 var ORDER_FIELDS = ["ply", "note", "names", "steps", "state"], ORDER_STATE = ["new", "ready", "sent"];
@@ -180,6 +180,7 @@ function cleanWork_(b){
     else return {error:"work-cost"}; }
   if("payRef" in b) f.payRef = str_(b.payRef, 80);
   if("payDemo" in b) f.payDemo = !!b.payDemo;
+  if("hidden" in b) f.hidden = !!b.hidden;
   return {f:f};
 }
 function owns_(S, me, h){

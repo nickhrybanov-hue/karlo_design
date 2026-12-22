@@ -103,7 +103,7 @@ if(document.getElementById("bxStage")){
       b.disabled = true; $("span", b).textContent = tx("adding");
       const S = X.state, p = M.p, chest = S.type === "chest", Ly = X.layout(M);
       const nm = {}; LANGS.forEach(l => { nm[l] = tx(chest ? "chest" : "box", l) + (S.text && S.text.trim() ? " «" + S.text.trim() + "»" : ""); });
-      const specs = [["sc_size", `${S.W} × ${S.D} × ${p.H} ${MM()}`], [tx("type"), KD.t(chest ? "chest" : "box")]];
+      const specs = [["sc_size", `${S.W} × ${S.D} × ${p.HT || p.H} ${MM()}`], [tx("type"), KD.t(chest ? "chest" : "box")]];
       if(chest) specs.push([tx("drawers"), String(S.drawers)]);
       else if(S.dv.length || S.dh.length) specs.push([tx("div"), String((S.dv.length + 1) * (S.dh.length + 1))]);
       if(S.pat && S.pat !== "none") specs.push([tx("pat"), KD.t("p_" + S.pat)]);

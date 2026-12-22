@@ -92,6 +92,8 @@ try{
   ok((await fetch(url(1) + "/api/feed/img/" + th)).status === 200, "a feed thumbnail opens without signing in");
   ok((await fetch(url(1) + "/api/feed/img/" + "a".repeat(64))).status === 404, "a picture that is not a feed thumbnail is not served");
 
+  { const h = await put(1, "mk2def", {hidden:true}, A.token), b = await put(1, "mk2def", {hidden:false}, A.token);
+    ok(h.j.work.hidden === true && b.j.work.hidden === false, "a work can be taken off the cabinet and put back"); }
   console.log("4. A finished work gives exactly one star");
   const d1 = await put(1, "mk1abc", {status:"done", photo:JPEG}, A.token);
   ok(d1.j.work.status === "done" && d1.j.work.done > 0 && /^[0-9a-f]{64}$/.test(d1.j.work.photo), "the work is finished with a photo (done time set by the core)");

@@ -86,7 +86,7 @@ function photoBytes(dataUrl, max){
 const imgType = b => b[0] === 0xff && b[1] === 0xd8 ? "image/jpeg" : "image/webp";
 
 /* ---------- cabinet works ---------- */
-export const WORK_FIELDS = ["name", "kind", "design", "specs", "sheets", "status", "created", "notified", "paid", "cost", "done", "thumb", "photo", "payRef", "payDemo"];
+export const WORK_FIELDS = ["name", "kind", "design", "specs", "sheets", "status", "created", "notified", "paid", "cost", "done", "thumb", "photo", "payRef", "payDemo", "hidden"];
 const WORK_STATUS = ["parent", "task", "done"];
 /* one finished work = one star, with an id every core computes the same way (so retries and replication never give two) */
 export const workStarId = async (uid, id) => (await sha("work:" + uid + ":" + id)).slice(0, 20);
@@ -126,6 +126,7 @@ export function cleanWork(b){
   }
   if("payRef" in b) f.payRef = str(b.payRef, 80);
   if("payDemo" in b) f.payDemo = !!b.payDemo;
+  if("hidden" in b) f.hidden = !!b.hidden;                    /* taken off the student's cabinet; the star and the master's order stay */
   return f;
 }
 /* the master's workshop orders (master.html «Заказы мастерской»): the plywood thickness measured for all works ("_all") or for one
@@ -149,7 +150,7 @@ export function cleanOrder(b){
   if("state" in b){ if(!ORDER_STATE.includes(b.state)) throw bad("state"); f.state = b.state; }
   return f;
 }
-const DEF = {name:"", kind:"", design:{}, specs:[], sheets:0, status:"parent", created:0, notified:0, paid:0, cost:null, done:0, thumb:"", photo:"", payRef:"", payDemo:false};
+const DEF = {name:"", kind:"", design:{}, specs:[], sheets:0, status:"parent", created:0, notified:0, paid:0, cost:null, done:0, thumb:"", photo:"", payRef:"", payDemo:false, hidden:false};
 const workOut = w => Object.assign({id:w.id}, DEF, JSON.parse(w.f || "{}"), {updated:w.at || 0});
 const workSum = w => { const o = workOut(w); return {id:o.id, name:o.name, kind:o.kind, status:o.status, sheets:o.sheets, created:o.created, done:o.done, thumb:o.thumb, photo:o.photo}; };
 

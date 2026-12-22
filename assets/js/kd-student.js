@@ -77,7 +77,7 @@ function progress(){
   const stars = BACK && BACK.stars ? Math.max(0, BACK.stars(S, done) | 0) : done.length;
   const levels = levelsOf(stars);
   /* an active task (paid, not finished yet) makes the next free star blink */
-  const tasks = S.works.filter(w => w && w.status === "task");
+  const tasks = S.works.filter(w => w && w.status === "task" && !w.hidden);
   const cur = levels.find(L => L.open && !L.full);
   if(cur && tasks.length) cur.next = cur.lit;
   return {stars, done, levels, tasks, level:cur || levels[levels.length - 1]};
@@ -202,9 +202,9 @@ function render(){
   $("#scPhotoB").title = t(S.profile.photo ? "sc_photo_new" : "sc_photo_add"); $("#scPhoto").setAttribute("aria-label", $("#scPhotoB").title);
   $("#scMeds").innerHTML = P.levels.map(L => `<li class="sc-med${L.open ? "" : " lock"}${L.full ? " full" : ""}">
     <div class="sc-mi">${medal(L)}</div></li>`).join("");
-  const done = P.done.slice().sort((a, b) => (b.done || 0) - (a.done || 0));
+  const done = P.done.filter(w => !w.hidden).sort((a, b) => (b.done || 0) - (a.done || 0));
   $("#scFeed").innerHTML = done.map(w => `<li class="sc-work">
-    <div class="sc-wimg">${w.photo ? `<img src="${esc(w.photo)}" alt="" loading="lazy" decoding="async">` : ""}</div>
+    <div class="sc-wimg">${w.photo ? `<img src="${esc(w.photo)}" alt="" loading="lazy" decoding="async">` : ""}${window.KDStudentParent ? KDStudentParent.rmBtn(w) : ""}</div>
     <div class="sc-wtx"><b>${esc(nameOf(w))}</b><small>${esc(t("sc_done"))} · ${esc(w.done ? new Date(w.done).toLocaleDateString(loc(), {day:"numeric", month:"long", year:"numeric"}) : "")}</small>
     <dl>${(w.specs || []).map(([k, v]) => `<div><dt>${esc(txt(k))}</dt><dd>${esc(txt(v))}</dd></div>`).join("")}${w.sheets ? `<div><dt>${esc(t("sc_sheets"))}</dt><dd>${esc(fill(t("sc_sheet_n"), {n:w.sheets}))}</dd></div>` : ""}</dl></div></li>`).join("");
   /* owner, Dec 15: «My works» — empty: «No works of mine yet» + «Add a work»; then the works and «Add a work» under the last one */
