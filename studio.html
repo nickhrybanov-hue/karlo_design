@@ -46,7 +46,7 @@ var u=new URL(location.href);u.searchParams.set("r",String(now));location.replac
 <link rel="stylesheet" href="assets/css/kd-dock.css?v=dk3">
 <link rel="stylesheet" href="assets/css/kd-plan.css?v=pl5">
 <style>/* the children only choose a piece and add it to their works (owner, Dec 22): cut files, «save», «choose for the class» live in lab.html */
-#make .st-acts :is(#stPick,#stSave,#stLight,#stSvg,#stDxf,#stWa){display:none!important}#works:has(#stWorks:empty){display:none}</style>
+#make .st-acts .btn:not(#skmAdd){display:none!important}#works:has(#stWorks:empty){display:none}</style>
 </head>
 <body data-world="workshop">
 <a class="skip" href="#main" data-i18n="skip">Skip to content</a>
