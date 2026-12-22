@@ -1,0 +1,15 @@
+/* laserkaiverrus-tampere.html */
+.langs a{font:600 10.5px/1 var(--fb);letter-spacing:.14em;color:var(--gray);padding:8px 6px;text-decoration:none;position:relative}
+.langs a:hover,.langs a.on{color:var(--ww)}
+.langs a.on::after{content:"";position:absolute;left:6px;right:6px;bottom:2px;height:1px;background:var(--gold)}
+.jm-foot .langs a{color:rgba(64,42,22,.6);font-size:12px;padding:10px 8px}
+.jm-foot .langs a:hover,.jm-foot .langs a.on{color:#2b1b0e}
+.lf-h1{font-size:clamp(38px,5vw,76px);overflow-wrap:break-word}
+.lf-cards{margin-top:clamp(40px,5vw,72px)}
+.lf-kc img{width:100%;height:auto;display:block;border-radius:4px}
+.lf-faq{margin:clamp(40px,5vw,72px) 0 0;border-top:1px solid var(--line)}
+.lf-faq div{display:grid;gap:10px 48px;padding:28px 0;border-bottom:1px solid var(--line)}
+.lf-faq dt{font:400 clamp(23px,2vw,30px)/1.2 var(--fd);color:var(--ww)}
+.lf-faq dd{margin:0;font-size:17px;line-height:1.65;color:var(--mut);max-width:640px}
+@media(min-width:960px){.lf-faq div{grid-template-columns:1fr 1.4fr}}
+@media(max-width:959px){.lf-cards{grid-template-columns:1fr}}
