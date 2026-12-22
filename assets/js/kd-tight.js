@@ -1,0 +1,143 @@
+/* Karlo_design — KDTight: how tightly do the parts sit in their slots? (owner, Dec 22: «перестроить макет под фанеру 3,15… сборка без клея, тугая посадка»)
+   KDTight.check(model, {kerf}) puts the flat parts where the 3D view puts them, finds every place where a plate passes through a slot of another
+   plate (closed holes and open notches) and measures the slot ACROSS the plate's thickness.
+   squeeze = plate thickness − (drawn slot + kerf): the beam takes kerf / 2 off each side of a slot. > 0 = press fit (holds without glue), ≤ 0 = loose.
+   → {n, tight, loose:[{a, b, slot, ply, sq}], min, max}   Joints that must move (another move key: doors, wheels) are left out.
+   KDTight.tighten(model) → the same kit with every loose fixed slot drawn narrower (its walls moved in) up to SQUEEZE: what the laser files are made of.
+   KDTight.limits(make, {base, lo, hi, tick}) → {min, max, low:reason, high:reason}: the thinnest and the thickest plywood this very piece can be made of.
+     make(ply) → model. Every thickness is judged against the piece at its design thickness: a NEW clash of two parts (at rest, doors open, wheels
+     turned), a part off the 300×300 sheet or thinner than 4 mm, a slot at the edge or into another slot, loose joints, other proportions = the limit. */
+(function(root){
+"use strict";
+const KERF = .15, SQUEEZE = .05, WIDE = .65, EPS = 1e-6;   /* WIDE = more play than this is wanted (a passage, not a joint) */
+const inPoly = (P, x, y) => { let c = false; for(let i = 0, j = P.length - 1; i < P.length; j = i++){ const [xi, yi] = P[i], [xj, yj] = P[j]; if((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) c = !c; } return c; };
+const app = (M, v) => [0, 1, 2].map(i => M[i][0] * v[0] + M[i][1] * v[1] + M[i][2] * v[2]);
+const tr = M => [0, 1, 2].map(i => [M[0][i], M[1][i], M[2][i]]);
+const rings = p => [p.outer].concat(p.holes || []);
+const wood = (p, x, y) => inPoly(p.outer, x, y) && !(p.holes || []).some(h => inPoly(h, x, y));
+/* crossings of a line P + s·D with every edge of a part, sorted */
+function cuts(p, P, D){
+  const out = [];
+  for(const R of rings(p)) for(let i = 0, j = R.length - 1; i < R.length; j = i++){
+    const ax = R[j][0] - P[0], ay = R[j][1] - P[1], ex = R[i][0] - R[j][0], ey = R[i][1] - R[j][1], det = ex * D[1] - ey * D[0]; if(Math.abs(det) < 1e-9) continue;
+    const u = (D[0] * ay - D[1] * ax) / det; if(u < -EPS || u >= 1 - EPS) continue;
+    out.push((ex * ay - ey * ax) / det);
+  }
+  return out.sort((a, b) => a - b);
+}
+function check(model, o){
+  const kerf = o && o.kerf != null ? o.kerf : KERF, mat = root.KDFit.partMat;
+  const Q = model.parts.map(p => { const R = mat(p), t = p.t || 3; let lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9];
+    let a = 1e9, b = 1e9, c = -1e9, d = -1e9; p.outer.forEach(([x, y]) => { a = Math.min(a, x); b = Math.min(b, y); c = Math.max(c, x); d = Math.max(d, y); });
+    [[a, b], [c, b], [a, d], [c, d]].forEach(([x, y]) => [0, t].forEach(z => { const w = app(R, [x, y, z]); for(let i = 0; i < 3; i++){ lo[i] = Math.min(lo[i], w[i] + p.pos[i]); hi[i] = Math.max(hi[i], w[i] + p.pos[i]); } }));
+    return {p:Object.assign({}, p, {pos:p.pos || [0, 0, 0], src:p}), R, Ri:tr(R), n:[R[0][2], R[1][2], R[2][2]], t, lo, hi}; });
+  const J = [];
+  for(const A of Q) for(const B of Q){
+    if(A === B || (A.p.move || "") !== (B.p.move || "")) continue;
+    if(![0, 1, 2].every(k => A.lo[k] < B.hi[k] - .2 && B.lo[k] < A.hi[k] - .2)) continue;
+    if(Math.abs(A.n[0] * B.n[0] + A.n[1] * B.n[1] + A.n[2] * B.n[2]) > .02) continue;          /* square joints only */
+    /* the middle plane of A meets the middle plane of B in a line; walk it in both parts' own mm */
+    const nA = app(B.Ri, A.n), dir = [-nA[1], nA[0]], a0 = app(A.R, [0, 0, A.t / 2]).map((v, i) => v + A.p.pos[i]), b0 = app(B.Ri, a0.map((v, i) => v - B.p.pos[i])), k = nA[0] * b0[0] + nA[1] * b0[1], P = [nA[0] * k, nA[1] * k];
+    const toA = q => app(A.Ri, app(B.R, [q[0], q[1], B.t / 2]).map((v, i) => v + B.p.pos[i] - A.p.pos[i])), o0 = toA(P), o1 = toA([P[0] + dir[0], P[1] + dir[1]]), PA = [o0[0], o0[1]], DA = [o1[0] - o0[0], o1[1] - o0[1]];
+    const s = cuts(A.p, PA, DA);
+    for(let i = 0; i + 1 < s.length; i++){
+      const L = s[i + 1] - s[i], m = (s[i] + s[i + 1]) / 2; if(L < 1 || !wood(A.p, PA[0] + DA[0] * m, PA[1] + DA[1] * m)) continue;
+      /* where that piece of A stands, B must have a slot: measured at three spots, the narrowest counts */
+      let slot = 1e9, top = -1e9; const hit = [];
+      for(const f of [.2, .5, .8]){
+        const g = s[i] + L * f, c = [P[0] + dir[0] * g, P[1] + dir[1] * g]; if(wood(B.p, c[0], c[1])) continue;
+        const x = cuts(B.p, c, [nA[0], nA[1]]); let l = -1e9, r = 1e9; x.forEach(v => { if(v <= 0) l = Math.max(l, v); else r = Math.min(r, v); });
+        if(r - l < A.t + 1.5){ slot = Math.min(slot, r - l); top = Math.max(top, r - l); hit.push([c, l, r]); }
+      }
+      if(slot < 1e9 && top - slot < .06) J.push({B:B.p.src, nA:[nA[0], nA[1]], hit,   /* straight walls only: a round hole is no slot */
+        a:A.p.name, b:B.p.name, slot:+slot.toFixed(3), ply:A.t, sq:+(A.t - slot - kerf).toFixed(3), len:+L.toFixed(1)});
+    }
+  }
+  const loose = J.filter(j => j.sq <= 0), v = J.map(j => j.sq);
+  return {n:J.length, tight:J.length - loose.length, loose, min:v.length ? Math.min(...v) : 0, max:v.length ? Math.max(...v) : 0, joints:J};
+}
+
+/* the walls of the slot (edges across the plate's thickness direction) move towards each other by d */
+function squeeze(part, j){
+  const [nx, ny] = j.nA, d = (SQUEEZE - j.sq) / 2, off = (q, c) => (q[0] - c[0]) * nx + (q[1] - c[1]) * ny, along = (q, c) => (q[1] - c[1]) * nx - (q[0] - c[0]) * ny;
+  const mark = new Map();
+  for(const [c, l, r] of j.hit) for(const [w, sg] of [[l, 1], [r, -1]]) for(const R of rings(part)) for(let i = 0, k = R.length - 1; i < R.length; k = i++){
+    const a = R[k], b = R[i]; if(Math.abs(off(a, c) - w) > .015 || Math.abs(off(b, c) - w) > .015) continue;
+    const u = along(a, c), v = along(b, c); if(Math.min(u, v) > .01 || Math.max(u, v) < -.01) continue;
+    mark.set(a, sg); mark.set(b, sg);
+    for(const [s0, st] of [[k, -1], [i, 1]]) for(let n = 1, q; n < R.length && (q = R[(s0 + st * n + R.length * 2) % R.length]) && Math.abs(off(q, c) - w) < .015 && !mark.has(q); n++) mark.set(q, sg);   /* the rest of a straight wall */
+  }
+  mark.forEach((sg, q) => { q[0] += sg * nx * d; q[1] += sg * ny * d; });
+  return mark.size;
+}
+function tighten(model){
+  const cp = R => R.map(q => q.slice()), m = Object.assign({}, model, {parts:model.parts.map(p => Object.assign({}, p, {outer:cp(p.outer), holes:(p.holes || []).map(cp)}))});
+  let r = check(m);
+  for(let n = 0; n < 3 && r.loose.some(j => j.sq > -WIDE); n++){
+    let did = 0; const seen = new Set();
+    r.joints.filter(j => j.sq < SQUEEZE - .004 && j.sq > -WIDE).forEach(j => { const [c, l, rr] = j.hit[0], k = m.parts.indexOf(j.B) + "|" + [c[0] + j.nA[0] * (l + rr) / 2, c[1] + j.nA[1] * (l + rr) / 2].map(v => Math.round(v * 4)).join(); if(seen.has(k)) return; seen.add(k); did += squeeze(j.B, j); });
+    if(!did) break; r = check(m);
+  }
+  r.loose = r.loose.filter(j => j.sq > -WIDE); r.tight = r.n - r.loose.length; m.fit = {n:r.n, tight:r.tight, loose:r.loose.map(j => ({a:j.a, b:j.b, slot:j.slot, sq:j.sq}))};
+  return m;
+}
+
+/* ---------- how thin / thick may the plywood be ---------- */
+const segD = (p, a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], l = dx * dx + dy * dy || 1, k = Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / l)); return Math.hypot(p[0] - a[0] - k * dx, p[1] - a[1] - k * dy); };
+const bb = P => { let a = 1e9, b = 1e9, c = -1e9, d = -1e9; P.forEach(([x, y]) => { a = Math.min(a, x); b = Math.min(b, y); c = Math.max(c, x); d = Math.max(d, y); }); return [a, b, c, d]; };
+const near = (P, Q, m) => { const e = bb(P), f = bb(Q); if(e[0] > f[2] + m || f[0] > e[2] + m || e[1] > f[3] + m || f[1] > e[3] + m) return false;
+  return P.some(p => Q.some((a, i) => segD(p, a, Q[(i + 1) % Q.length]) < m)) || Q.some(p => P.some((a, i) => segD(p, a, P[(i + 1) % P.length]) < m)); };
+const MINW = 1.5;
+/* what is wrong with the kit: reason → set of part names */
+function faults(m){
+  const F = {clash:new Set(), sheet:new Set(), thin:new Set(), edge:new Set(), loose:new Set()};
+  m.parts.forEach(p => { const b = bb(p.outer), w = b[2] - b[0], h = b[3] - b[1], H = p.holes || [];
+    if(Math.max(w, h) > 294.01) F.sheet.add(p.name); if(Math.min(w, h) < 3.99) F.thin.add(p.name);
+    if(H.some((q, i) => !q.every(v => inPoly(p.outer, v[0], v[1])) || near(q, p.outer, MINW) || H.some((z, k) => k > i && near(q, z, MINW)))) F.edge.add(p.name); });
+  (m.fit ? m.fit.loose : check(m).loose).forEach(j => F.loose.add(j.a + ">" + j.b));
+  const open = {}, mv = m.moves || {}; Object.keys(mv).forEach(k => { const q = mv[k]; if(q.spin) open[k] = Math.PI / 3 * (typeof q.spin === "number" ? q.spin : 1); else if(typeof q.open === "number") open[k] = q.open; });
+  (Object.keys(open).length ? [{}, open] : [{}]).forEach(ps => root.KDFit.check(m, {poses:ps, step:1.3}).clashes.forEach(c => F.clash.add([c.a, c.b].sort().join("+"))));
+  return F;
+}
+async function limits(make, o){
+  o = o || {}; const base = o.base || 3, lo = o.lo || 2, hi = o.hi || 6, bad = o.faults || faults, size = m => { const z = m.size || {}; return [z.w, z.d, z.h].filter(v => v > 0); };
+  const m0 = make(base), F0 = bad(m0), z0 = size(m0), memo = new Map();
+  const why = async t => {
+    t = Math.round(t * 100) / 100; if(memo.has(t)) return memo.get(t);
+    if(o.tick) o.tick(t); await new Promise(r => setTimeout(r, 0));
+    let r = "";
+    try{ const m = make(t); if(!m || !m.parts.length) r = "build"; else { const z = size(m);
+        if(z.some((v, i) => Math.abs(v - z0[i]) > .15 * z0[i])) r = "shape";
+        else { const F = bad(m); r = ["sheet", "thin", "edge", "clash", "loose"].find(k => [...F[k]].some(n => !F0[k].has(n))) || ""; } } }
+    catch(e){ r = "build"; }
+    memo.set(t, r); return r;
+  };
+  const side = async (end, dir) => {   /* steps of 0.5 outward, then 0.1 back in */
+    let good = base, bad = null, r = "";
+    for(let t = base + dir * .5; dir > 0 ? t <= end + 1e-9 : t >= end - 1e-9; t += dir * .5){ r = await why(t); if(r){ bad = t; break; } good = t; }
+    if(bad === null) return {v:good, r:"end"};
+    for(let t = good + dir * .1; Math.abs(t - bad) > .05; t += dir * .1){ const q = await why(t); if(q){ r = q; break; } good = t; }
+    return {v:Math.round(good * 10) / 10, r};
+  };
+  const a = await side(lo, -1), b = await side(hi, 1);
+  return {min:a.v, max:b.v, low:a.r, high:b.r};
+}
+/* a box (box-model.js): its own faults — slots at an edge or into each other, fingers that cross, compartments that no longer fit, too little room inside */
+function boxMake(d){
+  const src = d.s || d.state || {};
+  return t => { const st = root.KDBox.state(JSON.parse(JSON.stringify(src))); st.t = t; const M = root.KDBox.model(st, null);
+    return {parts:M.list.map(i => ({name:i.name, outer:i.pt.pts, holes:i.pt.holes || []})), size:{w:st.W, d:st.D, h:M.p.HT || M.p.H}, st, t, M}; };
+}
+const cross = P => { const X = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+  for(let i = 0; i < P.length; i++) for(let j = i + 2; j < P.length; j++){ if(!i && j === P.length - 1) continue; const a = P[i], b = P[i + 1], c = P[j], d = P[(j + 1) % P.length]; if(X(a, b, c) * X(a, b, d) < -1e-9 && X(c, d, a) * X(c, d, b) < -1e-9) return true; } return false; };
+function boxFaults(m){
+  const F = {clash:new Set(), sheet:new Set(), thin:new Set(), edge:new Set(), loose:new Set()}, s = m.st;
+  m.parts.forEach(p => { const b = bb(p.outer), H = p.holes; if(Math.max(b[2] - b[0], b[3] - b[1]) > 294.01) F.sheet.add(p.name); if(Math.min(b[2] - b[0], b[3] - b[1]) < 3.99) F.thin.add(p.name);
+    if(cross(p.outer)) F.clash.add(p.name); if(H.some((q, i) => !q.every(v => inPoly(p.outer, v[0], v[1])) || near(q, p.outer, MINW) || H.some((z, k) => k > i && near(q, z, MINW)))) F.edge.add(p.name); });
+  if(m.t * 2 > Math.min(s.W, s.D, m.size.h) * .25) F.edge.add("room");
+  const mx = root.KDBox.G && root.KDBox.G.MINC ? (L, n) => n > Math.floor((L - 2 * m.t - 10) / (10 + m.t)) : () => false; if(mx(s.W, (s.dv || []).length) || mx(s.D, (s.dh || []).length)) F.edge.add("cells");
+  return F;
+}
+const boxLimits = (d, o) => limits(boxMake(d), Object.assign({faults:boxFaults}, o));
+root.KDTight = {check, tighten, limits, faults, boxLimits, KERF, SQUEEZE};
+})(typeof window !== "undefined" ? window : globalThis);

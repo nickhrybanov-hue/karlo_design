@@ -75,3 +75,18 @@
 @media (max-width:720px){.mo-act .btn{flex:1 1 140px}.mo-act .mo-zip,.mo-all{flex:1 0 100%}}
 .mo-all input,.mo-ck input{min-height:0;padding:0;flex:none}
 .mo-unown{background:none;border:0;padding:6px 0;font:inherit;color:var(--gold);cursor:pointer}
+
+/* «Перестроить макет» */
+.mo-re.mo-hot{background:var(--gold);color:#1b120a;border-color:var(--gold)}
+.mo-fit{margin:0;padding:10px 14px;border-radius:14px;background:rgba(120,190,130,.1);border:1px solid rgba(120,190,130,.4);color:#cfe8d2;font:500 13px/1.45 var(--fb)}
+.mo-wt .ms-tag{display:inline-block;white-space:nowrap;margin:3px 0}
+@media (max-width:620px){
+  .mo-w{grid-template-columns:64px minmax(0,1fr);gap:12px;padding:12px}
+  .mo-wi{width:64px;height:64px}
+  .mo-w .mo-row,.mo-w .mo-fit{grid-column:1/-1}
+  .mo-wt{display:contents}
+  .mo-wt>b{align-self:end}.mo-wt>small{grid-column:1/-1}
+  .mo-one,.mo-st{flex:1 1 130px;min-width:0}.mo-one input,.mo-st select{width:100%;box-sizing:border-box;min-height:46px}
+  .mo-row .btn{flex:1 1 auto;justify-content:center}.mo-re{flex:1 0 100%!important}
+  .mo-n{flex:1 0 100%;line-height:1.4}
+}

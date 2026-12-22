@@ -254,10 +254,13 @@ function offsetPoly(pts, d){
     return [p[0] + m[0] * k, p[1] + m[1] * k];
   });
 }
+/* the laser files (owner, Dec 22: «сборка без клея, тугая посадка»): the beam takes ~0.15 mm; outlines are drawn .085 mm out and slots .1 mm in per side,
+   so a finger or a tab is a press fit of about 0.05 mm. Round holes (hinges, knobs) keep half the kerf: they must turn */
+const CUT_OUT = .085, holeOff = h => h.length > 11 ? KERF / 2 : .1;
 function partSVG(it, style){
-  const pt = it.pt, laser = style === "laser", kf = laser ? KERF / 2 : 0;
+  const pt = it.pt, laser = style === "laser", kf = laser ? CUT_OUT : 0;
   const holes = (pt.holes || []).slice(); if(pt.hole) holes.push(circ(pt.hole[0], pt.hole[1], pt.hole[2], 72));
-  const cut = [polyD(kf ? offsetPoly(pt.pts, kf) : pt.pts)].concat(holes.map(h => polyD(kf ? offsetPoly(h, -kf) : h)));
+  const cut = [polyD(kf ? offsetPoly(pt.pts, kf) : pt.pts)].concat(holes.map(h => polyD(kf ? offsetPoly(h, -holeOff(h)) : h)));
   const e = it.eng || {}, en = [];
   const tf = it.rot ? `transform="translate(${f2(it.x + pt.h)} ${f2(it.y)}) rotate(90)"` : `transform="translate(${f2(it.x)} ${f2(it.y)})"`;
   if(e.pat) en.push(`<path fill-rule="evenodd" d="${e.pat}"/>`);
@@ -277,7 +280,7 @@ function laserSVG(M){
   return `<?xml version="1.0" encoding="UTF-8"?>\n` +
 `<svg xmlns="http://www.w3.org/2000/svg" width="${L.w}mm" height="${L.h}mm" viewBox="0 0 ${L.w} ${L.h}">\n` +
 `<!-- Karlo_design ${what}, plywood ${p.t} mm, wood ${S.wood}, pattern ${S.pat}, text "${(M.text.text || "").replace(/--/g, "- -")}" on ${M.part || "-"}, font ${FONTS[S.font].name}.\n` +
-`     Blue fill = engrave, red 0.1 mm = cut. Cut lines are offset by half the kerf (${KERF} mm) for a tight fit.\n` +
+`     Blue fill = engrave, red 0.1 mm = cut. Slots are drawn smaller than the plywood for a tight fit without glue.\n` +
 (L.sheets ? `     ${L.n} sheet(s) ${SHEET} x ${SHEET} mm, side by side with ${SHEET_SP} mm between them: sheet k starts at x = (k-1) x ${SHEET + SHEET_SP} mm.\n`
           : `     SPECIAL ORDER: larger than ${STD_MAX} x ${STD_MAX} mm, parts do not fit a ${SHEET} x ${SHEET} mm sheet.\n`) +
 `     ${note}\n     Two identical sides: turn one over. Text on the bottom: the engraved face goes outside. -->\n` +
@@ -679,13 +682,13 @@ function laserDXF(M){
     out.push("0", "SEQEND", "8", layer);
   };
   L.items.forEach(it => {
-    const pt = it.pt, kf = KERF / 2;
+    const pt = it.pt, kf = CUT_OUT;
     const tf = it.rot ? ([x, y]) => [it.x + pt.h - y, it.y + x] : ([x, y]) => [it.x + x, it.y + y];
     const e = it.eng || {};
     [e.pat, e.text].forEach(d => { if(d) pathPolys(d).forEach(p => poly(p, "ENGRAVE", tf)); });
     poly(offsetPoly(pt.pts, kf), "CUT", tf);
     const holes = (pt.holes || []).slice(); if(pt.hole) holes.push(circ(pt.hole[0], pt.hole[1], pt.hole[2], 72));
-    holes.forEach(h => poly(offsetPoly(h, -kf), "CUT", tf));
+    holes.forEach(h => poly(offsetPoly(h, -holeOff(h)), "CUT", tf));
   });
   out.push("0", "ENDSEC", "0", "EOF");
   return out.join("\n") + "\n";
