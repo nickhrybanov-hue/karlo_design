@@ -117,7 +117,7 @@ for f in ["index.html", "production.html", "constructor.html", "workshop.html", 
     if '<nav aria-label="Footer">' in s: open(f, "w", encoding="utf8").write(put(s, f))
     else: print("no footer nav:", f)
 # sitemap with dates and pictures
-main = ["", "production.html", "creator.html", "constructor.html", "box.html", "keyholder.html", "workshop.html", "studio.html", "medialab.html", "about.html", "game.html", "game-laser.html", "game-pack.html", "game-catch.html", "privacy.html"]
+main = ["", "production.html", "creator.html", "constructor.html", "box.html", "keyholder.html", "workshop.html", "studio.html", "app.html", "medialab.html", "about.html", "game.html", "game-laser.html", "game-pack.html", "game-catch.html", "privacy.html"]
 out = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">']
 for f in main + [x for x, _ in ALL]:
     n = f or "index.html"; dirty = subprocess.run(["git", "status", "--porcelain", n], capture_output=True, text=True).stdout
