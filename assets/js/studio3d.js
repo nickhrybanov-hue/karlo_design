@@ -18,7 +18,7 @@ if(!renderer || !stage){
   document.dispatchEvent(new CustomEvent("st3d:fail"));
 }else{
 stage.appendChild(cv);
-renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, matchMedia("(pointer:coarse)").matches ? 1.75 : 2));
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
 
@@ -29,7 +29,7 @@ scene.environmentIntensity = .55;
 const camera = new THREE.PerspectiveCamera(30, 1, 5, 6000);
 const hemi = new THREE.HemisphereLight(0xfff3e2, 0x4a3220, .8); scene.add(hemi);
 const sun = new THREE.DirectionalLight(0xfff0dc, 2.3);
-sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -.0004; sun.shadow.normalBias = .4; sun.shadow.radius = 5;
+sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -.0004; sun.shadow.normalBias = .4; sun.shadow.radius = 5; sun.shadow.autoUpdate = false;   /* the shadow is drawn again only when a part has moved: half the work of a frame */
 scene.add(sun, sun.target);
 const fill = new THREE.DirectionalLight(0xc9d6ff, .45); scene.add(fill);
 const ground = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.ShadowMaterial({opacity:.42}));
@@ -77,6 +77,7 @@ function edgeMat(t){
   /* a little own glow: a laser-cut edge stays warm brown in any light (never a black outline on phones) */
   return (mats[key] = new THREE.MeshStandardMaterial({map:tx, roughness:.92, metalness:0, emissive:new THREE.Color(0x5a3418), emissiveIntensity:.35}));
 }
+const SMALL = matchMedia("(pointer:coarse)").matches;   /* phones: lighter engraving textures */
 const mats = {};
 function faceMat(kind, glow){
   const key = kind + (glow ? "g" + glow : "");
@@ -118,7 +119,7 @@ function markedMat(p, kind, glow){
   if(p.hub) marks.push({k:"circle", x:0, y:0, r:4.8, lw:.7});
   if(!marks.length) return faceMat(kind, glow);
   let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; p.outer.forEach(([x, y]) => { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); });
-  const w = x1 - x0, h = y1 - y0, k = Math.max(3, Math.min(12, 1400 / Math.max(w, h)));
+  const w = x1 - x0, h = y1 - y0, k = Math.max(3, Math.min(12, (SMALL ? 900 : 1400) / Math.max(w, h)));
   const c = document.createElement("canvas"); c.width = Math.ceil(w * k); c.height = Math.ceil(h * k);
   const g = c.getContext("2d"); g.fillStyle = BASE[kind] || BASE.birch; g.fillRect(0, 0, c.width, c.height);
   if(birchOK){   /* the same grain as the plain faces: the photo at the same scale, shifted to the part's mm */
@@ -209,6 +210,7 @@ function show(model, look){
   const lit = model.light && lightOn;
   hemi.intensity = lit ? .35 : .8; sun.intensity = lit ? 1.1 : 2.3; scene.environmentIntensity = lit ? .25 : .55;
   if(!hint){ hint = document.createElement("div"); hint.className = "st-tap"; stage.appendChild(hint); }
+  sun.shadow.needsUpdate = true; if(controls.autoRotate && !userSpin) turnTo = performance.now() + 9000;
   hint.textContent = look.tap || ""; hint.hidden = !(model.moves && Object.keys(model.moves).length && look.tap);
   wake();
 }
@@ -259,13 +261,14 @@ function resize(){
   renderer.setSize(r.width, r.height, false); camera.aspect = r.width / r.height; camera.updateProjectionMatrix(); wake();
 }
 new ResizeObserver(resize).observe(stage);
-let raf = 0, idle = 0, visible = true, last = 0;
+let raf = 0, idle = 0, visible = true, last = 0, turnTo = 0, userSpin = false;   /* turnTo: a new piece turns by itself for a while, then the page rests */
 const reduce = matchMedia("(prefers-reduced-motion: reduce)");
 if(reduce.matches) controls.autoRotate = false;
 function loop(now){
   raf = 0;
   const dt = Math.min(.05, last ? (now - last) / 1000 : .016); last = now;
-  const moved = controls.update(), anim = animate(dt);
+  if(turnTo && now > turnTo){ turnTo = 0; if(!userSpin) controls.autoRotate = false; }
+  const moved = controls.update(), anim = animate(dt); if(anim) sun.shadow.needsUpdate = true;
   renderer.render(scene, camera);
   if(moved || anim || controls.autoRotate) idle = 0; else idle++;
   if(visible && !document.hidden && idle < 30) raf = requestAnimationFrame(loop); else last = 0;
@@ -322,7 +325,7 @@ window.ST3D = {
     g.drawImage(cv, (W - cv.width * s) / 2, (H - cv.height * s) / 2, cv.width * s, cv.height * s);
     return c.toDataURL("image/jpeg", .82);
   },
-  spin(on){ controls.autoRotate = !!on && !reduce.matches; wake(); }
+  spin(on){ userSpin = !!on; controls.autoRotate = !!on && !reduce.matches; wake(); }
 };
 document.dispatchEvent(new CustomEvent("st3d:ready"));
 }

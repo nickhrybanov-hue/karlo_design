@@ -18,14 +18,16 @@ function poses(m){   /* at rest, and with every door/lid open and every wheel tu
   Object.keys(mv).forEach(k => { const v = mv[k]; if(v.spin) all[k] = Math.PI / 3 * (typeof v.spin === "number" ? v.spin : 1); else if(typeof v.open === "number") all[k] = v.open; });
   return Object.keys(all).length ? [{}, all] : [{}];
 }
+/* the check runs in the background thread (kd-work.js); null = not known yet, the line appears when it is */
+let asked = null;
 function fit(m, no){
-  if(!window.KDFit) return null;
-  if(fitM === m) return fitR;
-  const bad = new Map();
-  try{ poses(m).forEach(ps => KDFit.check(m, {poses:ps, step:1}).clashes.forEach(c => {
-    const a = m.parts.findIndex(p => p.name === c.a), b = m.parts.findIndex(p => p.name === c.b);
-    if(a >= 0 && b >= 0){ const x = [no[a], no[b]].sort((u, v) => u - v); bad.set(x.join("–"), x); } })); }catch(e){ return null; }
-  fitM = m; fitR = {n:m.parts.length, bad:[...bad.values()]}; return fitR;
+  if(fitM === m) return fitR && {n:fitR.n, bad:fitR.pairs.map(([a, b]) => [no(a), no(b)].sort((u, v) => u - v)).filter((x, i, A) => A.findIndex(y => y.join() === x.join()) === i)};
+  if(asked === m || !window.KDFit) return null; asked = m;
+  const here = () => { const bad = []; poses(m).forEach(ps => KDFit.check(m, {poses:ps, step:1}).clashes.forEach(c => { const a = m.parts.findIndex(p => p.name === c.a), b = m.parts.findIndex(p => p.name === c.b); if(a >= 0 && b >= 0) bad.push([a, b]); })); return {n:m.parts.length, bad}; };
+  const S = STUDIO, W = window.KDWork, put = r => { if(!r || STUDIO.model !== m) return; fitM = m; fitR = {n:r.n, pairs:r.bad}; line(); };
+  if(W && W.ok(S.kind)) W.fit(S.kind, Object.assign({}, S.params, {lang:KD.lang})).then(put, () => { try{ put(here()); }catch(e){} });
+  else setTimeout(() => { if(STUDIO.model === m) try{ put(here()); }catch(e){} }, 300);
+  return null;
 }
 function mount(){
   if(box || !$("#stPrice")) return box;
@@ -35,17 +37,20 @@ function mount(){
   box.addEventListener("toggle", () => { if(box.open) draw(); });
   return box;
 }
-function draw(){
-  const m = window.STUDIO && STUDIO.model; if(!mount() || !m || !window.KDPlan) return;
-  const L = KDPlan.TX[KD.lang] || KDPlan.TX.en;
-  const pl = KDPlan.plan(m, KD.lang), F = FT[KD.lang] || FT.en, fr = fit(m, pl.no);
+function line(){
+  const m = window.STUDIO && STUDIO.model; if(!box || !m) return; let nos = null;
+  const L = KDPlan.TX[KD.lang] || KDPlan.TX.en, F = FT[KD.lang] || FT.en, fr = fit(m, i => (nos = nos || KDPlan.plan(m, KD.lang).no)[i]);
   $(".kp-sum", box).textContent = L.sum + (fr && !fr.bad.length ? " · " + F.ok_s : "");
   const fe = $(".kp-fit", box);
   if(fe){ /* a found clash is for the master (lab): the children see the line only when everything fits */
     const lab = /lab(\.html)?$/.test(location.pathname); fe.hidden = !fr || (!!fr.bad.length && !lab); if(fr){ fe.classList.toggle("kp-bad", !!fr.bad.length);
     fe.textContent = fr.bad.length ? F.bad.replace("{l}", fr.bad.slice(0, 4).map(x => x.join(" " + (F.and || "&") + " ")).join(", ")) : F.ok.replace("{n}", fr.n); } }
+}
+function draw(){
+  const m = window.STUDIO && STUDIO.model; if(!mount() || !m || !window.KDPlan) return;
+  const L = KDPlan.TX[KD.lang] || KDPlan.TX.en; line();
   if(!box.open) return;
-  const my = ++gen;
+  const my = ++gen, pl = KDPlan.plan(m, KD.lang);
   $(".kp-sh", box).textContent = L.sheet; $(".kp-st", box).textContent = L.title; $(".kp-note", box).textContent = L.note;
   const sv = STUDIO.sheetSvg ? STUDIO.sheetSvg() : [];
   $(".kp-sheets", box).innerHTML = (Array.isArray(sv) ? sv : [sv]).map(s => `<figure class="kp-sheet">${s}</figure>`).join("");
@@ -73,5 +78,6 @@ function draw(){
 }
 const later = () => { clearTimeout(tmr); tmr = setTimeout(draw, 500); };
 document.addEventListener("st:model", () => { mount(); later(); });
+document.addEventListener("kdr:ready", () => { if(box && box.open) draw(); });   /* the 3D came after the guide was opened (kd-3d.js) */
 if(window.KD && KD.onLang) KD.onLang(later);
 })();

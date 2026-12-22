@@ -213,7 +213,7 @@ function direct(k){
   dlg.close();
   if(k === "box"){ if(window.KDStudioBox){ KDStudioBox.open(); return; } ss.set(FLAG, {hide:[], fresh:true, demo:/[?&]demo=student\b/.test(location.search)}); go("box.html"); return; }
   if(!window.STUDIO || !STM.KINDS[k]) return;
-  STUDIO.open(k); made = true; mark();
+  STUDIO.open(k); if(window.KD3D) KD3D.load().catch(() => 0); made = true; mark();
   const st = document.getElementById("stStage") || document.getElementById("make"); if(st) st.scrollIntoView({behavior:calm() ? "auto" : "smooth", block:"start"});
 }
 /* «Choose this one» in the window: remember it was the child's own model; boxes leave for box.html (with the flag) */
@@ -238,9 +238,10 @@ function addBtn(){
 const mark = () => { const b = document.getElementById("skmAdd"); if(b) b.classList.toggle("skm-hot", made); };
 async function addKit(){
   const b = document.getElementById("skmAdd"), msg = document.getElementById("stSaveMsg");
-  const ST = window.STUDIO; if(!ST || !ST.model){ if(msg) msg.textContent = tx("none"); return; }
+  const ST = window.STUDIO; if(ST && !ST.model && ST.ready) await ST.ready(); if(!ST || !ST.model){ if(msg) msg.textContent = tx("none"); return; }
   b.disabled = true; $("span", b).textContent = tx("adding");
-  await new Promise(r => setTimeout(r, 140));   /* the editor rebuilds 90 ms after the last change: take the piece as it is now */
+  await (ST.ready ? ST.ready() : new Promise(r => setTimeout(r, 140)));   /* the editor rebuilds after the last change: take the piece as it is now */
+  if(window.KD3D && !window.ST3D) try{ await KD3D.load(); await new Promise(r => setTimeout(r, 300)); }catch(e){}   /* for the picture of the work */
   const kind = ST.kind, P = ST.params, m = ST.model, K = STM.KINDS[kind], sk = ST.sizeKey(kind), lg = L();
   const lab = (l, k) => SD(l)[k] || SD("en")[k] || k;
   const chip = (l, f) => lab(l, (ST.OPT[f] || "") + P[f]);
@@ -287,6 +288,7 @@ function reopen(w, opt){
   if(d.go !== "kit" || !window.STUDIO || !STM.KINDS[d.kind]) return false;
   const mk = document.getElementById("make"); if(mk) mk.classList.remove("ds-off");
   (STUDIO.openExact || STUDIO.open)(d.kind, Object.assign({}, d.params));
+  if(window.KD3D) KD3D.load().catch(() => 0);
   made = true; mark();
   const st = document.getElementById("stStage") || mk; if(st) st.scrollIntoView({behavior:calm() ? "auto" : "smooth", block:"start"});
   return true;

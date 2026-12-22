@@ -891,12 +891,18 @@ const fit = (() => {
     opt = opt || {}; const m = opt.m === undefined ? .22 : opt.m, st = opt.step || 1, a = prep(A, opt.T);
     const bs = Bs.filter(Boolean).map(B => prep(B)).filter(B => [0, 1, 2].every(k => a.lo[k] < B.hi[k] - m && B.lo[k] < a.hi[k] - m));
     if(!bs.length) return null;
+    /* the cheap question first (is the point in anybody's bounding box and wood?), the dear one (is it wood of A?) only for the few that pass */
+    const R = a.R, P = a.pos, zs = [a.t * .2, a.t * .5, a.t * .8];
     for(let y = a.bb[1] + st / 2; y < a.bb[3]; y += st) for(let x = a.bb[0] + st / 2; x < a.bb[2]; x += st){
-      if(!wood(a, x, y, m)) continue;
-      for(const z of [a.t * .2, a.t * .5, a.t * .8]){ const w = app(a.R, [x, y, z]).map((v, k) => v + a.pos[k]);
-        for(const B of bs){ if(w[0] < B.lo[0] || w[0] > B.hi[0] || w[1] < B.lo[1] || w[1] > B.hi[1] || w[2] < B.lo[2] || w[2] > B.hi[2]) continue;
-          const l = app(B.Ri, [w[0] - B.pos[0], w[1] - B.pos[1], w[2] - B.pos[2]]);
-          if(l[2] >= m && l[2] <= B.t - m && wood(B, l[0], l[1], m)) return B.p; } }
+      let sure = false;
+      const X = R[0][0] * x + R[0][1] * y + P[0], Y = R[1][0] * x + R[1][1] * y + P[1], Z = R[2][0] * x + R[2][1] * y + P[2];
+      for(const z of zs){ const w0 = X + R[0][2] * z, w1 = Y + R[1][2] * z, w2 = Z + R[2][2] * z;
+        for(const B of bs){ if(w0 < B.lo[0] || w0 > B.hi[0] || w1 < B.lo[1] || w1 > B.hi[1] || w2 < B.lo[2] || w2 > B.hi[2]) continue;
+          const l = app(B.Ri, [w0 - B.pos[0], w1 - B.pos[1], w2 - B.pos[2]]);
+          if(!(l[2] >= m && l[2] <= B.t - m)) continue;
+          if(!sure){ if(!wood(a, x, y, m)) break; sure = true; }
+          if(wood(B, l[0], l[1], m)) return B.p; }
+      }
     }
     return null;
   }

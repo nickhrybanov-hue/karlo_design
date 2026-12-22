@@ -484,55 +484,24 @@ function dxfFile(m){
   return out.join("\n") + "\n";
 }
 
-/* scaling: the whole piece grows or shrinks; the biggest part must fit the sheet, the smallest part stays big enough for the laser.
-   Parts grow linearly with the size (the plywood thickness does not), so two builds give each part's slope. */
+/* the sizes a kit can have (kd-limits.js): ready in the table, found before on this device, or worked out in the background thread — meanwhile the
+   range of the same builder's usual model stands in, and the slider follows as soon as the answer is there */
 const sizeKey = k => ["L", "W", "H"].find(x => KINDS[k][x]);
-const limCache = {};
-function partDims(kind, p){
-  const m = STM.build(kind, Object.assign({}, p, {lang:"en"})), seen = {}, out = {};
-  m.parts.forEach(q => { const b = bbox(q), nm = q.name + "#" + (seen[q.name] = (seen[q.name] || 0) + 1); out[nm] = [Math.max(b.w, b.h), Math.min(b.w, b.h)]; });
-  return out;
-}
-/* every hole of every part at least MIN_PART mm from the edge and from the other holes (a little slack for arcs drawn as polygons) */
-function woodOk(m){
-  const W = MIN_PART - .15, seg = (p, a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], l = dx * dx + dy * dy || 1, k = Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / l)); return Math.hypot(p[0] - a[0] - k * dx, p[1] - a[1] - k * dy); };
-  const near = (A, B) => A.some(p => B.some((a, j) => seg(p, a, B[(j + 1) % B.length]) < W));
-  const box = h => { let a = 1e9, b = 1e9, c = -1e9, d = -1e9; h.forEach(([x, y]) => { a = Math.min(a, x); b = Math.min(b, y); c = Math.max(c, x); d = Math.max(d, y); }); return [a, b, c, d]; };
-  return m.parts.every(p => { const bs = p.holes.map(box);
-    return p.holes.every((h, i) => !near(h, p.outer) && p.holes.every((g, j) => { if(j <= i) return true; const A = bs[i], B = bs[j];
-      if(A[0] - B[2] >= W || B[0] - A[2] >= W || A[1] - B[3] >= W || B[1] - A[3] >= W) return true; return !near(h, g) && !near(g, h); })); });
-}
+const limCache = {}, asked = {};
 function limits(kind, p){
   const sk = sizeKey(kind); if(!sk) return null;
-  /* fields in STM.LIMFREE[kind] never change which part is the biggest / smallest: they do not recompute the range */
-  const key = kind + JSON.stringify(Object.assign({}, p, {text:"", [sk]:0}, ...Object.keys((STM.LIVE || {})[kind] || {}).concat((STM.LIMFREE || {})[kind] || []).map(f => ({[f]:0}))));
-  if(limCache[key]) return limCache[key];
-  const LIM = Math.min(SHEET_W, SHEET_H) - 2 * GAP, step = KINDS[kind][sk][3] || 10;
-  const at = v => partDims(kind, Object.assign({}, p, {[sk]:v}));
-  const a = at(200), b = at(400);
-  let hi = 3000, lo = 40;
-  for(const nm in a){
-    if(!b[nm]) continue;
-    const sM = (b[nm][0] - a[nm][0]) / 200, sm = (b[nm][1] - a[nm][1]) / 200;
-    if(sM > .05) hi = Math.min(hi, 200 + (LIM - a[nm][0]) / sM);
-    if(sm > .02) lo = Math.max(lo, 200 + (MIN_PART - a[nm][1]) / sm);
-  }
-  hi = Math.floor(hi / step) * step; lo = Math.max((STM.SIZEMIN || {})[kind] || 60, Math.ceil(lo / step) * step);   /* STM.SIZEMIN: smaller, a kit's parts would meet (kd-ship.js) */
-  const fits = v => Object.values(at(v)).every(d => d[0] <= LIM);
-  while(hi > lo && !fits(hi)) hi -= step;
-  if(lo > hi) lo = hi;
-  /* and no smaller than where every hole still keeps MIN_PART mm of wood round it (thinner plywood breaks) */
-  const wb = v => woodOk(STM.build(kind, Object.assign({}, p, {[sk]:v, lang:"en"})));
-  if(wb(hi)) while(lo < hi && !wb(lo)) lo += step;   /* kits not yet drawn to this rule keep their range */
-  /* the biggest size that still fits one sheet (the class price covers one sheet) */
-  const one = v => layout(STM.build(kind, Object.assign({}, p, {[sk]:v, lang:"en"}))).sheets.length <= 1;
-  let a1 = lo, b1 = hi, best = one(lo) ? lo : null;
-  if(best !== null){ while(b1 - a1 > step){ const mid = Math.round((a1 + b1) / 2 / step) * step; if(mid <= a1 || mid >= b1) break; if(one(mid)){ a1 = mid; best = mid; } else b1 = mid; } if(one(b1)) best = b1; }
-  return (limCache[key] = {sk, lo, hi, one:best});
+  const key = KDLimits.key(kind, p); if(limCache[key]) return limCache[key];
+  const W = window.KDWork, had = W && W.known(key); if(had) return (limCache[key] = had);
+  if(!W || !W.ok(kind)) return (limCache[key] = KDLimits.calc(kind, p, layout));
+  if(!asked[key]){ asked[key] = true;
+    W.limits(kind, Object.assign({}, p)).catch(() => KDLimits.calc(kind, p, layout)).then(r => { limCache[key] = r; if(kind !== kindNow || KDLimits.key(kind, P) !== key) return;
+      const was = P[sk]; if(toFit) fitOne(); else applyLim(); if(P[sk] !== was) schedule(); else if(model) info(); }); }
+  const near = W.near(kind); return {sk, lo:near ? near.lo : (STM.SIZEMIN || {})[kind] || KINDS[kind][sk][0], hi:near ? near.hi : KINDS[kind][sk][1], one:near ? near.one : STM.defaults(kind)[sk], guess:true};
 }
+let toFit = false;             /* the size was chosen by us: fit it again when the real range is known */
 /* a new model starts at the kind's usual size, or smaller if that needs more than one sheet */
 function fitOne(){
-  const L = limits(kindNow, P); if(!L) return;
+  const L = limits(kindNow, P); if(!L) return; toFit = !!L.guess;
   const d = STM.defaults(kindNow)[L.sk];
   P[L.sk] = L.one !== null ? Math.min(d, L.one) : (STM.SIZEMIN || {})[kindNow] ? d : L.lo;   /* (a ship never fits one sheet: it starts at its usual size) */
   const el = $(`#stSz input[name="${L.sk}"]`); if(el){ el.value = P[L.sk]; const o = el.parentElement.querySelector("output"); if(o) o.textContent = P[L.sk]; }
@@ -540,27 +509,49 @@ function fitOne(){
 /* the size slider follows the limits of the model chosen now */
 function applyLim(){
   const L = limits(kindNow, P); if(!L) return null;
-  P[L.sk] = Math.max(L.lo, Math.min(L.hi, P[L.sk]));
+  if(!L.guess) P[L.sk] = Math.max(L.lo, Math.min(L.hi, P[L.sk]));
   const el = $(`#stSz input[name="${L.sk}"]`);
-  if(el){ el.setAttribute("min", L.lo); el.setAttribute("max", L.hi); el.value = P[L.sk]; const o = el.parentElement.querySelector("output"); if(o) o.textContent = P[L.sk]; }
+  if(el){ el.setAttribute("min", Math.min(L.lo, P[L.sk])); el.setAttribute("max", Math.max(L.hi, P[L.sk])); el.value = P[L.sk]; const o = el.parentElement.querySelector("output"); if(o) o.textContent = P[L.sk]; }
   return L;
 }
 const money = v => { const r = Math.round(v * 100) / 100, x = r % 1 ? r.toFixed(2) : String(r); return KD.lang === "en" ? x : x.replace(".", ","); };
 function cost(m){ const n = layout(m).sheets.length, k = Math.max(0, n - 1); return {n, k, extra:k * PRICE_SHEET, total:PRICE_CLASS + k * PRICE_SHEET}; }
+/* the piece is built in the background thread; only the newest wish is shown. STUDIO.model is null while another builder's piece is on its way */
+let turn = 0, shown = "", idle = Promise.resolve(), done = null;
 function build(){
-  const lim = applyLim();
-  model = STM.build(kindNow, Object.assign({}, P, {lang:KD.lang}));
-  const L = layout(model), s = model.size, c = cost(model);
+  applyLim(); const my = ++turn, kind = kindNow, W = window.KDWork;
+  if(shown !== kind){ model = null; poster(kind); }
+  if(!done) idle = new Promise(r => { done = r; });
+  const put = m => { if(my !== turn) return; model = m; shown = kind; ready(); if(done){ done(); done = null; } };
+  const p = Object.assign({}, P, {lang:KD.lang}); if(!W || !W.ok(kind)) return put(STM.build(kind, p));
+  setTimeout(() => { if(my === turn) W.build(kind, p).then(put, () => put(STM.build(kind, p))); });   /* a click may set the piece twice (kd-kids.js): only the last one is built */
+}
+/* a small picture of the builder in the stage until its 3D is there */
+function poster(k){
+  const st = $("#stStage"); let im = st.querySelector(".st-poster"); if(!document.querySelector(`.st-tab[data-k="${k}"] .cp-img[src*="img/kits/"]`)){ if(im) im.remove(); return; }
+  if(!im){ im = new Image(); im.className = "st-poster"; im.alt = ""; im.decoding = "async"; st.prepend(im); } im.src = `assets/img/kits/${k}.webp`; st.classList.add("wait");
+}
+function info(){
+  const lim = limits(kindNow, P), L = layout(model), s = model.size, c = cost(model);
   $("#stInfo").innerHTML = [fill(t("i_parts"), {n:model.parts.length}), fill(t("i_sheets"), {n:L.sheets.length, s:SHEET_TXT}), fill(t("i_size"), {w:Math.round(s.w), h:Math.round(s.h), d:Math.round(s.d)})].map(x => `<span>${esc(x)}</span>`).join("")
     + (L.big ? `<span class="warn">${esc(t("i_big"))}</span>` : "")
-    + (lim ? `<span class="st-lim">${esc(fill(t("i_lim"), {a:lim.lo, b:lim.hi, s:SHEET_TXT, m:MIN_PART}))}${lim.one !== null ? " " + esc(fill(t("i_one"), {v:lim.one})) : ""}</span>` : "");
+    + (lim && !lim.guess ? `<span class="st-lim">${esc(fill(t("i_lim"), {a:lim.lo, b:lim.hi, s:SHEET_TXT, m:MIN_PART}))}${lim.one !== null ? " " + esc(fill(t("i_one"), {v:lim.one})) : ""}</span>` : "");
   $("#stPrice").innerHTML = `<span>${esc(fill(t("pr_class"), {c:PRICE_CLASS}))}</span>` + (c.k ? `<span class="warn">${esc(fill(t("pr_extra"), {k:c.k, p:money(PRICE_SHEET), x:money(c.extra)}))}</span>` : `<span>${esc(t("pr_one"))}</span>`)
     + `<b>${esc(fill(t("pr_total"), {t:money(c.total)}))}</b>`;
+}
+function ready(){
+  info();
   document.dispatchEvent(new CustomEvent("st:model"));
-  if(window.ST3D){ ST3D.show(model, {wood:P.wood, wheel:P.wheel, alt:fill(t("gl_alt"), {k:t("k_" + kindNow)}), tap:t("tap")}); liveAll(); }
+  if(window.ST3D){ ST3D.show(model, {wood:P.wood, wheel:P.wheel, alt:fill(t("gl_alt"), {k:t("k_" + kindNow)}), tap:t("tap")}); liveAll(); $("#stStage").classList.remove("wait"); }
   openBtn();
 }
-document.addEventListener("st3d:ready", () => { $("#stStage").classList.add("ready"); build(); });
+/* the kits of the other tiles, built ahead in the background */
+function warm(k, params){
+  if(!window.KDWork || !KDWork.ok(k)) return Promise.resolve(); const sk = sizeKey(k), p = Object.assign(STM.defaults(k), params || {}), L = KDWork.known(KDLimits.key(k, p)), d = +p[sk];
+  if(!L) return Promise.resolve(); p[sk] = params ? Math.max(L.lo, Math.min(L.hi, d)) : L.one !== null ? Math.min(d, L.one) : (STM.SIZEMIN || {})[k] ? d : L.lo;
+  return KDWork.build(k, Object.assign(p, {lang:KD.lang}), true).catch(() => 0);
+}
+document.addEventListener("st3d:ready", () => { $("#stStage").classList.add("ready"); if(model) ready(); else build(); });
 document.addEventListener("st3d:fail", () => { $("#stStage").classList.add("fail"); $("#stGlMsg").textContent = t("gl_fail"); });
 $("#stLight").addEventListener("click", () => { if(!window.ST3D) return; ST3D.setLight(!ST3D.lightOn); lightBtn(); });
 /* «open everything»: doors, hatch, ladder of a model with moving parts */
@@ -683,7 +674,7 @@ $("#stSave").addEventListener("click", () => {
 
 /* ---------- hook for the search (studio-search.js): names of every kind/variant in all languages, and opening a variant
    fresh (not over a saved work) with its size fitted to one sheet ---------- */
-window.STUDIO = {D, OPT, sizeKey, get kind(){ return kindNow; },
+window.STUDIO = {D, OPT, sizeKey, warm, ready:async () => { await new Promise(r => setTimeout(r, 140)); await idle; },   /* the piece on the screen is the piece asked for */ get kind(){ return kindNow; },
   open(k, params){ if(!KINDS[k]) return; pick(k, params); editing = null; $("#stSave").textContent = t("b_save"); fitOne(); schedule(); },
   /* the full builder with exactly these params (the design search: the size the person saw on the picture is kept) */
   openExact(k, params){ if(!KINDS[k]) return; pick(k, params); editing = null; $("#stSave").textContent = t("b_save"); applyLim(); controls(); schedule(); },

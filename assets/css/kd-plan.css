@@ -39,3 +39,13 @@
 .kp-co-n text{fill:#fff;font-family:Manrope,Arial,sans-serif;font-weight:800;text-anchor:middle;dominant-baseline:central}
 .kp-fit{margin:.4rem 0 .8rem;padding:.55rem .8rem;border-radius:10px;background:rgba(80,170,110,.14);border:1px solid rgba(80,170,110,.45);font-size:.92rem;line-height:1.4}
 .kp-fit.kp-bad{background:rgba(220,150,60,.14);border-color:rgba(220,150,60,.5)}
+
+/* the stage before its 3D (kd-3d.js): a small ready picture and one button */
+.st-poster{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:brightness(.62) saturate(.9);opacity:0;transition:opacity .25s;pointer-events:none;z-index:1}
+.st-stage:not(.ready) .st-poster,.st-stage.wait .st-poster{opacity:1}
+.st-go3{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:3;display:inline-flex;align-items:center;gap:10px;min-height:52px;padding:0 24px;border-radius:999px;border:1px solid var(--gold);background:rgba(20,14,9,.86);color:#ffe9bf;font:600 15px/1 var(--fb);cursor:pointer}
+.st-go3 svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round}
+.st-go3:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.st-stage.ready .st-go3,.st-stage.fail .st-go3{display:none}.st-stage.loading .st-go3{opacity:.75;animation:kdBreath 1s ease-in-out infinite alternate}
+@keyframes kdBreath{to{opacity:.35}}
+.st-stage:not(.ready):not(.fail):not(.loading):has(.st-go3) .st-load{display:none}
