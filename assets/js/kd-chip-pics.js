@@ -11,7 +11,7 @@ async function paint(){
   if(!window.KDR || !KDR.ok || !window.STUDIO || !window.STM) return;
   const my = ++round, kind = STUDIO.kind, P = STUDIO.params || {}, jobs = [];
   $$(".st-tab[data-k]").forEach(b => { if(!b.querySelector(".cp-img") && STM.KINDS[b.dataset.k]) jobs.push({el:b, kind:b.dataset.k, params:defaults(b.dataset.k), tab:true}); });
-  FIELDS.forEach(f => $$(`#stCtl [data-f="${f}"] input[type=radio]`).forEach(inp => {
+  if(!document.documentElement.classList.contains("dk-box")) FIELDS.forEach(f => $$(`#stCtl [data-f="${f}"] input[type=radio]`).forEach(inp => {
     const lab = inp.closest("label"); if(!lab || lab.querySelector(".cp-img")) return;
     jobs.push({el:lab, kind, params:Object.assign(defaults(kind), {wood:P.wood, wheel:P.wheel, [f]:inp.value})});
   }));

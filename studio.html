@@ -43,6 +43,7 @@ var u=new URL(location.href);u.searchParams.set("r",String(now));location.replac
 <link rel="stylesheet" href="assets/css/kd-launch.css?v=ln1">
 <link rel="stylesheet" href="assets/css/kd-feed.css?v=fd5">
 <script>document.documentElement.classList.add("js")</script>
+<link rel="stylesheet" href="assets/css/kd-dock.css?v=dk2">
 <link rel="stylesheet" href="assets/css/kd-plan.css?v=pl5">
 </head>
 <body data-world="workshop">
@@ -155,7 +156,7 @@ var u=new URL(location.href);u.searchParams.set("r",String(now));location.replac
     </div>
     <div class="st-builder" id="stBuilder" role="tabpanel">
       <div class="st-view">
-        <div class="st-stage" id="stStage"><p class="st-load" id="stGlMsg" data-i18n="loading">Loading 3D…</p></div>
+        <div class="st-stage" id="stStage" data-tryon><p class="st-load" id="stGlMsg" data-i18n="loading">Loading 3D…</p></div>
         <p class="st-info" id="stInfo" aria-live="polite"></p>
         <p class="st-price" id="stPrice" aria-live="polite"></p>
       </div>
@@ -219,15 +220,23 @@ var u=new URL(location.href);u.searchParams.set("r",String(now));location.replac
 <script src="assets/js/kd-launch.js?v=ln1" defer></script>
 <script src="assets/js/kd-student-price.js?v=sp1" defer></script>
 <script src="assets/js/kd-student-parent.js?v=sp3" defer></script>
-<script src="assets/js/kd-student-make.js?v=mk7" defer></script>
+<script src="assets/js/kd-student-make.js?v=mk8" defer></script>
 <script src="assets/js/kd-studio-box.js?v=sb2" defer></script>
 <script src="assets/js/kd-feed.js?v=fd3" defer></script>
 <script src="assets/js/kd-plan.js?v=pl5" defer></script>
 <script src="assets/js/kd-plan-ui.js?v=pl4" defer></script>
 <script src="assets/js/kd-fit.js?v=ft1" defer></script>
-<script src="assets/js/kd-chip-pics.js?v=cp2" defer></script>
+<script src="assets/js/kd-chip-pics.js?v=cp3" defer></script>
+<script src="assets/js/kd-tank.js?v=tk4" defer></script>
+<script src="assets/js/kd-ship-fig.js?v=sf2" defer></script>
+<script src="assets/js/kd-ship.js?v=sp3" defer></script>
 <script src="assets/js/studio.js?v=pr8" defer></script>
-<script type="module" src="assets/js/studio3d.js?v=dg9"></script>
+<script src="assets/js/kd-ship-menu.js?v=sm1" defer></script>
+<script src="assets/js/kd-dock.js?v=dk2" defer></script>
+<script src="assets/js/kd-tryon.js?v=tr2" defer></script>
+<script type="module" src="assets/js/kd-ar.js?v=ar1"></script>
+<script src="assets/js/kd-kids.js?v=kk1" defer></script>
+<script type="module" src="assets/js/studio3d.js?v=dga"></script>
 <script type="module" src="assets/js/design-render.js?v=dg5"></script>
 <script src="assets/js/karlo-config.js?v=st2" defer></script>
 <script src="assets/js/karlo-face.js?v=st2" defer></script>

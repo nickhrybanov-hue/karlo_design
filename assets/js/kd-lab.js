@@ -12,7 +12,7 @@ function gate(){
   document.documentElement.classList.toggle("lab-lock", !ok);
   let n = document.getElementById("labNote");
   if(!n){ const top = document.querySelector("#top .wrap"); if(!top) return; n = document.createElement("p"); n.id = "labNote"; n.className = "lab-note"; n.setAttribute("role", "status"); top.appendChild(n); }
-  n.textContent = ok ? "Лаборатория Карло: здесь весь поиск с ИИ для проверки и экспериментов. Ученики видят только домик, коробочку и машинку."
+  n.textContent = ok ? "Лаборатория Карло: здесь весь поиск с ИИ для проверки и экспериментов. Что видят ученики, решаете вы: под 3D-моделью есть кнопка «Добавить в мастерскую детей»."
     : window.KDC && KDC.user ? "Лаборатория только для мастера. Этот аккаунт — не мастер: выйдите и войдите аккаунтом мастера."
     : "Лаборатория Карло — только для мастера. Войдите аккаунтом мастера.";
 }

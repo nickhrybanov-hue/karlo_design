@@ -294,7 +294,17 @@ function drop(g){
 }
 
 window.ST3D = {
-  meshes, drop, wood:woodP,
+  meshes, drop, wood:woodP, root:() => group,
+  /* the model alone on a transparent picture, seen from yaw / pitch, no perspective: {url, px = mm per pixel} («VR», kd-tryon.js) */
+  cut(yaw, pitch){
+    if(!group) return null; const W = 1200, b = new THREE.Box3().setFromObject(group), c = b.getCenter(new THREE.Vector3()), r = b.getSize(new THREE.Vector3()).length() / 2 * 1.04;
+    const cam = new THREE.OrthographicCamera(-r, r, r, -r, 1, r * 6), e = Math.max(-1.4, Math.min(1.4, pitch)), off = [], size = renderer.getSize(new THREE.Vector2()), pr = renderer.getPixelRatio();
+    cam.position.set(c.x + r * 3 * Math.sin(yaw) * Math.cos(e), c.y + r * 3 * Math.sin(e), c.z + r * 3 * Math.cos(yaw) * Math.cos(e)); cam.lookAt(c);
+    scene.children.forEach(o => { if(o !== group && !o.isLight && o.visible){ o.visible = false; off.push(o); } });
+    renderer.setPixelRatio(1); renderer.setSize(W, W, false); renderer.render(scene, cam); const url = cv.toDataURL("image/png");
+    off.forEach(o => { o.visible = true; }); renderer.setPixelRatio(pr); renderer.setSize(size.x, size.y, false); renderer.render(scene, camera);
+    return {url, px:2 * r / W};
+  },
   show, setLight, get lightOn(){ return lightOn; },
   /* open or close every moving part at once (doors, hatch, ladder); wheels keep their own state */
   openAll(on){ for(const k in pivots) if(!pivots[k].spin) pivots[k].on = on; wake(); },

@@ -9,7 +9,7 @@ function show(){
   const ok = !!(window.KDC && KDC.user && KDC.admin);
   sec.hidden = !ok;
   if(ok && !frame && document.documentElement.classList.contains("mt-lab")){   /* the heavy lab loads only when its tab is opened */
-    frame = document.createElement("iframe"); frame.allow = "fullscreen";
+    frame = document.createElement("iframe"); frame.allow = "fullscreen; camera; xr-spatial-tracking";
     frame.title = "Поиск с ИИ: 10 вариантов"; frame.loading = "eager";
     frame.src = "lab.html?embed=1&lang=ru";
     box.appendChild(frame);
