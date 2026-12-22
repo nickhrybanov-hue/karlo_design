@@ -27,7 +27,8 @@ function loadImg(src){
   if(!imgCache[src]) imgCache[src] = new Promise(res => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = src; });
   return imgCache[src];
 }
-const DEF = {type:"lid", form:"sq", W:120, D:120, H:70, t:3, wood:"birch", pat:"flower", text:"Karlo", faces:["lid"], act:"lid", anc:{}, font:"serif", drawers:2, dv:[], dh:[], handle:"none"};
+const DEF = {type:"lid", form:"sq", W:120, D:120, H:70, t:3, wood:"birch", pat:"flower", text:"Karlo", faces:["lid"], act:"lid", anc:{}, font:"serif", drawers:2, dv:[], dh:[], handle:"none", top:"one", feet:"none", fh:20, cut:[]};
+const TOPS = ["one", "tab", "two", "open"], FEET_MIN = 70;
 function make(S){
   /* ---------- small geometry helpers (millimetres, y down) ---------- */
   const TAU = Math.PI * 2, RAD = Math.PI / 180;
@@ -292,6 +293,79 @@ function make(S){
     return `<svg viewBox="-6 -4 60 26" aria-hidden="true"><path d="M-4 15H52" class="hb"/><path fill-rule="evenodd" d="${d}"/></svg>`;
   }
 
+  /* ---------- feet (owner, Dec 22: «ножки разного типа с разными узорами, добавлять и отнимать») ----------
+     LEG: a turned-looking leg under every corner = two plates of one profile half-lapped into a cross; four tabs press into the bottom.
+     SKIRT: a carved plinth = four plates finger-jointed at the corners, tabs press into the bottom. No glue; profiles are half-widths, s = 0 top … 1 floor. */
+  const mix = (k, s) => { for(let i = 1; i < k.length; i++) if(s <= k[i][0]){ const [a, u] = k[i - 1], [b, v] = k[i], q = b > a ? (s - a) / (b - a) : 1, e = q * q * (3 - 2 * q); return u + (v - u) * e; } return k[k.length - 1][1]; };
+  const LEG = {
+    cone: s => 1 - .42 * s,
+    step: s => s < .34 ? 1 : s < .67 ? .8 : .6,
+    hour: s => .6 + .4 * Math.pow(Math.abs(2 * s - 1), 1.7),
+    bell: s => mix([[0, .72], [.12, .72], [.3, .6], [.75, .82], [1, 1]], s),
+    ball: s => s < .2 ? .68 : Math.max(.6, Math.sqrt(Math.max(0, 1 - Math.pow((s - .6) / .5, 2)))),
+    vase: s => mix([[0, 1], [.12, 1], [.3, .62], [.62, .98], [.88, .64], [1, .78]], s),
+    turned: s => mix([[0, 1], [.2, 1], [.23, .62], [.42, .62], [.74, .98], [.93, .6], [1, .6]], s),
+    paw: s => mix([[0, .98], [.16, .92], [.55, .58], [.8, .86], [.93, .98], [1, .9]], s)
+  };
+  const SKIRT = {
+    bracket: s => se(s, 7),
+    arch: s => se(s, 2.2),
+    wave: s => se(s, 9) * (.8 + .2 * Math.cos(Math.PI * 6 * (s - .5))),
+    scallop: (s, L) => se(s, 12) * (1 - .42 * Math.abs(Math.sin(Math.PI * Math.max(3, Math.round(L / 14)) * s))),
+    ogee: s => Math.min(1, .52 * se(s, 6) + .48 * Math.pow(1 - Math.abs(2 * s - 1), 1.6)),
+    hearts: s => se(s, 6)
+  };
+  const FEET = ["none"].concat(Object.keys(LEG), Object.keys(SKIRT));
+  const footH = () => S.feet === "none" || Math.min(S.W, S.D) < FEET_MIN ? 0 : S.feet === "hearts" ? Math.max(22, S.fh) : Math.max(SKIRT[S.feet] ? 12 : 10, S.fh);
+  const skirtLine = (style, L, h) => {                    /* the carved lower edge between the feet, from the right to the left; y down, h = floor */
+    const f = clamp(L * .15, 9, 30), top = style === "hearts" ? 15 : Math.max(5, h * .36), n = 72, out = [];
+    for(let i = n; i >= 0; i--){ const s = i / n; out.push([f + (L - 2 * f) * s, h - (h - top) * SKIRT[style](s, L - 2 * f)]); }
+    return out;
+  };
+  /* one plate of a leg: tabs above y = t; lap = "top" | "bot" (the half slot of the cross) */
+  function legPlate(style, wf, h, t, lap){
+    const c = wf / 2, R = s => c * LEG[style](s), n = style === "step" ? 90 : 48, tab = [t / 2 + 4, Math.min(c - .8, t / 2 + 9)], r = [], y = s => t + h * s, half = t + h / 2;
+    for(let i = 0; i <= n; i++) r.push([c + R(i / n), y(i / n)]);
+    const top = [[c - R(0), t], [c - tab[1], t], [c - tab[1], 0], [c - tab[0], 0], [c - tab[0], t]].concat(lap === "top" ? [[c - t / 2, t], [c - t / 2, half], [c + t / 2, half], [c + t / 2, t]] : [],
+      [[c + tab[0], t], [c + tab[0], 0], [c + tab[1], 0], [c + tab[1], t]]);
+    const bot = lap === "bot" ? [[c + t / 2, t + h], [c + t / 2, half], [c - t / 2, half], [c - t / 2, t + h]] : [];
+    return {pts:clear(top.concat(r, bot, r.slice(1).reverse().map(([x, v]) => [2 * c - x, v]))), holes:[], w:wf, h:h + t, tab};
+  }
+  const clear = pts => pts.filter((q, i, a) => { const o = a[(i + a.length - 1) % a.length]; return Math.hypot(q[0] - o[0], q[1] - o[1]) > 1e-4; });
+  function footParts(p, blk){
+    const h = p.fh, {t, W, D} = p, out = [], hole = (x0, y0, x1, y1) => { out.holes.push(rectP(x0, y0, x1, y1)); blk.push([x0, y0, x1, y1]); }; out.holes = [];
+    if(LEG[S.feet]){
+      const wf = 22 + Math.min(clamp(h - 15, 0, 25) * .24, (Math.min(W, D) - FEET_MIN) * .3), c = 6.7 + wf / 2 + Math.max(0, t - 3), A = legPlate(S.feet, wf, h, t, "top"), B = legPlate(S.feet, wf, h, t, "bot"), [a, b] = A.tab;
+      [[c, c], [W - c, c], [c, D - c], [W - c, D - c]].forEach(([x, y]) => {
+        out.push({name:"foot-a", pt:A, O:[x - wf / 2, y - t / 2, t], dir:"h"}, {name:"foot-b", pt:B, O:[x - t / 2, y - wf / 2, t], dir:"v"});
+        [[-b, -a], [a, b]].forEach(([u, v]) => { hole(x + u, y - t / 2, x + v, y + t / 2); hole(x - t / 2, y + u, x + t / 2, y + v); });
+      });
+      out.keep = c + wf / 2 + 2;
+    }else{
+      const e = t + 4;
+      [["h", W - 2 * e, "a", [[e, e], [e, D - e - t]]], ["v", D - 2 * e, "b", [[e, e], [W - e - t, e]]]].forEach(([dir, L, ty, at]) => {
+        const tw = clamp(L * .12, 7, 16), tabs = (L > 160 ? [.2, .5, .8] : [.27, .73]).map(f => [L * f - tw / 2, L * f + tw / 2]), base = panel(L, h, [plain(L), fingers(h, t, ty), plain(L), fingers(h, t, ty)]);
+        /* panel() goes clockwise from the top left corner: tabs into the top edge, the carving into the lower one */
+        const k = base.findIndex(q => Math.abs(q[1] - h) < 1e-6), top = [base[0]].concat(...tabs.map(([a, b]) => [[a, 0], [a, -t], [b, -t], [b, 0]]));
+        const pts = top.concat(base.slice(1, k + 1), skirtLine(S.feet, L, h), base.slice(k + 1)).map(([x, y]) => [x, y + t]), holes = [];
+        if(S.feet === "hearts"){ const n = Math.max(2, Math.floor((L - 2 * t - 11) / 17)), step = (L - 2 * t - 11) / n; for(let i = 0; i < n; i++) holes.push(heart(t + 5.5 + step * (i + .5), t + 8.4, 5)); }
+        const pt = {pts:clear(pts), holes, w:L, h:h + t};
+        at.forEach(([x, y]) => { out.push({name:dir === "h" ? "skirt-front" : "skirt-side", pt, O:[x, y, t], dir});
+          tabs.forEach(([a, b]) => dir === "h" ? hole(x + a, y, x + b, y + t) : hole(x, y + a, x + t, y + b)); });
+      });
+      out.keep = e + t + 2;
+    }
+    return out;
+  }
+  /* the picture of a foot for the option tiles */
+  function footIcon(style){
+    if(style === "none") return `<svg viewBox="0 0 60 36" aria-hidden="true"><path d="M8 12H52" stroke-dasharray="3 4"/><path d="M24 17l12 12M36 17L24 29"/></svg>`;
+    let d;
+    if(LEG[style]){ const g = legPlate(style, 22, 22, 3, "none"); d = [0, 32].map(x => polyD(g.pts.map(q => [q[0] + x, q[1]]))).join(""); }
+    else { const L = 54, h = style === "hearts" ? 20 : 16; d = polyD([[0, 3], [L, 3], [L, h + 3]].concat(skirtLine(style, L, h).map(q => [q[0], q[1] + 3]), [[0, h + 3]])) + (style === "hearts" ? [11, 27, 43].map(x => polyD(heart(x, 10, 6))).join("") : ""); }
+    return `<svg viewBox="-3 -4 60 32" aria-hidden="true"><path d="M-3 0H57V3H-3Z"/><path fill-rule="evenodd" d="${d}"/></svg>`;
+  }
+
   /* ---------- box geometry ---------- */
   /* xTool S1 20 W: spot 0.08 × 0.06 mm; the cut in 3 mm plywood is wider than the spot (beam cone, burn). 0.12 mm is the
      workshop's measured value: every cut line is moved out by half of it, so tabs and slots keep their size and press in tight. */
@@ -310,7 +384,15 @@ function make(S){
     const hd = Hf - t - 2.5;                     /* dividers stay clear of the lid, also while it turns */
     const hdl = S.handle !== "none" ? handlePart(S.handle, clamp(W * .32, 28, 64), clamp(W * .1, 10, 15), t) : null;
     const hf = clamp(D * .06, 5, 9) + t / 2;      /* the handle stands this far from the front edge of the lid */
-    return {type:"lid", t, c, W, D, H, wp, rh, m, za, ya, Wl, Dl, Lb, Hf, R, Hb, hd, hdl, hf};
+    const q = {type:"lid", top:S.top, fh:footH(), t, c, W, D, H, wp, rh, m, za, ya, Wl, Dl, Lb, Hf, R, Hb, hd, hdl, hf};
+    if(S.top === "tab"){ q.lip = D > 293 ? 6 : clamp(293 - Dl, 2, 6); q.lw = clamp(W * .24, 16, 44); }
+    if(S.top === "two"){                         /* two leaves turn on the front and back walls, their lips lie in a notch of these walls */
+      q.xh = rh + br; q.x0 = q.xh - Lb; q.gap = .3; q.lip = D > 293 ? 4 : clamp((293 - D) / 2, 1, 4);   /* the leaf still fits the 300 mm sheet */ q.lw = clamp(W * .13, 9, 24); q.bl = t + c;
+      q.hdl = S.handle !== "none" ? handlePart(S.handle, clamp(D * .32, 24, 56), clamp(W * .09, 9, 13), t) : null;
+      q.hf = clamp(W * .05, 5, 8) + t / 2;
+    }
+    if(S.top === "open"){ q.Hf = q.Hb = H; q.hd = H - t; q.hdl = null; q.m = 0; }
+    return q;
   }
   function fingers(L, t, type){
     let n = Math.round(L / (3 * t)); if(n % 2 === 0) n += L / (3 * t) > n ? 1 : -1; n = Math.max(3, n);
@@ -367,36 +449,78 @@ function make(S){
   const evenFr = (n, Lin, t) => { const cmp = (Lin - n * t) / (n + 1); return Array.from({length:n}, (_, i) => ((i + 1) * cmp + i * t + t / 2) / Lin); };
 
   function buildParts(p){
-    const {t, W, D, H, Hf, Hb, Wl, Dl, wp, hd} = p, F = (L, ty) => fingers(L, t, ty);
-    const parts = {
-      bottom:{w:W, h:D, pts:panel(W, D, [F(W, "b"), F(D, "b"), F(W, "b"), F(D, "b")]), holes:[]},
-      lid:{w:Wl, h:Dl, pts:[[0, 0], [Wl, 0], [Wl, wp], [Wl - t, wp], [Wl - t, Dl], [t, Dl], [t, wp], [0, wp]], holes:[]},
-      front:{w:W, h:Hf, pts:panel(W, Hf, [plain(W), F(Hf, "a"), F(W, "a"), F(Hf, "a")])},
-      back:{w:W, h:Hb, pts:panel(W, Hb, [plain(W), F(Hb, "a"), F(W, "a"), F(Hb, "a")])},
-      side:{w:D, h:H, pts:panel(D, H, [plain(D), plain(H - Hb).concat(F(Hb, "b")), F(D, "a"), F(Hf, "b").concat(plain(H - Hf))]), hole:[p.ya, H - p.za, p.rh]},
-      divs:[]
-    };
-    if(p.hdl){ const x0 = (W - p.hdl.w) / 2 - p.c, v = Dl - p.hf;
-      p.hdl.tabs.forEach(([a, b]) => parts.lid.holes.push(rectP(x0 + a, v - t / 2, x0 + b, v + t / 2))); parts.handle = p.hdl; }
-    /* dividers: they stand on the bottom with tabs in its slots; crossing ones are halved into each other */
+    const {t, W, D, H, Hf, Hb, Wl, Dl, wp, hd} = p, F = (L, ty) => fingers(L, t, ty), two = p.top === "two", open = p.top === "open";
+    const tall = Hx => [plain(H - Hx).concat(F(Hx, "b")), F(Hx, "b").concat(plain(H - Hx))];
+    const parts = {bottom:{w:W, h:D, pts:panel(W, D, [F(W, "b"), F(D, "b"), F(W, "b"), F(D, "b")]), holes:[]}, divs:[], feet:[], leaves:[]};
+    if(two){
+      /* front and back are the tall walls with two hinge holes and the notch for the lips; the sides stay below the turning leaves */
+      const nx = p.lw + p.gap, nd = p.m + t, wall = panel(W, H, [plain(W), plain(H - Hb).concat(F(Hb, "a")), F(W, "a"), F(Hb, "a").concat(plain(H - Hb))]);
+      const pts = [wall[0], [W / 2 - nx, 0], [W / 2 - nx, nd], [W / 2 + nx, nd], [W / 2 + nx, 0]].concat(wall.slice(1)), holes = () => [circ(p.xh, H - p.za, p.rh, 48), circ(W - p.xh, H - p.za, p.rh, 48)];
+      parts.front = {w:W, h:H, pts, holes:holes()}; parts.back = {w:W, h:H, pts, holes:holes()};
+      parts.side = {w:D, h:Hb, pts:panel(D, Hb, [plain(D), F(Hb, "b"), F(D, "a"), F(Hb, "b")]), holes:[]};
+      const {lip, c, bl, lw} = p, w = W / 2 - p.gap / 2 - p.x0, h = D + 2 * lip, r = 3, y0 = lip + bl, y1 = h - y0, ra = (cx, cy, a) => arcP(cx, cy, r, a, a + 90, 15);
+      const L = [[0, lip + c], [wp, lip + c], [wp, y0], [w - lw, y0]].concat(ra(w - lw + r, r, 180), [[w, 0], [w, h]], ra(w - lw + r, h - r, 90), [[w - lw, y1], [wp, y1], [wp, h - lip - c], [0, h - lip - c]]), hs = [];
+      if(p.hdl){ const v = w - p.hf, u = (h - p.hdl.w) / 2; p.hdl.tabs.forEach(([a, b]) => hs.push(rectP(v - t / 2, u + a, v + t / 2, u + b))); parts.handle = p.hdl; }
+      parts.leaves = [{w, h, pts:L, holes:hs, x0:p.x0}, {w, h, pts:L.map(q => flipPt(q, w)).reverse(), holes:hs.map(o => o.map(q => flipPt(q, w)).reverse()), x0:W / 2 + p.gap / 2}];
+      p.lw2 = w;
+    }else{
+      const lip = p.top === "tab" ? (() => { const l = p.lip, r = Math.min(3.5, l - .2), a = (Wl - p.lw) / 2, b = (Wl + p.lw) / 2, y = Dl + l; return [[b, Dl]].concat(arcP(b - r, y - r, r, 0, 90, 15), arcP(a + r, y - r, r, 90, 180, 15), [[a, Dl]]); })() : [];
+      parts.front = {w:W, h:Hf, pts:panel(W, Hf, [plain(W), F(Hf, "a"), F(W, "a"), F(Hf, "a")])};
+      parts.back = {w:W, h:Hb, pts:panel(W, Hb, [plain(W), F(Hb, "a"), F(W, "a"), F(Hb, "a")])};
+      parts.side = Object.assign({w:D, h:H, pts:panel(D, H, [plain(D), open ? F(H, "b") : tall(Hb)[0], F(D, "a"), open ? F(H, "b") : tall(Hf)[1]])}, open ? {} : {hole:[p.ya, H - p.za, p.rh]});
+      if(!open) parts.lid = {w:Wl, h:Dl + (lip.length ? p.lip : 0), pts:[[0, 0], [Wl, 0], [Wl, wp], [Wl - t, wp], [Wl - t, Dl]].concat(lip, [[t, Dl], [t, wp], [0, wp]]), holes:[]};
+      if(p.hdl){ const x0 = (W - p.hdl.w) / 2 - p.c, v = Dl - p.hf;
+        p.hdl.tabs.forEach(([a, b]) => parts.lid.holes.push(rectP(x0 + a, v - t / 2, x0 + b, v + t / 2))); parts.handle = p.hdl; }
+    }
+    const blk = [];
+    if(p.fh){ parts.feet = footParts(p, blk); parts.bottom.holes.push(...parts.feet.holes); }
+    /* dividers: they stand on the bottom with tabs in its slots. A wall between two compartments can be taken out (S.cut "v0:1" = divider v0 between
+       cross walls 0 and 1): what is left becomes separate pieces. Where two directions meet, the front-to-back one owns the lower half of the
+       crossing and the cross one the upper half — a full crossing, a T and a corner go together the same way, always from above. */
     const Wi = W - 2 * t, Di = D - 2 * t, xs = divPos(S.dv.slice(0, maxDiv(Wi, t)), Wi, t), ys = divPos(S.dh.slice(0, maxDiv(Di, t)), Di, t);
     p.xs = xs; p.ys = ys;
+    const cut = new Set(S.cut || []), has = (k, i, j) => i >= 0 && j >= 0 && !cut.has(k + i + ":" + j);
+    p.seg = {v:xs.map((_, i) => Array.from({length:ys.length + 1}, (_, j) => has("v", i, j))), h:ys.map((_, j) => Array.from({length:xs.length + 1}, (_, i) => has("h", j, i)))};
     if(hd > 6){
-      const cl = .2, Lv = Di - 2 * cl, Lh = Wi - 2 * cl, tw = clamp(Math.min(Lv, Lh) * .14, 6, 12);
-      xs.forEach((x, i) => {                       /* along the depth; slots from the top */
-        const cross = ys.map(y => y - cl), tabs = tabsFor(Lv, cross, tw, t);
-        parts.divs.push({name:"divider-v" + (i + 1), w:Lv, h:hd + t, pts:strip(Lv, hd, cross.map(c => [c - t / 2, c + t / 2, hd / 2]), [], tabs, t), dir:"v", at:x});
-        tabs.forEach(([a, b]) => parts.bottom.holes.push(rectP(t + x - t / 2, t + cl + a, t + x + t / 2, t + cl + b)));
-      });
-      ys.forEach((y, j) => {                       /* across the width; slots from the bottom */
-        const cross = xs.map(x => x - cl), tabs = tabsFor(Lh, cross, tw, t);
-        parts.divs.push({name:"divider-h" + (j + 1), w:Lh, h:hd + t, pts:strip(Lh, hd, [], cross.map(c => [c - t / 2, c + t / 2, hd / 2]), tabs, t), dir:"h", at:y});
-        tabs.forEach(([a, b]) => parts.bottom.holes.push(rectP(t + cl + a, t + y - t / 2, t + cl + b, t + y + t / 2)));
-      });
+      const cl = .2, count = {v:0, h:0};
+      const lay = (dir, i, at, segs, cross, other, Lin) => {
+        for(let a = 0; a < segs.length; a++){
+          if(!segs[a]) continue; let b = a; while(b + 1 < segs.length && segs[b + 1]) b++;
+          const from = a ? cross[a - 1] - t / 2 : cl, to = b < cross.length ? cross[b] + t / 2 : Lin - cl, L = to - from, x = [];
+          for(let k = Math.max(0, a - 1); k <= Math.min(b, cross.length - 1); k++) if(other[k][i] || other[k][i + 1]) x.push(cross[k] - from);
+          const bad = (u, v) => blk.some(q => { const r = dir === "v" ? [t + at - t / 2, t + from + u, t + at + t / 2, t + from + v] : [t + from + u, t + at - t / 2, t + from + v, t + at + t / 2]; return Math.max(q[0] - r[2], r[0] - q[2], 0) < 3.9 && Math.max(q[1] - r[3], r[1] - q[3], 0) < 3.9; });
+          const tabs = freeTabs(L, x, clamp(L * .14, 6, 12), t, bad), nt = x.map(c => [c - t / 2, c + t / 2, hd / 2]);
+          parts.divs.push({name:"divider-" + dir + (++count[dir]), w:L, h:hd + t, pts:stripN(L, hd, dir === "v" ? nt : [], dir === "h" ? nt : [], tabs, t), dir, at, from});
+          tabs.forEach(([u, v]) => { const q = dir === "v" ? [t + at - t / 2, t + from + u, t + at + t / 2, t + from + v] : [t + from + u, t + at - t / 2, t + from + v, t + at + t / 2]; parts.bottom.holes.push(rectP(...q)); blk.push(q); });
+          a = b;
+        }
+      };
+      xs.forEach((x, i) => lay("v", i, x, p.seg.v[i], ys, p.seg.h, Di));
+      ys.forEach((y, j) => lay("h", j, y, p.seg.h[j], xs, p.seg.v, Wi));
     }
     return parts;
   }
-  const lidArea = p => { const e = clamp(Math.min(p.W, p.D) * .035, 3, 6); return {x0:p.t + e, y0:e, x1:p.Wl - p.t - e, y1:p.Dl - e - (p.hdl ? p.hf + p.t / 2 + 1 : 0)}; };
+  /* like strip(), but a half slot may lie right at an end of the strip (a T or a corner of two dividers) */
+  function stripN(L, h, top, bot, tabs, tabD){
+    const prof = (list, base) => { const o = []; let x = 0, y = base; const go = (a, v) => { if(v !== y){ o.push([a, y], [a, v]); y = v; } };
+      o.push(null); list.slice().sort((a, b) => a[0] - b[0]).forEach(([a, b, v]) => { a = Math.max(0, a); b = Math.min(L, b); if(a <= .001){ y = v; o[0] = [0, v]; } else go(a, v); if(b < L - .001) go(b, base); });
+      if(!o[0]) o[0] = [0, base]; o.push([L, y]); return o; };
+    return clear(prof(top, 0).concat(prof(bot.map(([a, b, d]) => [a, b, h - d]).concat(tabs.map(([a, b]) => [a, b, h + tabD])), h).reverse()));
+  }
+  /* 1–3 tabs along a strip: near the usual places, away from the crossings xs and from what already sits in the bottom (bad) */
+  function freeTabs(L, xs, tw, t, bad){
+    const out = [], one = L < 34, ok = (c, w) => c - w / 2 >= 4 && c + w / 2 <= L - 4 && !xs.some(x => Math.abs(x - c) < w / 2 + t / 2 + 1.5) && !out.some(([a, b]) => Math.abs((a + b) / 2 - c) < w * 1.8) && !bad(c - w / 2, c + w / 2);
+    for(const w of [Math.min(tw, L - 8), 5, 4]){
+      if(w < 3.9) continue;
+      (one ? [.5] : L > 160 ? [.18, .5, .82] : [.25, .75]).forEach(f => { for(let d = 0; d < L / 2; d += 1){ const c = [L * f + d, L * f - d].find(c => ok(c, w)); if(c !== undefined){ out.push([c - w / 2, c + w / 2]); return; } } });
+      if(out.length) break;
+    }
+    return out;
+  }
+  /* the free area of the lid; two leaves: one picture over both, in the frame x = 0…W, y = D (back) … 0 → v = D − y */
+  const lidArea = p => { const e = clamp(Math.min(p.W, p.D) * .035, 3, 6);
+    if(p.top === "two") return {x0:p.x0 + p.wp + e / 2, y0:p.bl + e, x1:p.W - p.x0 - p.wp - e / 2, y1:p.D - p.bl - e};
+    return {x0:p.t + e, y0:e, x1:p.Wl - p.t - e, y1:p.Dl - e - (p.hdl ? p.hf + p.t / 2 + 1 : 0)}; };
 
   /* ---------- chest of drawers ---------- */
   const DR = {c:.5, hr:3, top:1.5, back:1.5, minH:15};   /* side play, rail height, play above a drawer and behind it, lowest drawer */
@@ -407,13 +531,14 @@ function make(S){
     const Wd = W - 2 * t - 2 * DR.c, Dd = D - t - DR.back, Hd = bayH - DR.hr - DR.top;
     const xr = 2 * t + DR.c + 5;                 /* rails run under the drawer bottoms, away from the joints */
     const hdl = S.handle !== "none" ? handlePart(S.handle, clamp(Wd * .32, 26, 56), clamp(Wd * .09, 9, 13), t) : null;
-    return {type:"chest", t, W, D, H, n, bayH, floors, Wd, Dd, Hd, xr, Lr:D - t - 4, c:DR.c, hr:DR.hr, hdl, hv:Hd * .42};
+    return {type:"chest", fh:footH(), t, W, D, H, n, bayH, floors, Wd, Dd, Hd, xr, Lr:D - t - 4, c:DR.c, hr:DR.hr, hdl, hv:Hd * .42};
   }
   function chestParts(p){
     const {t, W, D, H, n, floors, Wd, Dd, Hd, xr, Lr, hr} = p, F = (L, ty) => fingers(L, t, ty);
     const plate = () => ({w:W, h:D, pts:panel(W, D, [F(W, "b"), F(D, "b"), plain(W), F(D, "b")]), holes:[]});   /* y = 0 at the back */
     const parts = {top:plate(), bottom:plate(), back:{w:W, h:H, pts:panel(W, H, [F(W, "a"), F(H, "a"), F(W, "a"), F(H, "a")])},
-      side:{w:D, h:H, pts:panel(D, H, [F(D, "a"), F(H, "b"), F(D, "a"), plain(H)]), holes:[]}, shelves:[], rails:[], drawers:[]};
+      side:{w:D, h:H, pts:panel(D, H, [F(D, "a"), F(H, "b"), F(D, "a"), plain(H)]), holes:[]}, shelves:[], rails:[], drawers:[], feet:[]}, blk = [];
+    if(p.fh){ parts.feet = footParts(p, blk); parts.bottom.holes.push(...parts.feet.holes.map(h => h.map(([x, y]) => [x, D - y]).reverse())); }
     /* shelves between the drawers: tabs through slots in the side walls */
     const Ls = D - t, tws = clamp(Ls * .2, 6, 20), stabs = [.25, .75].map(f => [Ls * f - tws / 2, Ls * f + tws / 2]);
     for(let k = 1; k < n; k++){
@@ -425,8 +550,10 @@ function make(S){
       stabs.forEach(([a, b]) => parts.side.holes.push(rectP(a, H - z, b, H - z + t)));
     }
     /* rails: thin strips on edge, two per drawer, with tabs in the floor below them */
-    const twr = clamp(Lr * .12, 5, 10), rtabs = [.2, .8].map(f => [Lr * f - twr / 2, Lr * f + twr / 2]);
+    const twr = clamp(Lr * .12, 5, 10), rtab0 = [.2, .8].map(f => [Lr * f - twr / 2, Lr * f + twr / 2]);
     floors.forEach((z, k) => [xr, W - xr].forEach(x => {
+      const near = (a, b) => blk.some(q => Math.max(q[0] - x - t / 2, x - t / 2 - q[2], 0) < 3.9 && Math.max(q[1] - 2 - b, 2 + a - q[3], 0) < 3.9);
+      const rtabs = !k && rtab0.some(([a, b]) => near(a, b)) ? freeTabs(Lr, [], twr, t, near) : rtab0;
       parts.rails.push({w:Lr, h:hr + t, pts:strip(Lr, hr, [], [], rtabs, t), x, z});
       rtabs.forEach(([a, b]) => {
         const r = k ? rectP(x - t / 2, 2 + a, x + t / 2, 2 + b) : rectP(x - t / 2, D - 2 - b, x + t / 2, D - 2 - a);
@@ -509,18 +636,30 @@ function make(S){
   const mirR = (R, w) => ({x0:w - R.x1, x1:w - R.x0, y0:R.y0, y1:R.y1});
 
   /* the whole design: geometry, parts for the laser (list) and engraving on every chosen wall */
+  const hit = (d, x0, x1, dx, dy) => {                       /* the engraving that falls on one leaf: outlines cut at the seam (even-odd and non-zero fills both stay right) */
+    if(!d) return ""; const tk = d.match(/[MLQCZ]|-?\d*\.?\d+(?:e[-+]?\d+)?/gi) || [], polys = []; let i = 0, c = "", P = null, x = 0, y = 0; const n = () => +tk[i++];
+    while(i < tk.length){ if(/[A-Z]/i.test(tk[i])) c = tk[i++].toUpperCase();
+      if(c === "Z"){ P = null; continue; }
+      if(c === "M"){ x = n(); y = n(); P = [[x, y]]; polys.push(P); c = "L"; }
+      else if(c === "L"){ x = n(); y = n(); P.push([x, y]); }
+      else if(c === "Q"){ const a = n(), b = n(), e = n(), f = n(); for(let k = 1; k <= 8; k++){ const u = k / 8, v = 1 - u; P.push([v * v * x + 2 * u * v * a + u * u * e, v * v * y + 2 * u * v * b + u * u * f]); } x = e; y = f; }
+      else if(c === "C"){ const a = n(), b = n(), g = n(), h = n(), e = n(), f = n(); for(let k = 1; k <= 10; k++){ const u = k / 10, v = 1 - u; P.push([v * v * v * x + 3 * u * v * v * a + 3 * u * u * v * g + u * u * u * e, v * v * v * y + 3 * u * v * v * b + 3 * u * u * v * h + u * u * u * f]); } x = e; y = f; }
+      else i++; }
+    const side = (Q, X, s) => { const o = []; Q.forEach((q, k) => { const w = Q[(k + 1) % Q.length], a = s * (q[0] - X) >= 0, b = s * (w[0] - X) >= 0; if(a) o.push(q); if(a !== b) o.push([X, q[1] + (w[1] - q[1]) * (X - q[0]) / (w[0] - q[0])]); }); return o; };
+    return polys.map(q => side(side(q, x0, 1), x1, -1)).filter(q => q.length > 2).map(q => polyD(q.map(([u, v]) => [u + dx, v + dy]))).join("");
+  };
   function model(font){
     const hasText = !!(font && S.text.trim()), chest = S.type === "chest";
     const p = chest ? cparams() : params(), parts = chest ? chestParts(p) : buildParts(p), t = p.t;
     let A;
     if(chest){ const e = clamp(Math.min(p.W, p.D) * .035, 3, 6); A = {x0:t + e, y0:t + e, x1:p.W - t - e, y1:p.D - e}; }
     else A = lidArea(p);
-    const art = lidArt(S.pat, A);
+    const two = p.top === "two", open = p.top === "open", art = open ? lidArt("none", A) : lidArt(S.pat, A);
     /* which walls read wrong unless turned over (see box3d: the outer face and the handedness of the placement) */
     const MIR = chest ? {back:1, left:1, bottom:1} : {back:1, left:1};
     const base = chest ? {lid:parts.top, front:parts.drawers[parts.drawers.length - 1].front, back:parts.back, left:parts.side, right:parts.side, bottom:parts.bottom}
-                       : {lid:parts.lid, front:parts.front, back:parts.back, left:parts.side, right:parts.side, bottom:parts.bottom};
-    const faces = hasText ? FACES.filter(f => S.faces.includes(f)) : [];
+                       : {lid:parts.lid || {w:p.W, h:p.D, pts:[], holes:[]}, front:parts.front, back:parts.back, left:parts.side, right:parts.side, bottom:parts.bottom};
+    const faces = hasText ? FACES.filter(f => S.faces.includes(f) && !(open && f === "lid")) : [];
     const fp = {}, eng = {}, texts = {};
     FACES.forEach(f => { const on = faces.includes(f); fp[f] = on && MIR[f] ? mirrorPt(base[f]) : base[f]; eng[f] = {text:""}; });
     eng.lid.pat = art.polys.map(polyD).join("");
@@ -528,14 +667,16 @@ function make(S){
     const region = f => {
       const pt = base[f];
       if(f === "front") return chest ? {x0:t + 4, x1:p.Wd - t - 4, y0:p.hdl ? p.hv + t / 2 + 1.5 : p.pull + 1.5, y1:p.Hd - t - 1.5}
-                                     : {x0:t + 5, x1:p.W - t - 5, y0:2.5, y1:p.Hf - t - 2.5};
-      if(f === "back") return chest ? {x0:t + 5, x1:p.W - t - 5, y0:t + 5, y1:p.H - t - 5} : {x0:t + 5, x1:p.W - t - 5, y0:2.5, y1:p.Hb - t - 2.5};
+                                     : {x0:t + 5, x1:p.W - t - 5, y0:two ? p.H - p.za + p.rh + 3 : 2.5, y1:(two ? p.H : p.Hf) - t - 2.5};
+      if(f === "back") return chest ? {x0:t + 5, x1:p.W - t - 5, y0:t + 5, y1:p.H - t - 5} : {x0:t + 5, x1:p.W - t - 5, y0:two ? p.H - p.za + p.rh + 3 : 2.5, y1:(two ? p.H : p.Hb) - t - 2.5};
       if(f === "bottom"){
-        if(chest){ const x0 = p.xr + t + 3; return {x0, x1:p.W - x0, y0:t + 6, y1:p.D - 6}; }
+        const kp = p.fh ? parts.feet.keep : 0;
+        if(chest){ const x0 = Math.max(p.xr + t + 3, kp); return {x0, x1:p.W - x0, y0:t + 6 + (parts.feet[0] && /skirt/.test(parts.feet[0].name) ? 6 : 0), y1:p.D - 6 - (kp ? 6 : 0)}; }
+        if(kp && !p.xs.length && !p.ys.length) return {x0:kp, x1:p.W - kp, y0:14, y1:p.D - 14};
         const [cx, cy, w, h] = bottomFree(p); return {x0:cx - w / 2, x1:cx + w / 2, y0:cy - h / 2, y1:cy + h / 2};
       }
       /* sides */
-      if(!chest) return {x0:t + 4, x1:pt.w - t - 4, y0:p.H - p.za + p.rh + 3, y1:p.H - t - 3};
+      if(!chest) return {x0:t + 4, x1:pt.w - t - 4, y0:two || open ? 3 : p.H - p.za + p.rh + 3, y1:pt.h - t - 3};
       return {x0:4, x1:pt.w - t - 4, y0:t + 3, y1:p.H - t - 3};
     };
     /* a chest side has a shelf slot between the drawers: the text keeps to one bay (top, middle or bottom row) */
@@ -560,6 +701,7 @@ function make(S){
     });
     const act = faces.includes(S.act) ? S.act : faces[0];
     const text = act ? texts[act] : EMPTY;
+    if(two) parts.leaves.forEach((l, i) => { const a = l.x0, b = l.x0 + l.w; l.eng = {pat:hit(eng.lid.pat, a + .3, b - .3, -a, p.lip), text:hit(eng.lid.text, a + .3, b - .3, -a, p.lip)}; l.name = "lid-" + (i ? "right" : "left"); });
     eng.top = eng.lid;      /* the flat chest picture still calls the top plate «top» */
     let list;
     if(chest){
@@ -574,11 +716,13 @@ function make(S){
       parts.rails.forEach((r, i) => list.push({name:"rail" + (i + 1), pt:r}));
       if(p.hdl) parts.drawers.forEach((d, i) => list.push({name:"handle" + (i + 1), pt:p.hdl}));
     }else{
-      list = [{name:"bottom", pt:fp.bottom, eng:eng.bottom}, {name:"lid", pt:fp.lid, eng:eng.lid}, {name:"front", pt:fp.front, eng:eng.front},
-        {name:"back", pt:fp.back, eng:eng.back}, {name:"side-left", pt:fp.left, eng:eng.left}, {name:"side-right", pt:fp.right, eng:eng.right}];
+      list = [{name:"bottom", pt:fp.bottom, eng:eng.bottom}].concat(two ? parts.leaves.map(l => ({name:l.name, pt:l, eng:l.eng})) : open ? [] : [{name:"lid", pt:fp.lid, eng:eng.lid}], [{name:"front", pt:fp.front, eng:eng.front},
+        {name:"back", pt:fp.back, eng:eng.back}, {name:"side-left", pt:fp.left, eng:eng.left}, {name:"side-right", pt:fp.right, eng:eng.right}]);
       parts.divs.forEach(d => list.push({name:d.name, pt:d}));
-      if(p.hdl) list.push({name:"handle", pt:p.hdl});
+      if(p.hdl) list.push(...(two ? [1, 2] : [""]).map(k => ({name:"handle" + k, pt:p.hdl})));
     }
+    parts.feet.forEach(f => list.push({name:f.name, pt:f.pt}));
+    p.HT = p.H + (p.fh || 0);                               /* the height on the table, with the feet */
     return {p, parts, list, A, eng, fp, text, texts, faces, act, part:faces.join(",") || null};
   }
   /* the bottom text goes into the largest compartment (the bottom is engraved on its outer face) */
@@ -592,7 +736,7 @@ function make(S){
     return best;
   }
 
-  return {TAU, f2, clamp, polyD, rot, unit, circ, ell, rectP, arcP, band, heart, leaf, notchRect, CORNER, FULL, TONGUE, PATTERNS, lidArt, HANDLES, se, HSHAPE, handlePart, handleIcon, KERF, MINC, params, fingers, plain, panel, strip, tabsFor, divPos, maxDiv, evenFr, buildParts, lidArea, DR, chestMinH, cparams, chestParts, clean, pathBox, layoutText, rectBox, EMPTY, ANCHORS, placeText, topText, FACES, ancOf, flipPt, mirrorPt, mirR, model, bottomFree};
+  return {TAU, f2, clamp, polyD, rot, unit, circ, ell, rectP, arcP, band, heart, leaf, notchRect, CORNER, FULL, TONGUE, PATTERNS, lidArt, HANDLES, FEET, FEET_MIN, footH, footIcon, se, HSHAPE, handlePart, handleIcon, KERF, MINC, params, fingers, plain, panel, strip, tabsFor, divPos, maxDiv, evenFr, buildParts, lidArea, DR, chestMinH, cparams, chestParts, clean, pathBox, layoutText, rectBox, EMPTY, ANCHORS, placeText, topText, FACES, ancOf, flipPt, mirrorPt, mirR, model, bottomFree};
 }
 const G0 = make(Object.assign({}, DEF));
 /* a state from outside → a valid state (unknown keys dropped, numbers clamped to the builder's limits, 3 mm plywood) */
@@ -600,7 +744,7 @@ function state(o){
   const s = JSON.parse(JSON.stringify(DEF)); o = o && typeof o === "object" ? o : {};
   const pick = (k, list) => { if(list.includes(o[k])) s[k] = o[k]; };
   pick("type", ["lid", "chest"]); pick("form", ["sq", "rect"]); pick("wood", Object.keys(WOODS)); pick("pat", G0.PATTERNS);
-  pick("font", Object.keys(FONTS)); pick("handle", G0.HANDLES);
+  pick("font", Object.keys(FONTS)); pick("handle", G0.HANDLES); pick("top", TOPS); pick("feet", G0.FEET);
   if([2, 3].includes(+o.drawers)) s.drawers = +o.drawers;
   const num = (k, a, b) => { const v = Math.round(+o[k]); if(isFinite(v)) s[k] = Math.max(a, Math.min(b, v)); };
   num("W", LIM.W[0], SPEC_MAX[0]); num("D", LIM.D[0], s.form === "sq" ? SPEC_MAX[0] : SPEC_MAX[1]); num("H", LIM.H[0], LIM.H[1]);
@@ -612,10 +756,12 @@ function state(o){
   s.act = G0.FACES.includes(o.act) ? o.act : s.faces[0] || null;
   if(o.anc && typeof o.anc === "object") for(const f of G0.FACES) if(G0.ANCHORS.includes(o.anc[f])) s.anc[f] = o.anc[f];
   const fr = a => Array.isArray(a) ? a.map(Number).filter(v => v > 0 && v < 1).sort((x, y) => x - y).slice(0, 6) : [];
+  num("fh", 10, 40); if(s.type === "chest") s.top = "one";
+  if(Array.isArray(o.cut)) s.cut = o.cut.filter(k => /^[vh]\d:\d$/.test(k)).filter((k, i, a) => a.indexOf(k) === i);
   s.dv = s.type === "lid" ? fr(o.dv) : []; s.dh = s.type === "lid" ? fr(o.dh) : [];
   return s;
 }
 /* the model of a state; font = an opentype font or null (no letters) */
 function model(st, font){ return make(st).model(font); }
-window.KDBox = {make, state, model, DEF, LIM, SPEC_MAX, MAX_CHARS, FONTS, WOODS, loadFont, loadImg, G:G0};
+window.KDBox = {TOPS, make, state, model, DEF, LIM, SPEC_MAX, MAX_CHARS, FONTS, WOODS, loadFont, loadImg, G:G0};
 })();

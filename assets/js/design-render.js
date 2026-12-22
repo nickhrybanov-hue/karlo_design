@@ -4,7 +4,7 @@
    window.KDR.render(version, {w, h}) → Promise<dataURL>; KDR.ok = false when WebGL is not there. Pictures are cached by key. */
 import * as THREE from "./vendor/three.module.min.js";
 import {RoomEnvironment} from "./vendor/RoomEnvironment.js";
-import {makeBox, LID_MAX} from "./box3d-parts.js?v=dg1b";
+import {makeBox} from "./box3d-parts.js?v=ft3";
 
 let R = null, scene, camera, sun, fill, rim, ground, ready = false;
 const cache = new Map();
@@ -60,7 +60,7 @@ async function object(v){
     if(st.text && st.text.trim() && st.faces && st.faces.length){ try{ font = await KDBox.loadFont(st.font); }catch(e){ font = null; } }
     const img = await KDBox.loadImg(KDBox.WOODS[wood].img);
     const M = KDBox.model(st, font), B = makeBox(M, img, wood);
-    if(B.lid) B.lid.rotation.x = -(st.dv.length || st.dh.length ? .55 : .2) * LID_MAX;
+    B.lids.forEach(l => l.userData.turn(st.dv.length || st.dh.length ? .55 : .2));
     if(B.drawers.length){ const g = B.drawers[B.drawers.length - 1]; g.position.y = -.6 * g.userData.max; }
     const holder = new THREE.Group(); holder.add(B.root);
     return {obj:holder, drop:() => B.disposables.forEach(d => d.dispose())};

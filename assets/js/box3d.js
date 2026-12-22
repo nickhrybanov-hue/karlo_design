@@ -4,7 +4,7 @@
    or close it, tap a drawer to pull it out or push it back. box.js calls BX3D.show(model, woodImage, wood). */
 import * as THREE from "./vendor/three.module.min.js";
 import {OrbitControls} from "./vendor/OrbitControls.js";
-import {makeBox, LID_MAX} from "./box3d-parts.js?v=dg1b";
+import {makeBox, LID_MAX} from "./box3d-parts.js?v=ft3";
 
 const stage = document.getElementById("bxStage");
 const t_ = k => (window.KD ? KD.t(k) : k);
@@ -47,8 +47,9 @@ tog.type = "button"; tog.className = "bx3-tog";
 stage.append(hint, rot, tog);
 
 let active = false, inView = true, needs = true, model = null, root = null, sizeKey = "", touched = false, tapped = false;
-let lid = null, drawers = [], lidOpen = false, lidT = 0, hover = null;
-const disposables = [];
+let lid = null, lids = [], drawers = [], lidOpen = false, lidT = 0, hover = null;
+const under = new THREE.DirectionalLight(0xfff1dc, 2.2); under.position.set(60, -200, 120); under.visible = false; scene.add(under);   /* for a look at the bottom in the guide */
+const disposables = [], turn = v => lids.forEach(l => l.userData.turn(v));
 
 /* ---------- the parts: box3d-parts.js (shared with the design search) ---------- */
 function build(M, img, wood){
@@ -56,14 +57,14 @@ function build(M, img, wood){
   selMats.forEach(m => m.dispose()); selMats.clear();
   disposables.splice(0).forEach(d => d.dispose());
   const B = makeBox(M, img, wood); disposables.push(...B.disposables);
-  root = B.root; lid = B.lid; drawers = B.drawers;
+  root = B.root; lid = B.lid; lids = B.lids; drawers = B.drawers;
   drawers.forEach((g, i) => {
     const prev = model && model.p.type === "chest" ? drawerState[i] : null;
     const st = prev || {open:false, v:0};
     g.userData.st = st; g.position.y = -st.v * g.userData.max;
   });
   drawerState = drawers.map(g => g.userData.st);
-  if(lid) lid.rotation.x = -lidT * LID_MAX;
+  turn(lidT);
   scene.add(root);
   root.updateMatrixWorld(true);
   applySel();
@@ -86,17 +87,17 @@ const VIEWS = {lid:[.3, .62], front:[.32, 1.22], back:[Math.PI - .32, 1.22], rig
 
 /* ---------- camera ---------- */
 function frame(p, keepDir){
-  const {W, D, H} = p, w = cv.clientWidth || 1, h = cv.clientHeight || 1;
+  const {W, D} = p, H = p.HT, w = cv.clientWidth || 1, h = cv.clientHeight || 1;
   camera.aspect = w / h;
   /* fit the box with the lid open and the drawers out, so nothing leaves the picture when they move */
-  const keep = [lid && lid.rotation.x].concat(drawers.map(g => g.position.y));
-  if(lid) lid.rotation.x = -LID_MAX; drawers.forEach(g => { g.position.y = -g.userData.max; });
+  const keep = [0].concat(drawers.map(g => g.position.y));
+  turn(1); drawers.forEach(g => { g.position.y = -g.userData.max; });
   root.updateMatrixWorld(true);
   const sph = new THREE.Box3().setFromObject(root).getBoundingSphere(new THREE.Sphere());
-  if(lid) lid.rotation.x = keep[0]; drawers.forEach((g, i) => { g.position.y = keep[i + 1]; });
+  turn(lidT); drawers.forEach((g, i) => { g.position.y = keep[i + 1]; });
   root.updateMatrixWorld(true);
   const vf = THREE.MathUtils.degToRad(camera.fov) / 2, hf = Math.atan(Math.tan(vf) * camera.aspect);
-  const dist = sph.radius / Math.sin(Math.min(vf, hf)) * .9;
+  const dist = sph.radius / Math.sin(Math.min(vf, hf)) * (lid || drawers.length ? .9 : 1.12);
   const target = sph.center.clone();
   let dir;
   if(keepDir) dir = camera.position.clone().sub(controls.target).normalize();
@@ -139,7 +140,7 @@ function pickEng(e){
   return hit && hit.object.userData.eng || null;
 }
 function toggle(g){
-  if(g === lid) lidOpen = !lidOpen;
+  if(lids.includes(g)) lidOpen = !lidOpen;
   else g.userData.st.open = !g.userData.st.open;
   tapped = true; hint.hidden = true; label(); needs = true;
 }
@@ -166,7 +167,8 @@ tog.addEventListener("click", () => {
 });
 function anyOpen(){ return lid ? lidOpen : drawers.some(g => g.userData.st.open); }
 function label(){
-  const open = anyOpen();
+  const open = anyOpen(), still = !lid && !drawers.length;       /* an open box: nothing to open */
+  tog.hidden = !active || still; if(still) hint.hidden = true;
   tog.classList.toggle("open", open);
   tog.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${lid ? (open ? '<path d="M4 19h16M5 15h14"/>' : '<path d="M4 19h16M6 15l13-7"/>') : (open ? '<path d="M4 6h16v12H4zM4 12h16"/>' : '<path d="M4 6h16v12H4zM4 12h16M9 12v5h10"/>')}</svg><span>${t_(open ? "g_close" : "g_open")}</span>`;
   hint.querySelector("span").textContent = t_(lid ? "g_lid" : "g_dr");
@@ -186,14 +188,14 @@ function tick(now){
   const ease = 1 - Math.exp(-dt * 7.5);
   if(lid){
     const to = lidOpen ? 1 : 0;
-    if(Math.abs(to - lidT) > .0005){ lidT += (to - lidT) * ease; if(Math.abs(to - lidT) < .001) lidT = to; lid.rotation.x = -lidT * LID_MAX; dirty = true; }
+    if(Math.abs(to - lidT) > .0005){ lidT += (to - lidT) * ease; if(Math.abs(to - lidT) < .001) lidT = to; turn(lidT); dirty = true; }
   }
   drawers.forEach(g => { const st = g.userData.st, to = st.open ? 1 : 0;
     if(Math.abs(to - st.v) > .0005){ st.v += (to - st.v) * ease; if(Math.abs(to - st.v) < .001) st.v = to; g.position.y = -st.v * g.userData.max; dirty = true; } });
   /* glow: a soft pulse on what can be tapped until the first tap, steady under the mouse */
-  const targets = lid ? [lid] : drawers, pulse = !tapped ? .5 + .5 * Math.sin(now / 420) : 0;
+  const targets = lid ? lids : drawers, pulse = !tapped ? .5 + .5 * Math.sin(now / 420) : 0;
   targets.forEach((g, i) => {
-    const on = g === hover ? .32 : (!tapped && (lid || i === drawers.length - 1) ? .06 + .2 * pulse : 0);
+    const on = g === hover || lid && lids.includes(hover) ? .32 : (!tapped && (lid || i === drawers.length - 1) ? .06 + .2 * pulse : 0);
     g.userData.mats.forEach(m => { if(m.emissiveIntensity !== on || !m.emissive.r){ m.emissive.setRGB(.95, .66, .26); m.emissiveIntensity = on; } });
   });
   if((!tapped && !engMode) || hover) dirty = true;
@@ -210,7 +212,7 @@ function tick(now){
   if(!tapped && !engMode && targets.length){
     const g = targets[targets.length - 1], a = g.userData.at;
     v3.set(a[0], a[1], a[2]); g.localToWorld(v3);
-    if(g === lid){ v3.set(model.p.W / 2, model.p.D * .45, model.p.H); root.localToWorld(v3); }
+    if(lids.includes(g)){ v3.set(model.p.W / 2, model.p.D * .45, model.p.H); root.localToWorld(v3); }
     v3.project(camera);
     hint.style.left = ((v3.x + 1) / 2 * cv.clientWidth) + "px"; hint.style.top = ((1 - v3.y) / 2 * cv.clientHeight) + "px";
     hint.hidden = false;
@@ -221,8 +223,10 @@ requestAnimationFrame(tick);
 
 window.BX3D = {
   root(){ return root; },
+  /* turn the camera: feet are seen from low down */
+  look(th, ph){ lookTo = [th, ph]; needs = true; },
   show(M, img, wood){
-    const key = [M.p.type, M.p.W, M.p.D, M.p.H].join();
+    const key = [M.p.type, M.p.W, M.p.D, M.p.HT, M.p.top].join();
     const typeChanged = !model || model.p.type !== M.p.type;
     if(typeChanged){ tapped = false; hover = null; lidOpen = false; lidT = 0; drawerState = []; }
     build(M, img, wood); model = M;
@@ -236,7 +240,7 @@ window.BX3D = {
     build(M, img, wood);
     const W = opt.w || 960, H = opt.h || 680; renderer.setPixelRatio(1); renderer.setSize(W, H, false); camera.aspect = W / H;
     const keepLid = lidT, keepDr = drawers.map(g => g.position.y);
-    if(lid) lid.rotation.x = -LID_MAX; drawers.forEach(g => { g.position.y = -g.userData.max; });
+    turn(1); drawers.forEach(g => { g.position.y = -g.userData.max; });
     root.updateMatrixWorld(true);
     const sph = new THREE.Box3().setFromObject(root).getBoundingSphere(new THREE.Sphere());
     const vf = THREE.MathUtils.degToRad(camera.fov) / 2, dist = sph.radius / Math.sin(vf) * .98;
@@ -246,10 +250,10 @@ window.BX3D = {
     const meshes = []; root.traverse(o => { if(o.isMesh) meshes.push([o, o.userData.m0 || o.material]); });
     const out = steps.map(st => {
       meshes.forEach(([o, m]) => { o.visible = st.show === "all" || st.show.includes(o.userData.tag); o.material = (st.hi || []).includes(o.userData.tag) ? m.map(hi) : m; });
-      if(lid) lid.rotation.x = -(st.lid || 0) * LID_MAX;
+      turn(st.lid || 0);
       drawers.forEach(g => { g.position.y = -(st.dr || 0) * g.userData.max; });
       const th = st.th === undefined ? .62 : st.th, ph = st.ph === undefined ? .98 : st.ph, bx = new THREE.Box3();
-      root.updateMatrixWorld(true);
+      under.visible = ph > 1.6; root.updateMatrixWorld(true);
       meshes.forEach(([o]) => { if(o.visible){ o.geometry.computeBoundingBox(); bx.union(o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld)); } });
       const c = bx.isEmpty() ? sph.center : bx.getCenter(new THREE.Vector3());
       camera.position.copy(c).addScaledVector(new THREE.Vector3(Math.sin(ph) * Math.sin(th), Math.cos(ph), Math.sin(ph) * Math.cos(th)), dist);
@@ -258,10 +262,10 @@ window.BX3D = {
       const url = cv.toDataURL(opt.type || "image/jpeg", .86);
       return opt.px ? {url, px:2 * dist * Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2) / H} : url;
     });
-    hiMat.forEach(m => m.dispose());
+    under.visible = false; hiMat.forEach(m => m.dispose());
     meshes.forEach(([o, m]) => { o.visible = true; o.material = m; }); applySel();
     scene.background = bg;
-    if(lid) lid.rotation.x = -keepLid * LID_MAX; drawers.forEach((g, i) => { g.position.y = keepDr[i]; });
+    turn(keepLid); drawers.forEach((g, i) => { g.position.y = keepDr[i]; });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2)); renderer.setSize(w0, h0, false); camera.aspect = w0 / h0;
     camera.position.copy(keepPos); controls.target.copy(keepT); [camera.near, camera.far] = keepNF; camera.lookAt(keepT); camera.updateProjectionMatrix();
     if(keepM) model = keepM;
@@ -278,7 +282,7 @@ window.BX3D = {
     applySel();
   },
   active(on){
-    active = on; cv.hidden = !on; hint.hidden = !on || tapped || engMode; rot.hidden = !on; tog.hidden = !on;
+    active = on; cv.hidden = !on; hint.hidden = !on || tapped || engMode; rot.hidden = !on; tog.hidden = !on || !!root && !lid && !drawers.length; if(tog.hidden) hint.hidden = true;
     if(on){ resize(); needs = true; }
   }
 };

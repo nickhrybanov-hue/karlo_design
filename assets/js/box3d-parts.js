@@ -1,7 +1,7 @@
 /* Karlo_design — the box as three.js meshes: every part is the same outline that goes to the laser, extruded by the plywood
    thickness and put where it sits in the assembled box (moved out of box3d.js, so the design search can render boxes too).
    makeBox(M, img, wood) → {root, lid, drawers, disposables}: root is in scene units (mm, y up, centred on the box's footprint);
-   lid = the hinged group (rotate .rotation.x to open), drawers = groups to slide along -y; meshes carry userData tag / eng / m0. */
+   lids = the hinged groups, one or two (userData.turn(0…1) opens), lid = the first of them, drawers = groups to slide along -y; meshes carry userData tag / eng / m0. */
 import * as THREE from "./vendor/three.module.min.js";
 
 /* ---------- materials ---------- */
@@ -90,8 +90,9 @@ export function makeBox(M, img, wood){
   };
   const tag = (c, s) => { c.tag = s; ctx.tag = s; };
   const root = new THREE.Group(); root.matrixAutoUpdate = false;
-  root.matrix.set(1, 0, 0, -p.W / 2, 0, 0, 1, 0, 0, -1, 0, p.D / 2, 0, 0, 0, 1);   /* box mm (x right, y back, z up) → scene */
-  let lid = null; const drawers = [];
+  root.matrix.set(1, 0, 0, -p.W / 2, 0, 0, 1, p.fh || 0, 0, -1, 0, p.D / 2, 0, 0, 0, 1);   /* box mm (x right, y back, z up) → scene */
+  let lid = null; const drawers = [], lids = [];
+  tag(ctx, "feet"); parts.feet.forEach(f => slab(root, ctx, f.pt, f.O, f.dir === "h" ? X : Y, nZ, f.dir === "h" ? Y : X));
   if(p.type === "chest"){
     const {W, D, H, Wd, Dd, Hd, c, hr} = p;
     tag(ctx, "top"); put(root, ctx, "lid", [0, D, H - t], X, nY, Z, "top");
@@ -112,20 +113,27 @@ export function makeBox(M, img, wood){
       root.add(g); drawers.push(g);
     });
   }else{
-    const {W, D, H, Hf, Hb, Dl, c, m, ya, za, hd} = p, cl = .2;
+    const {W, D, H, Hf, Hb, Dl, c, m, ya, za, hd} = p, two = p.top === "two";
     tag(ctx, "bottom"); put(root, ctx, "bottom", [0, 0, 0], X, Y, Z, "bottom");
-    tag(ctx, "front"); put(root, ctx, "front", [0, 0, Hf], X, nZ, Y, "bottom");
-    tag(ctx, "back"); put(root, ctx, "back", [0, D - t, Hb], X, nZ, Y, "top");
-    tag(ctx, "sideL"); put(root, ctx, "left", [0, 0, H], Y, nZ, X, "bottom"); tag(ctx, "sideR"); put(root, ctx, "right", [W - t, 0, H], Y, nZ, X, "top");
+    tag(ctx, "front"); put(root, ctx, "front", [0, 0, two ? H : Hf], X, nZ, Y, "bottom");
+    tag(ctx, "back"); put(root, ctx, "back", [0, D - t, two ? H : Hb], X, nZ, Y, "top");
+    tag(ctx, "sideL"); put(root, ctx, "left", [0, 0, two ? Hb : H], Y, nZ, X, "bottom"); tag(ctx, "sideR"); put(root, ctx, "right", [W - t, 0, two ? Hb : H], Y, nZ, X, "top");
     parts.divs.forEach(d => { tag(ctx, "d" + d.dir); d.dir === "v"
-      ? slab(root, ctx, d, [t + d.at - t / 2, t + cl, t + hd], Y, nZ, X)
-      : slab(root, ctx, d, [t + cl, t + d.at - t / 2, t + hd], X, nZ, Y); });
+      ? slab(root, ctx, d, [t + d.at - t / 2, t + d.from, t + hd], Y, nZ, X)
+      : slab(root, ctx, d, [t + d.from, t + d.at - t / 2, t + hd], X, nZ, Y); });
+    if(two) parts.leaves.forEach((l, i) => {      /* two leaves, each on its own hinge: the left one on the left, the right one on the right */
+      const g = new THREE.Group(), ax = i ? W - p.xh : p.xh, lo = own(ctx), x0 = l.x0 - ax; g.position.set(ax, 0, za);
+      tag(lo, "lid"); lo.eng = "lid"; slab(g, lo, l, [x0, D + p.lip, H - m - t - za], X, nY, Z, face(l, [[l.eng.pat, "evenodd"], [l.eng.text]], "top"));
+      if(p.hdl){ tag(lo, "handle"); const h = p.hdl; slab(g, lo, h, [x0 + (i ? p.hf : l.w - p.hf) - t / 2, (D - h.w) / 2, H - m + h.Hh - za], Y, nZ, X); }
+      g.userData = {act:"lid", mats:glowMats(g), at:[0, 0, 0], turn:v => { g.rotation.y = (i ? 1 : -1) * v * LID_MAX; }}; root.add(g); lids.push(g);
+    });
+    else if(p.top !== "open"){
     lid = new THREE.Group(); lid.position.set(0, ya, za);     /* the hinge axis */
     const lo = own(ctx); tag(lo, "lid"); put(lid, lo, "lid", [c, Dl - ya, H - m - t - za], X, nY, Z, "top");
     if(p.hdl){ tag(lo, "handle"); const h = p.hdl; slab(lid, lo, h, [(W - h.w) / 2, p.hf - t / 2 - ya, H - m + h.Hh - za], X, nZ, Y); }
-    lid.userData = {act:"lid", mats:glowMats(lid), at:[W / 2, (Dl - ya) / 2 - Dl / 2, -t / 2]};
-    root.add(lid);
+    lid.userData = {act:"lid", mats:glowMats(lid), at:[W / 2, (Dl - ya) / 2 - Dl / 2, -t / 2], turn:v => { lid.rotation.x = -v * LID_MAX; }};
+    root.add(lid); lids.push(lid); }
   }
-  return {root, lid, drawers, disposables};
+  return {root, lid:lids[0] || null, lids, drawers, disposables};
 }
 export const LID_MAX = THREE.MathUtils.degToRad(104);
