@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <color name="bg">#090909</color><color name="bar">#14100C</color>
+  <string name="asset_statements" translatable="false">[{\"relation\":[\"delegate_permission/common.handle_all_urls\"],\"target\":{\"namespace\":\"web\",\"site\":\"https://karloworld.com\"}}]</string>
+  <style name="Karlo" parent="android:Theme.Translucent.NoTitleBar"/>
+</resources>

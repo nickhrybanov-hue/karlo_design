@@ -6,3 +6,8 @@ core/.wrangler/
 core/.dev.vars
 .claude/
 KARLO_DESIGN/
+
+# app signing keys: never here
+*.p12
+*.jks
+*.keystore
