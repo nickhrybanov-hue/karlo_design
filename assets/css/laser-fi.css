@@ -13,3 +13,5 @@
 .lf-faq dd{margin:0;font-size:17px;line-height:1.65;color:var(--mut);max-width:640px}
 @media(min-width:960px){.lf-faq div{grid-template-columns:1fr 1.4fr}}
 @media(max-width:959px){.lf-cards{grid-template-columns:1fr}}
+.lf-faq dd a,.lead a{color:var(--gold);text-underline-offset:3px;text-decoration:underline}
+.lf-cards+.lead{font-size:16px}
