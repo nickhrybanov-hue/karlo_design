@@ -17,7 +17,7 @@ main = '''<main id="main">
   <div class="ap-tabs" role="tablist" style="margin-top:32px"><button type="button" role="tab" id="apTi" aria-controls="apI" aria-selected="true">iPhone</button><button type="button" role="tab" id="apTa" aria-controls="apA" aria-selected="false">Android</button></div>
   <p class="ap-warn" id="apDone" hidden data-i18n="ap_done"></p>
   <div id="apI" role="tabpanel" aria-labelledby="apTi">
-    <p class="ap-warn" id="apSaf" hidden data-i18n="ap_saf"></p>
+    <div class="ap-warn" id="apSaf" hidden><p data-i18n="ap_saf"></p><button type="button" class="btn pri" id="apCp"><span data-i18n="ap_cp"></span></button></div>
     <ol class="ap-st"><li><span data-i18n-html="ap_i1"></span></li><li><span data-i18n-html="ap_i2"></span></li><li><span data-i18n-html="ap_i3"></span></li></ol>
     <p class="ap-note" data-i18n="ap_in"></p>
   </div>
