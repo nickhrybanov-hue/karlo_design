@@ -398,7 +398,7 @@ function ship(o){
     const yards = m.items.filter(q => q.k === "yard");
     m.sails.forEach(q => { q.zr = q.k ? Math.max(m.sails[0].zr - 9, 13) : Math.max(q.w0 * .3, m.sails.length > 1 ? 20.4 : 14); });
     yards.forEach((q, k) => { const zs = [m.sails[k - 1], m.sails[k]].filter(Boolean).map(v => v.zr), zm = Math.max(...zs) + 7, w = Math.max(q.w / 2 + 3, zm + 3), up = [[-w, -3], [-w, 3.4], [-zm, 8], [-15, 8], [-11, q.g + WOOD + 1.5], [11, q.g + WOOD + 1.5], [15, 8], [zm, 8], [w, 3.4], [w, -3], [zm, -8], [15, -8], [11, -q.g - WOOD - 1.5], [-11, -q.g - WOOD - 1.5], [-15, -8], [-zm, -8]];
-      add({name:id + "Y" + (k + 1), outer:up.map(([b, a]) => [x + a, b]), holes:[crossHole(x, 0, q.g), ...zs.flatMap(z => [z, -z].map(v => slotR(x - 3.5, v - tz, 7, t)))], pos:[0, q.y, 0], rot:H, seq:sq + 1 + k * 2, stage:"sail", mat:"wood2",
+      add({name:id + "Y" + (k + 1), outer:up.map(([b, a]) => [x + a, b]), holes:[crossHole(x, 0, q.g), ...zs.flatMap(z => [z, -z].map(v => slotR(x - 3.5, v - tz, 7, t)))], pos:[0, q.y, 0], rot:H, seq:sq + 1 + k * 2, stage:"sail", unit:id + "S", mat:"wood2",
         marks:[-1, 1].flatMap(sg => [zm - 1, w - 5].map(b => ({k:"line", pts:[[x - 3, sg * b], [x + 3, sg * b]], lw:.7})))}); });
     /* the sails: ribs with teeth, flat strips pressed on them */
     m.sails.forEach(q => {
@@ -407,12 +407,12 @@ function ship(o){
       const front = fs.flatMap(f => { const w = Math.min(8, f.l - 8.4), u0 = f.l / 2 - w / 2, u1 = f.l / 2 + w / 2, N = [f.d[1], -f.d[0]], at = (u, e) => [f.a[0] + f.d[0] * u + N[0] * e, f.a[1] + f.d[1] * u + N[1] * e]; f.w = w; return [at(0, 0), at(u0, 0), at(u0, T0), at(u1, T0), at(u1, 0)]; });
       const back = pts.map(([a, b]) => [Math.max(a - 9.5, x - 4.5), b]).reverse();
       const rib = [[x - 4.5, q.y0], [x - 3.5, q.y0], [x - 3.5, q.y0 - t], [x + 3.5, q.y0 - t], [x + 3.5, q.y0], [x + 5.5, q.y0], ...front, pts[n], [x + 5.5, q.y1], [x + 3.5, q.y1], [x + 3.5, q.y1 + t], [x - 3.5, q.y1 + t], [x - 3.5, q.y1], [x - 4.5, q.y1], ...back];
-      [1, -1].forEach(sg => add({name:id + "B" + (q.k + 1) + (sg > 0 ? "r" : "l"), outer:rib, pos:[0, 0, sg * q.zr - tz], seq:sq + 2 + q.k * 2, stage:"sail", mat:"wood2", sharp:true}));
+      [1, -1].forEach(sg => add({name:id + "B" + (q.k + 1) + (sg > 0 ? "r" : "l"), outer:rib, pos:[0, 0, sg * q.zr - tz], seq:sq + 2 + q.k * 2, stage:"sail", unit:id + "S", mat:"wood2", sharp:true}));
       /* the picture runs over all the strips: v = the length along the billow */
       const tot = fs.reduce((a, f) => a + f.l, 0), wAt = v => { const k = v / tot; return lerp(q.w0, q.w1, k) / 2 - S(2.5) * Math.sin(PI * k); }, art = sailArt(q.k && emb !== "stripes" ? (o.type === "clipper" || emb === "none" ? "none" : "rays") : emb, q.w0 / 2, tot, wAt);
       let v0 = 0; fs.forEach((f, k) => { const a = v0 + .12, b = v0 + f.l - .12, us = range(5, j => lerp(a, b, j / 4)), hs = [1, -1].map(sg => slotR(sg * q.zr - tz, f.l / 2 - f.w / 2, t, f.w));
         const mk = []; art.forEach(l => clipBand(l.pts, v0 + .5, v0 + f.l - .5).forEach(r => mk.push({k:"line", pts:r.map(([z, v]) => [z, v - v0]), lw:l.lw})));
-        add({name:id + "P" + (q.k + 1) + (k + 1), outer:[...us.map(v => [-wAt(v), v - v0]), ...us.slice().reverse().map(v => [wAt(v), v - v0])], holes:hs, pos:[f.a[0], f.a[1], 0], rot:[0, PI / 2, Math.atan2(-f.d[0], f.d[1])], rotOrder:"ZYX", seq:sq + 7, stage:"sail", marks:mk}); v0 += f.l; });
+        add({name:id + "P" + (q.k + 1) + (k + 1), outer:[...us.map(v => [-wAt(v), v - v0]), ...us.slice().reverse().map(v => [wAt(v), v - v0])], holes:hs, pos:[f.a[0], f.a[1], 0], rot:[0, PI / 2, Math.atan2(-f.d[0], f.d[1])], rotOrder:"ZYX", seq:sq + 7, stage:"sail", unit:id + "S", marks:mk}); v0 += f.l; });
     });
     /* the crow's nest: two rings on the mast */
     m.items.filter(q => q.k === "nest").forEach(q => [12.5, 11].forEach((r, k) => add({name:id + "N" + (k + 1), outer:circle(x, 0, r, 40), holes:[crossHole(x, 0, q.g)], pos:[0, q.y + k * t, 0], rot:H, seq:sq + 8, stage:"nest", mat:"wood2", sharp:true, marks:k ? [{k:"circle", x, y:0, r:r - 1.6}] : []})));

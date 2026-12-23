@@ -20,7 +20,7 @@ const STATE = {new:"новый", ready:"в работе", sent:"выполнен
 /* the studio's building scripts, in the order lab.html loads them (bump with lab.html) */
 const LIBS = ["vendor/polygon-clipping.umd.min.js", "studio-models.js?v=pf2", "studio-kits.js?v=fit2", "studio-kits2.js?v=fit2", "studio-house.js?v=fit1",
   "design-geo.js?v=dg4", "kd-shapes.js?v=sh2", "design-gen.js?v=dg12b", "kd-gears.js?v=gr4b", "kd-more.js?v=mo2c", "kd-form.js?v=fo3b", "kd-tank.js?v=tk4", "kd-ship-fig.js?v=sf2", "kd-ship.js?v=sp3", "kd-art.js?v=ar2", "kd-room-fig.js?v=rf2", "kd-room.js?v=ro3", "kd-park-art.js?v=pk1", "kd-park.js?v=pk1", "kd-blaster.js?v=bg4", "kd-blaster-rich.js?v=bgr4", "kd-blaster-rich2.js?v=bgr4",
-  "kd-plan.js?v=pl8", "kd-sheet.js?v=sh3", "kd-fit.js?v=ft7", "kd-tight.js?v=ti4", "kd-click.js?v=cl2", "box-model.js?v=ft4"];
+  "kd-asm.js?v=as1", "kd-plan-wheels.js?v=as1", "kd-plan-kits.js?v=as1", "kd-plan.js?v=pl20", "kd-sheet.js?v=sh3", "kd-fit.js?v=ft7", "kd-tight.js?v=ti4", "kd-click.js?v=cl2", "box-model.js?v=ft4"];
 let data = null, filt = "new", libs = null, busy = false, cur = null, off = new Set(), last = null, work = "";   /* off = unticked orders, last = {keys, n} just downloaded */
 
 /* ---------- helpers ---------- */
@@ -54,7 +54,7 @@ function need(){
     /* pictures of the guide: optional, a phone without WebGL still gets the texts. The studio 3D (meshes of the parts) wants its stage:
        a hidden one here, it never draws on screen */
     if(!document.getElementById("stStage")){ const st = document.createElement("div"); st.id = "stStage"; st.hidden = true; st.setAttribute("aria-hidden", "true"); document.body.appendChild(st); }
-    import("./studio3d.js?v=pf3").then(() => import("./design-render.js?v=ft3")).catch(() => null);
+    import("./studio3d.js?v=pf3").then(() => import("./design-render.js?v=pl20")).catch(() => null);
   })().catch(e => { libs = null; throw e; });
   return libs;
 }
@@ -242,14 +242,15 @@ function openWork(k, tab){
   const pl = KDPlan.plan(m, "ru"), o = w.order || {};
   /* the slides: the master's order (unknown or missing slides go to the end), the master's words over the generated ones */
   const n = pl.steps.length, seen = new Set(), order = [];
-  (Array.isArray(o.steps) ? o.steps : []).forEach(s => { if(s && s.i >= 0 && s.i < n && !seen.has(s.i)){ seen.add(s.i); order.push({i:s.i, tx:s.tx, title:s.title}); } });
+  const old = Array.isArray(o.steps) && o.steps.length !== n;   /* edited before the guide was rebuilt (Dec 23): other steps now, kept in the order until the master saves again */
+  (Array.isArray(o.steps) && !old ? o.steps : []).forEach(s => { if(s && s.i >= 0 && s.i < n && !seen.has(s.i)){ seen.add(s.i); order.push({i:s.i, tx:s.tx, title:s.title}); } });
   for(let i = 0; i < n; i++) if(!seen.has(i)) order.push({i});
-  cur = {k, w, m, pl, order, names:Object.assign({}, o.names || {}), note:o.note || "", tab:tab || "lay", gen:0, shots:new Map(), dirty:false};
+  cur = {k, w, m, pl, order, names:Object.assign({}, o.names || {}), note:o.note || "", tab:tab || "lay", old, gen:0, shots:new Map(), dirty:false};
   let dlg = $("#moDlg");
   if(!dlg){
     dlg = document.createElement("dialog"); dlg.id = "moDlg"; dlg.className = "mo-dlg"; document.body.appendChild(dlg);
     dlg.addEventListener("cancel", e => { if(cur && cur.dirty && !confirm("Закрыть без сохранения?")) e.preventDefault(); });
-    dlg.addEventListener("close", () => { if(cur) cur.gen++; cur = null; });
+    dlg.addEventListener("close", () => { if(cur){ cur.gen++; if(cur.guide) cur.guide.drop(); } cur = null; });
   }
   drawDlg();
   if(!dlg.open) dlg.showModal();
@@ -282,14 +283,14 @@ function layPane(){
 }
 function planPane(){
   const {pl, order} = cur;
-  return `<p class="mo-hint">Слайды двигаются вместе с рисунком и текстом: ↑ ↓. Картинка показывает модель, собранную до этого шага. Нажмите на текст, чтобы изменить.</p>
+  return `${cur.old ? `<p class="mo-hint"><b>Инструкция стала новой: порядок шагов другой. Ваши прежние правки к старым шагам не подходят. Они останутся в заказе, пока вы не нажмёте «Сохранить».</b></p>` : ""}<p class="mo-hint">Слайды двигаются вместе с рисунком и текстом: ↑ ↓. Картинка показывает модель, собранную до этого шага. Нажмите на текст, чтобы изменить.</p>
     <p><button type="button" class="lnk mo-reset">Вернуть исходный порядок и тексты</button></p>
     <ol class="kp-steps mo-steps">${order.map((s, k) => {
       const st = pl.steps[s.i], nos = [...new Set(st.parts.map(i => pl.no[i]))].sort((a, b) => a - b), changed = s.tx != null || s.title != null || s.i !== k;
       return `<li class="kp-step${st.kind === "done" ? " kp-done" : ""}${changed ? " mo-ch" : ""}" data-k="${k}">
         <div class="kp-pic"><span class="kp-wait">Рисую шаг…</span></div>
         <div class="kp-tx">
-          <input class="mo-t" data-title="${k}" maxlength="120" value="${esc(s.title != null ? s.title : "")}" placeholder="${esc(pl.tx.step.replace("{n}", k + 1) + (st.unit ? " · " + pl.tx.unit : ""))}" aria-label="Заголовок шага ${k + 1}">
+          <input class="mo-t" data-title="${k}" maxlength="120" value="${esc(s.title != null ? s.title : "")}" placeholder="${esc(pl.tx.step.replace("{n}", k + 1) + (st.title ? " · " + st.title : ""))}" aria-label="Заголовок шага ${k + 1}">
           <textarea data-tx="${k}" rows="4" maxlength="800" aria-label="Текст шага ${k + 1}">${esc(s.tx != null ? s.tx : st.text)}</textarea>
           ${nos.length ? `<div class="kp-nos" aria-label="Детали">${nos.map(n => `<i>${n}</i>`).join("")}</div>` : ""}
           <div class="mo-mv"><button type="button" class="ms-ib" data-mv="-1" data-at="${k}"${k ? "" : " disabled"} aria-label="Шаг выше">↑</button>
@@ -300,17 +301,15 @@ function planPane(){
 /* pictures: the model built up to each slide in the master's order, the slide's own parts glowing */
 async function shots(){
   const c = cur; if(!c || !window.KDR || !KDR.shot){ setTimeout(() => { if(c === cur && window.KDR && c.tab === "plan") shots(); }, 1200); return; }
-  const my = ++c.gen, all = c.m.parts.map((p, i) => i), done = [], P = c.w.design.params || {};
+  const my = ++c.gen, P = c.w.design.params || {};
+  if(!c.guide){ try{ c.guide = await KDR.guide(c.m, {wood:P.wood, wheel:P.wheel}); }catch(e){ return; } if(c !== cur){ c.guide.drop(); return; } }
   for(let k = 0; k < c.order.length; k++){
     if(my !== c.gen || c !== cur) return;
-    const st = c.pl.steps[c.order[k].i], show = st.kind === "done" ? all : done.slice(), hl = st.kind === "done" ? [] : st.parts;
-    const key = show.slice().sort((a, b) => a - b).join(",") + "|" + hl.join(",");
-    let r = c.shots.get(key);
-    if(!r){ try{ r = await KDR.shot(c.m, {show, hl, w:640, h:440, pad:64, wood:P.wood, wheel:P.wheel}); }catch(e){ r = null; } c.shots.set(key, r); }
-    st.parts.forEach(i => done.push(i));
+    const i0 = c.order[k].i, st = c.pl.steps[i0]; let r = c.shots.get(i0);
+    if(!r){ try{ r = c.guide.still(st, 640, 440, 64, i => c.pl.no[i]); }catch(e){ r = null; } c.shots.set(i0, r); await new Promise(z => setTimeout(z, 0)); }
     if(my !== c.gen || c !== cur) return;
     const el = $(`#moDlg .kp-step[data-k="${k}"] .kp-pic`); if(!el) continue;
-    el.innerHTML = r ? `<img src="${r.url}" alt="" width="${r.w}" height="${r.h}">` + KDR.callouts(r, i => c.pl.no[i]) : "";
+    el.innerHTML = r ? `<img src="${r.url}" alt="" width="${r.w}" height="${r.h}">` + r.svg : "";
   }
 }
 function dirty(){ if(!cur) return; cur.dirty = true; const d = $("#moDlg .mo-dirty"), b = $("#moDlg .mo-keep"); if(d) d.textContent = "Есть несохранённые изменения"; if(b) b.disabled = false; }

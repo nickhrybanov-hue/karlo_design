@@ -1,5 +1,5 @@
 /* Karlo_design — KDWork: the page's side of the background thread (kd-work-bg.js).
-     KDWork.ok(kind) → can the thread build it? · build(kind, p) · limits(kind, p) · fit(kind, p) → Promises (reject = do it on the page)
+     KDWork.ok(kind) → can the thread build it? · build(kind, p) · limits(kind, p) · fit(kind, p) · guide(kind, p) → Promises (reject = do it on the page)
    What the page asks last is done first; the last 40 answers are kept, so going back to a builder is instant.
    assets/data/studio-limits.json = the size ranges of every model with usual settings, worked out beforehand (tests/kits/limits.cjs; its `v` must match
    the versions of the kit scripts, otherwise the table is ignored and the thread finds the range). */
@@ -8,7 +8,7 @@
 const KIND = ["lamp", "car", "moto", "bike", "dino", "plane", "tree", "house", "tank", "ship", "room", "park", "blaster"];
 const FILES = ["vendor/polygon-clipping.umd.min.js", "studio-models.js", "studio-kits.js", "studio-kits2.js", "studio-house.js", "design-geo.js", "design-gen.js", "kd-tank.js", "kd-ship-fig.js", "kd-ship.js", "kd-art.js", "kd-room-fig.js", "kd-room.js", "kd-gears.js", "kd-park-art.js", "kd-park.js", "kd-blaster.js", "kd-blaster-rich.js", "kd-blaster-rich2.js"];
 const src = f => { const s = [...document.scripts].find(x => (x.getAttribute("src") || "").split("?")[0].endsWith("/" + f)); return s ? s.src : ""; };
-const V = "?v=wk3", libs = FILES.map(src).filter(Boolean), sig = libs.map(u => u.split("/").pop()).join(" ");
+const V = "?v=wk6", libs = FILES.map(src).filter(Boolean), sig = libs.map(u => u.split("/").pop()).join(" ");
 const kept = new Map(), u = f => new URL("assets/js/" + f, location.href).href; let dead = !window.Worker || libs.length < 5;
 /* two threads: pieces to show in one, the long sums (size ranges, assembly check) in the other, so a sum never holds up a piece */
 function lane(){
@@ -19,7 +19,7 @@ function lane(){
     try{ w = new Worker("assets/js/kd-work-bg.js" + V); }catch(e){ dead = true; return; }
     w.onerror = fail;
     w.onmessage = e => { const j = wait.get(e.data.id); wait.delete(e.data.id); run = null; if(j) e.data.err ? j.no(new Error(e.data.err)) : j.ok(e.data.r); next(); };
-    run = 1; wait.set(0, {ok(){}, no:fail}); w.postMessage({id:0, op:"init", libs:libs.concat(["kd-sheet.js?v=sh3", "kd-fit.js?v=ft7", "kd-limits.js" + V].map(u))}); };
+    run = 1; wait.set(0, {ok(){}, no:fail}); w.postMessage({id:0, op:"init", libs:libs.concat(["kd-sheet.js?v=sh3", "kd-fit.js?v=ft7", "kd-asm.js" + V, "kd-plan-wheels.js" + V, "kd-plan-kits.js" + V, "kd-plan.js" + V, "kd-limits.js" + V].map(u))}); };
   return {start, Q, add(j){ start(); if(!w) return j.no(new Error("page")); Q.push(j); next(); }};
 }
 const show = lane(), sums = lane();
@@ -35,7 +35,7 @@ try{ Object.keys(localStorage).filter(k => /^kd_lim_/.test(k) && k !== LS).forEa
 const table = fetch("assets/data/studio-limits.json" + V).then(r => r.ok ? r.json() : null).then(j => { if(j && j.v === sig) Object.assign(T, j.t); }).catch(() => 0);
 const unpack = (k, a) => a && {sk:a[0], lo:a[1], hi:a[2], one:a[3]};
 window.KDWork = {sig, table, ok:k => !dead && KIND.includes(k),
-  build:(kind, p, low) => ask({op:"build", kind, p}, low ? 0 : 3), fit:(kind, p) => ask({op:"fit", kind, p}, 1),
+  build:(kind, p, low) => ask({op:"build", kind, p}, low ? 0 : 3), fit:(kind, p) => ask({op:"fit", kind, p}, 1), guide:(kind, p) => ask({op:"guide", kind, p}, 4),
   known:key => unpack(key, T[key] || mine[key]),
   near:kind => { const k = Object.keys(T).find(x => x.startsWith(kind + "[")); return k ? unpack(k, T[k]) : null; },
   limits:(kind, p) => ask({op:"limits", kind, p}, 2).then(r => { if(r){ mine[KDLimits.key(kind, p)] = [r.sk, r.lo, r.hi, r.one]; const ks = Object.keys(mine); if(ks.length > 120) delete mine[ks[0]]; try{ localStorage.setItem(LS, JSON.stringify(mine)); }catch(e){} } return r; })};

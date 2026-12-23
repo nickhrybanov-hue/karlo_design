@@ -17,7 +17,7 @@ const TX = {
     many:"Тут много шипов сразу. Сначала наметь все, потом нажимай по чуть-чуть с каждого края.",
     layer:"Вставь зубочистки в маленькие дырочки. Надень {D} и плотно прижми к {G}. Лишние кончики отломи.",
     run:"Надевай {D} по порядку номеров, одну за другой.", shaft:"Просунь {D} {W} в отверстие, как на картинке.", disc:"Надень {D} {W} на вал.",
-    flip:"Переверни модель: эта деталь вставляется снизу.", bend:"Сначала чуть-чуть сдвинь деталь, потом заведи на место — смотри на картинку.",
+    flip:"Переверни модель: эта деталь вставляется снизу.", bend:"Сначала чуть-чуть сдвинь деталь, потом заведи на место — смотри на картинку.", rot:"Поверни модель, как на картинке.",
     turns:"Покрути: должно крутиться легко.", opens:"Открой и закрой: двигается?", slides:"Подвигай: ходит легко?",
     same:"Эти детали одинаковые.", pair:"По одной с каждой стороны.",
     ub:"Собираем отдельно на столе.", ux:"Сделай {N} одинаковых: из каждой группы бери по одной детали.", up:"Возьми готовый узел {Q}. Вставь его {W} в {G}. Нажми до упора.", ups:"Возьми готовые узлы {Q}. Вставь их {W}, как на картинке.",
@@ -35,7 +35,7 @@ const TX = {
     many:"Тут багато шипів одразу. Спочатку наміть усі, потім натискай потроху з кожного краю.",
     layer:"Встав зубочистки в маленькі дірочки. Надягни {D} і щільно притисни до {G}. Зайві кінчики відламай.",
     run:"Надягай {D} за порядком номерів, одну за одною.", shaft:"Просунь {D} {W} в отвір, як на малюнку.", disc:"Надягни {D} {W} на вал.",
-    flip:"Переверни модель: ця деталь вставляється знизу.", bend:"Спочатку трохи зсунь деталь, потім заведи на місце — дивись на малюнок.",
+    flip:"Переверни модель: ця деталь вставляється знизу.", bend:"Спочатку трохи зсунь деталь, потім заведи на місце — дивись на малюнок.", rot:"Поверни модель, як на малюнку.",
     turns:"Покрути: має крутитися легко.", opens:"Відкрий і закрий: рухається?", slides:"Посувай: ходить легко?",
     same:"Ці деталі однакові.", pair:"По одній з кожного боку.",
     ub:"Збираємо окремо на столі.", ux:"Зроби {N} однакових: з кожної групи бери по одній деталі.", up:"Візьми готовий вузол {Q}. Встав його {W} у {G}. Натисни до упору.", ups:"Візьми готові вузли {Q}. Встав їх {W}, як на малюнку.",
@@ -49,11 +49,11 @@ const TX = {
   en:{many1:"parts", many1g:"parts", oneg:"part", one:"part", many:"parts", g1:"part", gm:"parts", and:" and ",
     from:{up:"from above", down:"from below", side:"from the side"}, no1:"Let’s start!",
     base:"Take {D}. Lay it on the table like in the picture.",
-    put:"Take {D}. Push it {W} into {G}: tabs into slots. Press all the way.", lay:"Take {D}. Put it in place {W}, like in the picture.",
+    put:"Take {D}. Push {E} {W} into {G}: tabs into slots. Press all the way.", lay:"Take {D}. Put {E} in place {W}, like in the picture.",
     many:"Many tabs at once here. Line them all up first, then press a little at a time along every edge.",
     layer:"Put toothpicks into the small holes. Slide {D} on and press tight to {G}. Snap off the extra tips.",
     run:"Slide on {D} in the order of the numbers, one after another.", shaft:"Push {D} {W} through the hole, like in the picture.", disc:"Slide {D} {W} onto the shaft.",
-    flip:"Turn the model over: this part goes in from below.", bend:"Shift the part a little first, then guide it into place — look at the picture.",
+    flip:"Turn the model over: this part goes in from below.", bend:"Shift the part a little first, then guide it into place — look at the picture.", rot:"Turn the model around like in the picture.",
     turns:"Spin it: it should turn easily.", opens:"Open and close it: does it move?", slides:"Move it: does it slide easily?",
     same:"These parts are the same.", pair:"One on each side.",
     ub:"Build this separately on the table.", ux:"Make {N} the same: take one part from every group.", up:"Take the finished unit {Q}. Push it {W} into {G}. Press all the way.", ups:"Take the finished units {Q}. Put them in {W}, like in the picture.",
@@ -71,7 +71,7 @@ const TX = {
     many:"Tässä on monta tappia yhtä aikaa. Kohdista ensin kaikki ja paina sitten vähän kerrallaan joka reunasta.",
     layer:"Laita hammastikut pieniin reikiin. Pujota {D} ja paina tiukasti kiinni ({G}). Katkaise ylimääräiset päät.",
     run:"Pujota {D} numerojärjestyksessä yksi kerrallaan.", shaft:"Työnnä {D} {W} reiän läpi kuten kuvassa.", disc:"Pujota {D} {W} akselille.",
-    flip:"Käännä malli ylösalaisin: tämä osa tulee alhaalta.", bend:"Siirrä osaa ensin vähän ja ohjaa se sitten paikalleen — katso kuvaa.",
+    flip:"Käännä malli ylösalaisin: tämä osa tulee alhaalta.", bend:"Siirrä osaa ensin vähän ja ohjaa se sitten paikalleen — katso kuvaa.", rot:"Käännä malli kuten kuvassa.",
     turns:"Pyöritä: sen pitäisi pyöriä kevyesti.", opens:"Avaa ja sulje: liikkuuko?", slides:"Liikuta: liukuuko kevyesti?",
     same:"Nämä osat ovat samanlaisia.", pair:"Yksi kummallekin puolelle.",
     ub:"Kokoa tämä erikseen pöydällä.", ux:"Tee {N} samanlaista: ota jokaisesta ryhmästä yksi osa.", up:"Ota valmis osakokonaisuus {Q}. Työnnä se {W} paikalleen ({G}). Paina pohjaan asti.", ups:"Ota valmiit osakokonaisuudet {Q}. Laita ne paikalleen {W} kuten kuvassa.",
@@ -221,6 +221,8 @@ function build(model){
       const to = near(S, rest), p = P[first], spin = p.move && (mv[p.move] || {}).spin, dir = w[first];
       const layer = built.length && tooth(p) && (p.dowel || to.some(j => tooth(P[j]) && Math.abs(dot(W.Q[j].ax[2], W.Q[first].ax[2])) > .99)) && (!dir || Math.abs(dot(dir, W.Q[first].ax[2])) > .99 || p.dowel);
       const ax = spin && dir && Math.abs(dot(dir, W.Q[first].ax[2])) > .99, kind = !built.length ? "base" : run.includes(stage) && S.length > 2 ? "run" : layer ? "layer" : spin && dir && strip(first, dir) ? "shaft" : ax && (p.holes || []).length && rest.some(j => P[j].move === p.move && strip(j, dir)) ? "disc" : to.length ? "put" : "lay";
+      /* on toothpicks: straight along them, from the side away from the plate it lies on */
+      if(kind === "layer") grp.forEach(x => { const i = x.ids[0], n = W.Q[i].ax[2], j = [...W.touch[i]].find(j => built.includes(j) && Math.abs(dot(W.Q[j].ax[2], n)) > .99); if(j === undefined || via[i]) return; const c = q => [0, 1, 2].map(k => (W.box[q].lo[k] + W.box[q].hi[k]) / 2), a = c(i), b = c(j), g = dot([a[0] - b[0], a[1] - b[1], a[2] - b[2]], n) < 0 ? -1 : 1, k = x.out.find(k => dot(W.dirs[k], n) * g > .99); if(k !== undefined) w[i] = W.dirs[k]; });
       steps.push({kind, parts:map ? S.flatMap(all) : S, look:S, show:rest, frame, way:w, via, node, times, to:(layer && p.dowel ? P.map((q, j) => j).filter(j => q0(P[j].name) === p.dowel || P[j].name === p.dowel).concat(to) : to).slice(0, 2), stage, many:to.length > 4 || (to.length > 3 && A[first] > .15 * Amax), twins:S.length > 1 ? (new Set(S.map(i => shape(P[i]))).size === 1 ? "same" : "") : "", pair:S.length === 2 && w[S[0]] && w[S[1]] && dot(w[S[0]], w[S[1]]) < -.9, lock:grp.some(x => x.lock)});
       built.push(...S);
     }
@@ -239,17 +241,21 @@ function plan(model, lang){
     return out.length > 1 ? out.slice(0, -1).join(", ") + L.and + out[out.length - 1] : out[0] || "";
   };
   const D = ids => (ids.length > 1 ? L.many1 : L.one) + " " + list(ids), G = ids => (ids.length > 1 ? L.many1g : L.oneg) + " " + list(ids), from = d => L.from[!d || d[1] > .7 ? "up" : d[1] < -.7 ? "down" : "side"];
-  let said = "";
+  let said = "", yaw = 0;
+  /* the side of the model we look at: it stays as it is until a part comes from behind; from below the model is laid on its head */
+  const YAW = .62, sees = (y, d) => d[0] * Math.sin(YAW + y) + d[2] * Math.cos(YAW + y);
+  B.steps.forEach((s, k) => { const d = s.kind === "base" ? null : s.look.map(i => s.way[i]).find(v => v && Math.abs(v[1]) < .7), p = B.steps[k - 1]; if(!p || p.node !== s.node) yaw = 0; const was = yaw; s.flip = s.kind !== "base" && s.look.every(i => s.way[i] && s.way[i][1] < -.7);
+    if(d && sees(yaw, d) < -.3 && !s.pair) yaw = [0, Math.PI / 2, -Math.PI / 2, Math.PI].reduce((a, y) => sees(y, d) > sees(a, d) + .01 ? y : a, 0); s.turn = yaw; s.turned = was !== yaw && !!p && p.node === s.node; });
   const steps = B.steps.map((s, k) => {
     const d = s.way[s.look[0]], nd = B.nodes[s.node - 1], fresh = s.node && (k === 0 || B.steps[k - 1].node !== s.node) && s.kind === "base", tx = [];
     const st = s.kind === "unit" ? B.nodes[s.of - 1].st : s.stage, say = st && B.say[st];
     if(fresh){ tx.push(L.ub); if(s.times > 1) tx.push(L.ux.replace("{N}", s.times)); }
     if(say && s.kind !== "unit" && said !== st + s.node) tx.push(say[lang] || say.en); said = st + s.node;
-    if(d && d[1] < -.7 && s.kind !== "base") tx.push(L.flip);
+    if(s.flip) tx.push(L.flip); else if(s.turned) tx.push(L.rot);
     const g = s.to.length ? s.to : s.show.slice(0, 1), W = s.kind === "base" ? "" : from(d);
-    tx.push((s.kind === "unit" ? (s.n > 1 ? L.ups : L.up).replace("{Q}", s.of + (s.n > 1 ? " (" + L.x.replace("{N}", s.n) + ")" : "")) : L[s.kind]).replace("{D}", D(s.parts)).replace("{W}", W).replace("{G}", G(g)));
+    tx.push((s.kind === "unit" ? (s.n > 1 ? L.ups : L.up).replace("{Q}", s.of + (s.n > 1 ? " (" + L.x.replace("{N}", s.n) + ")" : "")) : L[s.kind]).replace("{D}", D(s.parts)).replace("{E}", s.parts.length > 1 ? "them" : "it").replace("{W}", W).replace("{G}", G(g)));
     if(s.kind !== "unit" && s.parts.length > 1 && s.times < 2){ if(s.pair) tx.push(L.pair); else if(s.twins === "same") tx.push(L.same); }
-    if(s.via && Object.keys(s.via).length) tx.push(L.bend); if(s.many && s.kind !== "run") tx.push(L.many); if(s.test) tx.push(L[s.test]);
+    if(s.via && Object.keys(s.via).length) tx.push(L.bend); if(s.many && s.kind !== "run" && s.kind !== "disc" && s.kind !== "shaft") tx.push(L.many); if(s.test) tx.push(L[s.test]);
     const say2 = nd && nd.st && B.say[nd.st], name = s.node ? L.node.replace("{q}", s.node) + (nd.times > 1 ? " · " + L.x.replace("{N}", nd.times) : "") : B.nodes.length ? L.body : "";
     return Object.assign({}, s, {unit:s.node ? "u" + s.node : "", title:name, sub:say2 ? (say2[lang] || say2.en).split(":")[0].split(".")[0] : "", text:tx.join(" ")});
   });
@@ -257,5 +263,5 @@ function plan(model, lang){
   steps.push({kind:"done", parts:[], look:[], put:[], to:[], show:P.map((p, i) => i), frame:P.map((p, i) => i), way:{}, node:0, title:"", text:L.done});
   return {steps, no, nodes:B.nodes, tx:L};
 }
-window.KDPlan = {plan, build, TX, wbox};
+window.KDPlan = {plan, build, ready:m => kept.has(m), prime:(m, b) => { if(!kept.has(m)) kept.set(m, b); }, TX, wbox};
 })();
