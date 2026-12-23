@@ -507,7 +507,25 @@ $$("[data-book]").forEach(b => b.addEventListener("click", e => {
 const REQ_ENDPOINT = "https://script.google.com/macros/s/AKfycbxRxy6rg3FuSNiE-lkOuybJczjOaHNdUdxenjx7NTnuYr3cEXYwpQUIsiIVgT-pBc8/exec";
 const REQ_MAX = 10 * 1024 * 1024;
 const REQ_EXT = ["dxf", "svg", "pdf", "png", "jpg", "jpeg"];
-let rq = null, rqFrom = null;
+/* ---------- which piece is it about? (owner: «чтобы вместе с заказом была фотография или номер, или ссылка») ----------
+   kd-catalog.js calls KDItem.set(piece) when a visitor opens a piece; it is kept for this tab only. The order window shows it as a card the
+   visitor can take off; number, name, link and photo go to the master with the request, and into the text of every WhatsApp link of the page. */
+const IT_T = {ru:{sel:"Вы выбрали", last:"Вы смотрели", del:"Убрать изделие из заявки", wa:"Здравствуйте! Меня интересует изделие"}, uk:{sel:"Ви обрали", last:"Ви дивилися", del:"Прибрати виріб із заявки", wa:"Вітаю! Мене цікавить виріб"},
+  fi:{sel:"Valitsit", last:"Katsoit", del:"Poista tuote pyynnöstä", wa:"Hei! Olen kiinnostunut tuotteesta"}, en:{sel:"You picked", last:"You looked at", del:"Remove the piece from the request", wa:"Hello! I am interested in the piece"}};
+const itT = k => (IT_T[KD.lang] || IT_T.en)[k];
+const KDItem = window.KDItem = {
+  set(it){ try{ sessionStorage.setItem("kd_item", JSON.stringify(it)); }catch(e){} },
+  get(){ try{ const it = JSON.parse(sessionStorage.getItem("kd_item") || "null"); return it && it.no && it.name ? it : null; }catch(e){ return null; } },
+  no:it => "№ " + String(it.no).padStart(3, "0"), name:it => it.name[KD.lang] || it.name.en || it.name.ru,
+  link:it => "https://karloworld.com/p/" + String(it.no).padStart(3, "0") + ".html", photo:it => "p/" + String(it.no).padStart(3, "0") + ".jpg",
+  wa:it => "https://wa.me/" + PHONE + "?text=" + encodeURIComponent(itT("wa") + " " + KDItem.no(it) + " «" + KDItem.name(it).replace(/[«»]/g, "") + "»\n" + KDItem.link(it))
+};
+/* a plain WhatsApp link (header, contacts) after looking at a piece: the message already names it, the visitor can change the text */
+document.addEventListener("click", e => {
+  const a = e.target.closest && e.target.closest('a[href*="wa.me/' + PHONE + '"]'), it = a && KDItem.get(); if(!it) return;
+  if(!a.dataset.item && /\?text=/.test(a.href)) return; a.dataset.item = it.no; a.href = KDItem.wa(it);
+}, true);
+let rq = null, rqFrom = null, rqItem = null, rqSvc = "";
 function rqBuild(){
   rq = document.createElement("div");
   rq.className = "rq"; rq.id = "rq"; rq.hidden = true;
@@ -518,6 +536,7 @@ function rqBuild(){
     <form class="rq-form" novalidate>
       <div class="kick" data-i18n="rq_k"></div>
       <h3 class="h3" id="rqT" data-i18n="rq_t"></h3>
+      <div class="rq-item" hidden></div>
       <div class="rq-modes" role="radiogroup">
         <label class="rq-mode"><input type="radio" name="mode" value="quick" checked><span><b data-i18n="rq_q"></b><small data-i18n="rq_qd"></small></span></label>
         <label class="rq-mode"><input type="radio" name="mode" value="detail"><span><b data-i18n="rq_d"></b><small data-i18n="rq_dd"></small></span></label>
@@ -571,7 +590,7 @@ function rqBuild(){
     }
   });
   setMode();
-  rq.addEventListener("click", e => { if(e.target.closest("[data-rq-close]")) rqClose(); });
+  rq.addEventListener("click", e => { if(e.target.closest("[data-rq-close]")) rqClose(); if(e.target.closest(".rq-ix")){ rqItem = null; rqItemDraw(); $("input[name=name]", rq).focus(); } });
   rq.addEventListener("keydown", e => {
     if(e.key === "Escape") rqClose();
     if(e.key === "Tab"){                                  /* keep focus inside the window */
@@ -584,6 +603,7 @@ function rqBuild(){
   const v = n => (f.elements[n].value || "").trim();
   const waText = () => {
     const lines = [KD.t("rq_wa_msg"), KD.t("rq_name") + ": " + v("name"), KD.t("rq_phone") + ": " + v("phone")];
+    if(rqItem) lines.splice(1, 0, KDItem.no(rqItem) + " · " + KDItem.name(rqItem), KDItem.link(rqItem));
     if(mode() === "detail"){
       if(v("email")) lines.push("E-mail: " + v("email"));
       if(v("desc")) lines.push(KD.t("rq_desc") + ": " + v("desc"));
@@ -601,7 +621,7 @@ function rqBuild(){
     if(v("phone").replace(/\D/g, "").length < 6){ err.textContent = KD.t("rq_err_req"); f.elements.phone.focus(); return; }
     const det = mode() === "detail";
     if(det && v("email") && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v("email"))){ err.textContent = KD.t("rq_err_email"); f.elements.email.focus(); return; }
-    if(det && !v("desc") && !(f.elements.hasfile.checked && f.elements.file.files[0])){ err.textContent = KD.t("rq_err_desc"); f.elements.desc.focus(); return; }
+    if(det && !rqItem && !v("desc") && !(f.elements.hasfile.checked && f.elements.file.files[0])){ err.textContent = KD.t("rq_err_desc"); f.elements.desc.focus(); return; }
     if(!f.elements.consent.checked){ err.textContent = KD.t("rq_err_consent"); return; }
     if(v("website")){ rqDone(""); return; }
     const payload = {kind:"request", mode:mode(), name:v("name"), phone:v("phone"), lang:KD.lang, page:location.href,
@@ -614,6 +634,15 @@ function rqBuild(){
         payload.file_name = fl.name;
       } else if(fl) payload.file_note = "too big: " + fl.name + " (" + (fl.size / 1048576).toFixed(1) + " MB)";
     }
+    /* the script puts the description and the file into the master's letter only for a detailed request: a quick one about a piece goes the same way */
+    if(rqItem || rqSvc){
+      const it = rqItem, about = it ? ["Изделие: " + KDItem.no(it) + " · " + it.name.ru, "Открыть на сайте: " + KDItem.link(it)].concat(it.pic ? ["Фото: https://karloworld.com/" + KDItem.photo(it)] : []) : ["Изделие: " + rqSvc];
+      if(!det) about.push("Быстрая связь: просит перезвонить.");
+      payload.mode = "detail"; payload.desc = about.join("\n") + (det && v("desc") ? "\n\n" + v("desc") : "");
+      if(it){ payload.source = KDItem.no(it) + " · " + it.name.ru; payload.item = it.no;
+        if(it.pic && !payload.file) try{ const b = await (await fetch(KDItem.photo(it))).blob(); if(/^image\/jpeg/.test(b.type)){
+          payload.file = await new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = no; r.readAsDataURL(b); }); payload.file_name = "izdelie-" + String(it.no).padStart(3, "0") + ".jpg"; } }catch(ex){} }
+    }
     const btn = $("button[type=submit]", f), lbl = $("span", btn);
     btn.disabled = true; lbl.textContent = KD.t("rq_sending");
     try{
@@ -625,8 +654,12 @@ function rqBuild(){
     finally{ btn.disabled = false; lbl.textContent = KD.t("rq_send"); }
   });
 }
+function rqItemDraw(){
+  const b = $(".rq-item", rq), it = rqItem; b.hidden = !it; if(!it){ b.innerHTML = ""; return; }
+  b.innerHTML = (it.pic ? `<img src="${esc(it.pic)}" alt="">` : "") + `<span><small>${esc(itT(it.sure ? "sel" : "last"))}</small><b>${esc(KDItem.name(it))}</b><i>${esc(KDItem.no(it))}</i></span><button type="button" class="rq-ix" aria-label="${esc(itT("del"))}">×</button>`;
+}
 function rqI18n(){
-  if(!rq) return;
+  if(!rq) return; rqItemDraw();
   $$("[data-i18n]", rq).forEach(el => { const t = KD.t(el.dataset.i18n); if(t !== undefined && !(el.classList.contains("rq-fname") && $("input[type=file]", rq).files[0])) el.textContent = t; });
   $$("[data-i18n-attr]", rq).forEach(el => el.dataset.i18nAttr.split(";").forEach(p => { const [a, k] = p.split(":"); const t = KD.t(k); if(t !== undefined) el.setAttribute(a, t); }));
 }
@@ -635,12 +668,13 @@ function rqDone(num){
   $(".rq-num", rq).textContent = num; $(".rq-numrow", rq).hidden = !num;
   $(".rq-done .btn", rq).focus();
 }
-function rqOpen(from, note){
-  if(!rq) rqBuild();
+function rqOpen(from, note, item, svc){
+  rqItem = item || null; rqSvc = item ? "" : svc || ""; if(!rq) rqBuild();
   rqFrom = from; rqBack = document.activeElement;
   if(!$(".rq-done", rq).hidden){ $(".rq-form", rq).reset(); $(".rq-form", rq).hidden = false; $(".rq-done", rq).hidden = true;
     $(".rq-file", rq).hidden = true; rq.classList.remove("detail"); $(".rq-more", rq).inert = true; rqI18n(); }
-  if(note){ const d = $("textarea[name=desc]", rq); if(d && !d.value) d.value = note; }
+  rqItemDraw();
+  if(note && !item){ const d = $("textarea[name=desc]", rq); if(d && !d.value) d.value = note; }
   rq.hidden = false; document.body.classList.add("locked");
   requestAnimationFrame(() => rq.classList.add("on"));
   setTimeout(() => $("input[name=name]", rq).focus({preventScroll: true}), 250);
@@ -656,7 +690,8 @@ function rqClose(){
 let rqBack = null;
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-order]"); if(!b) return;
-  e.preventDefault(); e.stopPropagation(); rqOpen(b.dataset.order + (b.dataset.svc ? " · " + b.dataset.svc : ""), b.dataset.svcl);
+  e.preventDefault(); e.stopPropagation(); const it = b.dataset.svc && !b.dataset.item ? null : KDItem.get();   /* an idea from the search is not the piece seen before */
+  rqOpen(b.dataset.order + (b.dataset.svc ? " · " + b.dataset.svc : ""), b.dataset.svcl, it && Object.assign(it, {sure:!!b.dataset.item}), b.dataset.svc);
 }, true);
 KD.onLang(rqI18n);
 

@@ -755,6 +755,10 @@ fieldset[hidden],.note[hidden]{display:none}
 .rq-x{position:absolute;top:16px;right:16px;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:none;color:var(--ww);display:grid;place-items:center;cursor:pointer}
 .rq-x svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.5}
 .rq-x:hover{border-color:var(--gold);color:var(--gold)}
+.rq-item{display:grid;grid-template-columns:auto minmax(0,1fr) 44px;gap:14px;align-items:center;margin-bottom:18px;padding:10px 6px 10px 10px;border:1px solid var(--gold);border-radius:14px;background:rgba(217,164,65,.07)}
+.rq-item[hidden]{display:none}.rq-item img{width:64px;height:80px;object-fit:cover;border-radius:8px;display:block}
+.rq-item span{display:grid;gap:4px;grid-column:2}.rq-item small{font-size:12.5px;color:var(--mut)}.rq-item b{font:600 17px/1.25 var(--fb);color:var(--ww)}.rq-item i{font:600 14px/1 var(--fb);color:var(--gold)}
+.rq-ix{width:44px;height:44px;border:0;background:none;color:var(--mut);font-size:26px;line-height:1;cursor:pointer}.rq-ix:hover{color:var(--gold)}
 .rq-modes{display:grid;gap:12px;margin-bottom:8px}
 @media(min-width:560px){.rq-modes{grid-template-columns:1fr 1fr}}
 .rq-mode{position:relative;cursor:pointer}

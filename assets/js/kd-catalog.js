@@ -55,6 +55,7 @@ function parts(t){
   return {main:main.trim(), use:use.replace(/\.$/, ""), pers:pers.replace(/\.$/, "")};
 }
 const short = t => { const m = parts(t).main; const s = m.match(/^.{20,170}?[.!?](?=\s|$)/); return s ? s[0] : m.length > 170 ? m.slice(0, 165).replace(/\s+\S*$/, "") + "…" : m; };
+const num = it => it.no ? "№ " + String(it.no).padStart(3, "0") : "";   /* the piece's own number (tools/catalog/numbers.py), never changes */
 const pic = (id, big) => `assets/img/catalog/${id}${big ? "" : "-s"}.webp`;
 const PREVIEW = 6;       // cards of each group in the «All» feed
 
@@ -62,7 +63,7 @@ let data = {groups:[], items:[]}, grp = "all", sub = "", q = "", cur = null, sho
 const byId = id => data.items.find(x => x.id === id);
 const grpOf = id => data.groups.find(g => g.id === id);
 const norm = s => String(s || "").toLowerCase().replace(/ё/g, "е");
-const hay = it => norm([it.name.ru, it.name.en, it.name.fi, it.name.uk, tx(it.text)].join(" "));
+const hay = it => norm([it.name.ru, it.name.en, it.name.fi, it.name.uk, tx(it.text), it.no ? "№" + it.no + " " + String(it.no).padStart(3, "0") : ""].join(" "));
 const hit = it => { if(!q) return true; const h = hay(it); return norm(q).split(/\s+/).filter(Boolean).every(w => h.includes(w)); };
 const shown = () => data.items.filter(it => (grp === "all" || it.group === grp) && (!sub || it.sub === sub) && hit(it));
 
@@ -71,7 +72,7 @@ function card(it, i){
     <span class="cg-tx"><b>${esc(tx(it.name))}</b><small>${esc(short(tx(it.text)))}</small><span class="cg-tag">${esc(u("soon"))}</span></span></button>`;
   return `<button type="button" class="cg-card" data-p="${esc(it.id)}" style="--d:${(i % 2) * 60}ms">
     <span class="cg-ph"><img src="${pic(it.id)}" width="400" height="${Math.round(400 * (it.h || 5) / (it.w || 4))}" loading="lazy" decoding="async" alt="${esc(tx(it.name))}">${it.pics ? `<em class="cg-np">${it.pics.length + 1} ${esc(u("photo").toLowerCase())}</em>` : ""}</span>
-    <span class="cg-tx"><b>${esc(tx(it.name))}</b><small>${esc(short(tx(it.text)))}</small><span class="cg-more">${esc(u("more"))}<span aria-hidden="true">→</span></span></span></button>`;
+    <span class="cg-tx"><b>${esc(tx(it.name))}</b><small>${esc(short(tx(it.text)))}</small><span class="cg-more">${esc(u("more"))}<span aria-hidden="true">→</span></span>${it.no ? `<em class="cg-n">${num(it)}</em>` : ""}</span></button>`;
 }
 const cards = its => { const a = its.filter(x => !x.soon), b = its.filter(x => x.soon);
   return (a.length ? `<div class="cg-grid">${a.map(card).join("")}</div>` : "") + (b.length ? `<div class="cg-soon"><h5>${esc(u("soonh"))}</h5><div class="cg-sg">${b.map(card).join("")}</div></div>` : ""); };
@@ -150,14 +151,15 @@ function open(id, quiet){
     dlg.addEventListener("cancel", e => { e.preventDefault(); close(); }); }
   if(cur !== id) shot = 0;
   cur = id;
+  if(window.KDItem && it.no && it.kind === "product") KDItem.set({no:it.no, id:it.id, name:it.name, pic:it.soon ? "" : pic(it.id)});
   const p = parts(tx(it.text)), g = grpOf(it.group), s = g && g.subs && g.subs.find(x => x.id === it.sub), name = tx(it.name);
   const act = it.kind === "studio" ? `<a class="btn pri" href="studio.html"><span>${esc(u("studio"))}</span><span class="ar"></span></a>`
     : it.kind === "scene" ? `<a class="btn pri" href="workshop.html"><span>${esc(u("ws"))}</span><span class="ar"></span></a>`
-    : `<a class="btn pri" href="#join" data-order="production" data-svc="${esc(it.name.ru)}" data-svcl="${esc(name)}"><span>${esc(u(it.soon ? "ask" : "order"))}</span><span class="ar"></span></a>`;
+    : `<a class="btn pri" href="#join" data-order="production" data-item="${it.no || ""}" data-svc="${esc(it.name.ru)}" data-svcl="${esc(name)}"><span>${esc(u(it.soon ? "ask" : "order"))}</span><span class="ar"></span></a>${window.KDItem && it.no ? `<a class="btn" href="${esc(KDItem.wa(it))}" data-item="${it.no}" target="_blank" rel="noopener"><span>WhatsApp</span></a>` : ""}`;
   const sim = similar(it);
   dlg.innerHTML = `<div class="cg-in" role="document"><button type="button" class="cg-x" aria-label="${esc(u("close"))}">×</button>
     <article class="cg-full">${gallery(it, name)}
-      <div class="cg-info"><span class="cg-gl">${esc(g ? tx(g.name) : "")}${s ? " · " + esc(tx(s.name)) : ""}</span><h3 id="cgT">${esc(name)}</h3><p class="cg-main">${esc(p.main)}</p>
+      <div class="cg-info"><span class="cg-gl">${esc(g ? tx(g.name) : "")}${s ? " · " + esc(tx(s.name)) : ""}</span>${it.no ? `<span class="cg-no">${num(it)}</span>` : ""}<h3 id="cgT">${esc(name)}</h3><p class="cg-main">${esc(p.main)}</p>
         ${it.soon ? `<p class="cg-cls">${esc(u("soonl"))}</p>` : ""}
         ${p.use ? `<p class="cg-row"><b>${esc(u("use"))}</b><span>${esc(p.use)}</span></p>` : ""}
         ${p.pers ? `<p class="cg-row"><b>${esc(u("pers"))}</b><span>${esc(p.pers)}</span></p>` : ""}
@@ -188,7 +190,7 @@ let qt = 0;
 root.addEventListener("input", e => { if(!e.target.closest(".cg-q")) return; clearTimeout(qt);
   qt = setTimeout(() => { q = e.target.value.trim(); if(q){ grp = "all"; sub = ""; } chips(); feed(); }, 180); });
 root.addEventListener("keydown", e => { if(e.target.closest(".cg-q") && e.key === "Enter") e.target.blur(); });
-fetch("assets/data/catalog.json?v=c2").then(r => r.json()).then(j => {
+fetch("assets/data/catalog.json?v=c3").then(r => r.json()).then(j => {
   data = j; draw();
   const m = /^#p=(.+)$/.exec(location.hash); if(m) open(decodeURIComponent(m[1]), true);
 }).catch(() => { $(".cg-feed", root).innerHTML = ""; });

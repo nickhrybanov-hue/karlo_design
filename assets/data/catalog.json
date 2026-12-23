@@ -280,7 +280,8 @@
    },
    "sub": "decor",
    "w": 640,
-   "h": 480
+   "h": 480,
+   "no": 1
   },
   {
    "id": "k-1-02",
@@ -305,7 +306,8 @@
    },
    "sub": "decor",
    "w": 512,
-   "h": 640
+   "h": 640,
+   "no": 2
   },
   {
    "id": "k-1-03",
@@ -330,7 +332,8 @@
    },
    "sub": "decor",
    "w": 512,
-   "h": 640
+   "h": 640,
+   "no": 3
   },
   {
    "id": "k-1-04",
@@ -355,7 +358,8 @@
    },
    "sub": "decor",
    "w": 512,
-   "h": 640
+   "h": 640,
+   "no": 4
   },
   {
    "id": "k-1-05",
@@ -380,7 +384,8 @@
    },
    "sub": "decor",
    "w": 512,
-   "h": 640
+   "h": 640,
+   "no": 5
   },
   {
    "id": "k-1-06",
@@ -405,7 +410,8 @@
    },
    "sub": "decor",
    "w": 512,
-   "h": 640
+   "h": 640,
+   "no": 6
   },
   {
    "id": "k-1-08",
@@ -431,7 +437,8 @@
    },
    "sub": "decor",
    "w": 512,
-   "h": 640
+   "h": 640,
+   "no": 7
   },
   {
    "id": "k-1-09",
@@ -456,7 +463,8 @@
    },
    "sub": "decor",
    "w": 512,
-   "h": 640
+   "h": 640,
+   "no": 8
   },
   {
    "id": "k-1-10",
@@ -481,7 +489,8 @@
    },
    "sub": "decor",
    "w": 512,
-   "h": 640
+   "h": 640,
+   "no": 9
   },
   {
    "id": "k-1-12",
@@ -506,7 +515,8 @@
    },
    "sub": "decor",
    "w": 512,
-   "h": 640
+   "h": 640,
+   "no": 10
   },
   {
    "id": "k-1-13",
@@ -531,7 +541,8 @@
    },
    "sub": "decor",
    "w": 512,
-   "h": 640
+   "h": 640,
+   "no": 11
   },
   {
    "id": "2026-12-14-b",
@@ -560,7 +571,8 @@
     "size": "220×140",
     "parts": 12,
     "cls": 1
-   }
+   },
+   "no": 12
   },
   {
    "id": "k-2-01",
@@ -586,7 +598,8 @@
    },
    "sub": "light",
    "w": 512,
-   "h": 640
+   "h": 640,
+   "no": 13
   },
   {
    "id": "k-2-03",
@@ -612,7 +625,8 @@
    },
    "sub": "light",
    "w": 512,
-   "h": 640
+   "h": 640,
+   "no": 14
   },
   {
    "id": "k-2-04",
@@ -638,7 +652,8 @@
    },
    "sub": "light",
    "w": 512,
-   "h": 640
+   "h": 640,
+   "no": 15
   },
   {
    "id": "k-2-05",
@@ -663,7 +678,8 @@
    },
    "sub": "light",
    "w": 512,
-   "h": 640
+   "h": 640,
+   "no": 16
   },
   {
    "id": "k-2-06",
@@ -688,7 +704,8 @@
    },
    "sub": "light",
    "w": 512,
-   "h": 640
+   "h": 640,
+   "no": 17
   },
   {
    "id": "k-2-07",
@@ -714,7 +731,8 @@
    },
    "sub": "light",
    "w": 512,
-   "h": 640
+   "h": 640,
+   "no": 18
   },
   {
    "id": "k-2-08",
@@ -740,7 +758,8 @@
    },
    "sub": "light",
    "w": 512,
-   "h": 640
+   "h": 640,
+   "no": 19
   },
   {
    "id": "k-2-10",
@@ -765,7 +784,8 @@
    },
    "sub": "light",
    "w": 512,
-   "h": 640
+   "h": 640,
+   "no": 20
   },
   {
    "id": "k-2-11",
@@ -791,7 +811,8 @@
    },
    "sub": "light",
    "w": 512,
-   "h": 640
+   "h": 640,
+   "no": 21
   },
   {
    "id": "k-2-12",
@@ -817,7 +838,8 @@
    },
    "sub": "light",
    "w": 512,
-   "h": 640
+   "h": 640,
+   "no": 22
   },
   {
    "id": "k-2-13",
@@ -843,7 +865,8 @@
    },
    "sub": "light",
    "w": 512,
-   "h": 640
+   "h": 640,
+   "no": 23
   },
   {
    "id": "k-2-14",
@@ -868,7 +891,8 @@
    },
    "sub": "light",
    "w": 512,
-   "h": 640
+   "h": 640,
+   "no": 24
   },
   {
    "id": "k-2-15",
@@ -893,7 +917,8 @@
    },
    "sub": "light",
    "w": 512,
-   "h": 640
+   "h": 640,
+   "no": 25
   },
   {
    "id": "2026-12-17-home-3",
@@ -922,7 +947,8 @@
     "size": "180×120",
     "parts": 6,
     "cls": 1
-   }
+   },
+   "no": 26
   },
   {
    "id": "2026-12-20-home-1",
@@ -943,7 +969,8 @@
     "fi": "Iso puinen lelulaatikko tasaisella kannella ja nimikaiverruksella Milo — lelut, palikat ja pehmokaverit aina omalla paikallaan.",
     "uk": "Велика дерев'яна скриня для іграшок з пласкою кришкою і лазерним гравіюванням імені Milo — іграшки, кубики й м'які друзі завжди на своєму місці. Для чого: дитяча кімната, ігрова зона. Персоналізація: ім'я дитини, дата народження або улюблений малюнок на кришці."
    },
-   "sub": "store"
+   "sub": "store",
+   "no": 27
   },
   {
    "id": "2026-12-20-home-2",
@@ -972,7 +999,8 @@
     "size": "240×160",
     "parts": 8,
     "cls": 1
-   }
+   },
+   "no": 28
   },
   {
    "id": "2026-12-20-home-3",
@@ -993,7 +1021,8 @@
     "fi": "Puinen asiakirjalaatikko tasaisella kannella, kaiverrus «Asiakirjat» — tärkeät paperit, kansiot ja sopimukset yhdessä paikassa ja käden ulottuvilla.",
     "uk": "Дерев'яна скринька для документів з пласкою кришкою, гравіювання «Asiakirjat» — важливі папери, теки й договори в одному місці й під рукою. Для чого: домашній кабінет, полиця, шафа. Персоналізація: підпис на кришці, наприклад «Документи», «Рахунки» або прізвище родини."
    },
-   "sub": "store"
+   "sub": "store",
+   "no": 29
   },
   {
    "id": "2026-12-20-home-5",
@@ -1014,7 +1043,8 @@
     "fi": "Puinen työkalulaatikko kantokahvalla ja lokeroilla — vasara, ruuvimeisselit ja ruuvit aina yhdessä, eivät pitkin taloa.",
     "uk": "Дерев'яний ящик для інструментів з ручкою і відділеннями — молоток, викрутки й шурупи завжди разом, а не по всьому дому. Для чого: домашня майстерня, гараж, балкон. Персоналізація: ім'я власника, гравіювання інструментів або підписи відділень."
    },
-   "sub": "store"
+   "sub": "store",
+   "no": 30
   },
   {
    "id": "2026-12-13-b",
@@ -1043,7 +1073,8 @@
     "size": "280×180",
     "parts": 11,
     "cls": 1
-   }
+   },
+   "no": 31
   },
   {
    "id": "k-1-07",
@@ -1072,7 +1103,8 @@
    "h": 640,
    "pics": [
     "k-5-03"
-   ]
+   ],
+   "no": 32
   },
   {
    "id": "k-1-15",
@@ -1098,7 +1130,8 @@
    },
    "sub": "store",
    "w": 512,
-   "h": 640
+   "h": 640,
+   "no": 33
   },
   {
    "id": "k-5-07",
@@ -1123,7 +1156,8 @@
    },
    "sub": "store",
    "w": 512,
-   "h": 640
+   "h": 640,
+   "no": 34
   },
   {
    "id": "k-5-11",
@@ -1148,7 +1182,8 @@
    },
    "sub": "store",
    "w": 512,
-   "h": 640
+   "h": 640,
+   "no": 35
   },
   {
    "id": "k-5-12",
@@ -1174,7 +1209,8 @@
    },
    "sub": "store",
    "w": 512,
-   "h": 640
+   "h": 640,
+   "no": 36
   },
   {
    "id": "k-5-14",
@@ -1200,7 +1236,8 @@
    },
    "sub": "store",
    "w": 512,
-   "h": 640
+   "h": 640,
+   "no": 37
   },
   {
    "id": "k-5-16",
@@ -1226,7 +1263,8 @@
    },
    "sub": "store",
    "w": 512,
-   "h": 640
+   "h": 640,
+   "no": 38
   },
   {
    "id": "k-5-17",
@@ -1252,7 +1290,8 @@
    },
    "sub": "store",
    "w": 512,
-   "h": 640
+   "h": 640,
+   "no": 39
   },
   {
    "id": "2026-12-17-home-1",
@@ -1281,7 +1320,8 @@
     "size": "250×180",
     "parts": 9,
     "cls": 1
-   }
+   },
+   "no": 40
   },
   {
    "id": "2026-12-17-home-2",
@@ -1311,7 +1351,8 @@
     "size": "120×90",
     "parts": 4,
     "cls": 1
-   }
+   },
+   "no": 41
   },
   {
    "id": "2026-12-17-home-5",
@@ -1340,7 +1381,8 @@
     "size": "250×180",
     "parts": 6,
     "cls": 1
-   }
+   },
+   "no": 42
   },
   {
    "id": "k-5-05",
@@ -1366,7 +1408,8 @@
    },
    "sub": "org",
    "w": 512,
-   "h": 640
+   "h": 640,
+   "no": 43
   },
   {
    "id": "k-5-08",
@@ -1392,7 +1435,8 @@
    },
    "sub": "org",
    "w": 512,
-   "h": 640
+   "h": 640,
+   "no": 44
   },
   {
    "id": "k-5-10",
@@ -1418,7 +1462,8 @@
    },
    "sub": "org",
    "w": 512,
-   "h": 640
+   "h": 640,
+   "no": 45
   },
   {
    "id": "k-5-18",
@@ -1444,7 +1489,8 @@
    },
    "sub": "org",
    "w": 512,
-   "h": 640
+   "h": 640,
+   "no": 46
   },
   {
    "id": "2026-12-21-home-1",
@@ -1465,7 +1511,8 @@
     "fi": "Vaaleasta puusta tehty kannettavan teline nimikaiverruksella ANNA — kannettava sopivalla korkeudella, selkä ja niska lepäävät ja työpiste näyttää siistiltä.",
     "uk": "Підставка для ноутбука зі світлого дерева з лазерним гравіюванням імені ANNA — ноутбук на зручній висоті, спина й шия відпочивають, а робоче місце має охайний вигляд. Для чого: домашній кабінет, робочий стіл, навчання. Персоналізація: ім'я, монограма або візерунок на передній планці."
    },
-   "sub": "work"
+   "sub": "work",
+   "no": 47
   },
   {
    "id": "2026-12-21-home-2",
@@ -1486,7 +1533,8 @@
     "fi": "Puinen kaapelijärjestelijä tasaisella kannella ja pyöreillä rei'illä — laturit, johdot ja virtalähteet piilossa sisällä, ja pöydällä on järjestys eikä mikään sotkeudu jalkoihin.",
     "uk": "Дерев'яний органайзер для кабелів з пласкою кришкою і круглими отворами — зарядки, дроти й блоки живлення сховані всередині, а на столі порядок. Для чого: робочий стіл, домашній кабінет, біля розетки. Персоналізація: ім'я, гравіювання або отвори під ваші кабелі."
    },
-   "sub": "work"
+   "sub": "work",
+   "no": 48
   },
   {
    "id": "2026-12-21-home-3",
@@ -1507,7 +1555,8 @@
     "fi": "Vaaleasta puusta tehty teline kupille ja puhelimelle — kahvi aina käden ulottuvilla, puhelin silmien edessä ja pöytä puhdas ilman jälkiä.",
     "uk": "Підставка для чашки й телефона зі світлого дерева — кава завжди під рукою, телефон перед очима, а стіл чистий, без кіл і слідів. Для чого: робочий стіл, домашній кабінет, ранкова кава за роботою. Персоналізація: ім'я, монограма або гравіювання на бічній стінці."
    },
-   "sub": "work"
+   "sub": "work",
+   "no": 49
   },
   {
    "id": "2026-12-21-home-4",
@@ -1528,7 +1577,8 @@
     "fi": "Pöytäkalenteri vaaleasta puusta vaihdettavilla kuukausi- ja päiväkorteilla — päivämäärä aina silmien edessä, ja kortit vaihtuvat uuteen kuukauteen minuutissa.",
     "uk": "Настільний календар-підставка зі світлого дерева зі змінними картками місяця й числа — дата завжди перед очима, а картки переставляються на новий місяць за хвилину. Для чого: робочий стіл, домашній кабінет, подарунок колезі. Персоналізація: ім'я, дата або важлива подія на картках."
    },
-   "sub": "work"
+   "sub": "work",
+   "no": 50
   },
   {
    "id": "2026-12-21-home-5",
@@ -1549,7 +1599,8 @@
     "fi": "Kuuloketeline vaaleasta puusta tasaisella alustalla — kuulokkeet roikkuvat omalla paikallaan, eivät makaa pöydällä eivätkä sotkeudu johtoihin.",
     "uk": "Тримач для навушників зі світлого дерева на пласкій основі — навушники висять на своєму місці, не лежать на столі й не плутаються з дротами. Для чого: робочий стіл, домашній кабінет, ігрове місце. Персоналізація: ім'я, монограма або гравіювання на основі."
    },
-   "sub": "work"
+   "sub": "work",
+   "no": 51
   },
   {
    "id": "2026-12-17-home-4",
@@ -1577,7 +1628,8 @@
     "size": "180×130",
     "parts": 8,
     "cls": 1
-   }
+   },
+   "no": 52
   },
   {
    "id": "2026-12-19-home-3",
@@ -1605,7 +1657,8 @@
     "size": "150×100×60",
     "parts": 7,
     "cls": 1
-   }
+   },
+   "no": 53
   },
   {
    "id": "2026-12-19-home-4",
@@ -1633,7 +1686,8 @@
     "size": "280×200",
     "parts": 8,
     "cls": 1
-   }
+   },
+   "no": 54
   },
   {
    "id": "k-6-01",
@@ -1658,7 +1712,8 @@
     "cls": 1
    },
    "w": 640,
-   "h": 480
+   "h": 480,
+   "no": 55
   },
   {
    "id": "k-6-02",
@@ -1682,7 +1737,8 @@
     "parts": 12
    },
    "w": 512,
-   "h": 640
+   "h": 640,
+   "no": 56
   },
   {
    "id": "k-6-07",
@@ -1705,7 +1761,8 @@
     "size": "200×150",
     "parts": 11
    },
-   "soon": 1
+   "soon": 1,
+   "no": 57
   },
   {
    "id": "k-6-10",
@@ -1728,7 +1785,8 @@
     "size": "120×120",
     "parts": 7
    },
-   "soon": 1
+   "soon": 1,
+   "no": 58
   },
   {
    "id": "k-6-11",
@@ -1752,7 +1810,8 @@
     "parts": 11,
     "cls": 1
    },
-   "soon": 1
+   "soon": 1,
+   "no": 59
   },
   {
    "id": "k-6-12",
@@ -1776,7 +1835,8 @@
     "parts": 7,
     "cls": 1
    },
-   "soon": 1
+   "soon": 1,
+   "no": 60
   },
   {
    "id": "k-6-14",
@@ -1800,7 +1860,8 @@
     "parts": 6,
     "cls": 1
    },
-   "soon": 1
+   "soon": 1,
+   "no": 61
   },
   {
    "id": "k-6-15",
@@ -1824,7 +1885,8 @@
     "parts": 9,
     "cls": 1
    },
-   "soon": 1
+   "soon": 1,
+   "no": 62
   },
   {
    "id": "2026-12-18-home-1",
@@ -1844,7 +1906,8 @@
     "en": "Plywood tea box with an engraved monogram: tea bags and loose tea stored beautifully. Personalisation: monogram or family name.",
     "fi": "Teerasia monogrammilla A kannessa — teepussit ja irtoteepurkit siisteissä lokeroissa. Kaareva kansi on tehty haitarileikkauksella — ilman höyryä tai muottia, vain kerf-leikkaus vaneriin.",
     "uk": "Коробочка для чаю з монограмою А на кришці — чайні пакетики й баночки з листовим чаєм в охайних відділеннях. Вигнута кришка — це «жива петля»: часті прорізи у фанері, без пари й формування. Для чого: кухня, чайний куточок, подарунок. Персоналізація: будь-яка монограма, ім'я або дата."
-   }
+   },
+   "no": 63
   },
   {
    "id": "2026-12-18-home-2",
@@ -1872,7 +1935,8 @@
     "size": "100×100",
     "parts": 1,
     "cls": 1
-   }
+   },
+   "no": 64
   },
   {
    "id": "2026-12-18-home-3",
@@ -1892,7 +1956,8 @@
     "en": "Serving board engraved with the family name: for cheese, bread and festive tables. Personalisation: family name or date.",
     "fi": "Tarjoilulauta perheen sukunimikaiverruksella VIRTANEN — leipä, juusto ja viinirypäleet näyttävät pöydässä ravintolatasoisilta.",
     "uk": "Дошка для подачі з гравіюванням прізвища родини VIRTANEN — хліб, сир і виноград на столі мають вигляд, як у ресторані. Для чого: кухня, святковий стіл, вечеря з гостями. Персоналізація: прізвище родини, дата або коротке побажання."
-   }
+   },
+   "no": 65
   },
   {
    "id": "2026-12-18-home-4",
@@ -1912,7 +1977,8 @@
     "en": "Spice box with engraved labels: everything is easy to find while cooking. Personalisation: your own spice names.",
     "fi": "Maustelaatikko kaiverretuilla teksteillä SUOLA, PAPRIKA, KANELI, PIPPURI — purkit aina käden ulottuvilla eikä mikään mene sekaisin.",
     "uk": "Скринька для спецій з гравійованими підписами SUOLA, PAPRIKA, KANELI, PIPPURI — баночки завжди під рукою, і нічого не переплутаєш. Для чого: кухня, біля плити. Персоналізація: будь-які підписи спецій, ім'я або візерунок на кришці."
-   }
+   },
+   "no": 66
   },
   {
    "id": "2026-12-18-home-5",
@@ -1932,7 +1998,8 @@
     "en": "Plywood stand for knives and cutlery: safe, tidy and beautiful on the kitchen counter.",
     "fi": "Veitsi- ja aterinteline lehtikaiverruksella — veitset ja lusikat omissa paikoissaan, ja työtaso pysyy vapaana.",
     "uk": "Підставка для ножів і приладдя з гравіюванням листям — ножі й ложки у своїх гніздах, а стільниця вільна. Для чого: кухня, поруч із обробною дошкою. Персоналізація: ім'я родини, ініціали або візерунок."
-   }
+   },
+   "no": 67
   },
   {
    "id": "2026-12-20-home-4",
@@ -1952,7 +2019,8 @@
     "en": "Small plywood shelf for spice jars: more space and order in the kitchen.",
     "fi": "Seinähylly mausteille ja purkeille vaaleasta puusta, reunalla — lasipurkit mausteineen aina näkyvillä ja käden ulottuvilla lieden vieressä.",
     "uk": "Настінна полиця для спецій і банок зі світлого дерева, з бортиком — скляні банки зі спеціями завжди на виду й під рукою біля плити. Для чого: кухня, комора. Персоналізація: гравіювання назв спецій, ім'я родини або візерунок на бортику."
-   }
+   },
+   "no": 68
   },
   {
    "id": "k-7-01",
@@ -1976,7 +2044,8 @@
     "parts": 1,
     "cls": 1
    },
-   "soon": 1
+   "soon": 1,
+   "no": 69
   },
   {
    "id": "k-7-03",
@@ -2000,7 +2069,8 @@
     "parts": 5,
     "cls": 1
    },
-   "soon": 1
+   "soon": 1,
+   "no": 70
   },
   {
    "id": "k-7-05",
@@ -2024,7 +2094,8 @@
     "parts": 6,
     "cls": 1
    },
-   "soon": 1
+   "soon": 1,
+   "no": 71
   },
   {
    "id": "k-7-06",
@@ -2049,7 +2120,8 @@
     "parts": 6,
     "cls": 1
    },
-   "soon": 1
+   "soon": 1,
+   "no": 72
   },
   {
    "id": "k-7-07",
@@ -2072,7 +2144,8 @@
     "size": "280×180",
     "parts": 6
    },
-   "soon": 1
+   "soon": 1,
+   "no": 73
   },
   {
    "id": "k-7-08",
@@ -2096,7 +2169,8 @@
     "parts": 6,
     "cls": 1
    },
-   "soon": 1
+   "soon": 1,
+   "no": 74
   },
   {
    "id": "k-7-09",
@@ -2120,7 +2194,8 @@
     "parts": 7,
     "cls": 1
    },
-   "soon": 1
+   "soon": 1,
+   "no": 75
   },
   {
    "id": "k-7-12",
@@ -2144,7 +2219,8 @@
     "parts": 2,
     "cls": 1
    },
-   "soon": 1
+   "soon": 1,
+   "no": 76
   },
   {
    "id": "k-7-15",
@@ -2167,7 +2243,8 @@
     "size": "300×220",
     "parts": 9
    },
-   "soon": 1
+   "soon": 1,
+   "no": 77
   },
   {
    "id": "2026-12-19-home-5",
@@ -2197,7 +2274,8 @@
     "size": "180×130",
     "parts": 4,
     "cls": 1
-   }
+   },
+   "no": 78
   },
   {
    "id": "k-9-01",
@@ -2223,7 +2301,8 @@
    },
    "sub": "pers",
    "w": 640,
-   "h": 640
+   "h": 640,
+   "no": 79
   },
   {
    "id": "k-9-02",
@@ -2249,7 +2328,8 @@
    },
    "sub": "pers",
    "w": 512,
-   "h": 640
+   "h": 640,
+   "no": 80
   },
   {
    "id": "k-9-04",
@@ -2275,7 +2355,8 @@
    },
    "sub": "pers",
    "w": 512,
-   "h": 640
+   "h": 640,
+   "no": 81
   },
   {
    "id": "k-9-08",
@@ -2301,7 +2382,8 @@
    },
    "sub": "pers",
    "w": 512,
-   "h": 640
+   "h": 640,
+   "no": 82
   },
   {
    "id": "k-9-09",
@@ -2327,7 +2409,8 @@
    },
    "sub": "pers",
    "w": 512,
-   "h": 640
+   "h": 640,
+   "no": 83
   },
   {
    "id": "k-9-11",
@@ -2354,7 +2437,8 @@
    },
    "sub": "pers",
    "w": 512,
-   "h": 640
+   "h": 640,
+   "no": 84
   },
   {
    "id": "k-9-12",
@@ -2380,7 +2464,8 @@
    },
    "sub": "pers",
    "w": 512,
-   "h": 640
+   "h": 640,
+   "no": 85
   },
   {
    "id": "k-9-13",
@@ -2406,7 +2491,8 @@
    },
    "sub": "pers",
    "w": 512,
-   "h": 640
+   "h": 640,
+   "no": 86
   },
   {
    "id": "k-9-15",
@@ -2431,7 +2517,8 @@
    },
    "sub": "pers",
    "w": 512,
-   "h": 640
+   "h": 640,
+   "no": 87
   },
   {
    "id": "k-9-17",
@@ -2456,7 +2543,8 @@
    },
    "sub": "pers",
    "w": 512,
-   "h": 640
+   "h": 640,
+   "no": 88
   },
   {
    "id": "2026-12-19-home-1",
@@ -2485,7 +2573,8 @@
     "size": "200×150",
     "parts": 7,
     "cls": 1
-   }
+   },
+   "no": 89
   },
   {
    "id": "2026-12-19-home-2",
@@ -2514,7 +2603,8 @@
     "size": "80×40",
     "parts": 1,
     "cls": 1
-   }
+   },
+   "no": 90
   },
   {
    "id": "2026-12-13-a",
@@ -2535,7 +2625,8 @@
     "fi": "Valoa puun sisällä. Lyhty laserleikatuista osista: lumihiutaleet, tähdet ja kuuset loistavat lämmintä valoa. Tällaisen voi koota itse — osa kerrallaan.",
     "uk": "Світло всередині дерева. Ліхтар із лазерних деталей: сніжинки, зірки й ялинки світяться теплим світлом. Зібрати такий можна власноруч — деталь до деталі."
    },
-   "sub": "xmas"
+   "sub": "xmas",
+   "no": 91
   },
   {
    "id": "2026-12-14-a",
@@ -2556,7 +2647,8 @@
     "fi": "Ympyrä, naru — ja valmista. Yksinkertainen riipus, jolla on oma luonteensa. Tehty Karlon laser-osista.",
     "uk": "Коло, мотузочка — і готово. Проста підвіска, а характер у неї свій. Зроблена з лазерних деталей Karlo."
    },
-   "sub": "xmas"
+   "sub": "xmas",
+   "no": 92
   },
   {
    "id": "2026-12-15-a",
@@ -2585,7 +2677,8 @@
     "size": "120×120",
     "parts": 1,
     "cls": 1
-   }
+   },
+   "no": 93
   },
   {
    "id": "2026-12-15-c",
@@ -2614,7 +2707,8 @@
     "size": "150×150×200",
     "parts": 9,
     "cls": 1
-   }
+   },
+   "no": 94
   },
   {
    "id": "2026-12-16-a",
@@ -2635,7 +2729,8 @@
     "fi": "Puinen poro lumihiutalekaiverruksilla roikkuu kuusenoksalla. Laserilla leikattu, kuviot kuin huurretta ikkunassa.",
     "uk": "Дерев'яний олень з гравіюванням сніжинок висить на ялиновій гілці. Вирізаний лазером, візерунки — як мороз на склі."
    },
-   "sub": "xmas"
+   "sub": "xmas",
+   "no": 95
   },
   {
    "id": "2026-12-16-b",
@@ -2656,7 +2751,8 @@
     "fi": "Rasia, jonka kannessa on suuri laserilla kaiverrettu lumihiutale. Sisällä on paikka tärkeimmälle lahjalle.",
     "uk": "Скринька з великою сніжинкою, вигравіюваною лазером на кришці. Усередині — місце для найважливішого подарунка."
    },
-   "sub": "xmas"
+   "sub": "xmas",
+   "no": 96
   },
   {
    "id": "2026-12-16-c",
@@ -2677,7 +2773,8 @@
     "fi": "Lyhty laser-osista, ja se loistaa oikeasti. Ikkunan takana sataa lunta, ja sisällä on lämmintä valoa ja lumihiutaleita, jotka eivät sula.",
     "uk": "Ліхтар із лазерних деталей, а світиться по-справжньому. За вікном сніг, а всередині — тепле світло й сніжинки, які не тануть."
    },
-   "sub": "xmas"
+   "sub": "xmas",
+   "no": 97
   },
   {
    "id": "2026-12-17-a",
@@ -2698,7 +2795,8 @@
     "fi": "Nahkainen avaimenperä laserkaiverruksella varustettuna. Jokainen lumihiutale on ainutlaatuinen — laser piirtää esiin hienoimmatkin viivat. Pieni esine, jossa on paljon talven tunnelmaa ja verstaan lämpöä.",
     "uk": "Шкіряний брелок з лазерним гравіюванням сніжинок. Кожна сніжинка єдина у своєму роді — лазер промальовує навіть найтонші лінії. Маленька річ, а скільки в ній зимового настрою й тепла майстерні."
    },
-   "sub": "xmas"
+   "sub": "xmas",
+   "no": 98
   },
   {
    "id": "2026-12-17-b",
@@ -2719,7 +2817,8 @@
     "fi": "Nahkainen lahjatunniste ja kirjanmerkki laserkaiverruksella. Kuusenoksista tehty seppele, tähti ja ripaus juuttinarua — ja tavallinen lahja muuttuu heti erityiseksi. Tällaiset pienet yksityiskohdat tekevät juhlasta lämpimämmän.",
     "uk": "Шкіряна бирка для подарунка й закладка з лазерним гравіюванням. Вінок з ялинових гілок, зірочка й трохи шпагату — і звичайний подарунок одразу стає особливим."
    },
-   "sub": "xmas"
+   "sub": "xmas",
+   "no": 99
   },
   {
    "id": "2026-12-17-c",
@@ -2740,7 +2839,8 @@
     "fi": "Nahkainen lompakko lumihiutalekaiverruksella ja puinen lumihiutale vieressä. Nahka ja puu ovat verstaamme kaksi lempimateriaalia, ja laser yhdistää ne yhdeksi talviseksi tarinaksi. Ikkunan takana sataa lunta, sisällä on lämmintä ja valonauhat loistavat.",
     "uk": "Шкіряний гаманець з гравіюванням сніжинки й дерев'яна сніжинка поруч. Шкіра й дерево — два улюблені матеріали нашої майстерні, а лазер поєднує їх в одну зимову історію."
    },
-   "sub": "xmas"
+   "sub": "xmas",
+   "no": 100
   },
   {
    "id": "2026-12-18-a",
@@ -2761,7 +2861,8 @@
     "fi": "Puiset joulukuusenkoristeet laserleikkauksella ja -kaiverruksella. Lumihiutale, tähti, peura ja kuusi — jokainen on leikattu laserilla ja roikkuu punaisessa langassa. Tällaiset koristeet eivät rikkoudu, ja kuusi tuoksuu heti verstaalle.",
     "uk": "Дерев'яні ялинкові іграшки з лазерним різанням і гравіюванням. Сніжинка, зірка, олень і ялинка — кожна вирізана лазером і висить на червоній нитці. Такі іграшки не б'ються, а ялинка з ними одразу пахне майстернею."
    },
-   "sub": "xmas"
+   "sub": "xmas",
+   "no": 101
   },
   {
    "id": "2026-12-18-b",
@@ -2782,7 +2883,8 @@
     "fi": "Pyöreä puinen tarjoilulauta laserkaiverruksella. Kuusenoksista tehty seppele ja lumihiutaleet — laser piirtää esiin jokaisen neulasen. Tällainen lauta sopii pöytään ja lahjaksi, jota ei unohdeta.",
     "uk": "Кругла дерев'яна дошка з лазерним гравіюванням. Вінок з ялинових гілок і сніжинки — лазер промальовує кожну голочку. Така дошка гарна і на столі, і як подарунок, який точно не забудуть."
    },
-   "sub": "xmas"
+   "sub": "xmas",
+   "no": 102
   },
   {
    "id": "2026-12-18-c",
@@ -2803,7 +2905,8 @@
     "fi": "Puinen valokuvakehys laserkaiverruksella: lumihiutaleita ja kuusenoksia. Ikkunan takana sataa lunta, sisällä on lämmintä ja valonauhat loistavat, ja kehyksessä on talven rakkain muisto. Laser tekee jokaisesta lumihiutaleesta ainutlaatuisen.",
     "uk": "Дерев'яна фоторамка з лазерним гравіюванням сніжинок і ялинових гілок. За вікном сніг, усередині тепло й гірлянди, а в рамці — найдорожчий спогад зими."
    },
-   "sub": "xmas"
+   "sub": "xmas",
+   "no": 103
   },
   {
    "id": "2026-12-19-a",
@@ -2824,7 +2927,8 @@
     "fi": "Laserleikkauksella tehdyt puiset lumihiutaleet roikkuvat verstaamme ikkunassa. Ikkunan takana on talvinen iltakaupunki, lunta ja lämpimiä valoja, sisällä tuoksuu puu ja kynttilät. Jokainen lumihiutale on ainutlaatuinen, aivan kuten oikeakin.",
     "uk": "Гірлянда з тонких дерев'яних сніжинок, вирізаних лазером, на вікні майстерні. За вікном — вечірнє зимове місто, сніг і теплі вогні, а всередині пахне деревом і свічками. Кожна сніжинка — єдина у своєму роді, як і справжня."
    },
-   "sub": "xmas"
+   "sub": "xmas",
+   "no": 104
   },
   {
    "id": "2026-12-19-b",
@@ -2845,7 +2949,8 @@
     "fi": "Puinen tähti kuusen latvaan laserkaiverruksella varustettuna. Pitsikuvioiden läpi loistaa lämmin valonauha, ja alempana roikkuvat verstaamme koristeet: peura, talo, sydän ja enkeli. Tällainen tähti on kuin piste hyvän vuoden lopussa.",
     "uk": "Дерев'яна зірка на верхівку ялинки з лазерним гравіюванням сніжинки. Крізь ажурні візерунки пробивається тепле світло гірлянд, а нижче — іграшки з майстерні: олень, будиночок, сердечко й ангел."
    },
-   "sub": "xmas"
+   "sub": "xmas",
+   "no": 105
   },
   {
    "id": "2026-12-19-c",
@@ -2866,7 +2971,8 @@
     "fi": "Puiset lasinaluset laserkaiverruksella: lumihiutaleita ja kuusenoksia. Lumisen iltakävelyn jälkeen — kuumaa kaakaota, lämmin viltti ja hiljaisuus. Laser piirtää esiin jokaisen neulasen ja jokaisen lumihiutaleen säteen.",
     "uk": "Дерев'яні підставки під чашки з лазерним гравіюванням сніжинок і ялинових гілок. Після вечірньої прогулянки засніженим Тампере — гаряче какао, теплий плед і тиша."
    },
-   "sub": "xmas"
+   "sub": "xmas",
+   "no": 106
   },
   {
    "id": "k-8-04",
@@ -2891,7 +2997,8 @@
    },
    "sub": "xmas",
    "w": 640,
-   "h": 480
+   "h": 480,
+   "no": 107
   },
   {
    "id": "k-8-15",
@@ -2916,7 +3023,8 @@
     "cls": 1
    },
    "sub": "xmas",
-   "soon": 1
+   "soon": 1,
+   "no": 108
   },
   {
    "id": "k-8-05",
@@ -2941,7 +3049,8 @@
     "cls": 1
    },
    "sub": "year",
-   "soon": 1
+   "soon": 1,
+   "no": 109
   },
   {
    "id": "k-8-06",
@@ -2966,7 +3075,8 @@
     "cls": 1
    },
    "sub": "year",
-   "soon": 1
+   "soon": 1,
+   "no": 110
   },
   {
    "id": "k-8-07",
@@ -2991,7 +3101,8 @@
     "cls": 1
    },
    "sub": "year",
-   "soon": 1
+   "soon": 1,
+   "no": 111
   },
   {
    "id": "k-8-08",
@@ -3016,7 +3127,8 @@
     "cls": 1
    },
    "sub": "year",
-   "soon": 1
+   "soon": 1,
+   "no": 112
   },
   {
    "id": "k-8-09",
@@ -3041,7 +3153,8 @@
     "cls": 1
    },
    "sub": "year",
-   "soon": 1
+   "soon": 1,
+   "no": 113
   },
   {
    "id": "k-8-10",
@@ -3066,7 +3179,8 @@
     "cls": 1
    },
    "sub": "year",
-   "soon": 1
+   "soon": 1,
+   "no": 114
   },
   {
    "id": "k-8-11",
@@ -3091,7 +3205,8 @@
     "cls": 1
    },
    "sub": "party",
-   "soon": 1
+   "soon": 1,
+   "no": 115
   },
   {
    "id": "k-8-13",
@@ -3115,7 +3230,8 @@
     "parts": 2
    },
    "sub": "party",
-   "soon": 1
+   "soon": 1,
+   "no": 116
   },
   {
    "id": "k-8-14",
@@ -3139,7 +3255,8 @@
     "parts": 4
    },
    "sub": "party",
-   "soon": 1
+   "soon": 1,
+   "no": 117
   },
   {
    "id": "k-8-18",
@@ -3164,7 +3281,8 @@
     "cls": 1
    },
    "sub": "party",
-   "soon": 1
+   "soon": 1,
+   "no": 118
   },
   {
    "id": "k-3-01",
@@ -3190,7 +3308,8 @@
    },
    "sub": "toys",
    "w": 640,
-   "h": 480
+   "h": 480,
+   "no": 119
   },
   {
    "id": "k-3-02",
@@ -3216,7 +3335,8 @@
    },
    "sub": "toys",
    "w": 512,
-   "h": 640
+   "h": 640,
+   "no": 120
   },
   {
    "id": "k-3-03",
@@ -3242,7 +3362,8 @@
    },
    "sub": "toys",
    "w": 512,
-   "h": 640
+   "h": 640,
+   "no": 121
   },
   {
    "id": "k-3-04",
@@ -3268,7 +3389,8 @@
    },
    "sub": "toys",
    "w": 512,
-   "h": 640
+   "h": 640,
+   "no": 122
   },
   {
    "id": "k-3-05",
@@ -3294,7 +3416,8 @@
    },
    "sub": "toys",
    "w": 512,
-   "h": 640
+   "h": 640,
+   "no": 123
   },
   {
    "id": "k-3-06",
@@ -3320,7 +3443,8 @@
    },
    "sub": "toys",
    "w": 512,
-   "h": 640
+   "h": 640,
+   "no": 124
   },
   {
    "id": "k-3-07",
@@ -3346,7 +3470,8 @@
    },
    "sub": "toys",
    "w": 512,
-   "h": 640
+   "h": 640,
+   "no": 125
   },
   {
    "id": "k-3-08",
@@ -3372,7 +3497,8 @@
    },
    "sub": "toys",
    "w": 512,
-   "h": 640
+   "h": 640,
+   "no": 126
   },
   {
    "id": "k-3-09",
@@ -3398,7 +3524,8 @@
    },
    "sub": "toys",
    "w": 512,
-   "h": 640
+   "h": 640,
+   "no": 127
   },
   {
    "id": "k-3-10",
@@ -3424,7 +3551,8 @@
    },
    "sub": "toys",
    "w": 512,
-   "h": 640
+   "h": 640,
+   "no": 128
   },
   {
    "id": "k-3-11",
@@ -3451,7 +3579,8 @@
    },
    "sub": "toys",
    "w": 512,
-   "h": 640
+   "h": 640,
+   "no": 129
   },
   {
    "id": "k-3-12",
@@ -3477,7 +3606,8 @@
    },
    "sub": "toys",
    "w": 512,
-   "h": 640
+   "h": 640,
+   "no": 130
   },
   {
    "id": "k-3-13",
@@ -3503,7 +3633,8 @@
    },
    "sub": "toys",
    "w": 512,
-   "h": 640
+   "h": 640,
+   "no": 131
   },
   {
    "id": "k-3-14",
@@ -3529,7 +3660,8 @@
    },
    "sub": "toys",
    "w": 512,
-   "h": 640
+   "h": 640,
+   "no": 132
   },
   {
    "id": "k-3-15",
@@ -3555,7 +3687,8 @@
    },
    "sub": "toys",
    "w": 512,
-   "h": 640
+   "h": 640,
+   "no": 133
   },
   {
    "id": "k-3-16",
@@ -3581,7 +3714,8 @@
    },
    "sub": "toys",
    "w": 512,
-   "h": 640
+   "h": 640,
+   "no": 134
   },
   {
    "id": "k-3-17",
@@ -3606,7 +3740,8 @@
    },
    "sub": "toys",
    "w": 512,
-   "h": 640
+   "h": 640,
+   "no": 135
   },
   {
    "id": "k-3-18",
@@ -3632,7 +3767,8 @@
    },
    "sub": "toys",
    "w": 512,
-   "h": 640
+   "h": 640,
+   "no": 136
   },
   {
    "id": "k-4-01",
@@ -3658,7 +3794,8 @@
    },
    "sub": "learn",
    "w": 512,
-   "h": 640
+   "h": 640,
+   "no": 137
   },
   {
    "id": "k-4-02",
@@ -3684,7 +3821,8 @@
    },
    "sub": "learn",
    "w": 512,
-   "h": 640
+   "h": 640,
+   "no": 138
   },
   {
    "id": "k-4-03",
@@ -3710,7 +3848,8 @@
    },
    "sub": "learn",
    "w": 512,
-   "h": 640
+   "h": 640,
+   "no": 139
   },
   {
    "id": "k-4-04",
@@ -3736,7 +3875,8 @@
    },
    "sub": "learn",
    "w": 512,
-   "h": 640
+   "h": 640,
+   "no": 140
   },
   {
    "id": "k-4-05",
@@ -3762,7 +3902,8 @@
    },
    "sub": "learn",
    "w": 512,
-   "h": 640
+   "h": 640,
+   "no": 141
   },
   {
    "id": "k-4-06",
@@ -3788,7 +3929,8 @@
    },
    "sub": "learn",
    "w": 512,
-   "h": 640
+   "h": 640,
+   "no": 142
   },
   {
    "id": "k-4-07",
@@ -3814,7 +3956,8 @@
    },
    "sub": "learn",
    "w": 512,
-   "h": 640
+   "h": 640,
+   "no": 143
   },
   {
    "id": "k-4-08",
@@ -3840,7 +3983,8 @@
    },
    "sub": "learn",
    "w": 512,
-   "h": 640
+   "h": 640,
+   "no": 144
   },
   {
    "id": "k-4-09",
@@ -3866,7 +4010,8 @@
    },
    "sub": "learn",
    "w": 512,
-   "h": 640
+   "h": 640,
+   "no": 145
   },
   {
    "id": "k-4-10",
@@ -3892,7 +4037,8 @@
    },
    "sub": "learn",
    "w": 512,
-   "h": 640
+   "h": 640,
+   "no": 146
   },
   {
    "id": "k-4-11",
@@ -3918,7 +4064,8 @@
    },
    "sub": "learn",
    "w": 512,
-   "h": 640
+   "h": 640,
+   "no": 147
   },
   {
    "id": "k-4-12",
@@ -3944,7 +4091,8 @@
    },
    "sub": "learn",
    "w": 512,
-   "h": 640
+   "h": 640,
+   "no": 148
   },
   {
    "id": "k-4-13",
@@ -3970,7 +4118,8 @@
    },
    "sub": "learn",
    "w": 512,
-   "h": 640
+   "h": 640,
+   "no": 149
   },
   {
    "id": "k-4-14",
@@ -3996,7 +4145,8 @@
    },
    "sub": "learn",
    "w": 512,
-   "h": 640
+   "h": 640,
+   "no": 150
   },
   {
    "id": "k-4-15",
@@ -4022,7 +4172,8 @@
    },
    "sub": "learn",
    "w": 512,
-   "h": 640
+   "h": 640,
+   "no": 151
   },
   {
    "id": "k-12-03",
@@ -4048,7 +4199,8 @@
    },
    "sub": "games",
    "w": 512,
-   "h": 640
+   "h": 640,
+   "no": 152
   },
   {
    "id": "k-12-01",
@@ -4073,7 +4225,8 @@
     "cls": 1
    },
    "sub": "games",
-   "soon": 1
+   "soon": 1,
+   "no": 153
   },
   {
    "id": "k-12-02",
@@ -4098,7 +4251,8 @@
     "cls": 1
    },
    "sub": "games",
-   "soon": 1
+   "soon": 1,
+   "no": 154
   },
   {
    "id": "k-12-04",
@@ -4124,7 +4278,8 @@
     "cls": 1
    },
    "sub": "games",
-   "soon": 1
+   "soon": 1,
+   "no": 155
   },
   {
    "id": "k-12-07",
@@ -4150,7 +4305,8 @@
     "cls": 1
    },
    "sub": "games",
-   "soon": 1
+   "soon": 1,
+   "no": 156
   },
   {
    "id": "k-12-08",
@@ -4175,7 +4331,8 @@
     "cls": 1
    },
    "sub": "games",
-   "soon": 1
+   "soon": 1,
+   "no": 157
   },
   {
    "id": "k-12-09",
@@ -4200,7 +4357,8 @@
     "cls": 1
    },
    "sub": "games",
-   "soon": 1
+   "soon": 1,
+   "no": 158
   },
   {
    "id": "k-12-10",
@@ -4226,7 +4384,8 @@
     "cls": 1
    },
    "sub": "games",
-   "soon": 1
+   "soon": 1,
+   "no": 159
   },
   {
    "id": "k-12-12",
@@ -4252,7 +4411,8 @@
     "cls": 1
    },
    "sub": "games",
-   "soon": 1
+   "soon": 1,
+   "no": 160
   },
   {
    "id": "k-12-13",
@@ -4278,7 +4438,8 @@
     "cls": 1
    },
    "sub": "games",
-   "soon": 1
+   "soon": 1,
+   "no": 161
   },
   {
    "id": "k-12-16",
@@ -4303,7 +4464,8 @@
     "cls": 1
    },
    "sub": "games",
-   "soon": 1
+   "soon": 1,
+   "no": 162
   },
   {
    "id": "k-12-17",
@@ -4329,7 +4491,8 @@
     "cls": 1
    },
    "sub": "games",
-   "soon": 1
+   "soon": 1,
+   "no": 163
   },
   {
    "id": "k-12-18",
@@ -4354,7 +4517,8 @@
     "cls": 1
    },
    "sub": "games",
-   "soon": 1
+   "soon": 1,
+   "no": 164
   },
   {
    "id": "2026-12-17-company-1",
@@ -4383,7 +4547,8 @@
     "size": "120×90×60",
     "parts": 5,
     "cls": 1
-   }
+   },
+   "no": 165
   },
   {
    "id": "2026-12-17-company-2",
@@ -4411,7 +4576,8 @@
    "facts": {
     "size": "250×80",
     "parts": 3
-   }
+   },
+   "no": 166
   },
   {
    "id": "2026-12-17-company-3",
@@ -4439,7 +4605,8 @@
    "facts": {
     "size": "300×150×120",
     "parts": 8
-   }
+   },
+   "no": 167
   },
   {
    "id": "2026-12-17-company-4",
@@ -4460,7 +4627,8 @@
     "fi": "Läppäriteline kaiverruksella Studio Valo — läppäri sopivalla korkeudella, ja logo näkyy kaikille.",
     "uk": "Підставка під ноутбук з гравіюванням назви Studio Valo — ноутбук на зручній висоті, а логотип бачать усі. Для чого: офіс, домашній кабінет, переговорна. Персоналізація: логотип і назва компанії; назва в прикладі вигадана."
    },
-   "sub": "office"
+   "sub": "office",
+   "no": 168
   },
   {
    "id": "2026-12-17-company-5",
@@ -4481,7 +4649,8 @@
     "fi": "Avainnaulakko toimistoon, numeroidut koukut 1–6 — avaimet aina omilla paikoillaan.",
     "uk": "Ключниця для офісу з пронумерованими гачками 1–6 — ключі від кабінетів і складів завжди на своїх місцях. Для чого: офіс, склад, готель, майстерня. Персоналізація: номери, підписи кабінетів, логотип компанії."
    },
-   "sub": "office"
+   "sub": "office",
+   "no": 169
   },
   {
    "id": "2026-12-20-company-1",
@@ -4502,7 +4671,8 @@
     "fi": "Toimiston asiakirjalaatikko tasaisella kannella ja kaiverruksella Toimisto Nord — kansiot ja paperit järjestyksessä jokaisella pöydällä.",
     "uk": "Офісний ящик для документів з пласкою кришкою і гравіюванням Toimisto Nord — теки й папери в порядку на кожному столі. Для чого: офіс, переговорна, архів. Персоналізація: логотип і назва компанії; назва в прикладі вигадана."
    },
-   "sub": "office"
+   "sub": "office",
+   "no": 170
   },
   {
    "id": "2026-12-20-company-2",
@@ -4523,7 +4693,8 @@
     "fi": "Pöytäjärjestelijä toimistotarvikkeille, kaiverrus Studio Valo — kynät, sakset ja muistilaput omilla paikoillaan.",
     "uk": "Настільний органайзер для канцелярії з гравіюванням Studio Valo — ручки, ножиці й стікери на своїх місцях. Для чого: офіс, студія, ресепшен. Персоналізація: логотип компанії, відділення під потрібні речі; назва в прикладі вигадана."
    },
-   "sub": "office"
+   "sub": "office",
+   "no": 171
   },
   {
    "id": "2026-12-20-company-4",
@@ -4544,7 +4715,8 @@
     "fi": "Puinen arkistolaatikko tasaisella kannella, kaiverrus «Arkisto 2026» ja logo Kahvila Aamu — vuoden arkisto siisteissä laatikoissa rivissä.",
     "uk": "Дерев'яна скринька для архіву з пласкою кришкою, гравіювання «Arkisto 2026» і логотип Kahvila Aamu — архів за рік в охайних скриньках у ряд. Для чого: офіс, підсобка кафе, склад, архів. Персоналізація: рік, підпис архіву й логотип компанії; назва в прикладі вигадана."
    },
-   "sub": "office"
+   "sub": "office",
+   "no": 172
   },
   {
    "id": "2026-12-21-company-5",
@@ -4565,7 +4737,8 @@
     "fi": "Pöytäteline nimikyltille vaaleasta puusta, kaiverrus Studio Valo — työntekijän nimikyltti aina näkyvillä ja omalla paikallaan.",
     "uk": "Бейдж-підставка на стіл зі світлого дерева з гравіюванням Studio Valo — бейдж працівника завжди на виду й на своєму місці. Для чого: стіл працівника, ресепшен, студія, переговорна. Персоналізація: логотип компанії та ім'я працівника; назва в прикладі вигадана."
    },
-   "sub": "office"
+   "sub": "office",
+   "no": 173
   },
   {
    "id": "k-10-09",
@@ -4590,7 +4763,8 @@
    },
    "sub": "office",
    "w": 512,
-   "h": 640
+   "h": 640,
+   "no": 174
   },
   {
    "id": "k-10-13",
@@ -4615,7 +4789,8 @@
    },
    "sub": "office",
    "w": 512,
-   "h": 640
+   "h": 640,
+   "no": 175
   },
   {
    "id": "k-10-17",
@@ -4640,7 +4815,8 @@
    },
    "sub": "office",
    "w": 512,
-   "h": 640
+   "h": 640,
+   "no": 176
   },
   {
    "id": "2026-12-18-company-1",
@@ -4669,7 +4845,8 @@
    "facts": {
     "size": "150×210",
     "parts": 4
-   }
+   },
+   "no": 177
   },
   {
    "id": "2026-12-18-company-2",
@@ -4690,7 +4867,8 @@
     "fi": "Pöytänumero 7 kaiverruksella Kahvila Aamu — tarjoilija näkee heti, minne tilaus viedään.",
     "uk": "Номерок на стіл №7 з гравіюванням назви Kahvila Aamu — офіціант одразу бачить, куди нести замовлення. Для чого: кафе, ресторан, тераса. Персоналізація: номер столу, логотип і назва компанії; назва в прикладі вигадана."
    },
-   "sub": "cafe"
+   "sub": "cafe",
+   "no": 178
   },
   {
    "id": "2026-12-18-company-3",
@@ -4711,7 +4889,8 @@
     "fi": "Servettiteline kaiverruksella Kahvila Aamu — servetit pöydällä, ja logo näkyy jokaiselle vieraalle. Kaareva sivu on tehty haitarileikkauksella — ilman höyryä tai muottia.",
     "uk": "Тримач для серветок з гравіюванням назви Kahvila Aamu — серветки на столі, а логотип бачить кожен гість. Вигнута боковина — це «жива петля»: часті прорізи у фанері, без пари й формування. Для чого: кафе, ресторан, їдальня. Персоналізація: логотип і назва компанії; назва в прикладі вигадана."
    },
-   "sub": "cafe"
+   "sub": "cafe",
+   "no": 179
   },
   {
    "id": "2026-12-18-company-4",
@@ -4739,7 +4918,8 @@
    "facts": {
     "size": "200×120",
     "parts": 2
-   }
+   },
+   "no": 180
   },
   {
    "id": "2026-12-18-company-5",
@@ -4760,7 +4940,8 @@
     "fi": "Kuitti- ja kuponkilaatikko kaiverruksella Kauppa Puro — kuitit ja kupongit siististi tiskillä. Kaareva kansi on tehty haitarileikkauksella — ilman höyryä tai muottia.",
     "uk": "Скринька для чеків і купонів з гравіюванням назви Kauppa Puro — чеки й купони охайно складені на прилавку. Вигнута кришка — це «жива петля»: часті прорізи у фанері, без пари й формування. Для чого: прилавок магазину, кафе, ресепшен. Персоналізація: логотип і назва компанії; назва в прикладі вигадана."
    },
-   "sub": "cafe"
+   "sub": "cafe",
+   "no": 181
   },
   {
    "id": "2026-12-20-company-3",
@@ -4781,7 +4962,8 @@
     "fi": "Näytehylly tuotteille vaaleasta puusta, kaiverrus Kauppa Puro — tuotteet ja näytteet siististi esillä asiakkaille.",
     "uk": "Полиця для зразків продукції зі світлого дерева з гравіюванням Kauppa Puro — товар і зразки охайно представлені покупцям. Для чого: магазин, шоурум, виставка, ярмарок. Персоналізація: логотип і назва компанії; назва в прикладі вигадана."
    },
-   "sub": "cafe"
+   "sub": "cafe",
+   "no": 182
   },
   {
    "id": "2026-12-20-company-5",
@@ -4802,7 +4984,8 @@
     "fi": "Porrasmainen vitriiniteline vaaleasta puusta, kaiverrus Ravintola Savu — purkit ja tuotepakkaukset usealla tasolla, kaikki näkyy ensi silmäyksellä.",
     "uk": "Східчастий стелаж-підставка для вітрини зі світлого дерева з гравіюванням Ravintola Savu — баночки й упаковки товару на кількох ярусах, усе видно з першого погляду. Для чого: вітрина кафе, ресторану, магазину, ярмарок. Персоналізація: логотип і назва компанії; назва в прикладі вигадана."
    },
-   "sub": "cafe"
+   "sub": "cafe",
+   "no": 183
   },
   {
    "id": "2026-12-21-company-3",
@@ -4823,7 +5006,8 @@
     "fi": "Hintateline vaaleasta puusta, kaiverrus Kauppa Puro — hinnasto seisoo tiskillä siististi, hinnat näkyvät ja asiakkaan on helppo valita.",
     "uk": "Підставка для прайсу зі світлого дерева з гравіюванням Kauppa Puro — прайс охайно стоїть на прилавку, ціни видно, а покупцеві зручно обрати. Для чого: магазин, кафе, ярмарок, прилавок. Персоналізація: логотип і назва компанії; назва в прикладі вигадана."
    },
-   "sub": "cafe"
+   "sub": "cafe",
+   "no": 184
   },
   {
    "id": "k-10-12",
@@ -4848,7 +5032,8 @@
    },
    "sub": "cafe",
    "w": 512,
-   "h": 640
+   "h": 640,
+   "no": 185
   },
   {
    "id": "k-10-14",
@@ -4873,7 +5058,8 @@
    },
    "sub": "cafe",
    "w": 512,
-   "h": 640
+   "h": 640,
+   "no": 186
   },
   {
    "id": "k-10-15",
@@ -4899,7 +5085,8 @@
    },
    "sub": "cafe",
    "w": 512,
-   "h": 640
+   "h": 640,
+   "no": 187
   },
   {
    "id": "2026-12-21-company-1",
@@ -4928,7 +5115,8 @@
     "size": "300×120",
     "parts": 5,
     "cls": 1
-   }
+   },
+   "no": 188
   },
   {
    "id": "2026-12-21-company-2",
@@ -4956,7 +5144,8 @@
    "facts": {
     "size": "400×150",
     "parts": 4
-   }
+   },
+   "no": 189
   },
   {
    "id": "2026-12-21-company-4",
@@ -4977,7 +5166,8 @@
     "fi": "Puinen opaste toimistossa tasaisella jalustalla, kaiverrus Toimisto Nord ja nuoli — vieras löytää heti oikean huoneen ilman turhia kysymyksiä.",
     "uk": "Дерев'яний вказівник в офісі на пласкій підставці з гравіюванням Toimisto Nord і стрілкою — гість одразу знаходить потрібний кабінет. Для чого: офіс, хол, коридор, ресепшен. Персоналізація: назва компанії, напрямок і стрілка; назва в прикладі вигадана."
    },
-   "sub": "signs"
+   "sub": "signs",
+   "no": 190
   },
   {
    "id": "k-10-05",
@@ -5002,7 +5192,8 @@
    },
    "sub": "signs",
    "w": 512,
-   "h": 640
+   "h": 640,
+   "no": 191
   },
   {
    "id": "k-10-11",
@@ -5027,7 +5218,8 @@
    },
    "sub": "signs",
    "w": 512,
-   "h": 640
+   "h": 640,
+   "no": 192
   },
   {
    "id": "2026-12-19-company-1",
@@ -5055,7 +5247,8 @@
    "facts": {
     "size": "250×180×80",
     "parts": 7
-   }
+   },
+   "no": 193
   },
   {
    "id": "2026-12-19-company-2",
@@ -5076,7 +5269,8 @@
     "fi": "Rasia yrityslahjaksi logokaiverruksella kannessa — arvokas lahja, joka ei pölyty kaapissa vaan on esillä pöydällä.",
     "uk": "Скринька для корпоративного подарунка з гравіюванням логотипа на кришці — солідний подарунок, який не припадає пилом у шафі, а стоїть на столі. Для чого: подарунки партнерам, ювілеї компанії, подяка працівникам. Персоналізація: логотип компанії, ім'я отримувача або дата."
    },
-   "sub": "cgift"
+   "sub": "cgift",
+   "no": 194
   },
   {
    "id": "2026-12-19-company-3",
@@ -5097,7 +5291,8 @@
     "fi": "Puinen lahjalappu yrityslahjaan kaiverruksella — esimerkissä kuvitteellinen Kahvila Aamu. Pieni lappu — ja brändi jää mieleen.",
     "uk": "Дерев'яна бирка для фірмового подарунка з гравіюванням Kahvila Aamu. Маленька бирка — а бренд запам'ятовується. Для чого: фірмові подарунки, набори, сувеніри для гостей кафе й магазину. Персоналізація: логотип і назва компанії; назва в прикладі вигадана."
    },
-   "sub": "cgift"
+   "sub": "cgift",
+   "no": 195
   },
   {
    "id": "2026-12-19-company-4",
@@ -5118,7 +5313,8 @@
     "fi": "Rasia tuotesetille kaiverruksella — esimerkissä kuvitteellinen Kahvila Aamu: kahvi, tee ja herkut yhdessä brändätyssä rasiassa.",
     "uk": "Коробка для набору продукції з гравіюванням Kahvila Aamu: кава, чай і солодощі в одній фірмовій коробці. Для чого: подарункові набори кафе й магазину, дегустаційні набори, святкові фірмові набори. Персоналізація: логотип і назва компанії; назва в прикладі вигадана."
    },
-   "sub": "cgift"
+   "sub": "cgift",
+   "no": 196
   },
   {
    "id": "2026-12-19-company-5",
@@ -5139,7 +5335,8 @@
     "fi": "Korttiteline logolla — esimerkissä kuvitteellinen Toimisto Nord. Puinen kortti seisoo vastaanotossa ja kestää kauemmin kuin paperinen.",
     "uk": "Листівка-підставка з логотипом Toimisto Nord. Дерев'яна листівка стоїть на ресепшені й служить довше за паперову. Для чого: ресепшен, привітання клієнтів і партнерів, фірмова листівка на стіл. Персоналізація: логотип і назва компанії; назва в прикладі вигадана."
    },
-   "sub": "cgift"
+   "sub": "cgift",
+   "no": 197
   },
   {
    "id": "k-10-10",
@@ -5165,7 +5362,8 @@
    },
    "sub": "cgift",
    "w": 512,
-   "h": 640
+   "h": 640,
+   "no": 198
   },
   {
    "id": "k-10-16",
@@ -5191,7 +5389,8 @@
    },
    "sub": "cgift",
    "w": 512,
-   "h": 640
+   "h": 640,
+   "no": 199
   },
   {
    "id": "k-11-01",
@@ -5215,7 +5414,8 @@
     "parts": 1,
     "cls": 1
    },
-   "soon": 1
+   "soon": 1,
+   "no": 200
   },
   {
    "id": "k-11-02",
@@ -5239,7 +5439,8 @@
     "parts": 6,
     "cls": 1
    },
-   "soon": 1
+   "soon": 1,
+   "no": 201
   },
   {
    "id": "k-11-03",
@@ -5263,7 +5464,8 @@
     "parts": 6,
     "cls": 1
    },
-   "soon": 1
+   "soon": 1,
+   "no": 202
   },
   {
    "id": "k-11-04",
@@ -5286,7 +5488,8 @@
     "size": "250×150",
     "parts": 5
    },
-   "soon": 1
+   "soon": 1,
+   "no": 203
   },
   {
    "id": "k-11-05",
@@ -5309,7 +5512,8 @@
     "size": "300×200×80",
     "parts": 5
    },
-   "soon": 1
+   "soon": 1,
+   "no": 204
   },
   {
    "id": "k-11-06",
@@ -5333,7 +5537,8 @@
     "parts": 6,
     "cls": 1
    },
-   "soon": 1
+   "soon": 1,
+   "no": 205
   },
   {
    "id": "k-11-07",
@@ -5356,7 +5561,8 @@
     "size": "300×200",
     "parts": 6
    },
-   "soon": 1
+   "soon": 1,
+   "no": 206
   },
   {
    "id": "k-11-08",
@@ -5379,7 +5585,8 @@
     "size": "250×150",
     "parts": 1
    },
-   "soon": 1
+   "soon": 1,
+   "no": 207
   },
   {
    "id": "k-11-09",
@@ -5402,7 +5609,8 @@
     "size": "200×80",
     "parts": 3
    },
-   "soon": 1
+   "soon": 1,
+   "no": 208
   },
   {
    "id": "k-11-10",
@@ -5425,7 +5633,8 @@
     "size": "200×150×150",
     "parts": 6
    },
-   "soon": 1
+   "soon": 1,
+   "no": 209
   },
   {
    "id": "k-11-11",
@@ -5448,7 +5657,8 @@
     "size": "250×120",
     "parts": 4
    },
-   "soon": 1
+   "soon": 1,
+   "no": 210
   },
   {
    "id": "k-11-12",
@@ -5471,7 +5681,8 @@
     "size": "400×300×300",
     "parts": 8
    },
-   "soon": 1
+   "soon": 1,
+   "no": 211
   },
   {
    "id": "2026-12-13-c",
@@ -5491,7 +5702,8 @@
     "en": "Hands assemble, parts obey. At Karlo Workshop plywood becomes a thing not by magic, but with fingers, patience and precision.",
     "fi": "Kädet kokoavat. Osat tottelevat. Karlo Workshopissa vaneri muuttuu esineeksi ei taialla, vaan sormilla, kärsivällisyydellä ja tarkkuudella.",
     "uk": "Руки збирають. Деталі слухаються. У Karlo Workshop фанера перетворюється на річ не чарами, а пальцями, терпінням і точністю."
-   }
+   },
+   "no": 212
   },
   {
    "id": "2026-12-14-c",
@@ -5511,7 +5723,8 @@
     "en": "The laser draws on wood: fine engraved lines appear under the beam in the workshop.",
     "fi": "Laser piirtää puuhun kuin kynä — vain tarkemmin ja pysyvästi. Näin syntyy kaiverrus.",
     "uk": "Лазер малює по дереву, як олівець, — тільки точніше й назавжди. Так народжується гравіювання."
-   }
+   },
+   "no": 213
   },
   {
    "id": "constructor-post",
@@ -5531,7 +5744,9 @@
     "en": "Now you are the builder. In «My workshop» you choose a model (car, motorcycle, bicycle, plane, house or box), change the size and the details and add your own engraving text. All 3 mm plywood, all laser cut, assembled without glue, at a Karlo Workshop class.",
     "fi": "Nyt sinä olet rakentaja. «Oma verstaani» -osiossa valitset mallin — auton, moottoripyörän, polkupyörän, lentokoneen, talon tai rasian — muutat kokoa ja yksityiskohtia ja lisäät oman kaiverrustekstisi. Kaikki 3 mm vaneria, kaikki leikataan laserilla ja kootaan ilman liimaa Karlo Workshopin tunnilla.",
     "uk": "Тепер ти сам — конструктор. У «Моїй майстерні» обираєш модель — машинку, мотоцикл, велосипед, літак, будиночок або коробочку, — змінюєш розмір і деталі та додаєш свій напис для гравіювання. Усе з фанери 3 мм, усе ріже лазер, усе збирається без клею — на занятті в Karlo Workshop."
-   }
+   },
+   "no": 214
   }
- ]
+ ],
+ "lastNo": 214
 }

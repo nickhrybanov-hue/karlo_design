@@ -138,3 +138,5 @@ html.cg-lock{overflow:hidden}
   .cg-dlg .btns .btn{width:100%}
 }
 @media (prefers-reduced-motion:reduce){.cg-dlg[open]{animation:none}}
+.cg-no{display:inline-block;align-self:flex-start;justify-self:start;width:max-content;padding:5px 12px;border-radius:999px;background:var(--ink);color:#fff;font:700 14px/1.2 var(--fb);letter-spacing:.04em}
+.cg-n{font:600 12px/1 var(--fb);font-style:normal;color:var(--ink2);opacity:.75}
