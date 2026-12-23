@@ -98,7 +98,7 @@ function shape(top, x, y, w, h){
 function house(o){
   const style = SPEC[o.style] ? o.style : "scandi", S = SPEC[style];
   const t = +o.ply || 3, L = Math.max(60, +o.L || 120), s = L / 120;
-  const Lr = L, Wd = Math.round(S.w * L * 10) / 10, He = S.h * L, yb = t, yE = yb + He;
+  const Lr = L, Wd = Math.round(S.w * L * 10) / 10, He = Math.max(S.h * L, S.hMin || 0), yb = t, yE = yb + He;
   const turn = !!S.gf, parts = [], moves = {}, R = turn ? v => [v[2], v[1], -v[0]] : v => v;
   const K = {o, S, s, t, L, Lr, Wd, He, yb, yE, parts, moves, style, base:{holes:[], marks:[], pts:[]}, walls:{}, panels:[], late:[]};
   /* push a plate */
@@ -914,7 +914,7 @@ SPEC.mediterranean = {w:.56, h:.34, roof:"flat", make(K){
 
 /* --- JAPANESE: a low house under a big roof with deep eaves, a ridge board with upturned ends, a skirt roof over the veranda
    (engawa) on posts, shoji windows --- */
-SPEC.japanese = {w:.56, h:.3, pitch:[36], ridge:true, dims(K){
+SPEC.japanese = {w:.56, h:.3, hMin:33 /* the door stands on the veranda: a lower wall leaves no opening behind it */, pitch:[36], ridge:true, dims(K){
   const {s, t} = K; K.oe = 15 * s + 3; K.og = Math.max(10, 11 * s); K.ridgeTab = 5; K.ridgeH = 5 + WOOD + 4 * s + 2; K.ridgeOut = 2;
 }, make(K){
   const {s, t, Lr, Wd, yb, yE} = K;
@@ -1048,7 +1048,7 @@ SPEC.izba = {w:.56, h:.33, pitch:[40], gf:true, corner:"log", ridge:true, dims(K
   const du = Lr * .72, dw = 13 * s + 2, yC = yE - 4 * s - 2;
   const dTop = Math.min(doorCeil(K, yC, 30) - 4.5, yE - 8 * s);
   door(K, Sd, {u0:du - dw / 2, u1:du + dw / 2, top:dTop, pivot:{f:K.BF, y:yb, holes:K.base.holes}, deco:"planks", hinge:"r"});
-  canopy(K, Sd, {u0:du - dw / 2 - 4 - 3.5 * s, u1:Math.min(du + dw / 2 + 3.5 + 8.5 + 3, Lr - 2 * t - 1), y:yC, depth:15 * s + 4, pitch:30, name:"P", posts:true, uMax:Lr - t - .8});
+  canopy(K, Sd, {u0:du - dw / 2 - 4 - 3.5 * s, u1:Math.min(du + dw / 2 + 3.5 + 8.5 + 3, Lr - 2 * t - 2.6), y:yC, depth:15 * s + 4, pitch:30, name:"P", posts:true, uMax:Lr - t - .8});
   [Lr * .2, Lr * .42].forEach(c => win(K, Sd, {x:c - ww / 2, y:wy, w:ww, h:wh, cols:2, rows:2, frame:"nal"}));
   [Lr * .3, Lr * .7].forEach(c => win(K, Sb, {x:c - ww / 2, y:wy, w:ww, h:wh, cols:2, rows:2, frame:"nal"}));
   /* logs */
