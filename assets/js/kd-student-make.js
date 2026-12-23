@@ -13,22 +13,26 @@
 (() => {
 "use strict";
 const TX = {
-  en:{lead2:"Choose what you will make: a car, a little house or a box. Then set it up in the builder.", go:"Get ready for the class", go2:"Make your own model", t:"What would you like to make?",
+  en:{tap:"Tap the picture you like", s1:"Choose", s2:"Make it yours", s3:"Save", lv1:"Easy", lv2:"Medium", lv3:"Tricky", other:"Another one", free:"Change it any way you like", fin:"Done! Save it",
+    lead2:"Choose what you will make: a car, a little house or a box. Then set it up in the builder.", go:"Get ready for the class", go2:"Make your own model", t:"What would you like to make?",
     lead:"Write it in your own words — a little house, a car, a box, anything. Karlo draws 10 versions, you choose one.",
     or:"Or tap one:", x:"Close", add:"Add to my works", adding:"Saving…", added:"Added to «My works». Now a parent has to confirm it — then it becomes your task for the class.",
     full:"The browser memory is full: the work was not saved.", none:"Open a model in the editor first.",
     box:"Keepsake box", chest:"Chest of drawers", caddy:"Desk organiser", type:"Type", pat:"Pattern", text:"Engraving", drawers:"Drawers", div:"Compartments", parts:"Parts", special:"Special order"},
-  fi:{lead2:"Valitse, mitä teet: auto, pieni talo tai rasia. Sitten muokkaat sen rakentajassa.", go:"Valmistaudu tunnille", go2:"Tee oma malli", t:"Mitä haluaisit tehdä?",
+  fi:{tap:"Napauta kuvaa, josta pidät", s1:"Valitse", s2:"Muokkaa", s3:"Tallenna", lv1:"Helppo", lv2:"Keskitaso", lv3:"Haastava", other:"Valitse toinen", free:"Muokkaa mallia niin kuin haluat", fin:"Valmis! Tallenna",
+    lead2:"Valitse, mitä teet: auto, pieni talo tai rasia. Sitten muokkaat sen rakentajassa.", go:"Valmistaudu tunnille", go2:"Tee oma malli", t:"Mitä haluaisit tehdä?",
     lead:"Kirjoita omin sanoin — pieni talo, auto, rasia, mitä vain. Karlo piirtää 10 versiota, sinä valitset yhden.",
     or:"Tai napauta:", x:"Sulje", add:"Lisää omiin töihin", adding:"Tallennetaan…", added:"Lisätty «Omiin töihin». Nyt vanhemman pitää vahvistaa se — sitten siitä tulee tehtäväsi tunnille.",
     full:"Selaimen muisti on täynnä: työtä ei tallennettu.", none:"Avaa ensin malli editoriin.",
     box:"Lipas", chest:"Laatikosto", caddy:"Järjestelijä", type:"Tyyppi", pat:"Kuvio", text:"Kaiverrus", drawers:"Laatikot", div:"Lokerot", parts:"Osia", special:"Erikoistilaus"},
-  ru:{lead2:"Выбери, что будешь делать: машинку, домик или шкатулку. Потом настроишь её в конструкторе.", go:"Подготовиться к мастер-классу", go2:"Создать свою модель", t:"Что ты хочешь сделать?",
+  ru:{tap:"Нажми на картинку, которая нравится", s1:"Выбери", s2:"Настрой", s3:"Сохрани", lv1:"Легко", lv2:"Средне", lv3:"Сложно", other:"Выбрать другое", free:"Меняй всё, что хочешь", fin:"Готово! Сохранить",
+    lead2:"Выбери, что будешь делать: машинку, домик или шкатулку. Потом настроишь её в конструкторе.", go:"Подготовиться к мастер-классу", go2:"Создать свою модель", t:"Что ты хочешь сделать?",
     lead:"Напиши своими словами — домик, машинку, шкатулку, что угодно. Карло нарисует 10 вариантов, а ты выберешь один.",
     or:"Или выбери сразу:", x:"Закрыть", add:"Добавить в мои работы", adding:"Сохраняю…", added:"Добавлено в «Мои работы». Теперь родитель должен подтвердить — и это станет твоим заданием на мастер-класс.",
     full:"Память браузера заполнена: работа не сохранилась.", none:"Сначала открой модель в редакторе.",
     box:"Шкатулка", chest:"Комод", caddy:"Органайзер", type:"Тип", pat:"Узор", text:"Надпись", drawers:"Ящики", div:"Отсеки", parts:"Деталей", special:"Особый заказ"},
-  uk:{lead2:"Обери, що робитимеш: машинку, будиночок або скриньку. Потім налаштуєш її в конструкторі.", go:"Підготуватися до майстер-класу", go2:"Створити свою модель", t:"Що ти хочеш зробити?",
+  uk:{tap:"Натисни на картинку, яка подобається", s1:"Обери", s2:"Налаштуй", s3:"Збережи", lv1:"Легко", lv2:"Середньо", lv3:"Складно", other:"Обрати інше", free:"Змінюй усе, що хочеш", fin:"Готово! Зберегти",
+    lead2:"Обери, що робитимеш: машинку, будиночок або скриньку. Потім налаштуєш її в конструкторі.", go:"Підготуватися до майстер-класу", go2:"Створити свою модель", t:"Що ти хочеш зробити?",
     lead:"Напиши своїми словами — будиночок, машинку, скриньку, що завгодно. Карло намалює 10 варіантів, а ти обереш один.",
     or:"Або обери одразу:", x:"Закрити", add:"Додати до моїх робіт", adding:"Зберігаю…", added:"Додано до «Моїх робіт». Тепер батьки мають підтвердити — і це стане твоїм завданням на майстер-клас.",
     full:"Пам'ять браузера заповнена: роботу не збережено.", none:"Спершу відкрий модель у редакторі.",
@@ -127,6 +131,9 @@ if(document.getElementById("bxStage")){
 const me = document.getElementById("me");
 if(!me) return;
 const KN = {lamp:"💡", car:"🚗", moto:"🏍️", bike:"🚲", dino:"🦖", plane:"✈️", tree:"🎄", house:"🏠", room:"☕", tank:"🛡️", ship:"🚢", box:"📦", chest:"🗄️", stand:"📱", shelf:"📚", feeder:"🐦", tray:"🍽️", figure:"🦒"};
+/* how hard: by the number of parts of the ready model (1 up to 25, 2 up to 55, 3 more); the easy ones come first */
+const LV = {tray:1, figure:1, stand:1, box:1, shelf:1, feeder:1, tree:1, lamp:1, chest:1, dino:1, house:1, plane:1, moto:2, bike:2, car:2, ship:3, room:3, tank:3};
+const PIC = {box:"st-box.webp"}; ["lamp", "car", "moto", "bike", "dino", "plane", "tree", "house", "tank", "ship", "room"].forEach(k => { PIC[k] = "kits/" + k + ".webp"; });
 let dlg = null, home = null, made = false, lastMsg = "";
 const SD = l => (window.STUDIO && STUDIO.D && STUDIO.D[l]) || {};
 const kname = (k, l) => /^(box|chest|caddy)$/.test(k) ? tx(k, l) : (SD(l)["k_" + k] || (SD("en")["k_" + k]) || k);
@@ -139,10 +146,10 @@ const picks = () => noSearch() ? (window.KDKids ? KDKids.list().concat("box") : 
 function actions(){
   const a = document.getElementById("scActions"); if(!a) return;
   if(!$("#skmGo", a)){
-    a.insertAdjacentHTML("beforeend", `<button type="button" class="btn pri skm-go" id="skmGo" aria-haspopup="dialog"><span class="skm-gi" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M14.5 4.5l5 5L9 20H4v-5z"/><path d="M12.5 6.5l5 5"/></svg></span><span class="skm-gt"><b data-i18n="sc_mk_go"></b><small data-i18n="sc_mk_go2"></small></span><span class="ar"></span></button><p class="note skm-done" id="skmDone" role="status" aria-live="polite"></p>`);
+    a.insertAdjacentHTML("beforeend", `<button type="button" class="btn pri skm-go" id="skmGo" aria-haspopup="dialog"><span class="skm-gi" aria-hidden="true"><img src="assets/img/kits/house-s.webp" alt="" width="220" height="165" decoding="async"></span><span class="skm-gt"><b data-i18n="sc_mk_go2"></b><small data-i18n="sc_mk_go"></small></span><span class="ar"></span></button><p class="note skm-done" id="skmDone" role="status" aria-live="polite"></p>`);
     $("#skmGo", a).addEventListener("click", open);
   }
-  $("#skmGo b", a).textContent = tx("go"); $("#skmGo small", a).textContent = tx("go2");
+  $("#skmGo b", a).textContent = tx("go2"); $("#skmGo small", a).textContent = tx("go");
   $("#skmDone", a).textContent = lastMsg ? tx("added") : "";
 }
 document.addEventListener("kd:student", actions);
@@ -150,8 +157,8 @@ document.addEventListener("kd:student", actions);
 function dialog(){
   if(dlg) return dlg;
   dlg = document.createElement("dialog"); dlg.className = "skm"; dlg.setAttribute("aria-labelledby", "skmT");
-  dlg.innerHTML = `<div class="skm-in"><div class="skm-hd"><h2 class="skm-t" id="skmT"></h2><button type="button" class="skm-x" id="skmX"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-    <p class="skm-lead" id="skmLead"></p><div class="skm-ss" id="skmSs"></div>
+  dlg.innerHTML = `<div class="skm-in"><div class="skm-hd"><h2 class="skm-t" id="skmT" tabindex="-1" autofocus></h2><button type="button" class="skm-x" id="skmX"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <ol class="skm-st" id="skmSt"></ol><p class="skm-lead" id="skmLead"></p><div class="skm-ss" id="skmSs"></div>
     <p class="skm-or" id="skmOr"></p><div class="skm-picks" id="skmPicks" role="group" aria-labelledby="skmOr"></div></div>`;
   /* the quick picks go right under the field, above the ten versions */
   dlg.addEventListener("submit", () => follow(), true);
@@ -171,10 +178,24 @@ function dialog(){
 }
 function texts(){
   if(!dlg) return;
-  $("#skmT", dlg).textContent = tx("t"); $("#skmLead", dlg).textContent = tx(noSearch() ? "lead2" : "lead"); $("#skmOr", dlg).textContent = noSearch() ? "" : tx("or");
+  $("#skmT", dlg).textContent = tx("t"); $("#skmLead", dlg).textContent = tx(noSearch() ? "tap" : "lead"); $("#skmOr", dlg).textContent = noSearch() ? "" : tx("or");
   $("#skmX", dlg).setAttribute("aria-label", tx("x")); dlg.classList.toggle("skm-kids", noSearch());
-  $("#skmPicks", dlg).innerHTML = picks().map(k => `<button type="button" class="skm-p" data-skm="${k}"><span aria-hidden="true">${KN[k]}</span>${esc(kname(k, L()))}</button>`).join("");
+  $("#skmSt", dlg).innerHTML = steps(1);
+  $("#skmPicks", dlg).innerHTML = picks().map((k, i) => [k, i]).sort((a, b) => (LV[a[0]] || 2) - (LV[b[0]] || 2) || a[1] - b[1]).map(([k]) => { const v = LV[k] || 2;
+    return `<button type="button" class="skm-p" data-skm="${k}"><span class="skm-im">${PIC[k] ? `<img src="assets/img/${PIC[k]}" alt="" width="900" height="675" decoding="async"${k === "box" ? ' class="skm-nz"' : ""}>` : `<i aria-hidden="true">${KN[k]}</i>`}</span><b>${esc(kname(k, L()))}</b><small class="skm-lv" data-v="${v}"><i aria-hidden="true"></i><i aria-hidden="true"></i><i aria-hidden="true"></i>${esc(tx("lv" + v))}</small></button>`; }).join("");
 }
+/* the way in three steps: choose → make it yours → save (in the window step 1, above the builder step 2) */
+const steps = n => ["s1", "s2", "s3"].map((k, i) => `<li${i + 1 === n ? ' class="on" aria-current="step"' : i + 1 < n ? ' class="ok"' : ""}><i aria-hidden="true">${i + 1 < n ? "✓" : i + 1}</i><span>${esc(tx(k))}</span></li>`).join("");
+let bar = null, barBox = false;
+function way(box){
+  if(!noSearch()) return; const b = document.getElementById("stBuilder"); if(!b) return;
+  if(box !== undefined) barBox = box;
+  if(!bar){ bar = document.createElement("div"); bar.className = "skm-way"; bar.innerHTML = '<ol class="skm-st"></ol><p></p><div><button type="button" class="btn" data-w="other"></button><button type="button" class="btn pri skm-add" data-w="fin"></button></div>';
+    b.before(bar);
+    bar.addEventListener("click", e => { const w = e.target.closest("[data-w]"); if(!w) return; if(w.dataset.w === "other") open(); else document.getElementById("skmAdd").click(); }); }
+  $("ol", bar).innerHTML = steps(2); $("p", bar).textContent = tx("free"); $("[data-w=other]", bar).textContent = "‹ " + tx("other"); const f = $("[data-w=fin]", bar); f.textContent = tx("fin"); f.hidden = barBox;   /* the box has its own button in its frame */
+}
+const toWay = () => { const el = bar || document.getElementById("stStage") || document.getElementById("make"); if(el) el.scrollIntoView({behavior:calm() ? "auto" : "smooth", block:"start"}); };
 /* the search block of the page goes into the window and back (same element: its own listeners and state stay) */
 function open(){
   lastMsg = ""; actions();
@@ -185,7 +206,7 @@ function open(){
   if(f){ f.after($("#skmOr", dlg), pk); }
   dlg.showModal();
   const q = document.getElementById("dsQ");
-  if(q) setTimeout(() => q.focus({preventScroll:true}), calm() ? 0 : 60);
+  if(q && !matchMedia("(max-width:700px)").matches) setTimeout(() => q.focus({preventScroll:true}), calm() ? 0 : 60);
 }
 /* after a request: bring the ten versions, the joystick and «Choose» into view inside the window */
 function follow(){
@@ -211,10 +232,13 @@ function ask(q){
 /* no search on the page: a pick opens its builder at once (the box: box.html, with «Add to my works») */
 function direct(k){
   dlg.close();
-  if(k === "box"){ if(window.KDStudioBox){ KDStudioBox.open(); return; } ss.set(FLAG, {hide:[], fresh:true, demo:/[?&]demo=student\b/.test(location.search)}); go("box.html"); return; }
+  if(k === "box"){ if(window.KDStudioBox){ KDStudioBox.open(); way(true); setTimeout(toWay, 60);
+    /* the frame grows while it loads and moves the page: come back to the steps once, unless the child has already scrolled */
+    const f = $(".st-boxf"); let own = false; ["touchstart", "wheel", "keydown"].forEach(v => addEventListener(v, () => { own = true; }, {once:true, passive:true})); if(f) f.addEventListener("load", () => setTimeout(() => { if(!own && barBox) toWay(); }, 900), {once:true}); return; } ss.set(FLAG, {hide:[], fresh:true, demo:/[?&]demo=student\b/.test(location.search)}); go("box.html"); return; }
   if(!window.STUDIO || !STM.KINDS[k]) return;
-  STUDIO.open(k); if(window.KD3D) KD3D.load().catch(() => 0); made = true; mark();
-  const st = document.getElementById("stStage") || document.getElementById("make"); if(st) st.scrollIntoView({behavior:calm() ? "auto" : "smooth", block:"start"});
+  if(window.KDStudioBox) KDStudioBox.close();
+  const smp = window.KDKids && KDKids.sample && KDKids.sample(k); if(smp) STUDIO.openExact(k, smp); else STUDIO.open(k);   /* the master's sample first */
+  if(window.KD3D) KD3D.load().catch(() => 0); made = true; mark(); way(false); toWay();
 }
 /* «Choose this one» in the window: remember it was the child's own model; boxes leave for box.html (with the flag) */
 function chosen(){
@@ -298,7 +322,9 @@ window.KDStudentMake = {open:reopen, wish:open};
 
 document.addEventListener("DOMContentLoaded", () => {
   actions(); addBtn();
-  if(window.KD && KD.onLang) KD.onLang(() => { actions(); addBtn(); if(dlg && dlg.open) texts(); });
+  if(window.KD && KD.onLang) KD.onLang(() => { actions(); addBtn(); if(dlg && dlg.open) texts(); if(bar) way(); });
+  /* a tap on a tab above the builder: the bar follows (the box saves in its own frame) */
+  document.addEventListener("click", e => { const t = e.target.closest(".st-tab"); if(t && bar) setTimeout(() => way(t.classList.contains("st-tab-go"))); }, true);
   /* a work was just added on box.html: tell the other cabinet parts and show the note */
   const done = ss.get(DONE);
   if(done && done.id){ ss.rm(DONE); setTimeout(() => { fired(done.id); back(); }, 0); }

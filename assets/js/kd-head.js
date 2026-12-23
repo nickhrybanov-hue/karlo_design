@@ -61,8 +61,7 @@ function draw(){
   if(!K) list = `<p class="kdh-load">${esc(t("load"))}</p>`;
   else if(!u) list = `<p class="kdh-who">${esc(t("out_t"))}</p><ul class="kdh-l">
       <li><a class="pri" href="studio.html#me" data-kdh-go>${ic("in")}<span>${esc(t("in"))}</span></a></li>
-      <li><a href="account.html">${ic("shop")}<span>${esc(t("shop"))}</span></a></li>
-      <li><a href="master.html">${ic("master")}<span>${esc(t("own"))}</span></a></li></ul>`;
+      <li><a href="account.html">${ic("shop")}<span>${esc(t("shop"))}</span></a></li></ul>`;   /* no owner link here (owner, Dec 23): children see only their own page; the master signs in on studio.html like everybody */
   else list = `<p class="kdh-who">${esc(t("hi"))}<b>${esc(u.name || "")}${K.admin ? " · мастер" : ""}</b></p><ul class="kdh-l">
       ${K.admin ? `<li><a class="pri" href="master.html">${ic("master")}<span>Панель мастера: ученики, звёзды, работы</span></a></li>
       <li><a class="ms" href="lab.html">${ic("lab")}<span>Лаборатория Карло</span></a></li>` : ""}

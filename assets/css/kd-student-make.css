@@ -1,11 +1,10 @@
 /* Karlo_design — the student's cabinet, «Make your own model» (kd-student-make.js): studio.html and box.html */
 .sc-actions:not(:empty){margin:clamp(14px,2.4vw,22px) 0 4px;display:flex;flex-direction:column;align-items:flex-start;gap:8px}
 .skm-go{min-height:64px;padding:10px 26px 10px 12px;gap:14px;text-align:left;max-width:100%;text-transform:none;letter-spacing:normal;white-space:normal;box-shadow:0 10px 30px rgba(217,164,65,.22)}
-.skm-gi{width:44px;height:44px;border-radius:50%;flex:none;display:grid;place-items:center;background:var(--gold);color:#15120f;transition:background .4s}
-.skm-gi svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
-.skm-go:hover .skm-gi{background:var(--bk,#090909);color:var(--gold)}
+.skm-gi{width:60px;height:60px;border-radius:50%;overflow:hidden;flex:none;display:grid;place-items:center;background:var(--gold);color:#15120f;transition:background .4s}
+.skm-gi img{width:100%;height:100%;object-fit:cover;transform:scale(1.35)}
 .skm-gt{display:flex;flex-direction:column;gap:3px;min-width:0}
-.skm-gt b{font:600 17px/1.15 var(--fb);letter-spacing:.01em}
+.skm-gt b{font:600 19px/1.15 var(--fb);letter-spacing:.01em}
 .skm-gt small{font:500 13px/1.2 var(--fb);opacity:.72}
 .skm-done{margin:0;color:var(--gold);max-width:60ch;font:500 15px/1.45 var(--fb)}
 .skm-done:empty{display:none}
@@ -30,19 +29,51 @@
 .skm-ss .ds-try{display:none}   /* the window has its own quick picks */
 .skm-ss .ss{margin:0}
 .skm-or{margin:14px 0 8px;font:600 12px/1 var(--fb);letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
-.skm-picks{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:6px}
-.skm-p{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px 0 12px;border-radius:99px;cursor:pointer;
-  background:rgba(255,255,255,.04);border:1px solid var(--line2);color:var(--ww);font:500 14px/1 var(--fb);transition:border-color .2s,background .2s,transform .2s}
-.skm-p span{font-size:20px;line-height:1}
-.skm-p:hover{border-color:var(--gold);background:rgba(217,164,65,.1)}
-.skm-p:active{transform:scale(.97)}
+/* big pictures: a child chooses with the eyes */
+.skm-picks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:6px}
+.skm-p{display:flex;flex-direction:column;align-items:stretch;min-width:0;padding:0 0 12px;border-radius:20px;overflow:hidden;cursor:pointer;text-align:left;
+  background:rgba(255,255,255,.05);border:2px solid var(--line2);color:var(--ww);transition:border-color .2s,background .2s,transform .2s}
+.skm-im{display:block;aspect-ratio:4/3;overflow:hidden;background:#eadcc0}
+.skm-im img{display:block;width:100%;height:100%;object-fit:cover;transform:scale(1.36);transition:transform .35s var(--ease,ease)}
+.skm-im img.skm-nz{transform:scale(1.02)}
+.skm-im>i{display:grid;place-items:center;height:100%;font:normal 56px/1 'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif}
+.skm-p b{margin:11px 12px 0;font:600 18px/1.2 var(--fb);overflow-wrap:break-word}
+.skm-lv{display:flex;align-items:center;gap:4px;margin:7px 12px 0;font:500 14px/1 var(--fb);color:var(--ww);opacity:.85}
+.skm-lv i{width:9px;height:9px;border-radius:50%;border:1.5px solid var(--gold)}
+.skm-lv i:last-of-type{margin-right:4px}
+.skm-lv[data-v="1"] i:nth-of-type(1),.skm-lv[data-v="2"] i:nth-of-type(-n+2),.skm-lv[data-v="3"] i{background:var(--gold)}
+@media (hover:hover){.skm-p:hover{border-color:var(--gold);background:rgba(217,164,65,.1)}.skm-p:hover img:not(.skm-nz){transform:scale(1.46)}}
+.skm-p:active{transform:scale(.97);border-color:var(--gold)}
+/* the three steps */
+.skm-st{list-style:none;display:flex;gap:6px;margin:14px 0 0;padding:0;counter-reset:none}
+.skm-st li{flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:center;gap:7px;padding:8px 6px;border-radius:99px;border:1px solid var(--line2);color:var(--ww);font:500 14px/1.1 var(--fb)}
+.skm-st i{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;border:1px solid currentColor;font:600 12px/1 var(--fb)}
+.skm-st li:not(.on):not(.ok){opacity:.6}
+.skm-st li.on{background:var(--gold);border-color:var(--gold);color:#15120f;font-weight:600}
+.skm-st li.ok{color:var(--gold)}
+.skm:not(.skm-kids) #skmSt{display:none}
+.skm:not(.skm-kids) .ds-hd{display:none}
+.skm-kids .skm-lead{font-size:17px;margin:14px 0 12px;opacity:1}
+.skm-t:focus{outline:none}
+.skm .ds-f~.skm-picks:has(~.ds-res:not([hidden])){grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:130px;overflow-x:auto}   /* the versions are here: the tiles step back */
+/* above the builder */
+.skm-way{margin:18px 0 14px;scroll-margin-top:110px}
+.skm-way p{margin:12px 0;font:500 17px/1.35 var(--fb);color:var(--ww);text-align:center}
+.skm-way>div{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.skm-way .btn{min-height:50px;justify-content:center}
+.skm-way .btn[hidden]{display:none}
+@media (max-width:900px){.skm-picks{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-width:700px){
   .skm{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;border-radius:0;border:0}
-  .skm-in{padding:max(14px,env(safe-area-inset-top)) 14px max(24px,env(safe-area-inset-bottom))}
-  .skm-picks{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -14px;padding:2px 14px 6px}
-  .skm-picks::-webkit-scrollbar{display:none}
-  .skm-p{flex:none}
+  .skm-in{padding:0 14px max(24px,env(safe-area-inset-bottom))}
+  .skm-hd{position:sticky;top:0;z-index:3;align-items:center;margin:0 -14px;padding:max(10px,env(safe-area-inset-top)) 14px 8px;background:var(--bg,#14110d)}
+  .skm-t{font-size:27px}
+  .skm-st{margin-top:4px}.skm-st li{font-size:13px;gap:5px;padding:7px 4px}
+  .skm-picks{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .skm-p b{font-size:17px}
+  .skm-way>div{flex-wrap:nowrap}.skm-way .btn{flex:1 1 0;min-width:0;padding:8px 10px;font-size:13px;letter-spacing:.02em;white-space:normal;text-align:center;line-height:1.2}
 }
+@media (prefers-reduced-motion:reduce){.skm-im img,.skm-p{transition:none}}
 
 /* «Add to my works» in the editors */
 .skm-add.skm-hot{box-shadow:0 0 0 3px rgba(217,164,65,.35),0 10px 30px rgba(217,164,65,.25)}
@@ -51,5 +82,3 @@
 .skm-bx .skm-add{width:100%}
 .skm-msg:empty{display:none}
 @media (prefers-reduced-motion:reduce){.skm[open],.skm-pop{animation:none}}
-/* «My workshop» for the children: three picks, no search — they wrap instead of scrolling */
-.skm-kids .skm-picks{flex-wrap:wrap;overflow:visible}

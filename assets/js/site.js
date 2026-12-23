@@ -694,7 +694,7 @@ document.addEventListener("DOMContentLoaded", lift);
     if(e.ctrlKey || e.metaKey || e.shiftKey) return;
     e.preventDefault(); e.stopImmediatePropagation();
     if(window.KDHead){ KDHead.toggle(a); return; }
-    if(!hp) hp = new Promise(res => { const s = document.createElement("script"); s.src = "assets/js/kd-head.js?v=hd2"; s.onload = res; s.onerror = res; document.head.appendChild(s); });
+    if(!hp) hp = new Promise(res => { const s = document.createElement("script"); s.src = "assets/js/kd-head.js?v=hd3"; s.onload = res; s.onerror = res; document.head.appendChild(s); });
     hp.then(() => { if(window.KDHead) KDHead.toggle(a); else location.href = a.href; });
   }, true);
   const name = () => a.setAttribute("aria-label", lbl[L] || lbl.en); name(); hooks.push(name);
