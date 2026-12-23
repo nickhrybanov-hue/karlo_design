@@ -56,7 +56,7 @@ S.car = {rules:[
 /* ---- motorcycles and bicycles: right frame → spacers, bag or fender, seat, rear wheel → left frame with the stand → steering (from above the crown with the
    handlebar, from below the strip with the fender) → fork, front wheel → engine and exhaust, or chain and pedals → bags, sidecar, lights ---- */
 const TWO = [
-  [/^FR$/, "frame", 1], [/^SP\d$/, "spacer", 2], [/^BG$/, "bag", 3], [/^FB$/, "fender", 3],
+  [/^FR$/, "frame", 1], [/^SP\d$/, "spacer", 2], [/^BG$/, "bag", 3], [/^FB$/, "fender", 3, "tail"],
   [/^PP\d$/, "seatpin", 5], [/^ST\d$/, "post", 6],
   [/^AXR$/, "rear", 8, "rear"], [/^WR\d$/, "rear", 8.4, "rear"],
   [/^FL$/, "frame2", 14, "left"], [/^KP$/, "stand", 14.4, "left"], [/^KW$/, "stand", 14.6, "left"],
@@ -69,7 +69,7 @@ const TWO = [
   [/^EN[rl]$/, "engine", 40], [/^FP$/, "pegs", 41], [/^EXW$/, "exhaust", 42], [/^EX$/, "exhaust", 43], [/^KS$/, "leg", 45],
   [/^SPR$/, "gear", 46], [/^AXC\d$/, "crank", 47], [/^CR\d$/, "gear2", 48], [/^CH$/, "chain", 49], [/^CA\d[rl]$/, "arm", 50], [/^PD\d[rl]$/, "pedal", 51], [/^PG0/, "peg", 52],
   [/^BGS$/, "case0", 55], [/^X[RLFNB]([rl])$/, "case", 56, "case$1"], [/^X[RLFNB]$/, "box", 57, "box"],
-  [/^PB$/, "blue", 60], [/^PL[rl]$/, "blue", 61],
+  [/^PB$/, "blue", 3.2, "tail"], [/^PL[rl]$/, "blue", 3.4, "tail"],
   [/^SR\d$/, "strut", 65], [/^SCi$/, "boat", 66, "boat"], [/^SC[FN]$/, "boat", 66.3, "boat"], [/^SCo$/, "boat", 66.6, "boat"], [/^AXS$/, "boatw", 68], [/^SCW$/, "boatw", 69]
 ], TSAY = {
   frame:say("🏍 Правая половина рамы.", "🏍 Права половина рами.", "🏍 The right half of the frame.", "🏍 Rungon oikea puoli."),
