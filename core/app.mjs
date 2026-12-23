@@ -132,13 +132,14 @@ export function cleanWork(b){
 }
 /* the master's workshop orders (master.html «Заказы мастерской»): the plywood thickness measured for all works ("_all") or for one
    work ("uid/id"), notes on the cutting sheet, own part names, the assembly guide re-ordered / re-worded. Last writer wins, field by field. */
-export const ORDER_FIELDS = ["ply", "note", "names", "steps", "state"];
+export const ORDER_FIELDS = ["ply", "sheet", "note", "names", "steps", "state"];
 const ORDER_STATE = ["new", "ready", "sent"];
 export const orderKey = k => { k = String(k || ""); return k === "_all" || /^[\w-]{1,40}\/[\w-]{1,80}$/.test(k) ? k : ""; };
 export function cleanOrder(b){
   const f = {}, bad = k => Object.assign(new Error("order"), {code:"order-" + k});
   if(!b || typeof b !== "object" || Array.isArray(b) || JSON.stringify(b).length > 40960) throw bad("size");
   if("ply" in b){ const v = b.ply; if(v == null || v === "") f.ply = null; else { const n = Math.round(+v * 100) / 100; if(!(n >= 1 && n <= 8)) throw bad("ply"); f.ply = n; } }
+  if("sheet" in b){ const v = b.sheet; if(v == null || v === "") f.sheet = null; else { if(!Array.isArray(v) || v.length !== 2 || !v.every(n => +n >= 100 && +n <= 3000)) throw bad("sheet"); f.sheet = v.map(n => Math.round(+n)); } }   /* the plywood sheet, mm: [across, up] */
   if("note" in b) f.note = str(b.note, 2000);
   if("names" in b){
     const v = b.names || {}; if(typeof v !== "object" || Array.isArray(v) || Object.keys(v).length > 400) throw bad("names");

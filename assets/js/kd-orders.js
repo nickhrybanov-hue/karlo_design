@@ -2,7 +2,7 @@
    Every work the students chose (Karlo Core: KDC.student.orders()), newest first, and what the master settles before the sketch goes out:
    - the plywood thickness he measured — once for all works and, where a sheet differs, for one work; the kit is REBUILT with it
      (o.ply: slots, tabs and hinges follow the real sheet), so the fit is right;
-   - how much plywood the cutting needs: sheets 300×300 per work and in total (per thickness);
+   - how much plywood the cutting needs: sheets of the chosen size (o.sheet = [w, h], 300×300 if not set) per work and in total (per thickness and size);
    - the cutting sheets (layout) with the part numbers: own part names, a note to the sheet, SVG / DXF downloads;
    - the assembly guide: slides (picture + text) moved up and down, titles and texts re-worded; «back to the original» any time.
    Saved on the core: KDC.student.order(key, fields) — key "_all" or "uid/id" (core/app.mjs cleanOrder). Kits are built by the same scripts as the
@@ -14,13 +14,13 @@
 "use strict";
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"}[c]));
-const DEF_PLY = 3, SHEET = "300×300 мм";
+const DEF_PLY = 3, DEF_SHEET = [300, 300], zt = v => window.KDSheet ? KDSheet.txt(v) : (v || DEF_SHEET).join("×");
 const STATUS = {parent:"ждёт родителя", task:"задание", done:"готово"};
 const STATE = {new:"новый", ready:"в работе", sent:"выполнен"};   /* the core knows these three words */
 /* the studio's building scripts, in the order lab.html loads them (bump with lab.html) */
 const LIBS = ["vendor/polygon-clipping.umd.min.js", "studio-models.js?v=pf2", "studio-kits.js?v=fit2", "studio-kits2.js?v=fit2", "studio-house.js?v=fit1",
-  "design-geo.js?v=dg4", "kd-shapes.js?v=sh2", "design-gen.js?v=dg12b", "kd-gears.js?v=gr4b", "kd-more.js?v=mo2c", "kd-form.js?v=fo3b", "kd-tank.js?v=tk4", "kd-ship-fig.js?v=sf2", "kd-ship.js?v=sp3", "kd-art.js?v=ar2", "kd-room-fig.js?v=rf2", "kd-room.js?v=ro3", "kd-park-art.js?v=pk1", "kd-park.js?v=pk1", "kd-blaster.js?v=bg2", "kd-blaster-rich.js?v=bgr3", "kd-blaster-rich2.js?v=bgr3",
-  "kd-plan.js?v=pl8", "kd-sheet.js?v=sh2", "kd-fit.js?v=ft7", "kd-tight.js?v=ti4", "kd-click.js?v=cl2", "box-model.js?v=ft4"];
+  "design-geo.js?v=dg4", "kd-shapes.js?v=sh2", "design-gen.js?v=dg12b", "kd-gears.js?v=gr4b", "kd-more.js?v=mo2c", "kd-form.js?v=fo3b", "kd-tank.js?v=tk4", "kd-ship-fig.js?v=sf2", "kd-ship.js?v=sp3", "kd-art.js?v=ar2", "kd-room-fig.js?v=rf2", "kd-room.js?v=ro3", "kd-park-art.js?v=pk1", "kd-park.js?v=pk1", "kd-blaster.js?v=bg4", "kd-blaster-rich.js?v=bgr3", "kd-blaster-rich2.js?v=bgr3",
+  "kd-plan.js?v=pl8", "kd-sheet.js?v=sh3", "kd-fit.js?v=ft7", "kd-tight.js?v=ti4", "kd-click.js?v=cl2", "box-model.js?v=ft4"];
 let data = null, filt = "new", libs = null, busy = false, cur = null, off = new Set(), last = null, work = "";   /* off = unticked orders, last = {keys, n} just downloaded */
 
 /* ---------- helpers ---------- */
@@ -31,6 +31,9 @@ const keyOf = w => w.uid + "/" + w.id;
 const fmt = v => String(+(+v).toFixed(2));
 const plyOf = w => { const o = w.order || {}; return o.ply != null ? +o.ply : (data.all.ply != null ? +data.all.ply : DEF_PLY); };
 const own = w => w.order && w.order.ply != null;
+/* the sheet of plywood (owner, Dec 23: «там, где я ввожу толщину, хочу менять и размер листа… чтобы автоматически раскрой менялся»): one for all new orders, or one of its own on the card */
+const sheetOf = w => (w.order || {}).sheet || (stOf(w) === "new" && data.all.sheet) || DEF_SHEET, ownS = w => !!(w.order && w.order.sheet), shTxt = w => zt(sheetOf(w)) + " мм";
+const tooBig = (w, z) => { const m = modelOf(w); return !!m && KDSheet.layout(m, z || sheetOf(w)).big; };
 const sheetsWord = n => n % 10 === 1 && n % 100 !== 11 ? "лист" : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? "листа" : "листов";
 function toast(t, bad){
   const o = $("#moToast"); if(!o) return; const d = $("#moDlg"), host = d && d.open ? d : $("#orders .wrap"); if(host && o.parentNode !== host) host.appendChild(o);   /* above the open dialog too */
@@ -73,7 +76,7 @@ function modelOf(w){
   built.set(k, m);
   return m;
 }
-const sheetsOf = w => { const m = modelOf(w); return m && window.KDSheet ? KDSheet.count(m) : Math.max(1, +w.sheets || 1); };
+const sheetsOf = w => { const m = modelOf(w); return m && window.KDSheet ? KDSheet.count(m, sheetOf(w)) : Math.max(1, +w.sheets || 1); };
 
 /* ---------- «Перестроить макет»: does this plywood suit the piece? (owner, Dec 22) ---------- */
 const lims = new Map();
@@ -102,26 +105,31 @@ async function remake(k){
   const w = data.works.find(x => keyOf(x) === k), inp = $(`.mo-w[data-k="${CSS.escape(k)}"] [data-ply]`); if(!w || !inp) return;
   const raw = inp.value.trim(); let v = raw ? KDCut.num(raw) : (data.all.ply != null ? +data.all.ply : DEF_PLY);
   if(!(v > 0)){ await KDCut.warn({ru:true, v:NaN}); inp.focus(); return; }
+  const inz = $(`.mo-w[data-k="${CSS.escape(k)}"] [data-sheet]`), rz = inz ? inz.value.trim() : "", z = rz ? KDSheet.size(rz) : null; if(rz && !z){ badSize(inz); return; }
+  { const zz = z || data.all.sheet || DEF_SHEET; if(tooBig(w, zz)){ toast(`Деталь больше листа ${zt(zz)} мм. Возьмите лист побольше.`, true); if(inz) inz.focus(); return; } }
   making = k; const b = $(`.mo-w[data-k="${CSS.escape(k)}"] .mo-re`), say = t => { if(b && b.isConnected) $("span", b).textContent = t; }; if(b) b.disabled = true; say("Проверяю детали…"); await new Promise(r => setTimeout(r, 40));
   let again = false;
   try{
     const u = await unfit(w, v, t => say(`Проверяю ${fmt(t).replace(".", ",")} мм…`));
     if(u){ const g = await KDCut.warn({ru:true, v, list:[u]}); if(typeof g === "number"){ v = g; again = true; } else { say("Перестроить макет"); if(b) b.disabled = false; making = ""; inp.focus(); inp.select(); return; } }
     say("Перестраиваю…");
-    const o = await save(k, {ply:raw || again ? v : null}, `Макет перестроен: ${fmt(v).replace(".", ",")} мм`);
+    const o = await save(k, {ply:raw || again ? v : null, sheet:z}, `Макет перестроен: ${fmt(v).replace(".", ",")} мм, лист ${zt(z || data.all.sheet)}`);
     if(o) made.set(k, true);
   }finally{ making = ""; draw(); }
 }
-async function remakeAll(v){
-  if(making || busy || work) return; making = "_all";
+const badSize = i => { toast("Размер листа впишите двумя числами: ширина и высота, например 400×600.", true); if(i) i.focus(); };
+async function remakeAll(v, z){
+  if(making || busy || work) return; z = z || data.all.sheet || DEF_SHEET;
+  { const no = data.works.filter(w => stOf(w) === "new" && !ownS(w) && tooBig(w, z)); if(no.length){ toast(`Не поместится на лист ${zt(z)} мм: ${no.slice(0, 3).map(wname).join(", ")}${no.length > 3 ? " и ещё " + (no.length - 3) : ""}. Возьмите лист побольше или впишите размер в карточке.`, true); return; } }
+  making = "_all";
   const b = $("#moAll .btn"), say = t => { if(b && b.isConnected) $("span", b).textContent = t; }; if(b) b.disabled = true;
   const L = data.works.filter(w => stOf(w) === "new" && !own(w)), old = data.all.ply != null ? +data.all.ply : DEF_PLY;
   try{
     const bad = [], keys = []; for(let i = 0; i < L.length; i++){ say(`Проверяю ${i + 1} из ${L.length}…`); await new Promise(r => setTimeout(r, 0)); const u = await unfit(L[i], v); if(u){ bad.push(u); keys.push(L[i]); } }
     if(!L.length && !KDCut.okPly(v)) bad.push({name:"", min:2, max:6, low:"end", high:"end"});
-    if(bad.length){ const r = await KDCut.warn({ru:true, v, list:bad, all:true, old, part:bad.length < L.length}); if(typeof r === "number"){ making = ""; const i = $("#moAll [name=ply]"); if(i) i.value = fmt(r); return remakeAll(r); }
+    if(bad.length){ const r = await KDCut.warn({ru:true, v, list:bad, all:true, old, part:bad.length < L.length}); if(typeof r === "number"){ making = ""; const i = $("#moAll [name=ply]"); if(i) i.value = fmt(r); return remakeAll(r, z); }
       if(r !== "part") return; for(const w of keys) w.order = await KDC.student.order(keyOf(w), {ply:old}); }
-    say("Перестраиваю…"); const o = await save("_all", {ply:+v.toFixed(2)}, `Все макеты перестроены: ${fmt(v).replace(".", ",")} мм`); if(o) L.forEach(w => made.set(keyOf(w), true));
+    say("Перестраиваю…"); const o = await save("_all", {ply:+v.toFixed(2), sheet:z}, `Все макеты перестроены: ${fmt(v).replace(".", ",")} мм, лист ${zt(z)}`); if(o) L.forEach(w => made.set(keyOf(w), true));
   }catch(e){ toast("Не сохранилось. Проверьте связь и попробуйте ещё раз.", true); }
   finally{ making = ""; draw(); }
 }
@@ -142,22 +150,24 @@ const sizeOf = w => { const m = modelOf(w), z = m && m.size, d = (w.design || {}
 function draw(){
   const box = $("#moBody"); if(!box || !data) return;
   const L = list(), by = {}, P = picked(), cnt = {new:0, ready:0, sent:0}; data.works.forEach(w => cnt[stOf(w)]++);
-  const newOwn = data.works.filter(w => stOf(w) === "new" && own(w)).length;
+  const newOwn = data.works.filter(w => stOf(w) === "new" && (own(w) || ownS(w))).length;
   let total = 0;
-  (filt === "all" || filt === "sent" ? L : P).forEach(w => { const n = sheetsOf(w), t = fmt(plyOf(w)); total += n; by[t] = (by[t] || 0) + n; });
+  (filt === "all" || filt === "sent" ? L : P).forEach(w => { const n = sheetsOf(w), t = fmt(plyOf(w)) + " мм, лист " + zt(sheetOf(w)); total += n; by[t] = (by[t] || 0) + n; });
   const g = data.all.ply != null ? +data.all.ply : DEF_PLY;
   box.innerHTML = `
     <div class="mo-top">
       <form class="mo-set" id="moAll" novalidate>
-        <h3>1. Точная толщина фанеры</h3>
-        <label class="mo-ply"><span>Для всех новых заказов, мм</span><input type="text" name="ply" inputmode="decimal" autocomplete="off" value="${fmt(g)}"></label>
+        <h3>1. Фанера: толщина и размер листа</h3>
+        <label class="mo-ply"><span>Толщина для всех, мм</span><input type="text" name="ply" inputmode="decimal" autocomplete="off" value="${fmt(g)}"></label>
+        <label class="mo-ply"><span>Размер листа, мм</span><input type="text" name="sheet" autocomplete="off" value="${zt(data.all.sheet)}"></label>
+        <div class="mo-sizes">${[[300, 300], [300, 400], [400, 600], [600, 600]].map(z => `<button type="button" class="btn" data-size="${zt(z)}"><span>${zt(z)}</span></button>`).join("")}</div>
         <button type="submit" class="btn pri"><span>Перестроить все макеты</span></button>
-        <p class="mo-hint">Измерьте лист штангенциркулем в 3–4 местах и впишите среднее. Можно с запятой: 3,1. Прорези, шипы и петли пересчитаются. Другой лист для одного изделия — впишите толщину в его карточке.</p>
-        ${newOwn ? `<p class="mo-hint">Со своей толщиной: ${newOwn}. <button type="button" class="lnk mo-unown">Убрать, пусть будет как у всех</button></p>` : ""}
+        <p class="mo-hint">Измерьте лист штангенциркулем в 3–4 местах и впишите среднее. Можно с запятой: 3,1. Прорези, шипы и петли пересчитаются. Другой лист для одного изделия — впишите толщину или размер в его карточке. Размер листа: сначала ширина, потом высота, например 400×600. Детали разложатся под него заново.</p>
+        ${newOwn ? `<p class="mo-hint">Со своей толщиной или листом: ${newOwn}. <button type="button" class="lnk mo-unown">Убрать, пусть будет как у всех</button></p>` : ""}
       </form>
       <div class="mo-need" aria-live="polite">
-        <span class="mo-big">${total}</span><span>${sheetsWord(total)} фанеры ${SHEET} нужно для резки</span>
-        <small>${P.length || L.length} ${worksWord(P.length || L.length)}${Object.keys(by).length ? " · " + Object.entries(by).map(([t, n]) => `${t} мм — ${n} ${sheetsWord(n)}`).join(" · ") : ""}</small>
+        <span class="mo-big">${total}</span><span>${sheetsWord(total)} фанеры нужно для резки</span>
+        <small>${P.length || L.length} ${worksWord(P.length || L.length)}${Object.keys(by).length ? " · " + Object.entries(by).map(([t, n]) => `${t} — ${n} ${sheetsWord(n)}`).join(" · ") : ""}</small>
       </div>
       ${clickBox(g)}
     </div>
@@ -184,6 +194,7 @@ function card(w){
       <small><strong>${esc(w.who || "ученик")}</strong> · ${esc(day(w.created))} · <span class="ms-tag ${esc({parent:"wait"}[w.status] || w.status || "")}">${esc(STATUS[w.status] || w.status || "—")}</span>${w.hidden && w.status !== "done" ? ` · <span class="ms-tag wait">ученик убрал из кабинета</span>` : ""}</small>
       <div class="mo-row">
         <label class="mo-ply mo-one"><span>Фанера, мм</span><input type="text" inputmode="decimal" autocomplete="off" data-ply${done ? " disabled" : ""} value="${own(w) ? fmt(w.order.ply) : ""}" placeholder="${fmt(plyOf(w))} — как у всех"></label>
+        <label class="mo-ply mo-one"><span>Лист, мм</span><input type="text" autocomplete="off" data-sheet${done ? " disabled" : ""} value="${ownS(w) ? zt(w.order.sheet) : ""}" placeholder="${zt(sheetOf(w))} — как у всех"></label>
         ${done || !(kit || boxy) ? "" : `<button type="button" class="btn mo-re" data-remake><span>Перестроить макет</span></button>`}
         <label class="mo-st"><span>Заказ</span><select data-state>${Object.entries(STATE).map(([v, t]) => `<option value="${v}"${v === st ? " selected" : ""}>${t}</option>`).join("")}</select></label>
         <span class="mo-n"><b>${n}</b> ${sheetsWord(n)}${m ? ` · деталей ${m.parts.length}` : ""}${sizeOf(w) ? ` · <span class="mo-sz">${sizeOf(w)}</span>` : ""}</span>
@@ -247,7 +258,7 @@ function drawDlg(){
   const dlg = $("#moDlg"); if(!dlg || !cur) return;
   const {w, m, pl} = cur, ply = plyOf(w);
   dlg.innerHTML = `<div class="mo-dh">
-      <div><h2>${esc(wname(w))}</h2><p>${esc(w.who || "")} · фанера <b>${fmt(ply)} мм</b>${own(w) ? " (своя)" : ""} · ${sheetsOf(w)} ${sheetsWord(sheetsOf(w))} ${SHEET} · деталей ${m.parts.length} · размер ${sizeOf(w)}</p></div>
+      <div><h2>${esc(wname(w))}</h2><p>${esc(w.who || "")} · фанера <b>${fmt(ply)} мм</b>${own(w) ? " (своя)" : ""} · ${sheetsOf(w)} ${sheetsWord(sheetsOf(w))} ${shTxt(w)} · деталей ${m.parts.length} · размер ${sizeOf(w)}</p></div>
       <button type="button" class="mo-x" aria-label="Закрыть">×</button></div>
     <div class="mo-tabs" role="tablist">
       <button type="button" role="tab" class="mo-tab${cur.tab === "lay" ? " on" : ""}" data-tab="lay" aria-selected="${cur.tab === "lay"}">📐 Макет</button>
@@ -260,7 +271,7 @@ function drawDlg(){
 }
 function layPane(){
   const {m, pl, names} = cur;
-  const sv = KDSheet.svg(m, {preview:true, no:pl.no, names});
+  const sv = KDSheet.svg(m, {sheet:sheetOf(cur.w), preview:true, no:pl.no, names});
   const rows = m.parts.map((p, i) => ({i, no:pl.no[i], p})).sort((a, b) => a.no - b.no);
   return `<p class="mo-hint">Синие номера — их не режут. Построено под фанеру ${fmt(plyOf(cur.w))} мм, посадка тугая: ${press(plyOf(cur.w))}.${m.click && m.click.n ? ` Со щелчком: ${m.click.n} — шип с зубчиком вставляйте до щелчка.` : ""}</p>
     <div class="kp-sheets">${(Array.isArray(sv) ? sv : [sv]).map((s, i) => `<figure class="kp-sheet"><figcaption>Лист ${i + 1}</figcaption>${s}</figure>`).join("")}</div>
@@ -312,7 +323,7 @@ async function keep(){
 }
 function download(kind){
   const c = cur; if(!c) return;
-  const txt = kind === "dxf" ? KDSheet.dxf(c.m) : KDSheet.svg(c.m, {no:c.pl.no, names:c.names, kind:(c.w.design || {}).kind, ply:fmt(plyOf(c.w)), note:c.note});
+  const txt = kind === "dxf" ? KDSheet.dxf(c.m, undefined, sheetOf(c.w)) : KDSheet.svg(c.m, {sheet:sheetOf(c.w), no:c.pl.no, names:c.names, kind:(c.w.design || {}).kind, ply:fmt(plyOf(c.w)), note:c.note});
   const a = document.createElement("a"), nm = (wname(c.w) + "-" + (c.w.who || "") + "-" + fmt(plyOf(c.w)) + "mm").replace(/[^\p{L}\p{N}.-]+/gu, "_");
   a.href = URL.createObjectURL(new Blob([txt], {type:kind === "dxf" ? "application/dxf" : "image/svg+xml"})); a.download = nm + "." + kind;
   document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
@@ -323,20 +334,20 @@ async function zipAll(){
   if(work) return; const L = picked(); if(!L.length) return;
   const files = [], rows = [], bad = [], C = KDCut.clean, day0 = new Date().toLocaleDateString("sv-SE");
   for(let i = 0; i < L.length; i++){
-    const w = L[i], ply = plyOf(w), nm = C(wname(w)), who = C(w.who || "Ученик"), dir = `Фанера ${fmt(ply).replace(".", ",")} мм/${who}/`, note = (w.order || {}).note; let n = 0, size = sizeOf(w);
+    const w = L[i], ply = plyOf(w), nm = C(wname(w)), who = C(w.who || "Ученик"), dir = `Фанера ${fmt(ply).replace(".", ",")} мм, лист ${sheetOf(w).join("x")}/${who}/`, note = (w.order || {}).note; let n = 0, size = sizeOf(w);
     work = `Готовлю макеты: ${i + 1} из ${L.length} — ${nm}…`; const h = $("#moBody .mo-act .mo-hint"), z = $("#moBody .mo-zip"); if(h) h.textContent = work; if(z) z.disabled = true; await new Promise(r => setTimeout(r, 20));
     try{
       if(await unfit(w, ply)) throw 0;
       const m = modelOf(w);
-      if(m){ n = KDSheet.count(m); for(let k = 0; k < n; k++) files.push({name:dir + nm + (n > 1 ? ` — лист ${k + 1} из ${n}` : "") + ".dxf", text:KDSheet.dxf(m, k)}); }
-      else if((w.design || {}).go === "box"){ const r = await KDCut.box(w.design, ply); n = r.sheets; size = r.size.replace(/x/g, " × ") + " мм"; files.push({name:dir + nm + ".dxf", text:r.dxf}); }
+      if(m){ const z = sheetOf(w); if(KDSheet.layout(m, z).big) throw 0; n = KDSheet.count(m, z); for(let k = 0; k < n; k++) files.push({name:dir + nm + (n > 1 ? ` — лист ${k + 1} из ${n}` : "") + ".dxf", text:KDSheet.dxf(m, k, z)}); }
+      else if((w.design || {}).go === "box"){ const r = await KDCut.box(w.design, ply, sheetOf(w)); if(r.big) throw 0; n = r.sheets; size = r.size.replace(/x/g, " × ") + " мм"; files.push({name:dir + nm + ".dxf", text:r.dxf}); }
       else throw 0;
-      rows.push(`${who} — ${nm}\r\n   фанера ${fmt(ply).replace(".", ",")} мм · листов ${SHEET}: ${n}${size ? " · размер " + size : ""}${note ? "\r\n   заметка: " + String(note).replace(/\s*\n\s*/g, " / ") : ""}`);
+      rows.push(`${who} — ${nm}\r\n   фанера ${fmt(ply).replace(".", ",")} мм · листов ${shTxt(w)}: ${n}${size ? " · размер " + size : ""}${note ? "\r\n   заметка: " + String(note).replace(/\s*\n\s*/g, " / ") : ""}`);
     }catch(e){ bad.push(`${who} — ${nm}`); }
   }
   work = "";
   if(!files.length){ toast("Не получилось построить ни одного макета.", true); draw(); return; }
-  files.unshift({name:"Список.txt", text:"\uFEFF" + `Макеты Karlo_design · ${new Date().toLocaleDateString("ru-RU")}\r\nСлой CUT — резать, слой ENGRAVE — гравировать. Размеры в мм.\r\n\r\n` + rows.join("\r\n\r\n") + (bad.length ? "\r\n\r\nНЕ ПОПАЛИ В АРХИВ (макет не построился или толщина не подходит изделию):\r\n" + bad.join("\r\n") : "") + "\r\n"});
+  files.unshift({name:"Список.txt", text:"\uFEFF" + `Макеты Karlo_design · ${new Date().toLocaleDateString("ru-RU")}\r\nСлой CUT — резать, слой ENGRAVE — гравировать. Размеры в мм.\r\n\r\n` + rows.join("\r\n\r\n") + (bad.length ? "\r\n\r\nНЕ ПОПАЛИ В АРХИВ (макет не построился, толщина не подходит изделию или деталь больше листа):\r\n" + bad.join("\r\n") : "") + "\r\n"});
   const name = `Karlo-makety-${day0}.zip`; KDCut.save(KDCut.zip(files), name); last = {name};
   if(bad.length) toast("Не вошли (проверьте толщину): " + bad.join("; "), true); else toast(`Скачано: ${L.length} ${worksWord(L.length)}`);
   draw();
@@ -344,13 +355,13 @@ async function zipAll(){
 /* into another tray; the plywood it is cut from stays written on the order */
 async function move(L, to, text){
   if(!L.length || work || busy) return; busy = true; let n = 0;
-  try{ for(const w of L){ work = `Сохраняю: ${n + 1} из ${L.length}…`; const f = {state:to}; if(to !== "new" && stOf(w) === "new") f.ply = plyOf(w); w.order = await KDC.student.order(keyOf(w), f); n++; } toast(text || `${n} ${worksWord(n)} → ${{new:"новые", ready:"в работе", sent:"выполненные"}[to]}`); }
+  try{ for(const w of L){ work = `Сохраняю: ${n + 1} из ${L.length}…`; const f = {state:to}; if(to !== "new" && stOf(w) === "new") { f.ply = plyOf(w); f.sheet = sheetOf(w); } w.order = await KDC.student.order(keyOf(w), f); n++; } toast(text || `${n} ${worksWord(n)} → ${{new:"новые", ready:"в работе", sent:"выполненные"}[to]}`); }
   catch(e){ toast(`Сохранено ${n} из ${L.length}. Проверьте связь и повторите.`, true); }
   busy = false; work = ""; last = null; built.clear(); draw();
 }
 async function unown(){
   if(busy) return; busy = true;
-  try{ for(const w of data.works.filter(x => stOf(x) === "new" && own(x))) w.order = await KDC.student.order(keyOf(w), {ply:null}); toast("Толщина как у всех"); }catch(e){ toast("Не сохранилось. Попробуйте ещё раз.", true); }
+  try{ for(const w of data.works.filter(x => stOf(x) === "new" && (own(x) || ownS(x)))) w.order = await KDC.student.order(keyOf(w), {ply:null, sheet:null}); toast("Толщина и лист как у всех"); }catch(e){ toast("Не сохранилось. Попробуйте ещё раз.", true); }
   busy = false; built.clear(); draw();
 }
 
@@ -365,6 +376,7 @@ document.addEventListener("click", e => {
   if(t.closest(".mo-zip")){ zipAll(); return; }
   const to = t.closest("[data-to]"); if(to){ move(picked(), to.dataset.to); return; }
   if(t.closest(".mo-unown")){ unown(); return; }
+  { const b = t.closest("#moAll [data-size]"); if(b){ $("#moAll [name=sheet]").value = b.dataset.size; return; } }
   const op = t.closest("[data-open]"); if(op){ openWork(op.closest(".mo-w").dataset.k, op.dataset.open); return; }
   if(!cur) return;
   if(t.closest(".mo-x")){ if(!cur.dirty || confirm("Закрыть без сохранения?")) $("#moDlg").close(); return; }
@@ -389,22 +401,23 @@ document.addEventListener("input", e => {
 document.addEventListener("change", e => {
   if(e.target.matches && e.target.matches("[data-click]")){ KDClick.mode(e.target.value); built.clear(); toast(e.target.value === "off" ? "Щелчок выключен" : "Макеты пересобраны: щелчок " + (CLICK.find(c => c[0] === e.target.value) || [])[1]); draw(); return; }
   const t = e.target;
-  if(cur && t.matches("#moDlg [data-name]")){ const sv = KDSheet.svg(cur.m, {preview:true, no:cur.pl.no, names:cur.names}); $$("#moDlg .kp-sheet").forEach((fg, i) => { const s = (Array.isArray(sv) ? sv : [sv])[i]; if(s) fg.innerHTML = `<figcaption>Лист ${i + 1}</figcaption>${s}`; }); return; }
+  if(cur && t.matches("#moDlg [data-name]")){ const sv = KDSheet.svg(cur.m, {sheet:sheetOf(cur.w), preview:true, no:cur.pl.no, names:cur.names}); $$("#moDlg .kp-sheet").forEach((fg, i) => { const s = (Array.isArray(sv) ? sv : [sv])[i]; if(s) fg.innerHTML = `<figcaption>Лист ${i + 1}</figcaption>${s}`; }); return; }
   if(t.matches("[data-allpick]") && data){ list().forEach(w => t.checked ? off.delete(keyOf(w)) : off.add(keyOf(w))); draw(); return; }
   const li = t.closest(".mo-w"); if(!li || !data) return;
-  if(t.matches("[data-ply]")){
-    const b = $(".mo-re", li), w = data.works.find(x => keyOf(x) === li.dataset.k); if(b) b.classList.toggle("mo-hot", t.value.trim() !== (own(w) ? fmt(w.order.ply) : ""));   /* saved by the button only */
+  if(t.matches("[data-ply], [data-sheet]")){
+    const b = $(".mo-re", li), w = data.works.find(x => keyOf(x) === li.dataset.k), ip = $("[data-ply]", li), iz = $("[data-sheet]", li); if(b) b.classList.toggle("mo-hot", ip.value.trim() !== (own(w) ? fmt(w.order.ply) : "") || iz.value.trim() !== (ownS(w) ? zt(w.order.sheet) : ""));   /* saved by the button only */
   }
   if(t.matches("[data-state]")) move([data.works.find(x => keyOf(x) === li.dataset.k)], t.value, "Заказ: " + STATE[t.value]);
   if(t.matches("[data-pick]")){ if(t.checked) off.delete(li.dataset.k); else off.add(li.dataset.k); draw(); }
 });
-document.addEventListener("keydown", e => { if(e.key === "Enter" && e.target.matches && e.target.matches(".mo-w [data-ply]")){ e.preventDefault(); remake(e.target.closest(".mo-w").dataset.k); } });
+document.addEventListener("keydown", e => { if(e.key === "Enter" && e.target.matches && e.target.matches(".mo-w [data-ply], .mo-w [data-sheet]")){ e.preventDefault(); remake(e.target.closest(".mo-w").dataset.k); } });
 document.addEventListener("submit", e => {
   if(e.target.id !== "moAll") return;
   e.preventDefault();
   const v = KDCut.num(e.target.elements.ply.value);
   if(!(v > 0)){ KDCut.warn({ru:true, v:NaN}).then(() => e.target.elements.ply.focus()); return; }
-  remakeAll(v);
+  const z = KDSheet.size(e.target.elements.sheet.value); if(!z){ badSize(e.target.elements.sheet); return; }
+  remakeAll(v, z);
 });
 
 /* shown on the «Заказы мастерской» tab (kd-master-tabs.js) to the master only */
