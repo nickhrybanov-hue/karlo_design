@@ -70,7 +70,7 @@ function draw(){
   $(".kp-all ol", box).innerHTML = h;
   /* while the guide fills the screen, the page's floating menu and helper step aside: they lay over the words on a phone */
   if(eye) eye.disconnect(); if(window.IntersectionObserver){ eye = new IntersectionObserver(e => document.body.classList.toggle("kp-on", e[e.length - 1].isIntersecting && box.open), {rootMargin:"-45% 0px -45% 0px"}); eye.observe($(".kp-one", box)); }
-  step(at, true);
+  step(at, true); document.dispatchEvent(new CustomEvent("kp:draw"));   /* the camera helper (kd-finder.js) puts its button here */
   const old = sess; sess = null; if(old) old.drop();
   if(!window.KDR || !KDR.ok || !KDR.guide) return;
   const look = STUDIO.look || {};
@@ -99,7 +99,8 @@ document.addEventListener("click", e => { const b = e.target.closest && e.target
   if(go === "0") show(); else if(go) step(at + +go); else { step(+b.dataset.step); }
   const o = $(".kp-one", box), y = o.getBoundingClientRect(); if(b.dataset.step || y.top < 60 || y.top > innerHeight * .5) o.scrollIntoView({block:"start", behavior:calm() ? "auto" : "smooth"}); });
 /* for other helpers (the camera that finds a part): open the guide at a step; which step is on the screen */
-window.KDGuide = {go(k){ if(!mount()) return; at = k; if(!box.open) box.open = true; else step(k); const o = $(".kp-one", box); if(o) o.scrollIntoView({block:"start"}); try{ localStorage.setItem(LS(STUDIO.model), k); }catch(e){} }, get at(){ return at; }, get plan(){ return pl; }, get box(){ return box; }};
+window.KDGuide = {go(k){ if(!mount()) return; at = k; if(!box.open) box.open = true; else step(k); const o = $(".kp-one", box); if(o) o.scrollIntoView({block:"start"}); try{ localStorage.setItem(LS(STUDIO.model), k); }catch(e){} }, open(){ if(!mount()) return; const see = () => { const o = $(".kp-one", box); if(o) o.scrollIntoView({block:"start"}); }; if(shown === STUDIO.model && $(".kp-one", box)){ box.open = true; see(); } else { document.addEventListener("kp:draw", () => setTimeout(see, 60), {once:true}); if(box.open) draw(); else box.open = true; } },   /* at the step the child stopped at */
+  get at(){ return at; }, get plan(){ return pl; }, get box(){ return box; }};
 document.addEventListener("visibilitychange", () => { if(document.hidden) stop(); });
 const later = () => { clearTimeout(tmr); tmr = setTimeout(draw, 500); };
 document.addEventListener("st:model", () => { mount(); later(); });
