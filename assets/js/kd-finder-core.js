@@ -11,6 +11,7 @@
 "use strict";
 const N = 72, TAU = Math.PI * 2, F0 = .8;   /* N = rays of the first look; F0 = lens of a phone: focal length / long side of the picture */
 /* limits of a sure answer, worked out by the test: q = mean misfit, gap = distance to the next shape, px = size of the part in the picture */
+const DOUBT = {q:.2, gap:30, n:5};
 const SURE = {q:1.1, gap:14, px:55};
 
 /* ---------- small geometry ---------- */
@@ -60,7 +61,11 @@ function burnt(marks, at, x0, y0, x1, y1){
   const line = (P, r, shut) => { for(let i = 0; i < P.length - (shut ? 0 : 1); i++){ const a = P[i], b = P[(i + 1) % P.length], n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / st)); for(let j = 0; j <= n; j++) dot(a[0] + (b[0] - a[0]) * j / n, a[1] + (b[1] - a[1]) * j / n, r); } };
   marks.forEach(k => { const r = (k.lw || .6) / 2 + .7; if(k.k === "text"){ const s = k.size || 4, W = s * .36 * String(k.text || "").length + .5; for(let x = -W; x <= W; x += .7) dot(k.x + x, k.y, s * .55); } else if(k.k === "circle" || k.k === "shield") line(Array.from({length:48}, (_, i) => [k.x + k.r * Math.cos(i * Math.PI / 24), k.y + k.r * Math.sin(i * Math.PI / 24)]), k.k === "shield" ? k.r * .6 : r, true);
     else if(k.k === "rect") line([[k.x, k.y], [k.x + k.w, k.y], [k.x + k.w, k.y + k.h], [k.x, k.y + k.h]], r, true); else (k.rings || (k.pts ? [k.pts] : [])).forEach(R => line(R, r, k.k !== "line")); });
-  return {M, has(x, y){ const i = Math.round((x - x0) / st), j = Math.round((y - y0) / st); return i >= 0 && j >= 0 && i < w && j < h && M[j * w + i] === 1; }};
+  /* a burnt field (2): where it reaches the edge of a hole, the camera sees dark on dark and no edge at all */
+  marks.forEach(k => { if(!k.fill && k.k !== "rings") return; const R = (k.rings || (k.pts ? [k.pts] : k.k === "rect" ? [[[k.x, k.y], [k.x + k.w, k.y], [k.x + k.w, k.y + k.h], [k.x, k.y + k.h]]] : k.r ? [Array.from({length:32}, (_, i) => [k.x + k.r * Math.cos(i * Math.PI / 16), k.y + k.r * Math.sin(i * Math.PI / 16)])] : [])).map(r => r.map(at));
+    for(let j = 0; j < h; j++){ const y = y0 + j * st + 1e-4, X = []; R.forEach(r => r.forEach((a, i) => { const b = r[(i + 1) % r.length]; if(a[1] > y !== b[1] > y) X.push(a[0] + (y - a[1]) * (b[0] - a[0]) / (b[1] - a[1])); })); X.sort((a, b) => a - b); for(let q = 0; q + 1 < X.length; q += 2) for(let i = Math.max(0, Math.ceil((X[q] - x0) / st)); i <= Math.min(w - 1, (X[q + 1] - x0) / st); i++) M[j * w + i] = 2; } });
+  const get = (x, y) => { const i = Math.round((x - x0) / st), j = Math.round((y - y0) / st); return i >= 0 && j >= 0 && i < w && j < h ? M[j * w + i] : 0; };
+  return {M, has:(x, y) => get(x, y) > 0, field:(x, y) => get(x, y) === 2};
 }
 function template(outer, holes, mirror, marks){
   let rings = [outer, ...holes].map(clean).filter(r => r.length > 2 && Math.abs(areaOf(r)) > .5); const s = mirror ? -1 : 1; let m = moments(rings[0]); const mid = m;
@@ -71,6 +76,8 @@ function template(outer, holes, mirror, marks){
   for(let k = 0; k < n; k++){ const x = P[k * 2], y = P[k * 2 + 1], dx = Q[k * 2], dy = Q[k * 2 + 1]; let r = 9; for(let j = 0; j < S.length; j += 4){ const ax = S[j] - x, ay = S[j + 1] - y, bx = S[j + 2] - x, by = S[j + 3] - y, ca = dx * ay - dy * ax, cb = dx * by - dy * bx; if((ca > 0) === (cb > 0)) continue; const u = ca / (ca - cb), d = Math.abs((ax + (bx - ax) * u) * dx + (ay + (by - ay) * u) * dy); if(d > .02 && d < r) r = d; } wide[k] = r; }
   let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; rings[0].forEach(p => { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); });
   const T = {rings, P:Float32Array.from(P), Q:Float32Array.from(Q), L:Float32Array.from(L), ring:Uint8Array.from(ring.map(v => Math.min(v, 255))), wide, n, m, W, S:rays(rings, m, W), mirror:!!mirror, per, size:Math.max(x1 - x0, y1 - y0), diag:Math.hypot(x1 - x0, y1 - y0), G:null, dark:marks && marks.length ? burnt(marks, p => [s * (p[0] - mid.x), p[1] - mid.y], x0, y0, x1, y1) : null};
+  T.dim = new Float32Array(n).fill(1); if(T.dark) for(let k = 0; k < n; k++) if(T.dark.field(P[k * 2] - .9 * Q[k * 2], P[k * 2 + 1] - .9 * Q[k * 2 + 1])) T.dim[k] = .12;
+  T.thin = Math.hypot(...W.r) ** 2 / (2 * Math.abs(W.r[0] * W.r[3] - W.r[1] * W.r[2])) * 2;   /* about length : width */
   T.grid = () => { if(T.G) return T.G; const pad = .3 * T.diag + 2, st = (T.diag + 2 * pad) / 170; return T.G = nearGrid(T.P, n, x0 - pad, y0 - pad, st, Math.ceil((x1 - x0 + 2 * pad) / st) + 1, Math.ceil((y1 - y0 + 2 * pad) / st) + 1); };
   return T;
 }
@@ -97,6 +104,11 @@ function turns(A, B, wh){
 }
 /* what is engraved: parts with the same outline and another drawing are not the same part */
 const lookOf = p => (p.marks || []).map(k => k.k + (k.fill ? "f" : "") + (k.text || "") + ":" + Math.round((k.pts ? k.pts.reduce((s, q, i) => i ? s + Math.hypot(q[0] - k.pts[i - 1][0], q[1] - k.pts[i - 1][1]) : 0, 0) : k.rings ? k.rings.length * 100 : (k.r || 0) * 6 + (k.w || 0) + (k.h || 0) + (k.size || 0)) / 2)).sort().join("|");
+/* the same cuts, from either side: holes and corners in the same places, not only the same area (a click spring may sit on the other side of a mirrored twin) */
+function twins(p, q){
+  const all = r => [r.outer, ...(r.holes || [])], n = r => all(r).length + "," + all(r).reduce((s, R) => s + R.length, 0); if(p.holes && q.holes && p.holes.length !== q.holes.length) return false; if(n(p) === n(q) && all(p).every((R, k) => R.length === all(q)[k].length && R.every((v, i) => Math.abs(v[0] - all(q)[k][i][0]) < .15 && Math.abs(v[1] - all(q)[k][i][1]) < .15))) return true;
+  const A = template(p.outer, p.holes || [], false); return [false, true].some(m => { const B = template(q.outer, q.holes || [], m); return apart(A, B) < .3 && apart(B, A) < .3; });
+}
 const SAME = .45;   /* mm: parts that differ by less are one shape for the eye and for the fingers */
 function prepare(model, opt){
   const cut = opt && opt.cut || model, P = model.parts, cls = [], key = p => [p.outer, ...(p.holes || [])].map(R => R.map(q => Math.round(q[0] * 20) + "," + Math.round(q[1] * 20)).join(" ")).join("|"), seen = new Map();
@@ -111,9 +123,10 @@ function prepare(model, opt){
     const twoSided = !(apart(c.both, c.base) < .25), kinds = new Map(); c.looks = [];
     c.parts.forEach(i => { const l = lookOf(P[i]); let g = c.looks.find(x => x.l === l); if(!g) c.looks.push(g = {l, parts:[]}); g.parts.push(i); });
     /* the plain drawing and, where the laser cuts something else (click, tight slots), that one: at most three different */
-    const list = [P[c.parts[0]]]; c.parts.forEach(i => { const q = cut.parts[i]; if(q && list.length < 3 && !list.some(x => x === q || x.outer.length === q.outer.length && (x.holes || []).length === (q.holes || []).length && Math.abs(Math.abs(areaOf(x.outer)) - Math.abs(areaOf(q.outer))) < 1.2 && Math.abs((x.holes || []).reduce((s, h) => s + Math.abs(areaOf(h)), 0) - (q.holes || []).reduce((s, h) => s + Math.abs(areaOf(h)), 0)) < 1.2)) list.push(q); });
+    const list = [P[c.parts[0]]]; c.parts.forEach(i => { const q = cut.parts[i]; if(q && list.length < 5 && !list.some(x => x === q || lookOf(x) === lookOf(q) && twins(x, q))) list.push(q); });
     const near = (R, S) => { const T = template(R.outer, R.holes || [], S, R.marks); T.cls = c.id; return T; };
-    list.forEach(p => { c.T.push(near(p, false)); if(twoSided) c.T.push(near(p, true)); });
+    /* the outline may be the same from both sides, the engraving not: then both sides too */
+    list.forEach(p => { const a = near(p, false), b = near(p, true); c.T.push(a); let d = 0, n = 0; if(!twoSided && a.dark) for(let i = 0; i < a.dark.M.length; i++){ if(a.dark.M[i]) n++; if(!a.dark.M[i] !== !b.dark.M[i]) d++; } if(twoSided || d > n * .15) c.T.push(b); });
     delete c.both; delete c.base; c.looks = c.looks.map(g => g.parts);
   });
   return {classes:cls, of:i => cls.find(c => c.parts.includes(i))};
@@ -246,7 +259,7 @@ function round(T, S, X, f0, soft, step, only){
     const x = T.P[k * 2], y = T.P[k * 2 + 1], X3 = a[0] * x + b[0] * y + t[0], Y3 = a[1] * x + b[1] * y + t[1], Z3 = a[2] * x + b[2] * y + t[2]; if(Z3 < 1) return null; const u = f * X3 / Z3, v = f * Y3 / Z3, j = cell(G, u, v), nx = S.Q[j * 2], ny = S.Q[j * 2 + 1], dx = u - S.P[j * 2], dy = v - S.P[j * 2 + 1], r = nx * dx + ny * dy, tan = Math.abs(ny * dx - nx * dy);
     /* the projected normal: does this edge face the same way? */
     const qx = T.Q[k * 2], qy = T.Q[k * 2 + 1], e = .5, x2 = x + e * qx, y2 = y + e * qy, z2 = a[2] * x2 + b[2] * y2 + t[2], mx = f * (a[0] * x2 + b[0] * y2 + t[0]) / z2 - u, my = f * (a[1] * x2 + b[1] * y2 + t[1]) / z2 - v, face = (mx * nx + my * ny) / (Math.hypot(mx, my) || 1);
-    let see = (T.wide[k] * f / Z3 / S.z - 1.2) / 2.2; see = see < 0 ? 0 : see > 1 ? 1 : see; const wt = T.L[k] * f / Z3 / LC * see; if(!wt) continue;
+    let see = (T.wide[k] * f / Z3 / S.z - 1.2) / 2.2; see = see < 0 ? 0 : see > 1 ? 1 : see; const wt = T.L[k] * f / Z3 / LC * see * T.dim[k]; if(!wt) continue;
     let d2 = r * r + Math.max(0, tan - S.L[j] * .8 - 1) ** 2; if(face < .25) d2 = Math.max(d2, 9 * sg2); const h = d2 / (2 * sg2), en = CAP * (1 - Math.exp(-h / CAP)); e1 += wt * en; w1 += wt; if(h > 4.5) bad += wt;
     if(!only && face > .1) add(x, y, nx, ny, r, wt / (1 + d2 / (soft * soft * sg2)) ** 2 / sg2);
   }
@@ -256,9 +269,9 @@ function round(T, S, X, f0, soft, step, only){
     const qx = T.Q[j * 2], qy = T.Q[j * 2 + 1], x2 = mx + .5 * qx, y2 = my + .5 * qy, z2 = a[2] * x2 + b[2] * y2 + t[2], ax = f * (a[0] * x2 + b[0] * y2 + t[0]) / z2 - pu, ay = f * (a[1] * x2 + b[1] * y2 + t[1]) / z2 - pv, face = (ax * nx + ay * ny) / (Math.hypot(ax, ay) || 1);
     let d2 = r * r + Math.max(0, tan - sp * .8 - 1) ** 2; if(face < .25) d2 = Math.max(d2, 9 * sg2); const far = d2 > 9 * sg2;
     /* a dark figure inside may be engraving, not a hole: on an engraved part it says little */
-    let see = (T.wide[j] * f / Z3 / S.z - 1.2) / 2.2; see = see < .15 ? .15 : see > 1 ? 1 : see; let wt = S.L[k] / LC * see; if(far && T.dark && T.dark.has(x, y)) wt *= .1;
-    const h = d2 / (2 * sg2), en = CAP * (1 - Math.exp(-h / CAP)); e2 += wt * en; w2 += wt; if(h > 4.5) bad += wt;
-    if(!only && face > .1) add(mx, my, nx, ny, r, wt / (1 + d2 / (soft * soft * sg2)) ** 2 / sg2);
+    let see = (T.wide[j] * f / Z3 / S.z - 1.2) / 2.2; see = see < .15 ? .15 : see > 1 ? 1 : see; let wt = S.L[k] / LC * see; const dk = far && T.dark && T.dark.has(x, y); if(dk) wt *= .1;
+    const h = d2 / (2 * sg2), en = dk ? 1 : CAP * (1 - Math.exp(-h / CAP)); e2 += wt * en; w2 += wt; if(h > 4.5 && !dk) bad += wt;
+    if(!only && !dk && face > .1) add(mx, my, nx, ny, r, wt / (1 + d2 / (soft * soft * sg2)) ** 2 / sg2);
   }
   const lf = Math.log(f / f0), tilt = Math.acos(Math.min(1, Math.abs(c[2]))) * 57.3;
   if(only){ const over = Math.max(0, tilt - 45) / 4, dist = Math.log(t[2] / 260) / .75, E = (e1 + e2) / 2 * step + (tilt / 28) ** 2 / 2 + over * over + (lf / .14) ** 2 / 2 + dist * dist / 2; return {E, q:(e1 + e2) / (w1 + w2 + 1e-9), bad:bad / (w1 + w2 + 1e-9), w:(w1 + w2) / 2 * step, tilt, z:t[2]}; }
@@ -282,8 +295,13 @@ function match(lib, seg, opt){
   for(let i = 0; i < K; i++){ const h = first[i]; if(i > 30 && h.s > first[0].s * 5 + .03) break; const g = h.p.sq < .985 ? [1, -1] : [1]; for(const s of g){ const r = run(h, start(h.p, seg, s), 4, 5, 4); if(r) tries.push(r); } }
   if(!tries.length) return {cands:[], sure:false, why:"unlike"};
   /* 2. the good ones exactly, a few of each shape */
-  tries.sort((a, b) => a.E - b.E); const by = new Map(), full = []; let left = 26; for(const h of tries){ const n = by.get(h.T.cls) || 0; if(n > 2 || !left) continue; by.set(h.T.cls, n + 1); left--; const r = run(h, h.X, 9, 3, 1); if(r) full.push(r); }
-  full.sort((a, b) => a.E - b.E); const top = new Map(); full.forEach(r => { if(!top.has(r.T.cls)) top.set(r.T.cls, r); }); const L = [...top.values()]; if(!L.length) return {cands:[], sure:false, why:"unlike"};
+  tries.sort((a, b) => a.E - b.E); const by = new Map(), full = [], done = [], same = (a, b) => a.T === b.T && a.X.a[0] * b.X.a[0] + a.X.a[1] * b.X.a[1] + a.X.a[2] * b.X.a[2] > .992 && a.X.b[0] * b.X.b[0] + a.X.b[1] * b.X.b[1] + a.X.b[2] * b.X.b[2] > .992; let left = 26; for(const h of tries){ const n = by.get(h.T.cls) || 0; if(n > 2 || !left || done.some(o => same(o, h))) continue; done.push(h); by.set(h.T.cls, n + 1); left--; const r = run(h, h.X, 9, 3, 1); if(r) full.push(r); }
+  full.sort((a, b) => a.E - b.E);
+  /* 3. the winner does not lie well, or another shape is close: the leading shapes get every turn, both sides and both tilts (a right part laid the wrong way round looked worse than its neighbour) */
+  if(full.length){ const g = full.find(r => r.T.cls !== full[0].T.cls); if(full[0].q > DOUBT.q || g && g.E - full[0].E < DOUBT.gap){ const lead = []; tries.forEach(r => { if(!lead.includes(r.T.cls) && lead.length < DOUBT.n) lead.push(r.T.cls); }); full.forEach(r => { if(!lead.includes(r.T.cls)) lead.push(r.T.cls); });
+    lead.forEach(id => { const H = [], more = []; lib.classes[id].T.forEach(T => { const all = turns(T.S, seg.S, .6).slice(0, 16); /* a strip turned round: a small error of the angle spoils it, so take the exact half turn too */ all.slice(0, 8).forEach(h => all.push({a:h.a + Math.PI, d:h.d + .002})); all.forEach(h => { let p = pose(T, seg, h.a, f0), b = p; if(p.sq > .42) H.push({T, p, s:h.d}); if(T.thin > 2.5){ for(let o = -14; o <= 14; o++){ const q = pose(T, seg, h.a + o / 57.3, f0); if(q.sq > b.sq) b = q; } if(b.sq > p.sq + .03 && b.sq > .7) H.push({T, p:b, s:h.d + .001}); } }); }); H.sort((a, b) => a.s - b.s); H.length = Math.min(H.length, 64); H.forEach(h => { for(const s of h.p.sq < .985 ? [1, -1] : [1]){ const r = run(h, start(h.p, seg, s), 5, 6, 4); if(r) more.push(r); } }); more.sort((a, b) => a.E - b.E); const own = []; for(const h of more){ if(own.length > 8) break; if(!own.some(o => same(o, h))) own.push(h); } own.forEach(h => { const r = run(h, h.X, 12, 4, 1); if(r) full.push(r); }); });
+    full.sort((a, b) => a.E - b.E); } }
+  const top = new Map(); full.forEach(r => { if(!top.has(r.T.cls)) top.set(r.T.cls, r); }); const L = [...top.values()]; if(!L.length) return {cands:[], sure:false, why:"unlike"};
   const b = L[0], gap = L[1] ? L[1].E - b.E : 99, cands = L.slice(0, 8).map(r => ({cls:r.T.cls, E:r.E - b.E, q:r.q, bad:r.bad, tilt:r.tilt, z:r.z, back:!r.T.mirror, rings:r.T.rings.map(R => R.map(p => { const v = project(r.X, p[0], p[1]); return [v[0] + seg.w / 2, v[1] + seg.h / 2]; }))}));
   const like = b.q < SURE.q * 1.9 && b.bad < .3, sure = b.q < SURE.q && gap > SURE.gap && seg.px >= SURE.px && b.bad < .12;
   return {cands, sure, gap, q:b.q, bad:b.bad, px:seg.px, sep:seg.sep, box:seg.box, why:sure ? "" : like ? "alike" : "unlike"};
@@ -291,4 +309,12 @@ function match(lib, seg, opt){
 const find = (lib, img, opt) => match(lib, segment(img), opt);
 const KDFinder = {turns, pose, start, round, area:areaOf, prepare, segment, contour, match, find, template, apart, SURE, SAME, F0};
 root.KDFinder = KDFinder; if(typeof module !== "undefined" && module.exports) module.exports = KDFinder;
+/* as a background thread (kd-finder.js): init {libs} · kit {model} → the classes · see {data, w, h, f} → the answer. The pictures stay in this thread and are dropped at once */
+if(typeof importScripts === "function" && root.name === "kd-finder"){
+  let lib = null; root.window = root; root.document = {addEventListener(){}, querySelector:() => null, querySelectorAll:() => []};
+  const DO = {init(d){ importScripts(...d.libs); return true; },
+    kit(d){ let cut = d.model; try{ cut = root.KDClick.use(d.kind, root.KDTight.tighten(d.model)); if(!cut || cut.parts.length !== d.model.parts.length) cut = d.model; }catch(e){ cut = d.model; } lib = prepare(d.model, {cut}); return lib.classes.map(c => ({id:c.id, parts:c.parts, looks:c.looks, cm:c.cm})); },
+    see(d){ const t = performance.now(), r = find(lib, {data:new Uint8ClampedArray(d.data), w:d.w, h:d.h}, {f:d.f}); r.ms = performance.now() - t; return r; }};
+  root.onmessage = e => { const d = e.data; let r = null, err = ""; try{ r = DO[d.op](d); }catch(x){ err = String(x && x.message || x); } root.postMessage({id:d.id, r, err}); };
+}
 })(typeof self !== "undefined" ? self : globalThis);

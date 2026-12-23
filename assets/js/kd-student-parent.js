@@ -173,7 +173,7 @@ function draw(){
       <p class="sp-hi">${esc(t("sp_task_d"))}</p>
       ${about(w)}
       <div class="sp-row"><label class="btn pri sp-photo${busy === w.id ? " busy" : ""}">${ICON.cam}<span>${esc(busy === w.id ? t("sp_saving") : t("sp_photo"))}</span>
-        <input type="file" accept="image/*" capture="environment" class="sp-file" data-id="${esc(w.id)}" aria-label="${esc(t("sp_photo") + ": " + nameOf(w))}"${busy ? " disabled" : ""}></label></div>
+        <input type="file" accept="image/*" capture="environment" class="sp-file" data-id="${esc(w.id)}" aria-label="${esc(t("sp_photo") + ": " + nameOf(w))}"${busy ? " disabled" : ""}></label>${window.KDFind ? KDFind.btn(w) : ""}</div>
       <p class="err sp-err" role="alert">${esc(errs[w.id] ? t(errs[w.id]) : "")}</p>
     </article>`).join("");
   box.hidden = !(ask.length || tasks.length);
