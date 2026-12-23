@@ -52,4 +52,70 @@ S.car = {rules:[
   rung:say("🪜 Ступеньки.", "🪜 Щаблі.", "🪜 The rungs.", "🪜 Askelmat."),
   pin:say("📌 Эта планка держит лестницу: на ней она поднимается.", "📌 Ця планка тримає драбину: на ній вона піднімається.", "📌 This strip holds the ladder: it tips up on it.", "📌 Tämä tanko pitää tikkaat: niiden varassa ne nousevat.")
 }};
+
+/* ---- motorcycles and bicycles: right frame → spacers, bag or fender, seat, rear wheel → left frame with the stand → steering (from above the crown with the
+   handlebar, from below the strip with the fender) → fork, front wheel → engine and exhaust, or chain and pedals → bags, sidecar, lights ---- */
+const TWO = [
+  [/^FR$/, "frame", 1], [/^SP\d$/, "spacer", 2], [/^BG$/, "bag", 3], [/^FB$/, "fender", 3, "tail"],
+  [/^PP\d$/, "seatpin", 5], [/^ST\d$/, "post", 6],
+  [/^AXR$/, "rear", 8, "rear"], [/^WR\d$/, "rear", 8.4, "rear"],
+  [/^FL$/, "frame2", 14, "left"], [/^KP$/, "stand", 14.4, "left"], [/^KW$/, "stand", 14.6, "left"],
+  [/^HDt$/, "ring", 20],
+  [/^CT$/, "crown", 21, "head"], [/^HB$/, "bar", 21.2, "head"], [/^DB[rl]$/, "bar", 21.4, "head"], [/^LB$/, "lamp", 21.6, "head"], [/^LP$/, "lamp", 21.8, "head"],
+  [/^STC$/, "steer", 23, "low"], [/^CB$/, "crown2", 23.3, "low"], [/^HDb$/, "ring", 23.6, "low"],
+  [/^AXF$/, "axle", 25, "front"], [/^WF\d$/, "front", 25.2, "front"], [/^FH[rl]$/, "hub", 25.4, "front"], [/^FK[rl]$/, "fork", 25.6, "front"], [/^PG1/, "peg", 30],
+  [/^T[C][rl]$/, "arm", 31], [/^TP[rl]$/, "pedal", 32], [/^TW[rl]$/, "rearout", 33],
+  [/^SS\d$/, "seat", 35], [/^SC\d$/, "seat", 36], [/^RB$/, "bar2", 37],
+  [/^EN[rl]$/, "engine", 40], [/^FP$/, "pegs", 41], [/^EXW$/, "exhaust", 42], [/^EX$/, "exhaust", 43], [/^KS$/, "leg", 45],
+  [/^SPR$/, "gear", 46], [/^AXC\d$/, "crank", 47], [/^CR\d$/, "gear2", 48], [/^CH$/, "chain", 49], [/^CA\d[rl]$/, "arm", 50], [/^PD\d[rl]$/, "pedal", 51], [/^PG0/, "peg", 52],
+  [/^BGS$/, "case0", 55], [/^X[RLFNB]([rl])$/, "case", 56, "case$1"], [/^X[RLFNB]$/, "box", 57, "box"],
+  [/^PB$/, "blue", 3.2, "tail"], [/^PL[rl]$/, "blue", 3.4, "tail"],
+  [/^SR\d$/, "strut", 65], [/^SCi$/, "boat", 66, "boat"], [/^SC[FN]$/, "boat", 66.3, "boat"], [/^SCo$/, "boat", 66.6, "boat"], [/^AXS$/, "boatw", 68], [/^SCW$/, "boatw", 69]
+], TSAY = {
+  frame:say("🏍 Правая половина рамы.", "🏍 Права половина рами.", "🏍 The right half of the frame.", "🏍 Rungon oikea puoli."),
+  frame2:say("🏍 Левая половина рамы.", "🏍 Ліва половина рами.", "🏍 The left half of the frame.", "🏍 Rungon vasen puoli."),
+  spacer:say("🔗 Перемычки: они соединят две половины рамы.", "🔗 Перемички: вони з'єднають дві половини рами.", "🔗 These bridges join the two halves of the frame.", "🔗 Välikappaleet yhdistävät rungon puolet."),
+  bag:say("👜 Сумка в раме: надень её на перемычки.", "👜 Сумка в рамі: надінь її на перемички.", "👜 The frame bag: slide it on the bridges.", "👜 Runkolaukku: pujota se välikappaleille."),
+  fender:say("🛞 Крыло над задним колесом.", "🛞 Крило над заднім колесом.", "🛞 The fender over the rear wheel.", "🛞 Takapyörän lokasuoja."),
+  seatpin:say("📌 Эта планка держит сиденье.", "📌 Ця планка тримає сидіння.", "📌 This strip holds the seat.", "📌 Tämä tanko pitää satulan."),
+  post:say("🪑 Стойка сиденья: надень её на планку.", "🪑 Стійка сидіння: надінь її на планку.", "🪑 The seat post: slide it on the strip.", "🪑 Satulatolppa: pujota se tangolle."),
+  rear:say("🛞 Заднее колесо на оси.", "🛞 Заднє колесо на осі.", "🛞 The rear wheel on its axle.", "🛞 Takapyörä akselilla."),
+  stand:say("🦵 Ось для подножки.", "🦵 Вісь для підніжки.", "🦵 The pin for the kickstand.", "🦵 Seisontatuen akseli."),
+  leg:say("🦵 Подножка: на ней он стоит.", "🦵 Підніжка: на ній він стоїть.", "🦵 The kickstand: it keeps it standing.", "🦵 Seisontatuki: sen varassa se pysyy pystyssä."),
+  ring:say("⭕ Кольцо, в котором поворачивается руль.", "⭕ Кільце, у якому повертається кермо.", "⭕ The ring in which the steering turns.", "⭕ Rengas, jossa ohjaus kääntyy."),
+  crown:say("🧩 Верхняя часть руля.", "🧩 Верхня частина керма.", "🧩 The top of the steering.", "🧩 Ohjauksen yläosa."),
+  crown2:say("🧩 Нижняя часть руля.", "🧩 Нижня частина керма.", "🧩 The lower part of the steering.", "🧩 Ohjauksen alaosa."),
+  bar:say("🏍 Руль.", "🏍 Кермо.", "🏍 The handlebar.", "🏍 Ohjaustanko."),
+  bar2:say("🚲 Второй руль.", "🚲 Друге кермо.", "🚲 The second handlebar.", "🚲 Toinen ohjaustanko."),
+  lamp:say("💡 Фара.", "💡 Фара.", "💡 The headlight.", "💡 Ajovalo."),
+  steer:say("🔄 Стержень руля: на нём всё поворачивается.", "🔄 Стрижень керма: на ньому все повертається.", "🔄 The steering strip: everything turns on it.", "🔄 Ohjausakseli: kaikki kääntyy sen varassa."),
+  fork:say("🍴 Вилка: надень её на ось с двух сторон.", "🍴 Вилка: надінь її на вісь з двох боків.", "🍴 The fork: put it on the axle from both sides.", "🍴 Haarukka: pujota se akselille molemmilta puolilta."),
+  front:say("🛞 Переднее колесо: надень его на середину оси.", "🛞 Переднє колесо: надінь його на середину осі.", "🛞 The front wheel: slide it to the middle of the axle.", "🛞 Etupyörä: pujota se akselin keskelle."),
+  hub:say("⚪ Кружочки по бокам колеса.", "⚪ Кружечки з боків колеса.", "⚪ The discs beside the wheel.", "⚪ Kiekot pyörän molemmin puolin."),
+  axle:say("➡️ Ось переднего колеса.", "➡️ Вісь переднього колеса.", "➡️ The axle of the front wheel.", "➡️ Etupyörän akseli."),
+  rearout:say("🛞 Задние колёса.", "🛞 Задні колеса.", "🛞 The rear wheels.", "🛞 Takapyörät."),
+  peg:say("🔩 Упоры для трюков.", "🔩 Упори для трюків.", "🔩 The pegs for tricks.", "🔩 Temppututit."),
+  seat:say("🪑 Сиденье.", "🪑 Сидіння.", "🪑 The seat.", "🪑 Satula."),
+  engine:say("⚙️ Мотор.", "⚙️ Мотор.", "⚙️ The engine.", "⚙️ Moottori."),
+  pegs:say("👟 Подставка для ног: она держит мотор.", "👟 Підставка для ніг: вона тримає мотор.", "👟 The footrest: it holds the engine.", "👟 Jalkatappi: se pitää moottorin paikallaan."),
+  exhaust:say("💨 Выхлопная труба.", "💨 Вихлопна труба.", "💨 The exhaust pipe.", "💨 Pakoputki."),
+  gear:say("⚙️ Маленькая звёздочка.", "⚙️ Маленька зірочка.", "⚙️ The small chain wheel.", "⚙️ Pieni ratas."),
+  gear2:say("⚙️ Большая звёздочка.", "⚙️ Велика зірочка.", "⚙️ The big chain wheel.", "⚙️ Iso ratas."),
+  crank:say("➡️ Ось педалей.", "➡️ Вісь педалей.", "➡️ The axle of the pedals.", "➡️ Poljinten akseli."),
+  chain:say("⛓️ Цепь: надень её на обе звёздочки.", "⛓️ Ланцюг: надінь його на обидві зірочки.", "⛓️ The chain: put it round both chain wheels.", "⛓️ Ketju: pujota se molempien rattaiden ympäri."),
+  arm:say("🦶 Рычаги педалей.", "🦶 Важелі педалей.", "🦶 The arms of the pedals.", "🦶 Poljinten kammet."),
+  pedal:say("🦶 Педали.", "🦶 Педалі.", "🦶 The pedals.", "🦶 Polkimet."),
+  case0:say("📌 На этой планке висят сумки.", "📌 На цій планці висять сумки.", "📌 The side cases hang on this strip.", "📌 Sivulaukut roikkuvat tässä tangossa."),
+  case:say("🧳 Боковая сумка.", "🧳 Бічна сумка.", "🧳 A side case.", "🧳 Sivulaukku."),
+  box:say("🧺 Ящик для вещей.", "🧺 Ящик для речей.", "🧺 A box for your things.", "🧺 Tavaralaatikko."),
+  blue:say("🚨 Мигалки.", "🚨 Мигалки.", "🚨 The flashing lights.", "🚨 Vilkkuvalot."),
+  strut:say("🔗 Эти планки держат коляску.", "🔗 Ці планки тримають коляску.", "🔗 These strips hold the sidecar.", "🔗 Nämä tangot pitävät sivuvaunun."),
+  boat:say("🛥 Коляска.", "🛥 Коляска.", "🛥 The sidecar.", "🛥 Sivuvaunu."),
+  boatw:say("🛞 Колесо коляски.", "🛞 Колесо коляски.", "🛞 The wheel of the sidecar.", "🛞 Sivuvaunun pyörä.")
+};
+S.moto = {rules:TWO, say:TSAY};
+S.bike = {rules:TWO, say:Object.assign({}, TSAY, {
+  frame:say("🚲 Правая половина рамы.", "🚲 Права половина рами.", "🚲 The right half of the frame.", "🚲 Rungon oikea puoli."),
+  frame2:say("🚲 Левая половина рамы.", "🚲 Ліва половина рами.", "🚲 The left half of the frame.", "🚲 Rungon vasen puoli."),
+  bar:say("🚲 Руль.", "🚲 Кермо.", "🚲 The handlebar.", "🚲 Ohjaustanko.")})};
 })();

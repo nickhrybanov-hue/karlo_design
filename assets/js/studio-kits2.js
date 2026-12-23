@@ -296,9 +296,11 @@ function kitDino(o){
          the body's from above) or, too short for that, stands in the body's slot */
       let y0 = sl.y0 + 2; legsAt.forEach(([x, y, r]) => { const dx = Math.max(0, xs - x, x - xs - t); if(dx < r + .8) y0 = Math.max(y0, y + Math.sqrt(Math.max(0, (r + .8) ** 2 - dx * dx)) + .6); });
       let ym = Math.min(cy - 5, (sl.y0 + sl.y1) / 2); const lap = ym - 6 >= y0;
+      /* too little wood under the round holes of the tongues: the ends of the plate, outside the legs, reach further down */
+      const yEar = cy - holeT(t) - 2.4, ears = !lap && y0 > yEar + .4; if(ears) y0 -= .8;
       if(!lap) ym = y0;
-      const yb = lap ? Math.min(y0, ym - 6) : y0;
-      const sh = outerOf(lap ? D(rrect(-hw, yb, 2 * hw, cy + 7 - yb, 4), rect(-t / 2 - .05, yb - 1, t + .1, ym - yb + 1)) : rrect(-hw, yb, 2 * hw, cy + 7 - yb, 4));
+      const yb = lap ? Math.min(y0, ym - 6) : y0, ze = zs + t + .4;
+      const sh = outerOf(lap ? D(rrect(-hw, yb, 2 * hw, cy + 7 - yb, 4), rect(-t / 2 - .05, yb - 1, t + .1, ym - yb + 1)) : ears ? U(rrect(-hw, yb, 2 * hw, cy + 7 - yb, 4), rrect(ze, yEar, hw - ze, cy + 7 - yEar, 2), rrect(-hw, yEar, hw - ze, cy + 7 - yEar, 2)) : rrect(-hw, yb, 2 * hw, cy + 7 - yb, 4));
       parts.push({name:"SH" + sd, outer:sh, holes:[circle(-(zr + 2.5), cy, holeT(t), 18), circle(zr + 2.5, cy, holeT(t), 18)], t, pos:[xs, 0, 0], rot:V, mat:"wood"});
       body = D(body, rect(xs - .05, ym, t + .1, 400));
     });
@@ -491,7 +493,7 @@ function kitPlane(o){
     /* the plate sits in a notch of the leading edge, on a tongue as long as the edge itself: nothing sticks out, the wing slides through the body */
     const w = wings[0], xl = sp.wprops.x * s - t, cy = w.y + t + 8.5, R = Math.max(13, sp.wprops.R * s);
     /* neighbouring propellers stand far enough apart that their blades never meet */
-    const zs = []; sp.wprops.z.forEach((zu, i) => zs.push(i ? Math.max(zu * s, zs[i - 1] + 2 * R + 2) : zu * s));
+    const zs = []; sp.wprops.z.forEach((zu, i) => zs.push(i ? Math.max(zu * s, zs[i - 1] + 2 * R + 2) : Math.max(zu * s, 2 * (t + Math.max(5, 2.4 * s)) + t / 2 + 9.2)));   /* and beside the outer slice of the body */
     zs.forEach((zu, i) => [1, -1].forEach(sg => {
       const ze = sg * zu, key = "prop" + i + (sg > 0 ? "r" : "l");
       w.part.outer = outerOf(D(w.part.outer, rect(xl - .1, -ze - 9, t + 1, 5), rect(xl - .1, -ze + 4, t + 1, 5)));
@@ -504,7 +506,7 @@ function kitPlane(o){
     const h = sp.heli, mx = h.mx * s, yr = h.yr * s, yt = Math.max(h.ytop * s, yr + 3 * t + 8), R = h.R * s;
     const roof = {name:"RF", outer:rrect(mx - 18, -10, 32, 20, 4), holes:[circle(mx, 0, holeS(t), 20)], t, pos:[0, yr, 0], rot:H, mat:"wood2"};
     fus = U(fus, rect(mx - 21, yr - t - 6, 38, 2 * t + 10));
-    fus = D(fus, U(rect(mx - 18.2, yr - .1, 32.4, t + .2), rect(mx - 6.5, yr - t - 2.4, 13, 500)));
+    fus = D(fus, U(rect(mx - 18.2, yr - .1, 32.4, t + .2), rect(mx - RQ - .8, yr - t - 2.4, 2 * RQ + 1.6, 500)));
     parts.push(roof);
     parts.push({name:"WS", outer:circle(mx, 0, RQ, 24), holes:[sqY(mx, 0, t)], t, pos:[0, yr - t - .8, 0], rot:H, mat:"wood", move:"rotor"});
     parts.push({name:"RT", outer:outerOf(U(tap([mx, 0], 5.5, [mx + R, 0], 3.5), tap([mx, 0], 5.5, [mx - R, 0], 3.5), circle(mx, 0, 9, 28))), holes:[sqY(mx, 0, t)], t, pos:[0, yt, 0], rot:H, mat:"wood2",
