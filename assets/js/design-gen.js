@@ -154,7 +154,7 @@ function stand(o){
   const mirror = outline.map(([u, v]) => [-u, v]).reverse();
   const cheeks = [plate("S1", fSide([-W / 2, 0, 0]), outline), plate("S2", frame([W / 2, 0, 0], NZ, Y), mirror)];
   /* tabs: panel 2 per side, ledge and lip 1 per side */
-  const tl = clamp(Lc * .22, 10, 24), pv = [[10, 10 + tl], [Lc - 12 - tl, Lc - 12]], lv = [5, Math.max(9, zLip - 2)];
+  const tl = Math.min(clamp(Lc * .22, 10, 24), (Lc - 26.5) / 2) /* 4 mm of wood stay between the two slots of a small stand */, pv = [[10, 10 + tl], [Lc - 12 - tl, Lc - 12]], lv = [5, Math.max(9, zLip - 2)];
   cheeks.forEach((ch, i) => {
     const u0 = i ? W : -t, u1 = i ? W + t : 0;
     pv.forEach(([v0, v1]) => tab(panel, R(u0, v0, u1, v1), ch));
