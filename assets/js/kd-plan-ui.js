@@ -19,7 +19,7 @@ let asked = null;
 function fit(m, no){
   if(fitM === m) return fitR && {n:fitR.n, bad:fitR.pairs.map(([a, b]) => [no(a), no(b)].sort((u, v) => u - v)).filter((x, i, A) => A.findIndex(y => y.join() === x.join()) === i)};
   if(asked === m || !window.KDFit) return null; asked = m;
-  const here = () => { const bad = []; poses(m).forEach(ps => KDFit.check(m, {poses:ps, step:1}).clashes.forEach(c => { const a = m.parts.findIndex(p => p.name === c.a), b = m.parts.findIndex(p => p.name === c.b); if(a >= 0 && b >= 0) bad.push([a, b]); })); return {n:m.parts.length, bad}; };
+  const here = () => { const bad = []; poses(m).forEach(ps => KDFit.check(m, {poses:ps, step:1, only:KDFit.movers(m, ps)}).clashes.forEach(c => { const a = m.parts.findIndex(p => p.name === c.a), b = m.parts.findIndex(p => p.name === c.b); if(a >= 0 && b >= 0) bad.push([a, b]); })); return {n:m.parts.length, bad}; };
   const S = STUDIO, W = window.KDWork, put = r => { if(!r || STUDIO.model !== m) return; fitM = m; fitR = {n:r.n, pairs:r.bad}; line(); };
   if(W && W.ok(S.kind)) W.fit(S.kind, Object.assign({}, S.params, {lang:KD.lang})).then(put, () => { try{ put(here()); }catch(e){} });
   else setTimeout(() => { if(STUDIO.model === m) try{ put(here()); }catch(e){} }, 300);

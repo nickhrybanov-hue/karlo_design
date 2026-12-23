@@ -15,7 +15,7 @@ window.KDKids = {on, can:k => CAN.includes(k), start:k => (get(k) || {}).p || nu
 /* ---------- the children's page ---------- */
 if(!LAB){
   /* a sample keeps only what the builder still knows */
-  const clean = (k, p) => { const K = STM.KINDS[k], o = STM.defaults(k); for(const f in p || {}) if(K[f] && (typeof K[f][0] === "number" ? isFinite(+p[f]) : K[f].includes(p[f]))) o[f] = typeof K[f][0] === "number" ? +p[f] : p[f]; o.text = ""; return o; };
+  const clean = (k, p) => { const K = STM.KINDS[k], o = STM.fill(k, STM.OLD[k] ? STM.OLD[k](p || {}) : {}); for(const f in p || {}) if(K[f] && (typeof K[f][0] === "number" ? isFinite(+p[f]) : K[f].includes(p[f]))) o[f] = typeof K[f][0] === "number" ? +p[f] : p[f]; o.text = ""; return o; };
   const open = k => { const p = KDKids.start(k); if(p && window.STUDIO) STUDIO.openExact(k, clean(k, p)); };
   KDKids.sample = k => KDKids.start(k) && window.STM ? clean(k, KDKids.start(k)) : null;
   const tabs = $(".st-tabs"), last = tabs && tabs.querySelector(".st-tab-go");

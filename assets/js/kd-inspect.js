@@ -41,7 +41,7 @@ function one(it){
     /* wheels turned, doors open; meshed gears turn together, each by its own ratio (moves[k].spin = a number, as in the 3D view) */
     const hit = new Map();
     for(const ps of KDFit.phases(m, 4)){
-      try{ KDFit.check(m, {poses:ps, step:1}).clashes.forEach(c => { const ia = m.parts.findIndex(x => x.name === c.a), ib = m.parts.findIndex(x => x.name === c.b);
+      try{ KDFit.check(m, {poses:ps, step:1, only:KDFit.movers && KDFit.movers(m, ps)}).clashes.forEach(c => { const ia = m.parts.findIndex(x => x.name === c.a), ib = m.parts.findIndex(x => x.name === c.b);
         const k = [no(ia), no(ib)].sort((u, w) => u - w).join(" и "); if(!hit.has(k)) hit.set(k, Object.keys(ps).length); }); }
       catch(e){ row.bad.push({c:"fit", t:"проверку сборки не удалось провести"}); }
     }

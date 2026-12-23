@@ -18,9 +18,9 @@ const DEF_PLY = 3, SHEET = "300×300 мм";
 const STATUS = {parent:"ждёт родителя", task:"задание", done:"готово"};
 const STATE = {new:"новый", ready:"в работе", sent:"выполнен"};   /* the core knows these three words */
 /* the studio's building scripts, in the order lab.html loads them (bump with lab.html) */
-const LIBS = ["vendor/polygon-clipping.umd.min.js", "studio-models.js?v=pf1", "studio-kits.js?v=fit2", "studio-kits2.js?v=fit2", "studio-house.js?v=fit1",
-  "design-geo.js?v=dg4", "kd-shapes.js?v=sh2", "design-gen.js?v=dg12b", "kd-gears.js?v=gr4b", "kd-more.js?v=mo2c", "kd-form.js?v=fo3b", "kd-tank.js?v=tk4", "kd-ship-fig.js?v=sf2", "kd-ship.js?v=sp3", "kd-art.js?v=ar2", "kd-room-fig.js?v=rf2", "kd-room.js?v=ro3", "kd-park-art.js?v=pk1", "kd-park.js?v=pk1", "kd-blaster.js?v=bg1",
-  "kd-plan.js?v=pl6", "kd-sheet.js?v=sh2", "kd-fit.js?v=ft6", "kd-tight.js?v=ti3", "kd-click.js?v=cl2", "box-model.js?v=ft4"];
+const LIBS = ["vendor/polygon-clipping.umd.min.js", "studio-models.js?v=pf2", "studio-kits.js?v=fit2", "studio-kits2.js?v=fit2", "studio-house.js?v=fit1",
+  "design-geo.js?v=dg4", "kd-shapes.js?v=sh2", "design-gen.js?v=dg12b", "kd-gears.js?v=gr4b", "kd-more.js?v=mo2c", "kd-form.js?v=fo3b", "kd-tank.js?v=tk4", "kd-ship-fig.js?v=sf2", "kd-ship.js?v=sp3", "kd-art.js?v=ar2", "kd-room-fig.js?v=rf2", "kd-room.js?v=ro3", "kd-park-art.js?v=pk1", "kd-park.js?v=pk1", "kd-blaster.js?v=bg2", "kd-blaster-rich.js?v=bgr1",
+  "kd-plan.js?v=pl6", "kd-sheet.js?v=sh2", "kd-fit.js?v=ft7", "kd-tight.js?v=ti4", "kd-click.js?v=cl2", "box-model.js?v=ft4"];
 let data = null, filt = "new", libs = null, busy = false, cur = null, off = new Set(), last = null, work = "";   /* off = unticked orders, last = {keys, n} just downloaded */
 
 /* ---------- helpers ---------- */
@@ -51,7 +51,7 @@ function need(){
     /* pictures of the guide: optional, a phone without WebGL still gets the texts. The studio 3D (meshes of the parts) wants its stage:
        a hidden one here, it never draws on screen */
     if(!document.getElementById("stStage")){ const st = document.createElement("div"); st.id = "stStage"; st.hidden = true; st.setAttribute("aria-hidden", "true"); document.body.appendChild(st); }
-    import("./studio3d.js?v=pf2").then(() => import("./design-render.js?v=ft3")).catch(() => null);
+    import("./studio3d.js?v=pf3").then(() => import("./design-render.js?v=ft3")).catch(() => null);
   })().catch(e => { libs = null; throw e; });
   return libs;
 }
@@ -65,7 +65,7 @@ function modelOf(w){
   if(built.has(k)) return built.get(k);
   let m = null;
   try{
-    const p = Object.assign({}, STM.defaults(d.kind), d.params || {}), lg = (STM.legacy || {})[d.kind] || {};
+    const p = STM.fill(d.kind, d.params), lg = (STM.legacy || {})[d.kind] || {};
     for(const f in lg) if(p[f] in lg[f]) p[f] = lg[f][p[f]];
     p.ply = ply; m = STM.build(d.kind, p); if(m && window.KDTight) m = KDTight.tighten(m);   /* glue-free: every fixed slot is a press fit */
     if(m && window.KDClick) m = KDClick.use(d.kind, m);   /* the click of the tabs, if the master switched it on */
@@ -81,7 +81,7 @@ async function limitsOf(w, tick){
   const d = w.design || {}, k = JSON.stringify([d.kind, d.params || d.s || d.state]); if(lims.has(k)) return lims.get(k);
   let r = {min:2, max:6, low:"end", high:"end"};
   if(window.KDTight) try{
-    if(d.go === "kit"){ const p = Object.assign({}, STM.defaults(d.kind), d.params || {}), lg = (STM.legacy || {})[d.kind] || {}; for(const f in lg) if(p[f] in lg[f]) p[f] = lg[f][p[f]];
+    if(d.go === "kit"){ const p = STM.fill(d.kind, d.params), lg = (STM.legacy || {})[d.kind] || {}; for(const f in lg) if(p[f] in lg[f]) p[f] = lg[f][p[f]];
       r = await KDTight.limits(t => KDTight.tighten(STM.build(d.kind, Object.assign({}, p, {ply:t}))), {tick}); }
     else if(d.go === "box" && window.KDBox) r = await KDTight.boxLimits(d, {tick});
   }catch(e){}

@@ -11,15 +11,17 @@ const INK = {grid:GRIP + p("M16 14L31 30M14 24L28 40M20 8L33 21M33 10L14 30M31 2
 const LACE = {round:BAR + row((x, y) => o(x, y, 4)), slots:BAR + p([11, 24, 37].map(x => `M${x - 3} 21H${x + 3}A3 3 0 0 1 ${x + 3} 27H${x - 3}A3 3 0 0 1 ${x - 3} 21Z`).join(""), "k"), stars:BAR + p([11, 24, 37].map(x => star(x, 24, 5)).join(""), "k"), hearts:BAR + p([11, 24, 37].map(x => heart(x, 24, 4.5)).join(""), "k"), none:BAR};
 const STOCK = p("M44 14H26L8 12V38L26 24H44Z"), SCOPE = p("M4 14H12V11H30V8H44V26H30V23H12V20H4Z") + p("M18 23H28V36H18Z") + p("M4 36H44", "l"), IRON = p("M4 26H44V36H4Z") + p("M36 26V16H41V26Z") + p("M7 26V18H16V26Z"), LEGS = p("M20 6H28L42 42H35L24 16L13 42H6Z");
 const MAG = {box:p("M16 5H32V40L16 43Z") + p("M17 14H31M17 22H31M17 30H31", "l"), curved:p("M10 5H26Q28 24 40 36L28 45Q12 30 10 5Z") + p("M12 14L26 12M14 22L28 19M18 30L32 26", "l"), drum:p("M17 4H31V14H17Z") + o(24, 28, 16) + o(24, 28, 4) + p("M24 20V14M24 36V42M16 28H10M32 28H38", "l")};
+/* much detail = a body with ribs, screws, a magazine; little = the bare outline */
+const BODY = p("M3 14H45V24H30V28H24L20 42H10L14 28H3Z"), DET = {rich:BODY + p("M6 17H26V21H6ZM31 17H42M31 20H42M16 31H20M15 35H19", "l") + o(29, 19, 1.6) + p("M31 24H38L41 40H33Z") + p("M33 29H38M34 34H39", "l"), simple:BODY};
 const cache = {};
 function icon(f, v, P){ const key = f + v + (f === "mag" ? P.type : ""); if(cache[key]) return cache[key]; let s = "";
   if(f === "type") s = `<image href="assets/img/kits/blaster/${v}.webp?v=1" x="0" y="0" width="48" height="48"/>`;
   else if(f === "n") s = p("M" + R(+v * 4, i => { const a = Math.PI * 2 * (Math.floor(i / 4) + [.18, .32, .68, .82][i % 4]) / v, r = i % 4 === 1 || i % 4 === 2 ? 20 : 13; return f1(24 + r * Math.sin(a)) + " " + f1(24 - r * Math.cos(a)); }).join("L") + "Z") + p("M21 21H27V27H21Z", "k");
-  else if(f === "ink") s = INK[v]; else if(f === "lace") s = LACE[v]; else if(f === "stock") s = v === "on" ? STOCK : NO(STOCK); else if(f === "sight") s = v === "scope" ? SCOPE : IRON; else if(f === "bipod") s = v === "on" ? LEGS : NO(LEGS);
+  else if(f === "detail") s = DET[v]; else if(f === "ink") s = INK[v]; else if(f === "lace") s = LACE[v]; else if(f === "stock") s = v === "on" ? STOCK : NO(STOCK); else if(f === "sight") s = v === "scope" ? SCOPE : IRON; else if(f === "bipod") s = v === "on" ? LEGS : NO(LEGS);
   else if(f === "mag") s = v === "none" ? NO(MAG.box) : MAG[v] || MAG[{smg:"box", mgun:"drum"}[P.type] || "curved"];
   return (cache[key] = s || ""); }
-root.KDDockBox = Object.assign(root.KDDockBox || {}, {blaster:{icon, big:["type"], tap:N("Tap the toy: the trigger pulls and the star goes one tooth at a time. Never aim at faces, people or animals!", "Napauta: liipaisin painuu ja tähti etenee hampaan kerrallaan. Älä koskaan tähtää kasvoihin, ihmisiin tai eläimiin!", "Нажми на модель: курок нажимается, звезда идёт по одному зубу. Никогда не целься в лицо, людей и животных!", "Натисни на модель: курок натискається, зірка йде по одному зубу. Ніколи не цілься в обличчя, людей і тварин!"),
-  tabs:[["model", '<path d="M2 7h19v5h-9l-1 3H9l-2 5H3l2-8H2z"/>', N("Toy", "Malli", "Модель", "Модель"), ["type"]],
+root.KDDockBox = Object.assign(root.KDDockBox || {}, {blaster:{icon, big:["type"], tap:N("Tap the parts: trigger, magazine, bolt, lever — whatever this toy has moves. Never aim at faces, people or animals!", "Napauta osia: liipaisin, lipas, lukko, vipu — kaikki mitä mallissa on, liikkuu. Älä koskaan tähtää kasvoihin, ihmisiin tai eläimiin!", "Нажимай на детали: курок, магазин, затвор, рычажок — всё, что есть у модели, двигается. Никогда не целься в лицо, людей и животных!", "Натискай на деталі: курок, магазин, затвор, важіль — усе, що є в моделі, рухається. Ніколи не цілься в обличчя, людей і тварин!"),
+  tabs:[["model", '<path d="M2 7h19v5h-9l-1 3H9l-2 5H3l2-8H2z"/>', N("Toy", "Malli", "Модель", "Модель"), ["type", "detail"]],
     ["size", '<path d="M3 16L16 3l5 5L8 21z"/><path d="M7 12l2 2M10 9l2 2M13 6l2 2"/>', N("Barrel", "Piippu", "Ствол", "Ствол"), ["L"]],
     ["shots", '<path d="M12 2l3 5h5l-2 5 2 5h-5l-3 5-3-5H4l2-5-2-5h5z"/><circle cx="12" cy="12" r="2"/>', N("Shots", "Laukaukset", "Заряды", "Заряди"), ["n"]],
     ["mag", '<path d="M8 2h8c0 8 2 12 5 16l-7 4C9 16 8 10 8 2z"/>', N("Magazine", "Lipas", "Магазин", "Магазин"), ["mag"]],
@@ -28,5 +30,5 @@ root.KDDockBox = Object.assign(root.KDDockBox || {}, {blaster:{icon, big:["type"
     ["ink", '<path d="M12 20C4 14 3 10 5 7s6-2 7 1c1-3 5-4 7-1s1 7-7 13z"/>', N("Pattern", "Kuvio", "Узор", "Візерунок"), ["ink"]],
     ["name", '<path d="M5 6V4h14v2M12 4v16M9 20h6"/>', N("Name", "Nimi", "Имя", "Ім’я"), ["text"]]],
   /* only the mechanism: wheel, trigger and the second side */
-  inside:m => Object.assign({}, m, {parts:m.parts.filter(q => q.move || /^(P1|Gp1|St1|Mg1)$/.test(q.name))})}});
+  inside:m => Object.assign({}, m, {parts:m.parts.filter(q => q.move || /^(P1|Gp1|St1|Mg1|PL|StL|GaL|GbL|S\d+)$/.test(q.name))})}});
 })(window);

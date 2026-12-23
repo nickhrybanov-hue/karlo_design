@@ -37,8 +37,11 @@ const tabAt = (T, th) => { const n = T.a.length - 1, u = ((th / (2 * Math.PI)) %
 /* the places to look at: closed; everything turned; machines with rods — n places over one whole turn of the gear that drives them */
 function phases(model, n){
   const mv = model.moves || {}, ks = Object.keys(mv), one = {}; if(!ks.length) return [{}];
-  const tab = ks.find(k => mv[k].tab); if(!tab){ ks.forEach(k => { const q = mv[k]; if(q.spin) one[k] = Math.PI / 3 * (typeof q.spin === "number" ? q.spin : 1); else if(typeof q.open === "number") one[k] = q.open; }); return Object.keys(one).length ? [{}, one] : [{}]; }
-  n = n || 8; return Array.from({length:n}, (_, i) => { const u = 2 * Math.PI * i / n / Math.abs(mv[tab].spin), o = {}; if(i) ks.forEach(k => { if(mv[k].spin) o[k] = u * mv[k].spin; }); return o; });
+  /* parts that slide out along a path (magazine, bolt: a table and `open`, no spin): looked at on the way too; `follow` = goes together with another one */
+  const slides = ks.filter(k => mv[k].tab && !mv[k].spin && !mv[k].follow), way = slides.flatMap(k => [.04, .1, .18, .28, .4, .55, .75, .999].map(f => { const o = {[k]:mv[k].open * f}; ks.forEach(j => { if(mv[j].follow === k) o[j] = o[k]; }); return o; }))
+    .concat(slides.length ? ks.filter(k => typeof mv[k].open === "number" && !mv[k].tab && !mv[k].spin).map(k => ({[k]:mv[k].open})) : []);
+  const tab = ks.find(k => mv[k].tab && mv[k].spin); if(!tab){ ks.forEach(k => { const q = mv[k]; if(q.tab) return; if(q.spin) one[k] = Math.PI / 3 * (typeof q.spin === "number" ? q.spin : 1); else if(typeof q.open === "number") one[k] = q.open; }); return (Object.keys(one).length ? [{}, one] : [{}]).concat(way); }
+  n = n || 8; return Array.from({length:n}, (_, i) => { const u = 2 * Math.PI * i / n / Math.abs(mv[tab].spin), o = {}; if(i) ks.forEach(k => { if(mv[k].spin) o[k] = u * mv[k].spin; }); return o; }).concat(way);
 }
 
 function check(model, opt){
@@ -80,9 +83,12 @@ function check(model, opt){
         }
       }
     }
-    hit.forEach((h, B) => clashes.push({a:A.p.name, b:B.p.name, n:h.n, at:h.at, la:h.la, lb:h.lb}));
+    hit.forEach((h, B) => { const flex = (a, b) => a.move && moves[a.move] && (moves[a.move].hold || []).includes(b.name) && poses[a.move]; if(flex(A.p, B.p) || flex(B.p, A.p)) return;   /* a springy finger bends: its root stays in its slot */
+      clashes.push({a:A.p.name, b:B.p.name, n:h.n, at:h.at, la:h.la, lb:h.lb}); });
   }
   return {ok:!clashes.length, clashes, checked:pairs};
 }
-root.KDFit = {check, partMat, phases};
+/* the parts that stand somewhere else in these poses than at rest: only they need a look (the others were looked at at rest) → a Set for {only}; at rest: undefined = all */
+function movers(model, ps){ const mv = model.moves || {}, on = k => k && (k in ps || on((mv[k] || {}).parent)); return Object.keys(ps).length ? new Set(model.parts.filter(p => on(p.move))) : undefined; }
+root.KDFit = {check, partMat, phases, movers};
 })(typeof window !== "undefined" ? window : globalThis);

@@ -963,6 +963,8 @@ window.STM = {
     plane:{type:["bi", "mono", "jet"], L:[140, 260, 200, 10], ply:["3", "2"]},
     tree:{style:["balls", "stars", "snow"], H:[120, 240, 180, 10], tiers:[3, 6, 4], light:["warm", "moon", "rose", "mint"], ply:["3", "2"]}
   },
+  /* a field a kit got later: what a design saved before it means (OLD[kind](saved) → fields); missing → the default */
+  OLD:{}, fill(kind, saved){ const p = saved || {}, old = this.OLD[kind]; return Object.assign(this.defaults(kind), old ? old(p) : {}, p); },
   defaults(kind){ const K = this.KINDS[kind], o = {}; for(const k in K){ const v = K[k]; o[k] = typeof v[0] === "number" ? v[2] : v[0]; } o.text = ""; return o; },
   /* raw: the kit as drawn; build: + the studio finish (rounded outer corners, see mech.round) — layout, SVG/DXF and 3D all use it */
   raw(kind, o){ const K = window.STK || {}; return (K[kind] ? K[kind] : ({lamp, car, moto, dino, plane, tree}[kind] || lamp))(o); },

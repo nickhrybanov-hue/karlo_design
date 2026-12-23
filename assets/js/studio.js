@@ -358,7 +358,7 @@ $(".st-tabs").addEventListener("keydown", e => {
 let picked = false;
 function pick(k, params){
   if(picked && k !== kindNow){ play($("#stCtl"), "sw", 800); play($("#stStage"), "sw", 700); }
-  picked = true; kindNow = k; P = Object.assign(STM.defaults(k), params || {});
+  picked = true; kindNow = k; P = STM.fill(k, params);
   const lg = (STM.legacy || {})[k]; if(lg) for(const f in lg) if(lg[f][P[f]]) P[f] = lg[f][P[f]];
   for(const f in KINDS[k]) if(typeof KINDS[k][f][0] !== "number" && !KINDS[k][f].includes(P[f])) P[f] = KINDS[k][f][0]; editing = params ? editing : null;
   if(!params) fitOne();
@@ -547,7 +547,7 @@ function ready(){
 }
 /* the kits of the other tiles, built ahead in the background */
 function warm(k, params){
-  if(!window.KDWork || !KDWork.ok(k)) return Promise.resolve(); const sk = sizeKey(k), p = Object.assign(STM.defaults(k), params || {}), L = KDWork.known(KDLimits.key(k, p)), d = +p[sk];
+  if(!window.KDWork || !KDWork.ok(k)) return Promise.resolve(); const sk = sizeKey(k), p = STM.fill(k, params), L = KDWork.known(KDLimits.key(k, p)), d = +p[sk];
   if(!L) return Promise.resolve(); p[sk] = params ? Math.max(L.lo, Math.min(L.hi, d)) : L.one !== null ? Math.min(d, L.one) : (STM.SIZEMIN || {})[k] ? d : L.lo;
   return KDWork.build(k, Object.assign(p, {lang:KD.lang}), true).catch(() => 0);
 }

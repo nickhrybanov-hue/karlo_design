@@ -228,15 +228,20 @@ function animate(dt){
   let busy = false;
   for(const k in pivots){
     const p = pivots[k];
+    if(p.follow) continue;   /* goes together with another one (the catch with the magazine) */
     if(p.spin){ if(p.on){ p.cur -= dt * 4.2 * (typeof p.spin === "number" ? p.spin : 1); pose(p); busy = true; } continue; }   /* spin: a number = speed ratio (gear trains) */
     const to = p.on ? p.open : 0, d = to - p.cur;
     if(Math.abs(d) > .002){ p.cur += d * Math.min(1, dt * 6); pose(p); busy = true; }
     else if(p.cur !== to){ p.cur = to; pose(p); }
+    if(p.pulse && p.on && Math.abs(p.open - p.cur) < p.open * .02){ p.on = false; busy = true; }   /* pulled back, it runs home by itself (the bolt) */
   }
+  for(const k in pivots){ const p = pivots[k], q = p.follow && pivots[p.follow]; if(q && p.cur !== q.cur){ p.cur = q.cur; pose(p); } }
   return busy;
 }
 function toggle(key){
   const p = pivots[key]; if(!p) return;
+  if(p.follow) return toggle(p.follow);
+  if(p.needs && pivots[p.needs]) pivots[p.needs].on = false;   /* the bolt moves only when the lever is down */
   autoOff = 0;
   if(p.spin){ const on = !p.on; for(const k in pivots) if(pivots[k].spin) pivots[k].on = on; }
   else p.on = !p.on;
