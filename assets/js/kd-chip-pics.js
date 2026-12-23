@@ -5,7 +5,7 @@
 "use strict";
 const $$ = (s, r) => [...(r || document).querySelectorAll(s)];
 const FIELDS = ["type", "scene", "style", "shape"];
-const READY = ["lamp", "car", "moto", "bike", "dino", "plane", "tree", "house", "tank", "ship", "room", "park"];   /* pictures made beforehand: tests/kits/pictures.cjs */
+const READY = ["lamp", "car", "moto", "bike", "dino", "plane", "tree", "house", "tank", "ship", "room", "park", "blaster"];   /* pictures made beforehand: tests/kits/pictures.cjs */
 let round = 0, tmr = 0;
 const defaults = k => (window.STM && STM.defaults) ? STM.defaults(k) : {};
 async function paint(){

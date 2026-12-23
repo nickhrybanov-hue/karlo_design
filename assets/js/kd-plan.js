@@ -112,10 +112,10 @@ const tooth = p => (p.holes || []).some(h => { let x0 = 1e9, x1 = -1e9; h.forEac
 
 function plan(model, lang){
   const P = model.parts, N = P.length, B = P.map(wbox), A = P.map(p => area(p.outer)), T = P.map(p => p.t || 3);
-  const moving = {}, still = [];
+  const moving = {}, still = [];   /* model.order = the kit's own order holds for the moving parts too (kd-blaster.js: wheel and trigger go in before the second side closes) */
   /* parts that go in after a moving unit (the door's hinge rails: door first, then the rails over its tongues) */
   const after = {};
-  P.forEach((p, i) => { if(p.after && !p.move) (after[p.after] = after[p.after] || []).push(i); else if(p.move) (moving[p.move] = moving[p.move] || []).push(i); else still.push(i); });
+  P.forEach((p, i) => { if(p.after && !p.move) (after[p.after] = after[p.after] || []).push(i); else if(p.move && !model.order) (moving[p.move] = moving[p.move] || []).push(i); else still.push(i); });
   const steps = [], got = new Set(), near = (i, set) => [...set].filter(j => touch(B[i], B[j], Math.max(T[i], T[j]) * .6 + .5));
   /* puzzle pieces: one «put the picture together» step at the end */
   const pieces = still.filter(i => /^piece\b/.test(P[i].name)), body = still.filter(i => !pieces.includes(i));
@@ -123,7 +123,7 @@ function plan(model, lang){
   if(body.length && body.every(i => P[i].seq !== undefined)){
     const by = {}; body.forEach(i => { const k = P[i].seq; (by[k] = by[k] || []).push(i); });
     Object.keys(by).map(Number).sort((a, b) => a - b).forEach(k => {
-      const ids = by[k], stage = P[ids[0]].stage, max = /^(shields|oars|guns|sail)$/.test(stage) ? 6 : 4;
+      const ids = by[k], stage = P[ids[0]].stage, max = /^(shields|oars|guns|sail)$/.test(stage) ? 6 : /^(wheel|trigger)$/.test(stage) && model.order ? 8 : 4;
       for(let q = 0; q < ids.length; q += max){ const grp = ids.slice(q, q + max), to = [...new Set(grp.flatMap(i => near(i, got)))].slice(0, 3);
         const on = [...new Set(grp.map(i => P[i].dowel).filter(Boolean))].map(n => P.findIndex(q => q.name.replace(/[ab]$/, "") === n || q.name === n)).filter(i => i >= 0);   /* part.dowel = the part it lies on, on toothpicks */
         steps.push({kind:on.length ? "layer" : steps.length ? (to.length ? "join" : "joinf") : "base", parts:grp, to:on.length ? on : to, stage, own:true}); grp.forEach(i => got.add(i)); }
