@@ -6,7 +6,7 @@ import fs from "node:fs";
 import path from "node:path";
 
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
-const cfg = fs.readFileSync(path.join(root, "assets/js/core-config.js"), "utf8").replace(/\/\/.*$/gm, "").replace(/\/\*[\s\S]*?\*\//g, "");
+const cfg = fs.readFileSync(path.join(root, "assets/js/core-config.js"), "utf8").replace(/^\s*\/\/.*$/gm, "").replace(/\/\*[\s\S]*?\*\//g, "").split("KD_CORES")[1].split("]")[0];
 const cores = [...new Set([...(cfg.match(/"https?:\/\/[^"]+"/g) || []).map(s => s.slice(1, -1)), ...String(process.env.CORES || "").split(/[\s,]+/).filter(Boolean)])]
   .map(u => u.replace(/\/+$/, ""));
 const guardian = (process.env.GUARDIAN_URL || "").replace(/\/+$/, ""), KEY = process.env.CORE_KEY || "";

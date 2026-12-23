@@ -54,7 +54,7 @@ async function post(u, p, body){
 }
 function coreList(){
   let cfg = "";
-  try{ cfg = fs.readFileSync(path.join(root, "assets/js/core-config.js"), "utf8").replace(/\/\/.*$/gm, "").replace(/\/\*[\s\S]*?\*\//g, ""); }catch(e){}
+  try{ cfg = fs.readFileSync(path.join(root, "assets/js/core-config.js"), "utf8").replace(/^\s*\/\/.*$/gm, "").replace(/\/\*[\s\S]*?\*\//g, "").split("KD_CORES")[1].split("]")[0]; }catch(e){}
   return [...new Set([...(cfg.match(/"https?:\/\/[^"]+"/g) || []).map(s => s.slice(1, -1)), ...String(process.env.CORES || "").split(/[\s,]+/).filter(Boolean)])]
     .map(u => u.replace(/\/+$/, ""));
 }
