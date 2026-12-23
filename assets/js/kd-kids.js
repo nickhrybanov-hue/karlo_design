@@ -6,7 +6,7 @@
 (() => {
 "use strict";
 if(!window.KD || !KD.site) return;
-const BASE = ["car", "moto", "bike", "plane", "house"], CAN = ["lamp", "car", "moto", "bike", "dino", "plane", "tree", "tank", "ship", "room", "house"];
+const BASE = ["car", "moto", "bike", "plane", "house", "park"], CAN = ["park", "lamp", "car", "moto", "bike", "dino", "plane", "tree", "tank", "ship", "room", "house"];
 const LAB = !!document.querySelector('script[src*="kd-lab.js"]'), key = k => "kids:" + k, get = k => KD.site.get(key(k)) || null;
 const on = k => { const v = get(k); return v ? !!v.on : BASE.includes(k); };
 const $ = s => document.querySelector(s);

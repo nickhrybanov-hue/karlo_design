@@ -95,8 +95,7 @@ function faults(m){
     if(Math.max(w, h) > 294.01) F.sheet.add(p.name); if(Math.min(w, h) < 3.99) F.thin.add(p.name);
     if(H.some((q, i) => !q.every(v => inPoly(p.outer, v[0], v[1])) || near(q, p.outer, MINW) || H.some((z, k) => k > i && near(q, z, MINW)))) F.edge.add(p.name); });
   (m.fit ? m.fit.loose : check(m).loose).forEach(j => F.loose.add(j.a + ">" + j.b));
-  const open = {}, mv = m.moves || {}; Object.keys(mv).forEach(k => { const q = mv[k]; if(q.spin) open[k] = Math.PI / 3 * (typeof q.spin === "number" ? q.spin : 1); else if(typeof q.open === "number") open[k] = q.open; });
-  (Object.keys(open).length ? [{}, open] : [{}]).forEach(ps => root.KDFit.check(m, {poses:ps, step:1.3}).clashes.forEach(c => F.clash.add([c.a, c.b].sort().join("+"))));
+  root.KDFit.phases(m, 3).forEach(ps => root.KDFit.check(m, {poses:ps, step:1.3}).clashes.forEach(c => F.clash.add([c.a, c.b].sort().join("+"))));
   return F;
 }
 async function limits(make, o){

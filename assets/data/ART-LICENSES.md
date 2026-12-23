@@ -9,3 +9,5 @@ Built by `tools/art/build.cjs` from the list in `tools/art/list.cjs`.
   Entries `f:<name>`.
 
 **Changes made:** the pictures were scaled, given a flat foot and an outer cutting contour, and turned into engraving; some were combined.
+
+**Mechanical park** (`assets/js/kd-park-art.js`, list in `tools/art/park.cjs`): the same two sets and licences.

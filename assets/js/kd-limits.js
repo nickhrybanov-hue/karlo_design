@@ -19,7 +19,7 @@ function woodOk(m){
 const key = (kind, p) => { const o = Object.assign({}, p, {text:"", [sizeKey(kind)]:0}, ...Object.keys((STM.LIVE || {})[kind] || {}).concat((STM.LIMFREE || {})[kind] || []).map(f => ({[f]:0}))); delete o.lang;
   return kind + JSON.stringify(Object.keys(o).sort().map(k => [k, typeof STM.KINDS[kind][k] === "undefined" ? o[k] : typeof STM.KINDS[kind][k][0] === "number" ? +o[k] : String(o[k])])); };
 function calc(kind, p, layout){
-  const sk = sizeKey(kind); if(!sk) return null;
+  const sk = sizeKey(kind); if(!sk) return null; const fix = (STM.SIZEFIX || {})[kind]; if(fix) return {sk, lo:fix[0], hi:fix[1], one:null};   /* a kit with its own checked range (kd-park.js); always several sheets */
   const LIM = SHEET - 2 * GAP, step = STM.KINDS[kind][sk][3] || 10, made = new Map();
   const mk = v => { if(!made.has(v)) made.set(v, STM.build(kind, Object.assign({}, p, {[sk]:v, lang:"en"}))); return made.get(v); };
   /* parts grow linearly with the size (the plywood thickness does not), so two builds give each part's slope */

@@ -187,6 +187,8 @@ function show(model, look){
     glowLight = new THREE.PointLight(model.light.color, lightOn ? 2.2 : 0, model.size.h * 3, 1.4);
     glowLight.position.set(...model.light.pos); group.add(glowLight);
   }
+  /* a machine shows at once what it can do: its handle turns by itself for a while (model.auto = the key; owner, Dec 23: «сразу появлялось восхищение») */
+  if(model.auto && pivots[model.auto] && !sameModel && !look.keepCam && !reduce.matches){ for(const k in pivots) if(pivots[k].spin) pivots[k].on = true; autoOff = performance.now() + 24000; } else if(!model.auto) autoOff = 0;
   for(const k in pivots) pose(pivots[k]);
   /* sit the model on the floor, centred (measured closed, so opening a door does not move it) */
   const opened = {}; for(const k in pivots){ opened[k] = pivots[k].cur; pivots[k].cur = 0; pose(pivots[k]); }
@@ -235,6 +237,7 @@ function animate(dt){
 }
 function toggle(key){
   const p = pivots[key]; if(!p) return;
+  autoOff = 0;
   if(p.spin){ const on = !p.on; for(const k in pivots) if(pivots[k].spin) pivots[k].on = on; }
   else p.on = !p.on;
   if(hint) hint.classList.add("gone");
@@ -264,12 +267,13 @@ function resize(){
   renderer.setSize(r.width, r.height, false); camera.aspect = r.width / r.height; camera.updateProjectionMatrix(); wake();
 }
 new ResizeObserver(resize).observe(stage);
-let raf = 0, idle = 0, visible = true, last = 0, turnTo = 0, userSpin = false;   /* turnTo: a new piece turns by itself for a while, then the page rests */
+let raf = 0, idle = 0, visible = true, last = 0, turnTo = 0, userSpin = false, autoOff = 0;   /* turnTo: a new piece turns by itself for a while, then the page rests */
 const reduce = matchMedia("(prefers-reduced-motion: reduce)");
 if(reduce.matches) controls.autoRotate = false;
 function loop(now){
   raf = 0;
   const dt = Math.min(.05, last ? (now - last) / 1000 : .016); last = now;
+  if(autoOff && now > autoOff){ autoOff = 0; for(const k in pivots) if(pivots[k].spin) pivots[k].on = false; }
   if(turnTo && now > turnTo){ turnTo = 0; if(!userSpin) controls.autoRotate = false; }
   const moved = controls.update(), anim = animate(dt); if(anim) sun.shadow.needsUpdate = true;
   renderer.render(scene, camera);
