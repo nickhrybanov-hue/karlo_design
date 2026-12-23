@@ -181,7 +181,7 @@ function build(model){
   if(kept.has(model)) return kept.get(model);
   const P = model.parts, N = P.length, {R, say} = roles(model), own = P.every(p => p.seq !== undefined), mv = model.moves || {}, run = model.run || [];
   const by = {}; P.forEach((p, i) => { const k = R[i].u || p.move || (own ? R[i].st + "|" + Math.floor(R[i].r) : ""); if(k) (by[k] = by[k] || []).push(i); });
-  const {W, list} = KDAsm.order(model, R.map(o => o.r), Object.values(by).filter(u => u.length > 2));
+  const {W, list} = KDAsm.order(model, R.map(o => o.r), Object.values(by).filter(u => u.length > 2 || (u.length === 2 && R[u[0]].u)));
   const A = P.map(p => area(p.outer)), Amax = Math.max(...A), steps = [], nodes = []; let units = 0;
   /* from where: against what stops it, better from above, never from below if there is another way */
   const way = (it, S, rest) => { const has = new Set(rest); let best = null, top = -1e9; it.out.forEach(k => { const d = W.dirs[k], o = W.blk[k ^ 1], stop = S.some(i => o[i] && [...o[i]].some(j => has.has(j))); const v = (stop ? 4 : 0) + (d[1] > .7 ? 2 : d[1] < -.7 ? -1 : 1) + (d[2] > .5 ? .5 : 0) + (k > 5 ? .6 : 0); if(v > top){ top = v; best = d; } }); return best; };
@@ -195,14 +195,14 @@ function build(model){
       const it = left.shift(), rest = built.slice(), first = it.ids[0];
       if(it.sub){
         /* a unit: built on the table (equal ones together), then it goes in */
-        let n = nodes.find(q => q.copies.some(c => c.includes(first)));
+        let n = nodes.find(q => q.copies.some(c => c.length === it.ids.length && c.includes(first)));
         if(!n){
           const eq = [it], key = it.ids.slice().sort((a, b) => a - b), like = k => k.every((j, n) => plain(P[j].name) === plain(P[key[n]].name) && Math.abs(A[j] - A[key[n]]) < .5 * A[key[n]]) && k.filter((j, n) => shape(P[j]) === shape(P[key[n]])).length >= .6 * k.length; if(!map) left.forEach(o => { if(o.sub && o.ids.length === key.length && like(o.ids.slice().sort((a, b) => a - b))) eq.push(o); });
           const maps = eq.map(o => { const k = o.ids.slice().sort((a, b) => a - b); return new Map(key.map((x, i) => [x, k[i]])); });
           n = {q:++units, times:eq.length, copies:eq.map(o => o.ids), st:R[key[0]].st, u:R[key[0]].u, mv:P[key[0]].move}; nodes.push(n);
           if(map){ const mm = map.map(M => new Map(key.map(x => [x, M.get(x)]))); walk(it.sub, n.q, it.ids, times, mm); } else walk(it.sub, n.q, it.ids, eq.length, eq.length > 1 ? maps : null);
         }
-        const put = [it]; while(!map && left.length && left[0].sub && n.copies.some(c => c.includes(left[0].ids[0])) && put.length < 8) put.push(left.shift());
+        const put = [it]; while(!map && left.length && left[0].sub && n.copies.some(c => c.length === left[0].ids.length && c.includes(left[0].ids[0])) && put.length < 8) put.push(left.shift());
         const w = {}; put.forEach(o => { const d = way(o, o.ids, built.length ? built : o.ids); o.ids.forEach(i => { w[i] = d; }); }); const S = put.flatMap(o => o.ids);
         steps.push({kind:"unit", parts:[], put:S, look:S, show:rest, frame, way:w, node, of:n.q, n:put.length, times, to:near(S, rest).slice(0, 2)}); built.push(...S); continue;
       }
