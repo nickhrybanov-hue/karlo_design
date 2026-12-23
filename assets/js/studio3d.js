@@ -168,7 +168,7 @@ function show(model, look){
     const mv = moves[k], g = new THREE.Group(), par = mv.parent && pivots[mv.parent];
     if(par){ g.position.set(mv.origin[0] - par.origin[0], mv.origin[1] - par.origin[1], mv.origin[2] - par.origin[2]); par.g.add(g); }
     else { g.position.set(...mv.origin); group.add(g); }
-    pivots[k] = Object.assign({cur:0, on:false}, mv, sameModel && keep[k] ? keep[k] : {}, {g, axis:Array.isArray(mv.axis) ? new THREE.Vector3(...mv.axis).normalize() : AX[mv.axis || "y"]});
+    pivots[k] = Object.assign({cur:0, on:false}, mv, sameModel && keep[k] ? keep[k] : {}, {g, home:null, axis:Array.isArray(mv.axis) ? new THREE.Vector3(...mv.axis).normalize() : AX[mv.axis || "y"]});
   }
   model.parts.forEach(p => {
     const kind = "birch" /* owner, Dec 15: birch only, no walnut anywhere */;
@@ -218,7 +218,10 @@ function setLight(on){ lightOn = on; if(current) show(current.model, Object.assi
 
 /* ---------- moving parts ---------- */
 const q = new THREE.Quaternion();
-function pose(p){ p.g.quaternion.copy(q.setFromAxisAngle(p.axis, p.cur)); }
+/* a move with a table (rods and levers of the park): its angle and its shift are read from it over one turn of its gear */
+const tabAt = (T, th) => { const n = T.a.length - 1, u = ((th / (2 * Math.PI)) % 1 + 1) % 1 * n, i = Math.min(n - 1, Math.floor(u)), f = u - i, g = v => v ? v[i] + (v[i + 1] - v[i]) * f : 0; return [g(T.a), g(T.x), g(T.y)]; };
+function pose(p){ if(!p.tab){ p.g.quaternion.copy(q.setFromAxisAngle(p.axis, p.cur)); return; }
+  const [a, x, y] = tabAt(p.tab, p.cur); if(!p.home) p.home = p.g.position.clone(); p.g.quaternion.copy(q.setFromAxisAngle(p.axis, a)); p.g.position.set(p.home.x + x, p.home.y + y, p.home.z); }
 function animate(dt){
   let busy = false;
   for(const k in pivots){

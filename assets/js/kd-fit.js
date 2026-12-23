@@ -32,13 +32,22 @@ function wood(q, x, y, m){
   return edgeD(q.p.outer, x, y) >= m;
 }
 
+/* rods and levers: angle and shift from the table over one turn of the gear (as in studio3d.js) */
+const tabAt = (T, th) => { const n = T.a.length - 1, u = ((th / (2 * Math.PI)) % 1 + 1) % 1 * n, i = Math.min(n - 1, Math.floor(u)), f = u - i, g = v => v ? v[i] + (v[i + 1] - v[i]) * f : 0; return [g(T.a), g(T.x), g(T.y)]; };
+/* the places to look at: closed; everything turned; machines with rods — n places over one whole turn of the gear that drives them */
+function phases(model, n){
+  const mv = model.moves || {}, ks = Object.keys(mv), one = {}; if(!ks.length) return [{}];
+  const tab = ks.find(k => mv[k].tab); if(!tab){ ks.forEach(k => { const q = mv[k]; if(q.spin) one[k] = Math.PI / 3 * (typeof q.spin === "number" ? q.spin : 1); else if(typeof q.open === "number") one[k] = q.open; }); return Object.keys(one).length ? [{}, one] : [{}]; }
+  n = n || 8; return Array.from({length:n}, (_, i) => { const u = 2 * Math.PI * i / n / Math.abs(mv[tab].spin), o = {}; if(i) ks.forEach(k => { if(mv[k].spin) o[k] = u * mv[k].spin; }); return o; });
+}
+
 function check(model, opt){
   opt = opt || {};
   const step = opt.step || .8, m = opt.margin === undefined ? .22 : opt.margin, poses = opt.poses || {}, moves = model.moves || {};
   /* the world matrix (rotation + offset) of a move key at the asked pose: own turn about its origin, then the parent's */
   const moveT = key => {
     const mv = moves[key]; if(!mv || !(key in poses)) return mv && mv.parent ? moveT(mv.parent) : null;
-    const R = axisRot(mv.axis || "y", poses[key]), o = mv.origin || [0, 0, 0], ro = app(R, o), own = {R, d:[o[0] - ro[0], o[1] - ro[1], o[2] - ro[2]]};
+    const tb = mv.tab && tabAt(mv.tab, poses[key]), R = axisRot(mv.axis || "y", tb ? tb[0] : poses[key]), o = mv.origin || [0, 0, 0], ro = app(R, o), own = {R, d:[o[0] - ro[0] + (tb ? tb[1] : 0), o[1] - ro[1] + (tb ? tb[2] : 0), o[2] - ro[2]]};
     const par = mv.parent ? moveT(mv.parent) : null;
     return par ? {R:mul(par.R, own.R), d:app(par.R, own.d).map((v, i) => v + par.d[i])} : own;
   };
@@ -75,5 +84,5 @@ function check(model, opt){
   }
   return {ok:!clashes.length, clashes, checked:pairs};
 }
-root.KDFit = {check, partMat};
+root.KDFit = {check, partMat, phases};
 })(typeof window !== "undefined" ? window : globalThis);
