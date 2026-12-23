@@ -12,9 +12,11 @@
 "use strict";
 const STM = root.STM; if(!STM || !STM.mech) return;
 const M = STM.mech, {circle, rect} = STM.geo, PI = Math.PI, D2 = PI / 180, FP = M.FIT_PRESS, FW = M.FIT_PRESS_W, FT = M.FIT_TURN, HP = [-PI / 2, 0, 0], VB = [0, PI / 2, 0];
-const RT = 21, R0 = 14.2, RD = 14.5, PV = [-8, -29.5], HUB = 7.7, STOP = 11.5, TOP = 11.6;
-/* N teeth: fR, fL = the places of the two pallets (degrees), th = how far the trigger turns, e = how deep the pallets reach */
-const MECH = {5:{fR:-77.5, fL:-117.82, th:20, e:2.6}, 6:{fR:-60.5, fL:-146.9, th:17, e:3.2}, 7:{fR:-81.786, fL:-152.757, th:20, e:3.2}, 8:{fR:-81.5, fL:-146.3, th:20, e:2.9}};
+const RT = 21, R0 = 16, RD = 16.3, PV = [-8, -29.5], HUB = 7.7, STOP = 11.5, TOP = 11.6;
+/* N teeth: fR, fL = the places of the two pallets (degrees), th = how far the trigger turns, e = how deep the pallets reach.
+   The tooth is a hook (owner, Dec 23: «она не будет соскальзывать, там зубчики не поломаются?»): its back leans in by `be` degrees towards the foot, `wt` = the back half of its tip.
+   At rest the band's pull stays within 16° of square to the tooth (friction 0.3 is enough to hold), pressed it slides off by itself; only 4.7 mm of the tooth stand free above the discs. */
+const MECH = {5:{fR:-77.5, fL:-117.82, th:20, e:2.6, wt:3.2, be:5}, 6:{fR:-60.5, fL:-146.9, th:17, e:3.2, wt:3.2, be:8}, 7:{fR:-81.786, fL:-152.757, th:20, e:3.2, wt:2.8, be:0}, 8:{fR:-76.5, fL:-141.3, th:20, e:3.2, wt:2.5, be:7}};
 const range = (n, f) => Array.from({length:n}, (_, i) => f(i)), add = (p, q) => [p[0] + q[0], p[1] + q[1]], pol = (r, a) => [r * Math.cos(a), r * Math.sin(a)], dist = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]);
 const rot = (P, a, c) => { const C = Math.cos(a), S = Math.sin(a), [x0, y0] = c || [0, 0]; return P.map(([x, y]) => [x0 + (x - x0) * C - (y - y0) * S, y0 + (x - x0) * S + (y - y0) * C]); };
 const PC = () => root.polygonClipping, ringOf = q => [[...q, q[0]]], bb = P => { let a = 1e9, b = 1e9, c = -1e9, d = -1e9; P.forEach(([x, y]) => { a = Math.min(a, x); b = Math.min(b, y); c = Math.max(c, x); d = Math.max(d, y); }); return [a, b, c, d]; };
@@ -43,10 +45,10 @@ function soft(P, r){ let Q = thin(M.area(P) < 0 ? P.slice().reverse() : P.slice(
 const thin = P => { let q = P; for(let k = 0; k < 2; k++) q = q.filter((p, i) => { const a = q[(i + q.length - 1) % q.length], b = q[(i + 1) % q.length]; return i % 2 || seg(p, a, b) > .03; }); return q; };
 
 /* ---------- the mechanism ---------- */
-const tooth = a => { const q = (r, w) => { const u = pol(r, a); return [[u[0] - Math.sin(a) * w, u[1] + Math.cos(a) * w], [u[0] + Math.sin(a) * w, u[1] - Math.cos(a) * w]]; }, i = q(R0 - 1, 2.9), o = q(RT, 2.5); return [i[1], o[1], o[0], i[0]]; };
+const tooth = (a, m) => { const q = (r, w) => { const u = pol(r, a); return [u[0] - Math.sin(a) * w, u[1] + Math.cos(a) * w]; }, ri = R0 - 1; return [q(ri, -2.9), q(RT, -2.5), q(RT, m.wt), q(ri, m.wt - (RT - ri) * Math.tan(m.be * D2))]; };
 const pallet = (f, e) => { const n = [Math.sin(f), -Math.cos(f)], p = (r, w) => { const u = pol(r, f); return [u[0] + n[0] * w, u[1] + n[1] * w]; }; return [p(RT - e, 0), p(RT + 5, 0), p(RT + 5, 5.5), p(RT + .6, 4.8), p(RT - e, 1.6)]; };
 const mechOf = n => { const q = MECH[n] || MECH[8], N = MECH[n] ? +n : 8; return Object.assign({N, a0:q.fR * D2 + 9.5 * D2, press:q.th * D2}, q); };
-const starP = m => uni(circle(0, 0, R0, 72), ...range(m.N, i => tooth(m.a0 + i * 2 * PI / m.N))).outer;
+const starP = m => uni(circle(0, 0, R0, 72), ...range(m.N, i => tooth(m.a0 + i * 2 * PI / m.N, m))).outer;
 function triggerP(m){
   const A = pallet(m.fR * D2, m.e), B = rot(pallet(m.fL * D2, m.e), m.press, PV), o = (x, y) => add(PV, [x, y]), mid = P => [(P[1][0] + P[2][0]) / 2, (P[1][1] + P[2][1]) / 2], a = mid(A), b = mid(B);
   /* the arm behind a pallet: 4.2 mm round, its place found in the pose where that pallet meets the wheel */

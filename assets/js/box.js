@@ -162,13 +162,14 @@ if(LINK){
 /* Parts are nested onto 300 × 300 mm plywood sheets (5 mm margin, 5 mm between parts, 90° turns allowed).
    Each sheet used costs SHEET_EUR. Boxes up to STD_MAX × STD_MAX mm are standard; up to SPEC_MAX they are
    a special order (they do not fit a standard sheet, the price is agreed separately). */
-const SHEET = 300, SHEET_M = 5, SHEET_GAP = 5, SHEET_SP = 20, SHEET_EUR = 2;
+let SHEET = 300, SHEET_V = 300;                      /* the plywood sheet, mm: across, up (BX.cut sets another one for the master) */
+const SHEET_M = 5, SHEET_GAP = 5, SHEET_SP = 20, SHEET_EUR = 2;
 const STD_MAX = 280, SPEC_MAX = [290, 400];
 const isSpecial = (W = S.W, D = S.D) => Math.max(W, D) > STD_MAX;
 function packSheets(list){
-  const U = SHEET - 2 * SHEET_M + SHEET_GAP;           /* usable square, each part padded by the gap */
+  const U = SHEET - 2 * SHEET_M + SHEET_GAP, V = SHEET_V - 2 * SHEET_M + SHEET_GAP;           /* usable area, each part padded by the gap */
   const dims = it => [it.pt.w + SHEET_GAP, it.pt.h + SHEET_GAP];
-  if(list.some(it => Math.max(...dims(it)) > U + 1e-6)) return null;   /* a part bigger than a sheet */
+  if(list.some(it => Math.max(...dims(it)) > Math.max(U, V) + 1e-6 || Math.min(...dims(it)) > Math.min(U, V) + 1e-6)) return null;   /* a part bigger than a sheet */
   /* MaxRects with several placement rules and sort orders; the layout with the fewest sheets wins */
   const RULES = [
     (r, pw, ph) => [Math.min(r.w - pw, r.h - ph), Math.max(r.w - pw, r.h - ph)],   /* best short side */
@@ -214,7 +215,7 @@ function packSheets(list){
         const c = place(sheets[s], w, h, rule);
         if(c && (!b || (bestFit && (c.sc[0] < b.sc[0] - 1e-9 || (Math.abs(c.sc[0] - b.sc[0]) < 1e-9 && c.sc[1] < b.sc[1]))))){ b = c; k = s; if(!bestFit) break; }
       }
-      if(!b){ sheets.push([{x:0, y:0, w:U, h:U}]); k = sheets.length - 1; b = place(sheets[k], w, h, rule); }
+      if(!b){ sheets.push([{x:0, y:0, w:U, h:V}]); k = sheets.length - 1; b = place(sheets[k], w, h, rule); }
       sheets[k] = split(sheets[k], b);
       items.push(Object.assign({}, it, {sheet:k, rot:b.rot, x:k * (SHEET + SHEET_SP) + SHEET_M + b.x, y:SHEET_M + b.y}));
     }
@@ -223,7 +224,7 @@ function packSheets(list){
   let best = null;
   ORDERS.forEach(o => { const order = list.slice().sort(o);
     RULES.forEach(rule => [false, true].forEach(bf => { const r = run(order, rule, bf); if(!best || r.n < best.n) best = r; })); });
-  return {items:best.items, n:best.n, w:best.n * (SHEET + SHEET_SP) - SHEET_SP, h:SHEET, sheets:true};
+  return {items:best.items, n:best.n, w:best.n * (SHEET + SHEET_SP) - SHEET_SP, h:SHEET_V, sheets:true};
 }
 function freeLayout(M){
   const g = 5, list = M.list.slice().sort((a, b) => b.pt.h - a.pt.h || b.pt.w - a.pt.w);
@@ -238,7 +239,7 @@ function freeLayout(M){
 }
 const layoutCache = new WeakMap();
 function layout(M){
-  if(!layoutCache.has(M)) layoutCache.set(M, (!isSpecial(M.p.W, M.p.D) && packSheets(M.list)) || freeLayout(M));
+  if(!layoutCache.has(M)) layoutCache.set(M, ((!isSpecial(M.p.W, M.p.D) || SHEET > 300 || SHEET_V > 300) && packSheets(M.list)) || freeLayout(M));
   return layoutCache.get(M);
 }
 /* move a closed outline by d (out of the shape for d > 0) */
@@ -281,8 +282,8 @@ function laserSVG(M){
 `<svg xmlns="http://www.w3.org/2000/svg" width="${L.w}mm" height="${L.h}mm" viewBox="0 0 ${L.w} ${L.h}">\n` +
 `<!-- Karlo_design ${what}, plywood ${p.t} mm, wood ${S.wood}, pattern ${S.pat}, text "${(M.text.text || "").replace(/--/g, "- -")}" on ${M.part || "-"}, font ${FONTS[S.font].name}.\n` +
 `     Blue fill = engrave, red 0.1 mm = cut. Slots are drawn smaller than the plywood for a tight fit without glue.\n` +
-(L.sheets ? `     ${L.n} sheet(s) ${SHEET} x ${SHEET} mm, side by side with ${SHEET_SP} mm between them: sheet k starts at x = (k-1) x ${SHEET + SHEET_SP} mm.\n`
-          : `     SPECIAL ORDER: larger than ${STD_MAX} x ${STD_MAX} mm, parts do not fit a ${SHEET} x ${SHEET} mm sheet.\n`) +
+(L.sheets ? `     ${L.n} sheet(s) ${SHEET} x ${SHEET_V} mm, side by side with ${SHEET_SP} mm between them: sheet k starts at x = (k-1) x ${SHEET + SHEET_SP} mm.\n`
+          : `     SPECIAL ORDER: larger than ${STD_MAX} x ${STD_MAX} mm, parts do not fit a ${SHEET} x ${SHEET_V} mm sheet.\n`) +
 `     ${note}\n     Two identical sides: turn one over. Text on the bottom: the engraved face goes outside. -->\n` +
 L.items.map(it => partSVG(it, "laser")).join("") + `</svg>\n`;
 }
@@ -291,8 +292,8 @@ function planSVG(M){
   let frames = "";
   for(let k = 0; k < L.n; k++){
     const x0 = k * (SHEET + SHEET_SP);
-    frames += `<rect x="${x0}" y="0" width="${SHEET}" height="${SHEET}" fill="rgba(234,215,181,.06)" stroke="#d9a441" stroke-width="${sw}" stroke-dasharray="${sw * 6} ${sw * 4}"/>` +
-      `<text x="${x0 + 6}" y="${SHEET - 6}" font-size="${f2(SHEET / 22)}" fill="#d9a441" font-family="sans-serif">${k + 1} · ${SHEET}×${SHEET}</text>`;
+    frames += `<rect x="${x0}" y="0" width="${SHEET}" height="${SHEET_V}" fill="rgba(234,215,181,.06)" stroke="#d9a441" stroke-width="${sw}" stroke-dasharray="${sw * 6} ${sw * 4}"/>` +
+      `<text x="${x0 + 6}" y="${SHEET_V - 6}" font-size="${f2(SHEET / 22)}" fill="#d9a441" font-family="sans-serif">${k + 1} · ${SHEET}×${SHEET_V}</text>`;
   }
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${-sw} ${-sw} ${f2(L.w + 2 * sw)} ${f2(L.h + 2 * sw)}" role="img">` + frames + L.items.map(it => partSVG(it, {sw})).join("") + `</svg>`;
 }
@@ -1054,7 +1055,7 @@ setTimeout(() => Object.keys(FONTS).forEach(k => loadFont(k).catch(() => {})), 1
 
 /* for testing from the console */
 window.BX = {/* files for the laser at the plywood the master measured (kd-cut.js); keep = put the shown thickness back afterwards */
-  async cut(ply, keep){ const t0 = S.t; S.t = ply; await update(); const L = layout(current.M), r = {svg:laserSVG(current.M), dxf:laserDXF(current.M), sheets:L.sheets ? L.n : 1, w:L.w, h:L.h, size:`${S.W}x${S.D}x${current.M.p.HT}`, parts:L.items.length}; if(keep){ S.t = t0; await update(); } return r; },
+  async cut(ply, keep, sheet){ const t0 = S.t; S.t = ply; await update(); if(Array.isArray(sheet)) [SHEET, SHEET_V] = sheet; layoutCache.delete(current.M); const L = layout(current.M), r = {svg:laserSVG(current.M), dxf:laserDXF(current.M), sheets:L.sheets ? L.n : 1, w:L.w, h:L.h, size:`${S.W}x${S.D}x${current.M.p.HT}`, parts:L.items.length, big:!L.sheets}; SHEET = SHEET_V = 300; layoutCache.delete(current.M); if(keep){ S.t = t0; await update(); } return r; },
   svg:() => current && laserSVG(current.M), plan:() => current && planSVG(current.M), png:() => current && pngData(),
   state:S, model:() => current && current.M, params, cparams, buildParts, chestParts, lidArt, PATTERNS, CORNER, FULL, offsetPoly, layout, setView, setCount,
   set:(o) => { Object.assign(S, o); S.t = 3; if(!WOODS[S.wood]) S.wood = "birch"; applyType(); compInputs(); if(view === "in") renderInside(); return update(); }};

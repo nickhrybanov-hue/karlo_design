@@ -16,6 +16,10 @@ for(const N of STM.KINDS.blaster.n){ const m = STM.build("blaster", Object.assig
   const go = (t, o) => KDBlaster.cycle(S, t, +N, press, o), base = go(T); say(!base.bad, `${N} shots: ${base.bad}`); if(!base.bad) console.log(`${N} shots: one pull = one tooth; the pull moves the wheel ${base.half.toFixed(1)}° of ${360 / N}°`);
   for(const [dx, dy] of [[.25, 0], [-.25, 0], [0, .25], [0, -.25]]){ const c = go(T.map(([x, y]) => [x + dx, y + dy]), {loose:1}); say(!c.bad, `${N} shots, shaft moved ${dx} ${dy}: ${c.bad}`); }
   for(const d of [.3, -.3]){ const c = go(longer(T, d), {loose:1}); say(!c.bad, `${N} shots, pallets ${d}: ${c.bad}`); } }
+/* does the band stay on the tooth till the trigger is pulled, and does it leave it after? The pull of the band against the back of the tooth it hangs on: tan of the slope
+   = the friction it needs. Rubber on birch gives 0.5 and more: at rest 0.35 must be enough, before the next tooth stops the slope is steeper than 1.2 */
+for(const N of STM.KINDS.blaster.n){ const m = STM.build("blaster", Object.assign(STM.defaults("blaster"), {n:N, type:"pistol", detail:"simple"})), W = m.moves.wheel.tab.a, S = m.parts.find(p => p.name === KDBlaster.star).outer, q = KDBlaster.MECH[N], pitch = 360 / N, dg = 180 / Math.PI, rest = (((q.fR + 9.5 + W[W.length - 1] * dg) % pitch) + pitch) % pitch; void S;
+  let top = rest; while(top + pitch <= 90) top += pitch; const need = a => Math.tan((90 - a - q.be) / dg); say(need(top) <= .35, `${N} shots: the band may slip off by itself, the top tooth stands at ${top.toFixed(0)}°, friction ${need(top).toFixed(2)} needed`); say(need(top - pitch) > 1.2, `${N} shots: the band may stay on the tooth after the pull (${need(top - pitch).toFixed(2)})`); }
 /* a wheel that must fail: the test itself is awake */
 { const m = STM.build("blaster", Object.assign(STM.defaults("blaster"), {detail:"simple"})), S = m.parts.find(p => p.name === KDBlaster.star).outer, T = m.parts.find(p => p.name === KDBlaster.trigger).outer; say(!!KDBlaster.cycle(S, longer(T, -4), 8, .35, {loose:1}).bad, "a trigger with worn-off pallets is not noticed"); }
 const K = STM.KINDS.blaster; let max = 0;

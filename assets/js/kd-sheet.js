@@ -2,13 +2,18 @@
    The same MaxRects layout on 300×300 mm plywood as studio.js (keep the two in step), SVG previews with blue part numbers,
    the SVG file for the laser (red = cut, black = engrave, blue = names) and DXF R12 (layers CUT / ENGRAVE).
    KDSheet.layout(model) → {sheets, big}; KDSheet.svg(model, {preview, no, names, kind, ply, note}) → string | [svg per sheet];
-   KDSheet.dxf(model) → string (all sheets in a row); KDSheet.dxf(model, i) → only sheet i, at 0,0 (one file per sheet for the laser). */
+   KDSheet.dxf(model) → string (all sheets in a row); KDSheet.dxf(model, i) → only sheet i, at 0,0 (one file per sheet for the laser).
+   The sheet may be another one (owner, Dec 23: «не всегда 300 на 300 идёт… чтобы автоматически раскрой менялся под габариты листа»): [w, h] in mm as
+   layout(model, size), count(model, size), dxf(model, i, size), svg(model, {sheet:size}); size(text) reads «400x600», «400 600», «400»; txt(size) → «400×600». */
 (() => {
 "use strict";
-const SHEET_W = 300, SHEET_H = 300, GAP = 3;
+const DEF = [300, 300], GAP = 3;
+const size = v => { const n = Array.isArray(v) ? v.map(Number) : (String(v == null ? "" : v).replace(/,/g, ".").match(/\d+(\.\d+)?/g) || []).map(Number); if(n.length === 1) n.push(n[0]); return n.length === 2 && n.every(x => x >= 100 && x <= 3000) ? n.map(Math.round) : null; };
+const of = v => size(v) || DEF, txt = v => of(v).join("×");
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;"})[c]);
 function bbox(p){ let a = 1e9, b = 1e9, c = -1e9, d = -1e9; p.outer.forEach(([x, y]) => { a = Math.min(a, x); b = Math.min(b, y); c = Math.max(c, x); d = Math.max(d, y); }); return {x:a, y:b, w:c - a, h:d - b}; }
-function layout(m){
+function layout(m, sz){
+  const [SHEET_W, SHEET_H] = of(sz);
   /* MaxRects on each sheet (best short side fit), a part may turn by 90°; parts keep a GAP between them and from the edge */
   const items = m.parts.map(p => ({p, b:bbox(p)})).sort((u, v) => Math.max(v.b.w, v.b.h) - Math.max(u.b.w, u.b.h) || v.b.w * v.b.h - u.b.w * u.b.h);
   const sheets = []; let big = false;
@@ -63,8 +68,8 @@ function marksSvg(marks, tr, rot){
   }).join("");
 }
 function svgFile(m, look){
-  const L = layout(m), W = L.sheets.length * (SHEET_W + 20), pv = look && look.preview;
   look = look || {};
+  const [SHEET_W, SHEET_H] = of(look.sheet), L = layout(m, look.sheet), W = L.sheets.length * (SHEET_W + 20), pv = look.preview;
   const NO = look.no || (window.KDPlan ? KDPlan.plan(m, "ru").no : null), NM = look.names || {}, idx = new Map(m.parts.map((p, i) => [p, i]));
   const path = pts => "M" + pts.map(([x, y]) => x.toFixed(2) + " " + y.toFixed(2)).join("L") + "Z";
   const bodies = L.sheets.map((s, i) => {
@@ -84,11 +89,11 @@ function svgFile(m, look){
     }).join("") + `</g>`;
   }), body = bodies.join("");
   if(pv) return bodies.map(b => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 ${SHEET_W + 4} ${SHEET_H + 4}" role="img">${b}</svg>`);
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<!-- Karlo_design Workshop · ${esc(look.kind || "")} · red = cut, black = engrave, blue = part names (do not cut). Plywood ${look.ply || 3} mm; slots = plywood thickness.${look.note ? " Note: " + esc(look.note).replace(/--/g, "—") : ""} -->\n<svg xmlns="http://www.w3.org/2000/svg" width="${W}mm" height="${SHEET_H}mm" viewBox="0 0 ${W} ${SHEET_H}">${body}</svg>`;
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<!-- Karlo_design Workshop · ${esc(look.kind || "")} · red = cut, black = engrave, blue = part names (do not cut). Plywood ${look.ply || 3} mm, sheet ${SHEET_W}x${SHEET_H} mm; slots = plywood thickness.${look.note ? " Note: " + esc(look.note).replace(/--/g, "—") : ""} -->\n<svg xmlns="http://www.w3.org/2000/svg" width="${W}mm" height="${SHEET_H}mm" viewBox="0 0 ${W} ${SHEET_H}">${body}</svg>`;
 }
 /* the same layout as DXF for the laser: mm, layer CUT (red) — outlines and holes, layer ENGRAVE (blue) — the engraving */
-function dxfFile(m, only){
-  const L = layout(m), out = ["0", "SECTION", "2", "HEADER", "9", "$ACADVER", "1", "AC1009", "9", "$INSUNITS", "70", "4", "0", "ENDSEC",
+function dxfFile(m, only, sz){
+  const [SHEET_W, SHEET_H] = of(sz), L = layout(m, sz), out = ["0", "SECTION", "2", "HEADER", "9", "$ACADVER", "1", "AC1009", "9", "$INSUNITS", "70", "4", "0", "ENDSEC",
     "0", "SECTION", "2", "TABLES", "0", "TABLE", "2", "LAYER", "70", "2",
     "0", "LAYER", "2", "CUT", "70", "0", "62", "1", "6", "CONTINUOUS",
     "0", "LAYER", "2", "ENGRAVE", "70", "0", "62", "5", "6", "CONTINUOUS", "0", "ENDTAB", "0", "ENDSEC",
@@ -120,5 +125,5 @@ function dxfFile(m, only){
   out.push("0", "ENDSEC", "0", "EOF");
   return out.join("\n") + "\n";
 }
-window.KDSheet = {W:SHEET_W, H:SHEET_H, layout, svg:svgFile, dxf:dxfFile, count:m => layout(m).sheets.length};
+window.KDSheet = {W:DEF[0], H:DEF[1], size, txt, layout, svg:svgFile, dxf:dxfFile, count:(m, sz) => layout(m, sz).sheets.length};
 })();
