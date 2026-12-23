@@ -1,0 +1,43 @@
+# Copies of the whole project (owner, Dec 23 2026: «сделаем копии… всегда добавляй туда все новые правила»).
+# Every night, and at once when the rules change: a checked copy → Releases (backup-YYYY-MM-DD). The last 7 days and one of every month stay.
+# Nothing changed since the last copy → nothing to do. Restore: docs/RESTORE.md. By hand: Actions → Karlo backup → Run workflow.
+name: Karlo backup
+on:
+  schedule:
+    - cron: "41 1 * * *"
+  push:
+    branches: [main]
+    paths: ["CLAUDE.md", "docs/RESTORE.md", "docs/STATE.md", ".claude/agents/**", "tools/backup/**", ".github/workflows/karlo-backup.yml"]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: karlo-backup
+jobs:
+  copy:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Changed since the last copy?
+        id: new
+        run: |
+          last=$(gh release list --limit 100 --json tagName --jq '[.[].tagName | select(startswith("backup-"))] | sort | last // ""')
+          if [ -n "$last" ] && gh release view "$last" --json body --jq .body | grep -q "$(git rev-parse --short HEAD) "; then echo "nothing new since $last"; else echo "go=1" >> "$GITHUB_OUTPUT"; fi
+      - name: Make the copy and restore it as a test
+        if: steps.new.outputs.go
+        run: tools/backup/make.sh out && cat out/INFO.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Put it into Releases
+        if: steps.new.outputs.go
+        run: |
+          tag=backup-$(date -u +%F)
+          if gh release view "$tag" >/dev/null 2>&1; then gh release upload "$tag" out/karlo-design-* out/SHA256.txt --clobber; gh release edit "$tag" --notes-file out/INFO.md
+          else gh release create "$tag" out/karlo-design-* out/SHA256.txt --target "$GITHUB_SHA" --title "Копия $(date -u +%d.%m.%Y)" --notes-file out/INFO.md; fi
+      - name: Keep 7 last copies and the first one of every month
+        if: steps.new.outputs.go
+        run: |
+          gh release list --limit 200 --json tagName --jq '.[].tagName' | grep -E '^backup-[0-9]{4}-[0-9]{2}-[0-9]{2}$' | sort > all.txt
+          tail -7 all.txt > keep.txt; awk '{m=substr($0,8,7)} !s[m]++' all.txt >> keep.txt
+          grep -vxFf keep.txt all.txt | while read -r t; do gh release delete "$t" --yes --cleanup-tag; done || true

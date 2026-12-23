@@ -1,6 +1,6 @@
 # CLAUDE.md — what every helper must know about Karlo_design
 
-Read this file first. Keep it up to date: add what you learn.
+Read this file first, then `docs/STATE.md` (what is live, in work, waiting, next) and `docs/RESTORE.md` (where the copies are). Keep all three up to date: add what you learn.
 
 ## The project
 - **Karlo_design** — creative studio of Mykola (Kolya) Hrybanov «Karlo», Tampere, Finland (Keskustori 4). Wood, media, education.
@@ -177,3 +177,11 @@ Read this file first. Keep it up to date: add what you learn.
 - Check: `node tests/kits/click.cjs all` (or `ship,park`; ≈ 1 min) pushes every tab in on the final outlines with the kerf taken off, all types, 4 thicknesses and sizes. Run it for every new or changed builder.
 
 **Which piece the order is about (Dec 23, owner: «чтобы вместе с заказом была фотография или номер, или ссылка… на каком изделии»):** every catalog item has its own number `no` (№ 001…, on the card, in the window, found by search; never changed, never reused). `tools/catalog/numbers.py` gives new items the next number and writes `p/<no>.html` (share page: WhatsApp shows the photo and name, opens the piece) and `p/<no>.jpg` — **run it after every catalog import** and bump `catalog.json?v=`. `KDItem` (site.js) keeps the last opened piece for the tab: the order window shows it as a card with × ; the request goes to the Apps Script as `mode:"detail"` even for «Быстрая связь» (the deployed script puts description and file into the letter only then) with number, name, link and the photo attached; WhatsApp links of the page name the piece too. Test: `node tests/order-item.cjs` (nothing is really sent).
+
+## Memory, copies, helpers (owner, Dec 23 2026)
+- **Copies** («сделаем копии… ты должна знать, откуда эту копию достать… сразу всегда добавляй туда все новые правила»): `docs/RESTORE.md` = where everything lies and how to bring it back. Workflow «Karlo backup» (`tools/backup/make.sh`) makes a copy every night and right after a change of the rules, opens it again, compares it and puts it into Releases. **Every new rule goes into this file in the same turn; `docs/STATE.md` is updated at the end of every piece of work.** The repository and its releases are public: no keys, no pupils' data, no private documents, no owner's e-mail.
+- **Parallel helpers** («всегда для таких делов запускай параллельных агентов. Настраивай их, обучай»): a big separate job (a new series, a check of a whole section, copies) is given to a helper in its own worktree while the lead goes on. Their training = `.claude/agents/`: `karlo-builder`, `karlo-checker`, `karlo-keeper`; a lesson learnt from a mistake is added there. Small or connected edits the lead does alone; at most 2–3 browsers on the machine at once.
+- **How to talk to the owner:** Russian, short, step by step, no code; at the end — what is done, what to check, what is next. Say plainly what was not verified. «Готово» is decided by the owner. Address people neutrally when their pronouns are unknown.
+- Children never see the owner's panel, the crown «Карло админ» or any owner entry. No direct links to GitHub or outside apps in the admin panel. No private persons' names in published material.
+- Never without the owner's yes: paid services, keys, source DXF in the repository, deleting what others made. The Android signing key lives only with the owner.
+- Reference photos of other makers only show the level of detail; the drawings are always our own.

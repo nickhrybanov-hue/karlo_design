@@ -4,7 +4,8 @@ _qa/
 karlo-core-data/
 core/.wrangler/
 core/.dev.vars
-.claude/
+.claude/*
+!.claude/agents/
 KARLO_DESIGN/
 
 # app signing keys: never here
