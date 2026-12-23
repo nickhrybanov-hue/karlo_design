@@ -46,6 +46,15 @@ function necks(m, min){
     if(at) out.push({name:p.name, d:best, at}); });
   return out;
 }
+/* can the guide really be followed? Every part has a free way in at its step, and nothing hangs in the air → [{t: way | float | lock, s: step, ids}] */
+function guide(m, pl){
+  const W = KDAsm.ways(m), out = [];
+  pl.steps.forEach((s, q) => { if(s.kind === "done" || !s.show.length) return; if(s.lock) out.push({t:"lock", s:q + 1, ids:s.look});
+    const S = s.look.filter(i => !(s.via && s.via[i])), all = new Set([...s.show, ...s.look]); let left = s.kind === "unit" ? [S] : S.map(i => [i]);
+    while(left.length && left[0].length){ const x = left.find(x => KDAsm.free(W, new Set(x), all).length); if(!x){ out.push({t:"way", s:q + 1, ids:left.flat()}); break; } x.forEach(i => all.delete(i)); left = left.filter(y => y !== x); }
+    if(KDAsm.heaps(W, new Set([...s.show, ...s.look])) > 1) out.push({t:"float", s:q + 1, ids:s.look}); });
+  return out;
+}
 function one(it){
   const D = Object.assign({}, (root.STUDIO_DICT || {}).ru || {}, (root.STUDIO && root.STUDIO.D && root.STUDIO.D.ru) || {});
   const row = {kind:it.kind, vf:it.vf, v:it.v, vl:it.v ? D["ty_" + it.v] || D["sy_" + it.v] || D[Object.keys(D).find(x => x.endsWith("_" + it.v) && x.length <= String(it.v).length + 4)] || it.v : "", sf:it.sf, size:it.size, parts:0, bad:[]};
@@ -59,6 +68,7 @@ function one(it){
     const miss = m.parts.map((x, i) => i).filter(i => !used.has(i)), twice = [...used].filter(([, n]) => n > 1).map(([i]) => i);
     if(miss.length) row.bad.push({c:"guide", t:"детали не попали в инструкцию", n:miss.map(no).slice(0, 12)});
     if(twice.length) row.bad.push({c:"guide", t:"детали дважды в инструкции", n:twice.map(no).slice(0, 12)});
+    if(root.KDAsm){ const G = guide(m, pl), shut = G.filter(g => g.t !== "float"), air = G.filter(g => g.t === "float"), ns = L => [...new Set(L.flatMap(g => g.ids).map(no))].slice(0, 12); if(shut.length) row.bad.push({c:"guide", t:"по инструкции деталь уже не вставить", n:ns(shut)}); if(air.length) row.bad.push({c:"guide", t:"в инструкции деталь висит в воздухе", n:ns(air)}); }
     const nums = [...new Set(pl.no)].sort((a, b) => a - b); if(nums.length && (nums[0] !== 1 || nums[nums.length - 1] !== nums.length)) row.bad.push({c:"guide", t:"номера деталей идут с пропусками"});
   }
   const big = [], thin = [];
@@ -83,5 +93,5 @@ function one(it){
   }
   return row;
 }
-root.KDInspect = {variants, one, edges, necks, WOOD, SHEET, MIN};
+root.KDInspect = {variants, one, edges, necks, WOOD, SHEET, MIN, guide};
 })(typeof window !== "undefined" ? window : globalThis);
