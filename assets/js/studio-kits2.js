@@ -269,7 +269,7 @@ function kitDino(o){
   /* ribs across the body: an oval plate with a slot from the top, the body has one from the bottom */
   const ribs = [];
   (sp.ribs || []).forEach((rx, i) => {
-    const x = rx * s, sl = bb(I(body, rect(x, -1e3, t, 2e3))); if(sl.y1 - sl.y0 < 12) return;
+    const x = rx * s, sl = bb(main(I(body, rect(x, -1e3, t, 2e3))).outer);   /* the trunk only: a crest over it (parasaurolophus) is not part of the rib */ if(sl.y1 - sl.y0 < 12) return;
     const yc = (sl.y0 + sl.y1) / 2, ry = (sl.y1 - sl.y0) * .42, rz = Math.max(9, (sl.y1 - sl.y0) * .5);
     ribs.push({name:"RB" + i, outer:outerOf(D(ell(0, yc, rz, ry, 0, 36), rect(-t / 2 - .05, yc, t + .1, ry + 3))), holes:[], t, pos:[x, 0, 0], rot:V, mat:"wood2",
       marks:[{k:"line", pts:arc(0, yc, rz * .72, PI * 1.15, PI * 1.85, 10), lw:.5}]});
@@ -412,7 +412,7 @@ function kitPlane(o){
   let fus = U(...sp.fus(z));
   /* wings: a horizontal plate (local b = −z); one that goes through the fuselage needs a slot as long as its root chord */
   const wings = (sp.wings || []).map((w, i) => {
-    const hp = w.half(z), full = [...hp, ...hp.slice(1, -1).reverse().map(([x, q]) => [x, -q])];
+    const h0 = w.half(z), hz = Math.max(...h0.map(p => p[1])), hk = Math.round(hz * 2) / 2 / hz, hp = h0.map(([x, q]) => [x, q * hk]), full = [...hp, ...hp.slice(1, -1).reverse().map(([x, q]) => [x, -q])];
     const wy = w.y * s, x0 = hp[0][0], x1 = hp[hp.length - 1][0];
     const part = {name:"WG" + i, outer:full, holes:[], t, pos:[0, wy, 0], rot:H, mat:"wood", marks:[]};
     if(w.thru){ fholes.push(rect(x0 - .2, wy - .1, x1 - x0 + .4, t + .2)); fus = U(fus, rect(x0 - 4.5, wy - 4.5, x1 - x0 + 9, t + 9)); }
@@ -447,7 +447,10 @@ function kitPlane(o){
     wheelPair(parts, moves, "wheels", x, r, zg, t);
   }
   if(g && g.type === "center"){ const x = g.x * s, r = Math.max(8, g.r * s); fus = U(fus, circle(x, r, RO, 28), rect(x - 6, r, 12, 20 * s)); fholes.push(circle(x, r, holeS(t), 20)); wheelPair(parts, moves, "wheels", x, r, t / 2, t); }
-  if(sp.nose){ const x = sp.nose.x * s, r = Math.max(7.5, sp.nose.r * s); fus = U(fus, circle(x, r, RO, 28), rect(x - 5, r, 10, 40 * s));   /* a nose leg joins the wheel boss to the body */ fholes.push(circle(x, r, holeS(t), 20)); wheelPair(parts, moves, "wheelsN", x, r, t / 2, t); }
+  let noseLeg = null;
+  if(sp.nose){ const x = sp.nose.x * s, r = Math.max(7.5, sp.nose.r * s), fr = bb(I(fus, rect(x + 2.5 * s + 1, -1e3, 1, 2e3)));   /* the fuselage just in front of the leg: the leg ends inside it */
+    noseLeg = rect(x - 2.5 * s - 6, -1e3, 5 * s + 7.5, fr.y0 + 1e3);
+    fus = U(fus, circle(x, r, RO, 28), rect(x - 5, r, 10, (fr.y0 + fr.y1) / 2 - r));   /* a nose leg joins the wheel boss to the body */ fholes.push(circle(x, r, holeS(t), 20)); wheelPair(parts, moves, "wheelsN", x, r, t / 2, t); }
   /* floats and skids hang from a stub through the fuselage */
   if(sp.floats){
     const f = sp.floats, x0 = f.x0 * s, x1 = f.x1 * s, y = f.y * s, r = Math.max(6, f.r * s);
@@ -485,12 +488,13 @@ function kitPlane(o){
   }
   /* propellers on the wing (freighter): an engine plate on a tab of the wing's leading edge */
   if(sp.wprops){
-    const w = wings[0], xl = sp.wprops.x * s, cy = w.y + t + 8.5, R = Math.max(13, sp.wprops.R * s);
+    /* the plate sits in a notch of the leading edge, on a tongue as long as the edge itself: nothing sticks out, the wing slides through the body */
+    const w = wings[0], xl = sp.wprops.x * s - t, cy = w.y + t + 8.5, R = Math.max(13, sp.wprops.R * s);
     /* neighbouring propellers stand far enough apart that their blades never meet */
     const zs = []; sp.wprops.z.forEach((zu, i) => zs.push(i ? Math.max(zu * s, zs[i - 1] + 2 * R + 2) : zu * s));
     zs.forEach((zu, i) => [1, -1].forEach(sg => {
-      const ze = sg * zu, key = "prop" + (sg > 0 ? "R" : "L") + i;
-      w.part.outer = outerOf(U(w.part.outer, rect(xl - 1, -ze - 4, t + 1, 8)));
+      const ze = sg * zu, key = "prop" + i + (sg > 0 ? "r" : "l");
+      w.part.outer = outerOf(D(w.part.outer, rect(xl - .1, -ze - 9, t + 1, 5), rect(xl - .1, -ze + 4, t + 1, 5)));
       parts.push({name:"EP" + key, outer:rrect(-ze - 8.5, w.y - 7, 17, cy + 8.5 - (w.y - 7), 4), holes:[rect(-ze - 4.1, w.y - .1, 8.2, t + .2), circle(-ze, cy, holeS(t), 20)], t, pos:[xl, 0, 0], rot:V, mat:"wood2"});
       propUnit(parts, moves, key, xl + t + .8, xl - t - .8, cy, ze, R, 3, t);
     }));
@@ -542,7 +546,7 @@ function kitPlane(o){
       const xtR = z.p(sp.heli.tail)[0], rtR = Math.max(13, sp.heli.tr * s); busy.push([xtR - rtR - 3, xtR + rtR + 3]);   /* the tail rotor turns there */
       const [xt, yt] = z.p(sp.heli.tail); keep.push(circle(xt, yt, 15, 24)); busy.push([xt - 14, xt + 14]); }
     const wheelKeep = (x, r) => { keep.push(circle(x, r, r + 3.5, 28)); busy.push([x - r - 4, x + r + 4]); };
-    if(sp.nose) wheelKeep(sp.nose.x * s, Math.max(7.5, sp.nose.r * s));
+    if(sp.nose){ wheelKeep(sp.nose.x * s, Math.max(7.5, sp.nose.r * s)); keep.push(noseLeg); }   /* only the keel has the leg */
     if(g && g.type === "center") wheelKeep(g.x * s, Math.max(8, g.r * s));
     wings.forEach(w => busy.push([w.x0 - 6, w.x1 + 6]));
     if(g && g.type === "legs"){ const m = g.mount === "stub" ? stub : wings[g.mount || 0], x = g.x * s, r = Math.max(9, g.r * s);   /* legs and wheels under the wing */
@@ -567,7 +571,7 @@ function kitPlane(o){
       let L = D([body0], band(body0, inset), ...keep);
       slots.forEach(q => { if(areaOf(I(L, rect(q.x0 - .5, q.y - .5, q.x1 - q.x0 + 1, t + 1))) > 4) L = U(L, I(rect(q.x0 - 4, q.y - 4, q.x1 - q.x0 + 8, t + 8), U([body0], rect(q.x0 - 4.5, q.y - 4.5, q.x1 - q.x0 + 9, t + 9)))); });
       if(prev) L = I(L, [prev]);
-      if(k === 1 && sp.pods) L = D(U(L, ...sp.pods(z)), ...keep);     /* the jet's engine pods are part of the first slice */
+      if(k === 1 && sp.pods) L = U(L, D(U(...sp.pods(z)), ...keep));     /* the jet's engine pods are part of the first slice; the wood round the wing slot stays */
       if(!ok(L)) break;
       const m = main(L); if(!m.outer || Math.abs(area(m.outer)) < 400) break;
       const hl = slots.filter(q => areaOf(I([m.outer], rect(q.x0 - .2, q.y - .1, q.x1 - q.x0 + .4, t + .2))) > 1).map(q => rect(q.x0 - .2, q.y - .1, q.x1 - q.x0 + .4, t + .2));
@@ -579,7 +583,10 @@ function kitPlane(o){
       if(stations.length && x - stations[stations.length - 1].x < step) continue;
       if(busy.some(([a0, c0]) => x + t > a0 && x < c0)) continue;
       const k0 = span2(body0, x); if(!k0 || k0[1] - k0[0] < 14) continue;
-      const sp2 = [k0]; for(const L of sl){ const q = span2(L.outer, x); if(!q || q[1] - q[0] < 10) break; sp2.push(q); }
+      const sp2 = [k0]; let sliver = false;
+      for(const L of sl){ const q = span2(L.outer, x); if(!q || q[1] - q[0] < 10) break; sp2.push(q);
+        if([x - 2.2, x + t + 2.2].some(d => { const e = spanOf(L.outer, d); return !e || e[1] - e[0] < 4; })) sliver = true; }
+      if(sliver) continue;                                              /* no thin strip of wood between the slot and the end of a slice */
       stations.push({x, spans:sp2});
     }
     /* a slice stays only if it has two supports (bulkheads or wing slots), and so do all slices inside it */
