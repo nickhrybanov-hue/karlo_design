@@ -1,6 +1,7 @@
 /* Karlo_design — «📐 Cutting sheet with numbers and assembly guide» under the studio 3D view (studio.html, lab.html).
    Folded by default (phones): opened → the sheets with big blue part numbers, then one card per step: a picture of the model
-   built so far with the new parts glowing gold and their numbers on them, and one or two short sentences a child can follow. */
+   built so far, the new part flying to its place, its number beside it, and one or two short sentences a child can follow.
+   One step at a time with big buttons; the step is remembered; «All steps» is the list by units. */
 (() => {
 "use strict";
 const $ = (s, r) => (r || document).querySelector(s);
@@ -28,9 +29,9 @@ function fit(m, no){
 function mount(){
   if(box || !$("#stPrice")) return box;
   box = document.createElement("details"); box.className = "kp"; box.id = "kpPlan";
-  box.innerHTML = `<summary class="kp-sum"></summary><div class="kp-in"><h3 class="kp-h kp-sh"></h3><p class="kp-note"></p><p class="kp-fit" hidden></p><div class="kp-sheets"></div><h3 class="kp-h kp-st"></h3><ol class="kp-steps"></ol></div>`;
+  box.innerHTML = `<summary class="kp-sum"></summary><div class="kp-in"><h3 class="kp-h kp-sh"></h3><p class="kp-note"></p><p class="kp-fit" hidden></p><div class="kp-sheets"></div><h3 class="kp-h kp-st"></h3><div class="kp-steps"></div></div>`;
   $("#stPrice").after(box);
-  box.addEventListener("toggle", () => { if(box.open) draw(); });
+  box.addEventListener("toggle", () => { if(box.open) draw(); else { stop(); document.body.classList.remove("kp-on"); } });
   return box;
 }
 function line(){
@@ -42,36 +43,62 @@ function line(){
     const lab = /lab(\.html)?$/.test(location.pathname); fe.hidden = !fr || (!!fr.bad.length && !lab); if(fr){ fe.classList.toggle("kp-bad", !!fr.bad.length);
     fe.textContent = fr.bad.length ? F.bad.replace("{l}", fr.bad.slice(0, 4).map(x => x.join(" " + (F.and || "&") + " ")).join(", ")) : F.ok.replace("{n}", fr.n); } }
 }
+/* ---------- the guide, one step on the screen at a time: the part flies to its place, big «Next» ---------- */
+let pl = null, sess = null, at = 0, play = 0, shown = null, lang = "", want = null, eye = null;
+const calm = () => matchMedia("(prefers-reduced-motion:reduce)").matches, LS = m => "kd_step_" + (m.kind || "") + "_" + m.parts.length;
 function draw(){
   const m = window.STUDIO && STUDIO.model; if(!mount() || !m || !window.KDPlan) return;
   const L = KDPlan.TX[KD.lang] || KDPlan.TX.en; line();
-  if(!box.open) return;
-  const my = ++gen, pl = KDPlan.plan(m, KD.lang);
+  if(!box.open){ stop(); document.body.classList.remove("kp-on"); return; }
+  /* the order is worked out in the background thread: a phone needs seconds for a big machine */
+  if(!KDPlan.ready(m) && window.KDWork && KDWork.guide && KDWork.ok(STUDIO.kind)){ if(want === m) return; want = m; stop(); $(".kp-steps", box).innerHTML = `<p class="kp-load">${esc(L.wait)}</p>`;
+    KDWork.guide(STUDIO.kind, Object.assign({}, STUDIO.params, {lang:KD.lang})).then(r => { if(r && r.n === m.parts.length) KDPlan.prime(m, r.b); }).catch(() => 0).then(() => { if(want === m) want = null; if(!KDPlan.ready(m)) KDPlan.build(m); if(STUDIO.model === m) draw(); }); return; }
+  if(sess && shown === m && lang === KD.lang && $(".kp-one", box)){ if(!play) show(); return; }   /* the same model told again: the child stays where they are */
+  lang = KD.lang; const my = ++gen; stop(); pl = KDPlan.plan(m, KD.lang); if(shown !== m){ shown = m; at = 0; try{ at = Math.min(pl.steps.length - 1, +localStorage.getItem(LS(m)) || 0); }catch(e){} }
   $(".kp-sh", box).textContent = L.sheet; $(".kp-st", box).textContent = L.title; $(".kp-note", box).textContent = L.note;
   const sv = STUDIO.sheetSvg ? STUDIO.sheetSvg() : [];
   $(".kp-sheets", box).innerHTML = (Array.isArray(sv) ? sv : [sv]).map(s => `<figure class="kp-sheet">${s}</figure>`).join("");
-  const done = [];
-  $(".kp-steps", box).innerHTML = pl.steps.map((s, k) => {
-    const nos = [...new Set(s.parts.map(i => pl.no[i]))].sort((a, b) => a - b);
-    return `<li class="kp-step${s.kind === "done" ? " kp-done" : ""}" data-k="${k}"><div class="kp-pic"><span class="kp-wait">${esc(L.wait)}</span></div>
-      <div class="kp-tx"><b>${esc(L.step.replace("{n}", k + 1))}${s.unit ? " · " + esc(L.unit) : ""}</b><p>${esc(s.text)}</p>
-      ${nos.length ? `<div class="kp-nos" aria-label="${esc(L.parts)}">${nos.map(n => `<i>${n}</i>`).join("")}</div>` : ""}</div></li>`;
-  }).join("");
-  if(!window.KDR || !KDR.ok || !KDR.shot) return;
-  const look = STUDIO.look || {}, all = m.parts.map((p, i) => i);
-  /* the pictures one after another, newest model only: a slider moved meanwhile starts a new round */
-  (async () => {
-    for(let k = 0; k < pl.steps.length; k++){
-      if(my !== gen) return;
-      const s = pl.steps[k], show = s.kind === "done" ? all : done.slice(), hl = s.kind === "done" ? [] : s.parts;
-      let r = null; try{ r = await KDR.shot(m, {show, hl, w:640, h:440, pad:64, wood:look.wood, wheel:look.wheel}); }catch(e){ r = null; }
-      s.parts.forEach(i => done.push(i));
-      if(my !== gen) return;
-      const pic = $(`.kp-step[data-k="${k}"] .kp-pic`, box); if(!pic) continue;
-      pic.innerHTML = r ? `<img src="${r.url}" alt="" width="${r.w}" height="${r.h}">` + KDR.callouts(r, i => pl.no[i]) : "";
-    }
-  })();
+  $(".kp-steps", box).innerHTML = `<div class="kp-one">
+      <div class="kp-hd"><b class="kp-t"></b><span class="kp-c"></span></div>
+      <div class="kp-bar" aria-hidden="true"><i></i></div>
+      <div class="kp-pic"><canvas width="960" height="660" aria-hidden="true"></canvas><div class="kp-ov"></div><span class="kp-wait">${esc(L.wait)}</span></div>
+      <div class="kp-go"><button type="button" class="kp-b" data-go="-1">${esc(L.prev)}</button><button type="button" class="kp-b kp-re" data-go="0" aria-label="${esc(L.again)}" title="${esc(L.again)}">↻</button><button type="button" class="kp-b kp-nx" data-go="1">${esc(L.next)}</button></div>
+      <div class="kp-tx" aria-live="polite"><p></p><div class="kp-nos" aria-label="${esc(L.parts)}"></div></div>
+      <p class="kp-hint">${esc(L.hint)}</p></div>
+    <details class="kp-all"><summary>${esc(L.all)}: ${pl.steps.length}</summary><ol></ol></details>`;
+  let last = null, h = ""; pl.steps.forEach((s, k) => { if(s.title !== last){ last = s.title; if(s.title) h += `<li class="kp-g">${esc(s.title)}${s.sub ? " · " + esc(s.sub) : ""}</li>`; } h += `<li><button type="button" data-step="${k}"><i>${k + 1}</i><span>${esc(s.text)}</span></button></li>`; });
+  $(".kp-all ol", box).innerHTML = h;
+  /* while the guide fills the screen, the page's floating menu and helper step aside: they lay over the words on a phone */
+  if(eye) eye.disconnect(); if(window.IntersectionObserver){ eye = new IntersectionObserver(e => document.body.classList.toggle("kp-on", e[e.length - 1].isIntersecting && box.open), {rootMargin:"-45% 0px -45% 0px"}); eye.observe($(".kp-one", box)); }
+  step(at, true);
+  const old = sess; sess = null; if(old) old.drop();
+  if(!window.KDR || !KDR.ok || !KDR.guide) return;
+  const look = STUDIO.look || {};
+  KDR.guide(m, {wood:look.wood, wheel:look.wheel}).then(g => { if(my !== gen || !box.open){ g.drop(); return; } sess = g; show(); }, () => {});
 }
+function stop(){ cancelAnimationFrame(play); play = 0; }
+function step(k, quiet){
+  if(!pl) return; at = Math.max(0, Math.min(pl.steps.length - 1, k)); const L = pl.tx, s = pl.steps[at]; try{ localStorage.setItem(LS(STUDIO.model), at); }catch(e){}
+  const nos = [...new Set(s.parts.map(i => pl.no[i]))].sort((a, b) => a - b), p = $(".kp-one", box);
+  $(".kp-t", p).textContent = s.title || L.step.replace("{n}", at + 1); $(".kp-c", p).textContent = L.step.replace("{n}", L.of.replace("{a}", at + 1).replace("{b}", pl.steps.length));
+  $(".kp-bar i", p).style.width = (at + 1) / pl.steps.length * 100 + "%"; $(".kp-tx p", p).textContent = s.text; $(".kp-nos", p).innerHTML = nos.map(n => `<i>${n}</i>`).join("");
+  p.classList.toggle("kp-unit", !!s.node); p.classList.toggle("kp-done", s.kind === "done"); $("[data-go='-1']", p).disabled = !at; $("[data-go='1']", p).disabled = at === pl.steps.length - 1; $(".kp-hint", p).hidden = s.kind === "done" || s.kind === "base";
+  box.querySelectorAll(".kp-all [data-step]").forEach(b => b.classList.toggle("on", +b.dataset.step === at));
+  if(!quiet) show();
+}
+/* hold with numbers and the arrow → the part goes in → hold; three times, then it waits with the arrow */
+function show(){
+  stop(); if(!sess || !pl) return; const s = pl.steps[at], cv = $(".kp-pic canvas", box), ov = $(".kp-ov", box), cx = cv.getContext("2d"), r = sess.set(s, 960, 660, 92); $(".kp-wait", box).hidden = true;
+  ov.innerHTML = sess.over(r, i => pl.no[i]); ov.style.opacity = 1; sess.draw(cx, r.arrows.length ? 0 : 1); if(!r.arrows.length || calm()) return;
+  const t0 = performance.now(), A = 1700, B = 1300, C = 1100, T = A + B + C; let was = 0;
+  const tick = now => { if(!sess || !box.open) return; const e = now - t0, n = Math.floor(e / T), u = e % T; if(n > 2){ sess.draw(cx, 0); ov.style.opacity = 1; play = 0; return; }
+    const v = u < A ? 0 : u < A + B ? (u - A) / B : 1; ov.style.opacity = v ? 0 : 1; if(v !== was){ sess.draw(cx, v); was = v; } play = requestAnimationFrame(tick); };
+  play = requestAnimationFrame(tick);
+}
+document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("#kpPlan [data-go], #kpPlan [data-step]"); if(!b) return; const go = b.dataset.go;
+  if(go === "0") show(); else if(go) step(at + +go); else { step(+b.dataset.step); }
+  const o = $(".kp-one", box), y = o.getBoundingClientRect(); if(b.dataset.step || y.top < 60 || y.top > innerHeight * .5) o.scrollIntoView({block:"start", behavior:calm() ? "auto" : "smooth"}); });
+document.addEventListener("visibilitychange", () => { if(document.hidden) stop(); });
 const later = () => { clearTimeout(tmr); tmr = setTimeout(draw, 500); };
 document.addEventListener("st:model", () => { mount(); later(); });
 document.addEventListener("kdr:ready", () => { if(box && box.open) draw(); });   /* the 3D came after the guide was opened (kd-3d.js) */
