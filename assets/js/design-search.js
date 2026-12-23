@@ -87,7 +87,7 @@ const make = document.getElementById("make"), works = document.getElementById("w
 /* the studio page around the search: the students' block waits elsewhere; the builder shows when something is opened */
 const cab = document.getElementById("cab"); if(cab) cab.hidden = true;
 const showMake = on => { if(make) make.classList.toggle("ds-off", !on); };
-if(!/make=/.test(location.hash)) showMake(false);
+if(!/make=|kit=/.test(location.hash)) showMake(false);   /* #kit=…: an exact model from «Проверка конструкторов» (studio.js) */
 document.addEventListener("click", e => { if(e.target.closest("#stWorks [data-open]")) showMake(true); }, true);
 if(works){ const wl = document.getElementById("stWorks"), upd = () => { works.hidden = !wl.children.length; }; upd(); new MutationObserver(upd).observe(wl, {childList:true}); }
 
@@ -505,7 +505,8 @@ async function go(q, keepPage){
     const r = await KDI.parse(q);
     if(!r.fam) Object.assign(r, {fam:"any", go:"mix"});
     /* a workshop kit (dinosaur, car…) also gets its shape, so it can be a wall picture, an engraving, a key ring… too */
-    if(r.go === "kit" && !["gears", "keyholder", "frame", "orb"].includes(r.kind) && !(r.sil || []).length && window.KDSil){ try{ const f = await KDSil.find(noMods(q), 3); if(f.length) r.sil = f; }catch(e){} }   /* never «nothing»: ten things the workshop makes now, with the request engraved */
+    if(r.kind === "blaster") r.sil = [];          /* only our ten toys: no silhouettes of real knives and guns beside them */
+    if(r.go === "kit" && !["gears", "keyholder", "frame", "orb", "blaster"].includes(r.kind) && !(r.sil || []).length && window.KDSil){ try{ const f = await KDSil.find(noMods(q), 3); if(f.length) r.sil = f; }catch(e){} }   /* never «nothing»: ten things the workshop makes now, with the request engraved */
     return Object.assign(r, {lang:L()});
   })();
   /* the workshop's own ten come at once; the AI's ten are one tap away (they take longer) */
@@ -730,7 +731,11 @@ function choose(direct){
   history.replaceState(history.state, "", location.pathname + location.search + "#make=" + encodeURIComponent(v.kind));
   msg.textContent = understood(I) + " · " + tx("opened");
   { const st = document.getElementById("stStage") || make, hd = document.querySelector(".hdr, header"), top = hd ? Math.max(0, hd.getBoundingClientRect().bottom) : 70;   /* straight to the 3D model */
-    window.scrollTo({top:Math.max(0, st.getBoundingClientRect().top + scrollY - top - 10), behavior:calm() ? "auto" : "smooth"}); }
+    const aim = b => window.scrollTo({top:Math.max(0, st.getBoundingClientRect().top + scrollY - top - 10), behavior:b});
+    aim(calm() ? "auto" : "smooth");
+    /* the cards above still load and push the model down: aim again, unless the person has touched the page */
+    let hand = false; const stop = () => { hand = true; }; ["wheel", "touchstart", "pointerdown", "keydown"].forEach(e => addEventListener(e, stop, {once:true, passive:true}));
+    [900, 1800, 3200].forEach(ms => setTimeout(() => { if(!hand && Math.abs(st.getBoundingClientRect().top - top - 10) > 24) aim(calm() ? "auto" : "smooth"); }, ms)); }
 }
 $(".ds-pick").addEventListener("click", () => choose());
 $(".ds-make").addEventListener("click", aiMake);
