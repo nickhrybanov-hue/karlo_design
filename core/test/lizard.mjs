@@ -32,7 +32,8 @@ const gpost = async (p, body) => (await fetch(G + p, {method:"POST", headers:{"c
 function cycle(cores, prev, out){
   const gout = path.join(tmp, "gh-" + Math.random());
   const r = spawnSync(process.execPath, ["--no-warnings", path.join(here, "..", "sleeper.mjs"), "cycle", "--prev", prev, "--out", out],
-    {env:{...process.env, CORE_KEY:KEYS.CORE_KEY, LIZARD_KEY, CORES:cores.join(" "), GITHUB_OUTPUT:gout}, encoding:"utf8"});
+    {env:{...process.env, CORE_KEY:KEYS.CORE_KEY, LIZARD_KEY, CORES:cores.join(" "), CORES_ONLY:"1",   /* tests never talk to the live core */
+       GITHUB_OUTPUT:gout}, encoding:"utf8"});
   const o = Object.fromEntries((fs.existsSync(gout) ? fs.readFileSync(gout, "utf8") : "").split("\n").filter(Boolean).map(l => l.split("=")));
   return {code:r.status, text:r.stdout + r.stderr, o};
 }
