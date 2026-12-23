@@ -968,7 +968,7 @@ window.STM = {
   defaults(kind){ const K = this.KINDS[kind], o = {}; for(const k in K){ const v = K[k]; o[k] = typeof v[0] === "number" ? v[2] : v[0]; } o.text = ""; return o; },
   /* raw: the kit as drawn; build: + the studio finish (rounded outer corners, see mech.round) — layout, SVG/DXF and 3D all use it */
   raw(kind, o){ const K = window.STK || {}; return (K[kind] ? K[kind] : ({lamp, car, moto, dino, plane, tree}[kind] || lamp))(o); },
-  build(kind, o){ return brand(finish(this.raw(kind, o))); },
+  build(kind, o){ const m = brand(finish(this.raw(kind, o))); if(m && !m.kind) m.kind = kind; return m; },
   T, fire, mech,
   geo:{arc, circle, rect, rrect, smooth, scale, capsule, star}
 };
