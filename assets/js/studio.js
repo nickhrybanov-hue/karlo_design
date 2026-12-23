@@ -340,7 +340,7 @@ function controls(){
   fieldsFor();
 }
 /* the fire truck is a box on tabs: the glued-layer settings of the other cars do not apply to it */
-function fieldsFor(){ $$("[data-f]", $("#stCtl")).concat($$("[data-f]", SZ)).forEach(f => { f.hidden = kindNow === "car" && P.type === "fire" && (f.dataset.f === "layers" || f.dataset.f === "wheels"); }); }
+function fieldsFor(){ $$("[data-f]", $("#stCtl")).concat($$("[data-f]", SZ)).forEach(f => { const S = (STM.SHOWN || {})[kindNow]; f.hidden = S ? !S(P).includes(f.dataset.f) : kindNow === "car" && P.type === "fire" && (f.dataset.f === "layers" || f.dataset.f === "wheels"); }); }
 function onField(e){
   const el = e.target; if(!el.name) return;
   if(el.type === "range" && LIVE(el.name)){ P[el.name] = +el.value; const o = el.parentElement.querySelector("output"); if(o) o.textContent = el.value; liveAll(); return; }

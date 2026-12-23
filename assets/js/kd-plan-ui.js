@@ -13,11 +13,7 @@ const FT = {
   en:{and:"and", ok:"🔍 Assembly check: all {n} parts fit, nothing goes into anything else ✓", bad:"⚠️ Assembly check: parts {l} go into each other — show the master, he will fix it", ok_s:"✓ checked"},
   fi:{and:"ja", ok:"🔍 Kokoamistarkistus: kaikki {n} osaa sopivat, mikään ei mene toisen sisään ✓", bad:"⚠️ Kokoamistarkistus: osat {l} menevät toistensa sisään — näytä mestarille, hän korjaa", ok_s:"✓ tarkistettu"}
 };
-function poses(m){   /* at rest, and with every door/lid open and every wheel turned */
-  const all = {}, mv = m.moves || {};
-  Object.keys(mv).forEach(k => { const v = mv[k]; if(v.spin) all[k] = Math.PI / 3 * (typeof v.spin === "number" ? v.spin : 1); else if(typeof v.open === "number") all[k] = v.open; });
-  return Object.keys(all).length ? [{}, all] : [{}];
-}
+const poses = m => KDFit.phases(m, 4);   /* at rest, every door open and every wheel turned; machines with rods: four places of one turn */
 /* the check runs in the background thread (kd-work.js); null = not known yet, the line appears when it is */
 let asked = null;
 function fit(m, no){

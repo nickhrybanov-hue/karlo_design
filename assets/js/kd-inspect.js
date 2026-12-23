@@ -39,9 +39,8 @@ function one(it){
   if(thin.length) row.bad.push({c:"small", t:"тоньше 4 мм — сломаются", n:thin.slice(0, 12)});
   if(root.KDFit){
     /* wheels turned, doors open; meshed gears turn together, each by its own ratio (moves[k].spin = a number, as in the 3D view) */
-    const open = {}, mv = m.moves || {}; Object.keys(mv).forEach(k => { const q = mv[k]; if(q.spin) open[k] = Math.PI / 3 * (typeof q.spin === "number" ? q.spin : 1); else if(typeof q.open === "number") open[k] = q.open; });
     const hit = new Map();
-    for(const ps of Object.keys(open).length ? [{}, open] : [{}]){
+    for(const ps of KDFit.phases(m, 4)){
       try{ KDFit.check(m, {poses:ps, step:1}).clashes.forEach(c => { const ia = m.parts.findIndex(x => x.name === c.a), ib = m.parts.findIndex(x => x.name === c.b);
         const k = [no(ia), no(ib)].sort((u, w) => u - w).join(" и "); if(!hit.has(k)) hit.set(k, Object.keys(ps).length); }); }
       catch(e){ row.bad.push({c:"fit", t:"проверку сборки не удалось провести"}); }

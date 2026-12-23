@@ -159,4 +159,11 @@ Read this file first. Keep it up to date: add what you learn.
 ## Turning joints, kind pictures, rich detail (owner, Dec 23 2026)
 - **Every turning joint of every kit has a bearing**: a round hole, in it a round hub with a rectangular cut-out pressed on the strip shaft, and bigger round stops on BOTH sides. Never a bare strip in a round hole. Older kits (cars, fire truck, motos, bikes, the ship's wheel) still have to be moved to it.
 - **Illustrations are kind and childlike**: round friendly drawings (Fluent set in `tools/art`), no skulls, fangs, spears or pointed fences.
-- **Park rides are rich** (looked at Ugears, Hands Craft, MakeCNC: 120–300 parts): cut-through lace, ribs, columns, railings, fences, gates — no blank plates. The «Mechanical Park» is NOT on the site until the owner says so (branch `mechanical-park`).
+- **Park rides are rich** (looked at Ugears, Hands Craft, MakeCNC: 120–300 parts): cut-through lace, ribs, columns, railings, fences, gates — no blank plates.
+
+**Mechanical park (Dec 23, owner: «запуливай сразу в личный кабинет учеников», «настройки… по логике, в зависимости от изделия»):** `kd-park.js` = `STK.park`, ten rides (`KDPark.TYPES`: wheel, carousel, ship, dragon, planes, robot, pony, tower, mill, clock), 45–140 parts, 3–5 sheets, one handle `moves.crank`; on for children by default (`BASE` in kd-kids.js).
+- `KDPark.FIELDS[type]` = the settings a ride really has; `STM.SHOWN.park` makes studio.js hide the rest. A new field must change the model in every ride that lists it. Labels per ride: `LB` in `kd-park-menu.js`.
+- `STM.SIZEFIX.park` = checked range 190–270: no search for limits. After a change check L 190 / 220 / 240 / 270 with `rd` 85 / 100 / 115 at 8 places of the handle (`KDFit.phases(model, 8)`): the dragon's wings met only at one place.
+- `model.auto = "crank"`: the 3D turns the machine by itself for 24 s when it opens (not with reduced motion).
+- Shared helpers: `yard` (fence, gate, booth, lamps, trees), `castle`/`turret`, `plaza` (round square), `fil`/`motif`/`lace` (cut-out lace), `relief` (layer on toothpicks). Drawings: `kd-park-art.js` (tools/art/park.cjs). Pictures of the cards: `node tests/kits/pictures.cjs park`.
+- Not verified by a real cut yet.

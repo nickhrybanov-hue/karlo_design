@@ -19,8 +19,8 @@ const STATUS = {parent:"ждёт родителя", task:"задание", done:
 const STATE = {new:"новый", ready:"в работе", sent:"выполнен"};   /* the core knows these three words */
 /* the studio's building scripts, in the order lab.html loads them (bump with lab.html) */
 const LIBS = ["vendor/polygon-clipping.umd.min.js", "studio-models.js?v=pf1", "studio-kits.js?v=fit2", "studio-kits2.js?v=fit2", "studio-house.js?v=fit1",
-  "design-geo.js?v=dg4", "kd-shapes.js?v=sh2", "design-gen.js?v=dg12b", "kd-gears.js?v=gr4b", "kd-more.js?v=mo2c", "kd-form.js?v=fo3b", "kd-tank.js?v=tk4", "kd-ship-fig.js?v=sf2", "kd-ship.js?v=sp3", "kd-art.js?v=ar2", "kd-room-fig.js?v=rf2", "kd-room.js?v=ro3",
-  "kd-plan.js?v=pl5", "kd-sheet.js?v=sh2", "kd-fit.js?v=ft3", "kd-tight.js?v=ti1", "box-model.js?v=ft4"];
+  "design-geo.js?v=dg4", "kd-shapes.js?v=sh2", "design-gen.js?v=dg12b", "kd-gears.js?v=gr4b", "kd-more.js?v=mo2c", "kd-form.js?v=fo3b", "kd-tank.js?v=tk4", "kd-ship-fig.js?v=sf2", "kd-ship.js?v=sp3", "kd-art.js?v=ar2", "kd-room-fig.js?v=rf2", "kd-room.js?v=ro3", "kd-park-art.js?v=pk1", "kd-park.js?v=pk1",
+  "kd-plan.js?v=pl5", "kd-sheet.js?v=sh2", "kd-fit.js?v=ft5", "kd-tight.js?v=ti2", "box-model.js?v=ft4"];
 let data = null, filt = "new", libs = null, busy = false, cur = null, off = new Set(), last = null, work = "";   /* off = unticked orders, last = {keys, n} just downloaded */
 
 /* ---------- helpers ---------- */
@@ -51,7 +51,7 @@ function need(){
     /* pictures of the guide: optional, a phone without WebGL still gets the texts. The studio 3D (meshes of the parts) wants its stage:
        a hidden one here, it never draws on screen */
     if(!document.getElementById("stStage")){ const st = document.createElement("div"); st.id = "stStage"; st.hidden = true; st.setAttribute("aria-hidden", "true"); document.body.appendChild(st); }
-    import("./studio3d.js?v=pf1").then(() => import("./design-render.js?v=ft3")).catch(() => null);
+    import("./studio3d.js?v=pf2").then(() => import("./design-render.js?v=ft3")).catch(() => null);
   })().catch(e => { libs = null; throw e; });
   return libs;
 }

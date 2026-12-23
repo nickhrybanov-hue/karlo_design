@@ -110,3 +110,8 @@ html:not(.dk-box) .kt-btn,.ka-btn{display:none!important}
 .dk-fs.dk-box .dk-panel{flex:1 1 0;max-height:none;min-height:0;overflow-y:auto;padding:18px 16px}
 .dk-fs.dk-box .dk-full{top:66px;background:var(--gold)}
 @media(min-aspect-ratio:1/1){.dk-fs.dk-box .st-view{flex-direction:row}.dk-fs.dk-box .st-view>.dk-ctrl{flex:0 0 min(44%,460px)}}
+
+/* photos on the cards (the rides of the park): big, so a child sees at once what it is */
+.dk-ic svg.f:has(image){width:116px;height:116px;margin:-4px 0 2px;border-radius:12px;overflow:hidden}
+/* the assembly guide and all under the view lie over the picture that stays while the page scrolls (computers) */
+@media(min-width:901px){.dk-box .st-view>:not(.st-stage):not(.dk-ctrl){position:relative;z-index:2;background-color:var(--bg,#0c0b0a)}.dk-box .st-view>.kp{background:#141210}}
