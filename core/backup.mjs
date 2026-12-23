@@ -99,5 +99,7 @@ export function makeBackup({store, blobs, copy, sha, rnd, append, eventId, used,
     }
     return {ok:true, got, pics};
   }
-  return {keepCopy, keyOk, read, done, state, newKey, restore};
+  /* for /core/health and the watchdog: figures only */
+  async function health(){ if(!copy) return null; await init(); const r = await store.first("SELECT at, seq, photos, err FROM backups WHERE place='cloud'"); return r || {at:0, seq:0, photos:0, err:""}; }
+  return {health, keepCopy, keyOk, read, done, state, newKey, restore};
 }

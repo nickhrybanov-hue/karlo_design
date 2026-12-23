@@ -21,6 +21,11 @@ for(const c of all){
     const h = await get(c.url, "/core/health");
     if(h.error) throw new Error(h.error);
     c.up = true; c.node = h.node; c.seq = h.seq; c.accounts = h.accounts;
+    if(h.copy){                                  /* the second database (core/backup.mjs): it may be a few minutes behind, not hours */
+      const old = Date.now() - (h.copy.at || 0) > 3 * 36e5;
+      if(h.copy.err || old) problems.push(`${h.node}: the second database is not keeping up (${h.copy.err || "no fresh copy for 3 hours"}). See docs/RESTORE.md.`);
+      else lines.push(`Second database: ${h.copy.seq} of ${h.seq} records, ${h.copy.photos} photos.`);
+    }
     if(KEY && !c.guardian){
       const v = await get(c.url, "/core/verify");
       c.chain = v.ok; c.events = v.events;

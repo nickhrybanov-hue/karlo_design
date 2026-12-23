@@ -54,6 +54,8 @@ try{
   let st = (await api("/api/admin/backup", {}, M.token)).j;
   ok(await wait(async () => (st = (await api("/api/admin/backup", {}, M.token)).j).places.cloud.seq === total) && st.copy && !st.places.cloud.err, "the panel sees it");
 
+  const hc = (await api("/core/health")).j.copy; ok(hc.seq === total && hc.photos === 1 && !hc.err, "the health page shows how far the copy is");
+
   console.log("2. Who may read");
   ok((await api("/api/admin/backup", {}, K.token)).status === 403 && (await api("/api/backup/pull", {}, K.token)).status === 403, "a student may not");
   ok((await api("/api/backup/pull")).status === 401, "a stranger may not");

@@ -395,7 +395,7 @@ export function makeCore({store, blobs, copy, env, log = console.log}){
         if(path === "/core/health"){
           const head = await store.first("SELECT seq, hash FROM events ORDER BY seq DESC LIMIT 1") || {seq:0, hash:"genesis"};
           const n = await store.first("SELECT COUNT(*) AS c FROM accounts WHERE login IS NOT NULL");
-          return json(req, {karlo:"core", version:VERSION, node:NODE, seq:head.seq, head:head.hash, accounts:n.c, time:Date.now()});
+          return json(req, {karlo:"core", version:VERSION, node:NODE, seq:head.seq, head:head.hash, accounts:n.c, copy:await backup.health().catch(e => ({err:"copy database: " + str(e.message, 80)})), time:Date.now()});
         }
         if(!CORE_KEY || !same(req.headers.get("x-core-key") || "", CORE_KEY)) return fail(req, "core-key", 403);
         if(path === "/core/pull"){
