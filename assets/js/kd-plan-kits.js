@@ -11,7 +11,7 @@ const S = window.KDStage = window.KDStage || {};
 S.house = {rules:[
   /* walls round the back wall, then what hangs on them, the door, the floor under it all, the roof, the chimney */
   [/^WB$/, "walls", 1], [/^WR$/, "walls", 2], [/^WL$/, "walls", 3], [/^WF$/, "walls", 4],
-  [/^EL\d$/, "terrace", 5, "terrace"], [/^ED$/, "terrace", 5.1, "terrace"],
+  [/^ED$/, "terrace", 5, "terrace"], [/^EL\d$/, "terrace", 5.1, "terrace"],
   [/^SC\d$/, "stack", 6, "stack"], [/^SF$/, "stack", 6.1, "stack"], [/^SK$/, "stack", 6.2, "stack"], [/^SP\d$/, "stack", 6.3, "stack"],
   [/^BF$/, "balcony", 6, "balcony"], [/^B[CS]\d$/, "balcony", 6.1, "balcony"], [/^BR$/, "balcony", 6.2, "balcony"],
   [/^DK\d?$/, "canopy", 7], [/^D\d$/, "door", 8], [/^B[ab]?$/, "floor", 9],
@@ -19,7 +19,7 @@ S.house = {rules:[
   [/^CB\d$/, "awning", 12], [/^CR$/, "awning", 12.1], [/^PB\d$/, "porch", 12], [/^HB[12]$/, "awning", 12], [/^PR$/, "porch", 12.1], [/^HR$/, "awning", 12.1],
   [/^CW$/, "carport", 13],
   [/^BB\d$/, "gable", 14.2], [/^R1b$/, "roof", 14], [/^R1f$/, "roof", 14.1], [/^R2[fb]$/, "roof", 14.3], [/^(RF|SL)[ab]?$/, "roof", 14], [/^RG$/, "ridge", 15], [/^HB$/, "beam", 15.5],
-  [/^CH\d$/, "chimney", 17, "chimney"], [/^CHF\d$/, "chimney", 17.1, "chimney"], [/^CHC$/, "chimney", 17.2, "chimney"]
+  [/^CH\d$/, "chimney", 17, "chimney"], [/^CHF\d$/, "chimney", 17.1, "chimney"], [/^CHC$/, "chimney", 17.2]
 ], say:{
   walls:T("🧱 Стены: ставим одну за другой.", "🧱 Стіни: ставимо одну за одною.", "🧱 The walls: one after another.", "🧱 Seinät: yksi kerrallaan."),
   terrace:T("🪵 Терраса у входа.", "🪵 Тераса біля входу.", "🪵 The terrace by the door.", "🪵 Terassi oven edessä."),

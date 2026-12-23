@@ -153,6 +153,8 @@ function house(o){
   let a = [1e9, 1e9, 1e9], b = [-1e9, -1e9, -1e9];
   parts.forEach(p => { const f = p._f; p.outer.forEach(([u, v]) => [0, t].forEach(w => { const q = R(P3(f, u, v, w)); for(let k = 0; k < 3; k++){ a[k] = Math.min(a[k], q[k]); b[k] = Math.max(b[k], q[k]); } })); delete p._f; });
   for(const k in moves) moves[k].origin = R(moves[k].origin);
+  /* the door stands on the veranda and turns under its canopy: deck, door and canopy are put together first and go into the wall as one (guide, kd-plan-kits.js) */
+  if(style === "japanese") parts.forEach(p => { if(/^DK?1$/.test(p.name)) p.unit = "terrace"; });
   /* a door opens as far as it really can: until it would touch a porch roof, a stair, a rail (the kit inspector's own test) —
      that is where it stops when a child opens it */
   if(STM.fit) for(const k in moves){ const mv = moves[k], D = parts.filter(p => p.move === k); if(!D.length || mv.axis !== "y" || typeof mv.open !== "number") continue;
@@ -519,10 +521,9 @@ function canopy(K, W, sp){
       K.baseSlot(K.tab3(f, [[t + dep - tbw, y0 - t], [t + dep, y0 - t], [t + dep, y0], [t + dep - tbw, y0]]));
       K.wallSlot(W, K.tab3(f, [[0, y0 + 4], [t, y0 + 4], [t, y0 + 10], [0, y0 + 10]]));   /* the lower tab of the frame goes into the wall too */
     } else {
-      const bh = Math.min(dep * .9, yW - K.doorTop - 2);
-      pts = [[t, yW - 1], [0, yW - 1], [0, yW - Math.min(9, bh * .5)], [t, yW - Math.min(9, bh * .5)], [t, yW - bh], [t + 3, yW - bh], ...arc(t + dep + 2, yW - bh - 1, dep - 1, PI * .96, PI * .55, 8).slice(1), [t + dep, yO], ...top];
-      tabY = [yW - Math.min(9, bh * .5), yW - 1];
-      pts = [[t, yW - bh], [t + 3.5, yW - bh], [t + dep - 1, yO - 3.5], [t + dep, yO], ...top, [t, yW], [t, yW - 1], [0, yW - 1], [0, yW - Math.min(9, bh * .55)], [t, yW - Math.min(9, bh * .55)]];
+      const bh = Math.max(5, Math.min(dep * .9, yW - K.doorTop - 2)), hT = Math.max(4, Math.min(9, bh * .55));   /* the tab in the wall never thinner than 3 mm */
+      tabY = [yW - hT, yW - 1];
+      pts = [[t, yW - bh], [t + 3.5, yW - bh], [t + dep - 1, yO - 3.5], [t + dep, yO], ...top, [t, yW], [t, yW - 1], [0, yW - 1], [0, yW - hT], [t, yW - hT]];
     }
     frames.push(wallBracket(K, W, u, pts, tabY, (sp.name || "P") + "B" + (i + 1), {holes, marks:sp.posts ? [{k:"line", pts:[[t + dep - 5, K.yb + 1], [t + dep - 5, yO - 1]], lw:.4}] : []}));
   });
