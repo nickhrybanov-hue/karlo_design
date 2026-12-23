@@ -1,4 +1,5 @@
 import {makeHelper} from "./helper.mjs";
+import {makeBackup} from "./backup.mjs";
 /* Karlo Core — one copy of the workshop's own server. Many copies (cores) run in different places and keep the
    same data: when one dies, the site goes to the next, and a new empty core is born by downloading everything
    from any living one.
@@ -155,7 +156,7 @@ const workOut = w => Object.assign({id:w.id}, DEF, JSON.parse(w.f || "{}"), {upd
 const workSum = w => { const o = workOut(w); return {id:o.id, name:o.name, kind:o.kind, status:o.status, sheets:o.sheets, created:o.created, done:o.done, thumb:o.thumb, photo:o.photo}; };
 
 /* ---------- the core ---------- */
-export function makeCore({store, blobs, env, log = console.log}){
+export function makeCore({store, blobs, copy, env, log = console.log}){
   const NODE = str(env.NODE_NAME || "core", 40);
   const CORE_KEY = env.CORE_KEY || "", TOKEN_KEY = env.TOKEN_KEY || "";
   const PEERS = String(env.PEERS || "").split(/[\s,]+/).filter(u => /^https?:\/\//.test(u)).map(u => u.replace(/\/+$/, ""));
@@ -321,10 +322,15 @@ export function makeCore({store, blobs, env, log = console.log}){
     }
     return out;
   }
-  async function fetchBlobs(peer){
-    const need = await store.all(`SELECT img AS h FROM posts WHERE gone=0 AND img<>'' UNION SELECT photo AS h FROM accounts WHERE photo<>''
+  /* every photo the workshop uses now */
+  async function used(){
+    const list = await store.all(`SELECT img AS h FROM posts WHERE gone=0 AND img<>'' UNION SELECT photo AS h FROM accounts WHERE photo<>''
       UNION SELECT thumb AS h FROM works WHERE gone=0 AND thumb<>'' UNION SELECT photo AS h FROM works WHERE gone=0 AND photo<>'' UNION SELECT h FROM site_img`);
-    for(const {h} of need){
+    return list.map(r => r.h).filter(h => /^[0-9a-f]{64}$/.test(h));
+  }
+  const backup = makeBackup({store, blobs, copy, sha, rnd, append, eventId, used, log});   /* copies: core/backup.mjs */
+  async function fetchBlobs(peer){
+    for(const h of await used()){
       if(!/^[0-9a-f]{64}$/.test(h) || await blobs.has(h)) continue;
       const r = await fetch(peerUrl(peer, `/core/blob/${h}`), {headers:{"x-core-key":CORE_KEY}, signal:AbortSignal.timeout(20000)}).catch(() => null);
       if(!r || !r.ok) continue;
@@ -374,6 +380,11 @@ export function makeCore({store, blobs, env, log = console.log}){
     const h = await sha(p.bytes); if(!(await blobs.has(h))) await blobs.put(h, p.bytes); return h;
   }
 
+  async function readBackup(req, path, url){
+    const r = await backup.read(path, url.searchParams);
+    if(!r) return fail(req, "not-found", 404);
+    return r instanceof Uint8Array ? new Response(r, {headers:Object.assign({"content-type":imgType(r), "cache-control":"no-store"}, cors(req))}) : json(req, r);
+  }
   async function handle(req){
     await init();
     const url = new URL(req.url), path = url.pathname.replace(/\/+$/, "") || "/", m = req.method;
@@ -426,6 +437,12 @@ export function makeCore({store, blobs, env, log = console.log}){
 
       /* ---- for the site ---- */
       const ip = req.headers.get("cf-connecting-ip") || req.headers.get("x-real-ip") || "ip";
+      const bk = req.headers.get("x-backup-key");   /* the owner's Google script: may only read a copy and say «done» */
+      if(bk && path.startsWith("/api/backup/")){
+        if(!(await backup.keyOk(bk))) return fail(req, "backup-key", 403);
+        if(path === "/api/backup/done" && m === "POST") return json(req, await backup.done("google", await body(req)));
+        return m === "GET" ? readBackup(req, path, url) : fail(req, "not-found", 404);
+      }
       if(path === "/api/join" && m === "POST"){
         if(slow(ip)) return fail(req, "too-many", 429);
         const b = await body(req), l = loginOf(b.contact);
@@ -550,8 +567,16 @@ export function makeCore({store, blobs, env, log = console.log}){
       }
 
       /* ---- the master ---- */
+      if(path.startsWith("/api/backup/")){          /* the master takes a copy (the Google script comes in earlier, with its key) */
+        if(!me.admin) return fail(req, "forbidden", 403);
+        if(path === "/api/backup/done" && m === "POST") return json(req, await backup.done("file", await body(req)));
+        return m === "GET" ? readBackup(req, path, url) : fail(req, "not-found", 404);
+      }
       if(path.startsWith("/api/admin/")){
         if(!me.admin) return fail(req, "forbidden", 403);
+        if(path === "/api/admin/backup" && m === "GET") return json(req, await backup.state());
+        if(path === "/api/admin/backup/key" && m === "POST") return json(req, await backup.newKey());
+        if(path === "/api/admin/backup/restore" && m === "POST"){ const r = await backup.restore(await body(req)); return r.error ? fail(req, r.error) : json(req, r); }
         if(path === "/api/admin/helper"){            /* {who, text, facts} → the helper's reply; GET ?who= → chat + tasks */
           if(m === "GET") return json(req, await helper.list(url.searchParams.get("who")));
           const r = await helper.chat(await body(req)); return r.error ? fail(req, r.error, r.status || 400) : json(req, r);
@@ -634,5 +659,5 @@ export function makeCore({store, blobs, env, log = console.log}){
     }
   }
 
-  return {handle, syncOnce, init, node:NODE};
+  return {handle, syncOnce, init, node:NODE, keepCopy:async () => { await init(); return backup.keepCopy(); }};
 }

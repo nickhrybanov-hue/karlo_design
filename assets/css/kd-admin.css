@@ -186,3 +186,24 @@ a.ka-tile:hover{border-color:var(--gold);transform:translateY(-2px)}
 .kh-t>span:first-child{display:flex;flex-direction:column;flex:1;min-width:160px}.kh-t small{opacity:.6;font-size:12px}
 .kh-ts{display:flex;gap:4px;flex-wrap:wrap}.kh-ts .kh-q{min-height:36px;padding:6px 10px;font-size:13px}
 .kh-q.on{background:#d9a441;color:#1b140c}.kh-done-t,.kh-t.kh-done>span:first-child{opacity:.6}
+/* «Копии мастерской» (kd-admin-backup.js) */
+#kaBak{margin-top:14px}
+#kaBak.busy .btn{opacity:.55;pointer-events:none}
+.kb-l{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+@media (min-width:900px){.kb-l{grid-template-columns:repeat(3,1fr)}}
+.kb-p{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;align-items:center;padding:14px;border-radius:16px;border:1px solid var(--line2);background:rgba(255,255,255,.02)}
+.kb-i{font-size:26px;line-height:1}
+.kb-p b{display:block;font:600 16px/1.25 var(--fb);color:#f5e2b0}
+.kb-p small{color:var(--mut);font-size:13px;line-height:1.4}
+.kb-s{grid-column:1/-1;display:flex;align-items:center;gap:8px;font-size:14px;color:#ffb3a6}
+.kb-s::before{content:"";width:10px;height:10px;border-radius:50%;background:#d0584a;flex:none}
+.kb-s small{margin-left:auto}
+.kb-p.ok .kb-s{color:#9be3b0}.kb-p.ok .kb-s::before{background:#5cc47a}
+.kb-p.old .kb-s{color:#f5e2b0}.kb-p.old .kb-s::before{background:#d9a441}
+.kb-b{display:flex;flex-wrap:wrap;gap:10px}
+.kb-m:empty{display:none}
+.kb-g{margin:0;padding-left:22px;display:grid;gap:14px;font-size:15px;line-height:1.55}
+.kb-g .btn{margin-top:8px}
+.kb-r summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--mut);font-size:14px}
+.kb-r summary::before{content:"▸";margin-right:8px}.kb-r[open] summary::before{content:"▾"}
+.kb-r label{position:relative;overflow:hidden;margin-top:8px}.kb-r input{position:absolute;inset:0;opacity:0;cursor:pointer}

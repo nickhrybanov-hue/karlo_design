@@ -6,11 +6,12 @@ import {makeDesign} from "./design.mjs";
 let core = null, design = null;
 function get(env){
   if(core) return core;
-  const store = {
-    run: async (sql, ...a) => { const r = await env.DB.prepare(sql).bind(...a).run(); return {changes:(r.meta && r.meta.changes) || 0}; },
-    all: async (sql, ...a) => (await env.DB.prepare(sql).bind(...a).all()).results || [],
-    first: async (sql, ...a) => (await env.DB.prepare(sql).bind(...a).first()) || null
-  };
+  const d1 = db => ({
+    run: async (sql, ...a) => { const r = await db.prepare(sql).bind(...a).run(); return {changes:(r.meta && r.meta.changes) || 0}; },
+    all: async (sql, ...a) => (await db.prepare(sql).bind(...a).all()).results || [],
+    first: async (sql, ...a) => (await db.prepare(sql).bind(...a).first()) || null
+  });
+  const store = d1(env.DB), copy = env.COPY ? d1(env.COPY) : null;   /* COPY: the second database, core/backup.mjs */
   /* photos in R2 when it is connected; otherwise right in D1 (free, no bank card needed; 5 GB ≈ 40 000 report photos) */
   const blobs = env.BLOBS ? {
     has: async h => !!(await env.BLOBS.head(h)),
@@ -21,7 +22,7 @@ function get(env){
     get: async h => { const r = await store.first("SELECT b FROM blobs WHERE h=?", h).catch(() => null); return r ? new Uint8Array(r.b) : null; },
     put: async (h, b) => { await store.run("CREATE TABLE IF NOT EXISTS blobs(h TEXT PRIMARY KEY, b BLOB)"); await store.run("INSERT OR IGNORE INTO blobs(h,b) VALUES(?,?)", h, b); }
   };
-  core = makeCore({store, blobs, env});
+  core = makeCore({store, blobs, copy, env});
   /* the AI product designer (design.mjs) shares the database and the picture store */
   const ORIGINS = String(env.ALLOWED_ORIGINS || "").split(/[\s,]+/).filter(Boolean);
   const cors = req => { const o = req.headers.get("origin") || "";
@@ -41,5 +42,5 @@ async function route(req, env){
 }
 export default {
   fetch: (req, env) => route(req, env),
-  scheduled: (ev, env, ctx) => ctx.waitUntil(get(env).syncOnce())
+  scheduled: (ev, env, ctx) => ctx.waitUntil((async () => { const c = get(env); await c.syncOnce().catch(e => console.log("sync", e)); await c.keepCopy(); })())
 };

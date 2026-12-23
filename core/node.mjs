@@ -13,20 +13,23 @@ const DIR = path.resolve(env.DATA_DIR || "./karlo-core-data"), BLOBS = path.join
 fs.mkdirSync(BLOBS, {recursive:true});
 if(!env.CORE_KEY || !env.TOKEN_KEY){ console.error("Set CORE_KEY and TOKEN_KEY (the same on every core). See core/README.md."); process.exit(1); }
 
-const db = new DatabaseSync(path.join(DIR, "core.sqlite"));
+const open = f => { const db = new DatabaseSync(f);
 db.exec("PRAGMA journal_mode=WAL; PRAGMA synchronous=NORMAL;");
-const store = {
+return {
   run: async (sql, ...a) => { const r = db.prepare(sql).run(...a); return {changes:Number(r.changes)}; },
   all: async (sql, ...a) => db.prepare(sql).all(...a),
   first: async (sql, ...a) => db.prepare(sql).get(...a) || null
-};
+}; };
+const store = open(path.join(DIR, "core.sqlite"));
+/* COPY_FILE: a second database that always follows this one (best on another disk), core/backup.mjs */
+const copy = env.COPY_FILE ? open(path.resolve(env.COPY_FILE)) : null;
 const file = h => path.join(BLOBS, h.slice(0, 2), h);
 const blobs = {
   has: async h => fs.existsSync(file(h)),
   get: async h => { try{ return new Uint8Array(fs.readFileSync(file(h))); }catch(e){ return null; } },
   put: async (h, b) => { fs.mkdirSync(path.dirname(file(h)), {recursive:true}); const t = file(h) + ".part"; fs.writeFileSync(t, b); fs.renameSync(t, file(h)); }
 };
-const core = makeCore({store, blobs, env});
+const core = makeCore({store, blobs, copy, env});
 await core.init();
 
 const PORT = +env.PORT || 8790;
@@ -45,5 +48,5 @@ http.createServer(async (req, res) => {
 
 /* keep in step with the other cores */
 const every = Math.max(5, +env.SYNC_SECONDS || 60) * 1000;
-const tick = async () => { const r = await core.syncOnce().catch(e => [{err:String(e)}]); if(r.some(x => x.got || x.err)) console.log(new Date().toISOString(), "sync", JSON.stringify(r)); };
+const tick = async () => { const r = await core.syncOnce().catch(e => [{err:String(e)}]); if(r.some(x => x.got || x.err)) console.log(new Date().toISOString(), "sync", JSON.stringify(r)); await core.keepCopy().catch(e => console.error("copy", e)); };
 setTimeout(tick, 1500); setInterval(tick, every);

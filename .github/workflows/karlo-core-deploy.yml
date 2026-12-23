@@ -41,6 +41,7 @@ jobs:
           node test/kdc.mjs
           node test/cluster.mjs
           node test/launch.mjs
+          node test/backup.mjs
           node --no-warnings test/design.mjs
       - name: Deployment connected?
         id: ready
@@ -66,6 +67,12 @@ jobs:
           # the id goes into wrangler.toml only here, inside the job; it is never committed
           sed -i "s/00000000-0000-0000-0000-000000000000/${id}/" wrangler.toml
           echo "D1 database karlo-core is ready."
+          # the second database (the copy): in another region; without it the core still works, only without this copy
+          lc() { $WRANGLER d1 list --json 2>/dev/null | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{try{const a=JSON.parse(s.slice(s.indexOf("[")));const d=a.find(x=>x.name==="karlo-core-copy");process.stdout.write(d?d.uuid:"")}catch(e){}})'; }
+          cid="$(lc)"
+          if [ -z "$cid" ]; then $WRANGLER d1 create karlo-core-copy --location=eeur > /dev/null || true; cid="$(lc)"; fi
+          if [[ "$cid" =~ ^[0-9a-f-]{36}$ ]]; then sed -i "s/00000000-0000-0000-0000-000000000001/${cid}/" wrangler.toml; echo "D1 database karlo-core-copy is ready.";
+          else sed -i '/^\[\[d1_databases\]\]$/{N;/COPY/{N;N;d}}' wrangler.toml; echo "::warning::The second database could not be made: this deploy goes on without the copy."; fi
       - name: Settings (vars)
         if: steps.ready.outputs.ok == '1'
         run: |

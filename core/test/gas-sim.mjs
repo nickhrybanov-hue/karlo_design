@@ -18,9 +18,11 @@ export function loadGoogleCore(files, props){
   const drive = new Map(), folders = new Map(), sheets = new Map(), P = new Map(Object.entries(props)), cache = new Map();
   const iter = list => { let i = 0; return {hasNext:() => i < list.length, next:() => list[i++]}; };
   const blob = (bytes, type, name) => ({_bytes:bytes, _type:type, _name:name, getBytes:() => signed(bytes), getDataAsString:() => bytes.toString("utf8"), getContentType:() => type});
-  const fileObj = id => { const f = drive.get(id); return {getId:() => id, getBlob:() => blob(f.bytes, f.type, f.name), setContent:s => { f.bytes = Buffer.from(s, "utf8"); }}; };
+  const fileObj = id => { const f = drive.get(id); return {getId:() => id, getBlob:() => blob(f.bytes, f.type, f.name), setContent:s => { f.bytes = Buffer.from(s, "utf8"); }, getName:() => f.name, setTrashed:() => { drive.delete(id); }}; };
   const folderObj = id => ({
     getId:() => id,
+    getFiles:() => iter([...drive].filter(([, f]) => f.parent === id).map(([k]) => fileObj(k))),
+    createFolder:n => { const k = "d" + nextId++; folders.set(k, n); return folderObj(k); },
     getFilesByName:n => iter([...drive].filter(([, f]) => f.parent === id && f.name === n).map(([k]) => fileObj(k))),
     createFile:(a, content, type) => {
       const k = "f" + nextId++;
@@ -44,7 +46,7 @@ export function loadGoogleCore(files, props){
     PropertiesService:{getScriptProperties:() => ({getProperty:k => (P.has(k) ? P.get(k) : null), setProperty:(k, v) => P.set(k, String(v))})},
     CacheService:{getScriptCache:() => ({get:k => (cache.has(k) ? cache.get(k) : null), put:(k, v) => cache.set(k, v)})},
     LockService:{getScriptLock:() => ({tryLock:() => true, releaseLock:() => {}})},
-    ScriptApp:{getProjectTriggers:() => [], deleteTrigger:() => {}, newTrigger:() => ({timeBased:() => ({everyMinutes:() => ({create:() => {}})})})},
+    ScriptApp:{getProjectTriggers:() => [], deleteTrigger:() => {}, newTrigger:() => ({timeBased:() => ({everyMinutes:() => ({create:() => {}}), atHour:() => ({everyDays:() => ({create:() => {}})})})})},
     SpreadsheetApp:{
       create:() => { const id = "s" + nextId++, rows = []; sheets.set(id, rows); return {getId:() => id, getSheets:() => [sheetObj(rows)]}; },
       openById:id => { if(!sheets.has(id)) throw new Error("no sheet"); return {getId:() => id, getSheets:() => [sheetObj(sheets.get(id))]}; }
@@ -65,7 +67,7 @@ export function loadGoogleCore(files, props){
       newBlob:(data, type, name) => blob(bytesOf(data), type || "application/octet-stream", name || "")
     },
     UrlFetchApp:{fetch:(url, opt) => {                             /* synchronous like Apps Script: a child process does the request */
-      const out = execFileSync(process.execPath, ["-e", `fetch(${JSON.stringify(url)},{headers:${JSON.stringify((opt && opt.headers) || {})}}).then(async r=>{const b=Buffer.from(await r.arrayBuffer());process.stdout.write(JSON.stringify({s:r.status,t:r.headers.get("content-type")||"",b:b.toString("base64")}))}).catch(e=>process.stdout.write(JSON.stringify({s:599,t:"",b:""})))`]);
+      const out = execFileSync(process.execPath, ["-e", `fetch(${JSON.stringify(url)},${JSON.stringify(opt && opt.payload ? {method:"POST", body:opt.payload, headers:Object.assign({"content-type":opt.contentType || "text/plain"}, opt.headers)} : {headers:(opt && opt.headers) || {}})}).then(async r=>{const b=Buffer.from(await r.arrayBuffer());process.stdout.write(JSON.stringify({s:r.status,t:r.headers.get("content-type")||"",b:b.toString("base64")}))}).catch(e=>process.stdout.write(JSON.stringify({s:599,t:"",b:""})))`]);
       const r = JSON.parse(out.toString()), body = Buffer.from(r.b, "base64");
       return {getResponseCode:() => r.s, getContentText:() => body.toString("utf8"), getContent:() => signed(body), getHeaders:() => ({"Content-Type":r.t})};
     }},

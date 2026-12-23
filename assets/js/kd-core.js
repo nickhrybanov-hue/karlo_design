@@ -169,6 +169,17 @@ KDC.works = {
   },
   async remove(id){ await call("/api/works/" + id, {method:"DELETE"}); cache = null; }
 };
+/* copies of the workshop («Карло админ» → «Копии мастерской», core/backup.mjs); src "copy" reads the second database */
+KDC.backup = {
+  base:() => CORES[cur],
+  state:() => call("/api/admin/backup", {slow:true}),
+  async key(){ return (await call("/api/admin/backup/key", {body:{}})).key; },
+  pull:(after, src) => call(`/api/backup/pull?limit=300&after=${after}${src ? "&src=" + src : ""}`, {slow:true}),
+  async pics(src){ return (await call("/api/backup/pics" + (src ? "?src=" + src : ""), {slow:true})).pics || []; },
+  async pic(h, src){ const r = await fetch(`${CORES[cur]}/api/backup/pic/${h}${src ? "?src=" + src : ""}`, {headers:{authorization:"Bearer " + tok}, signal:AbortSignal.timeout(30000)}); if(!r.ok) throw err("unavailable"); return r.blob(); },
+  done:f => call("/api/backup/done", {body:f}),
+  restore:b => call("/api/admin/backup/restore", {body:b, slow:true})
+};
 /* the site's own settings («Карло админ»): everyone reads, only the master writes (the core checks); photos become public once used */
 KDC.site = {
   async all(){ return (await call("/api/site")).site || {}; },

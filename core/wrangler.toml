@@ -11,6 +11,13 @@ binding = "DB"
 database_name = "karlo-core"
 database_id = "00000000-0000-0000-0000-000000000000"   # filled in only inside the deploy job (.github/workflows/karlo-core-deploy.yml); never commit the id
 
+# the second database: a copy of the journal and the photos that only grows (core/backup.mjs)
+[[d1_databases]]
+binding = "COPY"
+database_name = "karlo-core-copy"
+database_id = "00000000-0000-0000-0000-000000000001"   # filled in by the deploy job, never commit the id
+# end of COPY
+
 # Photos are kept in D1 (free, no card). Later, to keep them in R2 instead, uncomment:
 # [[r2_buckets]]
 # binding = "BLOBS"
