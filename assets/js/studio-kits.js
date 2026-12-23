@@ -48,7 +48,7 @@ function openBox(x0, x1, y0, h, hz, t, opt){
   const sideMarks = opt.sideMarks || [];
   out.push({name:"XR", outer:rect(x0, y0, L, h), holes:slots, t, pos:[0, 0, zc + hz - t], mat, marks:sideMarks, move:mv});
   out.push({name:"XL", outer:mx(rect(x0, y0, L, h), x1 + x0), holes:slots.map(q => mx(q, x1 + x0)), t, pos:[x1 + x0, 0, zc - hz + t], rot:FLIP, mat, marks:mxMarks(sideMarks, x1 + x0), move:mv});
-  out.push({name:"XF", outer:tabbed(x0 + e, x1 - e, vh, tabsX, t), holes:[], t, pos:[0, y0 + e, -zc], rot:H, mat, move:mv});
+  out.push({name:"XF", outer:tabbed(x0 + e, x1 - e, vh, tabsX, t), holes:[], t, pos:[0, y0 + e, zc], rot:H, mat, move:mv});
   const endH = opt.frontH || h;
   out.push({name:"XN", outer:swap(tabbed(y0 + e + t, y0 + endH, vh, tabsY, t)), holes:[], t, pos:[x1 - e - t, 0, zc], rot:V, mat, move:mv, marks:opt.frontMarks});
   out.push({name:"XB", outer:swap(tabbed(y0 + e + t, y0 + h, vh, tabsY, t)), holes:[], t, pos:[x0 + e + t, 0, zc], rot:BK, mat, move:mv, marks:opt.backMarks});
@@ -767,7 +767,7 @@ function twoWheel(o, sp){
   if(sp.fenders){ const g = fG, w = fW;
     /* the front fender: its rear end is cut back until, turned, it clears the frames */
     let a1 = PI - .2, FF = null;
-    for(let k = 0; k < 40; k++, a1 -= .05){ FF = {name:"FF", outer:ringSector(F[0], F[1], rf + g, rf + g + w, .5, a1, 22), holes:[], t, pos:[0, 0, -t / 2], mat:"wood2", move:steer}; if(!turns(FF)) break; }
+    for(let k = 0; k < 40; k++, a1 -= .05){ FF = {name:"FF", outer:ringSector(F[0], F[1], rf + g, rf + g + w, Math.max(.5, rake + .03), a1, 22), holes:[], t, pos:[0, 0, -t / 2], mat:"wood2", move:steer}; if(!turns(FF)) break; }
     /* the fender and the steering strip are one plate: the strip goes up through the crowns, so nothing hangs in the air */
     const ST = parts.find(q => q.name === "STC"), v = rf + g + w / 2 - S(sp.fl), PC = window.polygonClipping;
     if(PC) ST.outer = M.union(ST.outer, FF.outer, strip(at(v), at(vS + 1), CW)); else parts.push(FF);
@@ -906,7 +906,10 @@ function twoWheel(o, sp){
   let x0 = 1e9, x1 = -1e9, y1 = -1e9; parts.forEach(p => p.outer.forEach(([x, y]) => { if(!p.rot){ x0 = Math.min(x0, x); x1 = Math.max(x1, x); y1 = Math.max(y1, y); } }));
   /* what stands along the steering axis is drawn upright in its own plate and turned by the rake: the guide sees that it slides in along the axis */
   { const cr = Math.cos(rake), sr = Math.sin(rake), back = ([x, y]) => { const a = x - H2[0], b = y - H2[1]; return [a * cr + b * sr, b * cr - a * sr]; };
-    parts.forEach(p => { if(p.rot || !/^(FK[rl]|STC|LB)$/.test(p.name)) return; p.outer = p.outer.map(back); p.holes = p.holes.map(h => h.map(back)); if(p.marks) p.marks = p.marks.map(k => k.pts ? Object.assign({}, k, {pts:k.pts.map(back)}) : k); p.pos = [H2[0], H2[1], p.pos[2]]; p.rot = [0, 0, rake]; }); }
+    parts.forEach(p => { if(p.rot || !/^(FK[rl]|STC|LB)$/.test(p.name)) return; p.outer = p.outer.map(back); p.holes = p.holes.map(h => h.map(back)); if(p.marks) p.marks = p.marks.map(k => k.pts ? Object.assign({}, k, {pts:k.pts.map(back)}) : k); p.pos = [H2[0], H2[1], p.pos[2]]; p.rot = [0, 0, rake]; });
+    /* the front wheel with its axle is turned by the same angle: with the fork on it, it goes in whole, along the steering axis */
+    parts.forEach(p => { if(p.move !== steer || !/^(AXF|WF\d|FH[rl]|PG1.*|T[CP][rl])$/.test(p.name)) return; const a = p.pos[0] - F[0], b = p.pos[1] - F[1], r0 = p.rot || [0, 0, 0];
+      p.pos = [F[0] + a * cr - b * sr, F[1] + a * sr + b * cr, p.pos[2]]; p.rot = [r0[0], r0[1], r0[2] + rake]; p.rotOrder = "ZYX"; }); }
   return {parts, extras, moves, light:null, size:{w:Math.max(F[0] + rf, x1) - Math.min(R[0] - r, x0), h:Math.max(y1, TC[1] + S(10)), d:2 * Math.max(bw, zf2 + 2, frontHalf, rearHalf)}, cam:{}};
 }
 
@@ -1057,7 +1060,8 @@ function saddleBags(c){
   const hw2 = Math.max(S(15), c.LW / 2 + 1.8 + t + 4 + .1), xm = Math.max(xs - hw2 + c.LW / 2 + 8.9, Math.min(xs + hw2 - c.LW / 2 - 8.9, S(31))), xa = xm - hw2, xz = xm + hw2;   /* 1.8 mm of wood between that hole and the end plates' slots */
   [1, -1].forEach(sg => openBox(xa, xz, y0, h, hz, t, {zc:sg * zc, mat:"wood2"}).forEach(p => {
     if(p.name === (sg > 0 ? "XL" : "XR")) p.holes.push(p.name === "XL" ? mx(c.sqH(xs, y, c.LW), xa + xz) : c.sqH(xs, y, c.LW));
-    parts.push(Object.assign(p, {name:p.name + (sg > 0 ? "r" : "l")}));
+    /* the left case is the right one turned round: the same names for the same places, so the guide builds the two alike */
+    parts.push(Object.assign(p, {name:(sg > 0 ? p.name : {XR:"XL", XL:"XR", XN:"XB", XB:"XN"}[p.name] || p.name) + (sg > 0 ? "r" : "l")}));
   }));
   parts.push(c.shaftZ("BGS", xs, y, -zs, zs, c.LW)); c.pinHole(xs, y, c.LW);
 }

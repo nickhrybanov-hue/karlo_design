@@ -56,7 +56,7 @@ S.car = {rules:[
 /* ---- motorcycles and bicycles: right frame → spacers, bag or fender, seat, rear wheel → left frame with the stand → steering (from above the crown with the
    handlebar, from below the strip with the fender) → fork, front wheel → engine and exhaust, or chain and pedals → bags, sidecar, lights ---- */
 const TWO = [
-  [/^FR$/, "frame", 1], [/^SP\d$/, "spacer", 2], [/^BG$/, "bag", 3], [/^FB$/, "fender", 3],
+  [/^FR$/, "frame", 1], [/^SP\d$/, "spacer", 2], [/^BG$/, "bag", 3], [/^FB$/, "fender", 3, "tail"],
   [/^PP\d$/, "seatpin", 5], [/^ST\d$/, "post", 6],
   [/^AXR$/, "rear", 8, "rear"], [/^WR\d$/, "rear", 8.4, "rear"],
   [/^FL$/, "frame2", 14, "left"], [/^KP$/, "stand", 14.4, "left"], [/^KW$/, "stand", 14.6, "left"],
@@ -69,14 +69,14 @@ const TWO = [
   [/^EN[rl]$/, "engine", 40], [/^FP$/, "pegs", 41], [/^EXW$/, "exhaust", 42], [/^EX$/, "exhaust", 43], [/^KS$/, "leg", 45],
   [/^SPR$/, "gear", 46], [/^AXC\d$/, "crank", 47], [/^CR\d$/, "gear2", 48], [/^CH$/, "chain", 49], [/^CA\d[rl]$/, "arm", 50], [/^PD\d[rl]$/, "pedal", 51], [/^PG0/, "peg", 52],
   [/^BGS$/, "case0", 55], [/^X[RLFNB]([rl])$/, "case", 56, "case$1"], [/^X[RLFNB]$/, "box", 57, "box"],
-  [/^PB$/, "blue", 60], [/^PL[rl]$/, "blue", 61],
+  [/^PB$/, "blue", 3.2, "tail"], [/^PL[rl]$/, "blue", 3.4, "tail"],
   [/^SR\d$/, "strut", 65], [/^SCi$/, "boat", 66, "boat"], [/^SC[FN]$/, "boat", 66.3, "boat"], [/^SCo$/, "boat", 66.6, "boat"], [/^AXS$/, "boatw", 68], [/^SCW$/, "boatw", 69]
 ], TSAY = {
   frame:say("🏍 Правая половина рамы.", "🏍 Права половина рами.", "🏍 The right half of the frame.", "🏍 Rungon oikea puoli."),
   frame2:say("🏍 Левая половина рамы.", "🏍 Ліва половина рами.", "🏍 The left half of the frame.", "🏍 Rungon vasen puoli."),
   spacer:say("🔗 Перемычки: они соединят две половины рамы.", "🔗 Перемички: вони з'єднають дві половини рами.", "🔗 These bridges join the two halves of the frame.", "🔗 Välikappaleet yhdistävät rungon puolet."),
   bag:say("👜 Сумка в раме: надень её на перемычки.", "👜 Сумка в рамі: надінь її на перемички.", "👜 The frame bag: slide it on the bridges.", "👜 Runkolaukku: pujota se välikappaleille."),
-  fender:say("🛞 Заднее крыло: надень его на перемычку.", "🛞 Заднє крило: надінь його на перемичку.", "🛞 The rear fender: slide it on the bridge.", "🛞 Takalokasuoja: pujota se välikappaleelle."),
+  fender:say("🛞 Крыло над задним колесом.", "🛞 Крило над заднім колесом.", "🛞 The fender over the rear wheel.", "🛞 Takapyörän lokasuoja."),
   seatpin:say("📌 Эта планка держит сиденье.", "📌 Ця планка тримає сидіння.", "📌 This strip holds the seat.", "📌 Tämä tanko pitää satulan."),
   post:say("🪑 Стойка сиденья: надень её на планку.", "🪑 Стійка сидіння: надінь її на планку.", "🪑 The seat post: slide it on the strip.", "🪑 Satulatolppa: pujota se tangolle."),
   rear:say("🛞 Заднее колесо на оси.", "🛞 Заднє колесо на осі.", "🛞 The rear wheel on its axle.", "🛞 Takapyörä akselilla."),
