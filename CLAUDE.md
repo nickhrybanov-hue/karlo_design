@@ -167,3 +167,10 @@ Read this file first. Keep it up to date: add what you learn.
 - `model.auto = "crank"`: the 3D turns the machine by itself for 24 s when it opens (not with reduced motion).
 - Shared helpers: `yard` (fence, gate, booth, lamps, trees), `castle`/`turret`, `plaza` (round square), `fil`/`motif`/`lace` (cut-out lace), `relief` (layer on toothpicks). Drawings: `kd-park-art.js` (tools/art/park.cjs). Pictures of the cards: `node tests/kits/pictures.cjs park`.
 - Not verified by a real cut yet.
+
+**Click joint (Dec 23, owner: «когда он вставлял детальку в паз, был небольшой щелчок»… «возьмем один какой-то элемент, проверим его хорошо… если все работает, допускаем на весь конструктор и запоминаем это»):** `kd-click.js` (`KDClick`), first on the house only (`KDClick.KINDS`).
+- The end of the slot is a springy finger of the slotted plate (1.9 × 11 mm, slit 0.5), lying flat inside the piece; the tab goes 1.6 mm through and has a 0.3 mm tooth behind the plate. Never a thin finger on the tab itself (a child breaks it) and no springs in upright walls (the face stays clean; tight fit there).
+- It runs after `KDTight.tighten` with the thickness typed in «Заказы» (3,1 / 3,15 / 3,2): the tooth stands right behind a plate of exactly that thickness. Only the laser files have it, not the child's 3D view.
+- Tabs through the lowest plate become feet of one height. Engraved lines stop at the finger. No click may cost one more sheet.
+- Strength = the master's choice on this device (`KDClick.mode`: off / soft 0.2 / mid 0.3 / hard 0.4), **off until the trial plate («Скачать пробу», `KDClick.sample`) has been cut and chosen**. Not verified by a real cut yet.
+- Check: `node tests/kits/click.cjs house` pushes every tab in on the final outlines with the kerf taken off. After the owner says the click works: add the next kinds to `KINDS`, run the check for each.

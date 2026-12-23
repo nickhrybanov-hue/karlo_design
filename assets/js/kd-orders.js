@@ -20,7 +20,7 @@ const STATE = {new:"новый", ready:"в работе", sent:"выполнен
 /* the studio's building scripts, in the order lab.html loads them (bump with lab.html) */
 const LIBS = ["vendor/polygon-clipping.umd.min.js", "studio-models.js?v=pf1", "studio-kits.js?v=fit2", "studio-kits2.js?v=fit2", "studio-house.js?v=fit1",
   "design-geo.js?v=dg4", "kd-shapes.js?v=sh2", "design-gen.js?v=dg12b", "kd-gears.js?v=gr4b", "kd-more.js?v=mo2c", "kd-form.js?v=fo3b", "kd-tank.js?v=tk4", "kd-ship-fig.js?v=sf2", "kd-ship.js?v=sp3", "kd-art.js?v=ar2", "kd-room-fig.js?v=rf2", "kd-room.js?v=ro3", "kd-park-art.js?v=pk1", "kd-park.js?v=pk1",
-  "kd-plan.js?v=pl5", "kd-sheet.js?v=sh2", "kd-fit.js?v=ft5", "kd-tight.js?v=ti2", "box-model.js?v=ft4"];
+  "kd-plan.js?v=pl5", "kd-sheet.js?v=sh2", "kd-fit.js?v=ft5", "kd-tight.js?v=ti3", "kd-click.js?v=cl1", "box-model.js?v=ft4"];
 let data = null, filt = "new", libs = null, busy = false, cur = null, off = new Set(), last = null, work = "";   /* off = unticked orders, last = {keys, n} just downloaded */
 
 /* ---------- helpers ---------- */
@@ -68,6 +68,7 @@ function modelOf(w){
     const p = Object.assign({}, STM.defaults(d.kind), d.params || {}), lg = (STM.legacy || {})[d.kind] || {};
     for(const f in lg) if(p[f] in lg[f]) p[f] = lg[f][p[f]];
     p.ply = ply; m = STM.build(d.kind, p); if(m && window.KDTight) m = KDTight.tighten(m);   /* glue-free: every fixed slot is a press fit */
+    if(m && window.KDClick) m = KDClick.use(d.kind, m);   /* the click of the tabs, if the master switched it on */
   }catch(e){ m = null; }
   built.set(k, m);
   return m;
@@ -93,6 +94,7 @@ const press = v => `прорезь ${fmt(v - .2).replace(".", ",")} мм: лаз
 function result(w){
   const m = modelOf(w), v = plyOf(w), l = lims.get(JSON.stringify([w.design.kind, w.design.params || w.design.s || w.design.state]));
   return `Макет построен под ${fmt(v).replace(".", ",")} мм. ` + (m && m.fit && m.fit.n ? (m.fit.loose.length ? `Тугих соединений ${m.fit.tight} из ${m.fit.n}.` : `Все соединения (${m.fit.n}) тугие, без клея: ${press(v)}.`) : (w.design || {}).go === "box" ? `Соединения тугие, без клея: ${press(v)}.` : "")
+    + (m && m.click && m.click.n ? ` Со щелчком: ${m.click.n}.` : "")
     + (l ? ` Подходит фанера ${fmt(l.min).replace(".", ",")}–${fmt(l.max).replace(".", ",")} мм.` : "");
 }
 async function remake(k){
@@ -124,6 +126,13 @@ async function remakeAll(v){
   finally{ making = ""; draw(); }
 }
 
+/* ---------- the click of the tabs (kd-click.js): trial piece first, then on for the builders of KDClick.KINDS ---------- */
+const CLICK = [["off", "Выключен"], ["soft", "1 — мягкий"], ["mid", "2 — средний"], ["hard", "3 — сильный"]];
+const clickBox = g => `<div class="mo-set mo-click"><h3>Щелчок при сборке · домики</h3>
+    <div class="mo-crow"><button type="button" class="btn" data-clicktry><span>Скачать пробу · DXF</span></button>
+    <label class="mo-st"><span>Сила щелчка</span><select data-click>${CLICK.map(([v, t]) => `<option value="${v}"${window.KDClick && KDClick.mode() === v ? " selected" : ""}>${t}</option>`).join("")}</select></label></div>
+    <p class="mo-hint">Проба — пластинка 90 × 62 мм с пазами и три кусочка стены: 1, 2, 3. Она под ${fmt(g).replace(".", ",")} мм. Вырежьте, вставьте каждый кусочек в паз с его номером и выберите здесь тот, что щёлкает лучше. После этого все макеты домиков пойдут со щелчком.</p></div>`;
+
 /* ---------- the list ---------- */
 const stOf = w => { const s = (w.order || {}).state || "new"; return s === "sent" || (w.status === "done" && s === "new") ? "sent" : s; };
 const list = () => (data ? data.works : []).filter(w => filt === "all" || stOf(w) === filt);
@@ -150,6 +159,7 @@ function draw(){
         <span class="mo-big">${total}</span><span>${sheetsWord(total)} фанеры ${SHEET} нужно для резки</span>
         <small>${P.length || L.length} ${worksWord(P.length || L.length)}${Object.keys(by).length ? " · " + Object.entries(by).map(([t, n]) => `${t} мм — ${n} ${sheetsWord(n)}`).join(" · ") : ""}</small>
       </div>
+      ${clickBox(g)}
     </div>
     <div class="mo-bar" role="group" aria-label="Какие работы показать">
       ${[["new", "Новые"], ["ready", "В работе"], ["sent", "Выполненные"], ["all", "Все"]].map(([k, t]) => `<button type="button" class="mo-f${filt === k ? " on" : ""}" data-f="${k}" aria-pressed="${filt === k}">${t} · ${k === "all" ? data.works.length : cnt[k]}</button>`).join("")}
@@ -252,7 +262,7 @@ function layPane(){
   const {m, pl, names} = cur;
   const sv = KDSheet.svg(m, {preview:true, no:pl.no, names});
   const rows = m.parts.map((p, i) => ({i, no:pl.no[i], p})).sort((a, b) => a.no - b.no);
-  return `<p class="mo-hint">Синие номера — их не режут. Построено под фанеру ${fmt(plyOf(cur.w))} мм, посадка тугая: ${press(plyOf(cur.w))}.</p>
+  return `<p class="mo-hint">Синие номера — их не режут. Построено под фанеру ${fmt(plyOf(cur.w))} мм, посадка тугая: ${press(plyOf(cur.w))}.${m.click && m.click.n ? ` Со щелчком: ${m.click.n} — шип с зубчиком вставляйте до щелчка.` : ""}</p>
     <div class="kp-sheets">${(Array.isArray(sv) ? sv : [sv]).map((s, i) => `<figure class="kp-sheet"><figcaption>Лист ${i + 1}</figcaption>${s}</figure>`).join("")}</div>
     <label class="mo-note"><span>Текст к макету (для резки и для письма)</span><textarea data-note rows="3" maxlength="2000" placeholder="например: шлифовать кромки колёс, гравировку сделать светлее">${esc(cur.note)}</textarea></label>
     <div class="mo-dl"><button type="button" class="btn" data-dl="svg"><span>Скачать SVG</span></button><button type="button" class="btn" data-dl="dxf"><span>Скачать DXF</span></button></div>
@@ -346,6 +356,8 @@ async function unown(){
 
 /* ---------- events ---------- */
 document.addEventListener("click", e => {
+  if(e.target.closest("[data-clicktry]")){ const i = $("#moAll [name=ply]"), v = i ? KDCut.num(i.value) : DEF_PLY; if(!KDCut.okPly(v)){ KDCut.warn({ru:true, v}); return; }
+    need().then(() => KDCut.save(KDSheet.dxf(KDClick.sample(v)), `proba-shchelchok-${fmt(v)}mm.dxf`)).catch(() => toast("Не получилось построить пробу. Обновите страницу.", true)); return; }
   const t = e.target;
   if(t.closest(".mo-reload")){ load(); return; }
   const f = t.closest(".mo-f"); if(f){ filt = f.dataset.f; last = null; draw(); return; }
@@ -375,6 +387,7 @@ document.addEventListener("input", e => {
 });
 /* the layout redraws its names when a name field is left (not on every key) */
 document.addEventListener("change", e => {
+  if(e.target.matches && e.target.matches("[data-click]")){ KDClick.mode(e.target.value); built.clear(); toast(e.target.value === "off" ? "Щелчок выключен" : "Макеты домиков теперь со щелчком"); draw(); return; }
   const t = e.target;
   if(cur && t.matches("#moDlg [data-name]")){ const sv = KDSheet.svg(cur.m, {preview:true, no:cur.pl.no, names:cur.names}); $$("#moDlg .kp-sheet").forEach((fg, i) => { const s = (Array.isArray(sv) ? sv : [sv])[i]; if(s) fg.innerHTML = `<figcaption>Лист ${i + 1}</figcaption>${s}`; }); return; }
   if(t.matches("[data-allpick]") && data){ list().forEach(w => t.checked ? off.delete(keyOf(w)) : off.add(keyOf(w))); draw(); return; }

@@ -79,7 +79,7 @@ const inp = c.querySelector("input"), msg = c.lastElementChild; let ply = 3; try
 const boxOn = () => { const f = $("iframe.st-boxf"); return f && !f.hidden ? f : null; };
 const place = () => { const b = $("#stBuilder"), f = boxOn(); if(f){ if(c.previousElementSibling !== f) f.after(c); } else { const k = $("#kkCard") || info; if(c.nextElementSibling !== k) k.before(c); } };
 let mk = "", mm = null;
-const model = () => { const s = window.STUDIO; if(!s || !s.kind) return null; const k = s.kind + ply + JSON.stringify(s.params); if(k !== mk){ mk = k; try{ mm = STM.build(s.kind, Object.assign({}, s.params, {ply, lang:KD.lang})); if(window.KDTight) mm = KDTight.tighten(mm); }catch(e){ mm = null; } } return mm; };
+const model = () => { const s = window.STUDIO; if(!s || !s.kind) return null; const k = s.kind + ply + (window.KDClick ? KDClick.mode() : "") + JSON.stringify(s.params); if(k !== mk){ mk = k; try{ mm = STM.build(s.kind, Object.assign({}, s.params, {ply, lang:KD.lang})); if(window.KDTight) mm = KDTight.tighten(mm); if(window.KDClick) mm = KDClick.use(s.kind, mm); }catch(e){ mm = null; } } return mm; };
 /* the thickness must suit the open piece; tested once per piece, near 3 mm it always does */
 const LM = new Map();
 async function suits(fr){

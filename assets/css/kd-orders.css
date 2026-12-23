@@ -90,3 +90,4 @@
   .mo-row .btn{flex:1 1 auto;justify-content:center}.mo-re{flex:1 0 100%!important}
   .mo-n{flex:1 0 100%;line-height:1.4}
 }
+.mo-click{grid-column:1/-1}.mo-crow{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;flex:1 0 100%}.mo-click .mo-st{flex:0 1 220px}.mo-click select{min-height:46px;width:100%;padding:0 12px;border-radius:12px;border:1px solid rgba(217,164,65,.4);background:#1b130d;color:#f5e2b0;font:600 14px var(--fb)}
