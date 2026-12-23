@@ -122,8 +122,10 @@ function plan(model, lang){
   /* a kit that knows its own order (kd-ship.js): part.seq = the step, part.stage + model.say = its name; long steps are cut into bites */
   if(body.length && body.every(i => P[i].seq !== undefined)){
     const by = {}; body.forEach(i => { const k = P[i].seq; (by[k] = by[k] || []).push(i); });
+    /* model.run = stages whose parts simply follow one another (rings on a barrel, discs on a shaft): one long step instead of ten short ones, numbers in the order of the seq */
+    const run = model.run || [], keys = Object.keys(by).map(Number).sort((a, b) => a - b); keys.slice().forEach((k, i) => { const h = keys[i - 1], q = h === undefined ? null : by[h]; if(q && run.includes(P[by[k][0]].stage) && P[q[0]].stage === P[by[k][0]].stage && (P[q[0]].unit || "") === (P[by[k][0]].unit || "")){ by[k] = q.concat(by[k]); delete by[h]; } });
     Object.keys(by).map(Number).sort((a, b) => a - b).forEach(k => {
-      const ids = by[k], stage = P[ids[0]].stage, max = /^(shields|oars|guns|sail)$/.test(stage) ? 6 : /^(wheel|trigger)$/.test(stage) && model.order ? 8 : 4;
+      const ids = by[k], stage = P[ids[0]].stage, max = run.includes(stage) ? 8 : /^(shields|oars|guns|sail)$/.test(stage) ? 6 : /^(wheel|trigger)$/.test(stage) && model.order ? 8 : 4;
       for(let q = 0; q < ids.length; q += max){ const grp = ids.slice(q, q + max), to = [...new Set(grp.flatMap(i => near(i, got)))].slice(0, 3);
         const on = [...new Set(grp.map(i => P[i].dowel).filter(Boolean))].map(n => P.findIndex(q => q.name.replace(/[ab]$/, "") === n || q.name === n)).filter(i => i >= 0);   /* part.dowel = the part it lies on, on toothpicks */
         steps.push({kind:on.length ? "layer" : steps.length ? (to.length ? "join" : "joinf") : "base", parts:grp, to:on.length ? on : to, stage, own:true}); grp.forEach(i => got.add(i)); }

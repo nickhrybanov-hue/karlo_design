@@ -15,7 +15,7 @@ const MAG = {box:p("M16 5H32V40L16 43Z") + p("M17 14H31M17 22H31M17 30H31", "l")
 const BODY = p("M3 14H45V24H30V28H24L20 42H10L14 28H3Z"), DET = {rich:BODY + p("M6 17H26V21H6ZM31 17H42M31 20H42M16 31H20M15 35H19", "l") + o(29, 19, 1.6) + p("M31 24H38L41 40H33Z") + p("M33 29H38M34 34H39", "l"), simple:BODY};
 const cache = {};
 function icon(f, v, P){ const key = f + v + (f === "mag" ? P.type : ""); if(cache[key]) return cache[key]; let s = "";
-  if(f === "type") s = `<image href="assets/img/kits/blaster/${v}.webp?v=1" x="0" y="0" width="48" height="48"/>`;
+  if(f === "type") s = `<image href="assets/img/kits/blaster/${v}.webp?v=3" x="0" y="0" width="48" height="48"/>`;
   else if(f === "n") s = p("M" + R(+v * 4, i => { const a = Math.PI * 2 * (Math.floor(i / 4) + [.18, .32, .68, .82][i % 4]) / v, r = i % 4 === 1 || i % 4 === 2 ? 20 : 13; return f1(24 + r * Math.sin(a)) + " " + f1(24 - r * Math.cos(a)); }).join("L") + "Z") + p("M21 21H27V27H21Z", "k");
   else if(f === "detail") s = DET[v]; else if(f === "ink") s = INK[v]; else if(f === "lace") s = LACE[v]; else if(f === "stock") s = v === "on" ? STOCK : NO(STOCK); else if(f === "sight") s = v === "scope" ? SCOPE : IRON; else if(f === "bipod") s = v === "on" ? LEGS : NO(LEGS);
   else if(f === "mag") s = v === "none" ? NO(MAG.box) : MAG[v] || MAG[{smg:"box", mgun:"drum"}[P.type] || "curved"];
