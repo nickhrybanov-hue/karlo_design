@@ -9,6 +9,7 @@ Rules that are easy to break:
 - Mechanisms are proved by calculation first (every position, with play), then drawn. The proof becomes a test in tests/kits.
 - Figures never by hand coordinates (tools/art); rich detail, kind faces; settings only where they really change the model.
 - New builder goes to the LAB first; the owner adds it to the children's workshop himself. All texts in ru, fi, uk, en.
+- The guide: seq + stage + unit on every part, then `node tests/kits/guide.cjs <kind>` must say ok (nothing shut out, nothing in the air); read the steps as a child would.
 - Checks before the push: tests/kits/inspect.cjs, click.cjs, limits.cjs, phone 390 and desktop 1280, 4 languages, no console errors, sheets counted, pictures looked at with your own eyes. At most 2 browsers at once.
 - Work only in your worktree; one file = one helper. Say honestly what was not verified (a real cut!).
 End: add a section to CLAUDE.md, update docs/STATE.md, commit, merge origin/main, push, check the live site, report.

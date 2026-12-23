@@ -98,6 +98,8 @@ function show(){
 document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("#kpPlan [data-go], #kpPlan [data-step]"); if(!b) return; const go = b.dataset.go;
   if(go === "0") show(); else if(go) step(at + +go); else { step(+b.dataset.step); }
   const o = $(".kp-one", box), y = o.getBoundingClientRect(); if(b.dataset.step || y.top < 60 || y.top > innerHeight * .5) o.scrollIntoView({block:"start", behavior:calm() ? "auto" : "smooth"}); });
+/* for other helpers (the camera that finds a part): open the guide at a step; which step is on the screen */
+window.KDGuide = {go(k){ if(!mount()) return; at = k; if(!box.open) box.open = true; else step(k); const o = $(".kp-one", box); if(o) o.scrollIntoView({block:"start"}); try{ localStorage.setItem(LS(STUDIO.model), k); }catch(e){} }, get at(){ return at; }, get plan(){ return pl; }, get box(){ return box; }};
 document.addEventListener("visibilitychange", () => { if(document.hidden) stop(); });
 const later = () => { clearTimeout(tmr); tmr = setTimeout(draw, 500); };
 document.addEventListener("st:model", () => { mount(); later(); });
