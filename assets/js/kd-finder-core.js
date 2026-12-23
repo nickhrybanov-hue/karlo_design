@@ -10,9 +10,9 @@
 (function(root){
 "use strict";
 const N = 72, TAU = Math.PI * 2, F0 = .8;   /* N = rays of the first look; F0 = lens of a phone: focal length / long side of the picture */
-/* limits of a sure answer, worked out by the test: q = mean misfit, gap = distance to the next shape, px = size of the part in the picture */
+/* limits of a sure answer, worked out by the test: q = mean misfit, gap = distance to the next shape, px = size of the part in the picture; far = a little more misfit is let through when nothing else is anywhere near */
 const DOUBT = {q:.2, gap:30, n:5};
-const SURE = {q:1.1, gap:14, px:55};
+const SURE = {q:.6, gap:20, px:55, far:{q:.8, gap:100}};
 
 /* ---------- small geometry ---------- */
 const areaOf = R => { let s = 0; for(let i = 0, j = R.length - 1; i < R.length; j = i++) s += R[j][0] * R[i][1] - R[i][0] * R[j][1]; return s / 2; };
@@ -249,7 +249,7 @@ function start(p, S, sign){
 const buf = new Float64Array(49), rhs = new Float64Array(7), J = new Float64Array(7);
 /* one round of the fit (part → outline and outline → part); only = no step, just the misfit */
 function round(T, S, X, f0, soft, step, only){
-  const {a, b, t, f} = X, c = [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], G = S.G, TG = T.grid(), kp = f / t[2], sg2 = .36 + (.13 * kp) ** 2 + (S.z * .32) ** 2, CAP = 6, LC = 5;
+  const {a, b, t, f} = X, c = [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], G = S.G, TG = T.grid(), kp = f / t[2], sg2 = .36 + (.17 * kp) ** 2 + (S.z * .32) ** 2, CAP = 6, LC = 5;
   /* pixels → plate: rays through the inverse of [a b t] */
   const M = [a[0], b[0], t[0], a[1], b[1], t[1], a[2], b[2], t[2]], V = inv3(M); let e1 = 0, w1 = 0, e2 = 0, w2 = 0, bad = 0;
   if(!only){ buf.fill(0); rhs.fill(0); }
@@ -270,7 +270,7 @@ function round(T, S, X, f0, soft, step, only){
     let d2 = r * r + Math.max(0, tan - sp * .8 - 1) ** 2; if(face < .25) d2 = Math.max(d2, 9 * sg2); const far = d2 > 9 * sg2;
     /* a dark figure inside may be engraving, not a hole: on an engraved part it says little */
     let see = (T.wide[j] * f / Z3 / S.z - 1.2) / 2.2; see = see < .15 ? .15 : see > 1 ? 1 : see; let wt = S.L[k] / LC * see; const dk = far && T.dark && T.dark.has(x, y); if(dk) wt *= .1;
-    const h = d2 / (2 * sg2), en = dk ? 1 : CAP * (1 - Math.exp(-h / CAP)); e2 += wt * en; w2 += wt; if(h > 4.5 && !dk) bad += wt;
+    const h = d2 / (2 * sg2), en = dk ? .3 : CAP * (1 - Math.exp(-h / CAP)); e2 += wt * en; w2 += wt; if(h > 4.5 && !dk) bad += wt;
     if(!only && !dk && face > .1) add(mx, my, nx, ny, r, wt / (1 + d2 / (soft * soft * sg2)) ** 2 / sg2);
   }
   const lf = Math.log(f / f0), tilt = Math.acos(Math.min(1, Math.abs(c[2]))) * 57.3;
@@ -303,7 +303,7 @@ function match(lib, seg, opt){
     full.sort((a, b) => a.E - b.E); } }
   const top = new Map(); full.forEach(r => { if(!top.has(r.T.cls)) top.set(r.T.cls, r); }); const L = [...top.values()]; if(!L.length) return {cands:[], sure:false, why:"unlike"};
   const b = L[0], gap = L[1] ? L[1].E - b.E : 99, cands = L.slice(0, 8).map(r => ({cls:r.T.cls, E:r.E - b.E, q:r.q, bad:r.bad, tilt:r.tilt, z:r.z, back:!r.T.mirror, rings:r.T.rings.map(R => R.map(p => { const v = project(r.X, p[0], p[1]); return [v[0] + seg.w / 2, v[1] + seg.h / 2]; }))}));
-  const like = b.q < SURE.q * 1.9 && b.bad < .3, sure = b.q < SURE.q && gap > SURE.gap && seg.px >= SURE.px && b.bad < .12;
+  const like = b.q < SURE.q * 1.9 && b.bad < .3, sure = (b.q < SURE.q && gap > SURE.gap || b.q < SURE.far.q && gap > SURE.far.gap) && seg.px >= SURE.px && b.bad < .12;
   return {cands, sure, gap, q:b.q, bad:b.bad, px:seg.px, sep:seg.sep, box:seg.box, why:sure ? "" : like ? "alike" : "unlike"};
 }
 const find = (lib, img, opt) => match(lib, segment(img), opt);
