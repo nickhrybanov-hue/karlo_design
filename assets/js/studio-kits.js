@@ -526,7 +526,7 @@ function twoWheel(o, sp){
   /* the stand pivot keeps clear of the crank: it slides back along the chain stay */
   if(P) Bs.forEach(B => { const need = rr0(AW) + rr0(LW) + WALL + .5, d = Math.hypot(P[0] - B[0], P[1] - B[1]);
     if(d < need){ const q = Math.hypot(R[0] - B[0], R[1] - B[1]) || 1; P = [B[0] + (R[0] - B[0]) / q * need, B[1] + (R[1] - B[1]) / q * need]; } });
-  const h5 = S(5.2);
+  const h5 = S(5.2), sh5 = Math.min(S(1.5), 1.5);      /* a spacer's tab and its shoulders above and below */
   /* a spacer never sits on the crank: it moves up along the seat tube */
   const spacers = (sp.spacers || []).map(k => typeof k === "string" ? SP([sp.pts[k]])[0] : SP([k])[0]).map(p => {
     const B = Bs.find(b => Math.hypot(b[0] - p[0], b[1] - p[1]) < rbossR(AW) + Math.hypot(t, h5) / 2);
@@ -555,14 +555,14 @@ function twoWheel(o, sp){
   spacers.forEach(([x, y], i) => {
     const h = h5;
     holes.push(rect(x - t / 2, y - h / 2, t, h));
-    parts.push({name:"SP" + i, outer:[[-z1, y - h / 2 - S(1.5)], [z1, y - h / 2 - S(1.5)], [z1, y - h / 2], [z2, y - h / 2], [z2, y + h / 2], [z1, y + h / 2], [z1, y + h / 2 + S(1.5)], [-z1, y + h / 2 + S(1.5)], [-z1, y + h / 2], [-z2, y + h / 2], [-z2, y - h / 2], [-z1, y - h / 2]],
+    parts.push({name:"SP" + i, outer:[[-z1, y - h / 2 - sh5], [z1, y - h / 2 - sh5], [z1, y - h / 2], [z2, y - h / 2], [z2, y + h / 2], [z1, y + h / 2], [z1, y + h / 2 + sh5], [-z1, y + h / 2 + sh5], [-z1, y + h / 2], [-z2, y + h / 2], [-z2, y - h / 2], [-z1, y - h / 2]],
       holes:[], t, pos:[x - t / 2, 0, 0], rot:V, mat:"wood2"});
   });
   /* «корпус» (owner: «добавить корпуса велосипеду»): a FRAME BAG — a panel in the middle between the two frames filling the
      main triangle; both spacers pass through rectangular holes in it (drawn FIT_PRESS smaller: a press fit), so it is held
      at two points, no glue; it keeps clear of what turns in the gap (crank axle, stand pivot, rear wheel, steering strip) */
   if(sp.bag && spacers.length >= 2 && window.polygonClipping){
-    const PC = window.polygonClipping, cl = p => [[...p, p[0]]], FP = M.FIT_PRESS, h = h5, hy = h / 2 + S(1.5);
+    const PC = window.polygonClipping, cl = p => [[...p, p[0]]], FP = M.FIT_PRESS, h = h5, hy = h / 2 + sh5;
     /* the main triangle = the biggest window clear of the rear wheel; a step-through frame has none: the bag then spans
        the seat tube and the down tube (the hull of the spacers and the seat-tube top) */
     const nearW = q => q.some(([x, y]) => Math.hypot(x - R[0], y - R[1]) < r + 2);
@@ -591,9 +591,13 @@ function twoWheel(o, sp){
   parts.push(FRp, FLp);
   ctx.frame = frame;
   ctx.frameHole = h => { FRp.holes.push(h); FLp.holes.push(mx(h, Lm)); };
+  /* a strip across both frames (w × t at x, y): its hole, and WALL of wood round it — where the frame is too thin there it gets a round boss */
+  let wins = openings.slice();                         /* the frame's windows stand first in its list of holes */
+  ctx.pinHole = (x, y, w) => { const n = wins.length, g = grow(FRp.outer, [[x, y, half(w) + WALL]], wins); wins = g.holes; FRp.outer = g.outer; FRp.holes = [...wins, ...FRp.holes.slice(n)];
+    FLp.outer = mx(FRp.outer, Lm); FLp.holes = FRp.holes.map(h => mx(h, Lm)); ctx.frame = FRp.outer; ctx.frameHole(sqH(x, y, w)); };
   /* x of a strip hole (w × t at y), slid along a little so it keeps WALL from the frame's other holes */
   ctx.slide = (x, y, w) => { const bbx = h => { const xs = h.map(q => q[0]), ys = h.map(q => q[1]); return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]; };
-    const ok = x => FRp.holes.every(h => { const [a, b, c, d] = bbx(h), gx = Math.max(a - x - w / 2, x - w / 2 - c, 0), gy = Math.max(b - y - t / 2, y - t / 2 - d, 0); return Math.hypot(gx, gy) >= WALL; });
+    const ok = x => FRp.holes.slice(wins.length).every(h => { const [a, b, c, d] = bbx(h), gx = Math.max(a - x - w / 2, x - w / 2 - c, 0), gy = Math.max(b - y - t / 2, y - t / 2 - d, 0); return Math.hypot(gx, gy) >= WALL; });
     return x + ([0, .5, -.5, 1, -1, 1.5, -1.5, 2, -2, 3, -3, 4, -4].find(k => ok(x + k)) || 0); };
 
   /* ---- wheels: a rectangular hole on the axle strip ---- */
@@ -773,10 +777,10 @@ function twoWheel(o, sp){
       let p1 = [p0[0] + S(post[0]), a[1] - S(post[1])], pin = null;
       for(let ext = 0; ext <= 40 && !pin; ext += 2){ const d = [p1[0] - p0[0], p1[1] - p0[1]], L0 = Math.hypot(...d) || 1, q1 = [p1[0] + d[0] / L0 * ext, p1[1] + d[1] / L0 * ext], L = L0 + ext;
         const k = 1 - (WALL + t / 2 + .5) / L, q = [p0[0] + (q1[0] - p0[0]) * k, p0[1] + (q1[1] - p0[1]) * k]; if(okIn(q)){ pin = q; p1 = q1; } }
-      pin = pin || [p0[0] + (p1[0] - p0[0]) * .7, p0[1] + (p1[1] - p0[1]) * .7];
+      if(!pin){ const d = [p1[0] - p0[0], p1[1] - p0[1]], L = Math.hypot(...d) || 1, e = WALL + t / 2 + .5; pin = [p0[0] + d[0] * .7, p0[1] + d[1] * .7]; if(L * .3 < e) p1 = [pin[0] + d[0] / L * e, pin[1] + d[1] / L * e]; }
       const px = ctx.slide ? ctx.slide(pin[0], pin[1], LW) : pin[0];
       ctx.post = {p0, p1, pw, pin:[px, pin[1]]};
-      parts.push(shaftZ("PP" + i, px, pin[1], -(z2 + 1.5), z2 + 1.5, LW)); ctx.frameHole(sqH(px, pin[1], LW)); }
+      parts.push(shaftZ("PP" + i, px, pin[1], -(z2 + 1.5), z2 + 1.5, LW)); ctx.pinHole(px, pin[1], LW); }
     /* the seat: its side profile and the post are ONE plate (no glue joint between them); the seat top lies on it, held by a tab
        of the profile through a closed slot (with a cushion: through the seat and the cushion — the tab also aligns them) */
     const TB = 4, sY = a[1] + S(6.4);
@@ -848,7 +852,7 @@ function twoWheel(o, sp){
     if(BGp){ const cuts = cutBy(BGp, /^(SP\d|FR|FL)$/);
       if(cuts.length){ const ring = p => [...p, p[0]]; let g = PC.difference([ring(BGp.outer), ...BGp.holes.map(ring)], ...cuts);
         const pcs = g.map(pg => pg.map(ring => ring.slice(0, -1))), sp0 = spacers;
-        const holds = pg => sp0.every(([x, y]) => inside([x, y - h5 / 2 - S(1.5) - 1], pg[0]) && inside([x, y + h5 / 2 + S(1.5) + 1], pg[0]));
+        const holds = pg => sp0.every(([x, y]) => inside([x, y - h5 / 2 - sh5 - 1], pg[0]) && inside([x, y + h5 / 2 + sh5 + 1], pg[0]));
         const best = pcs.filter(holds).sort((a, b) => area(b[0]) - area(a[0]))[0];
         if(best){ BGp.outer = best[0]; BGp.holes = best.slice(1).filter(q => area(q) > 1); } else parts.splice(parts.indexOf(BGp), 1); } }
     const FBp = parts.find(q => q.name === "FB");
@@ -904,7 +908,7 @@ const motoExtra = (eng, ex) => c => {
       /* a washer on the strip fills the gap between the frame and the exhaust: nothing hangs in the air */
       parts.push({name:"EXW", outer:circle(0, 0, bossR(AW), 24), holes:[sqH(0, 0, AW)], t, pos:[R[0], R[1], z2], mat:"wood2", move:"spinR"}); } }
   parts.push(shaftZ("FP", xp, yp, -zp, zp, LW));
-  c.frameHole(sqH(xp, yp, LW)); e.hole(sqH(xp, yp, LW));
+  c.pinHole(xp, yp, LW); e.hole(sqH(xp, yp, LW));
 };
 const WALLY = t => 4 + t / 2 + .5;   /* a strip's hole this far from a plate's edge keeps 4 mm of wood */
 const MOTOS = {
@@ -986,7 +990,7 @@ const MOTOS = {
       moves.spinS = {origin:[S(96), wr, 0], axis:"z", spin:true};
       /* the wheel's axle strip turns in round holes of both boat sides; the struts pass the right frame, the engine cover and the boat's inner side */
       parts.push(c.shaftZ("AXS", ...W, zc - S(18), zc + S(18) + 1 + t + 1, c.AW, "spinS"));
-      st.forEach((p, i) => { parts.push(c.shaftZ("SR" + i, ...p, z1, zc - S(18) + t, c.LW)); c.frameHole(c.sqH(...p, c.LW)); c.engines[0].holeR(c.sqH(...p, c.LW)); }); }}
+      st.forEach((p, i) => { parts.push(c.shaftZ("SR" + i, ...p, z1, zc - S(18) + t, c.LW)); c.pinHole(...p, c.LW); c.engines[0].holeR(c.sqH(...p, c.LW)); }); }}
 };
 /* side cases of a touring / police bike: two open boxes beside the rear frame, held without glue by one strip that goes across
    the whole bike — through rectangular holes of both frames and of both cases' inner sides (like the footpegs) */
@@ -1008,7 +1012,7 @@ function saddleBags(c){
     if(p.name === (sg > 0 ? "XL" : "XR")) p.holes.push(p.name === "XL" ? mx(c.sqH(xs, y, c.LW), S(16) + S(46)) : c.sqH(xs, y, c.LW));
     parts.push(Object.assign(p, {name:p.name + (sg > 0 ? "r" : "l")}));
   }));
-  parts.push(c.shaftZ("BGS", xs, y, -zs, zs, c.LW)); c.frameHole(c.sqH(xs, y, c.LW));
+  parts.push(c.shaftZ("BGS", xs, y, -zs, zs, c.LW)); c.pinHole(xs, y, c.LW);
 }
 function SP2(c, pts){ return pts.map(([x, y]) => [c.S(x), c.S(y)]); }
 
@@ -1030,7 +1034,7 @@ const BIKES = {
     pts:{BB:[86, 28], S:[76, 92], A:[78, 84]}, tubes:[["R", "BB", 3.6], ["R", "A", 3.2], ["BB", "A", 4.4], ["A", "H1", 4.2], ["BB", "H2", 4.8], ["H1", "H2", 5.6]],
     joints:[["BB", 7], ["A", 4.5]], spacers:[[86, 28], [120, 56]], seats:[[64, 96, 22, 5, [0, 12]]], pedals:[[86, 28]], ring:11,
     frameMarks:c => [{k:"text", text:c.o.text || "KARLO", x:c.S(118), y:c.S(80), size:c.S(3.6)}]},
-  balance:{r:30, xr:34, xf:164, rake:18, fl:40, hl:12, bar:"flat", barW:22, cast:4, stand:[86, 26],
+  balance:{r:30, xr:34, xf:164, rake:18, fl:40, hl:12, bar:"flat", barW:22, cast:4, stand:[82, 33],
     pts:{S:[70, 74], L:[96, 36]}, tubes:[["R", "S", 6], ["S", "H1", 6.4], ["R", "L", 6], ["L", "H2", 6.4], ["H1", "H2", 6.4]],
     joints:[["S", 6]], spacers:[[96, 46], [92, 75.5]], seats:[[56, 78, 28, 8]],
     frameMarks:c => [{k:"text", text:c.o.text || "KARLO", x:c.S(104), y:c.S(62), size:c.S(5)}]},
