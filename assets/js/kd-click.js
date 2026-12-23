@@ -12,13 +12,14 @@
                └─┴─┘ H wide
    KDClick.add(model, {bite}) → the same kit with clicks where there is room; model.click = {n, tabs, no}. Runs after KDTight.tighten, only for the
      files of the laser, so it follows the plywood typed in «Заказы»: the tooth stands LAG behind a plate of exactly that thickness.
-   KDClick.KINDS = the builders that have it. Owner: first the house, checked by a real cut; then the others.
+   Owner, Dec 23: «перестраивай все наши конструкции… в дальнейшем мы используем» — every builder of flat parts has it, a new one gets it by itself.
+     NOT = {kind:1} switches a builder off; CLEAN = {kind:1} keeps the springs out of upright plates (the walls of the house).
    KDClick.sample(ply) → the trial: the wall tab of the house and its slot, three strengths, the finger along and across the grain.
-   KDClick.mode() / mode("off" | "soft" | "mid" | "hard") = the master's choice on this device; "off" until a trial has been cut. KDClick.use(kind, model) adds by it.
+   KDClick.mode() / mode("off" | "soft" | "mid" | "hard") = the master's choice on this device; "mid" when nothing was chosen. KDClick.use(kind, model) adds by it.
    Bend of the finger: ε = 1.5·h·y/L² (engineering/joints.mjs, snapStrain), y = bite. */
 (function(root){
 "use strict";
-const KERF = .15, H = 1.9, SLIT = .5, FREE = 11, LAG = .1, WOOD = 2.2, BITE = .3, KINDS = {house:1}, BITES = {soft:.2, mid:.3, hard:.4}, KEY = "kd_click";
+const KERF = .15, H = 1.9, SLIT = .5, FREE = 11, LAG = .1, WOOD = 2.2, BITE = .3, NOT = {}, CLEAN = {house:1}, BITES = {soft:.2, mid:.3, hard:.4}, KEY = "kd_click";
 let OUT = 1.6;   /* 1.2 where the longer tabs would cost one more sheet */
 const PC = () => root.polygonClipping, area = R => { let s = 0; for(let i = 0, j = R.length - 1; i < R.length; j = i++) s += R[j][0] * R[i][1] - R[i][0] * R[j][1]; return s / 2; };
 const inPoly = (P, x, y) => { let c = false; for(let i = 0, j = P.length - 1; i < P.length; j = i++){ const [a, b] = P[i], [d, e] = P[j]; if((b > y) !== (e > y) && x < (d - a) * (y - b) / (e - b) + a) c = !c; } return c; };
@@ -30,21 +31,21 @@ const app = (M, v) => [0, 1, 2].map(i => M[i][0] * v[0] + M[i][1] * v[1] + M[i][
 
 /* every tab that ends flush in a closed slot of another plate, seen from both parts.
    A: p = middle of its end, u = along the end, n = the way in. B: c = middle of the slot, along = the same u, side = across the slot */
-function tabs(m){
+function tabs(m, clean){
   const r = root.KDTight.check(m), list = [], seen = new Set(), no = {}, skip = k => { no[k] = (no[k] || 0) + 1; }, mat = root.KDFit.partMat;
   const all = m.parts.flatMap(p => { const R = mat(p); return p.outer.map(q => app(R, [q[0], q[1], 0]).map((v, i) => v + (p.pos || [0, 0, 0])[i])); }), low = Math.min(...all.map(q => q[1]));
   const mid = [0, 1, 2].map(i => (Math.min(...all.map(q => q[i])) + Math.max(...all.map(q => q[i]))) / 2);
   r.joints.forEach(j => {
     const {A, B} = j, t = B.t || 3, [px, py] = j.at, u = j.along, RA = mat(A), RB = mat(B);
     if(!(B.holes || []).some(h => inPoly(h, ...j.spot))) return skip("lap");
-    if(Math.abs(RB[1][2]) < .3) return skip("face");   /* no springs in upright plates: walls stay clean, the tight fit holds there */
+    const face = Math.abs(RB[1][2]) < .3; if(face && clean) return skip("face");   /* a house: no springs in its walls, the tight fit holds there */
     const O = {outer:A.outer}; let n = [-u[1], u[0]], e = run(O, px, py, ...n, 40), f = run(O, px, py, -n[0], -n[1], 40);   /* the outline only: a hole beside the tab is not its end */ if(e > f){ [e, f] = [f, e]; n = [-n[0], -n[1]]; }
     if(Math.abs(e - t / 2) > .35) return skip(e > 3 ? "through" : "short");
     const id = m.parts.indexOf(A) + ":" + Math.round(px * 2) + "," + Math.round(py * 2); if(seen.has(id)) return; seen.add(id);
     const w = app(RA, [u[0], u[1], 0]), along = app1(RB, w).slice(0, 2), side = [-along[1], along[0]], c0 = app1(RB, mid.map((v, i) => v - (B.pos || [0, 0, 0])[i]));
     const down = app(RA, [n[0], n[1], 0])[1] < -.99 && (B.pos || [0, 0, 0])[1] - low < t + .1 && Math.min(...B.outer.map(q => app(RB, [q[0], q[1], 0])[1] + (B.pos || [0, 0, 0])[1])) - low < t + .1;
     const cen = j.hit[1] || j.hit[0], k = (cen[1] + cen[2]) / 2, slot = cen[2] - cen[1], c = [j.spot[0] + j.nA[0] * k, j.spot[1] + j.nA[1] * k];
-    list.push({A, B, p:[px + n[0] * t / 2, py + n[1] * t / 2], u, n, w:j.len, t, room:j.room, along, side, c, slot, inward:Math.sign((c0[0] - c[0]) * side[0] + (c0[1] - c[1]) * side[1]) || 1, down});
+    list.push({A, B, p:[px + n[0] * t / 2, py + n[1] * t / 2], u, n, w:j.len, t, room:j.room, along, side, c, slot, face, ai:m.parts.indexOf(A), bi:m.parts.indexOf(B), inward:Math.sign((c0[0] - c[0]) * side[0] + (c0[1] - c[1]) * side[1]) || 1, down});
   });
   return {list, no, n:r.n};
 }
@@ -54,13 +55,22 @@ function tip(T, s, bite){
   /* x = from the tooth's side into the tab, y = out of the plate */
   return (s ? [[0, -.4], [0, LAG], [-k, LAG + k * .8], [-k, LAG + k * .8 + .2], [.35, OUT], [w - .45, OUT], [w, OUT - .7], [w, -.4]] : [[0, -.4], [0, OUT - .7], [.45, OUT], [w - .45, OUT], [w, OUT - .7], [w, -.4]]).map(at);
 }
-const play = T => Math.max(0, Math.min(.35, T.room - T.w + 2 * KERF));   /* the tab may lean away from the finger by this much */
+const play = T => Math.max(0, Math.min(.6, T.room - T.w + 2 * KERF));   /* the tab may lean away from the finger by this much */
 /* the finger at the end s of the slot, lying to the side d of it → {cut:[polygons], box} in B's own mm, or null when the plate has no wood there */
 function finger(T, B, s, d){
-  const {along:a, side:b, c, room, slot} = T, at = ([x, y]) => [c[0] + s * a[0] * (room / 2 + x) + d * b[0] * y, c[1] + s * a[1] * (room / 2 + x) + d * b[1] * y];
+  /* a tab longer than its slot (a hard press fit): the finger steps back by that much, or it would stay bent for ever */
+  const back = Math.max(0, T.w - T.room - 2 * KERF), e0 = back > .001 ? Math.min(.3, back + .01) : 0;
+  const {along:a, side:b, c, slot} = T, room = T.room + 2 * e0, at = ([x, y]) => [c[0] + s * a[0] * (room / 2 + x) + d * b[0] * y, c[1] + s * a[1] * (room / 2 + x) + d * b[1] * y];
   const y1 = slot / 2 + FREE, y0 = -slot / 2, x1 = H + SLIT;
   const cut = [[[-SLIT, slot / 2 - .02], [0, slot / 2 - .02], [0, y1], [-SLIT, y1]], [[H, y0 - SLIT], [x1, y0 - SLIT], [x1, y1], [H, y1]], [[-SLIT, y0 - SLIT], [H + .02, y0 - SLIT], [H + .02, y0], [-SLIT, y0]]];
-  const whole = (X0, Y0, X1, Y1) => { for(let i = 0; i <= 12; i++) for(let k = 0; k <= 30; k++) if(!wood(B, ...at([X0 + (X1 - X0) * i / 12, Y0 + (Y1 - Y0) * k / 30]))) return false; return true; };
+  if(e0) cut.push([[-e0 - .1, y0], [0, y0], [0, slot / 2 + .02], [-e0 - .1, slot / 2 + .02]]);
+  /* a box in the finger's own frame is whole wood = its corner is in the wood and no edge of the plate runs through it */
+  const inv = q => { const x = q[0] - c[0], y = q[1] - c[1]; return [s * (x * a[0] + y * a[1]) - room / 2, d * (x * b[0] + y * b[1])]; };
+  const free = (R, X0, Y0, X1, Y1) => { let p = inv(R[R.length - 1]); for(const v of R){ const q = inv(v); let t0 = 0, t1 = 1, hit = true;
+      if(!(Math.max(p[0], q[0]) <= X0 || Math.min(p[0], q[0]) >= X1 || Math.max(p[1], q[1]) <= Y0 || Math.min(p[1], q[1]) >= Y1)){
+        for(const [o, e, l, h] of [[p[0], q[0] - p[0], X0, X1], [p[1], q[1] - p[1], Y0, Y1]]){ if(Math.abs(e) < 1e-9){ if(o <= l || o >= h) hit = false; continue; } const u = (l - o) / e, v2 = (h - o) / e; t0 = Math.max(t0, Math.min(u, v2)); t1 = Math.min(t1, Math.max(u, v2)); }
+        if(hit && t1 - t0 > 1e-6) return false; } p = q; } return true; };
+  const whole = (X0, Y0, X1, Y1) => free(B.outer, X0, Y0, X1, Y1) && B.holes.every(h => free(h, X0, Y0, X1, Y1)) && wood(B, ...at([(X0 + X1) / 2, (Y0 + Y1) / 2]));
   if(!whole(.15, y0 - SLIT - WOOD, x1 + WOOD, y1 + WOOD) || !whole(-SLIT - WOOD, slot / 2 + .15, .15, y1 + WOOD)) return null;
   const zone = [[-SLIT - .4, y0 - SLIT - .4], [x1 + .4, y0 - SLIT - .4], [x1 + .4, y1 + .4], [-SLIT - .4, y1 + .4]].map(at);
   if((B.marks || []).some(k => !lines(k) && touches(k, zone))) return null;
@@ -84,38 +94,52 @@ function cutSlot(B, T, F){
 }
 function setTip(A, T, s, bite){ const g = PC().union(ring(A.outer), ring(tip(T, s, bite))); if(g.length !== 1 || g[0].length !== 1) return false; A.outer = orient(open(g[0][0]), area(A.outer)); return true; }
 
-function build(model, bite, busy){
-  const m = Object.assign({}, model, {parts:model.parts.map(p => Object.assign({}, p))}), {list, no, n} = tabs(m), L = list.map((T, i) => Object.assign(T, {i})), done = [];
-  L.forEach(T => {
-    if(busy.has(T.i)){ no.busy = (no.busy || 0) + 1; return; }
-    if(T.w < 5){ no.narrow = (no.narrow || 0) + 1; return; }
+/* upright plates (the sides of a car, a tank, a stand): UP clicks on a plate, far from each other, one for a part; the other tabs just sit tight */
+const UP = 4, key2 = T => T.ai + ">" + T.bi;
+function build(model, bite, busy, pre){
+  const m = Object.assign({}, model, {parts:model.parts.map(p => Object.assign({}, p))}), {list, no:no0, n} = pre || tabs(model), no = Object.assign({}, no0), done = [];
+  const L = list.map((T, i) => Object.assign({}, T, {i, A:m.parts[T.ai], B:m.parts[T.bi], click:null}));
+  const tryT = T => {
+    if(busy.has(T.i)){ no.busy = (no.busy || 0) + 1; return false; }
+    if(T.w < 5){ no.narrow = (no.narrow || 0) + 1; return false; }
+    if(T.room - T.w + 2 * KERF > .62){ no.loose = (no.loose || 0) + 1; return false; }   /* a long slot: the tab would slide away from the tooth */
     for(const d of [T.inward, -T.inward]) for(const s of [1, -1]){ const F = finger(T, T.B, s, d); if(!F) continue; const o = T.A.outer, h = T.B.holes;
-      if(setTip(T.A, T, s, bite) && cutSlot(T.B, T, F)){ clean(T.B, F.zone); T.click = {s, d}; done.push(T); return; } T.A.outer = o; T.B.holes = h; }
-    no.room = (no.room || 0) + 1;
-  });
+      if(setTip(T.A, T, s, bite) && cutSlot(T.B, T, F)){ clean(T.B, F.zone); T.click = {s, d}; done.push(T); return true; } T.A.outer = o; T.B.holes = h; }
+    no.room = (no.room || 0) + 1; return false;
+  };
+  L.filter(T => !T.face).forEach(tryT);
+  const by = new Map(); L.filter(T => T.face).forEach(T => { if(!by.has(T.bi)) by.set(T.bi, []); by.get(T.bi).push(T); });
+  by.forEach(all => { let left = all.slice(); const got = [];
+    while(left.length && got.length < UP){ const far = T => got.length ? Math.min(...got.map(g => Math.hypot(g.c[0] - T.c[0], g.c[1] - T.c[1]))) : -T.c[0] - T.c[1]; const T = left.reduce((a, b) => far(b) > far(a) + 1e-6 ? b : a); left = left.filter(x => x !== T);
+      if(tryT(T)){ got.push(T); left = left.filter(x => key2(x) !== key2(T)); } }
+    no.side = (no.side || 0) + left.length; });
   /* the lowest plate now stands on the tips of its tabs: all of them get the same height, the piece does not rock */
   const feet = done.some(T => T.down) ? L.filter(T => T.down && !T.click) : []; feet.forEach(T => setTip(T.A, T, 0, 0));
-  m.click = {n:done.length, tabs:L.length, joints:n, feet:feet.length, no, bite, list:done.map(T => ({i:T.i, a:T.A.name, b:T.B.name, s:T.click.s, d:T.click.d})), flat:L.filter(T => T.down && !T.click).map(T => T.A.name)}; return {m, L, done};
+  m.click = {n:done.length, tabs:L.length, joints:n, feet:feet.length, no, bite, list:done.map(T => ({i:T.i, ai:T.ai, bi:T.bi, a:T.A.name, b:T.B.name, s:T.click.s, d:T.click.d})), flat:L.filter(T => T.down && !T.click).map(T => T.A.name)}; return {m, L, done, feet};
 }
 function add(model, o){
-  const n = m => root.KDSheet ? root.KDSheet.count(m) : 0, was = n(model); let r = add1(model, o); if(n(r) <= was) return r;
-  try{ OUT = 1.2; r = add1(model, o); if(n(r) > was) r = add1(model, o, true); }finally{ OUT = 1.6; }   /* still one sheet more: the walls stay as they were, the roof clicks */
-  return n(r) > was ? model : r;
-}
-function add1(model, o, up){
   const bite = (o && +o.bite) || BITE; if(!root.KDTight || !root.KDFit || !PC()) return model;
   try{
-    const poses = root.KDFit.phases(model, 3), key = c => [c.a, c.b].sort().join("|"), hits = x => { const s = new Set(); poses.forEach(ps => root.KDFit.check(x, {poses:ps, step:.9}).clashes.forEach(c => s.add(key(c)))); return s; };
-    const was = hits(model), busy = new Set(up ? tabs(model).list.flatMap((T, i) => T.down ? [i] : []) : []); let r;
-    for(let k = 0; k < 4; k++){   /* a tip that runs into another part (a neighbour behind the plate, something that turns) stays as it was */
-      r = build(model, bite, busy); const names = new Set([...hits(r.m)].filter(q => !was.has(q)).flatMap(q => q.split("|"))); let more = 0;
-      r.done.forEach(T => { if(names.has(T.A.name)){ busy.add(T.i); more++; } }); if(!more){ r.m.click.clash = names.size; break; }
-    }
-    return r.m;
+    const n = m => root.KDSheet ? root.KDSheet.count(m) : 0, was = n(model), pre = tabs(model, o && o.clean); let r = add1(model, bite, pre); if(n(r) <= was) return r;
+    /* one more sheet of plywood for a click? no: shorter tips, then none on the big parts, then none through the floor */
+    const big = pre.list.flatMap((T, i) => Math.max(...[0, 1].map(k => Math.max(...T.A.outer.map(q => q[k])) - Math.min(...T.A.outer.map(q => q[k])))) > 90 ? [i] : []), floor = pre.list.flatMap((T, i) => T.down ? [i] : []);
+    try{ OUT = 1.2; for(const skip of [[], floor, big, big.concat(floor)]){ r = add1(model, bite, pre, skip); if(n(r) <= was) return r; } }finally{ OUT = 1.6; }
+    return Object.assign({}, model, {click:{n:0, tabs:pre.list.length, sheet:1}});
   }catch(e){ return Object.assign({}, model, {click:{n:0, err:String(e && e.message || e).slice(0, 80)}}); }
 }
-function mode(v){ try{ if(v !== undefined) localStorage.setItem(KEY, v); return localStorage.getItem(KEY) || "off"; }catch(e){ return "off"; } }
-function use(kind, model){ const b = KINDS[kind] && BITES[mode()]; return b && model ? add(model, {bite:b}) : model; }
+function add1(model, bite, pre, skip){
+  const poses = root.KDFit.phases(model, 6), busy = new Set(skip || []); let r;
+  for(let k = 0; k < 6; k++){   /* a tip that runs into another part (a neighbour behind the plate, something that turns) stays as it was */
+    r = build(model, bite, busy, pre); const own = new Map(), tips = r.done.concat(r.feet).map(T => { const q = Object.assign({}, T.A, {name:"tip" + T.i, holes:[], outer:tip(T, T.click ? T.click.s : 0, bite).slice(1, -1)}); own.set(q, T); return q; });
+    const m = Object.assign({}, r.m, {parts:r.m.parts.concat(tips)}), only = new Set(tips), hit = new Set(), names = new Map(tips.map(q => [q.name, own.get(q)]));
+    poses.forEach(ps => root.KDFit.check(m, {poses:ps, step:.45, only}).clashes.forEach(c => { const T = names.get(c.a); if(c.b !== T.A.name) hit.add(T); }));
+    r.m.click.clash = hit.size; if(!hit.size) break; hit.forEach(T => busy.add(T.i));
+    if([...hit].some(T => !T.click)) pre.list.forEach((T, i) => { if(T.down) busy.add(i); });   /* a foot has no room: then nothing stands on longer tabs */
+  }
+  return r.m;
+}
+function mode(v){ try{ if(v !== undefined) localStorage.setItem(KEY, v); return localStorage.getItem(KEY) || "mid"; }catch(e){ return "mid"; } }
+function use(kind, model){ const b = !NOT[kind] && BITES[mode()]; return b && model ? add(model, {bite:b, clean:CLEAN[kind]}) : model; }
 /* the trial: plate with six slots (row of three along the sheet, row of three across it) and three wall pieces 1, 2, 3 = soft, middle, strong */
 function sample(ply){
   const t = +ply || 3, w = 14.4, room = 14.2, slot = t - .2, bites = Object.values(BITES), W = 90, D = 62, P = {name:"PLATE", t, outer:[[0, 0], [W, 0], [W, D], [0, D]], holes:[], marks:[{k:"text", x:W - 9, y:4, size:4, text:String(t).replace(".", ",")}], pos:[0, 0, 0]}, parts = [P];
@@ -130,5 +154,5 @@ function sample(ply){
   });
   return {parts, size:{w:W, h:D, d:t}};
 }
-root.KDClick = {sample, mode, use, BITES, add, build, tabs, tip, finger, play, KINDS, KERF, H, SLIT, FREE, LAG, BITE};
+root.KDClick = {sample, mode, use, BITES, add, build, tabs, tip, finger, play, NOT, CLEAN, KERF, H, SLIT, FREE, LAG, BITE};
 })(typeof window !== "undefined" ? window : globalThis);

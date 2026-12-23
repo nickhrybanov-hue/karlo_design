@@ -1,22 +1,22 @@
-/* The clicks (assets/js/kd-click.js) tried on the computer: node tests/kits/click.cjs [kind] [port]
+/* The clicks (assets/js/kd-click.js) tried on the computer: node tests/kits/click.cjs [kind,kind | all] [port]
    Every tab with a tooth is pushed into its slot in 0.05 mm steps, measured on the FINAL outlines with the kerf of the laser taken off
    (0.075 mm per side), at several thicknesses and sizes. Wanted: the finger bends 0.2–0.45 mm on the way in, the slit has room for that,
    the bend stays under 0.6 %, when the wall stands on the plate the finger is free again (the click) and the tooth holds ≥ 0.2 mm. */
 const {chromium} = require("playwright"), fs = require("fs"), path = require("path"), http = require("http"), ROOT = path.join(__dirname, "../..");
-const kind = process.argv[2] || "house", port = +process.argv[3] || 8790;
+const want = process.argv[2] || "all", port = +process.argv[3] || 8790;
 const LIBS = [...fs.readFileSync(ROOT + "/assets/js/kd-orders.js", "utf8").match(/const LIBS = \[([\s\S]*?)\];/)[1].matchAll(/"([^"?]+)/g)].map(m => m[1]).filter(f => f.endsWith(".js"));
 if(!LIBS.includes("kd-click.js")) LIBS.push("kd-click.js");
 const srv = http.createServer((q, r) => { const u = q.url.split("?")[0]; if(u === "/m.html"){ r.writeHead(200, {"content-type":"text/html"}); return r.end("<meta charset=utf-8>" + LIBS.map(f => `<script src="/assets/js/${f}"></script>`).join("")); }
   const f = path.join(ROOT, u); if(!fs.existsSync(f)){ r.writeHead(404); return r.end(); } r.writeHead(200, {"content-type":"application/javascript; charset=utf-8"}); fs.createReadStream(f).pipe(r); });
-const test = ([kind, style, L, ply]) => {
-  const K2 = .075, P = Object.assign(STM.defaults(kind), {ply}); if(style) P.style = style; if(L) P.L = L;
-  const src = KDTight.tighten(STM.build(kind, P)), bite = KDClick.BITE, m = KDClick.KINDS[kind] ? KDClick.add(src, {}) : src, out = {n:0, bad:[], bend:[9, 0], hold:[9, 0], strain:0, force:[99, 0], c:m.click};
+const test = ([kind, style, L, ply, F1, F2]) => {
+  const K2 = .075, P = Object.assign(STM.defaults(kind), {ply}); if(style) P[F1] = style; if(L) P[F2] = L;
+  const src = KDTight.tighten(STM.build(kind, P)), bite = KDClick.BITE, t0 = performance.now(), m = KDClick.add(src, {clean:KDClick.CLEAN[kind]}), ms = performance.now() - t0, out = {n:0, bad:[], bend:[9, 0], hold:[9, 0], strain:0, force:[99, 0], c:m.click, ms};
   const cross = (p, o, d) => { const x = []; [p.outer].concat(p.holes || []).forEach(R => R.forEach((b, i) => { const a = R[(i || R.length) - 1], ex = b[0] - a[0], ey = b[1] - a[1], det = ex * d[1] - ey * d[0]; if(Math.abs(det) < 1e-9) return; const ax = a[0] - o[0], ay = a[1] - o[1], u = (d[0] * ay - d[1] * ax) / det; if(u >= 0 && u < 1) x.push((ex * ay - ey * ax) / det); })); return x.sort((a, b) => a - b); };
   const near = x => { let l = -99, r = 99; x.forEach(v => { if(v <= 0) l = Math.max(l, v); else r = Math.min(r, v); }); return [l, r]; };
-  const base = KDClick.tabs(src).list, idx = p => src.parts.indexOf(p);
+  const base = KDClick.tabs(src, KDClick.CLEAN[kind]).list;
   m.click = m.click || {n:0};
   (m.click.list || []).forEach(q => {
-    const T = base[q.i], A = m.parts[m.parts.findIndex(p => p.name === T.A.name)], B = m.parts[m.parts.findIndex(p => p.name === T.B.name)], s = q.s, d = q.d, t = T.t, name = `${style} ${L || ""} ${ply} ${A.name}→${B.name}`;
+    const T = base[q.i], A = m.parts[q.ai], B = m.parts[q.bi], s = q.s, d = q.d, t = T.t, name = `${kind} ${style} ${L || ""} ${ply} ${A.name}→${B.name}`;
     /* half width of the tab on both sides at the depth y (0 = the end of the old tab = the far face of the plate) */
     const wid = y => { const o = [T.p[0] + T.n[0] * y, T.p[1] + T.n[1] * y], [l, r] = near(cross(A, o, [T.u[0] * s, T.u[1] * s])); return [r === 99 || l === -99 ? -99 : r - K2, -l - K2]; };
     const [sl, sr] = near(cross(B, T.c, [T.along[0] * s, T.along[1] * s])), F = sr + K2, O = -sl + K2;      /* finger side, other side */
@@ -34,10 +34,11 @@ const test = ([kind, style, L, ply]) => {
 };
 (async () => {
   await new Promise(r => srv.listen(port, r)); const b = await chromium.launch(), pg = () => b.newPage().then(async p => { p.on("pageerror", e => console.log("ERR", e.message)); await p.goto(`http://localhost:${port}/m.html`); return p; });
-  const P = await Promise.all([pg(), pg(), pg()]), styles = await P[0].evaluate(k => { const f = ["style", "type", "scene"].find(x => Array.isArray(STM.KINDS[k][x]) && typeof STM.KINDS[k][x][0] === "string"); return f ? STM.KINDS[k][f] : [""]; }, kind), jobs = [];
-  for(const s of styles) for(const [L, t] of [[0, 3], [0, 3.15], [0, 2.9], [0, 3.3], [100, 3.1], [150, 3.2]]) jobs.push([kind, s, L, t]);
-  let bad = 0, n = 0; const S = {};
-  await Promise.all(P.map(async p => { while(jobs.length){ const j = jobs.shift(), r = await p.evaluate(test, j).catch(e => ({n:0, bad:[j.join(" ") + " " + e.message.slice(0, 200)]})); n += r.n; bad += r.bad.length; r.bad.slice(0, 4).forEach(x => console.log("  ✗", x)); if(j[3] === 3.15) S[j[1]] = r; } }));
-  Object.entries(S).forEach(([k, r]) => r.c && console.log(k.padEnd(14), `clicks ${r.c.n}/${r.c.tabs} feet ${r.c.feet} · bend ${r.bend.map(v => v.toFixed(2))} mm · hold ${r.hold.map(v => v.toFixed(2))} · ${r.force.map(v => v.toFixed(1))} N · strain ${(r.strain * 100).toFixed(2)} % · finger ${(r.h || 0).toFixed(2)}×${(r.len || 0).toFixed(1)} slit ${(r.slit || 0).toFixed(2)}`, JSON.stringify(r.c.no)));
-  console.log(bad ? `BAD ${bad}` : "OK", n, "clicks tried"); await b.close(); srv.close(); process.exit(bad ? 1 : 0);
+  const P = await Promise.all([pg(), pg(), pg()]), jobs = await P[0].evaluate(want => (want === "all" ? Object.keys(STM.KINDS) : want.split(",")).flatMap(k => {
+    const K = STM.KINDS[k], f = ["style", "type", "scene", "shape"].find(x => Array.isArray(K[x]) && typeof K[x][0] === "string"), z = ["L", "W", "H", "D"].find(x => Array.isArray(K[x]) && typeof K[x][0] === "number"), lo = z ? K[z][0] : 0, hi = z ? K[z][1] : 0;
+    return (f ? K[f] : [""]).flatMap(s => [[0, 3], [0, 3.15], [lo, 3.1], [hi, 3.2]].concat(k === "house" ? [[0, 2.9], [0, 3.3]] : []).map(([L, t]) => [k, s, L, t, f, z])); }), want);
+  let bad = 0, n = 0, slow = 0; const S = {};
+  await Promise.all(P.map(async p => { while(jobs.length){ const j = jobs.shift(), r = await p.evaluate(test, j).catch(e => ({n:0, bad:[j.join(" ") + " " + e.message.slice(0, 200)]})); n += r.n; bad += r.bad.length; r.bad.slice(0, 4).forEach(x => console.log("  ✗", x)); if(j[3] === 3.15) S[j[0] + " " + j[1]] = r; slow = Math.max(slow, r.ms || 0); } }));
+  Object.entries(S).forEach(([k, r]) => r.c && console.log(k.padEnd(18), `clicks ${r.c.n}/${r.c.tabs} feet ${r.c.feet} · bend ${r.bend.map(v => v.toFixed(2))} mm · hold ${r.hold.map(v => v.toFixed(2))} · ${r.force.map(v => v.toFixed(1))} N · strain ${(r.strain * 100).toFixed(2)} % · finger ${(r.h || 0).toFixed(2)}×${(r.len || 0).toFixed(1)} slit ${(r.slit || 0).toFixed(2)}`, JSON.stringify(r.c.no)));
+  console.log(bad ? `BAD ${bad}` : "OK", n, "clicks tried, slowest kit", Math.round(slow), "ms"); await b.close(); srv.close(); process.exit(bad ? 1 : 0);
 })();

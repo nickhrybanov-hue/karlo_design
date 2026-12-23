@@ -20,7 +20,7 @@ const STATE = {new:"новый", ready:"в работе", sent:"выполнен
 /* the studio's building scripts, in the order lab.html loads them (bump with lab.html) */
 const LIBS = ["vendor/polygon-clipping.umd.min.js", "studio-models.js?v=pf1", "studio-kits.js?v=fit2", "studio-kits2.js?v=fit2", "studio-house.js?v=fit1",
   "design-geo.js?v=dg4", "kd-shapes.js?v=sh2", "design-gen.js?v=dg12b", "kd-gears.js?v=gr4b", "kd-more.js?v=mo2c", "kd-form.js?v=fo3b", "kd-tank.js?v=tk4", "kd-ship-fig.js?v=sf2", "kd-ship.js?v=sp3", "kd-art.js?v=ar2", "kd-room-fig.js?v=rf2", "kd-room.js?v=ro3", "kd-park-art.js?v=pk1", "kd-park.js?v=pk1",
-  "kd-plan.js?v=pl5", "kd-sheet.js?v=sh2", "kd-fit.js?v=ft5", "kd-tight.js?v=ti3", "kd-click.js?v=cl1", "box-model.js?v=ft4"];
+  "kd-plan.js?v=pl5", "kd-sheet.js?v=sh2", "kd-fit.js?v=ft6", "kd-tight.js?v=ti3", "kd-click.js?v=cl2", "box-model.js?v=ft4"];
 let data = null, filt = "new", libs = null, busy = false, cur = null, off = new Set(), last = null, work = "";   /* off = unticked orders, last = {keys, n} just downloaded */
 
 /* ---------- helpers ---------- */
@@ -126,12 +126,12 @@ async function remakeAll(v){
   finally{ making = ""; draw(); }
 }
 
-/* ---------- the click of the tabs (kd-click.js): trial piece first, then on for the builders of KDClick.KINDS ---------- */
+/* ---------- the click of the tabs (kd-click.js): trial piece first, on for every builder ---------- */
 const CLICK = [["off", "Выключен"], ["soft", "1 — мягкий"], ["mid", "2 — средний"], ["hard", "3 — сильный"]];
-const clickBox = g => `<div class="mo-set mo-click"><h3>Щелчок при сборке · домики</h3>
+const clickBox = g => `<div class="mo-set mo-click"><h3>Щелчок при сборке · все конструкции</h3>
     <div class="mo-crow"><button type="button" class="btn" data-clicktry><span>Скачать пробу · DXF</span></button>
     <label class="mo-st"><span>Сила щелчка</span><select data-click>${CLICK.map(([v, t]) => `<option value="${v}"${window.KDClick && KDClick.mode() === v ? " selected" : ""}>${t}</option>`).join("")}</select></label></div>
-    <p class="mo-hint">Проба — пластинка 90 × 62 мм с пазами и три кусочка стены: 1, 2, 3. Она под ${fmt(g).replace(".", ",")} мм. Вырежьте, вставьте каждый кусочек в паз с его номером и выберите здесь тот, что щёлкает лучше. После этого все макеты домиков пойдут со щелчком.</p></div>`;
+    <p class="mo-hint">Проба — пластинка 90 × 62 мм с пазами и три кусочка стены: 1, 2, 3. Она под ${fmt(g).replace(".", ",")} мм. Вырежьте, вставьте каждый кусочек в паз с его номером и выберите здесь тот, что щёлкает лучше. Щелчок уже включён во всех макетах из «Заказов». Он ставится там, где для пружинки хватает дерева; остальные шипы держатся тугой посадкой. Коробочки и детали крест-накрест собираются как раньше.</p></div>`;
 
 /* ---------- the list ---------- */
 const stOf = w => { const s = (w.order || {}).state || "new"; return s === "sent" || (w.status === "done" && s === "new") ? "sent" : s; };
@@ -387,7 +387,7 @@ document.addEventListener("input", e => {
 });
 /* the layout redraws its names when a name field is left (not on every key) */
 document.addEventListener("change", e => {
-  if(e.target.matches && e.target.matches("[data-click]")){ KDClick.mode(e.target.value); built.clear(); toast(e.target.value === "off" ? "Щелчок выключен" : "Макеты домиков теперь со щелчком"); draw(); return; }
+  if(e.target.matches && e.target.matches("[data-click]")){ KDClick.mode(e.target.value); built.clear(); toast(e.target.value === "off" ? "Щелчок выключен" : "Макеты пересобраны: щелчок " + (CLICK.find(c => c[0] === e.target.value) || [])[1]); draw(); return; }
   const t = e.target;
   if(cur && t.matches("#moDlg [data-name]")){ const sv = KDSheet.svg(cur.m, {preview:true, no:cur.pl.no, names:cur.names}); $$("#moDlg .kp-sheet").forEach((fg, i) => { const s = (Array.isArray(sv) ? sv : [sv])[i]; if(s) fg.innerHTML = `<figcaption>Лист ${i + 1}</figcaption>${s}`; }); return; }
   if(t.matches("[data-allpick]") && data){ list().forEach(w => t.checked ? off.delete(keyOf(w)) : off.add(keyOf(w))); draw(); return; }

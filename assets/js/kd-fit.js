@@ -63,8 +63,8 @@ function check(model, opt){
   });
   const clashes = []; let pairs = 0;
   for(let i = 0; i < Q.length; i++){
-    const A = Q[i], others = [];
-    for(let j = 0; j < Q.length; j++) if(j !== i && (j > i || opt.both)){ const B = Q[j]; if([0, 1, 2].every(k => A.lo[k] < B.hi[k] - m && B.lo[k] < A.hi[k] - m)) others.push(B); }
+    const A = Q[i], others = []; if(opt.only && !opt.only.has(A.p)) continue;   /* only = a Set of parts: just these against all the others */
+    for(let j = 0; j < Q.length; j++) if(j !== i && (j > i || opt.both || opt.only)){ const B = Q[j]; if([0, 1, 2].every(k => A.lo[k] < B.hi[k] - m && B.lo[k] < A.hi[k] - m)) others.push(B); }
     if(!others.length) continue;
     pairs += others.length;
     const hit = new Map();

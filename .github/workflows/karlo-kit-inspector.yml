@@ -26,7 +26,7 @@ jobs:
       - run: npm i --no-save --no-package-lock playwright@1
       - run: npx playwright install --with-deps chromium
       - run: node tests/kits/inspect.cjs 8790
-      - run: node tests/kits/click.cjs house 8791
+      - run: node tests/kits/click.cjs all 8791
       - name: Save the report
         run: |
           git config user.name "Karlo kit inspector"
