@@ -7,7 +7,7 @@
 "use strict";
 const $ = (s, r) => (r || document).querySelector(s);
 const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({"&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;"})[c]);
-const ICON = {build:"⛔", fit:"🧩", sheet:"📏", small:"✂️", guide:"📐"};
+const ICON = {build:"⛔", fit:"🧩", sheet:"📏", small:"✂️", edge:"🪚", guide:"📐"};
 const CHECKS = [["⛔", "Собирается", "конструктор строится без ошибки"], ["🧩", "Детали сходятся", "ни одна деталь не заходит в другую — и в собранном виде, и с открытыми дверями и повёрнутыми колёсами"],
   ["📏", "Лист 300×300", "каждая деталь помещается на лист"], ["✂️", "Не тоньше 4 мм", "ни одна деталь не сломается"], ["📐", "Инструкция", "каждая деталь есть в инструкции ровно один раз, номера без пропусков"]];
 let box = null, rep = null, live = null, frame = null, fready = null, names = {}, vlab = {}, running = false;
@@ -58,7 +58,7 @@ function lab(){
     frame.src = "lab.html?embed=1&lang=ru&kacheck=1"; document.body.appendChild(frame);
     let n = 0; const t = setInterval(() => { n++; const w = frame.contentWindow;
       if(w && w.STM && w.STM.KINDS && w.KDPlan && w.KDFit){ clearInterval(t);
-        const s = w.document.createElement("script"); s.src = "assets/js/kd-inspect.js?v=ki4"; s.onload = () => { ready(w); ok(w); }; s.onerror = () => no(new Error("script")); w.document.head.appendChild(s); }
+        const s = w.document.createElement("script"); s.src = "assets/js/kd-inspect.js?v=ki5"; s.onload = () => { ready(w); ok(w); }; s.onerror = () => no(new Error("script")); w.document.head.appendChild(s); }
       else if(n > 120){ clearInterval(t); no(new Error("lab")); } }, 250);
   });
   fready.catch(() => { fready = null; });

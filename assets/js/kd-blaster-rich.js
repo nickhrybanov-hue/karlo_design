@@ -14,7 +14,12 @@ const poly = (...p) => p, mid = (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (
 const inter = (a, b) => { const r = root.polygonClipping.intersection([[...a, a[0]]], [[...b, b[0]]]); return r.length ? r.sort((p, q) => Math.abs(M.area(q[0])) - Math.abs(M.area(p[0])))[0][0].slice(0, -1) : a; };
 const box = (x0, y0, x1, y1) => rect(x0, y0, x1 - x0, y1 - y0);
 /* the outline d mm smaller all round */
-const less = (P, d) => { const q = STM.mech.inset(P, d); return q && q.length > 2 ? q : P; };
+const less = (P, d) => { const q = STM.mech.inset(P, d); return q && q.length > 2 ? clean(q) : P; };
+/* tiny barbs that an inset leaves behind (a point that turns back within half a millimetre) */
+const clean = P => { let Q = P.slice(); for(let go = true; go && Q.length > 4;){ go = false; for(let i = 0; i < Q.length; i++){ const n = Q.length, a = Q[(i + n - 1) % n], b = Q[i], c = Q[(i + 1) % n], u = dist(a, b), v = dist(b, c); if(Math.min(u, v) < .6 && (u < .01 || v < .01 || ((a[0] - b[0]) * (c[0] - b[0]) + (a[1] - b[1]) * (c[1] - b[1])) / (u * v) > .7)){ Q.splice(i, 1); go = true; break; } } } return Q; };
+
+/* room for a hub near the front end of a plate: an open mouth that is part of the outline, never a hole over the edge */
+const mouth = (P, c, r) => soft(sub(P, uni(disc(c, r), box(c[0], c[1] - r, c[0] + 60, c[1] + r)).outer).outer, 1);
 
 function body(o, t){
   const K = kit(o, t), W = K.zB + t, B = Object.assign(K, {W, zc:t + 1, bad:[], locks:new Map(), N:{}});
@@ -34,7 +39,7 @@ function body(o, t){
   const punch = (p, c, a, w) => p.holes.push(turned(c, a, -w / 2 + FP, w / 2 - FP, -t / 2 + FP, t / 2 - FP));
   /* a wall across the gap: c = its middle, a = its direction, len. from = the layer it stands on (0 = the sides, −1 = the inner pair), only = no further out than that layer.
      thr = the shape of the wall between the plates may leave a hole for something (cutouts in its own mm: along, across). Several places may be given: the first good one is taken */
-  B.wall = (what, list, q) => { q = q || {}; const from = q.from || 0, m = (q.m === undefined ? 2.4 : q.m) - Math.max(0, t - 3) * 1.4;
+  B.wall = (what, list, q) => { q = q || {}; const from = q.from || 0, m = Math.max(1.65, (q.m === undefined ? 2.4 : q.m) - Math.max(0, t - 3) * 1.4);
     for(const [x, y, len, deg] of list){ const c = [x, y], a = (deg || 0) * PI / 180, two = len > 40, w = q.tab || Math.min(12, Math.max(5, len * .5)), cs = two ? [-len / 2 + 5 + w / 2, len / 2 - 5 - w / 2] : [q.off || 0];
       const at = k => add(c, pol(k, a)), r = k => turned(at(k), a, -w / 2, w / 2, -t / 2, t / 2), bodyR = turned(c, a, -len / 2, len / 2, -t / 2, t / 2); let ok = true, why = ""; const hit = [[], []], ext = [0, 0];
       for(const s of [0, 1]) for(let lay = from; lay < 5 && ok; lay++){ if(q.only !== undefined && lay > q.only) break; const z = B.zOf(lay, s), here = flat.filter(f => Math.abs(f.z - z) < .01 && !f.p.move), on = here.filter(f => cs.every(k => fits(f.p, r(k), m)));
@@ -49,7 +54,7 @@ function body(o, t){
       hit.flat().forEach(f => cs.forEach(k => { punch(f, at(k), a, w); lock(f, w >= 9 ? 2 : 1); })); bodies.push(bodyR); return p; }
     B.bad.push(what); return null; };
   /* a key: a strip pressed from the side through every plate between z0 and z1 */
-  B.key = (what, list, z0, z1, q) => { q = q || {}; const g = q.g || ""; for(const [x, y, w, deg] of list){ const c = [x, y], a = (deg || 0) * PI / 180, r = turned(c, a, -w / 2, w / 2, -t / 2, t / 2), in_ = flat.filter(f => f.g === g && f.z > z0 - .1 && f.z + t < z1 + .1), on = in_.filter(f => fits(f.p, r, q.m === undefined ? 2.2 : q.m)); if(!on.length || in_.some(f => !on.includes(f) && !away(f.p, r))) continue;
+  B.key = (what, list, z0, z1, q) => { q = q || {}; const g = q.g || ""; for(const [x, y, w, deg] of list){ const c = [x, y], a = (deg || 0) * PI / 180, r = turned(c, a, -w / 2, w / 2, -t / 2, t / 2), in_ = flat.filter(f => f.g === g && f.z > z0 - .1 && f.z + t < z1 + .1), on = in_.filter(f => fits(f.p, r, q.m === undefined ? 2.2 : Math.max(1.65, q.m))); if(!on.length || in_.some(f => !on.includes(f) && !away(f.p, r))) continue;
       const n = [-Math.sin(a), Math.cos(a)], h = q.head || 0, U = h ? [[-w / 2, -z0], [w / 2, -z0], [w / 2, -z1], [w / 2 + h, -z1], [w / 2 + h, -z1 - t], [-w / 2 - h, -z1 - t], [-w / 2 - h, -z1], [-w / 2, -z1]].reverse() : [[-w / 2, -z1], [w / 2, -z1], [w / 2, -z0], [-w / 2, -z0]];
       const p = B.put({name:B.name("K"), outer:U, pos:[c[0] - n[0] * t / 2, c[1] - n[1] * t / 2, 0], rot:[-PI / 2, 0, a], rotOrder:"ZYX", mat:"wood2", sharp:true, seq:q.seq || 6, stage:q.stage || "keys", move:q.move, what}); on.forEach(f => { punch(f.p, c, a, w); lock(f.p, w > 6.9 ? 2 : 1); }); return p; }
     B.bad.push(what); return null; };
@@ -60,8 +65,8 @@ function body(o, t){
   /* every plate that is not one of the two sides must be held at two places */
   B.check = () => { flat.forEach(f => { if(!f.p.free && (B.locks.get(f.p) || 0) < 2) B.bad.push("hold " + f.p.name); }); return B.bad; };
   /* a hub in a round hole for a small lever on the right side: strip shaft, hub in the side, stop inside, washer outside */
-  B.lever = (key, c, seq) => { const zi = B.zOf(0, 1) - t - .2, zo = W + .3, end = zo + 2 * t + .4, ho = rect(c[0] - 3 + FW, c[1] - t / 2 + FP, 6 - 2 * FW, t - 2 * FP), D = (n, r, z, sq) => B.put({name:n, outer:disc(c, r), holes:[ho.map(v => v.slice())], pos:[0, 0, z], move:key, mat:"wood2", sharp:true, seq:sq, stage:"selector"});
-    B.put({name:"Vs", outer:rect(c[0] - 3, -end, 6, end - zi), pos:[0, c[1] - t / 2, 0], rot:HP, move:key, mat:"wood2", sharp:true, seq, stage:"selector"}); D("Vi", 7, zi, seq); D("Vh", 4.9, W - t, seq); D("Vo", 7.4, zo, 44.2); return {hole:disc(c, 4.9 + FT), ho, z:zo + t + .3}; };
+  B.lever = (key, c, seq) => { const zi = B.zOf(0, 1) - t - .2, zo = W + .3, end = zo + 2 * t + .4, ho = rect(c[0] - 2.5 + FW, c[1] - t / 2 + FP, 5 - 2 * FW, t - 2 * FP), D = (n, r, z, sq) => B.put({name:n, outer:disc(c, r), holes:[ho.map(v => v.slice())], pos:[0, 0, z], move:key, mat:"wood2", sharp:true, seq:sq, stage:"selector"});
+    B.put({name:"Vs", outer:rect(c[0] - 2.5, -end, 5, end - zi), pos:[0, c[1] - t / 2, 0], rot:HP, move:key, mat:"wood2", sharp:true, seq, stage:"selector"}); D("Vi", 7, zi, seq); D("Vh", 4.9, W - t, seq); D("Vo", 7.4, zo, 44.2); return {hole:disc(c, 4.9 + FT), ho, z:zo + t + .3}; };
   return B; }
 
 /* the end of every rich toy: engraving stays on whole wood, the mechanism goes in, the list of faults */
@@ -130,7 +135,7 @@ RICH.assault = o => {
   const port = uni(box(27, -1.6, 62, 2.4), blob([50, -1.5, 1.6], [50, 2.4, 1.6], [62, -1.5, 1.6], [62, 2.4, 1.6])).outer, sel = B.lever("sel", SEL, 12), P = B.pair("P", k => ({outer, holes:[guardI, ...hub, ...(k ? [port, sel.hole] : [])]}), 0, {stage:"side", seq:1, free:true}); P[1].seq = 42; P[1].stage = "side2";
   /* ---- the stock: an inner pair that goes deep into the receiver, a shell flush with the receiver, a smaller one outside ---- */
   const stO = soft(uni(blob([-55, 5.4, 5], [-55, -17, 3], [-34, 8, 3], [-34, -17, 3]), poly([-50, 8.4], [-60, 7.6], [-147, -5], [-147, -56], [-92, -24], [-60, -20], [-50, -20])).outer, 14), stIn = stock ? stO : clipX(stO, -58, 0);
-  const tang = B.pair("St", k => ({outer:stIn, holes:k ? [disc(SEL, 7.4)] : []}), -1, {stage:"stock", seq:2, mat:"wood"}); tang[1].seq = 41;
+  const tang = B.pair("St", k => ({outer:k ? mouth(stIn, SEL, 7.4) : stIn}), -1, {stage:"stock", seq:2, mat:"wood"}); tang[1].seq = 41;
   if(stock){ const s0 = clipX(stO, -147, -61.6), s1 = soft(blob([-68, 1.2, 2], [-68, -15.2, 2], [-90, -18.6, 3], [-141.6, -8.6, 2], [-141.6, -48, 2]), 3); B.pair("Sa", s0, 0, {stage:"stock", seq:1.1, seqR:42.1}); const q = B.pair("Sb", s1, 1, {stage:"stock", seq:1, seqR:42.2, mat:"wood2"}); q.forEach(p => { p.marks = free(p, edgeLine(p.outer, 2.4)); }); }
   /* ---- the grip: two shells on each side, every one smaller ---- */
   const g1 = soft(uni(...chain(G.map(([x, y, r], i) => [x + (i ? 0 : -3.4), y + (i ? 0 : -9), r - 2.2]))).outer, 3), g2 = soft(uni(...chain([[-35.6, -49, 7.8], [-41, -63, 7.8], [-48.6, -87.6, 8.2]])).outer, 3);
@@ -168,12 +173,12 @@ RICH.assault = o => {
     [0, 1].forEach(s => { const z = s ? zc + 3 * t : zc - t; const a = B.plate("Bg" + (s + 1), gb, z, {stage:"barrel2", seq:s ? 51.2 : 49.9, mat:"wood2", round:.8}), b = B.plate("Bs" + (s + 1), fs, z, {stage:"barrel2", seq:s ? 51.2 : 49.9, mat:"wood2", round:.8}); a.marks = free(a, [line([cx - 6, 1], [cx + 5, 1])].concat(edgeLine(a.outer, 1.7))); b.marks = free(b, edgeLine(b.outer, 1.8).concat([ringM(L - 2, 7, 1.6)])); });
     const zz = [zc - t, zc + 4 * t], ks = {stage:"barrel2", seq:52}; B.key("gas key", [[cx - 2.6, 5.4, 8], [cx - 2.8, 4.6, 7], [cx - 3, 5, 6.4]], ...zz, ks); B.pin("gas pin", [[cx - 1, -5], [cx + 1, -6]], ...zz); B.key("sight key", [[L - 2.4, 1.6, 9], [L - 2, 0, 8]], ...zz, ks); B.pin("sight pin", [[L - 6, -16.2], [L - 5, -16.2]], ...zz, "", 1.5); B.pin("sight pin 2", [[L + 2.6, -16.2], [L + 2, -16.2]], ...zz, "", 1.5);
     /* the end of the handguard: a plate across, on the tongues of the lower handguard; the barrel unit goes through it */
-    const z0 = -2 * t, z1 = W + 2 * t, hole = (a, b, c, d) => box(a + FP, b + FP, c - FP, d - FP); B.across("Cp", XH, blob([z0 + 4, 7.2, 4], [z1 - 4, 7.2, 4], [z0 + 4, -16.6, 4], [z1 - 4, -16.6, 4]), [hole(zc, -9, zc + 3 * t, 10), hole(zc + t, -18.7, zc + 2 * t, -13.7), hole(-t, -14.6, 0, -5.2), hole(W, -14.6, W + t, -5.2)], {stage:"cap", seq:53, round:2});
+    const z0 = -2 * t, z1 = W + 2 * t, hole = (a, b, c, d) => box(a + FP, b + FP, c - FP, d - FP); B.across("Cp", XH, blob([z0 + 4, 7.7, 4], [z1 - 4, 7.7, 4], [z0 + 4, -16.8, 4], [z1 - 4, -16.8, 4]), [hole(zc, -9, zc + 3 * t, 10), hole(zc + t, -18.7, zc + 2 * t, -13.7), hole(-t, -14.6, 0, -5.2), hole(W, -14.6, W + t, -5.2)], {stage:"cap", seq:53, round:2});
     /* the upper handguard, held by the two keys that lock the barrel */
     const ug = soft(blob([86.6, 8.4, 2.6], [XH - 3.4, 8.2, 2.6], [XH - 3.4, 1, 2.2], [86.4, 1, 2.2]), 1); B.pair("Hu", ug, 1, {stage:"upper", seq:54, mat:"wood"}); const kz = [-t, W + t], k2 = {stage:"barlock", seq:55, m:1.9}; B.key("bar key 1", [[91.6, 5, 7], [91, 5, 6.4]], ...kz, k2); B.key("bar key 2", [[XH - 7.6, 5, 7], [XH - 7, 5, 6.4]], ...kz, k2);
     { const xs = [], a = 101, b = XH - 17, n = Math.max(1, Math.floor((b - a) / 8) + 1); range(n, i => xs.push(n > 1 ? a + (b - a) * i / (n - 1) : (a + b) / 2)); const lace = {round:"slots"}[o.lace] || o.lace || "slots"; ["HuL", "HuR"].forEach(nm => { const p = B.P.find(v => v.name === nm); windowsOf(lace, xs, 4.9, 2.3).forEach(v => { if(polyD(v, p.outer) > 2 && p.holes.every(h => polyD(v, h) > 2.4)) p.holes.push(v); }); }); }
     /* round barrel and slanted muzzle brake: discs on the middle plate */
-    range(9, i => { const x = L + 9 + i * t, big = i > 3, r = big ? 7.6 : 6, c = [zc + 1.5 * t, -5], cutY = big ? [99, 99, 6.2, 4.9, 3.6][i - 4] : 99, d = disc(c, r).map(([z, y]) => [z, Math.min(y, c[1] + cutY)]); B.across("R" + (i + 1), x, d, [hole(zc + t, -7.5, zc + 2 * t, -2.5)], {stage:"rings", seq:56 + i * .01, sharp:true, mat:big ? "wood2" : "wood"}); }); }
+    range(9, i => { const x = L + 9 + i * t, big = i > 3, r = big ? 7.6 : 6, c = [zc + 1.5 * t, -5], cutY = big ? [99, 99, 6.6, 5.6, 4.6][i - 4] : 99, d = disc(c, r).map(([z, y]) => [z, Math.min(y, c[1] + cutY)]); B.across("R" + (i + 1), x, d, [hole(zc + t, -7.5, zc + 2 * t, -2.5)], {stage:"rings", seq:56 + i * .01, sharp:true, mat:big ? "wood2" : "wood"}); }); }
   /* ---- small things on the outside: rear sight, ribs of the cover, butt plate ---- */
   if(stock){ const h = (z, a, b) => box(z + FP, a + FP, z + t - FP, b - FP); const T = [[-22, -12], [-46, -36]]; ["StL", "StR"].forEach(n => { const p = B.P.find(q => q.name === n); T.forEach(([a, b]) => { p.outer = uni(p.outer, box(-147 - t, a, -145, b)).outer; }); }); B.across("Bu", -147 - t, blob([1, -6.6, 4], [W - 1, -6.6, 4], [1, -54.6, 4], [W - 1, -54.6, 4]), [B.zOf(-1, 0), B.zOf(-1, 1)].flatMap(z => T.map(([a, b]) => h(z, a, b))), {stage:"butt", seq:57, round:2}); }
   /* engraving of the sides: cover and receiver, rivets, the stamped dimple over the magazine */
@@ -189,5 +194,5 @@ const SAY2 = {keys:N4("🔒 Keys: press them in from the side.", "🔒 Kiilat: p
   barrel2:N4("📏 The front sight: plates on both sides, then the keys.", "📏 Etutähtäin: levyt molemmin puolin, sitten kiilat.", "📏 Мушка: накладки с двух сторон, потом шпонки.", "📏 Мушка: накладки з двох боків, потім шпонки."), cap:N4("🧱 The end plate: push it onto the barrel from behind, then push the barrel into the body.", "🧱 Päätylevy: työnnä se piippuun takaa ja sitten piippu runkoon.", "🧱 Торцевая пластина: надень её на ствол сзади, потом вставь ствол в корпус.", "🧱 Торцева пластина: надягни її на ствол ззаду, потім встав ствол у корпус."),
   barlock:N4("🔒 Two keys lock the barrel.", "🔒 Kaksi kiilaa lukitsee piipun.", "🔒 Две шпонки запирают ствол.", "🔒 Дві шпонки замикають ствол."), rings:N4("⭕ Rings on the barrel, one after another: it becomes round.", "⭕ Renkaat piippuun yksi kerrallaan: siitä tulee pyöreä.", "⭕ Кольца на ствол одно за другим: он становится круглым.", "⭕ Кільця на ствол одне за одним: він стає круглим."), butt:N4("🪵 The butt plate.", "🪵 Perälevy.", "🪵 Затыльник приклада.", "🪵 Потиличник приклада.")};
 KDB.SAY2 = SAY2;
-KDB.rich = {poly, mid, inter, box, less, body, done, path, stops, magazine, catcher, carrier, selector, PV, PICK};   /* the other nine: kd-blaster-rich2.js */
+KDB.rich = {poly, mid, inter, box, less, body, done, path, stops, magazine, catcher, carrier, selector, mouth, PV, PICK};   /* the other nine: kd-blaster-rich2.js */
 })(typeof window !== "undefined" ? window : self);

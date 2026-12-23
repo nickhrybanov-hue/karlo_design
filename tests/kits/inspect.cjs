@@ -4,6 +4,7 @@
      fit     no part goes into another (KDFit), at rest and with every door/lid open and every wheel turned
      sheet   every part fits the 300×300 sheet
      small   no part narrower than 4 mm
+     edge    no hole over the edge of its part, at least 1.6 mm of wood round every hole
      guide   the assembly guide (KDPlan) uses every part exactly once, numbers 1…N without gaps
    The checks themselves live in assets/js/kd-inspect.js (the admin page runs the same ones live).
    Writes assets/data/kit-check.json (shown in «Карло админ» → Обзор). Run: node tests/kits/inspect.cjs [port] [kinds,…] */

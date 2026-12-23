@@ -20,7 +20,7 @@ const nameOf = k => { const g = rep && rep.kinds.find(x => x.kind === k); return
 const KINDW = () => (rep ? rep.kinds : []).map(g => [g.kind, g.name.toLowerCase().replace(/[^а-яё]/g, "").slice(0, 5)]);
 
 /* ---------- the robot's answers: only from its own report and memory ---------- */
-const CAUSE = {build:"не собирается", fit:"детали заходят друг в друга", sheet:"деталь больше листа 300×300", small:"деталь тоньше 4 мм", guide:"ошибка в инструкции"};
+const CAUSE = {build:"не собирается", fit:"детали заходят друг в друга", sheet:"деталь больше листа 300×300", small:"деталь тоньше 4 мм", edge:"вырез у края детали", guide:"ошибка в инструкции"};
 function causes(g){ const c = {}; g.issues.forEach(it => new Set(it.bad.map(b => b.c)).forEach(x => c[x] = (c[x] || 0) + 1));
   return Object.entries(c).sort((a, b) => b[1] - a[1]).map(([x, n]) => `${CAUSE[x] || x} — в ${n} ${plural(n, "варианте", "вариантах", "вариантах")}`).join("; "); }
 function nextRun(){ const n = new Date(), t = new Date(Date.UTC(n.getUTCFullYear(), n.getUTCMonth(), n.getUTCDate(), 1, 17)); if(t < n) t.setUTCDate(t.getUTCDate() + 1); return when(t); }
