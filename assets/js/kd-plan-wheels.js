@@ -76,7 +76,7 @@ const TWO = [
   frame2:say("🏍 Левая половина рамы.", "🏍 Ліва половина рами.", "🏍 The left half of the frame.", "🏍 Rungon vasen puoli."),
   spacer:say("🔗 Перемычки: они соединят две половины рамы.", "🔗 Перемички: вони з'єднають дві половини рами.", "🔗 These bridges join the two halves of the frame.", "🔗 Välikappaleet yhdistävät rungon puolet."),
   bag:say("👜 Сумка в раме: надень её на перемычки.", "👜 Сумка в рамі: надінь її на перемички.", "👜 The frame bag: slide it on the bridges.", "👜 Runkolaukku: pujota se välikappaleille."),
-  fender:say("🛞 Заднее крыло: надень его на перемычку.", "🛞 Заднє крило: надінь його на перемичку.", "🛞 The rear fender: slide it on the bridge.", "🛞 Takalokasuoja: pujota se välikappaleelle."),
+  fender:say("🛞 Крыло над задним колесом.", "🛞 Крило над заднім колесом.", "🛞 The fender over the rear wheel.", "🛞 Takapyörän lokasuoja."),
   seatpin:say("📌 Эта планка держит сиденье.", "📌 Ця планка тримає сидіння.", "📌 This strip holds the seat.", "📌 Tämä tanko pitää satulan."),
   post:say("🪑 Стойка сиденья: надень её на планку.", "🪑 Стійка сидіння: надінь її на планку.", "🪑 The seat post: slide it on the strip.", "🪑 Satulatolppa: pujota se tangolle."),
   rear:say("🛞 Заднее колесо на оси.", "🛞 Заднє колесо на осі.", "🛞 The rear wheel on its axle.", "🛞 Takapyörä akselilla."),

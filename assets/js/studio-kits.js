@@ -48,7 +48,7 @@ function openBox(x0, x1, y0, h, hz, t, opt){
   const sideMarks = opt.sideMarks || [];
   out.push({name:"XR", outer:rect(x0, y0, L, h), holes:slots, t, pos:[0, 0, zc + hz - t], mat, marks:sideMarks, move:mv});
   out.push({name:"XL", outer:mx(rect(x0, y0, L, h), x1 + x0), holes:slots.map(q => mx(q, x1 + x0)), t, pos:[x1 + x0, 0, zc - hz + t], rot:FLIP, mat, marks:mxMarks(sideMarks, x1 + x0), move:mv});
-  out.push({name:"XF", outer:tabbed(x0 + e, x1 - e, vh, tabsX, t), holes:[], t, pos:[0, y0 + e, -zc], rot:H, mat, move:mv});
+  out.push({name:"XF", outer:tabbed(x0 + e, x1 - e, vh, tabsX, t), holes:[], t, pos:[0, y0 + e, zc], rot:H, mat, move:mv});
   const endH = opt.frontH || h;
   out.push({name:"XN", outer:swap(tabbed(y0 + e + t, y0 + endH, vh, tabsY, t)), holes:[], t, pos:[x1 - e - t, 0, zc], rot:V, mat, move:mv, marks:opt.frontMarks});
   out.push({name:"XB", outer:swap(tabbed(y0 + e + t, y0 + h, vh, tabsY, t)), holes:[], t, pos:[x0 + e + t, 0, zc], rot:BK, mat, move:mv, marks:opt.backMarks});
@@ -1060,7 +1060,8 @@ function saddleBags(c){
   const hw2 = Math.max(S(15), c.LW / 2 + 1.8 + t + 4 + .1), xm = Math.max(xs - hw2 + c.LW / 2 + 8.9, Math.min(xs + hw2 - c.LW / 2 - 8.9, S(31))), xa = xm - hw2, xz = xm + hw2;   /* 1.8 mm of wood between that hole and the end plates' slots */
   [1, -1].forEach(sg => openBox(xa, xz, y0, h, hz, t, {zc:sg * zc, mat:"wood2"}).forEach(p => {
     if(p.name === (sg > 0 ? "XL" : "XR")) p.holes.push(p.name === "XL" ? mx(c.sqH(xs, y, c.LW), xa + xz) : c.sqH(xs, y, c.LW));
-    parts.push(Object.assign(p, {name:p.name + (sg > 0 ? "r" : "l")}));
+    /* the left case is the right one turned round: the same names for the same places, so the guide builds the two alike */
+    parts.push(Object.assign(p, {name:(sg > 0 ? p.name : {XR:"XL", XL:"XR", XN:"XB", XB:"XN"}[p.name] || p.name) + (sg > 0 ? "r" : "l")}));
   }));
   parts.push(c.shaftZ("BGS", xs, y, -zs, zs, c.LW)); c.pinHole(xs, y, c.LW);
 }
