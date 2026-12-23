@@ -78,9 +78,12 @@ function ways(m){
   main.forEach(d => { const [u, n] = scan(Q, d); dirs.push(d, d.map(v => -v)); blk.push(u, n); });
   /* tilted parts: their own three axes too */
   const own = []; Q.forEach(q => q.ax.forEach(a => { if(main.some(d => Math.abs(dot(d, a)) > .9995)) return; const k = own.find(o => Math.abs(dot(o.d, a)) > .9995); if(k) k.ids.add(q.i); else own.push({d:norm(a), ids:new Set([q.i])}); }));
+  const box = Q.map(q => { const lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9]; for(const x of [q.bb[0], q.bb[2]]) for(const y of [q.bb[1], q.bb[3]]) for(const z of [0, q.t]){ const w = app(q.R, [x, y, z]); w.forEach((v, k) => { lo[k] = Math.min(lo[k], v + q.pos[k]); hi[k] = Math.max(hi[k], v + q.pos[k]); }); } return {lo, hi}; });
+  /* and what is pushed through a tilted plate goes along the plate's own normal (the wing of a turned little plane) */
+  const ar = q => (q.bb[2] - q.bb[0]) * (q.bb[3] - q.bb[1]), base = own.map(o => [...o.ids]);
+  own.forEach((o, n) => base[n].forEach(i => { if(Math.abs(dot(o.d, Q[i].ax[2])) < .9995) return; Q.forEach((r, j) => { if(!o.ids.has(j) && ar(r) < 1.5 * ar(Q[i]) && [0, 1, 2].every(k => box[i].lo[k] <= box[j].hi[k] - 1 && box[j].lo[k] <= box[i].hi[k] - 1)) o.ids.add(j); }); }));
   own.slice(0, 40).forEach(o => { const [u, n] = scan(Q, o.d, o.ids), lim = s => s.map((x, i) => o.ids.has(i) ? x : null); dirs.push(o.d, o.d.map(v => -v)); blk.push(lim(u), lim(n)); });
   /* who presses against whom: boxes that meet (0.3 mm) and a way that is shut right there */
-  const box = Q.map(q => { const lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9]; for(const x of [q.bb[0], q.bb[2]]) for(const y of [q.bb[1], q.bb[3]]) for(const z of [0, q.t]){ const w = app(q.R, [x, y, z]); w.forEach((v, k) => { lo[k] = Math.min(lo[k], v + q.pos[k]); hi[k] = Math.max(hi[k], v + q.pos[k]); }); } return {lo, hi}; });
   const touch = Q.map((q, i) => new Set(Q.filter((r, j) => j !== i && [0, 1, 2].every(k => box[i].lo[k] <= box[j].hi[k] + .4 && box[j].lo[k] <= box[i].hi[k] + .4) && blk.some(b => b[i] && b[i].has(j))).map(r => r.i)));
   const W = {n:Q.length, dirs, blk, touch, box, Q}; memo.set(m, W); return W;
 }
@@ -123,19 +126,26 @@ function order(m, rank, units){
       const one = []; for(const i of R){ const S = new Set([i]), f = free(W, S, R); if(f.length) one.push({S, f, r:rank[i], u:0, i}); }
       const sort = L => L.sort((a, b) => b.r - a.r || (b.i === undefined ? 0 : b.i) - (a.i === undefined ? 0 : a.i));
       const now = sort(cand.concat(one.filter(c => !inU.has(c.i)))); let pick = now.find(c => tidy(c.S));
-      /* what should come last is shut in by a small thing that comes off right now (a crank before a cabin): the small thing goes on after it */
-      { const all = sort(US.map(U => ({S:U, r:avg(U)})).concat([...R].filter(i => !inU.has(i)).map(i => ({S:new Set([i]), r:rank[i], i})))), X = all[0];
-        if(X && pick && pick.r < X.r - .9 && !now.some(c => c.S === X.S || (c.i !== undefined && c.i === X.i))){ let B = null;
-          W.dirs.forEach((d, k) => { if([...X.S].some(i => !W.blk[k][i])) return; const C = new Set(), q = [...X.S]; while(q.length && C.size < 5){ for(const j of W.blk[k][q.pop()] || []) if(R.has(j) && !X.S.has(j) && !C.has(j)){ C.add(j); q.push(j); } } if(C.size && C.size < 5 && (!B || C.size < B.size)) B = C; });
-          if(B && [...B].every(j => area[j] < big * .2)){ const c = sort(now.filter(c => [...c.S].every(j => B.has(j)))).find(c => tidy(c.S)); if(c) pick = c; } } }
+      /* what should come last cannot leave on its own: either small things that come off right now hold it (a crank before a cabin: they go on after it),
+         or it leaves together with its neighbours (a sail, the little plane, the swinging ship): then that is a unit, built on the table */
+      if(pick){ const free1 = new Set(now.flatMap(c => [...c.S])), X = sort(US.map(U => ({S:U, r:avg(U)})).concat([...R].filter(i => !inU.has(i)).map(i => ({S:new Set([i]), r:rank[i], i})))).filter(x => x.r > pick.r + .9 && ![...x.S].every(i => free1.has(i))).slice(0, 14);
+        let found = null; for(const x of X){ let best = null;
+          for(let k = 0; k < 6 && !found; k++){ const C = new Set(), q = [...x.S]; while(q.length && C.size < R.size / 2){ for(const j of W.blk[k][q.pop()] || []) if(R.has(j) && !x.S.has(j) && !C.has(j)){ C.add(j); q.push(j); } }
+            if(!C.size || C.size >= R.size / 2) continue;
+            if(C.size < 5 && [...C].every(j => area[j] < big * .2)){ const c = sort(now.filter(c => [...c.S].every(j => C.has(j)))).find(c => tidy(c.S)); if(c){ found = c; break; } }
+            const S = new Set([...x.S, ...C]); if(S.size < 3 || S.size > R.size * .6 || Math.min(...[...S].map(i => rank[i])) <= pick.r || heaps(W, S) > 1 || !tidy(S) || US.some(U => { let n = 0; U.forEach(i => { if(S.has(i)) n++; }); return n && n < U.size; })) continue;
+            if(!best || S.size < best.S.size) best = {S, k}; }
+          if(!found && best) found = {S:best.S, f:free(W, best.S, R), u:1, r:x.r}; if(found) break; }
+        if(found) pick = found; }
       if(!pick) pick = sort(one.filter(c => inU.has(c.i))).find(c => tidy(c.S)) || sort(cand.concat(one))[0];
       if(!pick){ let best = null; for(let k = 0; k < 6; k++) for(const S of sinks(W, k, R)) if(S.size > 1 && (!best || S.size < best.size)) best = S;
         if(best){ if(best.size > R.size / 2 + 1){ const o = new Set([...R].filter(i => !best.has(i))); const f = free(W, o, R); if(f.length) best = o; } pick = {S:best, f:free(W, best, R), u:1}; } }
       if(!pick){ for(const i of [...R].sort((a, b) => rank[b] - rank[a])){ const b = bend(W, i, R); if(b){ pick = {S:new Set([i]), f:[b.dir], via:b.via, u:0}; break; } } }
       if(!pick){ out.push({ids:[...R].sort((a, b) => rank[a] - rank[b]), out:[], lock:true}); R.clear(); break; }
       const S = [...pick.S]; S.forEach(i => R.delete(i));
+      const inside = US.filter(U => S.length > U.size && [...U].every(i => pick.S.has(i)));
       if(US.includes(pick.S)) US = US.filter(U => U !== pick.S); else US = US.filter(U => !S.some(i => U.has(i)) || (pick.u ? false : (U.delete(S[0]), U.size > 1)));
-      out.push(S.length > 1 ? {ids:S, out:pick.f, rest:[...R], sub:take(pick.S, [])} : {ids:S, out:pick.f, via:pick.via, rest:[...R]});
+      out.push(S.length > 1 ? {ids:S, out:pick.f, rest:[...R], sub:take(pick.S, inside)} : {ids:S, out:pick.f, via:pick.via, rest:[...R]});
     }
     if(R.size) out.push({ids:[...R], out:[], rest:[]});
     return out.reverse();
