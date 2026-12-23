@@ -235,14 +235,20 @@ function kitCar(o, sp){
   (sp.wins || []).forEach(w => { const h = clearOfHoles(SP(w)); if(h) sideHoles.push(...M.keepIn(outline, [h])); });
 
   /* bumpers and headlights */
-  if(sp.bumpF){ const bw = hw + S(2), [y, h] = sp.bumpF;
-    parts.push({name:"BF", outer:RR(-bw, S(y), 2 * bw, S(h), S(3)), holes:[], t, pos:[Lf, 0, 0], rot:V, mat:"wood2",
+  /* a bumper sits on two tabs of the sides (closed slots, no glue); a small one grows a little so that 1.8 mm of wood stays round the slots */
+  const bTab = Math.max(3, S(3.5)), bumper = (y, h, x) => { const b0 = Math.min(S(y), yb - 1.8), b1 = Math.max(S(y) + S(h), yb + bTab + 1.8), bw = hw + Math.max(S(2), 2);
+    ears.push(rect(x, yb, t, bTab)); return {bw, outer:RR(-bw, b0, 2 * bw, b1 - b0, Math.min(S(3), 2.5)), holes:[rect(-hw, yb, t, bTab), rect(hw - t, yb, t, bTab)]}; };
+  if(sp.bumpF){ const [y, h] = sp.bumpF, B = bumper(y, h, Lf), bw = B.bw;
+    parts.push({name:"BF", outer:B.outer, holes:B.holes, t, pos:[Lf, 0, 0], rot:V, mat:"wood2",
       marks:[{k:"rect", x:-S(9), y:S(y) + S(h) * .2, w:S(18), h:S(h) * .6, r:S(1)}, {k:"text", text:sp.plate || (o.text ? o.text.slice(0, 6) : "KARLO"), x:0, y:S(y) + S(h) / 2, size:Math.min(S(h) * .45, S(4.6))},
         ...[-1, 1].map(sg => ({k:"circle", x:sg * (bw - S(4)), y:S(y) + S(h) / 2, r:S(1.1), fill:true}))]}); }
-  if(sp.bumpR){ const bw = hw + S(1.5), [y, h] = sp.bumpR;
-    parts.push({name:"BR", outer:RR(-bw, S(y), 2 * bw, S(h), S(3)), holes:[], t, pos:[prof[0][0], 0, 0], rot:BK, mat:"wood2", marks:[{k:"rect", x:-S(8), y:S(y) + S(h) * .2, w:S(16), h:S(h) * .6, r:S(1)}]}); }
+  if(sp.bumpR){ const [y, h] = sp.bumpR, B = bumper(y, h, -t);
+    parts.push({name:"BR", outer:B.outer, holes:B.holes, t, pos:[prof[0][0], 0, 0], rot:BK, mat:"wood2", marks:[{k:"rect", x:-S(8), y:S(y) + S(h) * .2, w:S(16), h:S(h) * .6, r:S(1)}]}); }
   (sp.lights || []).forEach(([u, y, r], i) => [-1, 1].forEach(sg => parts.push({name:"HL" + i + (sg < 0 ? "a" : "b"), outer:circle(sg * S(u), S(y), S(r), 32), holes:[], t, pos:[Lf - E, 0, 0], rot:V, mat:"wood2",
-    marks:[{k:"circle", x:sg * S(u), y:S(y), r:S(r) * .68}, {k:"circle", x:sg * S(u), y:S(y), r:S(r) * .25, fill:true}]})));
+    marks:[{k:"circle", x:sg * S(u), y:S(y), r:S(r) * .68}]})));
+  /* each light on a toothpick through its middle (the bulb) into the front plate, 1.7 mm of wood to the plate's top edge */
+  { const FP = parts.find(q => q.name === "P" + (prof.length - 2)), top = FP ? Math.max(...FP.outer.map(q => q[1])) : 0;
+    (sp.lights || []).forEach(([u, y], i) => [-1, 1].forEach(sg => dowels([[sg * S(u), Math.min(S(y), top - 2.6)]], FP, parts.find(q => q.name === "HL" + i + (sg < 0 ? "a" : "b"))))); }
 
   wheelSet(parts, moves, axles, hw + 1, t, S, sp.tread);
   if(sp.extra) sp.extra(ctx);
@@ -291,7 +297,7 @@ const lightBar = (ctx, x0, w, y0, words) => {   /* a light bar on the roof: two 
 };
 
 /* ---- the ten cars ---- */
-const raceEx = c => Math.max(c.S(24), c.S(18) + c.E + M.WOOD + c.t / 2 + .3);   /* its hole in the rear plate keeps 4 mm of wood under it */   /* height of the race car's exhaust strips */
+const raceEx = c => Math.min(Math.max(c.S(24), c.S(18) + c.E + M.WOOD + c.t / 2 + .3), c.S(40) - c.E - c.t / 2 - 2.2);   /* its hole in the rear plate keeps 4 mm of wood under it (a small one: in the middle) */   /* height of the race car's exhaust strips */
 const SEDAN = [[0, 20], [0, 50], [34, 53], [58, 78], [116, 78], [140, 55], [190, 51], [197, 45], [197, 20]];
 const sedanDoors = [
   {pts:[[60, 30], [94, 30], [94, 68], [64, 68], [60, 63]], win:[[65, 50], [90, 50], [90, 65], [66, 65]]},
@@ -367,6 +373,7 @@ const CARS = {
       parts.push({name:"SPW", outer:circle(0, ys, S(17), 44), holes:[], t, pos:[xo, 0, 0], rot:BK, mat:"wheel", move:"hatch",
         marks:[{k:"circle", x:0, y:ys, r:S(14.5)}, ...Array.from({length:16}, (_, j) => { const q = j * PI / 8; return {k:"line", pts:[[Math.cos(q) * S(14.5), ys + Math.sin(q) * S(14.5)], [Math.cos(q) * S(16.5), ys + Math.sin(q) * S(16.5)]], lw:1}; })]});
       parts.push({name:"SPH", outer:circle(0, ys, S(9), 32), holes:[], t, pos:[xo - t, 0, 0], rot:BK, mat:"wood2", move:"hatch", marks:[{k:"circle", x:0, y:ys, r:S(3.5)}]});
+      dowels([[-S(5), ys], [S(5), ys]], parts.find(q => q.name === "P0"), parts[parts.length - 2], parts[parts.length - 1]);   /* on two toothpicks through the hatch */
       /* roof rack: two rails, three bars (one-ply strips through rectangular holes of the rails) */
       /* the rails stand on the roof with two tabs each in closed slots of the roof */
       const roof = roofOf(c, S(86) - t, S(10), S(112)), y = roof ? roof.pos[1] + t : S(86) - t, hR = Math.max(S(6), t + 8.6), yb = y + hR / 2, bw = 4;
@@ -431,9 +438,13 @@ const CARS = {
     extra:c => {
       const {S, t, parts, hw} = c, yh = S(76) + (S(73) - S(76)) * (S(150) - S(92)) / (S(194) - S(92));   /* the hood line at the exhaust */
       parts.push({name:"EX", outer:RR(-3, yh - c.cOff - t, 6, S(108) - yh + c.cOff + t, 1.5), holes:[], t, pos:[S(150) - t / 2, 0, 0], rot:V, mat:"wood2", move:"hood"});
-      /* fenders over the big rear wheels */
-      [1, -1].forEach(sg => parts.push({name:"FD" + (sg > 0 ? "r" : "l"), outer:ringSector(S(50), S(30), S(33), S(37), .25, PI - .25, 24), holes:[], t,
-        pos:[0, 0, sg > 0 ? hw + 1 + t * .5 : -(hw + 1 + t * 1.5)], mat:"wood2"}));
+      /* fenders over the big rear wheels: flat on the sides, each on three toothpicks (places clear of the side's own holes) */
+      const w = Math.max(S(4), 5.1), r0 = S(30) + Math.max(S(1.4), .9), rm = r0 + w / 2, rail = parts.find(q => q.name === "KD0br"), ro = ringSector(S(50), S(30), r0, r0 + w, .25, PI - .25, 24);
+      const yr = rail ? rail.pos[1] - .3 : 1e4, fo = S(30) + r0 + w > yr ? M.cut(ro, rect(-1e3, yr, 2e3, 1e3)) : ro;   /* a small one stays under the running board */
+      const far = p => p[1] + 2.4 < yr && c.sideHoles.every(h => !M.meet(h, circle(p[0], p[1], 2.6, 12)));
+      const spots = [.55, PI / 2, PI - .55].map(a0 => [0, .08, -.08, .16, -.16, .24, -.24, .32, -.32, .4, -.4].map(d => [S(50) + Math.cos(a0 + d) * rm, S(30) + Math.sin(a0 + d) * rm]).find(far)).filter(Boolean);
+      [1, -1].forEach(sg => { parts.push({name:"FD" + (sg > 0 ? "r" : "l"), outer:fo, holes:[], t, pos:[0, 0, sg > 0 ? hw : -hw - t], mat:"wood2"}); dowels(spots, parts[parts.length - 1]); });
+      dowels(spots, {holes:c.sideHoles});
     }},
   race:{W:76, prof:[[0, 18], [0, 40], [54, 44], [74, 60], [108, 60], [138, 44], [194, 36], [197, 32], [197, 18]], axles:[{x:40, r:15}, {x:160, r:15}],
     doors:[{pts:[[74, 24], [114, 24], [114, 44], [106, 52], [80, 52], [74, 46]], win:[[80, 40], [108, 40], [102, 48], [82, 48]],
@@ -443,9 +454,14 @@ const CARS = {
     bumpF:[14, 8],
     sideMarks:c => [{k:"line", pts:[[c.S(3), c.S(36)], [c.S(70), c.S(36)]], lw:1.6}, {k:"line", pts:[[c.S(118), c.S(36)], [c.S(194), c.S(32)]], lw:1.6}],
     extra:c => {
-      const {S, t, parts, hw} = c;
-      [1, -1].forEach(sg => parts.push({name:"WS" + (sg > 0 ? "r" : "l"), outer:[[S(6), S(38)], [S(16), S(38)], [S(14), S(60)], [S(4), S(60)]], holes:[], t, pos:[0, 0, sg > 0 ? S(12) : -S(12) - t], mat:"wood2"}));
-      parts.push({name:"WG", outer:RR(-S(2), -hw - S(2), S(24), 2 * hw + S(4), S(3)), holes:[], t, pos:[0, S(60), 0], rot:H, mat:"wood2",
+      const {S, t, parts, hw} = c, P0 = parts.find(q => q.name === "P0"), yT = P0 ? Math.max(...P0.outer.map(q => q[1])) : 0;
+      /* a small one has a low rear plate: the exhausts' holes become open notches, closed by the deck above them */
+      if(P0 && raceEx(c) + t / 2 + 1.8 > yT){ P0.holes = []; [1, -1].forEach(sg => { P0.outer = M.cut(P0.outer, rect(sg * S(16) - 3.3, raceEx(c) - t / 2 - .2, 6.6, 99)); }); }
+      /* the spoiler: each post stands with a tab in a closed slot of the deck, the wing sits on the posts' tabs */
+      const l = Math.hypot(54, 4), P = (u, o) => [54 / l * u + 4 / l * o, S(40) + 4 / l * u - 54 / l * o], E = c.E, P1 = parts.find(q => q.name === "P1"), u0 = E + t + 2.2, u1 = u0 + Math.max(S(6), 4), v0 = S(6), v1 = v0 + Math.max(S(6), 4);
+      const post = [P(Math.max(S(6), E + t + .3), E), P(u0, E), P(u0, E + t), P(u1, E + t), P(u1, E), P(Math.max(S(16), u1 + 1), E), [S(14), S(60)], [v1, S(60)], [v1, S(60) + t], [v0, S(60) + t], [v0, S(60)], [S(4), S(60)]];
+      [1, -1].forEach(sg => { const z = sg > 0 ? S(12) : -S(12) - t; parts.push({name:"WS" + (sg > 0 ? "r" : "l"), outer:post.map(q => q.slice()), holes:[], t, pos:[0, 0, z], mat:"wood2"}); if(P1) P1.holes.push(rect(u0, -z - t, u1 - u0, t)); });
+      parts.push({name:"WG", outer:RR(-S(2), -hw - S(2), S(24), 2 * hw + S(4), S(3)), holes:[S(12), -S(12) - t].map(z => rect(v0, -z - t, v1 - v0, t)), t, pos:[0, S(60), 0], rot:H, mat:"wood2",
         marks:[{k:"line", pts:[[S(2), -hw], [S(2), hw]], lw:.5}]});
       [1, -1].forEach(sg => { const y = raceEx(c), z = sg * S(16);   /* exhausts: strips through the back plate, glued */
         parts.push({name:"EX" + (sg > 0 ? "r" : "l"), outer:rect(-S(6), -z - 3, S(6) + c.E + t, 6), holes:[], t, pos:[0, y - t / 2, 0], rot:H, mat:"wood2"}); });
@@ -510,7 +526,7 @@ function twoWheel(o, sp){
   /* the stand pivot keeps clear of the crank: it slides back along the chain stay */
   if(P) Bs.forEach(B => { const need = rr0(AW) + rr0(LW) + WALL + .5, d = Math.hypot(P[0] - B[0], P[1] - B[1]);
     if(d < need){ const q = Math.hypot(R[0] - B[0], R[1] - B[1]) || 1; P = [B[0] + (R[0] - B[0]) / q * need, B[1] + (R[1] - B[1]) / q * need]; } });
-  const h5 = S(5.2);
+  const h5 = S(5.2), sh5 = Math.min(S(1.5), 1.5);      /* a spacer's tab and its shoulders above and below */
   /* a spacer never sits on the crank: it moves up along the seat tube */
   const spacers = (sp.spacers || []).map(k => typeof k === "string" ? SP([sp.pts[k]])[0] : SP([k])[0]).map(p => {
     const B = Bs.find(b => Math.hypot(b[0] - p[0], b[1] - p[1]) < rbossR(AW) + Math.hypot(t, h5) / 2);
@@ -539,14 +555,14 @@ function twoWheel(o, sp){
   spacers.forEach(([x, y], i) => {
     const h = h5;
     holes.push(rect(x - t / 2, y - h / 2, t, h));
-    parts.push({name:"SP" + i, outer:[[-z1, y - h / 2 - S(1.5)], [z1, y - h / 2 - S(1.5)], [z1, y - h / 2], [z2, y - h / 2], [z2, y + h / 2], [z1, y + h / 2], [z1, y + h / 2 + S(1.5)], [-z1, y + h / 2 + S(1.5)], [-z1, y + h / 2], [-z2, y + h / 2], [-z2, y - h / 2], [-z1, y - h / 2]],
+    parts.push({name:"SP" + i, outer:[[-z1, y - h / 2 - sh5], [z1, y - h / 2 - sh5], [z1, y - h / 2], [z2, y - h / 2], [z2, y + h / 2], [z1, y + h / 2], [z1, y + h / 2 + sh5], [-z1, y + h / 2 + sh5], [-z1, y + h / 2], [-z2, y + h / 2], [-z2, y - h / 2], [-z1, y - h / 2]],
       holes:[], t, pos:[x - t / 2, 0, 0], rot:V, mat:"wood2"});
   });
   /* «корпус» (owner: «добавить корпуса велосипеду»): a FRAME BAG — a panel in the middle between the two frames filling the
      main triangle; both spacers pass through rectangular holes in it (drawn FIT_PRESS smaller: a press fit), so it is held
      at two points, no glue; it keeps clear of what turns in the gap (crank axle, stand pivot, rear wheel, steering strip) */
   if(sp.bag && spacers.length >= 2 && window.polygonClipping){
-    const PC = window.polygonClipping, cl = p => [[...p, p[0]]], FP = M.FIT_PRESS, h = h5, hy = h / 2 + S(1.5);
+    const PC = window.polygonClipping, cl = p => [[...p, p[0]]], FP = M.FIT_PRESS, h = h5, hy = h / 2 + sh5;
     /* the main triangle = the biggest window clear of the rear wheel; a step-through frame has none: the bag then spans
        the seat tube and the down tube (the hull of the spacers and the seat-tube top) */
     const nearW = q => q.some(([x, y]) => Math.hypot(x - R[0], y - R[1]) < r + 2);
@@ -575,9 +591,13 @@ function twoWheel(o, sp){
   parts.push(FRp, FLp);
   ctx.frame = frame;
   ctx.frameHole = h => { FRp.holes.push(h); FLp.holes.push(mx(h, Lm)); };
+  /* a strip across both frames (w × t at x, y): its hole, and WALL of wood round it — where the frame is too thin there it gets a round boss */
+  let wins = openings.slice();                         /* the frame's windows stand first in its list of holes */
+  ctx.pinHole = (x, y, w) => { const n = wins.length, g = grow(FRp.outer, [[x, y, half(w) + WALL]], wins); wins = g.holes; FRp.outer = g.outer; FRp.holes = [...wins, ...FRp.holes.slice(n)];
+    FLp.outer = mx(FRp.outer, Lm); FLp.holes = FRp.holes.map(h => mx(h, Lm)); ctx.frame = FRp.outer; ctx.frameHole(sqH(x, y, w)); };
   /* x of a strip hole (w × t at y), slid along a little so it keeps WALL from the frame's other holes */
   ctx.slide = (x, y, w) => { const bbx = h => { const xs = h.map(q => q[0]), ys = h.map(q => q[1]); return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]; };
-    const ok = x => FRp.holes.every(h => { const [a, b, c, d] = bbx(h), gx = Math.max(a - x - w / 2, x - w / 2 - c, 0), gy = Math.max(b - y - t / 2, y - t / 2 - d, 0); return Math.hypot(gx, gy) >= WALL; });
+    const ok = x => FRp.holes.slice(wins.length).every(h => { const [a, b, c, d] = bbx(h), gx = Math.max(a - x - w / 2, x - w / 2 - c, 0), gy = Math.max(b - y - t / 2, y - t / 2 - d, 0); return Math.hypot(gx, gy) >= WALL; });
     return x + ([0, .5, -.5, 1, -1, 1.5, -1.5, 2, -2, 3, -3, 4, -4].find(k => ok(x + k)) || 0); };
 
   /* ---- wheels: a rectangular hole on the axle strip ---- */
@@ -757,10 +777,10 @@ function twoWheel(o, sp){
       let p1 = [p0[0] + S(post[0]), a[1] - S(post[1])], pin = null;
       for(let ext = 0; ext <= 40 && !pin; ext += 2){ const d = [p1[0] - p0[0], p1[1] - p0[1]], L0 = Math.hypot(...d) || 1, q1 = [p1[0] + d[0] / L0 * ext, p1[1] + d[1] / L0 * ext], L = L0 + ext;
         const k = 1 - (WALL + t / 2 + .5) / L, q = [p0[0] + (q1[0] - p0[0]) * k, p0[1] + (q1[1] - p0[1]) * k]; if(okIn(q)){ pin = q; p1 = q1; } }
-      pin = pin || [p0[0] + (p1[0] - p0[0]) * .7, p0[1] + (p1[1] - p0[1]) * .7];
+      if(!pin){ const d = [p1[0] - p0[0], p1[1] - p0[1]], L = Math.hypot(...d) || 1, e = WALL + t / 2 + .5; pin = [p0[0] + d[0] * .7, p0[1] + d[1] * .7]; if(L * .3 < e) p1 = [pin[0] + d[0] / L * e, pin[1] + d[1] / L * e]; }
       const px = ctx.slide ? ctx.slide(pin[0], pin[1], LW) : pin[0];
       ctx.post = {p0, p1, pw, pin:[px, pin[1]]};
-      parts.push(shaftZ("PP" + i, px, pin[1], -(z2 + 1.5), z2 + 1.5, LW)); ctx.frameHole(sqH(px, pin[1], LW)); }
+      parts.push(shaftZ("PP" + i, px, pin[1], -(z2 + 1.5), z2 + 1.5, LW)); ctx.pinHole(px, pin[1], LW); }
     /* the seat: its side profile and the post are ONE plate (no glue joint between them); the seat top lies on it, held by a tab
        of the profile through a closed slot (with a cushion: through the seat and the cushion — the tab also aligns them) */
     const TB = 4, sY = a[1] + S(6.4);
@@ -832,7 +852,7 @@ function twoWheel(o, sp){
     if(BGp){ const cuts = cutBy(BGp, /^(SP\d|FR|FL)$/);
       if(cuts.length){ const ring = p => [...p, p[0]]; let g = PC.difference([ring(BGp.outer), ...BGp.holes.map(ring)], ...cuts);
         const pcs = g.map(pg => pg.map(ring => ring.slice(0, -1))), sp0 = spacers;
-        const holds = pg => sp0.every(([x, y]) => inside([x, y - h5 / 2 - S(1.5) - 1], pg[0]) && inside([x, y + h5 / 2 + S(1.5) + 1], pg[0]));
+        const holds = pg => sp0.every(([x, y]) => inside([x, y - h5 / 2 - sh5 - 1], pg[0]) && inside([x, y + h5 / 2 + sh5 + 1], pg[0]));
         const best = pcs.filter(holds).sort((a, b) => area(b[0]) - area(a[0]))[0];
         if(best){ BGp.outer = best[0]; BGp.holes = best.slice(1).filter(q => area(q) > 1); } else parts.splice(parts.indexOf(BGp), 1); } }
     const FBp = parts.find(q => q.name === "FB");
@@ -888,7 +908,7 @@ const motoExtra = (eng, ex) => c => {
       /* a washer on the strip fills the gap between the frame and the exhaust: nothing hangs in the air */
       parts.push({name:"EXW", outer:circle(0, 0, bossR(AW), 24), holes:[sqH(0, 0, AW)], t, pos:[R[0], R[1], z2], mat:"wood2", move:"spinR"}); } }
   parts.push(shaftZ("FP", xp, yp, -zp, zp, LW));
-  c.frameHole(sqH(xp, yp, LW)); e.hole(sqH(xp, yp, LW));
+  c.pinHole(xp, yp, LW); e.hole(sqH(xp, yp, LW));
 };
 const WALLY = t => 4 + t / 2 + .5;   /* a strip's hole this far from a plate's edge keeps 4 mm of wood */
 const MOTOS = {
@@ -970,7 +990,7 @@ const MOTOS = {
       moves.spinS = {origin:[S(96), wr, 0], axis:"z", spin:true};
       /* the wheel's axle strip turns in round holes of both boat sides; the struts pass the right frame, the engine cover and the boat's inner side */
       parts.push(c.shaftZ("AXS", ...W, zc - S(18), zc + S(18) + 1 + t + 1, c.AW, "spinS"));
-      st.forEach((p, i) => { parts.push(c.shaftZ("SR" + i, ...p, z1, zc - S(18) + t, c.LW)); c.frameHole(c.sqH(...p, c.LW)); c.engines[0].holeR(c.sqH(...p, c.LW)); }); }}
+      st.forEach((p, i) => { parts.push(c.shaftZ("SR" + i, ...p, z1, zc - S(18) + t, c.LW)); c.pinHole(...p, c.LW); c.engines[0].holeR(c.sqH(...p, c.LW)); }); }}
 };
 /* side cases of a touring / police bike: two open boxes beside the rear frame, held without glue by one strip that goes across
    the whole bike — through rectangular holes of both frames and of both cases' inner sides (like the footpegs) */
@@ -992,7 +1012,7 @@ function saddleBags(c){
     if(p.name === (sg > 0 ? "XL" : "XR")) p.holes.push(p.name === "XL" ? mx(c.sqH(xs, y, c.LW), S(16) + S(46)) : c.sqH(xs, y, c.LW));
     parts.push(Object.assign(p, {name:p.name + (sg > 0 ? "r" : "l")}));
   }));
-  parts.push(c.shaftZ("BGS", xs, y, -zs, zs, c.LW)); c.frameHole(c.sqH(xs, y, c.LW));
+  parts.push(c.shaftZ("BGS", xs, y, -zs, zs, c.LW)); c.pinHole(xs, y, c.LW);
 }
 function SP2(c, pts){ return pts.map(([x, y]) => [c.S(x), c.S(y)]); }
 
@@ -1014,7 +1034,7 @@ const BIKES = {
     pts:{BB:[86, 28], S:[76, 92], A:[78, 84]}, tubes:[["R", "BB", 3.6], ["R", "A", 3.2], ["BB", "A", 4.4], ["A", "H1", 4.2], ["BB", "H2", 4.8], ["H1", "H2", 5.6]],
     joints:[["BB", 7], ["A", 4.5]], spacers:[[86, 28], [120, 56]], seats:[[64, 96, 22, 5, [0, 12]]], pedals:[[86, 28]], ring:11,
     frameMarks:c => [{k:"text", text:c.o.text || "KARLO", x:c.S(118), y:c.S(80), size:c.S(3.6)}]},
-  balance:{r:30, xr:34, xf:164, rake:18, fl:40, hl:12, bar:"flat", barW:22, cast:4, stand:[86, 26],
+  balance:{r:30, xr:34, xf:164, rake:18, fl:40, hl:12, bar:"flat", barW:22, cast:4, stand:[82, 33],
     pts:{S:[70, 74], L:[96, 36]}, tubes:[["R", "S", 6], ["S", "H1", 6.4], ["R", "L", 6], ["L", "H2", 6.4], ["H1", "H2", 6.4]],
     joints:[["S", 6]], spacers:[[96, 46], [92, 75.5]], seats:[[56, 78, 28, 8]],
     frameMarks:c => [{k:"text", text:c.o.text || "KARLO", x:c.S(104), y:c.S(62), size:c.S(5)}]},
