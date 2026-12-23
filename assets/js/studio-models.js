@@ -479,7 +479,8 @@ function fire(o){
   /* ---- side panels ---- */
   const side = [[0, yb]];
   ax.forEach(c => { side.push([c - ra, yb]); arc(c, yb, ra, PI, 0, 18).forEach(p => side.push(p)); });
-  side.push([Lf, yb], [Lf, yR], [xc - Math.max(S(3), WOOD), yR], [xc - Math.max(S(3), WOOD), yD], [0, yD]);
+  const bTab = Math.max(3, S(3.5));                                        /* the bumper sits on two tabs of the sides */
+  side.push([Lf + t, yb], [Lf + t, yb + bTab], [Lf, yb + bTab], [Lf, yR], [xc - Math.max(S(3), WOOD), yR], [xc - Math.max(S(3), WOOD), yD], [0, yD]);
   const door = RR(xd0, yd0, xd1 - xd0, yd1 - yd0, S(4));                   /* (xd1 keeps WOOD from the front slots) */
   const win = [[xd0 + S(4), S(68)], [xd1 - S(4), S(68)], [xd1 - S(4), S(80)], [xd1 - S(11), S(88)], [xd0 + S(4), S(88)]];
   const sideMarks = [];
@@ -523,15 +524,17 @@ function fire(o){
     {k:"line", pts:[[-S(18), S(60)], [-S(4), S(64)]], lw:.5}, {k:"line", pts:[[S(4), S(60)], [S(18), S(64)]], lw:.5}   /* wipers */
   ];
   const ws = RR(-S(27), S(62), S(54), S(29), S(4));
+  const pick = (x, y) => circle(x, y, TOOTHPICK_HOLE / 2, 12);
   const frO = swap(tabbed(yb, yR - E - t, vh, tFront));
   parts.push({name:"FR", outer:frO, holes:keepIn(frO, [ws]), t, pos:[Lf - E - t, 0, 0], rot:V, mat:"wood", marks:fMarks});
-  const bw = hw + S(2);
-  parts.push({name:"BU", outer:RR(-bw, S(15), 2 * bw, S(12), S(3)), holes:[], t, pos:[Lf, 0, 0], rot:V, mat:"wood2",
+  const bw = hw + Math.max(S(2), 2);
+  parts.push({name:"BU", outer:RR(-bw, S(15), 2 * bw, S(12), Math.min(S(3), 2.5)), holes:[R(-hw, yb, t, bTab), R(hw - t, yb, t, bTab)], t, pos:[Lf, 0, 0], rot:V, mat:"wood2",
     marks:[{k:"rect", x:-S(10), y:S(17), w:S(20), h:S(8), r:S(1)}, {k:"text", text:o.text ? o.text.slice(0, 6) : "01", x:0, y:S(21), size:S(5)},
       ...[-1, 1].flatMap(sg => [{k:"circle", x:sg * (bw - S(4)), y:S(21), r:S(1.2), fill:true}, {k:"circle", x:sg * (bw - S(12)), y:S(21), r:S(1.2), fill:true}]),
       {k:"line", pts:[[-bw + S(2), S(25.5)], [bw - S(2), S(25.5)]], lw:.4}]});
-  [-1, 1].forEach(sg => parts.push({name:"HL" + (sg < 0 ? "a" : "b"), outer:circle(sg * S(26), S(42), S(6), 32), holes:[], t, pos:[Lf - E, 0, 0], rot:V, mat:"wood2",
-    marks:[{k:"circle", x:sg * S(26), y:S(42), r:S(4.2)}, {k:"circle", x:sg * S(26), y:S(42), r:S(1.6), fill:true}]}));
+  [-1, 1].forEach(sg => parts.push({name:"HL" + (sg < 0 ? "a" : "b"), outer:circle(sg * S(26), S(42), S(6), 32), holes:[pick(sg * S(26), S(42))], t, pos:[Lf - E, 0, 0], rot:V, mat:"wood2",
+    marks:[{k:"circle", x:sg * S(26), y:S(42), r:S(4.2)}]}));
+  parts.find(p => p.name === "FR").holes.push(pick(-S(26), S(42)), pick(S(26), S(42)));   /* each light on a toothpick through its middle */
 
   /* ---- back plate with the hatch (u = +Z), the cab wall ---- */
   const B = [0, -PI / 2, 0];
@@ -568,13 +571,15 @@ function fire(o){
   const yT = yD - dE, rTT = Math.max(S(14), Math.hypot(S(4), zcr + t) + WOOD), kT = rTT / 14;   /* deck top; the turntable keeps WOOD round the cradle slots */
   parts.push({name:"TT", outer:circle(0, 0, rTT, 40), holes:[-1, 1].map(sg => R(-S(4), sg > 0 ? -zcr - t : zcr, S(8), t)), t, pos:[ttX, yT - t, 0], rot:H, mat:"wood2",
     marks:[{k:"circle", x:0, y:0, r:11.5 * kT}, ...Array.from({length:8}, (_, i) => ({k:"circle", x:Math.cos(i * PI / 4) * 12.7 * kT, y:Math.sin(i * PI / 4) * 12.7 * kT, r:S(.6), fill:true}))]});
+  /* the cradle's tabs go through the turntable and the deck: the turntable cannot slide off */
+  parts.find(p => p.name === "K").holes.push(...[-1, 1].map(sg => R(ttX - S(4), sg > 0 ? -zcr - t : zcr, S(8), t)));
   const yp = yL0 + lad.h / 2, pw = 4, rP = M.shaftR(t, pw), rC = Math.max(S(8), rP + WOOD), rE = Math.max(lad.h / 2, rP + WOOD);
-  const cradle = [[ttX - S(4), yT - t], [ttX + S(4), yT - t], [ttX + S(4), yT], [ttX + rC, yT], ...arc(ttX, yp, rC, 0, PI, 14), [ttX - rC, yT], [ttX - S(4), yT]];
+  const cradle = [[ttX - S(4), yT - 2 * t], [ttX + S(4), yT - 2 * t], [ttX + S(4), yT], [ttX + rC, yT], ...arc(ttX, yp, rC, 0, PI, 14), [ttX - rC, yT], [ttX - S(4), yT]];
   [1, -1].forEach(sg => parts.push({name:"LC" + (sg > 0 ? "r" : "l"), outer:cradle, holes:[circle(ttX, yp, rP, 16)], t, pos:[0, 0, sg > 0 ? zcr : -zcr - t], mat:"wood2"}));
   const rungX = []; for(let x = S(32); x < lad.x1 - S(6); x += S(13)) rungX.push(x);
   const rail = M.union([[lad.x0 + lad.h / 2, yL0], [lad.x1, yL0], [lad.x1, yL0 + lad.h], [lad.x0 + lad.h / 2, yL0 + lad.h], ...arc(lad.x0 + lad.h / 2, yp, lad.h / 2, PI / 2, PI * 1.5, 8)], circle(ttX, yp, rE, 28));
   /* the rungs sit in open notches from the top of the rails (a notch is no hole: no thin wood round it) */
-  const nB = yL0 + lad.h / 2, rail2 = rungX.reduce((q, x) => M.cut(q, R(x - .1, nB, t + .2, lad.h + 5)), rail);
+  const nB = yL0 + lad.h / 2, rail2 = rungX.reduce((q, x) => M.cut(q, R(x, nB, t, lad.h + 5)), rail);
   const railHoles = [M.shaftHole(t, pw).map(([x, y]) => [ttX + x, yp + y])];
   [1, -1].forEach(sg => parts.push({name:"LR" + (sg > 0 ? "r" : "l"), outer:rail2, holes:railHoles, t, pos:[0, 0, sg > 0 ? lad.z : -lad.z - t], mat:"wood", move:"ladder"}));
   const rw = lad.z + t + S(1.5);
@@ -582,9 +587,12 @@ function fire(o){
   parts.push(M.shaft("LP", ttX, yp, zcr + t + 1, t, "ladder", pw));
   moves.ladder = {origin:[ttX, yp, 0], axis:"z", open:.62};
   /* ladder rest on the cab roof, the light bar */
-  parts.push({name:"LS", outer:[[-S(15), yR - E], [S(15), yR - E], [S(15), yL0], [S(12), yL0], [S(12), yL0 - S(1.5)], [-S(12), yL0 - S(1.5)], [-S(12), yL0], [-S(15), yL0]], holes:[], t, pos:[S(170), 0, 0], rot:V, mat:"wood2"});
-  parts.push({name:"LB1", outer:RR(S(181), -S(17), S(10), S(34), S(2)), holes:[], t, pos:[0, yR - E, 0], rot:H, mat:"wood2"});
-  parts.push({name:"LB2", outer:RR(S(182.5), -S(14), S(7), S(28), S(3)), holes:[], t, pos:[0, yR - dE, 0], rot:H, mat:"wood2",
+  /* (on two tabs in the roof; the light bar on two toothpicks) */
+  const roof = parts.find(p => p.name === "R"), lt = [[-S(12), -S(5)], [S(5), S(12)]];
+  lt.forEach(([u, v]) => roof.holes.push(R(S(170), u, t, v - u))); [-1, 1].forEach(k => roof.holes.push(pick(S(186), k * S(4.5))));
+  parts.push({name:"LS", outer:[[-S(15), yR - E], ...lt.flatMap(([u, v]) => [[u, yR - E], [u, yR - E - t], [v, yR - E - t], [v, yR - E]]), [S(15), yR - E], [S(15), yL0], [S(12), yL0], [S(12), yL0 - S(1.5)], [-S(12), yL0 - S(1.5)], [-S(12), yL0], [-S(15), yL0]], holes:[], t, pos:[S(170), 0, 0], rot:V, mat:"wood2"});
+  parts.push({name:"LB1", outer:RR(S(181), -S(17), S(10), S(34), S(2)), holes:[-1, 1].map(k => pick(S(186), k * S(4.5))), t, pos:[0, yR - E, 0], rot:H, mat:"wood2"});
+  parts.push({name:"LB2", outer:RR(S(182.5), -S(14), S(7), S(28), S(3)), holes:[-1, 1].map(k => pick(S(186), k * S(4.5))), t, pos:[0, yR - dE, 0], rot:H, mat:"wood2",
     marks:[-1, 0, 1].map(k => ({k:"circle", x:S(186), y:k * S(9), r:S(2.4), fill:k !== 0}))});
 
   return {parts, extras:[], moves, light:null, size:{w:Lf + t, h:yL0 + lad.h, d:2 * (hw + 1 + 2 * t)}, cam:{}};
