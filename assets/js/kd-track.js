@@ -1,18 +1,22 @@
-/* Karlo_design — THE TRACK (owner, Dec 24 2026: «Делаем гусеницу подвижной. Чтобы она вращалась по каткам. Сначала собери гусеницу по деталям… чтобы она работала по принципу цепи»).
+/* Karlo_design — THE TRACK (owner, Dec 24 2026: «Делаем гусеницу подвижной. Чтобы она вращалась по каткам… чтобы она работала по принципу цепи», then
+   «гусеница будет провисать сверху, нет опорных верхних роликов… приводные барабаны, ролики и направляющие должны быть усиленные, чтобы их не вырвало»).
    A real chain of flat 3 mm birch, no glue. One link = a shoe + two cheeks pressed into it; narrow links (cheeks inside) and wide links (cheeks outside) take turns,
-   a toothpick through all four cheeks is the pin: tight in the wide link, free in the narrow one — a bicycle chain. The teeth of the sprocket go between the cheeks and
-   push the pins; road wheels are pairs of discs that roll on the shoes left and right of the cheeks, so the cheeks keep the track from slipping off (like the guide horns of a real tank).
+   a toothpick through all four cheeks is the pin: tight in the wide link, free in the narrow one — a bicycle chain.
+     SPROCKET  = a solid drum: two tooth plates, fillers and side discs on a shaft of three strips and on four toothpicks; its teeth go between the cheeks and push the pins.
+     ROAD      = pairs of discs on shafts of two strips; they roll on the shoes left and right of the cheeks, so the cheeks keep the track from slipping off.
+     ROLLERS   = three carrier rollers under the upper run: the edges of the cheeks lie on their rings, the side discs keep the chain in the middle.
+     IDLER     = a drum on a fixed shaft that sits on an eccentric: turn the knob behind → the chain gets tighter → a toothpick through the knob locks it.
+     BEARINGS  = round hubs in round holes of the two plates; round the sprocket and the idler rings fill the gap between the plates, so the hub turns in four plates.
+     KEYS      = flat bars pressed across through every shaft, behind the stop and in front of the wheel (inside its nut): a wheel cannot be pulled off.
      Model mm: x along, y up, z out (the middle of the chain = 0). B, A = the two plates of the side (bearings), behind the track. +spin = counter-clockwise.
-     Every wheel turns on the house bearing: stepped strip shaft (its shoulders stop the discs at the right depth), round hubs in round holes, stops on both sides.
-     The idler sits on an eccentric: turn the knob behind → the chain gets tighter → a toothpick through the knob locks it.
-   KDTrack.path(o) = the chain on its wheels (pins at every place), KDTrack.kit(o) → the model on a stand with a handle = STK.track. The tanks will take the same side(). */
+   KDTrack.path(o) = the chain on its wheels (pins at every place), KDTrack.kit(o) → the model on a stand with a handle = STK.track. The tanks take the same side. */
 (function(root){
 "use strict";
 const STM = root.STM; if(!STM || !STM.mech) return;
 const M = STM.mech, {circle, rect, rrect} = STM.geo, PI = Math.PI, FP = M.FIT_PRESS, FW = M.FIT_PRESS_W, FT = M.FIT_TURN, HP = [-PI / 2, 0, 0], VB = [0, PI / 2, 0];
 /* the link: pitch, eye radius, pin line → inner face of the shoe, half width of the shoe, gap between shoes, hole of the free cheeks (toothpick 1.8–2.0) */
-const P = 16, EYE = 4, HS = 4.6, SW = 12.2, SG = 1.4, FREE = 2.25, TAB = 7.4, CLEAT = 1.2, Z = 7, RP = P / 2 / Math.sin(PI / Z), RI = 19, SIDE = 14, PACE = .32;
-const hyp = Math.hypot, range = (n, f) => Array.from({length:n}, (_, i) => f(i)), e = (a, r) => [r * Math.cos(a), r * Math.sin(a)], add = (p, q) => [p[0] + q[0], p[1] + q[1]], disc = (p, r) => circle(p[0], p[1], r, Math.max(28, Math.ceil(r * 2.2)));
+const P = 16, EYE = 4, HS = 4.6, SW = 13.7, SG = 1.4, FREE = 2.25, TAB = 7.4, CLEAT = 1.2, Z = 7, RP = P / 2 / Math.sin(PI / Z), RI = 22, SIDE = 14, RT = 8, RC = 6.4, PACE = .32;
+const hyp = Math.hypot, range = (n, f) => Array.from({length:n}, (_, i) => f(i)), e = (a, r) => [r * Math.cos(a), r * Math.sin(a)], add = (p, q) => [p[0] + q[0], p[1] + q[1]], ccw = Q => Q.reduce((a, p, i) => { const q = Q[(i + 1) % Q.length]; return a + p[0] * q[1] - q[0] * p[1]; }, 0) < 0 ? Q.slice().reverse() : Q, disc = (p, r) => circle(p[0], p[1], r, Math.max(28, Math.ceil(r * 2.2)));
 const rot = (Q, a) => { const c = Math.cos(a), s = Math.sin(a); return Q.map(([x, y]) => [x * c - y * s, x * s + y * c]); }, mv = (Q, x, y) => Q.map(p => [p[0] + x, p[1] + y]);
 const PC = () => root.polygonClipping, rn = Q => Q.map(([x, y]) => [Math.round(x * 1e4) / 1e4, Math.round(y * 1e4) / 1e4]), rg = q => [[...rn(q), rn(q)[0]]], big = r => { const s = r.slice().sort((a, b) => M.area(b[0]) - M.area(a[0]))[0]; return s[0].slice(0, -1); };
 const uni = (...q) => big(PC().union(...q.map(rg))), sub = (a, ...q) => big(PC().difference(rg(a), ...q.map(rg))), cap = (a, ...q) => big(PC().intersection(rg(a), ...q.map(rg)));
@@ -38,14 +42,18 @@ const onShoe = (pins, c, r) => Math.min(...pins.map((p, k) => { const q = pins[(
 /* stiff links do not lie down on a small wheel: the first and the last road wheel stand a little higher (as on a real tank), just enough */
 function path(o){ let G; const up = [.5, .5]; for(let n = 0; n < 24; n++){ G = lines(o, up); let ok = true; [0, G.road.length - 1].forEach((i, e) => { if(Math.min(...range(8, f => onShoe(G.pinsAt(f / 8).pins, G.road[i], G.r))) < -.08){ up[e] += .25; ok = false; } }); if(ok) break; } return G; }
 function lines(o, up){
-  const n = o.n, ri = Math.sqrt((RI - HS) * (RI - HS) + P * P / 4), yS = RP + (o.lift === undefined ? 3.4 : o.lift), WANT = P + .1;
+  const n = o.n, ri = Math.sqrt((RI - HS) * (RI - HS) + P * P / 4), yS = RP + (o.lift === undefined ? 6.6 : o.lift), WANT = P + .1;
   const lay = D => { const x0 = -D / 2, x1 = D / 2, yI = yS + RP - ri, clear = (R, y, r) => { const dy = y - r + HS, q = R + r + 1.4; return Math.sqrt(Math.max(1, q * q - dy * dy)); }; let r = 14, k = o.rw, a, b;
-    for(;; k--){ for(let i = 0; i < 12; i++){ a = x0 + clear(SIDE, yS, r); b = x1 - clear(RI, yI, r); r = Math.max(5, Math.min(o.rmax || 16, ((b - a) / (k - 1) - 1.4) / 2)); } if(r >= 12.6 || k <= 2) break; }
+    for(;; k--){ for(let i = 0; i < 12; i++){ a = x0 + clear(SIDE, yS, r); b = x1 - clear(RI, yI, r); r = Math.max(5, Math.min(o.rmax || 14, ((b - a) / (k - 1) - 1.4) / 2)); } if(r >= 12.6 || k <= 2) break; }
     const c = (a + b) / 2, st = Math.min((b - a) / (k - 1), 2 * r + 7), road = range(k, i => [c + (i - (k - 1) / 2) * st, r - HS]), ra = r - HS + up[0], rb = r - HS + up[1]; road[0][1] = ra; road[k - 1][1] = rb;
     return {D, S:[x0, yS], I:[x1, yI], road, r, C:[{x:road[0][0], y:ra, r:ra}, {x:road[k - 1][0], y:rb, r:rb}, {x:x1, y:yI, r:ri}, {x:x0, y:yS, r:RP}]}; };
   const G = lay(zero(D => { const g = lay(D); return ringOf(belt(g.C), n, 0).p - WANT; }, n * P / 2 - 56, n * P / 2 - 52)); G.B = belt(G.C);
   /* the pin that sits in the sprocket at angle g */
   const sg = G.B.seg[6], s0 = G.B.seg.filter(q => q.c)[3], mid = PI, sAt = a => { let w = a - s0.a0; while(w < 0) w += 2 * PI; while(w > 2 * PI) w -= 2 * PI; return s0.s + w * s0.c.r; }; void sg;
+  /* the carrier rollers: the edges of the cheeks lie on their rings (radius RC), the bigger side discs (RT) keep the chain in the middle, so the upper run cannot sag */
+  const yT = yS + RP - EYE - RC - .08, nT = o.top || 3; G.top = range(nT, i => [G.S[0] + (G.I[0] - G.S[0]) * (i + 1) / (nT + 1), yT]);
+  /* never right above a road wheel: the key of that wheel goes in and out from above */
+  G.top.forEach(q => G.road.forEach(([x]) => { const d = q[0] - x; if(Math.abs(d) < 7.4) q[0] = x + (d < 0 ? -7.4 : 7.4); }));
   G.n = n; G.ri = ri; G.first = mid; G.pinsAt = f => ringOf(G.B, n, sAt(mid + f * 2 * PI / Z)); return G;
 }
 
@@ -53,62 +61,77 @@ function lines(o, up){
 const eyeHole = r => circle(0, 0, r, 14);
 const CHEEK = (free, t) => { const o = uni(circle(0, 0, EYE, 32), circle(P, 0, EYE, 32), rect(0, -EYE, P, 2 * EYE), rect(3.4, -HS, P - 6.8, HS)), T = uni(o, rect(P / 2 - TAB / 2, -HS - t - CLEAT, TAB, t + CLEAT + 1)), r = (free ? FREE : M.TOOTHPICK_HOLE) / 2; return {outer:T, holes:[eyeHole(r), mv(eyeHole(r), P, 0)]}; };
 /* looks of the shoe, engraved on its outer face (x along the chain, y across) */
-const TREAD = {chevron:() => [-5.6, -2, 1.6].flatMap(x => [-1, 1].map(g => ({k:"line", pts:[[x, g * (SW - 1.6)], [x + 4, g * 2]], lw:.9})).map(m => Object.assign(m, {pts:m.pts.map(([a, b]) => [a, Math.abs(b) < 3 ? Math.sign(b) * 9.4 : b])}))),
-  bars:() => [[-5.2, 1], [5.2, 1], [0, 0]].flatMap(([x, all]) => all ? [{k:"line", pts:[[x, -SW + 1.6], [x, SW - 1.6]], lw:1.1}] : [-1, 1].map(g => ({k:"line", pts:[[x, g * (SW - 1.6)], [x, g * 9.4]], lw:1.1}))), dots:() => [-4.2, 0, 4.2].flatMap(x => [-1, 1].map(g => ({k:"circle", x, y:g * 10.4, r:1, lw:.7}))), plain:() => []};
+const TREAD = {chevron:() => [-5.6, -2, 1.6].flatMap(x => [-1, 1].map(g => ({k:"line", pts:[[x, g * (SW - 1.6)], [x + 4, g * 2]], lw:.9})).map(m => Object.assign(m, {pts:m.pts.map(([a, b]) => [a, Math.abs(b) < 3 ? Math.sign(b) * 11 : b])}))),
+  bars:() => [[-5.2, 1], [5.2, 1], [0, 0]].flatMap(([x, all]) => all ? [{k:"line", pts:[[x, -SW + 1.6], [x, SW - 1.6]], lw:1.1}] : [-1, 1].map(g => ({k:"line", pts:[[x, g * (SW - 1.6)], [x, g * 11]], lw:1.1}))), dots:() => [-4.2, 0, 4.2].flatMap(x => [-1, 1].map(g => ({k:"circle", x, y:g * 12, r:1, lw:.7}))), plain:() => []};
 const SPROCKET = () => { const c = range(Z, i => e(i * 2 * PI / Z, RP)), ap = RP * Math.cos(PI / Z), w = P - 1.35, teeth = c.map((p, i) => { const q = c[(i + 1) % Z]; return cap(circle(p[0], p[1], w, 90), circle(q[0], q[1], w, 90), circle(0, 0, ap + HS - .7, 120)); }); return sub(uni(circle(0, 0, ap - .6, 90), ...teeth), ...c.map(p => circle(p[0], p[1], 1.35, 20))); };
 /* a wheel face: windows between the spokes */
 const windows = (look, r0, r1) => { if(r1 - r0 < 3.4 || look === "plain") return []; const m = (r0 + r1) / 2, h = (r1 - r0) / 2;
   if(look === "holes"){ const n = Math.max(5, Math.floor(2 * PI * m / (2 * h + 2.6))); return range(n, i => circle(...e(i * 2 * PI / n, m), Math.min(h, PI * m / n - 1.2), 22)); }
   const n = look === "star" ? 5 : 6, g = look === "star" ? 3.6 : 3; return range(n, i => { const a = (i + .5) * 2 * PI / n, H = r => PI / n - g / 2 / r; const k = look === "star" ? .55 : 1; return [...range(7, j => e(a - H(r0) * k + 2 * H(r0) * k * j / 6, r0)).reverse(), ...range(9, j => e(a - H(r1) + 2 * H(r1) * j / 8, r1))]; }); };
 
+/* z of the wheel discs; BEY = wood of a shaft beyond the hole of its key */
+const ZW = t => 3 * t + 1.5, BEY = 2.5;
 function kit(o){
   const SD = o.side, t = +o.ply || 3, look = o.disc || "spokes", nL = Math.max(22, Math.min(36, 2 * Math.round((+o.L || 250) / 16.600))), G = path({n:nL, rw:Math.max(2, Math.min(7, +o.rw || 5)), rmax:o.rmax});
   const parts = [], moves = {}, H = {A:[], B:[]}, KEEP = [], put = q => { parts.push(Object.assign({holes:[], t, pos:[0, 0, 0], mat:"wood"}, q)); return parts[parts.length - 1]; };
   /* depths: cheeks, wheel discs, plates */
-  const zi = t / 2 + .5, zo = zi + t + .3, zw = zo + t + .7, zB = -zw - t - 1.2 - t, GAP = SD ? SD.gap : 12, zA = zB - GAP - t, zK = zA - .4 - t, zH = SD ? zK : zK - t - .3;   /* zH = the arm of the handle: it passes behind the ends of the wheel shafts */
+  const zi = t + .5, zo = zi + t + .3, zw = ZW(t), zB = -zw - t - 1.2 - t, GAP = 2 * t, zA = zB - GAP - t, zK = zA - .4 - t, zE = zK - t - BEY, zH = zE - .4 - t;   /* zE = the ends of the shafts behind, zH = the arm of the handle: it passes behind them */
   const cut = (w, n) => rect(-w / 2 + FW, -n * t / 2 + FP, w - 2 * FW, n * t - 2 * FP);
-  const D = (name, key, c, r, z, w, n, q) => put(Object.assign({name, outer:mv(circle(0, 0, r, Math.max(28, Math.ceil(r * 2.4))), ...c), holes:[mv(cut(w, n), ...c)], pos:[0, 0, z], move:key, mat:"wood2", sharp:true}, q));
+  const D = (name, key, c, r, z, w, n, q) => put(Object.assign({name, outer:mv(circle(0, 0, r, r > 7 ? 44 : 28), ...c), holes:[mv(cut(w, n), ...c)], pos:[0, 0, z], move:key, mat:"wood2", sharp:true}, q));
   /* a strip shaft with shoulders: W = [[z from, z to, width]…] */
-  const strip = (name, key, c, n, W, q) => { const R = W.map(([a, b, w]) => [[a, w / 2], [b, w / 2]]).flat(), L = R.map(([z, x]) => [z, -x]).reverse(), Q = R.concat(L).filter((p, i, a) => { const m = a[(i + 1) % a.length]; return p[0] !== m[0] || p[1] !== m[1]; }); range(n, j => put(Object.assign({name:name + (n > 1 ? j + 1 : ""), outer:Q.map(([z, x]) => [x, -z]).reverse(), pos:[c[0], c[1] - n * t / 2 + j * t, 0], rot:HP, move:key, mat:"wood2", sharp:true}, q))); };
+  const strip = (name, key, c, n, W, q, KH) => { const kh = (KH || []).map(([z, k]) => rect(-k / 2 + FW, -z - t + FP, k - 2 * FW, t - 2 * FP)); const R = W.map(([a, b, w]) => [[a, w / 2], [b, w / 2]]).flat(), L = R.map(([z, x]) => [z, -x]).reverse(), Q = R.concat(L).filter((p, i, a) => { const m = a[(i + 1) % a.length]; return p[0] !== m[0] || p[1] !== m[1]; }); range(n, j => put(Object.assign({name:name + (n > 1 ? j + 1 : ""), outer:Q.map(([z, x]) => [x, -z]).reverse(), holes:kh.map(q => q.slice()), pos:[c[0], c[1] - n * t / 2 + j * t, 0], rot:HP, move:key, mat:"wood2", sharp:true}, q))); };
   const spin = (key, c, k) => { moves[key] = {origin:[c[0], c[1], 0], axis:"z", spin:PACE * k}; }, v1 = Z * P / (2 * PI);   /* chain mm per radian of the sprocket */
 
-  /* ---- the sprocket with the handle ---- */
-  const S = G.S, HUB = 10, STOP = 14.5; spin("crank", S, 1);
-  strip("SPs", "crank", S, 2, [[zH, -zw - t, 10], [-zw - t, -t / 2, 8], [-t / 2, zw, 6], [zw, zw + 2 * t, 4]], {seq:35, stage:"spro"});
-  D("SPha", "crank", S, HUB, zA, 10, 2, {seq:35.1, stage:"spro"}); D("SPhb", "crank", S, HUB, zB, 10, 2, {seq:35.1, stage:"spro"});
-  const face = (r, w) => windows(look, w, r - 2.6).map(q => q);
-  const pd = D("SPi", "crank", S, SIDE, -zw - t, 8, 2, {seq:35.3, stage:"spro", mat:"wheel"}); pd.holes.push(...[] || face(17, 8.500).map(q => mv(q, ...S)));
-  put({name:"SP", outer:mv(rot(SPROCKET(), G.first), ...S), holes:[mv(cut(6, 2), ...S)].concat(windows("holes", 7, 12.6).map(q => mv(q, ...S))), pos:[0, 0, -t / 2], move:"crank", mat:"wheel", sharp:true, seq:35.4, stage:"spro", marks:[{k:"circle", x:S[0], y:S[1], r:SIDE, lw:.5}]});
-  const cap = (nm, key, c, r0, z, w, n, sq, bolts) => { const q = D(nm, key, c, r0, z, w, n, {seq:sq, stage:"caps"}); q.marks = [{k:"circle", x:c[0], y:c[1], r:r0 - 1.2, lw:.5}].concat(range(bolts, i => { const b = add(c, e(i * 2 * PI / bolts, r0 - 2.6)); return {k:"circle", x:b[0], y:b[1], r:.55, fill:true}; })); return q; };   /* hub caps with bolts */
-  cap("SPc", "crank", S, 7.5, zw + t, 4, 2, 54, 8);
-  const pf = D("SPf", "crank", S, SIDE, zw, 4, 2, {seq:50, stage:"outer", mat:"wheel"}); pf.holes.push(...face(SIDE, 6.6).map(q => mv(q, ...S)));
-  /* the handle behind: arm on the shaft, a stick through its end */
-  const AL = 30, arm = uni(circle(0, 0, STOP, 40), circle(AL, 0, 8.500, 32), rect(0, -6.500, AL, 13)), ha = -PI / 2 - .5, hx = add(S, e(ha, AL));
-  D("SPr", "crank", S, STOP, zK, 10, 2, {seq:35.9, stage:"spro"});
-  if(!SD) { put({name:"Karm", outer:mv(rot(arm, ha), ...S), holes:[mv(cut(10, 2), ...S), rect(hx[0] - t / 2 + FP, hx[1] - 4 + FW, t - 2 * FP, 8 - 2 * FW)], pos:[0, 0, zH], move:"crank", mat:"wood2", sharp:true, seq:36, stage:"crank"});
-  put({name:"Kh", outer:[[0, -4], [t, -4], [t, -7], [t + 21, -7], [t + 24, -4.500], [t + 24, 4.500], [t + 21, 7], [t, 7], [t, 4], [0, 4]].map(([a, b]) => [-(zH + t - a), b]).reverse().map(([a, b]) => [a, b]), pos:[hx[0] - t / 2, hx[1], 0], rot:VB, move:"crank", mat:"wood2", sharp:true, seq:36.1, stage:"crank"}); }
-  [H.A, H.B].forEach(q => q.push(disc(S, HUB + FT))); KEEP.push([S, STOP]);
+  /* a KEY («чека»): a flat bar pressed across through the whole shaft; behind the stop (with a head, dir = the side it comes from) or in front of a wheel (inside its nut). While it is in, the shaft cannot be pulled out */
+  const keyIn = (nm, key, c, n, z, k, dir, q) => { const h = n * t / 2, a = h + 2.2; return put(Object.assign({name:nm, outer:ccw([[-k / 2, -a * dir], [k / 2, -a * dir], [k / 2, (h + .25) * dir], [k / 2 + 1.6, (h + .25) * dir], [k / 2 + 1.6, (h + 4.2) * dir], [-k / 2 - 1.6, (h + 4.2) * dir], [-k / 2 - 1.6, (h + .25) * dir], [-k / 2, (h + .25) * dir]].map(p => add(p, c))), pos:[0, 0, z], move:key, mat:"wood2", sharp:true}, q)); };
+  /* the nut with bolts: covers the key in front of a wheel; w = width of the shaft there, k = width of the key, a = half length of the key */
+  const nut = (nm, key, c, n, z, w, k, a, sq, st, r1) => { put({name:nm + "k", outer:mv(rect(-k / 2, -a, k, 2 * a), ...c), pos:[0, 0, z], move:key, mat:"wood2", sharp:true, seq:sq, stage:st}); const r0 = r1 || a + 2.4, q = put({name:nm, outer:disc(c, r0), holes:[mv(uni(cut(w, n), rect(-k / 2 + FW, -a + FW, k - 2 * FW, 2 * a - 2 * FW)), ...c)], pos:[0, 0, z], move:key, mat:"wood2", sharp:true, seq:sq + .2, stage:st});
+    q.marks = range(8, i => i * PI / 4 + PI / 8).map(g => add(c, e(g, r0 - 1.7))).map(b => ({k:"circle", x:b[0], y:b[1], r:.5, fill:true})); return q; };
 
-  /* ---- road wheels and carriers: shaft, two hubs, two stops, two discs ---- */
-  const small = (n, c, r, sq, st, d) => { const key = "w" + n, w0 = d.w, hub = d.hub, stop = d.stop; spin(key, c, v1 / r);
-    strip(n + "s", key, c, 1, [[zK, -zw - t, w0], [-zw - t, zw, w0 - 2], [zw, zw + (d.cap ? 2 : 1) * t, w0 - 3.4]], {seq:sq, stage:st}); D(n + "ha", key, c, hub, zA, w0, 1, {seq:sq + .1, stage:st}); D(n + "hb", key, c, hub, zB, w0, 1, {seq:sq + .1, stage:st});
-    D(n + "r", key, c, stop, zK, w0, 1, {seq:sq + .2, stage:st}); const a = D(n + "i", key, c, r, -zw - t, w0, 1, {seq:sq + .3, stage:st, mat:"wheel"}), b = D(n + "f", key, c, r, zw, w0 - 3.4, 1, {seq:51, stage:"outer", mat:"wheel"});
-    a.holes[0] = mv(cut(w0 - 2, 1), ...c); if(d.win){ a.holes.push(...(r > 13 ? windows("holes", 9.6, r - 2.300) : []).map(q => mv(q, ...c))); b.holes.push(...windows(look, d.cap ? 7.2 : 5, r - 2.300).map(q => mv(q, ...c))); }
-    if(d.cap) cap(n + "c", key, c, 6.4, zw + t, w0 - 3.4, 1, 54, 6);
-    [H.A, H.B].forEach(q => q.push(disc(c, hub + FT))); KEEP.push([c, stop]); };
-  G.road.forEach((c, i) => small("R" + (i + 1), c, G.r, 30, "road", {w:8, hub:7, stop:10, win:true, cap:true}));
-  /* no rollers above: the upper run lies on the big road wheels, as on a T-34 */
+  /* ---- the sprocket: a solid DRUM. Shaft of three strips; two tooth plates side by side, fillers and side discs, all on the shaft and on four toothpicks ---- */
+  const S = G.S, HUB = 12, STOP = 16, W1 = 13, W2 = 11.4, W3 = 10, W4 = 8.6, RF = 12.2, TR = 9.4; spin("crank", S, 1);
+  const tp4 = (c, r, a0) => range(4, i => mv(eyeHole(M.TOOTHPICK_HOLE / 2), ...add(c, e((a0 || 0) + i * PI / 2, r)))), pins4 = (c, r, z0, z1, a0) => range(4, i => { const b = add(c, e((a0 || 0) + i * PI / 2, r)); return {x:b[0], y:b[1], z0, z1}; });
+  strip("SPs", "crank", S, 3, (SD ? [[zE, -zw - t, W1]] : [[zH - t - BEY, zH + t, 11], [zH + t, -zw - t, W1]]).concat([[-zw - t, -t, W2], [-t, t, W3], [t, zw + 2 * t + BEY, W4]]), {seq:35, stage:"spro"}, [[zK - t, 4.6], [zw + t, 4]].concat(SD ? [] : [[zH - t, 4.2]]));
+  range(4, i => D("SPh" + "abcd"[i], "crank", S, HUB, zA + i * t, W1, 3, {seq:35.1, stage:"spro"}));
+  const bolts = (c, r, n) => range(n, i => { const b = add(c, e((i + .5) * 2 * PI / n, r)); return {k:"circle", x:b[0], y:b[1], r:.6, fill:true}; });
+  const drum = (nm, r, z, w, q) => { const p = D(nm, "crank", S, r, z, w, 3, q); p.holes.push(...tp4(S, TR)); return p; };
+  drum("SPi", SIDE, -zw - t, W2, {seq:35.3, stage:"spro", mat:"wheel"}); drum("SPd1", RF, -zw, W2, {seq:35.32, stage:"spro"}); drum("SPd2", RF, -zw + t, W2, {seq:35.34, stage:"spro"});
+  [-t, 0].forEach((z, i) => put({name:i ? "SPb" : "SP", outer:mv(rot(SPROCKET(), G.first), ...S), holes:[mv(cut(W3, 3), ...S)].concat(tp4(S, TR)), pos:[0, 0, z], move:"crank", mat:"wheel", sharp:true, seq:35.4 + i * .02, stage:"spro", marks:[]}));
+  drum("SPd3", RF, zw - 2 * t, W4, {seq:35.5, stage:"spro"}); drum("SPd4", RF, zw - t, W4, {seq:35.52, stage:"spro"});
+  const pf = drum("SPf", SIDE, zw, W4, {seq:50, stage:"outer", mat:"wheel", marks:bolts(S, SIDE - 1.7, 12)}); pf.sticks = pins4(S, TR, -2 * zw - t, t + .4);
+  nut("SPc", "crank", S, 3, zw + t, W4, 4, 4.5 + 1.7, 54, "caps", 8.3);
+  D("SPr", "crank", S, STOP, zK, W1, 3, {seq:35.8, stage:"spro"}); keyIn("SPk", "crank", S, 3, zK - t, 4.6, 1, {seq:35.9, stage:"spro"});
+  /* the handle behind: arm on the shaft up to its shoulder, a key behind it, a stick through its end */
+  const AL = 30, arm = uni(circle(0, 0, 14.5, 40), circle(AL, 0, 8.500, 32), rect(0, -6.500, AL, 13)), ha = -PI / 2 - .5, hx = add(S, e(ha, AL));
+  if(!SD) { put({name:"Karm", outer:mv(rot(arm, ha), ...S), holes:[mv(cut(11, 3), ...S), rect(hx[0] - t / 2 + FP, hx[1] - 4 + FW, t - 2 * FP, 8 - 2 * FW)], pos:[0, 0, zH], move:"crank", mat:"wood2", sharp:true, seq:36, stage:"crank"}); keyIn("Kk", "crank", S, 3, zH - t, 4.2, 1, {seq:36.2, stage:"crank"});
+  put({name:"Kh", outer:[[0, -4], [t, -4], [t, -7], [t + 21, -7], [t + 24, -4.500], [t + 24, 4.500], [t + 21, 7], [t, 7], [t, 4], [0, 4]].map(([a, b]) => [-(zH + t - a), b]).reverse().map(([a, b]) => [a, b]), pos:[hx[0] - t / 2, hx[1], 0], rot:VB, move:"crank", mat:"wood2", sharp:true, seq:36.1, stage:"crank"}); }
+  /* bearing blocks: rings between the two plates, toothpicks through everything — the hub turns in four plates instead of two */
+  const block = (nm, c, rh, rt, ro, a0) => { [1, 2].forEach(i => put({name:nm + i, outer:disc(c, ro), holes:[disc(c, rh)].concat(tp4(c, rt, a0)), pos:[0, 0, zA + i * t], mat:"wood2", sharp:true, seq:1.2 + i / 10, stage:"block"})); [H.A, H.B].forEach(q => q.push(...tp4(c, rt, a0))); BL.push(...pins4(c, rt, -GAP - t - .4, t + .4, a0)); }, BL = [];
+  [H.A, H.B].forEach(q => q.push(disc(S, HUB + FT))); KEEP.push([S, 19]); block("SB", S, HUB + FT, 15, 17.6, PI / 4);
+
+  /* ---- road wheels and carrier rollers: shaft, two hubs, stop and key behind, two discs, key and nut in front ---- */
+  const small = (nm, c, r, sq, st, d) => { const key = "w" + nm, [a1, a2, a3] = d.w, n = d.n, hub = d.hub; spin(key, c, v1 / r);
+    strip(nm + "s", key, c, n, [[zE, -zw - t, a1], [-zw - t, zw, a2], [zw, zw + 2 * t + BEY, a3]], {seq:sq, stage:st}, [[zK - t, d.kr], [zw + t, d.kf]]); D(nm + "ha", key, c, hub, zA, a1, n, {seq:sq + .1, stage:st}); D(nm + "hb", key, c, hub, zB, a1, n, {seq:sq + .1, stage:st});
+    D(nm + "r", key, c, d.stop, zK, a1, n, {seq:sq + .2, stage:st}); keyIn(nm + "k", key, c, n, zK - t, d.kr, d.dir, {seq:sq + .25, stage:st}); const a = D(nm + "i", key, c, r, -zw - t, a2, n, {seq:sq + .3, stage:st, mat:"wheel"}), b = D(nm + "f", key, c, r, zw, a3, n, {seq:51, stage:"outer", mat:"wheel"}), al = n * t / 2 + 2.1;
+    if(d.carry) [-zo - t, -zi - t, zi, zo].forEach((z, i) => D(nm + "g" + (i + 1), key, c, RC, z, a2, n, {seq:sq + .32 + i * .01, stage:st}));
+    if(d.win && r > 13){ a.holes.push(...windows("holes", 7.8, r - 2).map(q => mv(q, ...c))); b.holes.push(...windows(look, al + 2.7, r - 2).map(q => mv(q, ...c))); }
+    nut(nm + "c", key, c, n, zw + t, a3, d.kf, al, 54, "caps");
+    [H.A, H.B].forEach(q => q.push(disc(c, hub + FT))); KEEP.push([c, d.stop]); };
+  G.road.forEach((c, i) => small("R" + (i + 1), c, G.r, 30, "road", {n:2, w:[9.6, 8.4, 7.5], hub:8.8, stop:12, kr:4, kf:4, dir:-1, win:true}));
+  G.top.forEach((c, i) => small("T" + (i + 1), c, RT, 32, "roll", {n:1, w:[9, 8.2, 7.5], hub:6.5, stop:9.5, kr:4, kf:4, dir:1, carry:true}));
 
   /* ---- the idler on its eccentric ---- */
-  const E = 2.5, R0 = 11.300, I = G.I, Q = [I[0], I[1] - E];   /* Q = the round hole of the plates; the shaft sits E above it: turning the knob moves it ±E forwards or back */
-  strip("Is", null, I, 1, [[zK, -zw - t - .6, 8], [-zw - t - .6, zw + 2 * t + .4, 7]], {seq:34, stage:"idle", move:undefined});
-  [["Iea", zA], ["Ieb", zB]].forEach(([n, z]) => put({name:n, outer:disc(Q, R0), holes:[mv(cut(8, 1), ...I)], pos:[0, 0, z], mat:"wood2", sharp:true, seq:34.1, stage:"idle"}));
-  const RK = 14.600, nK = 12, knob = range(144, i => add(Q, e(2 * PI * i / 144, 18.600 + 1.100 * Math.cos(2 * PI * i / 144 * nK)))); put({name:"Ik", outer:knob, holes:[mv(cut(8, 1), ...I)].concat(range(nK, i => mv(eyeHole(M.TOOTHPICK_HOLE / 2), ...add(Q, e(2 * PI * i / nK, RK))))), pos:[0, 0, zK], mat:"wood2", sharp:true, seq:34.2, stage:"idle"});
-  const fix = (n, z, r, w, sq) => put({name:n, outer:disc(I, r), holes:[mv(cut(w, 1), ...I)], pos:[0, 0, z], mat:"wood2", sharp:true, seq:sq, stage:"idle"});
-  spin("idler", I, v1 / G.ri); const idl = (n, z, sq, st) => { fix(n + "h", z, 6.500, 7, sq); put({name:n, outer:disc(I, RI), holes:[disc(I, 6.500 + FT)].concat(windows(look, 9.200, RI - 2.300).map(q => mv(q, ...I))), pos:[0, 0, z], move:"idler", mat:"wheel", sharp:true, seq:sq + .05, stage:st || "idle"}); };
-  idl("Ii", -zw - t, 34.4); fix("Im", -zw + .35, 0 + 8.600, 7, 34.6); fix("In", zw - t - .35, 8.600, 7, 34.7); idl("If", zw, 52, "outer"); fix("Ic", zw + t + .4, 9, 7, 53); parts[parts.length - 1].marks = [{k:"circle", x:I[0], y:I[1], r:7.600, lw:.5}].concat(range(8, i => { const b = add(I, e(i * PI / 4, 6)); return {k:"circle", x:b[0], y:b[1], r:.55, fill:true}; }));
-  parts.filter(p => /^(Ifh|Ic)$/.test(p.name)).forEach(p => { p.stage = "outer"; });
-  H.A.push(disc(Q, R0 + .1), mv(eyeHole(M.TOOTHPICK_HOLE / 2), ...add(Q, e(0, RK)))); H.B.push(disc(Q, R0 + .1)); KEEP.push([Q, 18.600]);
+  const E = 2.5, R0 = 12, I = G.I, Q = [I[0], I[1] - E];   /* Q = the round hole of the plates; the shaft sits E above it: turning the knob moves it ±E forwards or back */
+  const HI = 7, zN = zw + t + .4, IW = 10, IV = 8.4, TI = 10.2; strip("Is", null, I, 2, [[zE, -zw - t - .6, IW], [-zw - t - .6, zN + t + BEY, IV]], {seq:34, stage:"idle", move:undefined}, [[zK - t, 4.2], [zN, 4]]);
+  range(4, i => put({name:"Ie" + "abcd"[i], outer:disc(Q, R0), holes:[mv(cut(IW, 2), ...I)], pos:[0, 0, zA + i * t], mat:"wood2", sharp:true, seq:34.1, stage:"idle"}));
+  const RK = 15.600, nK = 12, knob = range(144, i => add(Q, e(2 * PI * i / 144, 19.200 + 1.100 * Math.cos(2 * PI * i / 144 * nK)))); put({name:"Ik", outer:knob, holes:[mv(cut(IW, 2), ...I)].concat(range(nK, i => mv(eyeHole(M.TOOTHPICK_HOLE / 2), ...add(Q, e(2 * PI * i / nK, RK))))), pos:[0, 0, zK], mat:"wood2", sharp:true, seq:34.2, stage:"idle"});
+  keyIn("Iq", undefined, I, 2, zK - t, 4.2, 1, {seq:34.3, stage:"idle"});
+  /* the wheel itself is a drum too: on each side a disc and two rings, joined by four toothpicks; it turns on two hubs a side */
+  spin("idler", I, v1 / G.ri); const hubI = (nm, z, sq, st) => put({name:nm, outer:disc(I, HI), holes:[mv(cut(IV, 2), ...I)], pos:[0, 0, z], mat:"wood2", sharp:true, seq:sq, stage:st}), ring = (nm, r, z, sq, st, win) => put({name:nm, outer:disc(I, r), holes:[disc(I, HI + FT)].concat(tp4(I, TI), win ? windows(look, 13, RI - 2.300).map(q => mv(q, ...I)) : []), pos:[0, 0, z], move:"idler", mat:"wheel", sharp:true, seq:sq, stage:st}), RR = 12.9;
+  hubI("Iih", -zw - t, 34.4, "idle"); hubI("Ijh", -zw, 34.42, "idle"); ring("Ii", RI, -zw - t, 34.44, "idle", true); ring("Ij", RR, -zw, 34.46, "idle"); ring("Il", RR, -zw + t, 34.48, "idle"); ring("Im", RR, zw - 2 * t, 34.5, "idle"); hubI("Inh", zw - t, 34.52, "idle"); ring("In", RR, zw - t, 34.54, "idle"); hubI("Ifh", zw, 51.9, "outer");
+  ring("If", RI, zw, 52, "outer", true).sticks = pins4(I, TI, -2 * zw - t, t + .3); nut("Ic", undefined, I, 2, zN, IV, 4, HI + 1.6, 53, "outer", 11.4);
+  H.A.push(disc(Q, R0 + .1), mv(eyeHole(M.TOOTHPICK_HOLE / 2), ...add(Q, e(0, RK)))); H.B.push(disc(Q, R0 + .1)); KEEP.push([Q, 20.300]); block("IB", Q, R0 + .1, 14.900, 17.500, PI / 4);
+  parts.filter(p => /^IB/.test(p.name)).forEach(p => { p.outer = uni(p.outer, rect(Q[0] + 14, Q[1] - 3.2, 5, 6.4)); p.holes.push(mv(eyeHole(M.TOOTHPICK_HOLE / 2), ...add(Q, e(0, RK)))); });
 
   /* ---- the plates, what holds them apart, the stand ---- */
   const yF = -HS - t - CLEAT - 11, hull = pts => { const s = pts.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]), cr = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]), half = q => { const h = []; q.forEach(p => { while(h.length > 1 && cr(h[h.length - 2], h[h.length - 1], p) <= 0) h.pop(); h.push(p); }); h.pop(); return h; }; return half(s).concat(half(s.reverse())); };
@@ -117,11 +140,11 @@ function kit(o){
   const shapeP = own ? own.shape : uni(body, ...legs.map(([a, b]) => [[a - 5, 26], [b + 5, 26], [b, yF], [a, yF]].reverse()), ...legs.map(([a, b]) => rect(a + 5, yF - t, b - a - 10, t + 1)));
   /* spacers: lying strips where no bearing is, tabs in closed slots of both plates */
   const apart = (q, x, y, w) => { const a = q.map(p => p[0]), b = q.map(p => p[1]); return Math.max(...a) < x - 3.5 || Math.min(...a) > x + w + 3.5 || Math.max(...b) < y - 3.5 || Math.min(...b) > y + t + 3.5; };
-  const spots = [], free = (x, y, w) => (!own || own.hold.every(q => apart(q, x, y, w))) && [...H.A, ...H.B].every(q => q.every(p => p[0] < x - 3.200 || p[0] > x + w + 3.200 || p[1] < y - 3.200 || p[1] > y + t + 3.200)) && KEEP.every(([c, r]) => { const dx = Math.max(x - c[0], 0, c[0] - x - w), dy = Math.max(y - c[1], 0, c[1] - y - t); return hyp(dx, dy) > r - 1; }) && [[x - 3.500, y - 3.500], [x + w + 3.500, y - 3.500], [x - 3.500, y + t + 3.500], [x + w + 3.500, y + t + 3.500]].every(([a, b]) => inP(shapeP, a, b));
+  const spots = [], free = (x, y, w) => (!own || own.hold.every(q => apart(q, x, y, w))) && [...H.A, ...H.B].every(q => q.every(p => p[0] < x - 3.200 || p[0] > x + w + 3.200 || p[1] < y - 3.200 || p[1] > y + t + 3.200)) && KEEP.every(([c, r]) => { const dx = Math.max(x - c[0], 0, c[0] - x - w), dy = Math.max(y - c[1], 0, c[1] - y - t); return hyp(dx, dy) > r - 1; }) && [[S, 17.6], [Q, 19]].every(([c, r]) => hyp(Math.max(x - 3 - c[0], 0, c[0] - x - w - 3), Math.max(y - c[1], 0, c[1] - y - t)) > r + .4) && [[x - 3.500, y - 3.500], [x + w + 3.500, y - 3.500], [x - 3.500, y + t + 3.500], [x + w + 3.500, y + t + 3.500]].every(([a, b]) => inP(shapeP, a, b));
   const want = [[G.S[0] + 22, .5], [0, .5], [G.I[0] - 22, .5], [legs[0][0] + fw / 2, 0], [legs[1][0] + fw / 2, 0]]; (own ? own.want : want).forEach(([x, h]) => { let b = null; for(let dx = -34; dx <= 34; dx += 1.5) for(let y = yF + 5; y < G.S[1] + 20; y += 1.5){ const a = x + dx - 7; if(!free(a, y, 14) || spots.some(s => Math.abs(s[0] - a) < 20 && Math.abs(s[1] - y) < 9)) continue; const v = Math.abs(dx) + Math.abs(y - (h ? G.S[1] + 6 : 4)); if(!b || v < b[2]) b = [a, y, v]; } if(b) spots.push(b); });
   spots.forEach(([x, y], i) => { [H.A, H.B].forEach(q => q.push(rect(x + FP, y + FP, 14 - 2 * FP, t - 2 * FP))); const z0 = zA, z1 = zB + t; put({name:"X" + (i + 1), outer:[[x - 3, zA + t], [x, zA + t], [x, z0], [x + 14, z0], [x + 14, zA + t], [x + 17, zA + t], [x + 17, zB], [x + 14, zB], [x + 14, z1], [x, z1], [x, zB], [x - 3, zB]].map(([a, b]) => [a, -b]).reverse(), pos:[0, y, 0], rot:HP, sharp:true, seq:2, stage:"space"}); });
   const rivets = KEEP.slice(1, -1).map(([c, r]) => ({k:"circle", x:c[0], y:c[1], r:r + .800, lw:.4})).concat(rivetRow(body).filter(q => hyp(q.x - Q[0] - RK, q.y - Q[1]) > 5));   /* not on the hole of the lock */
-  put({name:"A", outer:shapeP, holes:H.A, pos:[0, 0, zA], seq:1, stage:"plate", round:2, marks:rivets}); put({name:"B", outer:shapeP.map(p => p.slice()), holes:H.B.map(q => q.map(p => p.slice())), pos:[0, 0, zB], seq:3, stage:"plate", round:2, marks:rivets});
+  put({name:"A", outer:shapeP, holes:H.A, pos:[0, 0, zA], seq:1, stage:"plate", round:2, marks:rivets}); put({name:"B", outer:shapeP.map(p => p.slice()), holes:H.B.map(q => q.map(p => p.slice())), pos:[0, 0, zB], seq:3, stage:"plate", round:2, marks:rivets, sticks:BL});
   if(own){ parts.forEach(p => { if(p.name === "B" || p.name === "A") p.marks = own.marks || []; }); }
   const bx = [G.S[0] - RP - 12, G.I[0] + G.ri + 12], sl = legs.flatMap(([a, b]) => [zA, zB].map(z => rect(a + 5 + FP, -z - t + FP, b - a - 10 - 2 * FP, t - 2 * FP))), z9 = SW + 9, z8 = zH - 5;
   if(!SD) put({name:"F", outer:rrect(bx[0], -z9, bx[1] - bx[0], z9 - z8, 9), holes:sl, pos:[0, yF - t, 0], rot:HP, seq:4, stage:"base", marks:o.text ? [{k:"text", x:(bx[0] + bx[1]) / 2, y:-SW - .5, h:7, s:String(o.text), lw:.6}] : []});
@@ -148,16 +171,17 @@ const rivetRow = Q => { const out = [], n = Q.length, c = Q.reduce((a, p) => [a[
 const tab0 = {}; const inP = (Q, x, y) => { let c = false; for(let i = 0, j = Q.length - 1; i < Q.length; j = i++){ const [a, b] = Q[i], [d, f] = Q[j]; if((b > y) !== (f > y) && x < (d - a) * (y - b) / (f - b) + a) c = !c; } return c; };
 const N4 = (en, fi, ru, uk) => ({en, fi, ru, uk});
 const SAY = {plate:N4("🧱 The side: two plates hold all the wheels.", "🧱 Kylki: kaksi levyä pitää kaikki pyörät.", "🧱 Борт: две стенки держат все колёса.", "🧱 Борт: дві стінки тримають усі колеса."), space:N4("🧩 Bridges between the plates.", "🧩 Sillat levyjen väliin.", "🧩 Мостики между стенками.", "🧩 Містки між стінками."),
-  base:N4("🟫 The stand.", "🟫 Jalusta.", "🟫 Подставка.", "🟫 Підставка."), spro:N4("⚙️ The sprocket: this toothed wheel pulls the track.", "⚙️ Vetopyörä: tämä hammaspyörä vetää telaa.", "⚙️ Ведущая звёздочка: это колесо с зубьями тянет гусеницу.", "⚙️ Ведуча зірочка: це колесо із зубцями тягне гусеницю."),
-  crank:N4("🔄 The handle.", "🔄 Kampi.", "🔄 Ручка.", "🔄 Ручка."), road:N4("🛞 Road wheels: the disc goes up to the step of the shaft.", "🛞 Telapyörät: kiekko akselin olakkeeseen asti.", "🛞 Опорные катки: диск надевай до ступеньки на оси.", "🛞 Опорні котки: диск надягай до сходинки на осі."),
-  caps:N4("🔩 Hub caps.", "🔩 Napakannet.", "🔩 Колпаки на колёса.", "🔩 Ковпаки на колеса."),
-  roll:N4("🛞 Small rollers: they carry the top of the track.", "🛞 Pienet rullat kannattavat telan yläosaa.", "🛞 Маленькие ролики: они держат гусеницу сверху.", "🛞 Маленькі ролики: вони тримають гусеницю зверху."),
+  base:N4("🟫 The stand.", "🟫 Jalusta.", "🟫 Подставка.", "🟫 Підставка."), spro:N4("⚙️ The sprocket: this toothed wheel pulls the track. Push the key through the slot of the shaft behind.", "⚙️ Vetopyörä: tämä hammaspyörä vetää telaa. Työnnä kiila akselin aukon läpi takana.", "⚙️ Ведущая звёздочка: это колесо с зубьями тянет гусеницу. Сзади вставь чеку сквозь прорезь вала.", "⚙️ Ведуча зірочка: це колесо із зубцями тягне гусеницю. Ззаду встав чеку крізь проріз вала."),
+  block:N4("🧱 The bearing block: rings on toothpicks between the plates. The big shafts turn in it.", "🧱 Laakeripesä: renkaat hammastikuilla levyjen välissä. Isot akselit pyörivät siinä.", "🧱 Подшипниковый узел: кольца на зубочистках между стенками. В нём крутятся большие валы.", "🧱 Підшипниковий вузол: кільця на зубочистках між стінками. У ньому крутяться великі вали."),
+  crank:N4("🔄 The handle.", "🔄 Kampi.", "🔄 Ручка.", "🔄 Ручка."), road:N4("🛞 Road wheels: the disc goes up to the step of the shaft. Push the key through the slot of the shaft behind.", "🛞 Telapyörät: kiekko akselin olakkeeseen asti. Työnnä kiila akselin aukon läpi takana.", "🛞 Опорные катки: диск надевай до ступеньки на оси. Сзади вставь чеку сквозь прорезь вала.", "🛞 Опорні котки: диск надягай до сходинки на осі. Ззаду встав чеку крізь проріз вала."),
+  caps:N4("🔩 Key and nut: the key goes through the shaft, the nut covers it. Now the wheel cannot come off.", "🔩 Kiila ja mutteri: kiila menee akselin läpi, mutteri peittää sen. Nyt pyörä ei irtoa.", "🔩 Чека и гайка: чека проходит сквозь вал, гайка её закрывает. Теперь колесо не соскочит.", "🔩 Чека й гайка: чека проходить крізь вал, гайка її закриває. Тепер колесо не зіскочить."),
+  roll:N4("🛞 Small rollers: they carry the top of the track. Push the key through the slot of the shaft behind.", "🛞 Pienet rullat kannattavat telan yläosaa. Työnnä kiila akselin aukon läpi takana.", "🛞 Маленькие ролики: они держат гусеницу сверху. Сзади вставь чеку сквозь прорезь вала.", "🛞 Маленькі ролики: вони тримають гусеницю зверху. Ззаду встав чеку крізь проріз вала."),
   idle:N4("🛞 The tension wheel. Turn the knob behind and the track gets tighter; a toothpick through the knob holds it.", "🛞 Kiristyspyörä. Käännä takana olevaa nuppia, niin tela kiristyy; hammastikku lukitsee nupin.", "🛞 Натяжное колесо. Поверни круглую ручку сзади — гусеница натянется. Зубочистка сквозь ручку её держит.", "🛞 Натяжне колесо. Поверни круглу ручку ззаду — гусениця натягнеться. Зубочистка крізь ручку її тримає."),
   slim:N4("🔗 A narrow link: push two cheeks into the shoe.", "🔗 Kapea lenkki: paina kaksi poskea kenkään.", "🔗 Узкое звено: вставь две щёчки в башмак.", "🔗 Вузька ланка: встав дві щічки в башмак."), wide:N4("🔗 A wide link: its cheeks stand further apart.", "🔗 Leveä lenkki: sen posket ovat kauempana toisistaan.", "🔗 Широкое звено: щёчки стоят дальше друг от друга.", "🔗 Широка ланка: щічки стоять далі одна від одної."),
   outer:N4("🛞 The front discs close the wheels: now the track cannot slip off.", "🛞 Etukiekot sulkevat pyörät: tela ei enää putoa.", "🛞 Передние диски закрывают колёса: теперь гусеница не соскочит.", "🛞 Передні диски закривають колеса: тепер гусениця не зіскочить.")};
 /* how the finished links become the track (kd-plan.js: model.chain) */
 const JOIN = N4("🔗 Join the chain on the table: narrow, wide, narrow, wide. The cheeks of a narrow link go between the cheeks of a wide one. Push a toothpick through every joint and snap off the ends. Leave the last joint open. Lay the track round the wheels, shoes outwards, and close it there with the last toothpick.", "🔗 Yhdistä ketju pöydällä: kapea, leveä, kapea, leveä. Kapean lenkin posket menevät leveän poskien väliin. Työnnä hammastikku jokaisen nivelen läpi ja katkaise päät. Jätä viimeinen nivel auki. Kierrä tela pyörien ympäri, kengät ulospäin, ja sulje se siinä viimeisellä hammastikulla.", "🔗 Собери цепь на столе: узкое, широкое, узкое, широкое. Щёчки узкого звена входят между щёчками широкого. В каждое соединение вставь зубочистку насквозь, кончики отломи. Последнее соединение оставь открытым. Обведи гусеницу вокруг колёс башмаками наружу и замкни её последней зубочисткой.", "🔗 Збери ланцюг на столі: вузька, широка, вузька, широка. Щічки вузької ланки входять між щічками широкої. У кожне з’єднання встав зубочистку наскрізь, кінчики відламай. Останнє з’єднання залиш відкритим. Обведи гусеницю навколо коліс башмаками назовні й замкни її останньою зубочисткою.");
-root.KDTrack = {euler, uni, sub, cap, path, onShoe, belt, ringOf, kit:o => { for(const k in tab0) delete tab0[k]; return kit(o); }, P, Z, RP, HS, SW, PACE, SAY}; root.STK = Object.assign(root.STK || {}, {track:root.KDTrack.kit});
+root.KDTrack = {ZW, BEY, RI, RT, RC, euler, uni, sub, cap, path, onShoe, belt, ringOf, kit:o => { for(const k in tab0) delete tab0[k]; return kit(o); }, P, Z, RP, HS, SW, PACE, SAY}; root.STK = Object.assign(root.STK || {}, {track:root.KDTrack.kit});
 STM.KINDS.track = {L:[220, 280, 260, 20], rw:["auto", "3", "4", "5"], tread:["chevron", "bars", "dots", "plain"], disc:["spokes", "star", "holes", "plain"], text:""};
 STM.SIZEFIX = Object.assign(STM.SIZEFIX || {}, {track:[220, 280]}); STM.SIZEMIN = Object.assign(STM.SIZEMIN || {}, {track:220});
 STM.LIMFREE = Object.assign(STM.LIMFREE || {}, {track:["rw", "tread", "disc"]});

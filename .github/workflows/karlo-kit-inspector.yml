@@ -29,7 +29,8 @@ jobs:
       - run: node tests/kits/guide.cjs
       - run: node tests/kits/blaster.cjs
       - run: node tests/kits/track.cjs
-      - run: node tests/kits/tank.cjs
+      - run: |
+          pids=(); for i in 1 2 3 4; do node tests/kits/tank.cjs 0 $i/4 & pids+=($!); done; bad=0; for p in "${pids[@]}"; do wait $p || bad=1; done; exit $bad
       - run: node tests/kits/click.cjs all 8791
       - name: Save the report
         run: |
