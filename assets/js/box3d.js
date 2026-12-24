@@ -89,6 +89,7 @@ const VIEWS = {lid:[.3, .62], front:[.32, 1.22], back:[Math.PI - .32, 1.22], rig
 function frame(p, keepDir){
   const {W, D} = p, H = p.HT, w = cv.clientWidth || 1, h = cv.clientHeight || 1;
   camera.aspect = w / h;
+  if(h < 320) camera.setViewOffset(w, h, 0, h * .07, w, h); else camera.clearViewOffset();   /* a low picture on a phone: the closed box a little higher, clear of the size */
   /* fit the box with the lid open and the drawers out, so nothing leaves the picture when they move */
   const keep = [0].concat(drawers.map(g => g.position.y));
   turn(1); drawers.forEach(g => { g.position.y = -g.userData.max; });

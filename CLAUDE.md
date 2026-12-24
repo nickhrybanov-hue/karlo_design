@@ -252,3 +252,10 @@ Owner on the first version: «Как-то непропорционально в�
 ## Signing in on a weak phone network (owner, Dec 24 2026: «Почему я через раз захожу в свой личный кабинет?»)
 - `call()` in `kd-core.js`: reading is tried 3 times, `/api/login` 6 times (`again`), longer patience after a silence. **Writing is never repeated there** (a lost answer could write twice); a new call that is safe to repeat gets `again`.
 - Checked: 18 of 18 live sign-ins with the full password work and 60 of 60 health calls were answered, so the free Cloudflare limit is NOT the cause. Most likely the phone dropped the request; not proved on the owner's phone.
+
+## The picture stays, the settings slide in under it (owner, Dec 24 2026)
+«3D-моделька выходит вверх, прячется, и я не вижу, как оно отображается… Нужно сделать компактней… 3D-модель была на месте, а за это окошко заезжали вот эти функции и выезжали.»
+- **In every builder the 3D view and the tabs stay in sight while the settings are scrolled.** `kd-stick.js` (`KDStick({stage, tabs, ctrl, off})`) + CSS `position:sticky`; kits: `kd-dock.js` puts picture and settings into `.dk-pair` (the picture leaves together with its settings, nothing below runs over it), box: `box-stick.js`. A new builder with the dock menu gets it by itself.
+- Inside a frame that is as tall as its content (lab in «Карло админ», box in «My workshop») nothing sticks: there kd-stick.js moves picture and tabs with the outer page. **Test both: the page itself and inside the frame.** `vh` in such a frame is the frame's height: use `--ksvh`.
+- Compact: cards in 4 columns (3 or 5 when that is the number), picture about 40 % of the phone's height. While a person is at the settings, the header, the floating menu and Karlo step aside (`ks-top`, `ks-on`).
+- Another tab opened far down → its beginning comes right under the tabs (`toPanel`).
