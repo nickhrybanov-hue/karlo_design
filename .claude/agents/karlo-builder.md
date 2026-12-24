@@ -14,3 +14,4 @@ Rules that are easy to break:
 - Work only in your worktree; one file = one helper. Say honestly what was not verified (a real cut!).
 End: add a section to CLAUDE.md, update docs/STATE.md, commit, merge origin/main, push, check the live site, report.
 - Lesson (tank, Dec 24): a part with two big ends (shield + breech, handle with a hook) cannot go through a closed window: open the window at one edge. Look at LOCKED in guide.cjs, and think it through by hand too.
+- Lesson (tank, Dec 24): real proportions (length : width : height) first, then outline, then detail. Compare the picture with the real thing before showing it.

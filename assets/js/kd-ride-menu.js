@@ -114,7 +114,7 @@ const PLANE = {
 const one = T => (f, v, P) => f === "type" ? T[v] : v === "auto" ? T[P.type] : "";
 const cut = test => m => Object.assign({}, m, {parts:m.parts.filter(q => !test(q.name, q))});
 root.KDDockBox = Object.assign(root.KDDockBox || {}, {
-  tank:{icon:tankIcon, tap:N("Tap the tracks: they run. Tap the turret or the gun: they move", "Napauta teloja: ne lähtevät. Napauta tornia tai tykkiä: ne liikkuvat", "Нажми на гусеницу — она поедет. Нажми на башню или пушку — они двигаются", "Натисни на гусеницю — вона поїде. Натисни на башту чи гармату — вони рухаються"), inside:cut(n => /^(Wr|MP|GL|LP.*|EG.*|TR|CU\d|HT\d|RD|BX.*|SKr|DK|DH1|(R\d|T\d|SP|I)fr|Ifhr|Icr|TW[1-4])$/.test(n)),
+  tank:{icon:tankIcon, tap:N("Tap the tracks: they run. Tap the turret or the gun: they move", "Napauta teloja: ne lähtevät. Napauta tornia tai tykkiä: ne liikkuvat", "Нажми на гусеницу — она поедет. Нажми на башню или пушку — они двигаются", "Натисни на гусеницю — вона поїде. Натисни на башту чи гармату — вони рухаються"), inside:cut(n => /^(Wr|MP|GL|LP.*|EG.*|TR|CU\d|HT\d|RD|BX.*|SKr|DK|DH1|(R\d|T\d|SP|I)fr|Ifhr|Icr|TW[1-4]|SAr|FDr.*|SVr\d|AXr\d|SGr?\d|HR.|LV\d?|PC.*|D[HV].*|EF|VN\d|AN\d|LH\d|MG\d)$/.test(n)),
     tabs:[["model", '<path d="M3 15h16l2 2-2.5 3.5h-13L3 18z"/><path d="M6.5 15l1-5h6l1.5 5M14 12h7M9 10V8h3v2M7.5 18h.01M12 18h.01M16.5 18h.01"/>', N("Tank", "Vaunu", "Танк", "Танк"), ["type"]],
       SIZE(["L"]),
       ["turret", '<path d="M4 17l1.5-7H15l3 7z"/><path d="M8 10V7h4v3M16.5 12.5H21M3 20c5 1.5 13 1.5 18 0M18.5 21.5L21 20l-1.8-2"/>', N("Turret", "Torni", "Башня", "Башта"), ["aim", "cup"]],

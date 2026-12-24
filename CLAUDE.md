@@ -206,18 +206,22 @@ Read this file first, then `docs/STATE.md` (what is live, in work, waiting, next
 
 ## The moving track (owner, Dec 24 2026)
 Owner: «Его нужно полностью все танки переделать. Мне не нравится конструкция. А особенно мы начнем с гусеницы. Делаем гусеницу подвижной. Чтобы она вращалась по каткам. Сначала собери гусеницу по деталям. И так, чтобы она работала по принципе цепи.»
-- `kd-track.js` = `STK.track` («Гусеница» in the laboratory; not for children until the owner adds it): one track on a stand with a handle. Every new tank must use this track; the static one of `kd-tank.js` (TI/TO frames) goes.
-- Link = shoe + 2 cheeks pressed into it. Narrow and wide links take turns, pin = toothpick through 4 cheeks: tight in the wide link (`TOOTHPICK_HOLE`), free in the narrow one (`FREE` 2.25 drawn). Pitch 18, sprocket 8 teeth between the cheeks, wheels = pairs of discs that roll on the shoes left and right of the cheeks. The number of links is always even.
+- `kd-track.js` = `STK.track` («Гусеница» in the laboratory; not for children until the owner adds it): one track on a stand with a handle. Every new tank must use this track; the static one (TI/TO frames) is gone.
+- Link = shoe + 2 cheeks pressed into it. Narrow and wide links take turns, pin = toothpick through 4 cheeks: tight in the wide link (`TOOTHPICK_HOLE`), free in the narrow one (`FREE` 2.25 drawn). Pitch 16, sprocket 7 teeth between the cheeks (narrower and lower since the second tank; the upper run lies on the road wheels, hub caps with bolts), wheels = pairs of discs that roll on the shoes left and right of the cheeks. The number of links is always even.
 - Shafts are strips with shoulders (a disc goes up to the step). Idler on an eccentric: a knob behind tightens the chain, a toothpick locks it.
 - Places are calculated (`path`): the distance of the end wheels closes the loop; first and last road wheels stand higher because stiff links do not bend round a small wheel. Pins lie INSIDE the shoes: axle height over the pin line = r − HS.
 - `moves` of a link = a table over the whole round. `model.chain` = the guide makes the links on the table and lays the closed chain in one step (`chained()` in kd-plan.js). `part.sticks` = toothpicks drawn in 3D, never cut.
 - Check after every change: `node tests/kits/track.cjs` (chain, teeth, wheels touch the shoes, clashes; ≈ 20 s; also in the nightly robot). Not verified by a real cut: play of the pins, how light it runs.
 
-## Tanks (rebuilt Dec 24 2026 on the moving track; `kd-tank.js`, needs `kd-track.js` loaded BEFORE it)
-- Two sides = `KDTrack.kit({side})` + its mirror image (`mirror()`), bulkheads and nose/tail plates between them, one big plate MP on top through which all tabs come up, the upper hull on MP, the turret in its deck. Push the tank → the tracks run (no handle). Chain parts stay the LAST parts; `model.chain.links[].side` = one laying step for each side.
-- Turret = floor + roof of one outline (`plan`), a wall along every edge; `edges()` closes the corners. No layers-with-air. New type = a line in `TANKS`.
-- Gun = long layers whose heights follow a circle + rings; shield is part of the layers. The front wall is open at the top: a gun with a shield never goes through a closed window. A springy tongue in a notched disc holds the barrel at 0/8/16°.
-- Tests: `node tests/kits/tank.cjs 1|2|3` (110 variants, the three parts at the same time), `guide.cjs tank`. Not verified by a real cut.
+## Tanks (Dec 24 2026, second version; `kd-tank.js`, needs `kd-track.js` loaded BEFORE it)
+Owner on the first version: «Как-то непропорционально всё смотрится. Нету деталировочки. Надо сделать деталировочку намного лучшего качества. И поработать с пропорциями.»
+- **Proportions first:** before drawing a real thing write down its length : width : height and hold them. A tank is about 1 : 0.45 : 0.45 (the first version was 0.62 high, a box). No rims standing up round a sunken deck: covers lie OVER the ribs, edges closed.
+- Two sides = `KDTrack.kit({side})` + `mirror()`, tub between them, main plate MP on top (= fenders). Upper hull = skeleton: ribs along RB and across CB (half-lapped, tabs down into MP), on their tabs the sloped sides SA, glacis GL, tail TL and the deck DK. The tabs stand square to each sloped plate. Chain parts stay the LAST parts.
+- Turret = floor + smaller roof (`lean`), a wall leaning in along every edge. The front wall is open at the top: a gun with a shield never goes through a closed window. Gun = long layers (heights follow a circle) + rings; a flat 20 mm springy beam GK clicks into the disc at 0/8/16° (a short upright tongue would break: strain ≤ 0.5 %).
+- Detail: `gear` in `TANKS` (drums, tools, links, rails, bin, box, mg, vents, rack, smoke). `stick()` = layers on toothpicks, `stand()` = plate on edge in a slot; both look for free wood and never cover each other (`take`). Aerial and machine gun are toothpicks (`part.sticks`). Whatever stands under the turning turret is one layer high.
+- About 410–440 parts, 5–6 sheets, 170 steps. New type = a line in `TANKS`.
+- Tests: `node tests/kits/tank.cjs 1|2|3` (110 variants, about 2 min, the three parts at the same time), `guide.cjs tank`. Not verified by a real cut.
+- **Lesson:** `KDFit.phases()` gives a LIST: check every pose of it by itself (`flatMap`). Handing the list over as one pose tests nothing: the handle of the track hit a wheel shaft and the raised gun hit the roof while the test was green. Kits with a chain: phases do not turn doors/turrets, the test must add those poses.
 - **Lesson:** a part between two bigger ends of another part is trapped. `KDInspect.guide` now reports LOCKED also in the first step of a unit (it was blind there; it found the bolt handle of 4 shooters: Bh was wider than its slot in Bb, fixed Dec 24).
 
 ## Camera helper of the guide: «Куда эта деталь?» (owner, Dec 23 2026)
