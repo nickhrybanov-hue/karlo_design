@@ -12,11 +12,12 @@ const COPY_SCHEMA = ["CREATE TABLE IF NOT EXISTS events(seq INTEGER PRIMARY KEY,
 const HEAD = "SELECT seq, hash FROM events ORDER BY seq DESC LIMIT 1";
 
 export function makeBackup({store, blobs, copy, sha, rnd, append, eventId, used, log}){
-  let ready = null;
-  const init = () => ready || (ready = (async () => {
+  let ready = false;                           /* a plain flag, never a shared promise: see init in app.mjs */
+  const init = async () => { if(ready) return;
     await store.run("CREATE TABLE IF NOT EXISTS backups(place TEXT PRIMARY KEY, at INTEGER DEFAULT 0, seq INTEGER DEFAULT 0, photos INTEGER DEFAULT 0, err TEXT DEFAULT '', k TEXT DEFAULT '')");
     if(copy) for(const q of COPY_SCHEMA) await copy.run(q);
-  })().catch(e => { ready = null; throw e; }));
+    ready = true;
+  };
   const mark = (place, seq, photos, err) => store.run(`INSERT INTO backups(place,at,seq,photos,err) VALUES(?,?,?,?,?)
     ON CONFLICT(place) DO UPDATE SET at=excluded.at, seq=excluded.seq, photos=excluded.photos, err=excluded.err`, place, Date.now(), seq, photos, err || "");
   const head = async s => await s.first(HEAD) || {seq:0, hash:"genesis"};

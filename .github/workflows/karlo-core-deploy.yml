@@ -42,6 +42,7 @@ jobs:
           node test/cluster.mjs
           node test/launch.mjs
           node test/backup.mjs
+          node --no-warnings test/drop.mjs
           node --no-warnings test/design.mjs
       - name: Deployment connected?
         id: ready

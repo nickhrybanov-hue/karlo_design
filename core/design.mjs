@@ -91,15 +91,16 @@ const LOOK = "Made entirely of laser-cut 3 mm birch plywood: pale birch grain, t
 export function makeDesign({store, blobs, env, cors, log = console.log, freeFetch = (...a) => fetch(...a)}){
   const lim = (k, d) => { const v = +env[k]; return v > 0 ? v : d; };
   const IMG_DAY = lim("DESIGN_IMG_DAY", 50), TXT_DAY = lim("DESIGN_TXT_DAY", 12), IMG_IP = lim("DESIGN_IMG_IP", 40), QC_DAY = lim("DESIGN_QC_DAY", 50), READ_DAY = lim("DESIGN_READ_DAY", 60), READ_IP = lim("DESIGN_READ_IP", 30);
-  let ready = null;
-  const init = () => ready || (ready = (async () => {
+  let ready = false;                           /* a plain flag, never a shared promise: see init in app.mjs */
+  const init = async () => { if(ready) return;
     await store.run("CREATE TABLE IF NOT EXISTS design_ideas(k TEXT PRIMARY KEY, j TEXT, at INTEGER)");
     await store.run("CREATE TABLE IF NOT EXISTS design_img(id TEXT PRIMARY KEY, prompt TEXT, seed INTEGER, h TEXT DEFAULT '', at INTEGER)");
     for(const c of ["meta TEXT DEFAULT ''", "qc TEXT DEFAULT ''", "ct TEXT DEFAULT ''"]) await store.run("ALTER TABLE design_img ADD COLUMN " + c).catch(() => {});
     await store.run("CREATE TABLE IF NOT EXISTS design_use(k TEXT PRIMARY KEY, n INTEGER)");
     await store.run("CREATE TABLE IF NOT EXISTS design_learn(k TEXT PRIMARY KEY, kind TEXT, method TEXT, shown INTEGER DEFAULT 0, qc_n INTEGER DEFAULT 0, qc_ok INTEGER DEFAULT 0, qc_sum REAL DEFAULT 0, picks INTEGER DEFAULT 0, at INTEGER)");
     await store.run("CREATE TABLE IF NOT EXISTS design_fail(id INTEGER PRIMARY KEY AUTOINCREMENT, kind TEXT, method TEXT, note TEXT, at INTEGER)");
-  })());
+    ready = true;
+  };
   const hdr = (req, t, cache) => Object.assign({"content-type":t, "cache-control":cache || "no-store", "access-control-expose-headers":"x-karlo-qc"}, cors(req));
   const json = (req, o, status = 200) => new Response(JSON.stringify(o), {status, headers:hdr(req, "application/json; charset=utf-8")});
   const fail = (req, code, status = 400, why) => json(req, why ? {error:code, why} : {error:code}, status);

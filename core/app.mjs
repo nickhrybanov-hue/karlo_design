@@ -170,28 +170,39 @@ export function makeCore({store, blobs, copy, env, log = console.log}){
      through the QR code of the printed banner (src «banner») before the launch day ends. */
   const LAUNCH = Date.parse(env.LAUNCH || "2027-02-15T00:00:00+02:00"), WAIT_FROM = Date.parse(env.WAIT_FROM || "2026-12-15T00:00:00+02:00");
   const waiting = a => !!a && !a.admin && (+a.created || 0) >= WAIT_FROM && Date.now() < LAUNCH;
-  let ready = null;
+  let ready = false;
 
+  /* NEVER keep a promise of one request for the others (Cloudflare Workers): when the phone drops that request, its promise never
+     ends and every later request of this worker hangs or falls with 500 (the owner could not sign in, Dec 24 2026).
+     So: only a plain «done» flag is shared; every request that finds it unset does the work itself. A ready database is one quick question. */
   async function init(){
-    if(!ready) ready = (async () => {
+    if(ready) return;
+    const mark = await sha(SCHEMA + PEERS.join(" "));
+    const was = await store.first("SELECT v FROM core_ready WHERE k='schema'").catch(() => null);
+    if(!was || was.v !== mark){
       for(const q of SCHEMA.split(";").map(s => s.trim()).filter(Boolean)) await store.run(q);
       for(const u of PEERS) await store.run("INSERT OR IGNORE INTO peers(url) VALUES(?)", u);
-    })();
-    return ready;
+      await store.run("CREATE TABLE IF NOT EXISTS core_ready(k TEXT PRIMARY KEY, v TEXT)");
+      await store.run("INSERT OR REPLACE INTO core_ready(k,v) VALUES('schema',?)", mark);
+    }
+    ready = true;
   }
 
   /* ----- journal ----- */
   const eventId = e => sha(JSON.stringify([e.at, e.node, e.type, e.data, e.nonce]));
-  let lock = Promise.resolve();               /* one append at a time, so the chain never forks */
-  function append(e){ const r = lock.then(() => appendNow(e)); lock = r.catch(() => {}); return r; }
-  async function appendNow(e){                  /* e has id already; returns true when it is new here */
-    if(await store.first("SELECT 1 AS x FROM events WHERE id=?", e.id)) return false;
-    const head = await store.first("SELECT hash FROM events ORDER BY seq DESC LIMIT 1");
-    const prev = head ? head.hash : "genesis", hash = await sha(prev + e.id);
-    const r = await store.run("INSERT OR IGNORE INTO events(id,at,node,type,data,nonce,prev,hash) VALUES(?,?,?,?,?,?,?,?)", e.id, e.at, e.node, e.type, e.data, e.nonce, prev, hash);
-    if(r && r.changes === 0) return false;
-    await apply(e.type, JSON.parse(e.data), e.at);
-    return true;
+  /* The chain never forks: a record goes in only while the last record is still the one it was chained to (the database itself
+     checks it in one step); somebody was quicker → take the new end and try again. No queue shared between requests (see init). */
+  async function append(e){                     /* e has id already; returns true when it is new here */
+    for(let i = 0; i < 40; i++){
+      if(await store.first("SELECT 1 AS x FROM events WHERE id=?", e.id)) return false;
+      const head = await store.first("SELECT hash FROM events ORDER BY seq DESC LIMIT 1");
+      const prev = head ? head.hash : "genesis", hash = await sha(prev + e.id);
+      const r = await store.run(`INSERT OR IGNORE INTO events(id,at,node,type,data,nonce,prev,hash) SELECT ?,?,?,?,?,?,?,?
+        WHERE COALESCE((SELECT hash FROM events ORDER BY seq DESC LIMIT 1),'genesis')=?`, e.id, e.at, e.node, e.type, e.data, e.nonce, prev, hash, prev);
+      if(r.changes){ await apply(e.type, JSON.parse(e.data), e.at); return true; }
+      await new Promise(ok => setTimeout(ok, 5 + Math.random() * 30 * Math.min(i + 1, 6)));
+    }
+    throw new Error("journal is busy");
   }
   async function emit(type, data){
     const e = {at:Date.now(), node:NODE, type, data:JSON.stringify(data), nonce:rnd(8)};

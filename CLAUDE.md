@@ -251,7 +251,9 @@ Owner on the first version: «Как-то непропорционально в�
 
 ## Signing in on a weak phone network (owner, Dec 24 2026: «Почему я через раз захожу в свой личный кабинет?»)
 - `call()` in `kd-core.js`: reading is tried 3 times, `/api/login` 6 times (`again`), longer patience after a silence. **Writing is never repeated there** (a lost answer could write twice); a new call that is safe to repeat gets `again`.
-- Checked: 18 of 18 live sign-ins with the full password work and 60 of 60 health calls were answered, so the free Cloudflare limit is NOT the cause. Most likely the phone dropped the request; not proved on the owner's phone.
+- **The real cause (found the same evening, second complaint):** the core kept ONE shared promise for all requests of a worker (`ready = (async …)()`), also a shared queue for writing. When a phone dropped the first request, that promise never ended and the next requests of the same worker fell with 500 or hung. Seen live: 4 requests cut half-way → the next ones answered 500.
+- **Rule for `core/`: never share a promise between requests** (init, queues, caches of promises). Only plain values/flags; every request does the work itself. The journal's chain is kept by the database (`INSERT … WHERE last hash = prev`, try again). `ctx.waitUntil` lets a dropped request finish its writing. Test: `node core/test/drop.mjs`.
+- **Lesson:** calm checks one after another (18 of 18 good) prove nothing about a phone: also cut requests half-way and send several at once, then look at the next ones.
 
 ## The picture stays, the settings slide in under it (owner, Dec 24 2026)
 «3D-моделька выходит вверх, прячется, и я не вижу, как оно отображается… Нужно сделать компактней… 3D-модель была на месте, а за это окошко заезжали вот эти функции и выезжали.»
