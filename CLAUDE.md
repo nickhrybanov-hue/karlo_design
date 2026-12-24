@@ -213,6 +213,13 @@ Owner: «Его нужно полностью все танки передела
 - `moves` of a link = a table over the whole round. `model.chain` = the guide makes the links on the table and lays the closed chain in one step (`chained()` in kd-plan.js). `part.sticks` = toothpicks drawn in 3D, never cut.
 - Check after every change: `node tests/kits/track.cjs` (chain, teeth, wheels touch the shoes, clashes; ≈ 20 s; also in the nightly robot). Not verified by a real cut: play of the pins, how light it runs.
 
+## Tanks (rebuilt Dec 24 2026 on the moving track; `kd-tank.js`, needs `kd-track.js` loaded BEFORE it)
+- Two sides = `KDTrack.kit({side})` + its mirror image (`mirror()`), bulkheads and nose/tail plates between them, one big plate MP on top through which all tabs come up, the upper hull on MP, the turret in its deck. Push the tank → the tracks run (no handle). Chain parts stay the LAST parts; `model.chain.links[].side` = one laying step for each side.
+- Turret = floor + roof of one outline (`plan`), a wall along every edge; `edges()` closes the corners. No layers-with-air. New type = a line in `TANKS`.
+- Gun = long layers whose heights follow a circle + rings; shield is part of the layers. The front wall is open at the top: a gun with a shield never goes through a closed window. A springy tongue in a notched disc holds the barrel at 0/8/16°.
+- Tests: `node tests/kits/tank.cjs 1|2|3` (110 variants, the three parts at the same time), `guide.cjs tank`. Not verified by a real cut.
+- **Lesson:** a part between two bigger ends of another part is trapped. `KDInspect.guide` now reports LOCKED also in the first step of a unit (it was blind there; it found the bolt handle of 4 shooters: Bh was wider than its slot in Bb, fixed Dec 24).
+
 ## Camera helper of the guide: «Куда эта деталь?» (owner, Dec 23 2026)
 «Он не понимает, куда идёт эта деталька… наводит на детальку — и показывается, куда её вставить.» Button in the guide (`.kp-one` and above the step list) → full screen → camera → number of the part, its step with the part flying in, what it goes into.
 - **`kd-finder-core.js`** = the arithmetic (no DOM; Node, and a background thread named `kd-finder`): cut the part out of the table → compare with the kit's OWN drawings (plain and with the click cuts, both sides) by laying each drawing over the picture (turn, tilt, distance, lens). `sure` only within `SURE`. **Never set `SURE` by eye:** `node tests/kits/finder.cjs calibrate` prints the table; check it on another `seed=`. A sure but wrong answer must stay under 1 %.

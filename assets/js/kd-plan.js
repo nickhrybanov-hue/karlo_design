@@ -186,8 +186,10 @@ function chained(model){
     const g = {frame:a.ids, node:q, times:L.length, stage:st, via:{}, twins:"", many:false, pair:false, lock:false};
     add.push(Object.assign({kind:"base", parts:L.map(l => l.ids[0]), look:[a.ids[0]], show:[], way:{}, to:[]}, g), Object.assign({kind:"put", parts:L.flatMap(l => l.ids.slice(1)), look:a.ids.slice(1), show:[a.ids[0]], way:Object.fromEntries(a.ids.slice(1).map(i => [i, a.in])), to:[a.ids[0]]}, g)); });
   C.links.forEach(l => l.ids.forEach(i => { way[i] = l.in.map(v => -v); }));
-  add.push({kind:"unit", chain:true, parts:[], put:ids, look:ids, show:rest, frame:model.parts.map((p, i) => i), way, node:0, of:nodes.length, n:C.links.length, times:1, to:[], test:"turns"});
-  steps.slice(at).forEach(s => { s.show = s.show.concat(ids); }); steps.splice(at, 0, ...add);
+  /* a tank has two tracks: one step for each side */
+  [...new Set(C.links.map(l => l.side || 0))].forEach((sd, k, all) => { const L = C.links.filter(l => (l.side || 0) === sd), ids = L.flatMap(l => l.ids), rest0 = rest.concat(C.links.filter(l => all.indexOf(l.side || 0) < k).flatMap(l => l.ids));
+  add.push({kind:"unit", chain:true, parts:[], put:ids, look:ids, show:rest0, frame:model.parts.map((p, i) => i), way, node:0, of:nodes.length, n:L.length, times:1, to:[], test:"turns"}); });
+  steps.slice(at).forEach(s => { if(!s.node) s.show = s.show.concat(ids); });   /* not beside what is built on the table */ steps.splice(at, 0, ...add);
   const no = new Array(model.parts.length).fill(0); let n = 0; steps.forEach(s => s.parts.forEach(i => { if(!no[i]) no[i] = ++n; }));
   const r = {steps, no, nodes, say, R}; kept.set(model, r); return r;
 }

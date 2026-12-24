@@ -19,8 +19,8 @@ const STATUS = {parent:"ждёт родителя", task:"задание", done:
 const STATE = {new:"новый", ready:"в работе", sent:"выполнен"};   /* the core knows these three words */
 /* the studio's building scripts, in the order lab.html loads them (bump with lab.html) */
 const LIBS = ["vendor/polygon-clipping.umd.min.js", "studio-models.js?v=gd1", "studio-kits.js?v=gd3", "studio-kits2.js?v=gd2", "studio-house.js?v=gd2",
-  "design-geo.js?v=dg4", "kd-shapes.js?v=sh2", "design-gen.js?v=gd2", "kd-gears.js?v=gr4b", "kd-more.js?v=mo2c", "kd-form.js?v=fo3b", "kd-tank.js?v=tk4", "kd-ship-fig.js?v=sf2", "kd-ship.js?v=gd1", "kd-art.js?v=ar2", "kd-room-fig.js?v=rf2", "kd-room.js?v=ro3", "kd-park-art.js?v=pk1", "kd-park.js?v=gd1", "kd-blaster.js?v=bg4", "kd-blaster-rich.js?v=bgr4", "kd-blaster-rich2.js?v=bgr4", "kd-track.js?v=tr1",
-  "kd-asm.js?v=gd1", "kd-plan-wheels.js?v=gd3", "kd-plan-kits.js?v=gd1", "kd-plan.js?v=tr1", "kd-sheet.js?v=sh3", "kd-fit.js?v=ft7", "kd-tight.js?v=ti4", "kd-click.js?v=cl2", "box-model.js?v=ft4"];
+  "design-geo.js?v=dg4", "kd-shapes.js?v=sh2", "design-gen.js?v=gd2", "kd-gears.js?v=gr4b", "kd-more.js?v=mo2c", "kd-form.js?v=fo3b", "kd-ship-fig.js?v=sf2", "kd-ship.js?v=gd1", "kd-art.js?v=ar2", "kd-room-fig.js?v=rf2", "kd-room.js?v=ro3", "kd-park-art.js?v=pk1", "kd-park.js?v=gd1", "kd-blaster.js?v=bg4", "kd-blaster-rich.js?v=bgr5", "kd-blaster-rich2.js?v=bgr4", "kd-track.js?v=tn1", "kd-tank.js?v=tn1",
+  "kd-asm.js?v=gd1", "kd-plan-wheels.js?v=gd3", "kd-plan-kits.js?v=tn1", "kd-plan.js?v=tn1", "kd-sheet.js?v=sh3", "kd-fit.js?v=ft7", "kd-tight.js?v=ti4", "kd-click.js?v=cl2", "box-model.js?v=ft4"];
 let data = null, filt = "new", libs = null, busy = false, cur = null, off = new Set(), last = null, work = "";   /* off = unticked orders, last = {keys, n} just downloaded */
 
 /* ---------- helpers ---------- */

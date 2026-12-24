@@ -36,7 +36,7 @@ const TANK = {
   rocket:track(3, 40, 30, 43, 5, 5, 2.7) + p("M5 30V26.5H32L38.5 30Z") + p("M15 26.5L17.5 20.4L22 17.8L26.5 26.5Z") + p("M8 15.5L27 4.5L31.5 12.3L12.5 23.3Z") + l("M10.250 19.4L29.250 8.4") + p("M27 4.5L32.9 3.2L29.250 8.4ZM29.250 8.4L35.2 7.1L31.5 12.3Z"),
   recon:track(5, 38, 31, 43, 6, 4, 2.8) + p("M7 31L10.5 26.5H29L38 31Z") + p("M14 26.5L16.5 19.5H25L27.5 26.5Z") + p("M26.6 22.3H36V24.7H27.1Z") + l("M17.5 19.5V4.5M23 19.5V15H27.5") + p("M17.5 4.5L25 7L17.5 9.5Z"),
   cartoon:track(5, 41, 30, 44, 4, 4, 3.4) + p("M8 30V27H36L39 30Z") + p("M9.5 27C8.5 16 14 9.5 20.5 9.5C27 9.5 32 16 31.5 27Z") + p("M31 17.5H39V24H31.6Z") + p("M39 15.5H43.5V26H39Z") + p("M17 9.7V6.5H24V9.7") + star(20.5, 19, 3.8)};
-const RW = m => track(1.5, 46.5, 17, 36, 4, m, {4:4.2, 5:3.7, 6:3, 7:2.6}[m]) + [7, 15.5, 24, 32.5, 41].map(x => o(x, 21.7, 1.5)).join("");
+const RW = m => track(1.5, 46.5, 17, 36, 4, m, {3:4.8, 4:4.2, 5:3.7, 6:3, 7:2.6}[m]) + [7, 15.5, 24, 32.5, 41].map(x => o(x, 21.7, 1.5)).join("");
 /* the turret from above, one or two barrels */
 const GUNS = m => p("M5 18L10 12H22L28 17V31L22 36H10L5 30Z") + o(14, 24, 5) + (m > 1 ? [18.5, 26.5] : [22.5]).map(y => p(`M28 ${y}H44V${y + 3}H28Z`)).join("");
 const BARREL = on => p("M3 13H12L16 17V31L12 35H3Z") + p(`M16 21H${on ? 34 : 45}V27H16Z`) + (on ? p("M34 17.5H37.5V30.5H34ZM40.5 17.5H44V30.5H40.5Z") + l("M37.5 22H40.5M37.5 26H40.5") : l("M42 21V27"));
@@ -44,7 +44,7 @@ const CUP = on => p("M5 38L9 22Q9.5 20 11.5 20H29Q31 20 32 22L38 38Z") + p("M34.
 const BOXES = on => track(3, 45, 29, 42, 5, 6, 2.6) + p("M3 29V26H45V29Z") + (on ? box(6, 14, 16, 12) + box(26, 14, 16, 12) + l("M6 18H22M26 18H42M12 18V21H16V18M32 18V21H36V18") : p("M8 26L11 18H36L42 26Z") + l("M13 22H32"));
 const SKIRT = on => on ? skirted(2, 46, 13, 28, 37, 5, 3.6, 5) : track(2, 46, 14, 37, 5, 5, 4.2) + [7.5, 18.5, 29.5, 40.5].map(x => o(x, 19.5, 2)).join("") ;
 function tankIcon(f, v, P){
-  if(f === "type") return TANK[v]; if(v === "auto") return TANK[P.type];
+  if(f === "type") return TANK[v]; const K = root.KDDockBox.track; if(f === "disc" || f === "tread") return v === "auto" ? p("M14 6L24 12L34 6", "l") + TANK[P.type] : K ? K.icon(f, v) : ""; if(v === "auto") return TANK[P.type];
   return f === "rw" ? RW(+v) : f === "guns" ? GUNS(+v) : f === "brake" ? BARREL(v === "on") : f === "cup" ? CUP(v === "on") : f === "boxes" ? BOXES(v === "on") : f === "skirt" ? SKIRT(v === "on") : ""; }
 
 /* ---------- cars ---------- */
@@ -114,12 +114,12 @@ const PLANE = {
 const one = T => (f, v, P) => f === "type" ? T[v] : v === "auto" ? T[P.type] : "";
 const cut = test => m => Object.assign({}, m, {parts:m.parts.filter(q => !test(q.name, q))});
 root.KDDockBox = Object.assign(root.KDDockBox || {}, {
-  tank:{icon:tankIcon, tap:N("Tap the turret or the gun: they move", "Napauta tornia tai tykkiä: ne liikkuvat", "Нажми на башню или пушку: они двигаются", "Натисни на башту чи гармату: вони рухаються"), inside:cut(n => /^(SR|TSR|TOr|TIr|FNr|BX\d+[ab]r|TK\d+r|RW\d+cr)$/.test(n)),
+  tank:{icon:tankIcon, tap:N("Tap the tracks: they run. Tap the turret or the gun: they move", "Napauta teloja: ne lähtevät. Napauta tornia tai tykkiä: ne liikkuvat", "Нажми на гусеницу — она поедет. Нажми на башню или пушку — они двигаются", "Натисни на гусеницю — вона поїде. Натисни на башту чи гармату — вони рухаються"), inside:cut(n => /^(Wr|MP|GL|LP.*|EG.*|TR|CU\d|HT\d|RD|BX.*|SKr|DK|DH1|(R\d|T\d|SP|I)fr|Ifhr|Icr|TW[1-4])$/.test(n)),
     tabs:[["model", '<path d="M3 15h16l2 2-2.5 3.5h-13L3 18z"/><path d="M6.5 15l1-5h6l1.5 5M14 12h7M9 10V8h3v2M7.5 18h.01M12 18h.01M16.5 18h.01"/>', N("Tank", "Vaunu", "Танк", "Танк"), ["type"]],
-      SIZE(["L", "wid"]),
-      ["turret", '<path d="M4 17l1.5-7H15l3 7z"/><path d="M8 10V7h4v3M16.5 12.5H21M3 20c5 1.5 13 1.5 18 0M18.5 21.5L21 20l-1.8-2"/>', N("Turret", "Torni", "Башня", "Башта"), ["tur", "aim", "cup"]],
+      SIZE(["L"]),
+      ["turret", '<path d="M4 17l1.5-7H15l3 7z"/><path d="M8 10V7h4v3M16.5 12.5H21M3 20c5 1.5 13 1.5 18 0M18.5 21.5L21 20l-1.8-2"/>', N("Turret", "Torni", "Башня", "Башта"), ["aim", "cup"]],
       ["gun", '<path d="M2 14.5l3-4 12-5 1.2 3-12 5z"/><path d="M17 4.5l2.5-1 1.9 4.6-2.5 1zM5 14.5V20h7"/>', N("Gun", "Tykki", "Пушка", "Гармата"), ["gun", "elev", "guns", "brake"]],
-      ["tracks", '<path d="M6 7h12a4.5 4.5 0 0 1 3 7.5L18.5 17h-13L3 14.5A4.5 4.5 0 0 1 6 7z"/><circle cx="7.5" cy="12.5" r="1.9"/><circle cx="12" cy="13" r="1.9"/><circle cx="16.5" cy="12.5" r="1.9"/>', N("Tracks", "Telat", "Катки", "Котки"), ["rw"]],
+      ["tracks", '<path d="M6 7h12a4.5 4.5 0 0 1 3 7.5L18.5 17h-13L3 14.5A4.5 4.5 0 0 1 6 7z"/><circle cx="7.5" cy="12.5" r="1.9"/><circle cx="12" cy="13" r="1.9"/><circle cx="16.5" cy="12.5" r="1.9"/>', N("Tracks", "Telat", "Гусеницы", "Гусениці"), ["rw", "disc", "tread"]],
       ["armour", '<path d="M12 3l7.5 2.5v6c0 4.5-3 7.5-7.5 9.5-4.5-2-7.5-5-7.5-9.5v-6z"/><path d="M8.5 9h7M8.5 13h7"/>', N("Armour", "Panssari", "Броня", "Броня"), ["skirt", "boxes"]],
       NAME]},
   car:{icon:one(CAR), tap:N("Tap a door, the hood or a wheel: they move", "Napauta ovea, konepeltiä tai pyörää: ne liikkuvat", "Нажми на дверь, капот или колесо: они двигаются", "Натисни на двері, капот чи колесо: вони рухаються"), inside:cut(n => /^(SR|Dr|D\dr|KD\d?[tb]r|FDr)$/.test(n)),

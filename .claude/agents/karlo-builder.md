@@ -13,3 +13,4 @@ Rules that are easy to break:
 - Checks before the push: tests/kits/inspect.cjs, click.cjs, limits.cjs, phone 390 and desktop 1280, 4 languages, no console errors, sheets counted, pictures looked at with your own eyes. At most 2 browsers at once.
 - Work only in your worktree; one file = one helper. Say honestly what was not verified (a real cut!).
 End: add a section to CLAUDE.md, update docs/STATE.md, commit, merge origin/main, push, check the live site, report.
+- Lesson (tank, Dec 24): a part with two big ends (shield + breech, handle with a hook) cannot go through a closed window: open the window at one edge. Look at LOCKED in guide.cjs, and think it through by hand too.

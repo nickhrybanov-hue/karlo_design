@@ -111,9 +111,10 @@ function catcher(B, mag){ const t = B.t, f = uni(blob([-10.4, -79.7, 1.6], [-10.
 
 /* the bolt: a small sledge between the rail and the cover, its handle comes out through the slot of the right side */
 function carrier(B){ const t = B.t, W = B.W;
+  /* the handle is nowhere wider than its slot in Bb: Bb is slid over it */
   { const y0 = -6.9 + t / 2 + .35, y1 = 7 - t / 2 - .35, za = t + .4, zb = W - 2 * t - .4, xa = 50, xb = 77.6 - t / 2 - .4, s = {outer:box(xa, y0, xb, y1)}, yh = .4, q = {move:"bolt", stage:"bolt", seq:7, mat:"wood2", round:.8, free:true}; const L1 = B.plate("Ba", s, za, q), R1 = B.plate("Bb", s, zb, Object.assign({}, q, {seq:7.2})), slot = (p, x, w) => p.holes.push(rect(x + FP, yh - t / 2 + FP, w - 2 * FP, t - 2 * FP));
     slot(L1, xa + 3, 6); slot(L1, xb - 9, 6); slot(R1, xa + 3, 7); slot(R1, xb - 9, 6); const hx = xa + 3, i0 = za + t, i1 = zb, o1 = W + 9.4;
-    B.put({name:"Bh", outer:[[xa + 1, -i0], [hx, -i0], [hx, -za], [hx + 6, -za], [hx + 6, -i0], [xb - 9, -i0], [xb - 9, -za], [xb - 3, -za], [xb - 3, -i0], [xb - 1, -i0], [xb - 1, -i1], [xb - 3, -i1], [xb - 3, -i1 - t], [xb - 9, -i1 - t], [xb - 9, -i1], [hx + 7, -i1], [hx + 7, -o1 + 4], [hx + 9.4, -o1 + 2], [hx + 9.4, -o1], [hx + .6, -o1 - 1.4], [hx, -o1 + 1], [hx, -i1], [xa + 1, -i1]].reverse(), pos:[0, yh - t / 2, 0], rot:HP, move:"bolt", stage:"bolt", seq:7.1, mat:"wood", sharp:true});
+    B.put({name:"Bh", outer:[[xa + 1, -i0], [hx, -i0], [hx, -za], [hx + 6, -za], [hx + 6, -i0], [xb - 9, -i0], [xb - 9, -za], [xb - 3, -za], [xb - 3, -i0], [xb - 1, -i0], [xb - 1, -i1], [xb - 3, -i1], [xb - 3, -i1 - t], [xb - 9, -i1 - t], [xb - 9, -i1], [hx + 7, -i1], [hx + 7, -o1 + .4], [hx + 5.2, -o1 - 1.4], [hx + 1.6, -o1 - 1.4], [hx, -o1 + .4], [hx, -i1], [xa + 1, -i1]].reverse(), pos:[0, yh - t / 2, 0], rot:HP, move:"bolt", stage:"bolt", seq:7.1, mat:"wood", sharp:true});
     R1.marks = free(R1, [line([xa + 14, y0 + 1.6], [xa + 14, y1 - 1.6]), line([xa + 16.4, y0 + 1.6], [xa + 16.4, y1 - 1.6])]); B.moves.bolt = Object.assign({origin:[0, 0, 0], axis:"z", pulse:true, needs:"sel"}, path([[0, 0, 0], [-25.4, 0, 0]], 12)); } }
 /* the lever on the right: up = the slot of the handle is shut */
 function selector(B, SEL, sel){

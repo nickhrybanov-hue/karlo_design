@@ -105,25 +105,5 @@ S.lamp = {rules:[
   picture:T("🖼️ Картина: слой за слоем.", "🖼️ Картина: шар за шаром.", "🖼️ The picture: layer by layer.", "🖼️ Kuva: kerros kerrokselta.")
 }};
 
-S.tank = {rules:[   /* unit names must differ from the names of moving units (model.moves: tur, gun): parts without a unit fall under those */
-  /* the turret turns on a shaft whose retainer sits under the deck: it is built together with the deck before the second side closes the hull */
-  [/^SR$/, "hull", 1], [/^F$/, "hull", 1.1], [/^P0$/, "hull", 1.2], [/^P[3-9]$/, "hull", 1.3],
-  [/^P2$/, "turret", 2, "turret"], [/^PVr$/, "turret", 2.01, "turret"], [/^PVh$/, "turret", 2.02, "turret"], [/^PV(\d)$/, "turret", 2.03, "turret"], [/^TF$/, "turret", 2.04, "turret"], [/^PVs$/, "turret", 2.05, "turret"],
-  [/^TSR$/, "turret", 2.06, "turret"], [/^TP\d$/, "turret", 2.07, "turret"], [/^TSL$/, "turret", 2.08, "turret"], [/^CU\d$/, "turret", 2.09, "turret"], [/^PS$/, "turret", 2.1, "turret"],
-  [/^SL$/, "close", 3], [/^P1$/, "close", 3.1], [/^BM\d$/, "beams", 4],
-  ...["r", "l"].flatMap((q, n) => { const R = (re, st, r, u) => [new RegExp("^" + re + q + "$"), st, r + n * .4, u + q], W = "(?:RW|SP|ID)\\d+";   /* right, then left: a whole one at a time */
-    return [R("TI", "track", 5, "track"), R(W + "s", "track", 5.01, "track"), R(W + "b", "track", 5.02, "track"), R(W + "a", "track", 5.03, "track"), R(W + "c", "track", 5.04, "track"), R("TK\\d+", "track", 5.05, "track"), R("TO", "track", 5.06, "track"),
-      R("FN", "fender", 6, "fender"), R("BX\\d+[a-c]", "fender", 6.01, "fender")]; }),
-  [/^G\d?v$/, "gun", 7, "barrel"], [/^G\d?h$/, "gun", 7.1, "barrel"], [/^MT\d$/, "gun", 7.2, "barrel"], [/^G\d?[CMR]\d$/, "gun", 7.3, "barrel"],
-  [/^GT$/, "tilt", 8], [/^GH[rl]$/, "tilt", 8.1], [/^GR[rl]$/, "tilt", 8.2]
-], say:{
-  hull:T("🛡️ Корпус танка.", "🛡️ Корпус танка.", "🛡️ The hull of the tank.", "🛡️ Panssarivaunun runko."),
-  turret:T("🏰 Башня: собираем её вместе с палубой.", "🏰 Башта: збираємо її разом із палубою.", "🏰 The turret: we build it together with the deck.", "🏰 Torni: kootaan se yhdessä kannen kanssa."),
-  close:T("🛡️ Второй борт: закрываем корпус.", "🛡️ Другий борт: закриваємо корпус.", "🛡️ The second side: it closes the hull.", "🛡️ Toinen kylki: se sulkee rungon."),
-  beams:T("🔩 Балки: на них держатся гусеницы.", "🔩 Балки: на них тримаються гусениці.", "🔩 The beams: they carry the tracks.", "🔩 Palkit: ne kantavat telaketjuja."),
-  track:T("🛞 Гусеница с колёсами.", "🛞 Гусениця з колесами.", "🛞 A track with its wheels.", "🛞 Telaketju ja pyörät."),
-  fender:T("🧰 Крыло над гусеницей.", "🧰 Крило над гусеницею.", "🧰 The fender over the track.", "🧰 Lokasuoja telaketjun yllä."),
-  gun:T("🎯 Пушка.", "🎯 Гармата.", "🎯 The gun.", "🎯 Tykki."),
-  tilt:T("↕️ Ось пушки: ствол будет подниматься.", "↕️ Вісь гармати: ствол буде підніматися.", "↕️ The axle of the gun: the barrel will tilt.", "↕️ Tykin akseli: putki nousee ja laskee.")
-}};
+/* the tank says its order itself (kd-tank.js: seq, stage, unit on every part) */
 })();

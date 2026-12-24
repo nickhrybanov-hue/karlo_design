@@ -58,7 +58,7 @@ function lab(){
     frame.src = "lab.html?embed=1&lang=ru&kacheck=1"; document.body.appendChild(frame);
     let n = 0; const t = setInterval(() => { n++; const w = frame.contentWindow;
       if(w && w.STM && w.STM.KINDS && w.KDPlan && w.KDFit){ clearInterval(t);
-        const s = w.document.createElement("script"); s.src = "assets/js/kd-inspect.js?v=tr1"; s.onload = () => { ready(w); ok(w); }; s.onerror = () => no(new Error("script")); w.document.head.appendChild(s); }
+        const s = w.document.createElement("script"); s.src = "assets/js/kd-inspect.js?v=tn1"; s.onload = () => { ready(w); ok(w); }; s.onerror = () => no(new Error("script")); w.document.head.appendChild(s); }
       else if(n > 120){ clearInterval(t); no(new Error("lab")); } }, 250);
   });
   fready.catch(() => { fready = null; });

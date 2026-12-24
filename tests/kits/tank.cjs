@@ -1,0 +1,13 @@
+/* Karlo_design — the tanks (kd-tank.js) in every size and with every setting: parts that go into each other (also with the turret turned, the gun up and the tracks running),
+   holes at an edge, sheets.   node tests/kits/tank.cjs [part 1|2|3]   (the three parts can run at the same time) */
+const fs = require("fs"), vm = require("vm"), path = require("path"), R = path.join(__dirname, "../../assets/js/"), only = +process.argv[2] || 0;
+global.window = global.self = globalThis; global.document = {addEventListener(){}, querySelector:() => null, querySelectorAll:() => []};
+["vendor/polygon-clipping.umd.min.js", "studio-models.js", "studio-kits.js", "design-geo.js", "kd-track.js", "kd-tank.js", "kd-sheet.js", "kd-fit.js", "kd-tight.js", "kd-asm.js", "kd-plan.js", "kd-inspect.js"].forEach(f => vm.runInThisContext(fs.readFileSync(R + f, "utf8"), {filename:f}));
+const T = STM.KINDS.tank.type, all = [200, 220, 240, 260], sets = [
+  ...T.flatMap(type => all.map(L => [1, {type, L}])),
+  ...T.flatMap(type => [200, 260].map(L => [2, {type, L, guns:"2", skirt:"on", brake:"on", boxes:"on", cup:"on", gun:130}])), ...T.map(type => [2, {type, L:200, guns:"1", skirt:"off", brake:"off", boxes:"on", cup:"off", gun:60, rw:"3"}]),
+  ...T.map(type => [3, {type, L:220, guns:"2", gun:60, elev:16, aim:60}]), ...[2.8, 3.15, 3.3].flatMap(ply => T.map(type => [3, {type, L:240, ply}]))];
+let bad = 0, n = 0; sets.filter(s => !only || s[0] === only).forEach(([, q]) => { n++; const e = []; let m; try{ m = STM.build("tank", Object.assign(STM.defaults("tank"), q)); }catch(x){ console.log("!", JSON.stringify(q), x.message); bad++; return; }
+  const f = KDFit.check(m, {poses:KDFit.phases(m, 5)}), d = KDInspect.edges(m), s = KDSheet.count(m); if(!f.ok) e.push(f.clashes.length + " clashes " + f.clashes.slice(0, 3).map(c => c.a + "/" + c.b)); if(d.length) e.push("edge " + d.slice(0, 3).map(x => x.name + " " + (+x.d).toFixed(2))); if(s > 8) e.push(s + " sheets");
+  if(e.length){ bad++; console.log("!", JSON.stringify(q), e.join("; ")); } });
+console.log(bad ? bad + " BAD of " + n : "all " + n + " good"); process.exitCode = bad ? 1 : 0;

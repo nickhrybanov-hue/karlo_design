@@ -62,10 +62,10 @@ const windows = (look, r0, r1) => { if(r1 - r0 < 3.4 || look === "plain") return
   const n = look === "star" ? 5 : 6, g = look === "star" ? 3.6 : 3; return range(n, i => { const a = (i + .5) * 2 * PI / n, H = r => PI / n - g / 2 / r; const k = look === "star" ? .55 : 1; return [...range(7, j => e(a - H(r0) * k + 2 * H(r0) * k * j / 6, r0)).reverse(), ...range(9, j => e(a - H(r1) + 2 * H(r1) * j / 8, r1))]; }); };
 
 function kit(o){
-  const t = +o.ply || 3, look = o.disc || "spokes", nL = Math.max(20, Math.min(30, 2 * Math.round((+o.L || 210) / 18.200))), G = path({n:nL, rw:Math.max(2, Math.min(7, +o.rw || 5))});
+  const SD = o.side, t = +o.ply || 3, look = o.disc || "spokes", nL = Math.max(20, Math.min(30, 2 * Math.round((+o.L || 210) / 18.200))), G = path({n:nL, rw:Math.max(2, Math.min(7, +o.rw || 5))});
   const parts = [], moves = {}, H = {A:[], B:[]}, KEEP = [], put = q => { parts.push(Object.assign({holes:[], t, pos:[0, 0, 0], mat:"wood"}, q)); return parts[parts.length - 1]; };
   /* depths: cheeks, wheel discs, plates */
-  const zi = t / 2 + .5, zo = zi + t + .3, zw = zo + t + .7, zB = -SW - 1 - t, GAP = 12, zA = zB - GAP - t, zS = zB + t + .35, zK = zA - .4 - t;
+  const zi = t / 2 + .5, zo = zi + t + .3, zw = zo + t + .7, zB = -SW - 1 - t, GAP = SD ? SD.gap : 12, zA = zB - GAP - t, zS = zB + t + .35, zK = zA - .4 - t;
   const cut = (w, n) => rect(-w / 2 + FW, -n * t / 2 + FP, w - 2 * FW, n * t - 2 * FP);
   const D = (name, key, c, r, z, w, n, q) => put(Object.assign({name, outer:mv(circle(0, 0, r, Math.max(28, Math.ceil(r * 2.4))), ...c), holes:[mv(cut(w, n), ...c)], pos:[0, 0, z], move:key, mat:"wood2", sharp:true}, q));
   /* a strip shaft with shoulders: W = [[z from, z to, width]…] */
@@ -82,8 +82,9 @@ function kit(o){
   const pf = D("SPf", "crank", S, 17, zw, 4, 2, {seq:50, stage:"outer", mat:"wheel"}); pf.holes.push(...face(17, 8).map(q => mv(q, ...S)));
   /* the handle behind: arm on the shaft, a stick through its end */
   const AL = 34, arm = uni(circle(0, 0, STOP, 40), circle(AL, 0, 8.500, 32), rect(0, -6.500, AL, 13)), ha = -PI / 2 - .5, hx = add(S, e(ha, AL));
-  put({name:"Karm", outer:mv(rot(arm, ha), ...S), holes:[mv(cut(10, 2), ...S), rect(hx[0] - t / 2 + FP, hx[1] - 4 + FW, t - 2 * FP, 8 - 2 * FW)], pos:[0, 0, zK], move:"crank", mat:"wood2", sharp:true, seq:36, stage:"crank"});
-  put({name:"Kh", outer:[[0, -4], [t, -4], [t, -7], [t + 21, -7], [t + 24, -4.500], [t + 24, 4.500], [t + 21, 7], [t, 7], [t, 4], [0, 4]].map(([a, b]) => [-(zK + t - a), b]).reverse().map(([a, b]) => [a, b]), pos:[hx[0] - t / 2, hx[1], 0], rot:VB, move:"crank", mat:"wood2", sharp:true, seq:36.1, stage:"crank"});
+  if(SD) D("SPr", "crank", S, STOP, zK, 10, 2, {seq:36, stage:"spro"});
+  else { put({name:"Karm", outer:mv(rot(arm, ha), ...S), holes:[mv(cut(10, 2), ...S), rect(hx[0] - t / 2 + FP, hx[1] - 4 + FW, t - 2 * FP, 8 - 2 * FW)], pos:[0, 0, zK], move:"crank", mat:"wood2", sharp:true, seq:36, stage:"crank"});
+  put({name:"Kh", outer:[[0, -4], [t, -4], [t, -7], [t + 21, -7], [t + 24, -4.500], [t + 24, 4.500], [t + 21, 7], [t, 7], [t, 4], [0, 4]].map(([a, b]) => [-(zK + t - a), b]).reverse().map(([a, b]) => [a, b]), pos:[hx[0] - t / 2, hx[1], 0], rot:VB, move:"crank", mat:"wood2", sharp:true, seq:36.1, stage:"crank"}); }
   [H.A, H.B].forEach(q => q.push(disc(S, HUB + FT))); KEEP.push([S, STOP]);
 
   /* ---- road wheels and carriers: shaft, two hubs, two stops, two discs ---- */
@@ -109,15 +110,18 @@ function kit(o){
   /* ---- the plates, what holds them apart, the stand ---- */
   const yF = -HS - t - CLEAT - 7, hull = pts => { const s = pts.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]), cr = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]), half = q => { const h = []; q.forEach(p => { while(h.length > 1 && cr(h[h.length - 2], h[h.length - 1], p) <= 0) h.pop(); h.push(p); }); h.pop(); return h; }; return half(s).concat(half(s.reverse())); };
   const body = hull(KEEP.flatMap(([c, r]) => circle(c[0], c[1], Math.max(r + 1, 14), 48))), foot = [G.S[0] + 8, G.I[0] - 8], fw = 26, legs = [[foot[0], foot[0] + fw], [foot[1] - fw, foot[1]]];
-  const shapeP = uni(body, ...legs.map(([a, b]) => [[a - 5, 26], [b + 5, 26], [b, yF], [a, yF]].reverse()), ...legs.map(([a, b]) => rect(a + 5, yF - t, b - a - 10, t + 1)));
+  const own = SD && SD.plate(G, KEEP, hull, Q); if(own) own.hold.forEach(q => H.A.push(q));
+  const shapeP = own ? own.shape : uni(body, ...legs.map(([a, b]) => [[a - 5, 26], [b + 5, 26], [b, yF], [a, yF]].reverse()), ...legs.map(([a, b]) => rect(a + 5, yF - t, b - a - 10, t + 1)));
   /* spacers: lying strips where no bearing is, tabs in closed slots of both plates */
-  const spots = [], free = (x, y, w) => [...H.A, ...H.B].every(q => q.every(p => p[0] < x - 3.200 || p[0] > x + w + 3.200 || p[1] < y - 3.200 || p[1] > y + t + 3.200)) && KEEP.every(([c, r]) => { const dx = Math.max(x - c[0], 0, c[0] - x - w), dy = Math.max(y - c[1], 0, c[1] - y - t); return hyp(dx, dy) > r - 1; }) && [[x - 3.500, y - 3.500], [x + w + 3.500, y - 3.500], [x - 3.500, y + t + 3.500], [x + w + 3.500, y + t + 3.500]].every(([a, b]) => inP(shapeP, a, b));
-  const want = [[G.S[0] + 22, .5], [0, .5], [G.I[0] - 22, .5], [legs[0][0] + fw / 2, 0], [legs[1][0] + fw / 2, 0]]; want.forEach(([x, h]) => { let b = null; for(let dx = -34; dx <= 34; dx += 1.5) for(let y = yF + 5; y < G.S[1] + 20; y += 1.5){ const a = x + dx - 7; if(!free(a, y, 14) || spots.some(s => Math.abs(s[0] - a) < 20 && Math.abs(s[1] - y) < 9)) continue; const v = Math.abs(dx) + Math.abs(y - (h ? G.S[1] + 6 : 4)); if(!b || v < b[2]) b = [a, y, v]; } if(b) spots.push(b); });
+  const apart = (q, x, y, w) => { const a = q.map(p => p[0]), b = q.map(p => p[1]); return Math.max(...a) < x - 3.5 || Math.min(...a) > x + w + 3.5 || Math.max(...b) < y - 3.5 || Math.min(...b) > y + t + 3.5; };
+  const spots = [], free = (x, y, w) => (!own || own.hold.every(q => apart(q, x, y, w))) && [...H.A, ...H.B].every(q => q.every(p => p[0] < x - 3.200 || p[0] > x + w + 3.200 || p[1] < y - 3.200 || p[1] > y + t + 3.200)) && KEEP.every(([c, r]) => { const dx = Math.max(x - c[0], 0, c[0] - x - w), dy = Math.max(y - c[1], 0, c[1] - y - t); return hyp(dx, dy) > r - 1; }) && [[x - 3.500, y - 3.500], [x + w + 3.500, y - 3.500], [x - 3.500, y + t + 3.500], [x + w + 3.500, y + t + 3.500]].every(([a, b]) => inP(shapeP, a, b));
+  const want = [[G.S[0] + 22, .5], [0, .5], [G.I[0] - 22, .5], [legs[0][0] + fw / 2, 0], [legs[1][0] + fw / 2, 0]]; (own ? own.want : want).forEach(([x, h]) => { let b = null; for(let dx = -34; dx <= 34; dx += 1.5) for(let y = yF + 5; y < G.S[1] + 20; y += 1.5){ const a = x + dx - 7; if(!free(a, y, 14) || spots.some(s => Math.abs(s[0] - a) < 20 && Math.abs(s[1] - y) < 9)) continue; const v = Math.abs(dx) + Math.abs(y - (h ? G.S[1] + 6 : 4)); if(!b || v < b[2]) b = [a, y, v]; } if(b) spots.push(b); });
   spots.forEach(([x, y], i) => { [H.A, H.B].forEach(q => q.push(rect(x + FP, y + FP, 14 - 2 * FP, t - 2 * FP))); const z0 = zA, z1 = zB + t; put({name:"X" + (i + 1), outer:[[x - 3, zA + t], [x, zA + t], [x, z0], [x + 14, z0], [x + 14, zA + t], [x + 17, zA + t], [x + 17, zB], [x + 14, zB], [x + 14, z1], [x, z1], [x, zB], [x - 3, zB]].map(([a, b]) => [a, -b]).reverse(), pos:[0, y, 0], rot:HP, sharp:true, seq:2, stage:"space"}); });
   const rivets = KEEP.slice(1, -1).map(([c, r]) => ({k:"circle", x:c[0], y:c[1], r:r + .800, lw:.4})).concat(rivetRow(body).filter(q => hyp(q.x - Q[0] - RK, q.y - Q[1]) > 5));   /* not on the hole of the lock */
   put({name:"A", outer:shapeP, holes:H.A, pos:[0, 0, zA], seq:1, stage:"plate", round:2, marks:rivets}); put({name:"B", outer:shapeP.map(p => p.slice()), holes:H.B.map(q => q.map(p => p.slice())), pos:[0, 0, zB], seq:3, stage:"plate", round:2, marks:rivets});
+  if(own){ parts.forEach(p => { if(p.name === "B" || p.name === "A") p.marks = own.marks || []; }); }
   const bx = [G.S[0] - RP - 12, G.I[0] + G.ri + 12], sl = legs.flatMap(([a, b]) => [zA, zB].map(z => rect(a + 5 + FP, -z - t + FP, b - a - 10 - 2 * FP, t - 2 * FP))), z9 = SW + 7, z8 = zK - 5;
-  put({name:"F", outer:rrect(bx[0], -z9, bx[1] - bx[0], z9 - z8, 9), holes:sl, pos:[0, yF - t, 0], rot:HP, seq:4, stage:"base", marks:o.text ? [{k:"text", x:(bx[0] + bx[1]) / 2, y:-SW - .5, h:7, s:String(o.text), lw:.6}] : []});
+  if(!SD) put({name:"F", outer:rrect(bx[0], -z9, bx[1] - bx[0], z9 - z8, 9), holes:sl, pos:[0, yF - t, 0], rot:HP, seq:4, stage:"base", marks:o.text ? [{k:"text", x:(bx[0] + bx[1]) / 2, y:-SW - .5, h:7, s:String(o.text), lw:.6}] : []});
   /* ---- the chain ---- */
   const N0 = G.pinsAt(0), SUB = 6, tab = range(nL * SUB + 1, i => { const k = Math.floor(i / SUB), f = (i % SUB) / SUB, q = i % SUB ? (tab0[i % SUB] = tab0[i % SUB] || G.pinsAt(f)) : N0; return [q.pins[k % nL], q.pins[(k + 1) % nL]]; });
   const ang = ([a, b]) => Math.atan2(b[1] - a[1], b[0] - a[0]), LA = []; tab.forEach((q, i) => { let a = ang(q); if(i) while(a < LA[i - 1] - 1) a += 2 * PI; LA.push(a); }); const mid = q => [(q[0][0] + q[1][0]) / 2, (q[0][1] + q[1][1]) / 2];
@@ -134,7 +138,7 @@ function kit(o){
 
   /* the plate goes over the feet; the handle needs room under it */
   let lo = [1e9, 1e9], hi = [-1e9, -1e9]; tab.forEach(q => q.forEach(p => [0, 1].forEach(i => { lo[i] = Math.min(lo[i], p[i] - 9); hi[i] = Math.max(hi[i], p[i] + 9); })));
-  return {parts, moves, extras:[], order:true, auto:"crank", cam:{k:1.15}, size:{w:bx[1] - bx[0], h:hi[1] - yF + t, d:z9 - z8}, say:SAY, chain:{links:LINKS, before:"outer", join:JOIN}, track:{G, links:nL, road:G.road.length, pitch:range(6, i => G.pinsAt(i / 6).p)}};
+  return {parts, moves, extras:[], order:true, auto:"crank", cam:{k:1.15}, size:{w:bx[1] - bx[0], h:hi[1] - yF + t, d:z9 - z8}, say:SAY, chain:{links:LINKS, before:"outer", join:JOIN}, track:{G, KEEP, links:nL, road:G.road.length, pitch:range(6, i => G.pinsAt(i / 6).p)}};
 }
 /* rivets along the edge of the plate */
 const rivetRow = Q => { const out = [], n = Q.length, c = Q.reduce((a, p) => [a[0] + p[0] / n, a[1] + p[1] / n], [0, 0]); let run = 6; Q.forEach((a, i) => { const b = Q[(i + 1) % n], l = hyp(b[0] - a[0], b[1] - a[1]); for(let s = 12 - run; s < l; s += 12){ const x = a[0] + (b[0] - a[0]) * s / l, y = a[1] + (b[1] - a[1]) * s / l, d = hyp(c[0] - x, c[1] - y), nx = (b[1] - a[1]) / l, ny = -(b[0] - a[0]) / l, g = (c[0] - x) * nx + (c[1] - y) * ny > 0 ? 1 : -1; void d; if(y > 24) out.push({k:"circle", x:x + g * nx * 3, y:y + g * ny * 3, r:.800, lw:.4}); } run = (run + l) % 12; }); return out; };
@@ -149,7 +153,7 @@ const SAY = {plate:N4("🧱 The side: two plates hold all the wheels.", "🧱 Ky
   outer:N4("🛞 The front discs close the wheels: now the track cannot slip off.", "🛞 Etukiekot sulkevat pyörät: tela ei enää putoa.", "🛞 Передние диски закрывают колёса: теперь гусеница не соскочит.", "🛞 Передні диски закривають колеса: тепер гусениця не зіскочить.")};
 /* how the finished links become the track (kd-plan.js: model.chain) */
 const JOIN = N4("🔗 Join the chain on the table: narrow, wide, narrow, wide. The cheeks of a narrow link go between the cheeks of a wide one. Push a toothpick through every joint and snap off the ends. Leave the last joint open. Lay the track round the wheels, shoes outwards, and close it there with the last toothpick.", "🔗 Yhdistä ketju pöydällä: kapea, leveä, kapea, leveä. Kapean lenkin posket menevät leveän poskien väliin. Työnnä hammastikku jokaisen nivelen läpi ja katkaise päät. Jätä viimeinen nivel auki. Kierrä tela pyörien ympäri, kengät ulospäin, ja sulje se siinä viimeisellä hammastikulla.", "🔗 Собери цепь на столе: узкое, широкое, узкое, широкое. Щёчки узкого звена входят между щёчками широкого. В каждое соединение вставь зубочистку насквозь, кончики отломи. Последнее соединение оставь открытым. Обведи гусеницу вокруг колёс башмаками наружу и замкни её последней зубочисткой.", "🔗 Збери ланцюг на столі: вузька, широка, вузька, широка. Щічки вузької ланки входять між щічками широкої. У кожне з’єднання встав зубочистку наскрізь, кінчики відламай. Останнє з’єднання залиш відкритим. Обведи гусеницю навколо коліс башмаками назовні й замкни її останньою зубочисткою.");
-root.KDTrack = {path, onShoe, belt, ringOf, kit:o => { for(const k in tab0) delete tab0[k]; return kit(o); }, P, Z, RP, PACE, SAY}; root.STK = Object.assign(root.STK || {}, {track:root.KDTrack.kit});
+root.KDTrack = {euler, uni, sub, cap, path, onShoe, belt, ringOf, kit:o => { for(const k in tab0) delete tab0[k]; return kit(o); }, P, Z, RP, PACE, SAY}; root.STK = Object.assign(root.STK || {}, {track:root.KDTrack.kit});
 STM.KINDS.track = {L:[200, 260, 240, 20], rw:["auto", "3", "4", "5"], tread:["chevron", "bars", "dots", "plain"], disc:["spokes", "star", "holes", "plain"], text:""};
 STM.SIZEFIX = Object.assign(STM.SIZEFIX || {}, {track:[200, 260]}); STM.SIZEMIN = Object.assign(STM.SIZEMIN || {}, {track:200});
 STM.LIMFREE = Object.assign(STM.LIMFREE || {}, {track:["rw", "tread", "disc"]});

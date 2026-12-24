@@ -29,6 +29,7 @@ jobs:
       - run: node tests/kits/guide.cjs
       - run: node tests/kits/blaster.cjs
       - run: node tests/kits/track.cjs
+      - run: node tests/kits/tank.cjs
       - run: node tests/kits/click.cjs all 8791
       - name: Save the report
         run: |
