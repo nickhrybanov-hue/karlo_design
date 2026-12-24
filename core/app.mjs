@@ -464,7 +464,9 @@ export function makeCore({store, blobs, copy, env, log = console.log}){
         if(slow(ip)) return fail(req, "too-many", 429);
         const b = await body(req), l = loginOf(b.contact);
         const a = l && await byLogin(l.login);
-        if(!a || !a.pw || !same(a.pw, await pwHash(String(b.password || ""), a.salt))) return fail(req, "bad-login", 401);
+        /* the same work for an unknown login: the answer time does not tell who has an account */
+        const h = await pwHash(String(b.password || ""), (a && a.salt) || "nobody");
+        if(!a || !a.pw || !same(a.pw, h)) return fail(req, "bad-login", 401);
         a.admin = ADMINS.has(a.login);
         return json(req, {token:await token(a.uid), me:card(a)});
       }

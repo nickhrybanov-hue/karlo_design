@@ -23,7 +23,12 @@ const RETRY = {"not-yet":1, busy:1, server:1, unavailable:1};   /* this core can
 async function call(path, opt = {}){
   let last = null;
   const method = opt.method || (opt.body ? "POST" : "GET");
-  for(let i = 0; i < CORES.length; i++){
+  /* a call that may safely be asked twice (reading, signing in) is repeated by itself when the server or the phone's network
+     drops it; after a long silence (a timeout) only once more. Writing is never repeated here. */
+  const again = opt.again || (method === "GET" ? 3 : 1);
+  let slowOnes = 0;
+  for(let i = 0; i < CORES.length * again; i++){
+    if(i && i % CORES.length === 0) await new Promise(r => setTimeout(r, 250 * (i / CORES.length)));
     const n = (cur + i) % CORES.length, base = CORES[n], gas = isGas(base);
     try{
       let r;
@@ -44,7 +49,7 @@ async function call(path, opt = {}){
         throw Object.assign(err(MAP[j.error] || "kd/" + (j.error || r.status)), {final:true});
       }
       return j;
-    }catch(e){ if(e.final) throw e; last = e; }
+    }catch(e){ if(e.final) throw e; last = e; if(e.name === "TimeoutError" && ++slowOnes > CORES.length) break; }
   }
   throw err(last && last.code === "unavailable" ? "unavailable" : "auth/network-request-failed");
 }
@@ -120,7 +125,7 @@ const KDC = window.KDC = {
       const src = extra && extra.src === "banner" ? "banner" : undefined;
       await signedIn(await call("/api/join", {body:{contact, password, first, last, consent:true, lang:(window.KD && KD.lang) || "", src}}));
     },
-    async login(contact, password){ await signedIn(await call("/api/login", {body:{contact, password}})); },
+    async login(contact, password){ await signedIn(await call("/api/login", {body:{contact, password}, again:6})); },
     async reset(){ throw err("kd/reset-phone"); }        /* the master sets a new password in the admin */
   },
   student:{
