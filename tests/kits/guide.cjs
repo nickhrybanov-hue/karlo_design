@@ -15,6 +15,6 @@ for(const [k, v, p] of models()){
   KDInspect.guide(m, pl).forEach(g => e.push("step " + g.s + " " + ({way:"no way in", lock:"LOCKED", float:"floats"})[g.t] + ": " + g.ids.slice(0, 5).map(nm)));
   const miss = m.parts.filter((_, i) => used.get(i) !== 1); if(miss.length) e.push("not once in the guide: " + miss.map(x => x.name).slice(0, 9));
   if(e.length) bad++; console.log((e.length ? "!  " : "ok ") + k, v, m.parts.length + " parts,", pl.steps.length + " steps, units", pl.nodes.map(n => n.copies[0].length + "×" + n.times).join(" ") || "–", dt + " ms", e.slice(0, 6).join("; "), e.length > 6 ? "+" + (e.length - 6) : "");
-  if(only) pl.steps.forEach((s, i) => console.log(String(i + 1).padStart(3), "[" + s.title + "]", s.parts.map(nm).join("+") || (s.put || []).length + " parts", "|", s.text));
+  if(only || arg.includes("full=1")) pl.steps.forEach((s, i) => console.log(String(i + 1).padStart(3), "[" + s.title + "]", s.parts.map(nm).join("+") || (s.put || []).length + " parts", "|", s.text));
 }
 console.log(bad ? bad + " BAD of " + n : "all " + n + " good"); process.exitCode = bad ? 1 : 0;

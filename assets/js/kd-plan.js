@@ -177,8 +177,22 @@ function roles(model){
   if(!out.every(o => o.r !== undefined)){ const d = draft(model), k = Math.max(0, ...out.map(o => o.r || 0)); d.forEach((s, n) => s.parts.forEach(i => { if(out[i].r === undefined) out[i].r = k + 1 + n; })); }
   return {R:out, say:Object.assign({}, model.say, T && T.say)};
 }
+/* a chain (kd-track.js: model.chain = {links:[{st, ids:[shoe, cheek, cheek], in:the way the cheeks look}], before:stage, join:{4 languages}}, its parts are the last ones):
+   the machine without it is planned as always; then the links are made on the table, all of a kind together, and the chain goes on in one step */
+function chained(model){
+  const C = model.chain, ids = C.links.flatMap(l => l.ids), n0 = Math.min(...ids), B = build(Object.assign({}, model, {chain:null, parts:model.parts.slice(0, n0)})), {R, say} = roles(model), steps = B.steps.slice(), nodes = B.nodes.slice();
+  let at = steps.findIndex(s => s.stage === C.before); if(at < 0) at = steps.length; const rest = [...new Set(steps.slice(0, at).flatMap(s => s.parts))], add = [], way = {};
+  [...new Set(C.links.map(l => l.st))].forEach(st => { const L = C.links.filter(l => l.st === st).sort((a, b) => a.flat - b.flat), a = L[0], q = nodes.length + 1; nodes.push({q, times:L.length, copies:L.map(l => l.ids), st, u:st});
+    const g = {frame:a.ids, node:q, times:L.length, stage:st, via:{}, twins:"", many:false, pair:false, lock:false};
+    add.push(Object.assign({kind:"base", parts:L.map(l => l.ids[0]), look:[a.ids[0]], show:[], way:{}, to:[]}, g), Object.assign({kind:"put", parts:L.flatMap(l => l.ids.slice(1)), look:a.ids.slice(1), show:[a.ids[0]], way:Object.fromEntries(a.ids.slice(1).map(i => [i, a.in])), to:[a.ids[0]]}, g)); });
+  C.links.forEach(l => l.ids.forEach(i => { way[i] = l.in.map(v => -v); }));
+  add.push({kind:"unit", chain:true, parts:[], put:ids, look:ids, show:rest, frame:model.parts.map((p, i) => i), way, node:0, of:nodes.length, n:C.links.length, times:1, to:[], test:"turns"});
+  steps.slice(at).forEach(s => { s.show = s.show.concat(ids); }); steps.splice(at, 0, ...add);
+  const no = new Array(model.parts.length).fill(0); let n = 0; steps.forEach(s => s.parts.forEach(i => { if(!no[i]) no[i] = ++n; }));
+  const r = {steps, no, nodes, say, R}; kept.set(model, r); return r;
+}
 function build(model){
-  if(kept.has(model)) return kept.get(model);
+  if(kept.has(model)) return kept.get(model); if(model.chain) return chained(model);
   const P = model.parts, N = P.length, {R, say} = roles(model), own = P.every(p => p.seq !== undefined), mv = model.moves || {}, run = model.run || [];
   const by = {}; P.forEach((p, i) => { const k = R[i].u || p.move || (own ? R[i].st + "|" + Math.floor(R[i].r) : ""); if(k) (by[k] = by[k] || []).push(i); });
   const {W, list} = KDAsm.order(model, R.map(o => o.r), Object.values(by).filter(u => u.length > 2 || (u.length === 2 && R[u[0]].u)));
@@ -249,11 +263,12 @@ function plan(model, lang){
     if(d && sees(yaw, d) < -.3 && !s.pair) yaw = [0, Math.PI / 2, -Math.PI / 2, Math.PI].reduce((a, y) => sees(y, d) > sees(a, d) + .01 ? y : a, 0); s.turn = yaw; s.turned = was !== yaw && !!p && p.node === s.node; });
   const steps = B.steps.map((s, k) => {
     const d = s.way[s.look[0]], nd = B.nodes[s.node - 1], fresh = s.node && (k === 0 || B.steps[k - 1].node !== s.node) && s.kind === "base", tx = [];
-    const st = s.kind === "unit" ? B.nodes[s.of - 1].st : s.stage, say = st && B.say[st];
+    const st = s.chain ? "" : s.kind === "unit" ? B.nodes[s.of - 1].st : s.stage, say = st && B.say[st];
     if(fresh){ tx.push(L.ub); if(s.times > 1) tx.push(L.ux.replace("{N}", s.times)); }
     if(say && s.kind !== "unit" && said !== st + s.node) tx.push(say[lang] || say.en); said = st + s.node;
     if(s.flip) tx.push(L.flip); else if(s.turned) tx.push(L.rot);
     const g = s.to.length ? s.to : s.show.slice(0, 1), W = s.kind === "base" ? "" : from(d);
+    if(s.chain) tx.push(model.chain.join[lang] || model.chain.join.en); else
     tx.push((s.kind === "unit" ? (s.n > 1 ? L.ups : L.up).replace("{Q}", s.of + (s.n > 1 ? " (" + L.x.replace("{N}", s.n) + ")" : "")) : L[s.kind]).replace("{T}", (g.length > 1 ? L.tom : L.to1) + " " + list(g)).replace("{D}", D(s.parts)).replace("{E}", s.parts.length > 1 ? "them" : "it").replace("{W}", W).replace("{G}", G(g)));
     if(s.kind !== "unit" && s.parts.length > 1 && s.times < 2){ if(s.pair) tx.push(L.pair); else if(s.twins === "same") tx.push(L.same); }
     if(s.via && Object.keys(s.via).length) tx.push(L.bend); if(s.many && s.kind !== "run" && s.kind !== "disc" && s.kind !== "shaft") tx.push(L.many); if(s.test) tx.push(L[s.test]);

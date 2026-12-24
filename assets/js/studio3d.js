@@ -139,6 +139,9 @@ const shapeOf = p => {
   (p.holes || []).forEach(h => sh.holes.push(new THREE.Path(h.map(([x, y]) => new THREE.Vector2(x, y)))));
   return sh;
 };
+/* toothpicks that are the pins of a chain (kd-track.js): bought, not cut; part.sticks = [{x, y, z0, z1}] in the part's own mm */
+const pickMat = new THREE.MeshStandardMaterial({color:0xe9cf9c, roughness:.65});
+function sticks(p, mesh, move){ p.sticks.forEach(s => { const g = new THREE.CylinderGeometry(.9, .9, s.z1 - s.z0, 12); g.rotateX(Math.PI / 2); const m = new THREE.Mesh(g, pickMat); m.position.set(s.x, s.y, (s.z0 + s.z1) / 2); m.castShadow = true; m.userData.stick = true; if(move) m.userData.move = move; mesh.add(m); }); }
 function extrude(p){
   const g = new THREE.ExtrudeGeometry(shapeOf(p), {depth:p.t, bevelEnabled:false, curveSegments:10});
   const [caps, sides] = g.groups, half = caps.count / 2;
@@ -175,6 +178,7 @@ function show(model, look){
     const glow = p.mat === "glow" && lightOn ? model.light && model.light.color : 0;
     const mesh = new THREE.Mesh(extrude(p), [faceMat(kind, glow), edgeMat(p.t), markedMat(p, kind, glow)]);
     mesh.castShadow = true; mesh.receiveShadow = true;
+    if(p.sticks) sticks(p, mesh, p.move);
     const holder = new THREE.Group(); holder.add(mesh);
     const pv = p.move && pivots[p.move];
     holder.position.set(...p.pos); if(p.rot) holder.rotation.set(p.rot[0], p.rot[1], p.rot[2], p.rotOrder || "XYZ");
@@ -299,6 +303,7 @@ function meshes(model, look){
     const glow = p.mat === "glow" && look.lit ? model.light && model.light.color : 0;
     const mesh = new THREE.Mesh(extrude(p), [faceMat(kind, glow), edgeMat(p.t), markedMat(p, kind, glow)]);
     mesh.castShadow = true; mesh.receiveShadow = true;
+    if(p.sticks) sticks(p, mesh);
     mesh.position.set(...p.pos); if(p.rot) mesh.rotation.set(p.rot[0], p.rot[1], p.rot[2], p.rotOrder || "XYZ");
     g.add(mesh);
   });

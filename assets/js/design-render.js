@@ -177,7 +177,7 @@ async function guide(model, look){
   function set(step, w, h, pad){
     clean(); S = step; W = w; H = h; off = new Map(); pad = pad || 0;
     turn.rotation.y = -(step.turn || 0); flip.rotation.x = step.flip ? Math.PI : 0; flip.updateMatrixWorld(true);
-    const on = new Set(step.show.concat(step.look)); kids.forEach((m, i) => { m.visible = on.has(i); });
+    const on = new Set(step.show.concat(step.look)); kids.forEach((m, i) => { m.visible = on.has(i); m.children.forEach(c => { if(c.userData.stick) c.visible = !step.node; }); });   /* the pins of a chain come when the links are joined, not while a link is made */
     const all = box([...on]), size = Math.max(...all.getSize(V()).toArray(), 12);
     /* how far out: clear of what is built, but not out of the picture. All in the model's own axes (g is only turned and moved) */
     const raw = new THREE.Box3(), rb = i => { const b = new THREE.Box3(), m = kids[i], q = m.geometry; if(!q.boundingBox) q.computeBoundingBox(); m.updateMatrix(); return b.copy(q.boundingBox).applyMatrix4(m.matrix); }; step.show.forEach(i => raw.union(rb(i)));

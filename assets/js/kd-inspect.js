@@ -49,7 +49,7 @@ function necks(m, min){
 /* can the guide really be followed? Every part has a free way in at its step, and nothing hangs in the air → [{t: way | float | lock, s: step, ids}] */
 function guide(m, pl){
   const W = KDAsm.ways(m), out = [];
-  pl.steps.forEach((s, q) => { if(s.kind === "done" || !s.show.length) return; if(s.lock) out.push({t:"lock", s:q + 1, ids:s.look});
+  pl.steps.forEach((s, q) => { if(s.kind === "done" || !s.show.length || s.chain) return;   /* a chain is laid round the wheels open and closed there */ if(s.lock) out.push({t:"lock", s:q + 1, ids:s.look});
     const S = s.look.filter(i => !(s.via && s.via[i])), all = new Set([...s.show, ...s.look]); let left = s.kind === "unit" ? [S] : S.map(i => [i]);
     while(left.length && left[0].length){ const x = left.find(x => KDAsm.free(W, new Set(x), all).length); if(!x){ out.push({t:"way", s:q + 1, ids:left.flat()}); break; } x.forEach(i => all.delete(i)); left = left.filter(y => y !== x); }
     if(KDAsm.heaps(W, new Set([...s.show, ...s.look])) > 1) out.push({t:"float", s:q + 1, ids:s.look}); });
