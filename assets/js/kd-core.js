@@ -39,7 +39,7 @@ async function call(path, opt = {}){
           : await fetch(base + p, {method:"POST", headers:{"content-type":"text/plain;charset=utf-8"},   /* a «simple» request: no preflight */
               body:JSON.stringify(Object.assign({}, opt.body || {}, {t:tok})), signal:AbortSignal.timeout(45000)});
       }else r = await fetch(base + path, {method, headers:Object.assign({"content-type":"application/json"}, tok ? {authorization:"Bearer " + tok} : {}),
-          body:opt.body ? JSON.stringify(opt.body) : undefined, signal:AbortSignal.timeout(opt.slow ? 30000 : 8000)});
+          body:opt.body ? JSON.stringify(opt.body) : undefined, signal:AbortSignal.timeout(opt.slow ? 30000 : slowOnes ? 20000 : 8000)});
       if(r.status >= 500) throw err("unavailable");          /* 503 «not-yet» too: this core has not caught up, try the next */
       const j = await r.json().catch(() => ({}));
       if(j.error && RETRY[j.error]) throw err("unavailable");
