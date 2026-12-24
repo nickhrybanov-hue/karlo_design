@@ -51,7 +51,7 @@ function check(model, o){
       }
       if(slot < 1e9 && top - slot < .06) J.push({A:A.p.src, at:[PA[0] + DA[0] * m, PA[1] + DA[1] * m], along:DA, spot:[P[0] + dir[0] * m, P[1] + dir[1] * m], get room(){ const x = cuts(B.p, this.spot, dir); let l = -99, r = 99; x.forEach(v => { if(v <= 0) l = Math.max(l, v); else r = Math.min(r, v); }); return r - l; },   /* for the clicks (kd-click.js) */
         B:B.p.src, nA:[nA[0], nA[1]], hit,   /* straight walls only: a round hole is no slot */
-        a:A.p.name, b:B.p.name, slot:+slot.toFixed(3), ply:A.t, sq:+(A.t - slot - kerf).toFixed(3), len:+L.toFixed(1)});
+        a:A.p.name, b:B.p.name, slot:+slot.toFixed(3), ply:A.t, sq:+(A.t - slot - kerf).toFixed(3), len:+L.toFixed(3)});
     }
   }
   const loose = J.filter(j => j.sq <= 0), v = J.map(j => j.sq);

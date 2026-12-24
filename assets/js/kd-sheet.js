@@ -1,5 +1,5 @@
 /* Karlo_design — cutting sheets of a studio model, without the studio page (master.html «Заказы мастерской», kd-orders.js).
-   The same MaxRects layout on 300×300 mm plywood as studio.js (keep the two in step), SVG previews with blue part numbers,
+   MaxRects layout on 300×300 mm plywood (studio.js uses this one too), SVG previews with blue part numbers,
    the SVG file for the laser (red = cut, black = engrave, blue = names) and DXF R12 (layers CUT / ENGRAVE).
    KDSheet.layout(model) → {sheets, big}; KDSheet.svg(model, {preview, no, names, kind, ply, note}) → string | [svg per sheet];
    KDSheet.dxf(model) → string (all sheets in a row); KDSheet.dxf(model, i) → only sheet i, at 0,0 (one file per sheet for the laser).
@@ -12,6 +12,17 @@ const size = v => { const n = Array.isArray(v) ? v.map(Number) : (String(v == nu
 const of = v => size(v) || DEF, txt = v => of(v).join("×");
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;"})[c]);
 function bbox(p){ let a = 1e9, b = 1e9, c = -1e9, d = -1e9; p.outer.forEach(([x, y]) => { a = Math.min(a, x); b = Math.min(b, y); c = Math.max(c, x); d = Math.max(d, y); }); return {x:a, y:b, w:c - a, h:d - b}; }
+/* a part inside the hole of a bigger one (Dec 24, stadiums: the ring of a lower row lies inside the ring of a higher one, small parts fill the middle) */
+const inP = (P, x, y) => { let c = false; for(let i = 0, j = P.length - 1; i < P.length; j = i++){ const [a, b] = P[i], [d, e] = P[j]; if((b > y) !== (e > y) && x < (d - a) * (y - b) / (e - b) + a) c = !c; } return c; };
+const near = (P, x, y) => { let m = 1e9; for(let i = 0, j = P.length - 1; i < P.length; j = i++){ const [a, b] = P[j], dx = P[i][0] - a, dy = P[i][1] - b, k = Math.max(0, Math.min(1, ((x - a) * dx + (y - b) * dy) / (dx * dx + dy * dy || 1))), q = Math.hypot(x - a - k * dx, y - b - k * dy); if(q < m) m = q; } return m; };
+const WM = new WeakMap(), wide = p => { const H = p.holes; if(!H || !H.length) return []; const k = WM.get(H); if(k && k.n === H.length) return k.w; const w = H.filter(h => { const b = bbox({outer:h}); return b.w > 45 && b.h > 45; }); WM.set(H, {n:H.length, w}); return w; };
+/* rectangles that lie wholly inside a hole, GAP from its edge: wide, square and tall ones */
+function inside(H){
+  const b = bbox({outer:H}), cx = b.x + b.w / 2, cy = b.y + b.h / 2, out = [];
+  for(const g of [.3, .55, .785, 1.02, 1.27]){ let lo = 0, hi = 1; for(let i = 0; i < 9; i++){ const k = (lo + hi) / 2, w = b.w / 2 * Math.cos(g) * k * 1.4, h = b.h / 2 * Math.sin(g) * k * 1.4, R = []; for(let q = -4; q <= 4; q++) R.push([cx + w * q / 4, cy - h], [cx + w * q / 4, cy + h], [cx - w, cy + h * q / 4], [cx + w, cy + h * q / 4]); if(R.every(r => inP(H, r[0], r[1])) && H.every(r => Math.abs(r[0] - cx) >= w || Math.abs(r[1] - cy) >= h)) lo = k; else hi = k; }
+    const w = b.w / 2 * Math.cos(g) * lo * 1.4 - GAP, h = b.h / 2 * Math.sin(g) * lo * 1.4 - GAP; if(w > 6 && h > 6) out.push({x:cx - w, y:cy - h, w:2 * w + GAP, h:2 * h + GAP}); }
+  return out;
+}
 function layout(m, sz){
   const [SHEET_W, SHEET_H] = of(sz);
   /* MaxRects on each sheet (best short side fit), a part may turn by 90°; parts keep a GAP between them and from the edge */
@@ -37,13 +48,19 @@ function layout(m, sz){
     });
     sh.free = out.filter((a, i) => !out.some((b, j) => j !== i && a.x >= b.x && a.y >= b.y && a.x + a.w <= b.x + b.w && a.y + a.h <= b.y + b.h && (j < i || a.x !== b.x || a.y !== b.y || a.w !== b.w || a.h !== b.h)));
   };
+  /* a big part in the middle of a hole that is already on a sheet: every corner of it at least GAP − 1 from the edge of the hole */
+  const nest = it => { if(Math.min(it.b.w, it.b.h) < 45) return null;
+    for(const sh of sheets) for(const H of sh.holes || []){ if(H.used || sh.place.some(q => { if(q === H.of) return false; const w = q.rot ? q.b.h : q.b.w, h = q.rot ? q.b.w : q.b.h; return inP(H.p, q.x + w / 2, q.y + h / 2); })) continue; for(const rot of [H.rot, !H.rot]){ const w = rot ? it.b.h : it.b.w, h = rot ? it.b.w : it.b.h; if(w > H.b.w || h > H.b.h) continue;
+      const q = {b:it.b, rot, x:H.b.x + (H.b.w - w) / 2, y:H.b.y + (H.b.h - h) / 2}; if(sheetTf(q, 0)(it.p.outer).every(v => inP(H.p, v[0], v[1]) && near(H.p, v[0], v[1]) >= GAP - 1)){ H.used = 1; return {sh, r:{x:q.x, y:q.y, ww:w + GAP, hh:h + GAP, rot}}; } } }
+    return null; };
+  const open = (sh, q) => wide(q.p).forEach(h => { const P = sheetTf(q, 0)(h); (sh.holes = sh.holes || []).push({p:P, b:bbox({outer:P}), rot:q.rot, of:q}); sh.free.push(...inside(P)); });
   items.forEach(it => {
     const {w, h} = it.b;
     if(Math.min(w, h) > Math.min(SHEET_W, SHEET_H) - 2 * GAP || Math.max(w, h) > Math.max(SHEET_W, SHEET_H) - 2 * GAP) big = true;
-    let sh = null, r = null;
+    let sh = null, r = null; const nn = nest(it); if(nn) ({sh, r} = nn); else
     for(const s of sheets){ r = find(s, w, h); if(r){ sh = s; break; } }
     if(!r){ sh = newSheet(); sheets.push(sh); r = find(sh, w, h) || {x:GAP, y:GAP, ww:w + GAP, hh:h + GAP, rot:false}; }
-    use(sh, r); sh.place.push({p:it.p, b:it.b, x:r.x, y:r.y, rot:r.rot});
+    use(sh, r); const q = {p:it.p, b:it.b, x:r.x, y:r.y, rot:r.rot}; sh.place.push(q); open(sh, q);
   });
   return {sheets, big};
 }
@@ -52,6 +69,10 @@ function sheetTf(q, ox){
   const b = q.b, H = q.rot ? b.w : b.h;
   return pts => pts.map(([x, y]) => { const u = x - b.x, v = y - b.y, U = q.rot ? b.h - v : u, Vv = q.rot ? u : v; return [ox + q.x + U, q.y + H - Vv]; });
 }
+/* where the number of a part stands on the preview, in its own mm: its middle, or, for a ring, the widest place of the wood → [x, y, room round it] */
+function spot(p, b){ const x = b.x + b.w / 2, y = b.y + b.h / 2; if(!wide(p).some(h => inP(h, x, y))) return [x, y, 99]; let best = [x, y, 0];
+  for(let i = 0; i < 72; i++){ const g = 2 * Math.PI * i / 72 + 2.2; for(let k = .3; k <= 1; k += .02){ const u = x + b.w / 2 * k * Math.cos(g) * 1.1, v = y + b.h / 2 * k * Math.sin(g) * 1.1; if(!inP(p.outer, u, v) || p.holes.some(h => inP(h, u, v))) continue; const d = Math.min(near(p.outer, u, v), ...p.holes.map(h => near(h, u, v))); if(d > best[2] + .4) best = [u, v, d]; } }
+  return best; }
 /* engraving of a part (part.marks, in the outline's own mm) as black SVG: the laser engraves, it does not cut */
 function marksSvg(marks, tr, rot){
   const P = pts => tr(pts).map(([x, y]) => x.toFixed(2) + "," + y.toFixed(2)).join(" ");
@@ -82,7 +103,7 @@ function svgFile(m, look){
         g += `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" font-family="Arial" font-size="${q.p.engrave.size.toFixed(1)}" text-anchor="middle" dominant-baseline="middle" fill="#000"${q.rot ? ` transform="rotate(-90 ${x.toFixed(1)} ${y.toFixed(1)})"` : ""}>${esc(q.p.engrave.text)}</text>`; }
       g += marksSvg(q.p.marks || [], tr, q.rot);
       const no = NO ? NO[idx.get(q.p)] : 0, bw = q.rot ? q.b.h : q.b.w, bh = q.rot ? q.b.w : q.b.h;
-      if(pv){ const r = Math.max(3.2, Math.min(7, Math.min(bw, bh) * .32)), cx = ox + q.x + bw / 2, cy = q.y + bh / 2;
+      if(pv){ const sp = spot(q.p, q.b), r = Math.max(3.2, Math.min(7, Math.min(bw, bh) * .32, sp[2] + .5)), [[cx, cy]] = tr([[sp[0], sp[1]]]);
         const lab = NM[idx.get(q.p)] ? `<text x="${cx.toFixed(1)}" y="${(cy + r + 4).toFixed(1)}" font-family="Arial" font-weight="700" font-size="4" text-anchor="middle" fill="#1f5fd1" stroke="#f6efe2" stroke-width="1.2" paint-order="stroke">${esc(NM[idx.get(q.p)])}</text>` : "";
         return g + lab + (no ? `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r.toFixed(1)}" fill="#1f5fd1" stroke="#fff" stroke-width=".6"/><text x="${cx.toFixed(1)}" y="${(cy + r * .36).toFixed(1)}" font-family="Arial" font-weight="700" font-size="${(r * 1.05).toFixed(1)}" text-anchor="middle" fill="#fff">${no}</text>` : ""); }
       return g + `<text x="${(ox + q.x + 2).toFixed(1)}" y="${(q.y + 5).toFixed(1)}" font-family="Arial" font-size="3" fill="#0000ff">${no ? "№" + no + " · " : ""}${esc(NM[idx.get(q.p)] || q.p.name)}</text>`;
@@ -125,5 +146,5 @@ function dxfFile(m, only, sz){
   out.push("0", "ENDSEC", "0", "EOF");
   return out.join("\n") + "\n";
 }
-window.KDSheet = {W:DEF[0], H:DEF[1], size, txt, layout, svg:svgFile, dxf:dxfFile, count:(m, sz) => layout(m, sz).sheets.length};
+window.KDSheet = {spot, tf:sheetTf, W:DEF[0], H:DEF[1], size, txt, layout, svg:svgFile, dxf:dxfFile, count:(m, sz) => layout(m, sz).sheets.length};
 })();

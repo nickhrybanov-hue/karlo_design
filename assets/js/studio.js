@@ -374,45 +374,8 @@ const SHEET_W = 300, SHEET_H = 300, GAP = 3, MIN_PART = 4, PRICE_CLASS = ((windo
 const SHEET_TXT = SHEET_W + "×" + SHEET_H;
 const ENDPOINT = "https://script.google.com/macros/s/AKfycbxRxy6rg3FuSNiE-lkOuybJczjOaHNdUdxenjx7NTnuYr3cEXYwpQUIsiIVgT-pBc8/exec";
 function bbox(p){ let a = 1e9, b = 1e9, c = -1e9, d = -1e9; p.outer.forEach(([x, y]) => { a = Math.min(a, x); b = Math.min(b, y); c = Math.max(c, x); d = Math.max(d, y); }); return {x:a, y:b, w:c - a, h:d - b}; }
-function layout(m){
-  /* MaxRects on each sheet (best short side fit), a part may turn by 90°; parts keep a GAP between them and from the edge */
-  const items = m.parts.map(p => ({p, b:bbox(p)})).sort((u, v) => Math.max(v.b.w, v.b.h) - Math.max(u.b.w, u.b.h) || v.b.w * v.b.h - u.b.w * u.b.h);
-  const sheets = []; let big = false;
-  const newSheet = () => ({free:[{x:GAP, y:GAP, w:SHEET_W - GAP, h:SHEET_H - GAP}], place:[]});
-  const find = (sh, w, h) => {
-    let best = null;
-    sh.free.forEach(f => [false, true].forEach(rot => {
-      const ww = (rot ? h : w) + GAP, hh = (rot ? w : h) + GAP;
-      if(ww <= f.w + 1e-6 && hh <= f.h + 1e-6){ const sc = Math.min(f.w - ww, f.h - hh); if(!best || sc < best.sc) best = {x:f.x, y:f.y, ww, hh, rot, sc}; }
-    }));
-    return best;
-  };
-  const use = (sh, r) => {
-    const out = [];
-    sh.free.forEach(f => {
-      if(r.x >= f.x + f.w || r.x + r.ww <= f.x || r.y >= f.y + f.h || r.y + r.hh <= f.y){ out.push(f); return; }
-      if(r.x > f.x) out.push({x:f.x, y:f.y, w:r.x - f.x, h:f.h});
-      if(r.x + r.ww < f.x + f.w) out.push({x:r.x + r.ww, y:f.y, w:f.x + f.w - r.x - r.ww, h:f.h});
-      if(r.y > f.y) out.push({x:f.x, y:f.y, w:f.w, h:r.y - f.y});
-      if(r.y + r.hh < f.y + f.h) out.push({x:f.x, y:r.y + r.hh, w:f.w, h:f.y + f.h - r.y - r.hh});
-    });
-    sh.free = out.filter((a, i) => !out.some((b, j) => j !== i && a.x >= b.x && a.y >= b.y && a.x + a.w <= b.x + b.w && a.y + a.h <= b.y + b.h && (j < i || a.x !== b.x || a.y !== b.y || a.w !== b.w || a.h !== b.h)));
-  };
-  items.forEach(it => {
-    const {w, h} = it.b;
-    if(Math.min(w, h) > Math.min(SHEET_W, SHEET_H) - 2 * GAP || Math.max(w, h) > Math.max(SHEET_W, SHEET_H) - 2 * GAP) big = true;
-    let sh = null, r = null;
-    for(const s of sheets){ r = find(s, w, h); if(r){ sh = s; break; } }
-    if(!r){ sh = newSheet(); sheets.push(sh); r = find(sh, w, h) || {x:GAP, y:GAP, ww:w + GAP, hh:h + GAP, rot:false}; }
-    use(sh, r); sh.place.push({p:it.p, b:it.b, x:r.x, y:r.y, rot:r.rot});
-  });
-  return {sheets, big};
-}
-/* a part's own mm → the sheet (SVG: y down from the top edge); a turned part goes 90° counter-clockwise */
-function sheetTf(q, ox){
-  const b = q.b, H = q.rot ? b.w : b.h;
-  return pts => pts.map(([x, y]) => { const u = x - b.x, v = y - b.y, U = q.rot ? b.h - v : u, Vv = q.rot ? u : v; return [ox + q.x + U, q.y + H - Vv]; });
-}
+/* the layout is the workshop's own one (kd-sheet.js, loaded before this file) */
+const layout = m => KDSheet.layout(m), sheetTf = (q, ox) => KDSheet.tf(q, ox);
 /* engraving of a part (part.marks, in the outline's own mm) as black SVG: the laser engraves, it does not cut */
 function marksSvg(marks, tr, rot){
   const P = pts => tr(pts).map(([x, y]) => x.toFixed(2) + "," + y.toFixed(2)).join(" ");
@@ -442,7 +405,7 @@ function svgFile(m, look){
         g += `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" font-family="Arial" font-size="${q.p.engrave.size.toFixed(1)}" text-anchor="middle" dominant-baseline="middle" fill="#000"${q.rot ? ` transform="rotate(-90 ${x.toFixed(1)} ${y.toFixed(1)})"` : ""}>${esc(q.p.engrave.text)}</text>`; }
       g += marksSvg(q.p.marks || [], tr, q.rot);
       const no = NO ? NO[idx.get(q.p)] : 0, bw = q.rot ? q.b.h : q.b.w, bh = q.rot ? q.b.w : q.b.h;
-      if(pv){ const r = Math.max(3.2, Math.min(7, Math.min(bw, bh) * .32)), cx = ox + q.x + bw / 2, cy = q.y + bh / 2;
+      if(pv){ const sp = KDSheet.spot(q.p, q.b), r = Math.max(3.2, Math.min(7, Math.min(bw, bh) * .32, sp[2] + .5)), [[cx, cy]] = tr([[sp[0], sp[1]]]);
         return g + (no ? `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r.toFixed(1)}" fill="#1f5fd1" stroke="#fff" stroke-width=".6"/><text x="${cx.toFixed(1)}" y="${(cy + r * .36).toFixed(1)}" font-family="Arial" font-weight="700" font-size="${(r * 1.05).toFixed(1)}" text-anchor="middle" fill="#fff">${no}</text>` : ""); }
       return g + `<text x="${(ox + q.x + 2).toFixed(1)}" y="${(q.y + 5).toFixed(1)}" font-family="Arial" font-size="3" fill="#0000ff">${no ? "№" + no + " · " : ""}${esc(q.p.name)}</text>`;
     }).join("") + `</g>`;

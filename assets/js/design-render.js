@@ -33,12 +33,12 @@ function setup(){
 }
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 /* camera from the front-right, a little above; distance so the object fills ~84 % of the picture */
-function frame(obj, w, h, view){
+function frame(obj, w, h, view, tilt){
   obj.updateMatrixWorld(true);
   const bb = new THREE.Box3().setFromObject(obj), c = bb.getCenter(V()), sz = bb.getSize(V()), Rm = Math.max(sz.x, sz.y, sz.z);
   camera.aspect = w / h; camera.near = Rm / 40; camera.far = Rm * 40; camera.updateProjectionMatrix();
   /* views of the KForge models (nose at −X): front, side, top, 3/4 from the front-left */
-  const VW = {front:[-Math.PI / 2, 1.42], side:[0, 1.5], top:[0, .04], q34:[-.85, 1.08]}, [th, ph] = VW[view] || [.62, 1.08], dir = V(Math.sin(ph) * Math.sin(th), Math.cos(ph), Math.sin(ph) * Math.cos(th));
+  const VW = {front:[-Math.PI / 2, 1.42], side:[0, 1.5], top:[0, .04], q34:[-.85, 1.08]}, [th, ph] = VW[view] || [.62, tilt || 1.08], dir = V(Math.sin(ph) * Math.sin(th), Math.cos(ph), Math.sin(ph) * Math.cos(th));
   const pts = []; for(let i = 0; i < 8; i++) pts.push(V(i & 1 ? bb.max.x : bb.min.x, i & 2 ? bb.max.y : bb.min.y, i & 4 ? bb.max.z : bb.min.z));
   let dist = Rm * 2.6;
   for(let k = 0; k < 4; k++){
@@ -74,7 +74,7 @@ async function object(v){
   const holder = new THREE.Group(); holder.add(g); holder.updateMatrixWorld(true);
   const bb = new THREE.Box3().setFromObject(g), c = bb.getCenter(V());
   g.position.set(-c.x, -bb.min.y, -c.z);
-  return {obj:holder, drop:() => ST3D.drop(g)};
+  return {obj:holder, ph:(m.cam || {}).ph, drop:() => ST3D.drop(g)};
 }
 let chain = Promise.resolve();
 function render(v, opt){
@@ -84,8 +84,8 @@ function render(v, opt){
   const job = chain.then(async () => {
     if(cache.has(key)) return cache.get(key);
     if(!setup()) throw new Error("WebGL");
-    const {obj, drop} = await object(v);
-    scene.add(obj); R.setSize(w, h, false); frame(obj, w, h, opt.view || (v.go === "forge" ? "q34" : ""));
+    const {obj, drop, ph} = await object(v);
+    scene.add(obj); R.setSize(w, h, false); frame(obj, w, h, opt.view || (v.go === "forge" ? "q34" : ""), ph);
     R.render(scene, camera);
     const url = R.domElement.toDataURL("image/jpeg", .86);
     scene.remove(obj); drop();

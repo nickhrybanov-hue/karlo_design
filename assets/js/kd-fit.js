@@ -72,11 +72,12 @@ function check(model, opt){
     pairs += others.length;
     const hit = new Map();
     for(let y = A.bb[1] + step / 2; y < A.bb[3]; y += step) for(let x = A.bb[0] + step / 2; x < A.bb[2]; x += step){
-      if(!wood(A, x, y, m)) continue;
+      let on = null;   /* asked only where another part's box is met: the same answer, much sooner for a wide plate with many slots */
       for(const z of [A.t * .2, A.t * .5, A.t * .8]){
         const w = app(A.R, [x, y, z]).map((v, k) => v + A.pos[k]);
         for(const B of others){
           if(w[0] < B.lo[0] || w[0] > B.hi[0] || w[1] < B.lo[1] || w[1] > B.hi[1] || w[2] < B.lo[2] || w[2] > B.hi[2]) continue;
+          if(on === null) on = wood(A, x, y, m); if(!on) break;
           const l = app(B.Ri, [w[0] - B.pos[0], w[1] - B.pos[1], w[2] - B.pos[2]]);
           if(l[2] < m || l[2] > B.t - m || !wood(B, l[0], l[1], m)) continue;
           const h = hit.get(B); if(h) h.n++; else hit.set(B, {n:1, at:w.map(v => Math.round(v * 10) / 10), la:[x, y, z].map(v => Math.round(v * 10) / 10), lb:l.map(v => Math.round(v * 10) / 10)});
