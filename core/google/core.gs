@@ -118,6 +118,17 @@ function apply_(S, type, d, at){
       a = workStarId_(d.uid, d.id); (S.stars[a] || (S.stars[a] = {id:a})).gone = 1; break;
   }
 }
+/* ---------- from which level a piece may be taken (the same rules as app.mjs) ---------- */
+var LEVEL_STARS_ = [7, 9, 11, 13, 15], NEED_ = {tank:5, park:3};
+function levelOf_(n){ var l = 1; for(var i = 0; i < LEVEL_STARS_.length - 1; i++){ if(n < LEVEL_STARS_[i]) break; n -= LEVEL_STARS_[i]; l++; } return l; }
+function kindsOf_(w){ var d = w.design || {}, o = []; [w.kind, d.go === "box" ? "box" : d.kind].forEach(function(k){ if(!k) return; k = k === "chest" ? "box" : String(k); if(o.indexOf(k) < 0) o.push(k); }); return o; }
+function held_(S, uid, old, f){
+  var was = kindsOf_(old), nw = {kind:"kind" in f ? f.kind : old.kind, design:"design" in f ? f.design : old.design}, top = 1, n = 0;
+  kindsOf_(nw).forEach(function(k){ if(was.indexOf(k) >= 0) return; var s = S.site["level:" + k], v = s ? JSON.parse(s.v) : null;
+    if(v == null) v = Object.prototype.hasOwnProperty.call(NEED_, k) ? NEED_[k] : 1; top = Math.max(top, Math.min(LEVEL_STARS_.length, Math.round(+v) || 1)); });
+  for(var i in S.stars){ if(S.stars[i].uid === uid && !S.stars[i].gone) n++; }
+  return levelOf_(n) < top;
+}
 /* ---------- cabinet works (the same rules as app.mjs) ---------- */
 var WORK_FIELDS = ["name", "kind", "design", "specs", "sheets", "status", "created", "notified", "paid", "cost", "done", "thumb", "photo", "payRef", "payDemo", "hidden"];
 var WORK_DEF = {name:"", kind:"", design:{}, specs:[], sheets:0, status:"parent", created:0, notified:0, paid:0, cost:null, done:0, thumb:"", photo:"", payRef:"", payDemo:false, hidden:false};
@@ -378,6 +389,7 @@ function route_(m, e, b){
         var wf = cw.f, wk = me.uid + "/" + wm[1], cur = S.works[wk], old = cur ? cur.f : {};
         if(cur && cur.gone) return out_({error:"gone"});
         if(!cur || !Object.keys(cur.f).length){ if(worksOf_(S, me.uid).length >= 500) return out_({error:"too-many-works"}); }
+        if(!me.admin && held_(S, me.uid, old, wf)) return out_({error:"level"});
         var pics = [["thumb", 60000], ["photo", 700000]];
         for(var pi = 0; pi < pics.length; pi++){ var pk = pics[pi][0]; if(!(pk in b)) continue;
           var pv = b[pk];

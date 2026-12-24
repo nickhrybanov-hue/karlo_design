@@ -270,3 +270,10 @@ Owner: «добавить еще один конструктор… стадио
 - Inside a frame that is as tall as its content (lab in «Карло админ», box in «My workshop») nothing sticks: there kd-stick.js moves picture and tabs with the outer page. **Test both: the page itself and inside the frame.** `vh` in such a frame is the frame's height: use `--ksvh`.
 - Compact: cards in 4 columns (3 or 5 when that is the number), picture about 40 % of the phone's height. While a person is at the settings, the header, the floating menu and Karlo step aside (`ks-top`, `ks-on`).
 - Another tab opened far down → its beginning comes right under the tabs (`toPanel`).
+
+## Pieces open by level (owner, Dec 25 2026)
+«Танк можно заказать, когда ученик находится на 5 уровне… Аттракцион на 3 уровне», «возможность устанавливать, на каком уровне доступно изделие… чтоб я мог вручную это всё выставлять, убирать, ставить».
+- The rule: everybody may look, turn and set a piece up; **«Add to my works» opens at the level**. The master is never held. A work taken before stays, whatever changes later.
+- First level of a kind = site setting `level:<kind>` (1–5), else `KD_STUDENT_CFG.need` (tank 5, park 3), else 1. The chest follows the box. **The same numbers stand in three places: kd-student-config.js, core/app.mjs, core/google/core.gs** (`node core/test/levels.mjs` compares them and tries the rule on both cores).
+- `kd-levels.js` (`KDLevel.need/ok/at/why/badge`, event `kd:level`) shows it on studio.html and box.html; the core refuses with `level` (403), the cabinet then takes the work off again.
+- «Карло админ» → «Настройки» → «Изделия и уровни» (`kd-admin-levels.js`): in the children's workshop or not (`kids:<kind>`) and the level, saved at every tap. A new kit goes into its `LIST` too, next to `CAN` in kd-kids.js.
