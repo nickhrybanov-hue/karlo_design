@@ -323,6 +323,9 @@ const OPT = Object.assign({scene:"sc_", wood:"wd_", wheel:"wd_", light:"lt_", ty
 const oKey = (k, v, kind) => { const a = (OPT[k] || "") + (kind || kindNow) + "_" + v; return D.en[a] ? a : (OPT[k] || "") + v; };
 /* the sliders (size and the other numbers) sit right under the 3D view: the child sees the model change while dragging (owner, Dec 15) */
 const SZ = (() => { let b = $("#stSz"); if(!b){ b = document.createElement("div"); b.id = "stSz"; b.className = "st-ctl st-sz"; const st = $("#stStage"); if(st) st.after(b); } return b; })();
+/* how long the text may be: 0–12; a builder may set its own [min, max] (STM.TEXTLEN: the cryptex' code word, letters and digits only) */
+const TXL = () => (STM.TEXTLEN || {})[kindNow] || [0, 12];
+const txNote = () => { const [lo] = TXL(), n = $("#stTn"), bad = lo && P.text && P.text.length < lo, s = t("o_" + kindNow + "_text_no"); if(!lo || !n) return; if(bad){ n.textContent = s; n.hidden = false; } else if(n.textContent === s) n.textContent = ""; };
 const LIVE = k => ((STM.LIVE || {})[kindNow] || {})[k];   /* a slider that only turns a part in the 3D (no rebuild) */
 function liveAll(){ const L = (STM.LIVE || {})[kindNow]; if(!L || !window.ST3D || !ST3D.aim) return; for(const f in L) if(P[f] !== undefined) ST3D.aim(L[f], (+P[f] || 0) * Math.PI / 180); }
 function controls(){
@@ -337,16 +340,18 @@ function controls(){
     if(typeof v[0] === "number") return "";   /* under the 3D view */
     if(v.length < 2) return "";   /* nothing to choose */
     return `<fieldset class="st-f" data-f="${k}"><legend>${esc(kLab(t, k))}</legend><div class="st-chips">${v.map(o => `<label><input type="radio" name="${k}" value="${o}"${P[k] === o ? " checked" : ""}><span>${esc(t(oKey(k, o)))}</span></label>`).join("")}</div></fieldset>`;
-  }).join("") + `<label class="st-f"><span>${esc(kLab(t, "text"))} <output id="stTc">${P.text.length}/12</output></span><input type="text" name="text" maxlength="12" autocomplete="off" spellcheck="false" placeholder="${esc(t("o_text_ph"))}" value="${esc(P.text)}"><p class="note kc-tinfo" id="stTn" aria-live="polite"></p></label>`;
+  }).join("") + `<label class="st-f"><span>${esc(kLab(t, "text"))} <output id="stTc">${P.text.length}/${TXL()[1]}</output></span><input type="text" name="text" maxlength="${TXL()[1]}"${TXL()[0] ? ' autocapitalize="characters" style="text-transform:uppercase"' : ""} autocomplete="off" spellcheck="false" placeholder="${esc(TXL()[0] ? t("o_" + kindNow + "_text_ph") : t("o_text_ph"))}" value="${esc(P.text)}"><p class="note kc-tinfo" id="stTn" aria-live="polite"></p></label>`;
   $("#stLight").hidden = !K.light;
-  fieldsFor();
+  fieldsFor(); txNote();
 }
 /* the fire truck is a box on tabs: the glued-layer settings of the other cars do not apply to it */
 function fieldsFor(){ $$("[data-f]", $("#stCtl")).concat($$("[data-f]", SZ)).forEach(f => { const S = (STM.SHOWN || {})[kindNow]; f.hidden = S ? !S(P).includes(f.dataset.f) : kindNow === "car" && P.type === "fire" && (f.dataset.f === "layers" || f.dataset.f === "wheels"); }); }
 function onField(e){
   const el = e.target; if(!el.name) return;
   if(el.type === "range" && LIVE(el.name)){ P[el.name] = +el.value; const o = el.parentElement.querySelector("output"); if(o) o.textContent = el.value; liveAll(); return; }
-  if(el.name === "text"){ P.text = KD.engraveText(el, $("#stTn")).slice(0, 12); $("#stTc").textContent = P.text.length + "/12"; }
+  if(el.name === "text"){ const [lo, hi] = TXL(); let v = KD.engraveText(el, $("#stTn"));
+    if(lo){ const c = v.replace(/[^\p{Script=Latin}\p{Script=Cyrillic}0-9]/gu, ""); if(c !== v) el.value = c; v = c.toUpperCase(); }
+    P.text = v.slice(0, hi); $("#stTc").textContent = P.text.length + "/" + hi; txNote(); }
   else if(el.type === "range"){ P[el.name] = +el.value; const o = el.parentElement.querySelector("output"); if(o) o.textContent = el.value; }
   else if(el.type === "radio" && el.checked){ P[el.name] = el.value; fieldsFor(); if(el.name === "type" || el.name === "scene" || el.name === "style") fitOne(); applyLim(); }
   schedule();

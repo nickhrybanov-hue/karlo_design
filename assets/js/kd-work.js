@@ -5,8 +5,8 @@
    the versions of the kit scripts, otherwise the table is ignored and the thread finds the range). */
 (() => {
 "use strict";
-const KIND = ["lamp", "car", "moto", "bike", "dino", "plane", "tree", "house", "tank", "ship", "room", "park", "blaster", "track", "stadium", "loco"];
-const FILES = ["vendor/polygon-clipping.umd.min.js", "studio-models.js", "studio-kits.js", "studio-kits2.js", "studio-house.js", "design-geo.js", "design-gen.js", "kd-ship-fig.js", "kd-ship.js", "kd-art.js", "kd-room-fig.js", "kd-room.js", "kd-gears.js", "kd-park-art.js", "kd-park.js", "kd-blaster.js", "kd-blaster-rich.js", "kd-blaster-rich2.js", "kd-track.js", "kd-tank.js", "kd-stadium-art.js", "kd-stadium.js", "kd-loco.js"];
+const KIND = ["lamp", "car", "moto", "bike", "dino", "plane", "tree", "house", "tank", "ship", "room", "park", "blaster", "track", "stadium", "loco", "cryptex"];
+const FILES = ["vendor/polygon-clipping.umd.min.js", "studio-models.js", "studio-kits.js", "studio-kits2.js", "studio-house.js", "design-geo.js", "design-gen.js", "kd-ship-fig.js", "kd-ship.js", "kd-art.js", "kd-room-fig.js", "kd-room.js", "kd-gears.js", "kd-park-art.js", "kd-park.js", "kd-blaster.js", "kd-blaster-rich.js", "kd-blaster-rich2.js", "kd-track.js", "kd-tank.js", "kd-stadium-art.js", "kd-stadium.js", "kd-loco.js", "kd-cryptex.js"];
 const src = f => { const s = [...document.scripts].find(x => (x.getAttribute("src") || "").split("?")[0].endsWith("/" + f)); return s ? s.src : ""; };
 const V = "?v=lc1", libs = FILES.map(src).filter(Boolean), sig = libs.map(u => u.split("/").pop()).join(" ");
 const kept = new Map(), u = f => new URL("assets/js/" + f, location.href).href; let dead = !window.Worker || libs.length < 5;

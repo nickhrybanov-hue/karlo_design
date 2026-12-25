@@ -30,6 +30,7 @@ const FAM = [
   {id:"frame", go:"kit", kind:"frame", w:"рамка рамку рамочка рамочку фоторамка фоторамку | рамка рамку рамочка фоторамка | frame photo-frame picture-frame photoframe | kehys kehykset valokuvakehys taulunkehys"},
   {id:"stadium", go:"kit", kind:"stadium", w:"стадион стадионы стадиона арена арены колизей трибуна трибуны футбол | стадіон стадіони арена колізей трибуни | stadium stadiums arena colosseum football soccer | stadion stadionit areena jalkapallo katsomo | уэмбли вембли вемблі маракана альянц вестфаленштадион колізей wembley maracana allianz westfalenstadion"},
   {id:"loco", go:"kit", kind:"loco", w:"паровоз паровозы паровоза паровозик паровозики поезд поезда поездов локомотив локомотивы | паротяг паротяги паротяга потяг потяги потяга локомотив | steam-engine locomotive locomotives train trains steam-train | höyryveturi höyryveturit juna junat junan veturi veturit höyryjuna"},
+  {id:"cryptex", go:"kit", kind:"cryptex", strict:true, w:"криптекс криптексы криптекса сейф сейфы сейфик тайник тайники тайничок шифр шифры шифром кодовый кодовая секрет секретный секретная секретом | криптекс криптекси сейф схованка схованку тайник шифр кодовий кодова секрет секретний таємний таємниця | cryptex cryptexes cipher safe vault secret secrets code combination | kryptex kryptexit cryptex salakirjoitus salalokero salainen salaisuus kassakaappi koodilukko numerolukko koodi"},
   {id:"track", go:"kit", kind:"track", w:"гусеница гусеницы гусеницу гусеничный трак траки | гусениця гусениці гусеницю | track tracks caterpillar treads | telaketju telaketjut tela"},
   {id:"tank", go:"kit", kind:"tank", w:"танк танки танка танку танком танчик танчики танковый бронетехника самоходка | танк танки танка танчик | tank tanks panzer | panssarivaunu panssarivaunut tankki tankit"},
   {id:"ship", go:"kit", kind:"ship", w:"корабль корабля кораблик кораблики корабли кораблём корабли драккар ладья галеон каравелла парусник клипер фрегат джонка галера пароход паром траулер яхта яхту бригантина викинг викинги викингов | корабель кораблик кораблі драккар галеон каравела вітрильник кліпер фрегат джонка галера пароплав траулер яхта вікінг вікінги | ship ships longship galleon caravel clipper frigate junk galley steamer trawler yacht sailboat viking vikings | laiva laivat laivan viikinkilaiva purjelaiva kaljuuna karavelli klipperi fregatti kaleeri höyrylaiva troolari purjevene viikinki viikingit"},
@@ -120,7 +121,8 @@ const prep = list => list.map(e => Object.assign(e, {ws:{}, all:[]})).map(e => {
   const parts = e.w.split("|"); LANGS.forEach((l, i) => { e.ws[l] = words(parts[i] || "").map(x => x); e.all.push(...e.ws[l]); });
   e.all = e.all.map(x => x.replace(/ /g, "")); return e; });
 prep(FAM); prep(OBJ); prep(MOD);
-const best = (tok, ws) => { let b = 0; for(const w of ws){ const s = wscore(tok, w); if(s > b){ b = s; if(b === 1) break; } } return b; };
+/* strict: a short word must not be a guess («look», «sale» are not «lock», «safe») */
+const best = (tok, ws, strict) => { let b = 0; for(const w of ws){ const s = wscore(tok, w); if(strict && s < .8 && tok.length < 6) continue; if(s > b){ b = s; if(b === 1) break; } } return b; };
 const NUMW = {"два":2, "две":2, "двух":2, "три":3, "трех":3, "трёх":3, "четыре":4, "четырех":4, "пять":5, "шесть":6, "восемь":8, "девять":9, "дві":2, "двох":2, "чотири":4, "two":2, "three":3, "four":4, "five":5, "six":6, "eight":8, "nine":9, "kaksi":2, "kolme":3, "neljä":4, "nelja":4, "viisi":5, "kuusi":6};
 
 /* ---------- parsing ---------- */
@@ -132,7 +134,7 @@ function scan(q){
     if(/^\d+$/.test(tok)){ const n = +tok; if(n >= 1 && n <= 12) out.num = n; out.used.add(i); return; }
     if(NUMW[tok]){ out.num = NUMW[tok]; out.used.add(i); return; }
     if(STOP.has(tok) || tok.length < 2){ if(/^(для|for|varten|под|під)$/.test(tok)) after = true; out.used.add(i); return; }
-    const fam = FAM.map(e => [e, best(tok, e.all)]).sort((a, b) => b[1] - a[1])[0];
+    const fam = FAM.map(e => [e, best(tok, e.all, e.strict)]).sort((a, b) => b[1] - a[1])[0];
     const obj = OBJ.map(e => [e, best(tok, e.all)]).sort((a, b) => b[1] - a[1])[0];
     const mod = MOD.map(e => [e, best(tok, e.all)]).sort((a, b) => b[1] - a[1])[0];
     let took = false;
@@ -162,6 +164,7 @@ function decide(s){
   let fam = fams[0] || null;
   if(fam && o && !o.fam.includes(fam) && fams.length > 1){ const f2 = fams.find(f => o.fam.includes(f)); if(f2) fam = f2; }
   if(fam && o && o.fam[0] !== fam && fams.includes(o.fam[0]) && s.fam[o.fam[0]] >= s.fam[fam] - .05) fam = o.fam[0];   /* «органайзер для карандашей»: the object's own family wins a tie */
+  if(fam === "cryptex" && !s.toks.some(t => /^[ck]r[iy]pt|^крипт/.test(t)) && (fams.length > 1 || o || s.f.gift)) fam = fams[1] || null;   /* «шкатулка с секретом», «сейф для украшений»: the named thing beats the word «secret» */
   if(fam === "figure" && fams.length > 1) fam = fams[1];          /* «toy car»: the named thing beats the generic «toy» */
   if(!fam && o) fam = o.fam.find(ready) || null;                 /* «для чая» alone → a tea box */
   if(!fam && s.f.gift && ready("box")) fam = "box";                /* «подарок маме»: a gift box with the words */

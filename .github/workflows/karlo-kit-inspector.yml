@@ -9,7 +9,7 @@ on:
     - cron: "17 1 * * *"
   push:
     branches: [main]
-    paths: ["assets/js/studio-*.js", "assets/js/kd-tank.js", "assets/js/kd-track.js", "assets/js/kd-stadium*.js", "assets/js/kd-loco*.js", "assets/js/kd-sheet.js", "assets/js/kd-ship.js", "assets/js/kd-ship-fig.js", "assets/js/kd-room.js", "assets/js/kd-room-fig.js", "assets/js/kd-art.js", "assets/js/kd-asm.js", "assets/js/kd-plan*.js", "assets/js/kd-park*.js", "assets/js/kd-fit.js", "assets/js/design-gen.js", "assets/js/kd-more.js", "assets/js/kd-form.js", "assets/js/kd-gears.js", "assets/js/kd-tight.js", "assets/js/kd-click.js", "assets/js/kd-blaster*.js", "tests/kits/**"]
+    paths: ["assets/js/studio-*.js", "assets/js/kd-tank.js", "assets/js/kd-track.js", "assets/js/kd-stadium*.js", "assets/js/kd-loco*.js", "assets/js/kd-cryptex*.js", "assets/js/kd-sheet.js", "assets/js/kd-ship.js", "assets/js/kd-ship-fig.js", "assets/js/kd-room.js", "assets/js/kd-room-fig.js", "assets/js/kd-art.js", "assets/js/kd-asm.js", "assets/js/kd-plan*.js", "assets/js/kd-park*.js", "assets/js/kd-fit.js", "assets/js/design-gen.js", "assets/js/kd-more.js", "assets/js/kd-form.js", "assets/js/kd-gears.js", "assets/js/kd-tight.js", "assets/js/kd-click.js", "assets/js/kd-blaster*.js", "tests/kits/**"]
   workflow_dispatch:
 permissions:
   contents: write
@@ -31,6 +31,7 @@ jobs:
       - run: node tests/kits/track.cjs
       - run: for i in 1 2 3 4; do node tests/kits/stadium.cjs $i/4 & P="$P $!"; done; for p in $P; do wait $p || exit 1; done
       - run: for i in 1 2 3 4; do node tests/kits/loco.cjs $i/4 & P="$P $!"; done; for p in $P; do wait $p || exit 1; done
+      - run: node tests/kits/cryptex.cjs
       - run: |
           pids=(); for i in 1 2 3 4; do node tests/kits/tank.cjs 0 $i/4 & pids+=($!); done; bad=0; for p in "${pids[@]}"; do wait $p || bad=1; done; exit $bad
       - run: node tests/kits/click.cjs all 8791

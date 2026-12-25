@@ -10,7 +10,7 @@ const srv = http.createServer((q, r) => { const f = path.join(ROOT, decodeURICom
   const b = await chromium.launch({args:["--use-gl=swiftshader"]}), p = await b.newPage(); await p.route(/api\.karloworld\.com|pollinations|googleapis|script\.google/, r => r.abort());
   await p.goto(B + "studio.html?lang=ru", {waitUntil:"load"}); await p.waitForFunction(() => window.STUDIO && window.KDWork);
   const only = process.argv[2] ? process.argv[2].split(",") : null;   /* e.g. «park» */
-  const kinds = ["lamp", "car", "moto", "bike", "dino", "plane", "tree", "house", "tank", "ship", "room", "park", "blaster", "track", "stadium", "loco"].filter(k => !only || only.includes(k));
+  const kinds = ["lamp", "car", "moto", "bike", "dino", "plane", "tree", "house", "tank", "ship", "room", "park", "blaster", "track", "stadium", "loco", "cryptex"].filter(k => !only || only.includes(k));
   {
     await p.evaluate(() => KD3D.load()); await p.waitForFunction(() => window.KDR && KDR.ok);
     for(const k of kinds) for(const [w, h, s] of [[900, 675, ""], [220, 165, "-s"]]){

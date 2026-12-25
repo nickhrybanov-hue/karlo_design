@@ -133,10 +133,10 @@ if(document.getElementById("bxStage")){
 /* ================= studio.html ================= */
 const me = document.getElementById("me");
 if(!me) return;
-const KN = {lamp:"💡", car:"🚗", moto:"🏍️", bike:"🚲", dino:"🦖", plane:"✈️", tree:"🎄", house:"🏠", room:"☕", park:"🎡", blaster:"🎯", tank:"🛡️", track:"⛓️", stadium:"🏟️", loco:"🚂", ship:"🚢", box:"📦", chest:"🗄️", stand:"📱", shelf:"📚", feeder:"🐦", tray:"🍽️", figure:"🦒"};
+const KN = {lamp:"💡", car:"🚗", moto:"🏍️", bike:"🚲", dino:"🦖", plane:"✈️", tree:"🎄", house:"🏠", room:"☕", park:"🎡", blaster:"🎯", tank:"🛡️", track:"⛓️", stadium:"🏟️", loco:"🚂", cryptex:"🔐", ship:"🚢", box:"📦", chest:"🗄️", stand:"📱", shelf:"📚", feeder:"🐦", tray:"🍽️", figure:"🦒"};
 /* how hard: by the number of parts of the ready model (1 up to 25, 2 up to 55, 3 more); the easy ones come first */
-const LV = {tray:1, figure:1, stand:1, box:1, shelf:1, feeder:1, tree:1, lamp:1, chest:1, dino:1, house:1, plane:1, moto:2, bike:2, car:2, ship:3, room:3, tank:3, park:3, blaster:2, track:3, stadium:3, loco:3};
-const PIC = {box:"st-box.webp"}; ["lamp", "car", "moto", "bike", "dino", "plane", "tree", "house", "tank", "ship", "room", "park", "blaster", "track", "stadium", "loco"].forEach(k => { PIC[k] = "kits/" + k + ".webp"; });
+const LV = {tray:1, figure:1, stand:1, box:1, shelf:1, feeder:1, tree:1, lamp:1, chest:1, dino:1, house:1, plane:1, moto:2, bike:2, car:2, ship:3, room:3, tank:3, park:3, blaster:2, track:3, stadium:3, loco:3, cryptex:3};
+const PIC = {box:"st-box.webp"}; ["lamp", "car", "moto", "bike", "dino", "plane", "tree", "house", "tank", "ship", "room", "park", "blaster", "track", "stadium", "loco", "cryptex"].forEach(k => { PIC[k] = "kits/" + k + ".webp"; });
 let dlg = null, home = null, made = false, lastMsg = "";
 const SD = l => (window.STUDIO && STUDIO.D && STUDIO.D[l]) || {};
 const kname = (k, l) => /^(box|chest|caddy)$/.test(k) ? tx(k, l) : (SD(l)["k_" + k] || (SD("en")["k_" + k]) || k);
