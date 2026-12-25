@@ -77,6 +77,7 @@ function thumb(src, w){
 }
 /* REP: the parent pressed «Change» on a work under review — the new version replaces it (same place in «My works») */
 const REP = "kd_sc_replace";
+const held = k => !!window.KDLevel && !KDLevel.ok(k);   /* the piece opens at a higher level (kd-levels.js) */
 function save(work){
   if(!window.KDStudent) return false;
   const rp = ss.get(REP);
@@ -99,11 +100,13 @@ if(document.getElementById("bxStage")){
     const w = document.createElement("div"); w.className = "skm-bx";
     w.innerHTML = `<button type="button" class="btn pri skm-add" id="skmAdd"><span></span><span class="ar"></span></button><p class="note skm-msg" role="status" aria-live="polite"></p>`;
     if(EMB) from.before(w); else from.after(w);
-    const b = $("#skmAdd"), put = () => { $("span", b).textContent = tx("add"); };
+    const b = $("#skmAdd"), put = () => { const h = held("box"); $("span", b).textContent = h ? "🔒 " + KDLevel.at("box") : tx("add"); b.classList.toggle("kd-locked", h); };
+    document.addEventListener("kd:level", () => { if(!b.disabled) put(); });
     put(); if(window.KD && KD.onLang) KD.onLang(put);
     b.addEventListener("click", async () => {
       const X = window.BX, M = X && X.model && X.model();
       if(!M){ $(".skm-msg", w).textContent = tx("none"); return; }
+      if(held("box")){ $(".skm-msg", w).textContent = KDLevel.why("box", tx("box")); return; }
       b.disabled = true; $("span", b).textContent = tx("adding");
       const S = X.state, p = M.p, chest = S.type === "chest", Ly = X.layout(M);
       const nm = {}; LANGS.forEach(l => { nm[l] = tx(chest ? "chest" : "box", l) + (S.text && S.text.trim() ? " «" + S.text.trim() + "»" : ""); });
@@ -182,7 +185,7 @@ function texts(){
   $("#skmX", dlg).setAttribute("aria-label", tx("x")); dlg.classList.toggle("skm-kids", noSearch());
   $("#skmSt", dlg).innerHTML = steps(1);
   $("#skmPicks", dlg).innerHTML = picks().map((k, i) => [k, i]).sort((a, b) => (LV[a[0]] || 2) - (LV[b[0]] || 2) || a[1] - b[1]).map(([k]) => { const v = LV[k] || 2;
-    return `<button type="button" class="skm-p" data-skm="${k}"><span class="skm-im">${PIC[k] ? `<img src="assets/img/${PIC[k]}" alt="" width="900" height="675" decoding="async"${k === "box" ? ' class="skm-nz"' : ""}>` : `<i aria-hidden="true">${KN[k]}</i>`}</span><b>${esc(kname(k, L()))}</b><small class="skm-lv" data-v="${v}"><i aria-hidden="true"></i><i aria-hidden="true"></i><i aria-hidden="true"></i>${esc(tx("lv" + v))}</small></button>`; }).join("");
+    return `<button type="button" class="skm-p" data-skm="${k}"><span class="skm-im">${PIC[k] ? `<img src="assets/img/${PIC[k]}" alt="" width="900" height="675" decoding="async"${k === "box" ? ' class="skm-nz"' : ""}>` : `<i aria-hidden="true">${KN[k]}</i>`}${window.KDLevel ? KDLevel.badge(k) : ""}</span><b>${esc(kname(k, L()))}</b><small class="skm-lv" data-v="${v}"><i aria-hidden="true"></i><i aria-hidden="true"></i><i aria-hidden="true"></i>${esc(tx("lv" + v))}</small></button>`; }).join("");
 }
 /* the way in three steps: choose → make it yours → save (in the window step 1, above the builder step 2) */
 const steps = n => ["s1", "s2", "s3"].map((k, i) => `<li${i + 1 === n ? ' class="on" aria-current="step"' : i + 1 < n ? ' class="ok"' : ""}><i aria-hidden="true">${i + 1 < n ? "✓" : i + 1}</i><span>${esc(tx(k))}</span></li>`).join("");
@@ -193,7 +196,7 @@ function way(box){
   if(!bar){ bar = document.createElement("div"); bar.className = "skm-way"; bar.innerHTML = '<ol class="skm-st"></ol><p></p><div><button type="button" class="btn" data-w="other"></button><button type="button" class="btn pri skm-add" data-w="fin"></button></div>';
     b.before(bar);
     bar.addEventListener("click", e => { const w = e.target.closest("[data-w]"); if(!w) return; if(w.dataset.w === "other") open(); else document.getElementById("skmAdd").click(); }); }
-  $("ol", bar).innerHTML = steps(2); $("p", bar).textContent = tx("free"); $("[data-w=other]", bar).textContent = "‹ " + tx("other"); const f = $("[data-w=fin]", bar); f.textContent = tx("fin"); f.hidden = barBox;   /* the box has its own button in its frame */
+  $("ol", bar).innerHTML = steps(2); const kd = window.STUDIO && STUDIO.kind, hold = !barBox && kd && held(kd); $("p", bar).textContent = hold ? KDLevel.why(kd, kname(kd, L())) : tx("free"); $("[data-w=other]", bar).textContent = "‹ " + tx("other"); const f = $("[data-w=fin]", bar); f.textContent = hold ? "🔒 " + KDLevel.at(kd) : tx("fin"); f.classList.toggle("kd-locked", !!hold); f.hidden = barBox;   /* the box has its own button in its frame */
 }
 const toWay = () => { const el = bar || document.getElementById("stStage") || document.getElementById("make"); if(el) el.scrollIntoView({behavior:calm() ? "auto" : "smooth", block:"start"}); };
 /* the search block of the page goes into the window and back (same element: its own listeners and state stay) */
@@ -257,12 +260,15 @@ function addBtn(){
     b.innerHTML = `<span></span><span class="ar"></span>`; acts.prepend(b);
     b.addEventListener("click", addKit);
   }
-  $("span", b).textContent = tx("add");
+  const kd = window.STUDIO && STUDIO.kind, h = kd && held(kd);
+  $("span", b).textContent = h ? "🔒 " + KDLevel.at(kd) : tx("add"); b.classList.toggle("kd-locked", !!h);
 }
 const mark = () => { const b = document.getElementById("skmAdd"); if(b) b.classList.toggle("skm-hot", made); };
 async function addKit(){
   const b = document.getElementById("skmAdd"), msg = document.getElementById("stSaveMsg");
   const ST = window.STUDIO; if(ST && !ST.model && ST.ready) await ST.ready(); if(!ST || !ST.model){ if(msg) msg.textContent = tx("none"); return; }
+  if(held(ST.kind)){ if(msg) msg.textContent = KDLevel.why(ST.kind, kname(ST.kind, L())); addBtn(); return; }
+  if(msg) msg.textContent = "";
   b.disabled = true; $("span", b).textContent = tx("adding");
   await (ST.ready ? ST.ready() : new Promise(r => setTimeout(r, 140)));   /* the editor rebuilds after the last change: take the piece as it is now */
   if(window.KD3D && !window.ST3D) try{ await KD3D.load(); await new Promise(r => setTimeout(r, 300)); }catch(e){}   /* for the picture of the work */
@@ -323,6 +329,7 @@ window.KDStudentMake = {open:reopen, wish:open};
 document.addEventListener("DOMContentLoaded", () => {
   actions(); addBtn();
   if(window.KD && KD.onLang) KD.onLang(() => { actions(); addBtn(); if(dlg && dlg.open) texts(); if(bar) way(); });
+  document.addEventListener("kd:level", () => { const b = document.getElementById("skmAdd"); if(!b || !b.disabled) addBtn(); if(bar) way(); if(dlg && dlg.open) texts(); });
   /* a tap on a tab above the builder: the bar follows (the box saves in its own frame) */
   document.addEventListener("click", e => { const t = e.target.closest(".st-tab"); if(t && bar) setTimeout(() => way(t.classList.contains("st-tab-go"))); }, true);
   /* a work was just added on box.html: tell the other cabinet parts and show the note */

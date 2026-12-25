@@ -101,6 +101,13 @@ function text4(v, n){
   return undefined;
 }
 const when = v => v === true ? Date.now() : Math.max(0, Math.min(Date.now() + 864e5, Math.round(+v) || 0));
+/* from which level a student may take a piece (owner, Dec 25 2026): the setting level:<kind> of «Карло админ», else NEED, else 1.
+   LEVEL_STARS and NEED = levels / need of assets/js/kd-student-config.js: keep them the same (also in core.gs) */
+const LEVEL_STARS = [7, 9, 11, 13, 15], NEED = {tank:5, park:3};
+export const levelOf = n => { let l = 1; for(const s of LEVEL_STARS.slice(0, -1)){ if(n < s) break; n -= s; l++; } return l; };
+/* what a work is: its own word and the word inside its design, so that one cannot hide the other */
+export const kindsOf = w => { const d = (w && w.design) || {}; return [...new Set([w && w.kind, d.go === "box" ? "box" : d.kind].filter(Boolean).map(k => k === "chest" ? "box" : String(k)))]; };
+export const needOf = (k, set) => { const n = Math.round(+(set == null ? (Object.hasOwn(NEED, k) ? NEED[k] : 1) : set)) || 1; return Math.max(1, Math.min(LEVEL_STARS.length, n)); };
 /* checks and clamps the fields of a work sent by the site (pictures are handled by the caller) */
 export function cleanWork(b){
   const f = {}, bad = k => Object.assign(new Error("work"), {code:"work-" + k});
@@ -559,6 +566,12 @@ export function makeCore({store, blobs, copy, env, log = console.log}){
           if(n.c >= 500) return fail(req, "too-many-works");
         }
         const old = cur ? JSON.parse(cur.f || "{}") : {};
+        if(!me.admin){                                                              /* a new piece, or a work turned into another piece */
+          const was = kindsOf(old), fresh = kindsOf(Object.assign({}, old, f)).filter(k => !was.includes(k)).slice(0, 2);
+          let top = 1;
+          for(const k of fresh){ const s = await store.first("SELECT v FROM site WHERE k=?", "level:" + k); top = Math.max(top, needOf(k, s ? JSON.parse(s.v) : null)); }
+          if(top > 1 && levelOf((await store.first("SELECT COUNT(*) AS c FROM stars WHERE uid=? AND gone=0", me.uid)).c) < top) return fail(req, "level", 403);
+        }
         for(const [k, max] of [["thumb", 60000], ["photo", 700000]]) if(k in b){
           const v = b[k];
           if(v == null || v === "") f[k] = "";

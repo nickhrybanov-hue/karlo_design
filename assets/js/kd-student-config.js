@@ -12,6 +12,9 @@ window.KD_STUDENT_CFG = {
     {id: "L4", stars: 13, base: "#b8574a"},
     {id: "L5", stars: 15, base: "#c9a23a"}
   ],
+  /* the first level at which a piece may be added to «My works» (not named = 1). The master changes it in «Карло админ» →
+     «Настройки» (site setting level:<kind>, wins over this); core/app.mjs NEED must be the same. */
+  need: {tank: 5, park: 3},
   price: {base: 15, sheet: 2, currency: "€"},
   /* where the data lives in this browser (prototype). A server can replace KDStudent.store later (see kd-student.js). */
   storageKey: "kd_student_v1",

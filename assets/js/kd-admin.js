@@ -91,7 +91,6 @@ function drawSettings(){
   const box = $("#kaSet"); if(!box || box.dataset.done) return;
   const C = CFG(), P = C.price || {}, cur = P.currency || "€", L = C.launch, dl = daysTo(L);
   const cores = window.KD_CORES || [], mail = window.KD_MAIL_ENDPOINT;
-  const kids = [["🚗", "Машинка"], ["🏍", "Мотоцикл"], ["🚲", "Велосипед"], ["✈️", "Самолёт"], ["🏠", "Домик"], ["📦", "Коробка"]];
   const ok = t => chip("● " + t, "ok"), off = t => chip("● " + t, "off");
   const blocks = [
     block("🚀", "Запуск «Моей мастерской»", "До этой даты новые ученики только смотрят кабинет; сервер не даёт ничего менять.", [
@@ -105,9 +104,6 @@ function drawSettings(){
     block("🏅", "Медальоны и звёзды", "Сколько звёзд (готовых работ) нужно для каждого медальона.", [
       row("Уровни", `<span class="ka-lv">${(C.levels || []).map(l => `<span><i style="background:${esc(l.base)}"></i>${esc(l.id)} · ${esc(l.stars)}★</span>`).join("")}</span>`, "", true),
       row("Звёзды ученика", `<a class="btn" href="#students"><span>👧 Открыть учеников</span></a>`, "+★ / −★ / «поставить N звёзд» на карточке ученика")]),
-    block("🧩", "Конструкторы для детей", "Что ребёнок может собрать в «Моей мастерской». Новые — только по вашему решению.", [
-      row("Сейчас у детей", `<span class="ka-kids">${kids.map(([i, n]) => chip(`${i} ${esc(n)}`)).join("")}</span>`, "", true),
-      row("Только у вас", `<span class="ka-kids">${["🪖 Танки", "💡 Ночники", "🦖 Динозавры", "🌲 Деревья", "✨ ИИ-поиск"].map(x => chip(x)).join("")}</span>`, `<a class="lnk" href="#lab">в Лаборатории →</a>`)]),
     block("🪵", "Материал и листы", "Правила резки для всех конструкторов.", [
       row("Фанера", `${chip("🌳 берёза", "gold")}${big("3", "мм")}`, "толщину заказа меняете в «Заказах»", true),
       row("Лист", big("300 × 300", "мм"), "", true),
@@ -130,6 +126,7 @@ function drawSettings(){
   box.innerHTML = `<p class="ka-note ka-how"><b>Как менять.</b> Тексты, фото и порядок блоков — в разделе <a class="lnk" href="#pages">«Страницы»</a>, цены — прямо здесь. Настройки с замком 🔒 — технические: здесь они только показаны, меняются по вашей просьбе.</p>
     <div class="ka-blks">${blocks.join("")}</div>`;
   box.dataset.done = "1";
+  if(window.KDAdminLevels) KDAdminLevels.mount(box);   /* «Изделия и уровни» (kd-admin-levels.js) */
 }
 
 /* ---------- ИНСТРУМЕНТЫ ---------- */

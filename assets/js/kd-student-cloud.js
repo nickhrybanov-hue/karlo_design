@@ -165,6 +165,8 @@ async function flush(){
     }catch(e){
       if(NET(e.code)){ stopped = true; break; }
       if(e.code === "kd/auth") { stopped = true; break; }
+      if(e.code === "kd/level" && op.op === "put" && !srv[op.id] && window.KDStudent){   /* a higher level is needed: the core did not save the work, so do not show it */
+        const S = KDStudent.state(); S.works = S.works.filter(x => !(x && x.id === op.id)); delete base[op.id]; KDStudent.render(); }
       console.warn("Karlo Core: a change was not accepted", op.id, e.code);   /* a refused change is dropped, the rest go on */
     }
     queue = queue.filter(o => o !== op);
