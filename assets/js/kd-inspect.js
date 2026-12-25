@@ -57,7 +57,7 @@ function guide(m, pl){
 }
 function one(it){
   const D = Object.assign({}, (root.STUDIO_DICT || {}).ru || {}, (root.STUDIO && root.STUDIO.D && root.STUDIO.D.ru) || {});
-  const row = {kind:it.kind, vf:it.vf, v:it.v, vl:it.v ? D["ty_" + it.v] || D["sy_" + it.v] || D[Object.keys(D).find(x => x.endsWith("_" + it.v) && x.length <= String(it.v).length + 4)] || it.v : "", sf:it.sf, size:it.size, parts:0, bad:[]};
+  const row = {kind:it.kind, vf:it.vf, v:it.v, vl:it.v ? D["ty_" + it.kind + "_" + it.v] || D["ty_" + it.v] || D["sy_" + it.v] || D[Object.keys(D).find(x => x.endsWith("_" + it.v) && x.length <= String(it.v).length + 4)] || it.v : "", sf:it.sf, size:it.size, parts:0, bad:[]};
   let m; try{ m = STM.build(it.kind, it.P); }catch(e){ row.bad.push({c:"build", t:"конструктор не собирается: " + String(e && e.message).slice(0, 100)}); return row; }
   if(!m || !m.parts || !m.parts.length){ row.bad.push({c:"build", t:"нет ни одной детали"}); return row; }
   row.parts = m.parts.length;
