@@ -54,5 +54,5 @@ root.KDDockBox = Object.assign(root.KDDockBox || {}, {loco:{icon, big:["type"], 
     ["stand", '<path d="M2 9h20M2 12h20M5 12v5M10 12v5M14 12v5M19 12v5"/>', N("Stand", "Alusta", "Подставка", "Підставка"), ["lstand"]],
     ["name", '<path d="M5 6V4h14v2M12 4v16M9 20h6"/>', N("Name", "Nimi", "Надпись", "Напис"), ["text"]]],
   /* without the boiler's skin, cab and roof: the ribs, the axles and the rods */
-  inside:m => Object.assign({}, m, {parts:m.parts.filter(q => !/^(skin|slat|roof|cab|chim|dome|fence|defl)/.test(q.name))})}});
+  inside:m => Object.assign({}, m, {parts:m.parts.filter(q => !/^(skin|slat|cylS|roof|cab|chim|dome|fence|defl)/.test(q.name))})}});
 })(window);
