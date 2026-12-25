@@ -206,7 +206,7 @@ function render(){
   $("#scFeed").innerHTML = done.map(w => `<li class="sc-work">
     <div class="sc-wimg">${w.photo ? `<img src="${esc(w.photo)}" alt="" loading="lazy" decoding="async">` : ""}${window.KDStudentParent ? KDStudentParent.rmBtn(w) : ""}</div>
     <div class="sc-wtx"><b>${esc(nameOf(w))}</b><small>${esc(t("sc_done"))} · ${esc(w.done ? new Date(w.done).toLocaleDateString(loc(), {day:"numeric", month:"long", year:"numeric"}) : "")}</small>
-    <dl>${(w.specs || []).map(([k, v]) => `<div><dt>${esc(txt(k))}</dt><dd>${esc(txt(v))}</dd></div>`).join("")}${w.sheets ? `<div><dt>${esc(t("sc_sheets"))}</dt><dd>${esc(fill(t("sc_sheet_n"), {n:w.sheets}))}</dd></div>` : ""}</dl>${window.KDFind ? KDFind.btn(w) : ""}</div></li>`).join("");
+    <dl>${(w.specs || []).map(([k, v]) => `<div><dt>${esc(txt(k))}</dt><dd>${esc(txt(v))}</dd></div>`).join("")}${w.sheets ? `<div><dt>${esc(t("sc_sheets"))}</dt><dd>${esc(fill(t("sc_sheet_n"), {n:w.sheets}))}</dd></div>` : ""}</dl>${window.KDFind ? KDFind.btn(w) : ""}${window.KDAssemble ? KDAssemble.btn(w) : ""}</div></li>`).join("");
   /* owner, Dec 15: «My works» — empty: «No works of mine yet» + «Add a work»; then the works and «Add a work» under the last one */
   $("#scFeed").insertAdjacentHTML("beforeend", `<li class="sc-addi${done.length ? "" : " only"}"><button type="button" class="sc-add">
     <span class="sc-addp" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span>
