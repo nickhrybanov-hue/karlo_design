@@ -132,7 +132,7 @@ function cryptex(o){
   const kn = grip === "cross" ? uni(disc(kr * .74), ...range(8, i => quad(i * PI / 4, 4, kr - 2.6, 2.5)), ...range(8, i => { const c = pt(i * PI / 4, kr - 2.8); return circle(c[0], c[1], 3.2, 20); })) : grip === "star" ? range(20, i => pt(i * PI / 10, i % 2 ? kr * .8 : kr + 1)) : rim("scallop", kr, 14);
   dn(4, "knob", kn, tong, art === "owl" ? [ringM(kr * .76), ...pic("owl", 0, kr * .4, kr * .5), ...pic("owl", 0, -kr * .4, kr * .5)] : motif(art, kr * (grip === "rings" ? .88 : .74)), "knob", "wood");
   across("keyD", xt, key(hw), [], Object.assign({seq:60, stage:"keyD", mat:"wood2"}, dm));
-  moves.box = {axis:"x", origin:[0, yc, 0], tab:{a:[0, 0], x:[0, Len * .8]}, open:2 * PI * .999, locks:range(n, j => "r" + (j + 1))};
+  moves.box = {axis:"x", origin:[0, yc, 0], tab:{a:[0, 0], x:[0, Len * .52]}, open:2 * PI * .999, locks:range(n, j => "r" + (j + 1))};
 
   /* ---------- 5. the cradle ---------- */
   const hiY = yc + R + 3; if(stand){
@@ -144,7 +144,7 @@ function cryptex(o){
     lie("shelf", yl - 1, [[xa, -10], [xa + t, -10], [xa + t, -14], [xe, -14], [xe, -10], [xe + t, -10], [xe + t, 10], [xe, 10], [xe, 14], [xa + t, 14], [xa + t, 10], [xa, 10]], [], Object.assign({seq:72, stage:"stand", mat:"wood2"}, un));
   }
   const x0 = -4 * t - 3.2, x1 = xt + t + 3.2;
-  return {parts, moves, extras:[], light:null, cam:{k:1.05, up:.75}, order:true, demo:"box", say:SAY, size:{w:x1 - x0, d:2 * R, h:hiY}, cryptex:{word:W.join(""), n, N, dl, R, rb, rh, tip, gate, TH, b, nk, zi, zo, xK, LK, Len, yc, ent}};
+  return {parts, moves, extras:[], light:null, cam:{k:1.2, up:.75, x:Len * .16}, order:true, demo:"box", say:SAY, size:{w:x1 - x0, d:2 * R, h:hiY}, cryptex:{word:W.join(""), n, N, dl, R, rb, rh, tip, gate, TH, b, nk, zi, zo, xK, LK, Len, yc, ent}};
 }
 
 const N4 = (ru, uk, en, fi) => ({ru, uk, en, fi});

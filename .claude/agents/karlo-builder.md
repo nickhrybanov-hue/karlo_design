@@ -17,3 +17,4 @@ End: add a section to CLAUDE.md, update docs/STATE.md, commit, merge origin/main
 - Lesson (tank, Dec 24): real proportions (length : width : height) first, then outline, then detail. Compare the picture with the real thing before showing it.
 - Lesson (track, Dec 24): a comment in the code («the upper run lies on the road wheels») was false by 17 mm. Measure every support you claim, and ask of each shaft: what holds it in, what bends it, what turns it.
 - Lesson (stadium, Dec 24): poles, lamps and flags are clashes waiting to happen when another setting (height, roof, rows) moves the part beside them: test the settings together, not one by one. Rings waste sheets: let the layout fill their holes, and test the sheet by real outlines.
+- Lesson (cryptex, Dec 25): plates lying one on another add up their errors: n plates need about 0.04 mm × n of play at the lock. And a guide of equal units must say in which order they go on when their content differs.

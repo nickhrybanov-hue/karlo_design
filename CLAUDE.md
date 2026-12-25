@@ -266,6 +266,13 @@ Owner, with photos of a wooden engine: «Мы делаем 10 моделей… 
 - A flex cut that runs out over the edge is a black open line, the red outline goes straight on. An opening with other parts laid inside it is RED: cut through, that piece of the sheet would move with uncut parts on it.
 - Previews on the pages keep their wood colours. Check: `node tests/kits/colors.cjs [kinds]`.
 
+## Cryptex (owner, Dec 25 2026: «давай сделаем Cryptex»; kd-cryptex.js, in the laboratory)
+- A real lock: rings with 8 / 10 / 12 symbols on round hubs, a drawer inside with a COMB (one tooth in every ring); both discs of a ring have a GATE, so the drawer passes only when every ring stands on its letter. `tests/kits/cryptex.cjs` proves it: every wrong letter of every ring stops the comb, the word lets it out.
+- Everything fixed is threaded on two rails; the right end is a LOCK DISC (bayonet: over the hooks, turn). The drawer goes through its square window, so it cannot turn back. No glue, no toothpicks. A new word: drawer out, turn the disc back, take the rings off, move the tiles.
+- A stack of 3n + 3 plates between shoulder and hooks: the neck of the rail has play for plywood that is a little thicker (`pl`).
+- For new mechanisms: `part.slip = ["rail"]` = parts of these names glide through its slots (kd-tight leaves them loose); `part.twist` = put over the slip parts and turned (kd-asm). Moves: `step, n` = a tap turns by one step; `locks:[keys]` = comes out only when all of them are home, otherwise it gives 2 mm; `model.demo = key` = shows itself once; `cam.x` = room on one side.
+- KDClick is off for it: its discs lie one on another, no tab may stick out. `STM.TEXTLEN` = length of the text of a builder.
+
 ## Camera helper of the guide: «Куда эта деталь?» (owner, Dec 23 2026)
 «Он не понимает, куда идёт эта деталька… наводит на детальку — и показывается, куда её вставить.» Button in the guide (`.kp-one` and above the step list) → full screen → camera → number of the part, its step with the part flying in, what it goes into.
 - **`kd-finder-core.js`** = the arithmetic (no DOM; Node, and a background thread named `kd-finder`): cut the part out of the table → compare with the kit's OWN drawings (plain and with the click cuts, both sides) by laying each drawing over the picture (turn, tilt, distance, lens). `sure` only within `SURE`. **Never set `SURE` by eye:** `node tests/kits/finder.cjs calibrate` prints the table; check it on another `seed=`. A sure but wrong answer must stay under 1 %.

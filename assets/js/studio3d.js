@@ -222,9 +222,10 @@ function show(model, look){
   const sc = sun.shadow.camera; sc.left = sc.bottom = -R * 1.3; sc.right = sc.top = R * 1.3; sc.near = 1; sc.far = R * 6; sc.updateProjectionMatrix();
   fill.position.set(-R, R * .6, -R);
   if(!look.keepCam){
-    controls.target.set(0, sz.y * .42, 0);
+    const cx = (model.cam || {}).x || 0;   /* room on the side where something comes out (the drawer of the cryptex) */
+    controls.target.set(cx, sz.y * .42, 0);
     const K = (model.cam || {}).k || 1, up = (model.cam || {}).up || .5;   /* a kit as deep as it is wide (the room) asks to stand further back */
-    camera.position.set(R * 1.3 * K, sz.y * .42 + R * up * K, R * 1.75 * K);   /* up: a bowl is looked into from higher (the stadiums) */
+    camera.position.set(cx + R * 1.3 * K, sz.y * .42 + R * up * K, R * 1.75 * K);   /* up: a bowl is looked into from higher (the stadiums) */
     controls.minDistance = R * 1.15; controls.maxDistance = R * 5;   /* a pinch never goes inside the model */
   }
   cv.setAttribute("aria-label", look.alt || "");
@@ -249,6 +250,7 @@ function animate(dt){
     const p = pivots[k];
     if(p.follow) continue;   /* goes together with another one (the catch with the magazine) */
     if(p.spin){ if(p.on){ p.cur -= dt * 4.2 * (typeof p.spin === "number" ? p.spin : 1); pose(p); busy = true; } continue; }   /* spin: a number = speed ratio (gear trains) */
+    if(p.after){ busy = true; if(p.after.cur > 0) continue; p.after = null; }
     if(p.wait > 0){ p.wait -= dt * 1000; busy = true; continue; }
     if(p.show){ p.show -= dt * 1000; busy = true; if(p.show <= 0){ if(!p.on){ p.on = true; p.show = 3200; } else { p.on = false; p.show = 0; } } }
     if(p.jam && p.on && p.open * JAM / p.tab.x[1] - p.cur < .004){ p.on = false; busy = true; }   /* locked: it moves as far as the tooth lets it and springs back */
@@ -267,8 +269,7 @@ function toggle(key){
   if(p.step || p.locks){   /* the cryptex: a tap turns a ring by one letter; the drawer comes only when every ring is home */
     const D = p.locks ? p : Object.values(pivots).find(q => q.locks && q.locks.includes(key)); for(const k of D ? D.locks : []) pivots[k].wait = 0; if(D) D.show = 0;
     if(p.locks){ if(p.on){ p.on = false; } else { p.jam = p.locks.some(k => (pivots[k].at || 0) % pivots[k].n); p.on = true; } }
-    else if(D && (D.on || D.cur > .02)) D.on = false;   /* the teeth stand in the gates: first the drawer goes home */
-    else p.at = (p.at || 0) + 1;
+    else { p.at = (p.at || 0) + 1; if(D && (D.on || D.cur > 0)){ D.on = false; p.after = D; } }   /* the teeth stand in the gates: first the drawer goes home, then the ring turns */
     if(hint) hint.classList.add("gone"); controls.autoRotate = false; wake(); return;
   }
   if(p.follow) return toggle(p.follow);
@@ -359,6 +360,7 @@ window.ST3D = {
   /* open or close every moving part at once (doors, hatch, ladder); wheels keep their own state */
   openAll(on){ for(const k in pivots) if(!pivots[k].spin && !pivots[k].step){ if(pivots[k].locks){ if(pivots[k].on !== !!on) toggle(k); } else pivots[k].on = on; } wake(); },
   toggle,
+  state(key){ const p = pivots[key]; return p && {cur:p.cur, on:p.on, at:p.at || 0}; },   /* for the tests */
   /* turn a moving part to an angle (a «live» slider, e.g. the tank turret); 0 = home position */
   aim(key, a){ const p = pivots[key]; if(!p || p.spin) return; if(a){ p.open = a; p.on = true; } else { p.on = false; if(p.tap !== undefined) p.open = p.tap; } wake(); },   /* 0 = home; a tap then opens to `tap` */
   get moving(){ return Object.keys(pivots).length > 0; },
