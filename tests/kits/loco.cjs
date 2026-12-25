@@ -1,0 +1,19 @@
+/* Karlo_design — the locomotives (kd-loco.js) in every size and with every setting: parts that go into each other at rest and on the way round (wheels, rods, pistons),
+   holes at an edge, slivers, loose joints, the order of the guide, the sheets.
+     node tests/kits/loco.cjs [share, e.g. 2/4] [types…]  [quick]     prints «!» for a fault */
+const fs = require("fs"), vm = require("vm"), path = require("path"), R = path.join(__dirname, "../../assets/js/"), arg = process.argv.slice(2), quick = arg.includes("quick"), [part, of] = (arg.find(a => /^\d+\/\d+$/.test(a)) || "1/1").split("/").map(Number), only = arg.filter(a => !/^\d+\/\d+$/.test(a) && a !== "quick");
+global.window = global.self = globalThis; global.document = {addEventListener(){}, querySelector:() => null, querySelectorAll:() => []};
+[...fs.readFileSync(R + "kd-work.js", "utf8").match(/const FILES = \[(.*?)\]/)[1].matchAll(/"([^"]+)"/g)].map(m => m[1]).concat("kd-sheet.js", "kd-fit.js", "kd-tight.js", "kd-asm.js", "kd-plan-wheels.js", "kd-plan-kits.js", "kd-plan.js", "kd-inspect.js").forEach(f => vm.runInThisContext(fs.readFileSync(R + f, "utf8"), {filename:f}));
+const T = STM.KINDS.loco.type, pick = (a, i) => a[i % a.length];
+const sets = [...T.flatMap(type => (quick ? [270] : [250, 260, 270, 290]).map(L => ({type, L}))),
+  ...(quick ? [] : [...T.flatMap(type => ["flex", "slats", "open"].map((lskin, j) => ({type, lskin, lchim:["tall", "funnel", "straight"][j], ltend:j === 1 ? "on" : "off", L:[250, 270, 290][j]}))),
+    ...T.flatMap((type, i) => [0, 1, 2].map(j => ({type, lfront:pick(["cow", "buffers"], i + j), lwheel:pick(["star", "holes", "plain"], i + j), ltend:pick(["off", "on"], j), lrail:pick(["on", "off"], j), ldefl:pick(["on", "off", "on"], j), lstand:pick(["rails", "none", "stand"], j), L:pick([290, 250, 260], i + j), text:"KARLO"}))),
+    ...[2.8, 3.15, 3.3].flatMap(ply => T.map((type, i) => ({type, ply, ltend:pick(["on", "off"], i)})))])];
+let bad = 0, n = 0;
+sets.filter(q => !only.length || only.includes(q.type)).filter((_, i) => i % of === part - 1).forEach(q => { const e = []; let m; n++;
+  try{ m = STM.build("loco", Object.assign(STM.defaults("loco"), q)); }catch(x){ bad++; return console.log("!", JSON.stringify(q), x.stack.split("\n").slice(0, 3).join(" ")); }
+  const mv = m.moves, turn = (q.ply || q.lwheel ? [2.2] : [.5, 1.3, 2.1, 2.9, 3.7, 4.5, 5.4]).map(u => Object.fromEntries(Object.keys(mv).map(k => [k, -u * mv[k].spin / mv.d1.spin])));
+  const c = [{}, ...turn].flatMap((ps, i) => KDFit.check(m, {poses:ps, only:i ? KDFit.movers(m, ps) : undefined}).clashes), d = KDInspect.edges(m).filter(x => x.d < 1.2), k = KDInspect.necks(m, 1.3).filter(x => !(m.parts.find(p => p.name === x.name) || {}).flex), J = KDTight.check(m), loose = J.loose.filter(j => j.sq > -.65), g = q.ply ? [] : KDInspect.guide(m, KDPlan.plan(m, "ru")), s = KDSheet.count(m); if(/NaN|undefined/.test(KDSheet.svg(m) + KDSheet.dxf(m))) e.push("bad number in the cutting file");
+  if(m.loco.bad.length) e.push("places: " + m.loco.bad.slice(0, 4)); if(c.length) e.push(c.length + " clashes " + [...new Set(c.map(x => x.a + "/" + x.b))].slice(0, 5)); if(d.length) e.push("edge " + d.slice(0, 5).map(x => x.name + " " + (+x.d).toFixed(2))); if(k.length) e.push(k.length + " necks " + JSON.stringify(k.slice(0, 2)).slice(0, 160)); if(loose.length) e.push(loose.length + " loose " + loose.slice(0, 4).map(j => j.a + "/" + j.b + " " + j.slot));
+  if(g.length) e.push("guide " + g.slice(0, 4).map(x => x.t + x.s + ":" + x.ids.slice(0, 3).map(i => m.parts[i].name))); if(KDSheet.layout(m).big) e.push("too big"); if(s > 7) e.push(s + " sheets"); if(e.length){ bad++; console.log("!", JSON.stringify(q), e.join("; ")); } });
+console.log(bad ? bad + " BAD of " + n : "all " + n + " good"); process.exitCode = bad ? 1 : 0;

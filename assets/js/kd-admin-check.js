@@ -58,7 +58,7 @@ function lab(){
     frame.src = "lab.html?embed=1&lang=ru&kacheck=1"; document.body.appendChild(frame);
     let n = 0; const t = setInterval(() => { n++; const w = frame.contentWindow;
       if(w && w.STM && w.STM.KINDS && w.KDPlan && w.KDFit){ clearInterval(t);
-        const s = w.document.createElement("script"); s.src = "assets/js/kd-inspect.js?v=tn1"; s.onload = () => { ready(w); ok(w); }; s.onerror = () => no(new Error("script")); w.document.head.appendChild(s); }
+        const s = w.document.createElement("script"); s.src = "assets/js/kd-inspect.js?v=lc1"; s.onload = () => { ready(w); ok(w); }; s.onerror = () => no(new Error("script")); w.document.head.appendChild(s); }
       else if(n > 120){ clearInterval(t); no(new Error("lab")); } }, 250);
   });
   fready.catch(() => { fready = null; });
@@ -66,7 +66,7 @@ function lab(){
 }
 const lab2 = (D, v) => { const k = Object.keys(D).find(x => x.endsWith("_" + v) && x.length <= v.length + 4); return k ? D[k] : ""; };
 function ready(w){ const D = Object.assign({}, (w.STUDIO_DICT || {}).ru || {}, (w.STUDIO && w.STUDIO.D && w.STUDIO.D.ru) || {}); Object.keys(w.STM.KINDS).forEach(k => { names[k] = D["k_" + k] || names[k] || k; const K = w.STM.KINDS[k];
-  ["type", "style", "scene", "shape"].forEach(f => (Array.isArray(K[f]) ? K[f] : []).forEach(v => { if(typeof v === "string") vlab[k + ":" + v] = D["ty_" + v] || D["sy_" + v] || lab2(D, v) || vlab[k + ":" + v] || v; })); }); }
+  ["type", "style", "scene", "shape"].forEach(f => (Array.isArray(K[f]) ? K[f] : []).forEach(v => { if(typeof v === "string") vlab[k + ":" + v] = D["ty_" + k + "_" + v] || D["ty_" + v] || D["sy_" + v] || lab2(D, v) || vlab[k + ":" + v] || v; })); }); }
 const tick = () => new Promise(r => setTimeout(r, 0));
 async function runAll(){
   if(running) return; running = true; draw();

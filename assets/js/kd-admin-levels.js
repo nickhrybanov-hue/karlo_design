@@ -9,7 +9,7 @@
 "use strict";
 /* kinds, order and what is on without a setting: the same as CAN / BASE in kd-kids.js */
 const LIST = [["car", "Машинка"], ["moto", "Мотоцикл"], ["bike", "Велосипед"], ["plane", "Самолёт"], ["house", "Домик"], ["box", "Коробка"], ["park", "Аттракционы"], ["tank", "Танк"], ["ship", "Корабль"], ["room", "Комната"],
-  ["lamp", "Ночник"], ["tree", "Ёлка"], ["dino", "Динозавр"], ["stadium", "Стадион"], ["track", "Гусеница"], ["blaster", "Резинкострелы"]], BASE = ["car", "moto", "bike", "plane", "house", "park", "box"];
+  ["lamp", "Ночник"], ["tree", "Ёлка"], ["dino", "Динозавр"], ["stadium", "Стадион"], ["loco", "Паровоз"], ["track", "Гусеница"], ["blaster", "Резинкострелы"]], BASE = ["car", "moto", "bike", "plane", "house", "park", "box"];
 const get = k => window.KD && KD.site ? KD.site.get(k) : null;
 const on = k => { const v = k === "box" ? null : get("kids:" + k); return v ? !!v.on : BASE.includes(k); };
 const FOLD = "kd_ka_levels";

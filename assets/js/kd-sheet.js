@@ -47,9 +47,11 @@ function layout(m, sz){
   const items = m.parts.map(p => ({p, b:bbox(p)})).sort((u, v) => Math.max(v.b.w, v.b.h) - Math.max(u.b.w, u.b.h) || v.b.w * v.b.h - u.b.w * u.b.h);
   const sheets = []; let big = false;
   const newSheet = () => ({free:[{x:GAP, y:GAP, w:SHEET_W - GAP, h:SHEET_H - GAP}], place:[]});
-  const find = (sh, w, h) => {
+  /* a plate that will be bent (part.bend) never turns: its fold lines all run up the sheet, along one grain */
+  const turns = p => p.bend ? [false] : [false, true];
+  const find = (sh, w, h, ways) => {
     let best = null;
-    sh.free.forEach(f => [false, true].forEach(rot => {
+    sh.free.forEach(f => ways.forEach(rot => {
       const ww = (rot ? h : w) + GAP, hh = (rot ? w : h) + GAP;
       if(ww <= f.w + 1e-6 && hh <= f.h + 1e-6){ const sc = Math.min(f.w - ww, f.h - hh); if(!best || sc < best.sc) best = {x:f.x, y:f.y, ww, hh, rot, sc}; }
     }));
@@ -68,16 +70,16 @@ function layout(m, sz){
   };
   /* a big part in the middle of a hole that is already on a sheet: every corner of it at least GAP − 1 from the edge of the hole */
   const nest = it => { if(Math.min(it.b.w, it.b.h) < 45) return null;
-    for(const sh of sheets) for(const H of sh.holes || []){ if(H.used || sh.place.some(q => { if(q === H.of) return false; const w = q.rot ? q.b.h : q.b.w, h = q.rot ? q.b.w : q.b.h; return inP(H.p, q.x + w / 2, q.y + h / 2); })) continue; for(const rot of [H.rot, !H.rot]){ const w = rot ? it.b.h : it.b.w, h = rot ? it.b.w : it.b.h; if(w > H.b.w || h > H.b.h) continue;
+    for(const sh of sheets) for(const H of sh.holes || []){ if(H.used || sh.place.some(q => { if(q === H.of) return false; const w = q.rot ? q.b.h : q.b.w, h = q.rot ? q.b.w : q.b.h; return inP(H.p, q.x + w / 2, q.y + h / 2); })) continue; for(const rot of [H.rot, !H.rot]){ if(rot && it.p.bend) continue; const w = rot ? it.b.h : it.b.w, h = rot ? it.b.w : it.b.h; if(w > H.b.w || h > H.b.h) continue;
       const q = {b:it.b, rot, x:H.b.x + (H.b.w - w) / 2, y:H.b.y + (H.b.h - h) / 2}; if(sheetTf(q, 0)(it.p.outer).every(v => inP(H.p, v[0], v[1]) && near(H.p, v[0], v[1]) >= GAP - 1)){ H.used = 1; return {sh, r:{x:q.x, y:q.y, ww:w + GAP, hh:h + GAP, rot}}; } } }
     return null; };
   const open = (sh, q) => wide(q.p).forEach(h => { const P = sheetTf(q, 0)(h); (sh.holes = sh.holes || []).push({p:P, b:bbox({outer:P}), rot:q.rot, of:q}); sh.free.push(...inside(P)); });
   items.forEach(it => {
     const {w, h} = it.b;
-    if(Math.min(w, h) > Math.min(SHEET_W, SHEET_H) - 2 * GAP || Math.max(w, h) > Math.max(SHEET_W, SHEET_H) - 2 * GAP) big = true;
+    if(Math.min(w, h) > Math.min(SHEET_W, SHEET_H) - 2 * GAP || Math.max(w, h) > Math.max(SHEET_W, SHEET_H) - 2 * GAP || it.p.bend && (w > SHEET_W - 2 * GAP || h > SHEET_H - 2 * GAP)) big = true;
     let sh = null, r = null; const nn = nest(it); if(nn) ({sh, r} = nn); else
-    for(const s of sheets){ r = find(s, w, h); if(r){ sh = s; break; } }
-    if(!r){ sh = newSheet(); sheets.push(sh); r = find(sh, w, h) || {x:GAP, y:GAP, ww:w + GAP, hh:h + GAP, rot:false}; }
+    for(const s of sheets){ r = find(s, w, h, turns(it.p)); if(r){ sh = s; break; } }
+    if(!r){ sh = newSheet(); sheets.push(sh); r = find(sh, w, h, turns(it.p)) || {x:GAP, y:GAP, ww:w + GAP, hh:h + GAP, rot:false}; }
     use(sh, r); const q = {p:it.p, b:it.b, x:r.x, y:r.y, rot:r.rot}; sh.place.push(q); open(sh, q);
   });
   return {sheets, big};

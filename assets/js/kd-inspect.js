@@ -29,7 +29,7 @@ function edges(m, wood){
   const dist = (A, B, far) => { let q = far; for(const [P, Q] of [[A, B], [B, A]]) for(const p of P) for(let i = 0; i < Q.length; i++){ const a = Q[i], b = Q[(i + 1) % Q.length]; if(Math.min(a[0], b[0]) - p[0] > q || p[0] - Math.max(a[0], b[0]) > q || Math.min(a[1], b[1]) - p[1] > q || p[1] - Math.max(a[1], b[1]) > q) continue; q = Math.min(q, seg(p, a, b)); } return q; };
   const crosses = (A, B) => { for(let i = 0; i < A.length; i++) for(let j = 0; j < B.length; j++) if(meet(A[i], A[(i + 1) % A.length], B[j], B[(j + 1) % B.length])) return true; return false; };
   const out = [];
-  m.parts.forEach((p, i) => { const O = p.outer || [], H = p.holes || [], put = (t, d) => out.push({i, name:p.name, t, d}); if(O.length < 3) return;
+  m.parts.forEach((p, i) => { const O = p.outer || [], H = p.bend ? KDFit.real(p) : p.holes || [], put = (t, d) => out.push({i, name:p.name, t, d}); if(O.length < 3) return;
     for(let a = 0, bad = false; a < O.length && !bad; a++) for(let b = a + 2; b < O.length; b++){ if(a === 0 && b === O.length - 1) continue; if(meet(O[a], O[a + 1], O[b], O[(b + 1) % O.length])){ put("cross", 0); bad = true; break; } }
     const bx = H.map(box); H.forEach((h, k) => { if(!h.length) return; if(h.some(([x, y]) => !inn(O, x, y)) || crosses(h, O)) return put("over", 0);
       const d = dist(h, O, min); if(d < min) put("edge", d);

@@ -6,7 +6,7 @@
    KDFind = {open(mode), close(), btn(work) → «🧩 I'm building» for a saved kit in the cabinet, build(id)} */
 (() => {
 "use strict";
-const V = "?v=fn1", KEY = "kd_find_ok", $ = (s, r) => (r || document).querySelector(s), esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;"})[c]);
+const V = "?v=lc1", KEY = "kd_find_ok", $ = (s, r) => (r || document).querySelector(s), esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;"})[c]);
 const TX = {
   ru:{go:"Куда эта деталь?", unit:"Это узел", part:"Деталь", list:"Все детали", x:"Закрыть", build:"Собираю",
     why:"Включу камеру, чтобы посмотреть на твою деталь.", safe:"Картинка остаётся на твоём устройстве: никуда не отправляется и не хранится.", on:"Включить камеру", photo:"Сделать фото", lay:"Положи одну деталь на тёмный стол или лист. Целиком в рамку!",

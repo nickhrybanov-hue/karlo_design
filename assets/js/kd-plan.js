@@ -102,12 +102,13 @@ function wbox(p){
   [[x0, y0], [x1, y0], [x0, y1], [x1, y1]].forEach(([x, y]) => [0, p.t || 3].forEach(z => {
     for(let i = 0; i < 3; i++){ const v = M[i][0] * x + M[i][1] * y + M[i][2] * z + pos[i]; lo[i] = Math.min(lo[i], v); hi[i] = Math.max(hi[i], v); }
   }));
+  if(p.bend){ lo.fill(1e9); hi.fill(-1e9); KDFit.points(p).forEach(v => v.forEach((c, i) => { lo[i] = Math.min(lo[i], c); hi[i] = Math.max(hi[i], c); })); }
   return {lo, hi, w:x1 - x0, h:y1 - y0};
 }
 const touch = (A, B, tol) => [0, 1, 2].every(i => A.lo[i] <= B.hi[i] + tol && B.lo[i] <= A.hi[i] + tol);
 function area(o){ let s = 0; for(let i = 0, n = o.length; i < n; i++){ const [x1, y1] = o[i], [x2, y2] = o[(i + 1) % n]; s += x1 * y2 - x2 * y1; } return Math.abs(s / 2); }
 const base = n => String(n).replace(/[\s_-]*\d+$/, "").replace(/(?<=\w)[rl]$/, "").replace(/\d+[rl]?$/, "").replace(/[\s_-]+$/, "");
-const tooth = p => (p.holes || []).some(h => { let x0 = 1e9, x1 = -1e9; h.forEach(([x]) => { x0 = Math.min(x0, x); x1 = Math.max(x1, x); }); return x1 - x0 < 2.2; });
+const tooth = p => (p.bend ? KDFit.real(p) : p.holes || []).some(h => { let x0 = 1e9, x1 = -1e9; h.forEach(([x]) => { x0 = Math.min(x0, x); x1 = Math.max(x1, x); }); return x1 - x0 < 2.2; });
 
 function draft(model){
   const P = model.parts, N = P.length, B = P.map(wbox), A = P.map(p => area(p.outer)), T = P.map(p => p.t || 3);

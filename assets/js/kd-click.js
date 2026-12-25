@@ -33,10 +33,11 @@ const app = (M, v) => [0, 1, 2].map(i => M[i][0] * v[0] + M[i][1] * v[1] + M[i][
    A: p = middle of its end, u = along the end, n = the way in. B: c = middle of the slot, along = the same u, side = across the slot */
 function tabs(m, clean){
   const r = root.KDTight.check(m), list = [], seen = new Set(), no = {}, skip = k => { no[k] = (no[k] || 0) + 1; }, mat = root.KDFit.partMat;
-  const all = m.parts.flatMap(p => { const R = mat(p); return p.outer.map(q => app(R, [q[0], q[1], 0]).map((v, i) => v + (p.pos || [0, 0, 0])[i])); }), low = Math.min(...all.map(q => q[1]));
+  const all = m.parts.flatMap(p => { if(p.bend) return root.KDFit.points(p); const R = mat(p); return p.outer.map(q => app(R, [q[0], q[1], 0]).map((v, i) => v + (p.pos || [0, 0, 0])[i])); }), low = Math.min(...all.map(q => q[1]));
   const mid = [0, 1, 2].map(i => (Math.min(...all.map(q => q[i])) + Math.max(...all.map(q => q[i]))) / 2);
   r.joints.forEach(j => {
-    const {A, B} = j, t = B.t || 3, [px, py] = j.at, u = j.along, RA = mat(A), RB = mat(B);
+    const {A, B} = j; if(A.bend || B.bend) return skip("bend");   /* a plate that is bent over ribs: no springs in it, no teeth on it */
+    const t = B.t || 3, [px, py] = j.at, u = j.along, RA = mat(A), RB = mat(B);
     if(!(B.holes || []).some(h => inPoly(h, ...j.spot))) return skip("lap");
     const face = Math.abs(RB[1][2]) < .3; if(face && clean) return skip("face");   /* a house: no springs in its walls, the tight fit holds there */
     const O = {outer:A.outer}; let n = [-u[1], u[0]], e = run(O, px, py, ...n, 40), f = run(O, px, py, -n[0], -n[1], 40);   /* the outline only: a hole beside the tab is not its end */ if(e > f){ [e, f] = [f, e]; n = [-n[0], -n[1]]; }

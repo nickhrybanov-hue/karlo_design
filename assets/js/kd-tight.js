@@ -25,15 +25,23 @@ function cuts(p, P, D){
   }
   return out.sort((a, b) => a - b);
 }
+/* a bent plate (part.bend, kd-fit.js): the flat plate that touches it at the middle of each of its slots, in the mm of the flat drawing, and the straight ends; on = where that is true */
+function views(p){
+  if(!p.bend) return [{p, src:p}]; const F = root.KDFit, H = F.real(p), L = p.bend.r * p.bend.a, x = p.outer.map(q => q[0]), V = new Map();
+  const add = (f, on, end) => { const k = Math.round(f * 1e4), T = F.tangent(p, f); if(!V.has(k)) V.set(k, {p:Object.assign({}, p, {holes:H, pos:T.pos}), src:p, R:T.R, zone:[], end}); V.get(k).zone.push(on); };
+  if(Math.max(...x) > L + 1) add(p.bend.a, [L, 1e9], 1); if(Math.min(...x) < -L - 1) add(-p.bend.a, [-1e9, -L], 1);
+  H.forEach(h => { const u = h.map(q => q[0]), a = Math.min(...u), b = Math.max(...u); add(F.turnAt(p, (a + b) / 2), [a - .3, b + .3]); });
+  return [...V.values()].map(v => Object.assign(v, {on:x => v.zone.some(z => x >= z[0] && x <= z[1])}));
+}
 function check(model, o){
   const kerf = o && o.kerf != null ? o.kerf : KERF, mat = root.KDFit.partMat;
-  const Q = model.parts.map(p => { const R = mat(p), t = p.t || 3; let lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9];
+  const Q = model.parts.flatMap(views).map(vw => { const p = vw.p, R = vw.R || mat(p), t = p.t || 3; let lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9];
     let a = 1e9, b = 1e9, c = -1e9, d = -1e9; p.outer.forEach(([x, y]) => { a = Math.min(a, x); b = Math.min(b, y); c = Math.max(c, x); d = Math.max(d, y); });
     [[a, b], [c, b], [a, d], [c, d]].forEach(([x, y]) => [0, t].forEach(z => { const w = app(R, [x, y, z]); for(let i = 0; i < 3; i++){ lo[i] = Math.min(lo[i], w[i] + p.pos[i]); hi[i] = Math.max(hi[i], w[i] + p.pos[i]); } }));
-    return {p:Object.assign({}, p, {pos:p.pos || [0, 0, 0], src:p}), R, Ri:tr(R), n:[R[0][2], R[1][2], R[2][2]], t, lo, hi}; });
+    return {p:Object.assign({}, p, {pos:p.pos || [0, 0, 0], src:vw.src}), on:vw.on, curve:vw.on && !vw.end, R, Ri:tr(R), n:[R[0][2], R[1][2], R[2][2]], t, lo, hi}; });
   const J = [];
   for(const A of Q) for(const B of Q){
-    if(A === B || (A.p.move || "") !== (B.p.move || "")) continue;
+    if(A === B || A.p.src === B.p.src || A.curve || (A.p.move || "") !== (B.p.move || "")) continue;
     if(![0, 1, 2].every(k => A.lo[k] < B.hi[k] - .2 && B.lo[k] < A.hi[k] - .2)) continue;
     if(Math.abs(A.n[0] * B.n[0] + A.n[1] * B.n[1] + A.n[2] * B.n[2]) > .02) continue;          /* square joints only */
     /* the middle plane of A meets the middle plane of B in a line; walk it in both parts' own mm */
@@ -41,7 +49,7 @@ function check(model, o){
     const toA = q => app(A.Ri, app(B.R, [q[0], q[1], B.t / 2]).map((v, i) => v + B.p.pos[i] - A.p.pos[i])), o0 = toA(P), o1 = toA([P[0] + dir[0], P[1] + dir[1]]), PA = [o0[0], o0[1]], DA = [o1[0] - o0[0], o1[1] - o0[1]];
     const s = cuts(A.p, PA, DA);
     for(let i = 0; i + 1 < s.length; i++){
-      const L = s[i + 1] - s[i], m = (s[i] + s[i + 1]) / 2; if(L < 1 || !wood(A.p, PA[0] + DA[0] * m, PA[1] + DA[1] * m)) continue;
+      const L = s[i + 1] - s[i], m = (s[i] + s[i + 1]) / 2; if(L < 1 || !wood(A.p, PA[0] + DA[0] * m, PA[1] + DA[1] * m)) continue; if(A.on && !A.on(PA[0] + DA[0] * m) || B.on && !B.on(P[0] + dir[0] * m)) continue;
       /* where that piece of A stands, B must have a slot: measured at three spots, the narrowest counts */
       let slot = 1e9, top = -1e9; const hit = [];
       for(const f of [.2, .5, .8]){
@@ -92,7 +100,7 @@ const MINW = 1.5;
 /* what is wrong with the kit: reason → set of part names */
 function faults(m){
   const F = {clash:new Set(), sheet:new Set(), thin:new Set(), edge:new Set(), loose:new Set()};
-  m.parts.forEach(p => { const b = bb(p.outer), w = b[2] - b[0], h = b[3] - b[1], H = p.holes || [];
+  m.parts.forEach(p => { const b = bb(p.outer), w = b[2] - b[0], h = b[3] - b[1], H = p.bend ? root.KDFit.real(p) : p.holes || [];
     if(Math.max(w, h) > 294.01) F.sheet.add(p.name); if(Math.min(w, h) < 3.99) F.thin.add(p.name);
     if(H.some((q, i) => !q.every(v => inPoly(p.outer, v[0], v[1])) || near(q, p.outer, MINW) || H.some((z, k) => k > i && near(q, z, MINW)))) F.edge.add(p.name); });
   (m.fit ? m.fit.loose : check(m).loose).forEach(j => F.loose.add(j.a + ">" + j.b));

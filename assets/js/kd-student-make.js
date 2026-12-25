@@ -133,10 +133,10 @@ if(document.getElementById("bxStage")){
 /* ================= studio.html ================= */
 const me = document.getElementById("me");
 if(!me) return;
-const KN = {lamp:"💡", car:"🚗", moto:"🏍️", bike:"🚲", dino:"🦖", plane:"✈️", tree:"🎄", house:"🏠", room:"☕", park:"🎡", blaster:"🎯", tank:"🛡️", track:"⛓️", stadium:"🏟️", ship:"🚢", box:"📦", chest:"🗄️", stand:"📱", shelf:"📚", feeder:"🐦", tray:"🍽️", figure:"🦒"};
+const KN = {lamp:"💡", car:"🚗", moto:"🏍️", bike:"🚲", dino:"🦖", plane:"✈️", tree:"🎄", house:"🏠", room:"☕", park:"🎡", blaster:"🎯", tank:"🛡️", track:"⛓️", stadium:"🏟️", loco:"🚂", ship:"🚢", box:"📦", chest:"🗄️", stand:"📱", shelf:"📚", feeder:"🐦", tray:"🍽️", figure:"🦒"};
 /* how hard: by the number of parts of the ready model (1 up to 25, 2 up to 55, 3 more); the easy ones come first */
-const LV = {tray:1, figure:1, stand:1, box:1, shelf:1, feeder:1, tree:1, lamp:1, chest:1, dino:1, house:1, plane:1, moto:2, bike:2, car:2, ship:3, room:3, tank:3, park:3, blaster:2, track:3, stadium:3};
-const PIC = {box:"st-box.webp"}; ["lamp", "car", "moto", "bike", "dino", "plane", "tree", "house", "tank", "ship", "room", "park", "blaster", "track", "stadium"].forEach(k => { PIC[k] = "kits/" + k + ".webp"; });
+const LV = {tray:1, figure:1, stand:1, box:1, shelf:1, feeder:1, tree:1, lamp:1, chest:1, dino:1, house:1, plane:1, moto:2, bike:2, car:2, ship:3, room:3, tank:3, park:3, blaster:2, track:3, stadium:3, loco:3};
+const PIC = {box:"st-box.webp"}; ["lamp", "car", "moto", "bike", "dino", "plane", "tree", "house", "tank", "ship", "room", "park", "blaster", "track", "stadium", "loco"].forEach(k => { PIC[k] = "kits/" + k + ".webp"; });
 let dlg = null, home = null, made = false, lastMsg = "";
 const SD = l => (window.STUDIO && STUDIO.D && STUDIO.D[l]) || {};
 const kname = (k, l) => /^(box|chest|caddy)$/.test(k) ? tx(k, l) : (SD(l)["k_" + k] || (SD("en")["k_" + k]) || k);
@@ -274,7 +274,7 @@ async function addKit(){
   if(window.KD3D && !window.ST3D) try{ await KD3D.load(); await new Promise(r => setTimeout(r, 300)); }catch(e){}   /* for the picture of the work */
   const kind = ST.kind, P = ST.params, m = ST.model, K = STM.KINDS[kind], sk = ST.sizeKey(kind), lg = L();
   const lab = (l, k) => SD(l)[k] || SD("en")[k] || k;
-  const chip = (l, f) => lab(l, (ST.OPT[f] || "") + P[f]);
+  const chip = (l, f) => lab(l, ST.oKey(f, P[f]));
   const main = ["type", "style", "scene", "shape"].find(f => Array.isArray(K[f]) && typeof K[f][0] !== "number" && K[f].length > 1);
   const nm = {}; LANGS.forEach(l => { nm[l] = kname(kind, l) + (main ? " · " + chip(l, main) : "") + (P.text ? " «" + P.text + "»" : ""); });
   const s = m.size, specs = [["sc_size", `${Math.round(s.w)} × ${Math.round(s.d)} × ${Math.round(s.h)} ${MM()}`]];

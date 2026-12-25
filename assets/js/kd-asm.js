@@ -26,14 +26,28 @@ function cuts(rings, x0, y0, ex, ey){
 /* the common part of two sorted interval lists */
 function both(a, b){ const o = []; let i = 0, j = 0; while(i + 1 < a.length && j + 1 < b.length){ const s = Math.max(a[i], b[j]), e = Math.min(a[i + 1], b[j + 1]); if(e > s) o.push(s, e); if(a[i + 1] < b[j + 1]) i += 2; else j += 2; } return o; }
 
-function place(m){ return m.parts.map((p, i) => { const R = root.KDFit.partMat(p), pos = (p.pos || [0, 0, 0]).map(v => isFinite(v) ? v : 0), t = p.t || 3, rings = [p.outer].concat(p.holes || []);
+/* a bent plate (part.bend, kd-fit.js) is looked at as narrow flat facets of one part */
+const facets = Q => Q.flatMap(q => q.p.bend ? root.KDFit.facets(q.p, M).map(f => { const x = f.outer.map(v => v[0]), y = f.outer.map(v => v[1]); return {i:q.i, p:q.p, R:f.R, pos:f.pos, t:q.t, rings:[f.outer].concat(f.holes), bb:[Math.min(...x), Math.min(...y), Math.max(...x), Math.max(...y)]}; }) : [q]);
+/* What stops a bent plate from being taken off its ribs? It is elastic: opened a little it comes off outward, whatever stands radially in its slots and however deep its ends reach.
+   In the way is only wood outside it that lies over its own wood: right above (as far as you like) or within OPEN mm of its outer face. → Set of parts */
+const OPEN = 7;
+function over(W, q){
+  const F = root.KDFit, p = q.p, mine = F.woodOf(p), Ri = [0, 1, 2].map(k => q.ax[k]), out = new Set(), half = Math.max(...F.points(Object.assign({}, p, {pos:[0, 0, 0], rot:null})).map(v => Math.abs(v[0])));
+  W.Q.forEach(o => { if(o === q) return; const its = F.woodOf(o.p), at = v => o.p.bend ? F.bent(o.p, ...v) : v, nx = Math.max(3, Math.ceil(o.bb[2] - o.bb[0])), ny = Math.max(3, Math.ceil(o.bb[3] - o.bb[1]));
+    for(let i = 0; i < nx; i++) for(let j = 0; j < ny; j++){ const x = o.bb[0] + (o.bb[2] - o.bb[0]) * (i + .5) / nx, y = o.bb[1] + (o.bb[3] - o.bb[1]) * (j + .5) / ny; let ok = null;
+      for(const z of [.15, .5, .85]){ const w = app(o.R, at([x, y, z * o.t])).map((v, k) => v + o.pos[k] - q.pos[k]), l = app(Ri, w); if(l[1] < q.bb[1] || l[1] > q.bb[3]) continue;
+        const u = F.unbend(p, l), f = u[0] / p.bend.r; if(u[2] < q.t + M || u[2] > q.t + OPEN && !(Math.abs(l[0]) <= half && Math.abs(F.turnAt(p, u[0])) < Math.PI / 2)) continue;
+        if(!mine(u[0], u[1], M)) continue; if(ok === null) ok = its(x, y, M); if(!ok) break; out.add(o.i); return; } } });
+  return out;
+}
+function place(m){ return m.parts.map((p, i) => { const R = root.KDFit.partMat(p), pos = (p.pos || [0, 0, 0]).map(v => isFinite(v) ? v : 0), t = p.t || 3, rings = [p.outer].concat(root.KDFit.real(p));
   let a = 1e9, b = 1e9, c = -1e9, d = -1e9; p.outer.forEach(([x, y]) => { a = Math.min(a, x); b = Math.min(b, y); c = Math.max(c, x); d = Math.max(d, y); });
   return {i, p, R, pos, t, rings, bb:[a, b, c, d], ax:[0, 1, 2].map(k => [R[0][k], R[1][k], R[2][k]])}; }); }
 /* one axis: rays on a grid, every part gives its stretches of wood on every ray. rows[u][v] = [part, from, to, …]; only = just these cells matter */
 function scan(Q, d, only){
   const h = Math.abs(d[0]) < .8 ? [1, 0, 0] : [0, 1, 0], U = norm(cross(h, d)), V = cross(d, U), F = [U, V, d], cells = new Map(), zone = [];
   const put = (u, v, i, s, e, mk) => { const k = u * 4096 + v; let c = cells.get(k); if(!c){ if(!mk) return; cells.set(k, c = []); } c.push(i, s, e); };
-  const parts = only ? Q.filter(q => only.has(q.i)).concat(Q.filter(q => !only.has(q.i))) : Q;
+  const all = facets(Q), parts = only ? all.filter(q => only.has(q.i)).concat(all.filter(q => !only.has(q.i))) : all;
   for(const q of parts){
     const mk = !only || only.has(q.i), L = mul(F, q.R), o = app(F, q.pos), [a, b, c, dd] = q.bb, n = L[2][2];      /* L: part → (u, v, along) */
     let u0 = 1e9, u1 = -1e9, v0 = 1e9, v1 = -1e9; for(const x of [a, c]) for(const y of [b, dd]) for(const z of [0, q.t]){ const u = L[0][0] * x + L[0][1] * y + L[0][2] * z + o[0], v = L[1][0] * x + L[1][1] * y + L[1][2] * z + o[1]; u0 = Math.min(u0, u); u1 = Math.max(u1, u); v0 = Math.min(v0, v); v1 = Math.max(v1, v); }
@@ -78,11 +92,12 @@ function ways(m){
   main.forEach(d => { const [u, n] = scan(Q, d); dirs.push(d, d.map(v => -v)); blk.push(u, n); });
   /* tilted parts: their own three axes too */
   const own = []; Q.forEach(q => q.ax.forEach(a => { if(main.some(d => Math.abs(dot(d, a)) > .9995)) return; const k = own.find(o => Math.abs(dot(o.d, a)) > .9995); if(k) k.ids.add(q.i); else own.push({d:norm(a), ids:new Set([q.i])}); }));
-  const box = Q.map(q => { const lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9]; for(const x of [q.bb[0], q.bb[2]]) for(const y of [q.bb[1], q.bb[3]]) for(const z of [0, q.t]){ const w = app(q.R, [x, y, z]); w.forEach((v, k) => { lo[k] = Math.min(lo[k], v + q.pos[k]); hi[k] = Math.max(hi[k], v + q.pos[k]); }); } return {lo, hi}; });
+  const box = Q.map(q => { const lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9]; if(q.p.bend){ root.KDFit.points(q.p).forEach(w => w.forEach((v, k) => { lo[k] = Math.min(lo[k], v); hi[k] = Math.max(hi[k], v); })); return {lo, hi}; } for(const x of [q.bb[0], q.bb[2]]) for(const y of [q.bb[1], q.bb[3]]) for(const z of [0, q.t]){ const w = app(q.R, [x, y, z]); w.forEach((v, k) => { lo[k] = Math.min(lo[k], v + q.pos[k]); hi[k] = Math.max(hi[k], v + q.pos[k]); }); } return {lo, hi}; });
   /* and what is pushed through a tilted plate goes along the plate's own normal (the wing of a turned little plane) */
   const ar = q => (q.bb[2] - q.bb[0]) * (q.bb[3] - q.bb[1]), base = own.map(o => [...o.ids]);
   own.forEach((o, n) => base[n].forEach(i => { if(Math.abs(dot(o.d, Q[i].ax[2])) < .9995) return; Q.forEach((r, j) => { if(!o.ids.has(j) && ar(r) < 1.5 * ar(Q[i]) && [0, 1, 2].every(k => box[i].lo[k] <= box[j].hi[k] - 1 && box[j].lo[k] <= box[i].hi[k] - 1)) o.ids.add(j); }); }));
   own.slice(0, 40).forEach(o => { const [u, n] = scan(Q, o.d, o.ids), lim = s => s.map((x, i) => o.ids.has(i) ? x : null); dirs.push(o.d, o.d.map(v => -v)); blk.push(lim(u), lim(n)); });
+  Q.filter(q => q.p.bend).forEach(q => { const S = over({Q}, q); dirs.forEach((d, k) => { if(dot(d, q.ax[2]) > .9995 && blk[k][q.i]) blk[k][q.i] = S; }); });
   /* who presses against whom: boxes that meet (0.3 mm) and a way that is shut right there */
   const touch = Q.map((q, i) => new Set(Q.filter((r, j) => j !== i && [0, 1, 2].every(k => box[i].lo[k] <= box[j].hi[k] + .4 && box[j].lo[k] <= box[i].hi[k] + .4) && blk.some(b => b[i] && b[i].has(j))).map(r => r.i)));
   const W = {n:Q.length, dirs, blk, touch, box, Q}; memo.set(m, W); return W;

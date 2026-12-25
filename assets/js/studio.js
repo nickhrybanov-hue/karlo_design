@@ -319,6 +319,8 @@ for(const k in KINDS) if(KINDS[k].ply) KINDS[k].ply = ["3"];
 /* a field label can be kind-specific: o_<kind>_<field> (the house «style» is not the tree «ornaments») */
 const kLab = (tr, k) => { const key = "o_" + kindNow + "_" + k, v = tr(key); return v && v !== key ? v : tr("o_" + k); };
 const OPT = Object.assign({scene:"sc_", wood:"wd_", wheel:"wd_", light:"lt_", type:"ty_", wheels:"wh_", rims:"rm_", style:"sy_", ply:"pl_"}, window.STUDIO_OPT || {});   /* + chip prefixes of kits from other scripts (design-gen.js) */
+/* the text key of an option; a word two builders share may be kind-specific: ty_<kind>_<value> (the engine «rocket» is not the tank «rocket») */
+const oKey = (k, v, kind) => { const a = (OPT[k] || "") + (kind || kindNow) + "_" + v; return D.en[a] ? a : (OPT[k] || "") + v; };
 /* the sliders (size and the other numbers) sit right under the 3D view: the child sees the model change while dragging (owner, Dec 15) */
 const SZ = (() => { let b = $("#stSz"); if(!b){ b = document.createElement("div"); b.id = "stSz"; b.className = "st-ctl st-sz"; const st = $("#stStage"); if(st) st.after(b); } return b; })();
 const LIVE = k => ((STM.LIVE || {})[kindNow] || {})[k];   /* a slider that only turns a part in the 3D (no rebuild) */
@@ -334,7 +336,7 @@ function controls(){
     const v = K[k];
     if(typeof v[0] === "number") return "";   /* under the 3D view */
     if(v.length < 2) return "";   /* nothing to choose */
-    return `<fieldset class="st-f" data-f="${k}"><legend>${esc(kLab(t, k))}</legend><div class="st-chips">${v.map(o => `<label><input type="radio" name="${k}" value="${o}"${P[k] === o ? " checked" : ""}><span>${esc(t(OPT[k] + o))}</span></label>`).join("")}</div></fieldset>`;
+    return `<fieldset class="st-f" data-f="${k}"><legend>${esc(kLab(t, k))}</legend><div class="st-chips">${v.map(o => `<label><input type="radio" name="${k}" value="${o}"${P[k] === o ? " checked" : ""}><span>${esc(t(oKey(k, o)))}</span></label>`).join("")}</div></fieldset>`;
   }).join("") + `<label class="st-f"><span>${esc(kLab(t, "text"))} <output id="stTc">${P.text.length}/12</output></span><input type="text" name="text" maxlength="12" autocomplete="off" spellcheck="false" placeholder="${esc(t("o_text_ph"))}" value="${esc(P.text)}"><p class="note kc-tinfo" id="stTn" aria-live="polite"></p></label>`;
   $("#stLight").hidden = !K.light;
   fieldsFor();
@@ -540,9 +542,9 @@ $("#stDxf").addEventListener("click", () => {
 const ru = k => (D.ru && D.ru[k]) || KD.t(k);
 const describeRu = () => {
   const K = KINDS[kindNow];
-  return ru("k_" + kindNow) + ": " + Object.keys(K).map(k => typeof K[k][0] === "number" ? `${ru(k === sizeKey(kindNow) ? "o_size" : "o_" + k)} ${P[k]}` : `${kLab(ru, k)} — ${ru(OPT[k] + P[k])}`).join("; ") + (P.text ? `; ${ru("o_text")} «${P.text}»` : "");
+  return ru("k_" + kindNow) + ": " + Object.keys(K).map(k => typeof K[k][0] === "number" ? `${ru(k === sizeKey(kindNow) ? "o_size" : "o_" + k)} ${P[k]}` : `${kLab(ru, k)} — ${ru(oKey(k, P[k]))}`).join("; ") + (P.text ? `; ${ru("o_text")} «${P.text}»` : "");
 };
-const title = (d, tr) => { const lg = ((STM.legacy || {})[d.kind] || {}).type || {}, tp = d.params && d.params.type, ty = tp ? " · " + tr("ty_" + (lg[tp] || tp)) : ""; return tr("k_" + d.kind) + ty; };
+const title = (d, tr) => { const lg = ((STM.legacy || {})[d.kind] || {}).type || {}, tp = d.params && d.params.type, ty = tp ? " · " + tr(oKey("type", lg[tp] || tp, d.kind)) : ""; return tr("k_" + d.kind) + ty; };
 
 /* «Choose»: the piece goes to the master for the next class and into «My works» as «in progress» */
 const PK = "kd_studio_parent";
@@ -616,7 +618,7 @@ async function sendPick(){
 }
 const describe = () => {
   const K = KINDS[kindNow];
-  return t("k_" + kindNow) + ": " + Object.keys(K).map(k => typeof K[k][0] === "number" ? `${t("o_" + k)} ${P[k]}` : `${kLab(t, k)} — ${t(OPT[k] + P[k])}`).join("; ") + (P.text ? `; ${t("o_text")} «${P.text}»` : "");
+  return t("k_" + kindNow) + ": " + Object.keys(K).map(k => typeof K[k][0] === "number" ? `${t("o_" + k)} ${P[k]}` : `${kLab(t, k)} — ${t(oKey(k, P[k]))}`).join("; ") + (P.text ? `; ${t("o_text")} «${P.text}»` : "");
 };
 $("#stWa").addEventListener("click", () => {
   const k = kid(), msg = fill(t("wa_msg"), {n:k ? k.nick : ""}) + "\n" + describe();
@@ -637,7 +639,7 @@ $("#stSave").addEventListener("click", () => {
 
 /* ---------- hook for the search (studio-search.js): names of every kind/variant in all languages, and opening a variant
    fresh (not over a saved work) with its size fitted to one sheet ---------- */
-window.STUDIO = {D, OPT, sizeKey, warm, ready:async () => { await new Promise(r => setTimeout(r, 140)); await idle; },   /* the piece on the screen is the piece asked for */ get kind(){ return kindNow; },
+window.STUDIO = {D, OPT, oKey, sizeKey, warm, ready:async () => { await new Promise(r => setTimeout(r, 140)); await idle; },   /* the piece on the screen is the piece asked for */ get kind(){ return kindNow; },
   open(k, params){ if(!KINDS[k]) return; pick(k, params); editing = null; $("#stSave").textContent = t("b_save"); fitOne(); schedule(); },
   /* the full builder with exactly these params (the design search: the size the person saw on the picture is kept) */
   openExact(k, params){ if(!KINDS[k]) return; pick(k, params); editing = null; $("#stSave").textContent = t("b_save"); applyLim(); controls(); schedule(); },

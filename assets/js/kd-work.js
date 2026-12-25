@@ -5,10 +5,10 @@
    the versions of the kit scripts, otherwise the table is ignored and the thread finds the range). */
 (() => {
 "use strict";
-const KIND = ["lamp", "car", "moto", "bike", "dino", "plane", "tree", "house", "tank", "ship", "room", "park", "blaster", "track", "stadium"];
-const FILES = ["vendor/polygon-clipping.umd.min.js", "studio-models.js", "studio-kits.js", "studio-kits2.js", "studio-house.js", "design-geo.js", "design-gen.js", "kd-ship-fig.js", "kd-ship.js", "kd-art.js", "kd-room-fig.js", "kd-room.js", "kd-gears.js", "kd-park-art.js", "kd-park.js", "kd-blaster.js", "kd-blaster-rich.js", "kd-blaster-rich2.js", "kd-track.js", "kd-tank.js", "kd-stadium-art.js", "kd-stadium.js"];
+const KIND = ["lamp", "car", "moto", "bike", "dino", "plane", "tree", "house", "tank", "ship", "room", "park", "blaster", "track", "stadium", "loco"];
+const FILES = ["vendor/polygon-clipping.umd.min.js", "studio-models.js", "studio-kits.js", "studio-kits2.js", "studio-house.js", "design-geo.js", "design-gen.js", "kd-ship-fig.js", "kd-ship.js", "kd-art.js", "kd-room-fig.js", "kd-room.js", "kd-gears.js", "kd-park-art.js", "kd-park.js", "kd-blaster.js", "kd-blaster-rich.js", "kd-blaster-rich2.js", "kd-track.js", "kd-tank.js", "kd-stadium-art.js", "kd-stadium.js", "kd-loco.js"];
 const src = f => { const s = [...document.scripts].find(x => (x.getAttribute("src") || "").split("?")[0].endsWith("/" + f)); return s ? s.src : ""; };
-const V = "?v=wk14", libs = FILES.map(src).filter(Boolean), sig = libs.map(u => u.split("/").pop()).join(" ");
+const V = "?v=lc1", libs = FILES.map(src).filter(Boolean), sig = libs.map(u => u.split("/").pop()).join(" ");
 const kept = new Map(), u = f => new URL("assets/js/" + f, location.href).href; let dead = !window.Worker || libs.length < 5;
 /* two threads: pieces to show in one, the long sums (size ranges, assembly check) in the other, so a sum never holds up a piece */
 function lane(){
@@ -19,7 +19,7 @@ function lane(){
     try{ w = new Worker("assets/js/kd-work-bg.js" + V); }catch(e){ dead = true; return; }
     w.onerror = fail;
     w.onmessage = e => { const j = wait.get(e.data.id); wait.delete(e.data.id); run = null; if(j) e.data.err ? j.no(new Error(e.data.err)) : j.ok(e.data.r); next(); };
-    run = 1; wait.set(0, {ok(){}, no:fail}); w.postMessage({id:0, op:"init", libs:libs.concat(["kd-sheet.js?v=sd2", "kd-fit.js?v=sd1", "kd-asm.js" + V, "kd-plan-wheels.js" + V, "kd-plan-kits.js" + V, "kd-plan.js" + V, "kd-limits.js" + V].map(u))}); };
+    run = 1; wait.set(0, {ok(){}, no:fail}); w.postMessage({id:0, op:"init", libs:libs.concat(["kd-sheet.js?v=lc1", "kd-fit.js?v=lc1", "kd-asm.js" + V, "kd-plan-wheels.js" + V, "kd-plan-kits.js" + V, "kd-plan.js" + V, "kd-limits.js" + V].map(u))}); };
   return {start, Q, add(j){ start(); if(!w) return j.no(new Error("page")); Q.push(j); next(); }};
 }
 const show = lane(), sums = lane();

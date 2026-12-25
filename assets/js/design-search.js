@@ -435,7 +435,7 @@ function readFields(kind){
   Object.keys(K).forEach(f => {
     const d = K[f]; if(RSKIP.has(f) || f in live || !Array.isArray(d)) return;
     const label = D["o_" + kind + "_" + f] || D["o_" + f] || f;
-    if(typeof d[0] === "string"){ if(d.length < 2) return; out[f] = {label, v:d.slice(0, 16)}; if(f === "type") out[f].names = d.slice(0, 16).map(x => D["ty_" + x] || x); }
+    if(typeof d[0] === "string"){ if(d.length < 2) return; out[f] = {label, v:d.slice(0, 16)}; if(f === "type") out[f].names = d.slice(0, 16).map(x => D["ty_" + kind + "_" + x] || D["ty_" + x] || x); }
     else if(d.length >= 2) out[f] = {label, r:[d[0], d[1], d[3] || 1]};
   });
   return out;

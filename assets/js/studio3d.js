@@ -142,11 +142,24 @@ const shapeOf = p => {
 /* toothpicks that are the pins of a chain (kd-track.js): bought, not cut; part.sticks = [{x, y, z0, z1}] in the part's own mm */
 const pickMat = new THREE.MeshStandardMaterial({color:0xe9cf9c, roughness:.65});
 function sticks(p, mesh, move){ p.sticks.forEach(s => { const g = new THREE.CylinderGeometry(.9, .9, s.z1 - s.z0, 12); g.rotateX(Math.PI / 2); const m = new THREE.Mesh(g, pickMat); m.position.set(s.x, s.y, (s.z0 + s.z1) / 2); m.castShadow = true; m.userData.stick = true; if(move) m.userData.move = move; mesh.add(m); }); }
+/* a plate with flex cuts bent over ribs (part.bend = {r, a}, the formula of kd-fit.js): the triangles of the flat plate are cut along x so that none runs straight
+   across the curve (neighbours are cut at the same places: no cracks), then every point and every normal goes round. The texture keeps the flat mm: engraving bends too */
+function bendGeo(g, p){
+  const {r, a} = p.bend, L = r * a, n = Math.max(2, Math.ceil(2 * a / .05)), st = 2 * L / n, P = [], N = [], U = [], src = [g.attributes.position, g.attributes.normal, g.attributes.uv];
+  const slab = x => x <= -L + 1e-6 ? -1 : x >= L - 1e-6 ? n : Math.min(n - 1, Math.floor((x + L) / st + 1e-6)), groups = g.groups.map(k => Object.assign({}, k));
+  const put = v => { const f = Math.max(-a, Math.min(a, v[0] / r)), c = Math.cos(f), s = Math.sin(f), d = v[0] - f * r, q = r + v[2] - p.t / 2; P.push(q * s + d * c, v[1], q * c - d * s - r + p.t / 2); N.push(v[3] * c + v[5] * s, v[4], v[5] * c - v[3] * s); U.push(v[6], v[7]); };
+  const half = (T, x, sg) => { const o = []; T.forEach((q, i) => { const w = T[(i + 1) % T.length], A = (q[0] - x) * sg, B = (w[0] - x) * sg; if(A >= -1e-7) o.push(q); if(A > 1e-7 && B < -1e-7 || A < -1e-7 && B > 1e-7) o.push(q.map((v, k) => v + (w[k] - v) * A / (A - B))); }); return o; };
+  groups.forEach(k => { const at = P.length / 3; for(let i = k.start; i < k.start + k.count; i += 3){
+      let T = [0, 1, 2].map(j => src.flatMap(s => Array.from({length:s.itemSize}, (_, c) => s.array[(i + j) * s.itemSize + c])));
+      const x = T.map(v => v[0]), s0 = slab(Math.min(...x) + 2e-6), to = Math.max(s0, slab(Math.max(...x) - 2e-6)); for(let s = s0; s <= to && T.length > 2; s++){ const e = -L + st * (s + 1), F = s < to ? half(T, e, -1) : T; for(let j = 1; j + 1 < F.length; j++) [F[0], F[j], F[j + 1]].forEach(put); if(s < to) T = half(T, e, 1); } }
+    k.start = at; k.count = P.length / 3 - at; });
+  const o = new THREE.BufferGeometry(); [["position", P, 3], ["normal", N, 3], ["uv", U, 2]].forEach(([k, v, s]) => o.setAttribute(k, new THREE.Float32BufferAttribute(v, s))); groups.forEach(k => o.addGroup(k.start, k.count, k.materialIndex)); g.dispose(); return o;
+}
 function extrude(p){
   const g = new THREE.ExtrudeGeometry(shapeOf(p), {depth:p.t, bevelEnabled:false, curveSegments:10});
   const [caps, sides] = g.groups, half = caps.count / 2;
   g.clearGroups(); g.addGroup(0, half, 0); g.addGroup(half, half, 2); g.addGroup(sides.start, sides.count, 1);   /* 0 back, 2 front (engraved), 1 edges */
-  return g;
+  return p.bend ? bendGeo(g, p) : g;
 }
 
 /* ---------- the model ---------- */
