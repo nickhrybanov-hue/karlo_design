@@ -167,13 +167,13 @@ function draw(){
   notify(ask);
   box.innerHTML = ask.map(w => `<div class="sp-rw"><button type="button" class="sp-card sp-rev sp-open" data-id="${esc(w.id)}" aria-haspopup="dialog">
       <span class="sp-th">${thumb(w)}</span><span class="sp-rt"><b>${esc(nameOf(w))}</b><span class="sp-wait">${esc(t("sp_rev"))}</span><small>${esc(t("sp_rev_d"))}</small></span>
-    </button>${rmBtn(w)}</div>`).join("")
+    </button>${rmBtn(w)}${window.KDAssemble ? KDAssemble.btn(w) : ""}</div>`).join("")
   + tasks.map(w => `<article class="sp-card sp-task" data-id="${esc(w.id)}">
       <header class="sp-ch"><span class="sp-ic sp-ic-st">${ICON.star}</span><h3>${esc(t("sp_task_t"))}</h3>${w.paid ? `<span class="sp-tag sp-tag-ok">${esc(t("sp_paid_on"))} · ${esc(date(w.paid))}</span>` : ""}${rmBtn(w)}</header>
       <p class="sp-hi">${esc(t("sp_task_d"))}</p>
       ${about(w)}
       <div class="sp-row"><label class="btn pri sp-photo${busy === w.id ? " busy" : ""}">${ICON.cam}<span>${esc(busy === w.id ? t("sp_saving") : t("sp_photo"))}</span>
-        <input type="file" accept="image/*" capture="environment" class="sp-file" data-id="${esc(w.id)}" aria-label="${esc(t("sp_photo") + ": " + nameOf(w))}"${busy ? " disabled" : ""}></label>${window.KDFind ? KDFind.btn(w) : ""}</div>
+        <input type="file" accept="image/*" capture="environment" class="sp-file" data-id="${esc(w.id)}" aria-label="${esc(t("sp_photo") + ": " + nameOf(w))}"${busy ? " disabled" : ""}></label>${window.KDFind ? KDFind.btn(w) : ""}${window.KDAssemble ? KDAssemble.btn(w) : ""}</div>
       <p class="err sp-err" role="alert">${esc(errs[w.id] ? t(errs[w.id]) : "")}</p>
     </article>`).join("");
   box.hidden = !(ask.length || tasks.length);
