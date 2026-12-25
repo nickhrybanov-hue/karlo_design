@@ -276,6 +276,14 @@ Owner, with photos of a wooden engine: «Мы делаем 10 моделей… 
 - **`V` in kd-work.js versions the background scripts: bump it whenever kd-asm / kd-plan* / kd-limits / kd-work-bg change**, else phones keep the old ones.
 - KDClick is off for it: its discs lie one on another, no tab may stick out. `STM.TEXTLEN` = length of the text of a builder.
 
+## Menu of the builders: groups, one strip, a joystick (owner, Dec 25 2026; `kd-picker.js` + `.css`, studio.html and lab.html)
+«Список может быть бесконечным. Сделать управление джойстиком и разбить на группы, подгруппы… чтобы интуитивно было понятно.»
+- **A new builder: write its kind into `GROUPS` in kd-picker.js** (group → subgroup), next to CAN (kd-kids.js), LIST (kd-admin-levels.js), PIC/LV (kd-student-make.js), and make its picture (`tests/kits/pictures.cjs`, READY in kd-chip-pics.js). A forgotten one stands in «Другое».
+- Never a wall of tiles again: one piece big in the middle, neighbours beside it, five groups with icons, subgroups under them. Joystick: ← → a piece (further = faster), ↑ ↓ a group, press = choose; a finger on the strip and taps do the same. Looking through changes nothing in the builder: only «Выбрать» does, then the page goes to the builder. «Все изделия» unfolds everything by groups with a search (names, groups, models, 4 languages).
+- The `.st-tab` elements stay the real tabs (other scripts press them); a person's tap on a neighbour is caught before all other listeners. The strip runs by its own animation: a browser breaks off smooth scrolling when a lazy picture arrives.
+- The children's window «Что ты хочешь сделать?» shows the same groups when there are more than 8 pieces.
+- Test: `node tests/kits/picker-ui.cjs <folder> [ru:390:lab …]` (frame = as in «Карло админ»); two pages at once at most, a loaded machine gives false faults.
+
 ## Camera helper of the guide: «Куда эта деталь?» (owner, Dec 23 2026)
 «Он не понимает, куда идёт эта деталька… наводит на детальку — и показывается, куда её вставить.» Button in the guide (`.kp-one` and above the step list) → full screen → camera → number of the part, its step with the part flying in, what it goes into.
 - **`kd-finder-core.js`** = the arithmetic (no DOM; Node, and a background thread named `kd-finder`): cut the part out of the table → compare with the kit's OWN drawings (plain and with the click cuts, both sides) by laying each drawing over the picture (turn, tilt, distance, lens). `sure` only within `SURE`. **Never set `SURE` by eye:** `node tests/kits/finder.cjs calibrate` prints the table; check it on another `seed=`. A sure but wrong answer must stay under 1 %.

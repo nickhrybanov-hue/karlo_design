@@ -5,11 +5,11 @@
 "use strict";
 const $$ = (s, r) => [...(r || document).querySelectorAll(s)];
 const FIELDS = ["type", "scene", "style", "shape"];
-const READY = ["lamp", "car", "moto", "bike", "dino", "plane", "tree", "house", "tank", "ship", "room", "park", "blaster", "track", "stadium", "loco", "cryptex"];   /* pictures made beforehand: tests/kits/pictures.cjs */
+const READY = ["lamp", "car", "moto", "bike", "dino", "plane", "tree", "house", "tank", "ship", "room", "park", "blaster", "track", "stadium", "loco", "cryptex", "stand", "shelf", "feeder", "tray", "figure", "keyholder", "frame", "puzzle", "gears", "orb"];   /* pictures made beforehand: tests/kits/pictures.cjs */
 let round = 0, tmr = 0;
 const defaults = k => (window.STM && STM.defaults) ? STM.defaults(k) : {};
 async function paint(){
-  $$(".st-tab[data-k]").forEach(b => { if(b.querySelector(".cp-img") || !READY.includes(b.dataset.k)) return; const im = new Image(); im.className = "cp-img"; im.alt = ""; im.width = 220; im.height = 165; im.decoding = "async"; im.src = `assets/img/kits/${b.dataset.k}-s.webp`; b.classList.add("cp-has"); b.prepend(im); });
+  $$(".st-tab[data-k]").forEach(b => { if(b.querySelector(".cp-img") || !READY.includes(b.dataset.k)) return; const im = new Image(); im.className = "cp-img"; im.alt = ""; im.width = 220; im.height = 165; im.decoding = "async"; im.loading = "lazy"; im.sizes = "250px"; im.srcset = `assets/img/kits/${b.dataset.k}-s.webp 220w, assets/img/kits/${b.dataset.k}.webp 900w`; im.src = `assets/img/kits/${b.dataset.k}-s.webp`; b.classList.add("cp-has"); b.prepend(im); });
   if(!window.KDR || !KDR.ok || !window.STUDIO || !window.STM) return;
   const my = ++round, kind = STUDIO.kind, P = STUDIO.params || {}, jobs = [];
   $$(".st-tab[data-k]").forEach(b => { if(!b.querySelector(".cp-img") && STM.KINDS[b.dataset.k]) jobs.push({el:b, kind:b.dataset.k, params:defaults(b.dataset.k), tab:true}); });

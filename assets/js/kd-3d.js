@@ -13,7 +13,7 @@ window.KD3D = {load};
 const T = {ru:"Открыть в 3D", uk:"Відкрити в 3D", fi:"Avaa 3D", en:"Open in 3D"}, b = document.createElement("button");
 b.type = "button"; b.className = "st-go3"; b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.500l8 4.500 8-4.500M12 12v9"/></svg><span></span>'; st.appendChild(b);
 const name = () => { b.lastChild.textContent = T[KD.lang] || T.en; }; name(); KD.onLang(name);
-const want = e => { if(!e.isTrusted) return;   /* only a person opens the 3D, not a script that presses a tab */ if(e.target.closest("#make,[data-sc-open]") && !e.target.closest(".st-tab-go")) load().catch(() => 0); };
+const want = e => { if(!e.isTrusted) return;   /* only a person opens the 3D, not a script that presses a tab; looking through the menu (kd-picker.js) does not either, its choice calls load() */ if(e.target.closest("#make,[data-sc-open]") && !e.target.closest(".st-tab-go,.pk")) load().catch(() => 0); };
 ["click", "input", "keydown"].forEach(k => document.addEventListener(k, want, true));
 if(/make=|kit=/.test(location.hash)) load().catch(() => 0);
 /* near the screen: the files into the cache, then the other builders' kits in the background */

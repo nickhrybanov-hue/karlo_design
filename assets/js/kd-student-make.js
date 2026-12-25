@@ -184,8 +184,10 @@ function texts(){
   $("#skmT", dlg).textContent = tx("t"); $("#skmLead", dlg).textContent = tx(noSearch() ? "tap" : "lead"); $("#skmOr", dlg).textContent = noSearch() ? "" : tx("or");
   $("#skmX", dlg).setAttribute("aria-label", tx("x")); dlg.classList.toggle("skm-kids", noSearch());
   $("#skmSt", dlg).innerHTML = steps(1);
-  $("#skmPicks", dlg).innerHTML = picks().map((k, i) => [k, i]).sort((a, b) => (LV[a[0]] || 2) - (LV[b[0]] || 2) || a[1] - b[1]).map(([k]) => { const v = LV[k] || 2;
-    return `<button type="button" class="skm-p" data-skm="${k}"><span class="skm-im">${PIC[k] ? `<img src="assets/img/${PIC[k]}" alt="" width="900" height="675" decoding="async"${k === "box" ? ' class="skm-nz"' : ""}>` : `<i aria-hidden="true">${KN[k]}</i>`}${window.KDLevel ? KDLevel.badge(k) : ""}</span><b>${esc(kname(k, L()))}</b><small class="skm-lv" data-v="${v}"><i aria-hidden="true"></i><i aria-hidden="true"></i><i aria-hidden="true"></i>${esc(tx("lv" + v))}</small></button>`; }).join("");
+  /* many pieces: under the names of their groups (kd-picker.js), easy ones first in each */
+  const all = picks(), gr = window.KDPick && all.length > 8 ? k => KDPick.place(k).gi : () => 0; let gn = -1;
+  $("#skmPicks", dlg).innerHTML = all.map((k, i) => [k, i]).sort((a, b) => gr(a[0]) - gr(b[0]) || (LV[a[0]] || 2) - (LV[b[0]] || 2) || a[1] - b[1]).map(([k]) => { const v = LV[k] || 2, hd = window.KDPick && all.length > 8 && gr(k) !== gn ? `<p class="skm-gr">${esc(KDPick.name(k))}</p>` : ""; gn = gr(k);
+    return hd + `<button type="button" class="skm-p" data-skm="${k}"><span class="skm-im">${PIC[k] ? `<img src="assets/img/${PIC[k]}" alt="" width="900" height="675" decoding="async"${k === "box" ? ' class="skm-nz"' : ""}>` : `<i aria-hidden="true">${KN[k]}</i>`}${window.KDLevel ? KDLevel.badge(k) : ""}</span><b>${esc(kname(k, L()))}</b><small class="skm-lv" data-v="${v}"><i aria-hidden="true"></i><i aria-hidden="true"></i><i aria-hidden="true"></i>${esc(tx("lv" + v))}</small></button>`; }).join("");
 }
 /* the way in three steps: choose → make it yours → save (in the window step 1, above the builder step 2) */
 const steps = n => ["s1", "s2", "s3"].map((k, i) => `<li${i + 1 === n ? ' class="on" aria-current="step"' : i + 1 < n ? ' class="ok"' : ""}><i aria-hidden="true">${i + 1 < n ? "✓" : i + 1}</i><span>${esc(tx(k))}</span></li>`).join("");
