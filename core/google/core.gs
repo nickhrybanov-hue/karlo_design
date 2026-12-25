@@ -134,13 +134,14 @@ var WORK_FIELDS = ["name", "kind", "design", "specs", "sheets", "status", "creat
 var WORK_DEF = {name:"", kind:"", design:{}, specs:[], sheets:0, status:"parent", created:0, notified:0, paid:0, cost:null, done:0, thumb:"", photo:"", payRef:"", payDemo:false, hidden:false};
 function cmp_(v){ return JSON.stringify(v === undefined ? null : v); }
 /* ---------- the master's workshop orders (the same rules as app.mjs cleanOrder) ---------- */
-var ORDER_FIELDS = ["ply", "sheet", "note", "names", "steps", "state"], ORDER_STATE = ["new", "ready", "sent"];
+var ORDER_FIELDS = ["ply", "kerf", "sheet", "note", "names", "steps", "state"], ORDER_STATE = ["new", "ready", "sent"];
 function orderKey_(k){ k = String(k || ""); return k === "_all" || /^[\w-]{1,40}\/[\w-]{1,80}$/.test(k) ? k : ""; }
 function orderOut_(o){ var r = {}, k; if(!o) return r; for(k in o.f) r[k] = o.f[k]; r.at = o.at; return r; }
 function cleanOrder_(b){
   var f = {}, k, v;
   if(!b || typeof b !== "object" || (b instanceof Array) || JSON.stringify(b).length > 40960) return {error:"order-size"};
   if("ply" in b){ v = b.ply; if(v == null || v === "") f.ply = null; else { var n = Math.round(+v * 100) / 100; if(!(n >= 1 && n <= 8)) return {error:"order-ply"}; f.ply = n; } }
+  if("kerf" in b){ v = b.kerf; if(v == null || v === "") f.kerf = null; else { var kn = Math.round(+v * 100) / 100; if(!(kn >= 0.05 && kn <= 0.4)) return {error:"order-kerf"}; f.kerf = kn; } }
   if("sheet" in b){ var z = b.sheet; if(z == null || z === "") f.sheet = null; else { if(!Array.isArray(z) || z.length !== 2 || !(+z[0] >= 100 && +z[0] <= 3000 && +z[1] >= 100 && +z[1] <= 3000)) return {error:"order-sheet"}; f.sheet = [Math.round(+z[0]), Math.round(+z[1])]; } }
   if("note" in b) f.note = str_(b.note, 2000);
   if("names" in b){

@@ -156,6 +156,7 @@ try{
   const k1 = A.me.uid + "/mk1abc";
   const o1 = await api(1, "/api/admin/order", {body:{k:k1, f:{ply:3.2, note:"шлифовать", names:{"0":"Дно"}, steps:[{i:2, tx:"Сначала колёса"}, {i:0}, {i:1}]}}}, M.token);
   ok(o1.j.order.ply === 3.2 && o1.j.order.steps.length === 3 && o1.j.order.names["0"] === "Дно", "and for one work: thickness, note, names, steps");
+  ok((await api(1, "/api/admin/order", {body:{k:"_all", f:{kerf:.18}}}, M.token)).j.order.kerf === .18 && (await api(1, "/api/admin/order", {body:{k:"_all", f:{kerf:2}}}, M.token)).status === 400, "the width of the laser cut for all works, checked");
   ok((await api(1, "/api/admin/order", {body:{k:k1, f:{ply:20}}}, M.token)).status === 400, "a wrong thickness is refused");
   ok((await api(1, "/api/admin/order", {body:{k:k1, f:{sheet:[400, 600]}}}, M.token)).j.order.sheet.join() === "400,600", "the size of the sheet for one work");
   ok((await api(1, "/api/admin/order", {body:{k:k1, f:{sheet:[40, 600]}}}, M.token)).status === 400 && (await api(1, "/api/admin/order", {body:{k:k1, f:{sheet:"400x600"}}}, M.token)).status === 400, "a wrong sheet is refused");

@@ -5,8 +5,26 @@
    KDSheet.dxf(model) → string (all sheets in a row); KDSheet.dxf(model, i) → only sheet i, at 0,0 (one file per sheet for the laser).
    The sheet may be another one (owner, Dec 23: «не всегда 300 на 300 идёт… чтобы автоматически раскрой менялся под габариты листа»): [w, h] in mm as
    layout(model, size), count(model, size), dxf(model, i, size), svg(model, {sheet:size}); size(text) reads «400x600», «400 600», «400»; txt(size) → «400×600». */
+/* The width of the cut (owner, Dec 25: «где толщина, добавь возможность менять погрешность»): every kit is drawn for a beam that takes BEAM = 0.15 mm. A laser that takes
+   more or less gets the same finished parts: KDSheet.kerf(0.2) → in the files every outline is moved out and every hole in by (kerf − BEAM) / 2.
+   So slots, tabs, gears, toothpick holes and clicks all follow at once. kerf() reads it; previews and 3D do not change. grow(pts, d) moves one closed outline. */
 (() => {
 "use strict";
+const BEAM = .15, KMIN = .05, KMAX = .4; let beam = BEAM;
+const okKerf = v => v >= KMIN && v <= KMAX, kerf = v => { if(v !== undefined) beam = okKerf(+v) ? Math.round(v * 100) / 100 : BEAM; return beam; };
+/* d > 0 = out of the shape. An edge shorter than the shift may turn round: it is left out and its neighbours meet */
+function grow(pts, d){
+  let P = pts.filter((p, i) => { const q = pts[(i + 1) % pts.length]; return Math.hypot(p[0] - q[0], p[1] - q[1]) > 1e-4; }); if(!d || P.length < 3) return pts;
+  /* a spike (out and back along one line, left by a boolean cut) has no width: without its tip */
+  for(let i = 0; i < P.length && P.length > 3; i++){ const n = P.length, a = P[(i + n - 1) % n], p = P[i], b = P[(i + 1) % n], u = [p[0] - a[0], p[1] - a[1]], v = [b[0] - p[0], b[1] - p[1]], l = Math.hypot(...u) * Math.hypot(...v); if(l < 1e-9 || (u[0] * v[0] + u[1] * v[1]) / l < -.9995){ P.splice(i, 1); i = Math.max(-1, i - 3); } }
+  const s = P.reduce((v, p, i) => { const q = P[(i + 1) % P.length]; return v + p[0] * q[1] - q[0] * p[1]; }, 0) > 0 ? 1 : -1;
+  let E = P.map((p, i) => { const q = P[(i + 1) % P.length], l = Math.hypot(q[0] - p[0], q[1] - p[1]), u = [(q[0] - p[0]) / l, (q[1] - p[1]) / l], n = [s * u[1] * d, -s * u[0] * d]; return {a:[p[0] + n[0], p[1] + n[1]], b:[q[0] + n[0], q[1] + n[1]], u}; });
+  const meet = (A, B) => { const k = A.u[0] * B.u[1] - A.u[1] * B.u[0]; if(Math.abs(k) < 1e-3) return [[(A.b[0] + B.a[0]) / 2, (A.b[1] + B.a[1]) / 2]];
+    const m = ((B.a[0] - A.a[0]) * B.u[1] - (B.a[1] - A.a[1]) * B.u[0]) / k, X = [A.a[0] + A.u[0] * m, A.a[1] + A.u[1] * m], c = [(A.b[0] + B.a[0]) / 2, (A.b[1] + B.a[1]) / 2], r = Math.hypot(X[0] - c[0], X[1] - c[1]), lim = 4 * Math.abs(d); return r > lim && k * s * d > 0 ? [A, B].map((e, i) => [e[i ? "a" : "b"][0] + (i ? -1 : 1) * e.u[0] * lim, e[i ? "a" : "b"][1] + (i ? -1 : 1) * e.u[1] * lim]) : [X]; };   /* a very sharp corner gets a short flat tip: two points, one on each edge */
+  for(let k = 0; k < 40; k++){ const n = E.length, V = E.map((e, i) => meet(E[(i + n - 1) % n], e)), bad = E.map((e, i) => { const q = V[(i + 1) % n][0], o = V[i][V[i].length - 1]; return (q[0] - o[0]) * e.u[0] + (q[1] - o[1]) * e.u[1]; }), w = bad.reduce((m, v, i) => v < bad[m] ? i : m, 0); if(bad[w] >= -1e-6 || n < 4) return V.flat(); E.splice(w, 1); }
+  return E.flatMap((e, i) => meet(E[(i + E.length - 1) % E.length], e));
+}
+const cutOf = p => { const d = (beam - BEAM) / 2; return Math.abs(d) < 1e-9 ? p : Object.assign({}, p, {outer:grow(p.outer, d), holes:(p.holes || []).map(h => grow(h, -d))}); };
 const DEF = [300, 300], GAP = 3;
 const size = v => { const n = Array.isArray(v) ? v.map(Number) : (String(v == null ? "" : v).replace(/,/g, ".").match(/\d+(\.\d+)?/g) || []).map(Number); if(n.length === 1) n.push(n[0]); return n.length === 2 && n.every(x => x >= 100 && x <= 3000) ? n.map(Math.round) : null; };
 const of = v => size(v) || DEF, txt = v => of(v).join("×");
@@ -98,7 +116,7 @@ function svgFile(m, look){
     return `<g><rect x="${ox}" width="${SHEET_W}" height="${SHEET_H}" ${pv ? `fill="#f6efe2" stroke="#b49a76" stroke-width="1"` : `fill="none" stroke="#999" stroke-width=".2" stroke-dasharray="2 2"`}/>` + s.place.map(q => {
       const tr = sheetTf(q, ox);
       let g = pv ? `<path d="${path(tr(q.p.outer))}${(q.p.holes || []).map(h => path(tr(h))).join("")}" fill="#e7cfa1" fill-rule="evenodd" stroke="#6b3f17" stroke-width=".6"/>`
-        : `<path d="${path(tr(q.p.outer))}${(q.p.holes || []).map(h => path(tr(h))).join("")}" fill="none" stroke="#ff0000" stroke-width=".1"/>`;
+        : `<path d="${path(tr(cutOf(q.p).outer))}${(cutOf(q.p).holes || []).map(h => path(tr(h))).join("")}" fill="none" stroke="#ff0000" stroke-width=".1"/>`;
       if(q.p.engrave){ const [[x, y]] = tr([[q.p.engrave.x, q.p.engrave.y]]);
         g += `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" font-family="Arial" font-size="${q.p.engrave.size.toFixed(1)}" text-anchor="middle" dominant-baseline="middle" fill="#000"${q.rot ? ` transform="rotate(-90 ${x.toFixed(1)} ${y.toFixed(1)})"` : ""}>${esc(q.p.engrave.text)}</text>`; }
       g += marksSvg(q.p.marks || [], tr, q.rot);
@@ -110,7 +128,7 @@ function svgFile(m, look){
     }).join("") + `</g>`;
   }), body = bodies.join("");
   if(pv) return bodies.map(b => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 ${SHEET_W + 4} ${SHEET_H + 4}" role="img">${b}</svg>`);
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<!-- Karlo_design Workshop · ${esc(look.kind || "")} · red = cut, black = engrave, blue = part names (do not cut). Plywood ${look.ply || 3} mm, sheet ${SHEET_W}x${SHEET_H} mm; slots = plywood thickness.${look.note ? " Note: " + esc(look.note).replace(/--/g, "—") : ""} -->\n<svg xmlns="http://www.w3.org/2000/svg" width="${W}mm" height="${SHEET_H}mm" viewBox="0 0 ${W} ${SHEET_H}">${body}</svg>`;
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<!-- Karlo_design Workshop · ${esc(look.kind || "")} · red = cut, black = engrave, blue = part names (do not cut). Plywood ${look.ply || 3} mm, sheet ${SHEET_W}x${SHEET_H} mm; slots = plywood thickness, beam ${beam} mm.${look.note ? " Note: " + esc(look.note).replace(/--/g, "—") : ""} -->\n<svg xmlns="http://www.w3.org/2000/svg" width="${W}mm" height="${SHEET_H}mm" viewBox="0 0 ${W} ${SHEET_H}">${body}</svg>`;
 }
 /* the same layout as DXF for the laser: mm, layer CUT (red) — outlines and holes, layer ENGRAVE (blue) — the engraving */
 function dxfFile(m, only, sz){
@@ -131,7 +149,7 @@ function dxfFile(m, only, sz){
     sh.place.forEach(q => {
       /* the same place as in the SVG, with y up */
       const tf = sheetTf(q, ox), tr = pts => tf(pts).map(([x, y]) => [x, SHEET_H - y]), ang = q.rot ? "90" : "0";
-      poly(tr(q.p.outer), "CUT", true); (q.p.holes || []).forEach(h => poly(tr(h), "CUT", true));
+      const cp = cutOf(q.p); poly(tr(cp.outer), "CUT", true); (cp.holes || []).forEach(h => poly(tr(h), "CUT", true));
       (q.p.marks || []).forEach(k => {
         if(k.k === "line") poly(tr(k.pts), "ENGRAVE", false);
         else if(k.k === "poly") poly(tr(k.pts), "ENGRAVE", true);
@@ -146,5 +164,5 @@ function dxfFile(m, only, sz){
   out.push("0", "ENDSEC", "0", "EOF");
   return out.join("\n") + "\n";
 }
-window.KDSheet = {spot, tf:sheetTf, W:DEF[0], H:DEF[1], size, txt, layout, svg:svgFile, dxf:dxfFile, count:(m, sz) => layout(m, sz).sheets.length};
+window.KDSheet = {kerf, okKerf, BEAM, KMIN, KMAX, grow, spot, tf:sheetTf, W:DEF[0], H:DEF[1], size, txt, layout, svg:svgFile, dxf:dxfFile, count:(m, sz) => layout(m, sz).sheets.length};
 })();

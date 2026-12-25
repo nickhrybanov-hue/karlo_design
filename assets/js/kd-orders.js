@@ -19,8 +19,8 @@ const STATUS = {parent:"ждёт родителя", task:"задание", done:
 const STATE = {new:"новый", ready:"в работе", sent:"выполнен"};   /* the core knows these three words */
 /* the studio's building scripts, in the order lab.html loads them (bump with lab.html) */
 const LIBS = ["vendor/polygon-clipping.umd.min.js", "studio-models.js?v=gd1", "studio-kits.js?v=gd3", "studio-kits2.js?v=gd2", "studio-house.js?v=gd2",
-  "design-geo.js?v=dg4", "kd-shapes.js?v=sh2", "design-gen.js?v=gd2", "kd-gears.js?v=gr4b", "kd-more.js?v=mo2c", "kd-form.js?v=fo3b", "kd-ship-fig.js?v=sf2", "kd-ship.js?v=gd1", "kd-art.js?v=ar2", "kd-room-fig.js?v=rf2", "kd-room.js?v=ro3", "kd-park-art.js?v=pk1", "kd-park.js?v=gd1", "kd-blaster.js?v=bg4", "kd-blaster-rich.js?v=bgr5", "kd-blaster-rich2.js?v=bgr4", "kd-track.js?v=tn3", "kd-tank.js?v=tn3", "kd-stadium-art.js?v=sd1", "kd-stadium.js?v=sd1",
-  "kd-asm.js?v=gd1", "kd-plan-wheels.js?v=gd3", "kd-plan-kits.js?v=tn1", "kd-plan.js?v=tn1", "kd-sheet.js?v=sd1", "kd-fit.js?v=sd1", "kd-tight.js?v=sd1", "kd-click.js?v=cl2", "box-model.js?v=ft4"];
+  "design-geo.js?v=dg4", "kd-shapes.js?v=sh2", "design-gen.js?v=gd2", "kd-gears.js?v=gr4b", "kd-more.js?v=mo2c", "kd-form.js?v=fo3b", "kd-ship-fig.js?v=sf2", "kd-ship.js?v=gd1", "kd-art.js?v=ar2", "kd-room-fig.js?v=rf2", "kd-room.js?v=ro3", "kd-park-art.js?v=pk1", "kd-park.js?v=gd1", "kd-blaster.js?v=bg4", "kd-blaster-rich.js?v=bgr5", "kd-blaster-rich2.js?v=bgr4", "kd-track.js?v=tn3", "kd-tank.js?v=tn3", "kd-stadium-art.js?v=sd1", "kd-stadium.js?v=sd2",
+  "kd-asm.js?v=gd1", "kd-plan-wheels.js?v=gd3", "kd-plan-kits.js?v=tn1", "kd-plan.js?v=tn1", "kd-sheet.js?v=sd2", "kd-fit.js?v=sd1", "kd-tight.js?v=sd1", "kd-click.js?v=cl2", "box-model.js?v=ft4"];
 let data = null, filt = "new", libs = null, busy = false, cur = null, off = new Set(), last = null, work = "";   /* off = unticked orders, last = {keys, n} just downloaded */
 
 /* ---------- helpers ---------- */
@@ -31,6 +31,8 @@ const keyOf = w => w.uid + "/" + w.id;
 const fmt = v => String(+(+v).toFixed(2));
 const plyOf = w => { const o = w.order || {}; return o.ply != null ? +o.ply : (data.all.ply != null ? +data.all.ply : DEF_PLY); };
 const own = w => w.order && w.order.ply != null;
+/* what the laser beam takes (owner, Dec 25: «где толщина, добавь возможность менять погрешность»): one for the laser, for all orders in every tray; goes into every file (KDSheet.kerf) */
+const DEF_KERF = .15, kerfOf = () => { const k = data && data.all && data.all.kerf; return k != null && KDCut.okKerf(+k) ? +k : DEF_KERF; }, setKerf = () => { if(window.KDSheet) KDSheet.kerf(kerfOf()); return kerfOf(); }, kTxt = () => fmt(kerfOf()).replace(".", ",");
 /* the sheet of plywood (owner, Dec 23: «там, где я ввожу толщину, хочу менять и размер листа… чтобы автоматически раскрой менялся»): one for all new orders, or one of its own on the card */
 const sheetOf = w => (w.order || {}).sheet || (stOf(w) === "new" && data.all.sheet) || DEF_SHEET, ownS = w => !!(w.order && w.order.sheet), shTxt = w => zt(sheetOf(w)) + " мм";
 const tooBig = (w, z) => { const m = modelOf(w); return !!m && KDSheet.layout(m, z || sheetOf(w)).big; };
@@ -93,7 +95,7 @@ async function limitsOf(w, tick){
 const near3 = v => v >= 2.8 && v <= 3.3;   /* every kit is checked there by the nightly robot */
 async function unfit(w, v, tick){ if(near3(v)) return null; const l = await limitsOf(w, tick); return v < l.min || v > l.max ? Object.assign({name:wname(w), who:w.who || ""}, l) : null; }
 let making = "", made = new Map();      /* the card being rebuilt, the results shown on the cards */
-const press = v => `прорезь ${fmt(v - .2).replace(".", ",")} мм: лазер снимет ещё около 0,15, шип войдёт туго`;
+const press = v => `прорезь в файле ${fmt(v - .05 - kerfOf()).replace(".", ",")} мм, лазер снимет ещё ${kTxt()}, шип войдёт туго`;
 function result(w){
   const m = modelOf(w), v = plyOf(w), l = lims.get(JSON.stringify([w.design.kind, w.design.params || w.design.s || w.design.state]));
   return `Макет построен под ${fmt(v).replace(".", ",")} мм. ` + (m && m.fit && m.fit.n ? (m.fit.loose.length ? `Тугих соединений ${m.fit.tight} из ${m.fit.n}.` : `Все соединения (${m.fit.n}) тугие, без клея: ${press(v)}.`) : (w.design || {}).go === "box" ? `Соединения тугие, без клея: ${press(v)}.` : "")
@@ -117,9 +119,10 @@ async function remake(k){
     if(o) made.set(k, true);
   }finally{ making = ""; draw(); }
 }
+const badKerf = i => { toast("Погрешность лазера — от 0,05 до 0,4 мм. Обычно 0,15.", true); if(i) i.focus(); };
 const badSize = i => { toast("Размер листа впишите двумя числами: ширина и высота, например 400×600.", true); if(i) i.focus(); };
-async function remakeAll(v, z){
-  if(making || busy || work) return; z = z || data.all.sheet || DEF_SHEET;
+async function remakeAll(v, z, k){
+  if(making || busy || work) return; if(k == null) k = kerfOf(); z = z || data.all.sheet || DEF_SHEET;
   { const no = data.works.filter(w => stOf(w) === "new" && !ownS(w) && tooBig(w, z)); if(no.length){ toast(`Не поместится на лист ${zt(z)} мм: ${no.slice(0, 3).map(wname).join(", ")}${no.length > 3 ? " и ещё " + (no.length - 3) : ""}. Возьмите лист побольше или впишите размер в карточке.`, true); return; } }
   making = "_all";
   const b = $("#moAll .btn"), say = t => { if(b && b.isConnected) $("span", b).textContent = t; }; if(b) b.disabled = true;
@@ -127,9 +130,9 @@ async function remakeAll(v, z){
   try{
     const bad = [], keys = []; for(let i = 0; i < L.length; i++){ say(`Проверяю ${i + 1} из ${L.length}…`); await new Promise(r => setTimeout(r, 0)); const u = await unfit(L[i], v); if(u){ bad.push(u); keys.push(L[i]); } }
     if(!L.length && !KDCut.okPly(v)) bad.push({name:"", min:2, max:6, low:"end", high:"end"});
-    if(bad.length){ const r = await KDCut.warn({ru:true, v, list:bad, all:true, old, part:bad.length < L.length}); if(typeof r === "number"){ making = ""; const i = $("#moAll [name=ply]"); if(i) i.value = fmt(r); return remakeAll(r, z); }
+    if(bad.length){ const r = await KDCut.warn({ru:true, v, list:bad, all:true, old, part:bad.length < L.length}); if(typeof r === "number"){ making = ""; const i = $("#moAll [name=ply]"); if(i) i.value = fmt(r); return remakeAll(r, z, k); }
       if(r !== "part") return; for(const w of keys) w.order = await KDC.student.order(keyOf(w), {ply:old}); }
-    say("Перестраиваю…"); const o = await save("_all", {ply:+v.toFixed(2), sheet:z}, `Все макеты перестроены: ${fmt(v).replace(".", ",")} мм, лист ${zt(z)}`); if(o) L.forEach(w => made.set(keyOf(w), true));
+    say("Перестраиваю…"); const o = await save("_all", {ply:+v.toFixed(2), sheet:z, kerf:k}, `Все макеты перестроены: ${fmt(v).replace(".", ",")} мм, погрешность ${fmt(k).replace(".", ",")}, лист ${zt(z)}`); if(o && k !== kerfOf()) toast("Погрешность не сохранилась: сервер ещё старый. Попробуйте через несколько минут.", true); if(o) L.forEach(w => made.set(keyOf(w), true));
   }catch(e){ toast("Не сохранилось. Проверьте связь и попробуйте ещё раз.", true); }
   finally{ making = ""; draw(); }
 }
@@ -139,7 +142,7 @@ const CLICK = [["off", "Выключен"], ["soft", "1 — мягкий"], ["mi
 const clickBox = g => `<div class="mo-set mo-click"><h3>Щелчок при сборке · все конструкции</h3>
     <div class="mo-crow"><button type="button" class="btn" data-clicktry><span>Скачать пробу · DXF</span></button>
     <label class="mo-st"><span>Сила щелчка</span><select data-click>${CLICK.map(([v, t]) => `<option value="${v}"${window.KDClick && KDClick.mode() === v ? " selected" : ""}>${t}</option>`).join("")}</select></label></div>
-    <p class="mo-hint">Проба — пластинка 90 × 62 мм с пазами и три кусочка стены: 1, 2, 3. Она под ${fmt(g).replace(".", ",")} мм. Вырежьте, вставьте каждый кусочек в паз с его номером и выберите здесь тот, что щёлкает лучше. Щелчок уже включён во всех макетах из «Заказов». Он ставится там, где для пружинки хватает дерева; остальные шипы держатся тугой посадкой. Коробочки и детали крест-накрест собираются как раньше.</p></div>`;
+    <p class="mo-hint">Проба — пластинка 90 × 62 мм с пазами и три кусочка стены: 1, 2, 3. Она под фанеру ${fmt(g).replace(".", ",")} мм и погрешность ${kTxt()}. Вырежьте, вставьте каждый кусочек в паз с его номером и выберите здесь тот, что щёлкает лучше. Щелчок уже включён во всех макетах из «Заказов». Он ставится там, где для пружинки хватает дерева; остальные шипы держатся тугой посадкой. Коробочки и детали крест-накрест собираются как раньше.</p></div>`;
 
 /* ---------- the list ---------- */
 const stOf = w => { const s = (w.order || {}).state || "new"; return s === "sent" || (w.status === "done" && s === "new") ? "sent" : s; };
@@ -157,12 +160,14 @@ function draw(){
   box.innerHTML = `
     <div class="mo-top">
       <form class="mo-set" id="moAll" novalidate>
-        <h3>1. Фанера: толщина и размер листа</h3>
+        <h3>1. Фанера и лазер</h3>
         <label class="mo-ply"><span>Толщина для всех, мм</span><input type="text" name="ply" inputmode="decimal" autocomplete="off" value="${fmt(g)}"></label>
+        <label class="mo-ply"><span>Погрешность лазера, мм</span><input type="text" name="kerf" inputmode="decimal" autocomplete="off" value="${kTxt()}"></label>
         <label class="mo-ply"><span>Размер листа, мм</span><input type="text" name="sheet" autocomplete="off" value="${zt(data.all.sheet)}"></label>
         <div class="mo-sizes">${[[300, 300], [300, 400], [400, 600], [600, 600]].map(z => `<button type="button" class="btn" data-size="${zt(z)}"><span>${zt(z)}</span></button>`).join("")}</div>
         <button type="submit" class="btn pri"><span>Перестроить все макеты</span></button>
         <p class="mo-hint">Измерьте лист штангенциркулем в 3–4 местах и впишите среднее. Можно с запятой: 3,1. Прорези, шипы и петли пересчитаются. Другой лист для одного изделия — впишите толщину или размер в его карточке. Размер листа: сначала ширина, потом высота, например 400×600. Детали разложатся под него заново.</p>
+        <p class="mo-hint"><b>Погрешность лазера</b> — сколько дерева съедает луч, обычно 0,15. Вырежьте пробу (кнопка «Скачать пробу» ниже). Шип не лезет — уменьшите на 0,03. Болтается — увеличьте на 0,03. Она одна для всех заказов, коробочек и пробы.</p>
         ${newOwn ? `<p class="mo-hint">Со своей толщиной или листом: ${newOwn}. <button type="button" class="lnk mo-unown">Убрать, пусть будет как у всех</button></p>` : ""}
       </form>
       <div class="mo-need" aria-live="polite">
@@ -321,7 +326,7 @@ async function keep(){
   if(o && c === cur){ c.dirty = false; c.w.order = o; drawDlg(); draw(); }
 }
 function download(kind){
-  const c = cur; if(!c) return;
+  const c = cur; if(!c) return; setKerf();
   const txt = kind === "dxf" ? KDSheet.dxf(c.m, undefined, sheetOf(c.w)) : KDSheet.svg(c.m, {sheet:sheetOf(c.w), no:c.pl.no, names:c.names, kind:(c.w.design || {}).kind, ply:fmt(plyOf(c.w)), note:c.note});
   const a = document.createElement("a"), nm = (wname(c.w) + "-" + (c.w.who || "") + "-" + fmt(plyOf(c.w)) + "mm").replace(/[^\p{L}\p{N}.-]+/gu, "_");
   a.href = URL.createObjectURL(new Blob([txt], {type:kind === "dxf" ? "application/dxf" : "image/svg+xml"})); a.download = nm + "." + kind;
@@ -331,7 +336,7 @@ function download(kind){
 /* ---------- the trays: one ZIP of the ticked orders, then on to «в работе» / «выполненные» ---------- */
 async function zipAll(){
   if(work) return; const L = picked(); if(!L.length) return;
-  const files = [], rows = [], bad = [], C = KDCut.clean, day0 = new Date().toLocaleDateString("sv-SE");
+  setKerf(); const files = [], rows = [], bad = [], C = KDCut.clean, day0 = new Date().toLocaleDateString("sv-SE");
   for(let i = 0; i < L.length; i++){
     const w = L[i], ply = plyOf(w), nm = C(wname(w)), who = C(w.who || "Ученик"), dir = `Фанера ${fmt(ply).replace(".", ",")} мм, лист ${sheetOf(w).join("x")}/${who}/`, note = (w.order || {}).note; let n = 0, size = sizeOf(w);
     work = `Готовлю макеты: ${i + 1} из ${L.length} — ${nm}…`; const h = $("#moBody .mo-act .mo-hint"), z = $("#moBody .mo-zip"); if(h) h.textContent = work; if(z) z.disabled = true; await new Promise(r => setTimeout(r, 20));
@@ -339,7 +344,7 @@ async function zipAll(){
       if(await unfit(w, ply)) throw 0;
       const m = modelOf(w);
       if(m){ const z = sheetOf(w); if(KDSheet.layout(m, z).big) throw 0; n = KDSheet.count(m, z); for(let k = 0; k < n; k++) files.push({name:dir + nm + (n > 1 ? ` — лист ${k + 1} из ${n}` : "") + ".dxf", text:KDSheet.dxf(m, k, z)}); }
-      else if((w.design || {}).go === "box"){ const r = await KDCut.box(w.design, ply, sheetOf(w)); if(r.big) throw 0; n = r.sheets; size = r.size.replace(/x/g, " × ") + " мм"; files.push({name:dir + nm + ".dxf", text:r.dxf}); }
+      else if((w.design || {}).go === "box"){ const r = await KDCut.box(w.design, ply, sheetOf(w), kerfOf()); if(r.big) throw 0; n = r.sheets; size = r.size.replace(/x/g, " × ") + " мм"; files.push({name:dir + nm + ".dxf", text:r.dxf}); }
       else throw 0;
       rows.push(`${who} — ${nm}\r\n   фанера ${fmt(ply).replace(".", ",")} мм · листов ${shTxt(w)}: ${n}${size ? " · размер " + size : ""}${note ? "\r\n   заметка: " + String(note).replace(/\s*\n\s*/g, " / ") : ""}`);
     }catch(e){ bad.push(`${who} — ${nm}`); }
@@ -367,7 +372,8 @@ async function unown(){
 /* ---------- events ---------- */
 document.addEventListener("click", e => {
   if(e.target.closest("[data-clicktry]")){ const i = $("#moAll [name=ply]"), v = i ? KDCut.num(i.value) : DEF_PLY; if(!KDCut.okPly(v)){ KDCut.warn({ru:true, v}); return; }
-    need().then(() => KDCut.save(KDSheet.dxf(KDClick.sample(v)), `proba-shchelchok-${fmt(v)}mm.dxf`)).catch(() => toast("Не получилось построить пробу. Обновите страницу.", true)); return; }
+    { const ik = $("#moAll [name=kerf]"), kv = ik ? KDCut.num(ik.value) : kerfOf(); if(!KDCut.okKerf(kv)){ badKerf(ik); return; }
+    need().then(() => { KDSheet.kerf(kv); try{ KDCut.save(KDSheet.dxf(KDClick.sample(v)), `proba-shchelchok-${fmt(v)}mm-pogr-${fmt(kv)}.dxf`); }finally{ setKerf(); } }).catch(() => toast("Не получилось построить пробу. Обновите страницу.", true)); return; } }
   const t = e.target;
   if(t.closest(".mo-reload")){ load(); return; }
   const f = t.closest(".mo-f"); if(f){ filt = f.dataset.f; last = null; draw(); return; }
@@ -416,7 +422,8 @@ document.addEventListener("submit", e => {
   const v = KDCut.num(e.target.elements.ply.value);
   if(!(v > 0)){ KDCut.warn({ru:true, v:NaN}).then(() => e.target.elements.ply.focus()); return; }
   const z = KDSheet.size(e.target.elements.sheet.value); if(!z){ badSize(e.target.elements.sheet); return; }
-  remakeAll(v, z);
+  const ik = e.target.elements.kerf, kv = ik.value.trim() ? KDCut.num(ik.value) : DEF_KERF; if(!KDCut.okKerf(kv)){ badKerf(ik); return; }
+  remakeAll(v, z, kv);
 });
 
 /* shown on the «Заказы мастерской» tab (kd-master-tabs.js) to the master only */
