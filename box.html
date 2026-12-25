@@ -114,7 +114,7 @@ html.embed body>*:not(main):not(dialog):not(script){display:none!important}html.
       <div class="bx-plan" id="bxPlan" hidden></div>
       <div class="bx-plan bx-inside" id="bxIn" hidden></div>
       <div class="bx-views" role="group">
-        <button type="button" data-view="3d" aria-pressed="true" data-i18n="v_3d">3D</button><button type="button" data-view="in" aria-pressed="false" data-i18n="v_in" data-for="lid">Inside</button><button type="button" data-view="plan" aria-pressed="false" data-i18n="v_plan">Cutting plan</button>
+        <button type="button" data-view="3d" aria-pressed="true" data-i18n="v_3d">3D</button><button type="button" data-view="in" aria-pressed="false" data-i18n="v_in" data-for="lid combo">Inside</button><button type="button" data-view="plan" aria-pressed="false" data-i18n="v_plan">Cutting plan</button>
       </div>
       <span class="kc-size"><span data-i18n="size">Size</span> <b id="bxSize"></b></span>
       <button type="button" class="bx-edopen" id="bxEdit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span data-i18n="ed_open">Editor</span></button>
@@ -131,7 +131,7 @@ html.embed body>*:not(main):not(dialog):not(script){display:none!important}html.
         <legend data-i18n="b_type">Type</legend>
         <div class="kc-opts kc-2" id="bxTypes"></div>
       </fieldset>
-      <fieldset class="kc-f" data-for="lid">
+      <fieldset class="kc-f" data-for="lid combo">
         <legend data-i18n="b_top">Opening</legend>
         <div class="kc-opts kc-2" id="bxTops"></div>
         <p class="note tip" data-i18n="top_note"></p>
@@ -155,13 +155,19 @@ html.embed body>*:not(main):not(dialog):not(script){display:none!important}html.
         <p class="note tip" data-i18n="s_note"></p>
         <p class="note"><span class="bx-in"><span id="bxInnerL" data-i18n="inner">Inside</span>: <b id="bxInner"></b></span> <span class="bx-minh" id="bxMinH"></span></p>
       </fieldset>
+      <fieldset class="kc-f form" data-for="combo" hidden>
+        <legend data-i18n="b_up">Upper compartment, mm</legend>
+        <div class="bx-fh bx-up"><label for="bxUpN" data-i18n="s_h">Height</label><input type="number" id="bxUpN" step="1" inputmode="numeric"><small>mm</small>
+          <input type="range" class="bx-range" id="bxUp" step="1" data-i18n-attr="aria-label:b_up" aria-label="Height"></div>
+        <p class="note tip" data-i18n="up_note"></p>
+      </fieldset>
         <div class="bx-step"><button type="button" class="bx-prev" data-go="-1"><span data-i18n="tb_prev"></span></button><span class="bx-dots"></span><button type="button" class="bx-next" data-go="1"><span data-i18n="tb_next"></span></button></div>
       </section>
       <section class="bx-pane" data-pane="mat" role="tabpanel">
       <fieldset class="kc-f">
         <legend data-i18n="b_ply" hidden>Plywood</legend>
         <div class="kc-opts kc-2" id="bxPly" hidden></div>
-        <p class="note bx-hinge tip" data-i18n="hinge" data-for="lid"></p>
+        <p class="note bx-hinge tip" data-i18n="hinge" data-for="lid combo"></p>
       </fieldset>
       <fieldset class="kc-f">
         <legend data-i18n="b_wood">Wood</legend>
@@ -170,12 +176,12 @@ html.embed body>*:not(main):not(dialog):not(script){display:none!important}html.
         <div class="bx-step"><button type="button" class="bx-prev" data-go="-1"><span data-i18n="tb_prev"></span></button><span class="bx-dots"></span><button type="button" class="bx-next" data-go="1"><span data-i18n="tb_next"></span></button></div>
       </section>
       <section class="bx-pane" data-pane="in" role="tabpanel">
-      <fieldset class="kc-f" data-for="chest" hidden>
+      <fieldset class="kc-f" data-for="chest combo" hidden>
         <legend data-i18n="b_dr">Drawers</legend>
         <div class="kc-opts kc-2" id="bxDrs"></div>
         <p class="note bx-hinge tip" data-i18n="dr_note"></p>
       </fieldset>
-      <fieldset class="kc-f" data-for="lid" id="bxDivF">
+      <fieldset class="kc-f" data-for="lid combo" id="bxDivF">
         <legend data-i18n="b_div">Dividers</legend>
         <div class="bx-cnts">
           <div class="bx-cnt"><span><b data-i18n="dv_v">Vertical</b><small data-i18n="dv_vs"></small></span>
@@ -333,10 +339,10 @@ html.embed body>*:not(main):not(dialog):not(script){display:none!important}html.
 <script src="assets/js/menu-btn.js?v=mb2" defer></script>
 <script src="assets/js/joymenu.js?v=jm2" defer></script>
 <script src="assets/js/vendor/opentype.min.js" defer></script>
-<script src="assets/js/box-instr.js?v=ft3" defer></script>
-<script src="assets/js/box-model.js?v=ft4" defer></script>
+<script src="assets/js/box-instr.js?v=cb1" defer></script>
+<script src="assets/js/box-model.js?v=cb1" defer></script>
 <script src="assets/js/kd-stick.js?v=ks1" defer></script>
-<script src="assets/js/box.js?v=ft6" defer></script>
+<script src="assets/js/box.js?v=cb1" defer></script>
 <script defer src="assets/js/box-stick.js?v=ks1"></script>
 <script src="assets/js/kd-student-config.js?v=lv1" defer></script>
 <script src="assets/js/core-config.js?v=kc3" defer></script>
@@ -345,8 +351,8 @@ html.embed body>*:not(main):not(dialog):not(script){display:none!important}html.
 <script src="assets/js/kd-student-cloud.js?v=lv1" defer></script>
 <script src="assets/js/kd-levels.js?v=lv1" defer></script>
 <script src="assets/js/kd-launch.js?v=ln1" defer></script>
-<script src="assets/js/kd-student-make.js?v=lv2" defer></script>
-<script type="module" src="assets/js/box3d.js?v=ks1"></script>
+<script src="assets/js/kd-student-make.js?v=cb1" defer></script>
+<script type="module" src="assets/js/box3d.js?v=cb1"></script>
 <script type="module" src="assets/js/kd-account.js?v=cb1"></script>
 <script src="assets/js/kd-shop.js?v=st2" defer></script>
 <script src="assets/js/kd-tryon.js?v=tr2" defer></script>

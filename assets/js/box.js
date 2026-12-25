@@ -16,7 +16,7 @@ const $ = (s, r = document) => r.querySelector(s);
 /* ---------- texts ---------- */
 const T = {
 en:{b_top:"Opening",top_one:"One lid",top_tab:"Lid with a finger tab",top_two:"Two halves",top_open:"No lid",top_note:"Two halves open to the left and to the right like wings; they turn in round holes of the front and back walls.",tb_feet:"Feet",b_feet:"Feet",b_fh:"Height of the feet",ft_none:"No feet",ft_cone:"Cone",ft_step:"Steps",ft_hour:"Hourglass",ft_bell:"Bell",ft_ball:"Ball",ft_vase:"Vase",ft_turned:"Turned",ft_paw:"Paw",ft_bracket:"Straight plinth",ft_arch:"Arch",ft_wave:"Wave",ft_scallop:"Scallops",ft_ogee:"Ogee",ft_hearts:"Hearts",ft_note:"A foot is two plywood plates pushed into each other crosswise; a plinth is four plates joined at the corners. Their tabs press into slots in the bottom, no glue.",ft_small:"Feet need a box of at least 70 × 70 mm.",h_open:"A box without a lid has no handle.",cell:"Compartment",in_tip:"Tap a wall to take it out or put it back. Tap a compartment to set its exact size.",cut_n:"walls taken out",cell_w:"Width, mm",cell_d:"Depth, mm",cell_x:"Close",fc_lid:"Lid",fc_top:"Top",fc_front:"Front",fc_dr:"Top drawer",fc_back:"Back",fc_left:"Left",fc_right:"Right",fc_bottom:"Bottom",nv_rm:"Remove from here",nv_hint:"Tap any wall — you can choose several",nv_none:"Tap a wall of the box — the text appears on it",nv_t:"Text on",b_pos:"Where to engrave",pos_hint:"Tap the walls on the 3D model or here — the text can go on several. The dots choose its place on the highlighted wall.",ed_open:"Editor",ed_t:"Editor",ed_done:"Done",ed_hide:"Hide the panel",ed_show:"Show the panel",ed_rot:"Turn the phone sideways — the box on the left, the tools on the right",pos_lid:"Lid",pos_top:"Top",an_tl:"top left",an_tc:"top centre",an_tr:"top right",an_ml:"middle left",an_mc:"centre",an_mr:"middle right",an_bl:"bottom left",an_bc:"bottom centre",an_br:"bottom right",nv_close:"Close",tb_handle:"Handle",b_handle:"Handle",h_note:"The handle is a separate plywood piece: its two tabs press tightly into slots in the lid (or in the front of every drawer), no glue. Without a handle the drawers keep the round finger pull.",h_none:"No handle",h_arch:"Arch",h_bracket:"Bracket",h_gothic:"Gothic",h_wave:"Wave",h_deco:"Art deco",h_saddle:"Saddle",h_cloud:"Cloud",h_knob:"Half-moon",h_crown:"Crown",h_leaf:"Leaf",tb_shape:"Shape",tb_size:"Size",tb_mat:"Material",tb_in:"Inside",tb_pat:"Pattern",tb_text:"Text",tb_prev:"Back",tb_next:"Next",tb_tip:"More about it",as_t:"How should we send it?",as_kit:"I'll assemble it",as_kit_d:"A kit of laser-cut parts with a printed guide. Goes together without glue — the joints are tight.",as_ready:"Assembled",as_ready_d:"We assemble and check it, and send you the finished box.",as_view:"See the assembly guide",e_asm:"Please choose: a kit to assemble yourself or assembled.",as_kit_s:"kit of parts, client assembles (+ guide)",as_ready_s:"assembled",g_lid:"Tap the lid",g_dr:"Tap a drawer",g_rot:"Drag to turn",g_open:"Open",g_close:"Close",b_type:"Type",ty_lid:"Hinged lid",ty_chest:"With drawers",b_dr:"Drawers",dr2:"2 drawers",dr3:"3 drawers",dr_note:"The drawers pull out to the front and slide on thin 3 mm rails. Everything goes together with tight finger joints and slots — no glue or screws needed.",min_h:"For {n} drawers the height starts at {h} mm.",b_div:"Dividers",dv_v:"Vertical",dv_vs:"front to back",dv_h:"Horizontal",dv_hs:"left to right",dv_hint:"Drag the dividers with your finger in the «Inside» view, or type the size of each compartment.",cmp_w:"Compartments across, mm",cmp_d:"Compartments front to back, mm",v_in:"Inside",in_front:"front",dv_none:"Add dividers to plan the inside",pos_tb:"Top, bottom",pos_tc:"Top, centre",pos_dr:"Top drawer",b_pat_top:"Pattern on top",inner_dr:"Inside a drawer",chest:"Chest of drawers",ord_ch:"Chest",kick:"Karlo Production · Box builder",h1:"Create your own <em>box</em>",
- lead:"Choose a box with a hinged lid or a chest with drawers, set the size, dividers and a pattern, add your words. We cut and engrave it with a laser in Tampere and send it to you.",
+ lead:"Choose a box with a hinged lid or a chest with drawers — or both in one — set the size, dividers and a pattern, add your words. We cut and engrave it with a laser in Tampere and send it to you.",
  n_build:"Builder",n_order:"Order",
  b_form:"Shape",f_sq:"Square",f_rect:"Rectangular",
  b_size:"Size, mm (outside)",s_w:"Width",s_d:"Depth",s_h:"Height",s_note:"Width and depth 40–280 mm, height 25–150 mm. Up to 290 × 400 mm as a special order.",inner:"Inside",
@@ -41,7 +41,7 @@ en:{b_top:"Opening",top_one:"One lid",top_tab:"Lid with a finger tab",top_two:"T
  e_consent:"Please confirm consent to data processing.",e_net:"Could not send the order. Please try again or write to us on WhatsApp: +358 41 577 8406.",
  wa_send:"Send via WhatsApp",wa_msg:"Hello! I would like to order a box.",ord_l1:"Box",box:"Box",no_text:"no text"},
 fi:{b_top:"Avaaminen",top_one:"Yksi kansi",top_tab:"Kansi sormikielekkeellä",top_two:"Kaksi puolikasta",top_open:"Ilman kantta",top_note:"Puolikkaat avautuvat vasemmalle ja oikealle kuin siivet; ne kääntyvät etu- ja takaseinän pyöreissä rei’issä.",tb_feet:"Jalat",b_feet:"Jalat",b_fh:"Jalkojen korkeus",ft_none:"Ei jalkoja",ft_cone:"Kartio",ft_step:"Porras",ft_hour:"Tiimalasi",ft_bell:"Kello",ft_ball:"Pallo",ft_vase:"Maljakko",ft_turned:"Sorvattu",ft_paw:"Käpälä",ft_bracket:"Suora jalusta",ft_arch:"Kaari",ft_wave:"Aalto",ft_scallop:"Simpukka",ft_ogee:"Koukero",ft_hearts:"Sydämet",ft_note:"Jalka on kaksi vanerilevyä ristikkäin; jalusta on neljä kulmista liitettyä levyä. Tapit painetaan pohjan uriin, ilman liimaa.",ft_small:"Jalkoihin tarvitaan vähintään 70 × 70 mm:n rasia.",h_open:"Kannettomassa rasiassa ei ole kahvaa.",cell:"Lokero",in_tip:"Napauta seinää, niin se poistuu tai palaa. Napauta lokeroa ja anna sen tarkka koko.",cut_n:"seiniä poistettu",cell_w:"Leveys, mm",cell_d:"Syvyys, mm",cell_x:"Sulje",fc_lid:"Kansi",fc_top:"Kansilevy",fc_front:"Etuseinä",fc_dr:"Ylin laatikko",fc_back:"Takaseinä",fc_left:"Vasen",fc_right:"Oikea",fc_bottom:"Pohja",nv_rm:"Poista tästä",nv_hint:"Napauta mitä tahansa seinää — voit valita useita",nv_none:"Napauta rasian seinää — teksti ilmestyy siihen",nv_t:"Teksti",b_pos:"Kaiverruksen paikka",pos_hint:"Napauta seiniä 3D-mallissa tai tässä — tekstin voi laittaa useaan kohtaan. Pisteillä valitset paikan korostetulla seinällä.",ed_open:"Editori",ed_t:"Editori",ed_done:"Valmis",ed_hide:"Piilota paneeli",ed_show:"Näytä paneeli",ed_rot:"Käännä puhelin vaakaan — rasia vasemmalla, työkalut oikealla",pos_lid:"Kansi",pos_top:"Kansilevy",an_tl:"ylhäällä vasemmalla",an_tc:"ylhäällä keskellä",an_tr:"ylhäällä oikealla",an_ml:"keskellä vasemmalla",an_mc:"keskellä",an_mr:"keskellä oikealla",an_bl:"alhaalla vasemmalla",an_bc:"alhaalla keskellä",an_br:"alhaalla oikealla",nv_close:"Sulje",tb_handle:"Kahva",b_handle:"Kahva",h_note:"Kahva on erillinen vaneriosa: sen kaksi tappia painetaan tiukasti kannen (tai jokaisen laatikon etuseinän) uriin, ilman liimaa. Ilman kahvaa laatikoissa on pyöreä sormiote.",h_none:"Ei kahvaa",h_arch:"Kaari",h_bracket:"Sanka",h_gothic:"Goottilainen",h_wave:"Aalto",h_deco:"Art deco",h_saddle:"Satula",h_cloud:"Pilvi",h_knob:"Puolikuu",h_crown:"Kruunu",h_leaf:"Lehti",tb_shape:"Muoto",tb_size:"Koko",tb_mat:"Materiaali",tb_in:"Sisältä",tb_pat:"Kuvio",tb_text:"Teksti",tb_prev:"Takaisin",tb_next:"Seuraava",tb_tip:"Lisätietoa",as_t:"Miten lähetämme?",as_kit:"Kokoan itse",as_kit_d:"Sarja valmiiksi leikattuja osia ja painettu ohje. Kootaan ilman liimaa — liitokset ovat tiukat.",as_ready:"Koottuna",as_ready_d:"Kokoamme ja tarkistamme sen ja lähetämme valmiin rasian.",as_view:"Katso kokoamisohje",e_asm:"Valitse: kokoatko itse vai koottuna.",as_kit_s:"osasarja, asiakas kokoaa (+ ohje)",as_ready_s:"koottuna",g_lid:"Napauta kantta",g_dr:"Napauta laatikkoa",g_rot:"Pyöritä vetämällä",g_open:"Avaa",g_close:"Sulje",b_type:"Tyyppi",ty_lid:"Saranakansi",ty_chest:"Laatikoilla",b_dr:"Laatikot",dr2:"2 laatikkoa",dr3:"3 laatikkoa",dr_note:"Laatikot vedetään eteenpäin ja ne liukuvat ohuilla 3 mm kiskoilla. Kaikki kootaan tiukoilla sormiliitoksilla ja urilla — ei liimaa eikä ruuveja.",min_h:"{n} laatikolle korkeus on vähintään {h} mm.",b_div:"Väliseinät",dv_v:"Pystysuuntaiset",dv_vs:"edestä taakse",dv_h:"Vaakasuuntaiset",dv_hs:"vasemmalta oikealle",dv_hint:"Siirrä väliseiniä sormella «Sisältä»-näkymässä tai kirjoita lokeroiden koot.",cmp_w:"Lokerot leveyssuunnassa, mm",cmp_d:"Lokerot syvyyssuunnassa, mm",v_in:"Sisältä",in_front:"edessä",dv_none:"Lisää väliseiniä suunnitellaksesi sisätilan",pos_tb:"Kansi, alhaalla",pos_tc:"Kansi, keskellä",pos_dr:"Ylin laatikko",b_pat_top:"Kuvio päällä",inner_dr:"Laatikon sisämitat",chest:"Laatikosto",ord_ch:"Laatikosto",kick:"Karlo Production · Rasian suunnittelu",h1:"Suunnittele oma <em>rasia</em>",
- lead:"Valitse saranakantinen rasia tai laatikosto, aseta koko, väliseinät ja kuvio ja lisää omat sanasi. Leikkaamme ja kaiverramme sen laserilla Tampereella ja lähetämme sen sinulle.",
+ lead:"Valitse saranakantinen rasia, laatikosto tai molemmat yhdessä, aseta koko, väliseinät ja kuvio ja lisää omat sanasi. Leikkaamme ja kaiverramme sen laserilla Tampereella ja lähetämme sen sinulle.",
  n_build:"Suunnittelu",n_order:"Tilaus",
  b_form:"Muoto",f_sq:"Neliö",f_rect:"Suorakulmio",
  b_size:"Koko, mm (ulkomitat)",s_w:"Leveys",s_d:"Syvyys",s_h:"Korkeus",s_note:"Leveys ja syvyys 40–280 mm, korkeus 25–150 mm. Erikoistilauksena enintään 290 × 400 mm.",inner:"Sisämitat",
@@ -66,7 +66,7 @@ fi:{b_top:"Avaaminen",top_one:"Yksi kansi",top_tab:"Kansi sormikielekkeellä",to
  e_consent:"Vahvista suostumus tietojen käsittelyyn.",e_net:"Tilauksen lähetys epäonnistui. Yritä uudelleen tai kirjoita meille WhatsAppissa: +358 41 577 8406.",
  wa_send:"Lähetä WhatsAppissa",wa_msg:"Hei! Haluaisin tilata rasian.",ord_l1:"Rasia",box:"Rasia",no_text:"ei tekstiä"},
 ru:{b_top:"Как открывается",top_one:"Цельная крышка",top_tab:"Крышка с язычком",top_two:"Две половинки",top_open:"Без крышки",top_note:"Половинки открываются влево и вправо, как крылья: они поворачиваются в круглых отверстиях передней и задней стенок.",tb_feet:"Ножки",b_feet:"Ножки",b_fh:"Высота ножек",ft_none:"Без ножек",ft_cone:"Конус",ft_step:"Ступеньки",ft_hour:"Песочные часы",ft_bell:"Колокол",ft_ball:"Шар",ft_vase:"Ваза",ft_turned:"Точёная",ft_paw:"Лапа",ft_bracket:"Прямой цоколь",ft_arch:"Арка",ft_wave:"Волна",ft_scallop:"Фестоны",ft_ogee:"Фигурный",ft_hearts:"Сердечки",ft_note:"Ножка — две пластины из фанеры, вставленные друг в друга крестом; цоколь — четыре пластины, соединённые по углам. Шипы плотно входят в прорези дна, без клея.",ft_small:"Для ножек нужна коробочка не меньше 70 × 70 мм.",h_open:"У коробочки без крышки ручки нет.",cell:"Отсек",in_tip:"Коснитесь стенки — она уберётся или вернётся. Коснитесь отсека, чтобы задать его точный размер.",cut_n:"убрано стенок",cell_w:"Ширина, мм",cell_d:"Глубина, мм",cell_x:"Закрыть",fc_lid:"Крышка",fc_top:"Верх",fc_front:"Передняя",fc_dr:"Верхний ящик",fc_back:"Задняя",fc_left:"Левая",fc_right:"Правая",fc_bottom:"Дно",nv_rm:"Убрать отсюда",nv_hint:"Нажми на любую стенку — можно на несколько",nv_none:"Нажми на стенку коробочки — на ней появится надпись",nv_t:"Надпись",b_pos:"Где разместить",pos_hint:"Нажимай на стенки на 3D-модели или здесь — надпись можно поставить на несколько. Точки выбирают её место на подсвеченной стенке.",ed_open:"Редактор",ed_t:"Редактор",ed_done:"Готово",ed_hide:"Скрыть панель",ed_show:"Показать панель",ed_rot:"Поверни телефон горизонтально — слева изделие, справа инструменты",pos_lid:"Крышка",pos_top:"Верх",an_tl:"вверху слева",an_tc:"вверху по центру",an_tr:"вверху справа",an_ml:"посередине слева",an_mc:"по центру",an_mr:"посередине справа",an_bl:"внизу слева",an_bc:"внизу по центру",an_br:"внизу справа",nv_close:"Закрыть",tb_handle:"Ручка",b_handle:"Ручка",h_note:"Ручка — отдельная деталь из фанеры: два её шипа туго входят в прорези крышки (или передней стенки каждого ящика), без клея. Без ручки у ящиков остаётся полукруглая выемка для пальца.",h_none:"Без ручки",h_arch:"Арка",h_bracket:"Скоба",h_gothic:"Готика",h_wave:"Волна",h_deco:"Ар-деко",h_saddle:"Ладья",h_cloud:"Облачко",h_knob:"Полумесяц",h_crown:"Корона",h_leaf:"Лист",tb_shape:"Форма",tb_size:"Размер",tb_mat:"Материал",tb_in:"Внутри",tb_pat:"Узор",tb_text:"Надпись",tb_prev:"Назад",tb_next:"Далее",tb_tip:"Подробнее",as_t:"Как прислать?",as_kit:"Соберу сам",as_kit_d:"Набор готовых вырезанных деталей и печатная инструкция. Собирается без клея — детали садятся туго.",as_ready:"В сборе",as_ready_d:"Соберём и проверим сами, пришлём готовую коробочку.",as_view:"Посмотреть инструкцию по сборке",e_asm:"Выберите: соберёте сами или прислать в сборе.",as_kit_s:"набор деталей, соберёт сам (+ инструкция)",as_ready_s:"в сборе",g_lid:"Нажми на меня",g_dr:"Нажми на ящик",g_rot:"Крути пальцем",g_open:"Открыть",g_close:"Закрыть",b_type:"Тип",ty_lid:"С откидной крышкой",ty_chest:"С выдвижными ящиками",b_dr:"Ящики",dr2:"2 ящика",dr3:"3 ящика",dr_note:"Ящики выдвигаются вперёд и скользят по тонким направляющим 3 мм. Всё собирается на шипах и пазах с тугой посадкой — без клея и шурупов.",min_h:"Для {n} ящиков высота — от {h} мм.",b_div:"Перегородки",dv_v:"Вертикальные",dv_vs:"спереди назад",dv_h:"Горизонтальные",dv_hs:"слева направо",dv_hint:"Двигайте перегородки пальцем на схеме «Внутри» или впишите размер каждого отсека.",cmp_w:"Отсеки по ширине, мм",cmp_d:"Отсеки по глубине, мм",v_in:"Внутри",in_front:"перед",dv_none:"Добавьте перегородки, чтобы спланировать отсеки",pos_tb:"Верх, снизу",pos_tc:"Верх, по центру",pos_dr:"Верхний ящик",b_pat_top:"Узор сверху",inner_dr:"Ящик внутри",chest:"Шкатулка с ящиками",ord_ch:"Шкатулка",kick:"Karlo Production · Конструктор коробочек",h1:"Создай свою <em>коробочку</em>",
- lead:"Выберите коробочку с крышкой на петлях или шкатулку с ящиками, задайте размер, перегородки и узор, добавьте свои слова. Мы вырежем и выгравируем всё лазером в Тампере и отправим вам.",
+ lead:"Выберите коробочку с крышкой на петлях или шкатулку с ящиками, или всё вместе, задайте размер, перегородки и узор, добавьте свои слова. Мы вырежем и выгравируем всё лазером в Тампере и отправим вам.",
  n_build:"Конструктор",n_order:"Заказ",
  b_form:"Форма",f_sq:"Квадратная",f_rect:"Прямоугольная",
  b_size:"Размер, мм (снаружи)",s_w:"Ширина",s_d:"Глубина",s_h:"Высота",s_note:"Ширина и глубина 40–280 мм, высота 25–150 мм. До 290 × 400 мм — спецзаказ.",inner:"Внутри",
@@ -91,7 +91,7 @@ ru:{b_top:"Как открывается",top_one:"Цельная крышка",
  e_consent:"Подтвердите согласие на обработку данных.",e_net:"Не удалось отправить заказ. Попробуйте ещё раз или напишите нам в WhatsApp: +358 41 577 8406.",
  wa_send:"Отправить в WhatsApp",wa_msg:"Здравствуйте! Хочу заказать коробочку.",ord_l1:"Коробочка",box:"Коробочка",no_text:"без надписи"},
 uk:{b_top:"Як відкривається",top_one:"Суцільна кришка",top_tab:"Кришка з язичком",top_two:"Дві половинки",top_open:"Без кришки",top_note:"Половинки відкриваються ліворуч і праворуч, як крила: вони повертаються в круглих отворах передньої та задньої стінок.",tb_feet:"Ніжки",b_feet:"Ніжки",b_fh:"Висота ніжок",ft_none:"Без ніжок",ft_cone:"Конус",ft_step:"Сходинки",ft_hour:"Пісочний годинник",ft_bell:"Дзвін",ft_ball:"Куля",ft_vase:"Ваза",ft_turned:"Точена",ft_paw:"Лапа",ft_bracket:"Прямий цоколь",ft_arch:"Арка",ft_wave:"Хвиля",ft_scallop:"Фестони",ft_ogee:"Фігурний",ft_hearts:"Сердечка",ft_note:"Ніжка — дві пластини з фанери, вставлені одна в одну хрестом; цоколь — чотири пластини, з’єднані по кутах. Шипи щільно входять у прорізи дна, без клею.",ft_small:"Для ніжок потрібна коробочка не менша за 70 × 70 мм.",h_open:"У коробочки без кришки ручки немає.",cell:"Відсік",in_tip:"Торкніться стінки — вона зникне або повернеться. Торкніться відсіку, щоб задати його точний розмір.",cut_n:"прибрано стінок",cell_w:"Ширина, мм",cell_d:"Глибина, мм",cell_x:"Закрити",fc_lid:"Кришка",fc_top:"Верх",fc_front:"Передня",fc_dr:"Верхня шухляда",fc_back:"Задня",fc_left:"Ліва",fc_right:"Права",fc_bottom:"Дно",nv_rm:"Прибрати звідси",nv_hint:"Натисни на будь-яку стінку — можна на кілька",nv_none:"Натисни на стінку скриньки — на ній з'явиться напис",nv_t:"Напис",b_pos:"Де розмістити",pos_hint:"Натискай на стінки на 3D-моделі або тут — напис можна поставити на кілька. Точки обирають його місце на підсвіченій стінці.",ed_open:"Редактор",ed_t:"Редактор",ed_done:"Готово",ed_hide:"Сховати панель",ed_show:"Показати панель",ed_rot:"Поверни телефон горизонтально — ліворуч виріб, праворуч інструменти",pos_lid:"Кришка",pos_top:"Верх",an_tl:"угорі ліворуч",an_tc:"угорі по центру",an_tr:"угорі праворуч",an_ml:"посередині ліворуч",an_mc:"по центру",an_mr:"посередині праворуч",an_bl:"унизу ліворуч",an_bc:"унизу по центру",an_br:"унизу праворуч",nv_close:"Закрити",tb_handle:"Ручка",b_handle:"Ручка",h_note:"Ручка — окрема деталь із фанери: два її шипи туго входять у прорізи кришки (або передньої стінки кожної шухляди), без клею. Без ручки в шухляд лишається напівкругла виїмка для пальця.",h_none:"Без ручки",h_arch:"Арка",h_bracket:"Скоба",h_gothic:"Готика",h_wave:"Хвиля",h_deco:"Ар-деко",h_saddle:"Човник",h_cloud:"Хмаринка",h_knob:"Півмісяць",h_crown:"Корона",h_leaf:"Листок",tb_shape:"Форма",tb_size:"Розмір",tb_mat:"Матеріал",tb_in:"Усередині",tb_pat:"Візерунок",tb_text:"Напис",tb_prev:"Назад",tb_next:"Далі",tb_tip:"Докладніше",as_t:"Як надіслати?",as_kit:"Зберу сам",as_kit_d:"Набір готових вирізаних деталей і друкована інструкція. Складається без клею — деталі сідають туго.",as_ready:"У зборі",as_ready_d:"Складемо й перевіримо самі, надішлемо готову скриньку.",as_view:"Переглянути інструкцію зі складання",e_asm:"Оберіть: зберете самі чи надіслати в зборі.",as_kit_s:"набір деталей, складе сам (+ інструкція)",as_ready_s:"у зборі",g_lid:"Натисни на мене",g_dr:"Натисни на шухляду",g_rot:"Крути пальцем",g_open:"Відкрити",g_close:"Закрити",b_type:"Тип",ty_lid:"З відкидною кришкою",ty_chest:"З висувними шухлядами",b_dr:"Шухляди",dr2:"2 шухляди",dr3:"3 шухляди",dr_note:"Шухляди висуваються вперед і ковзають тонкими напрямними 3 мм. Усе збирається на шипах і пазах із тугою посадкою — без клею й шурупів.",min_h:"Для {n} шухляд висота — від {h} мм.",b_div:"Перегородки",dv_v:"Вертикальні",dv_vs:"спереду назад",dv_h:"Горизонтальні",dv_hs:"зліва направо",dv_hint:"Пересувайте перегородки пальцем на схемі «Усередині» або впишіть розмір кожного відсіку.",cmp_w:"Відсіки по ширині, мм",cmp_d:"Відсіки по глибині, мм",v_in:"Усередині",in_front:"перед",dv_none:"Додайте перегородки, щоб спланувати відсіки",pos_tb:"Верх, знизу",pos_tc:"Верх, по центру",pos_dr:"Верхня шухляда",b_pat_top:"Візерунок зверху",inner_dr:"Шухляда всередині",chest:"Скринька з шухлядами",ord_ch:"Скринька",kick:"Karlo Production · Конструктор скриньок",h1:"Створи свою <em>скриньку</em>",
- lead:"Оберіть скриньку з кришкою на петлях або з шухлядами, задайте розмір, перегородки й візерунок, додайте свої слова. Ми виріжемо й вигравіюємо все лазером у Тампере та надішлемо вам.",
+ lead:"Оберіть скриньку з кришкою на петлях або з шухлядами, або все разом, задайте розмір, перегородки й візерунок, додайте свої слова. Ми виріжемо й вигравіюємо все лазером у Тампере та надішлемо вам.",
  n_build:"Конструктор",n_order:"Замовлення",
  b_form:"Форма",f_sq:"Квадратна",f_rect:"Прямокутна",
  b_size:"Розмір, мм (зовні)",s_w:"Ширина",s_d:"Глибина",s_h:"Висота",s_note:"Ширина й глибина 40–280 мм, висота 25–150 мм. До 290 × 400 мм — спецзамовлення.",inner:"Усередині",
@@ -117,15 +117,22 @@ uk:{b_top:"Як відкривається",top_one:"Суцільна кришк
  wa_send:"Надіслати у WhatsApp",wa_msg:"Вітаю! Хочу замовити скриньку.",ord_l1:"Скринька",box:"Скринька",no_text:"без напису"}
 };
 
+/* the combo: a hinged lid with a compartment on top, one or two drawers below (owner, Dec 25) */
+Object.assign(T.en, {"ty_combo": "Lid + drawers", "combo": "Combo box", "ord_cb": "Combo box", "dr1": "1 drawer", "fc_dr1": "Drawer", "b_up": "Upper compartment, mm", "up_note": "The height of the compartment under the lid. The rest of the box goes to the drawers.", "inner_up": "Under the lid", "min_hc": "With {n} drawer(s) below the height starts at {h} mm.", "g_all": "Open all"});
+Object.assign(T.fi, {"ty_combo": "Kansi + laatikot", "combo": "Yhdistelmälipas", "ord_cb": "Lipas", "dr1": "1 laatikko", "fc_dr1": "Laatikko", "b_up": "Ylälokero, mm", "up_note": "Kannen alla olevan lokeron korkeus. Loput rasian korkeudesta jää laatikoille.", "inner_up": "Kannen alla", "min_hc": "Kun alla on laatikoita ({n}), korkeus on vähintään {h} mm.", "g_all": "Avaa kaikki"});
+Object.assign(T.ru, {"ty_combo": "Комбо: крышка + ящики", "combo": "Комбо-шкатулка", "ord_cb": "Комбо", "dr1": "1 ящик", "fc_dr1": "Ящик", "b_up": "Верхний отсек, мм", "up_note": "Высота отсека под крышкой. Остальная высота коробочки достаётся ящикам.", "inner_up": "Под крышкой", "min_hc": "Ящиков снизу: {n} — высота от {h} мм.", "g_all": "Открыть всё"});
+Object.assign(T.uk, {"ty_combo": "Комбо: кришка + шухляди", "combo": "Комбо-скринька", "ord_cb": "Комбо", "dr1": "1 шухляда", "fc_dr1": "Шухляда", "b_up": "Верхній відсік, мм", "up_note": "Висота відсіку під кришкою. Решта висоти скриньки дістається шухлядам.", "inner_up": "Під кришкою", "min_hc": "Шухляд знизу: {n} — висота від {h} мм.", "g_all": "Відкрити все"});
 Object.assign(T.en, {from_s:"Chosen in the search:", from_back:"other versions"});
 Object.assign(T.fi, {from_s:"Valittu haussa:", from_back:"muut versiot"});
 Object.assign(T.ru, {from_s:"Выбрано в поиске:", from_back:"другие варианты"});
 Object.assign(T.uk, {from_s:"Обрано в пошуку:", from_back:"інші варіанти"});
 
 /* ---------- the box geometry lives in box-model.js (KDBox), bound here to this builder's state S ---------- */
-const S = {type:"lid", form:"sq", W:120, D:120, H:70, t:3, wood:"birch", pat:"flower", text:"Karlo", faces:["lid"], act:"lid", anc:{}, font:"serif", drawers:2, dv:[], dh:[], handle:"none", top:"one", feet:"none", fh:20, cut:[]};
-const {TAU, f2, clamp, polyD, rot, unit, circ, ell, rectP, arcP, band, heart, leaf, notchRect, CORNER, FULL, TONGUE, PATTERNS, lidArt, HANDLES, FEET, FEET_MIN, footH, footIcon, se, HSHAPE, handlePart, handleIcon, KERF, MINC, params, fingers, plain, panel, strip, tabsFor, divPos, maxDiv, evenFr, buildParts, lidArea, DR, chestMinH, cparams, chestParts, clean, pathBox, layoutText, rectBox, EMPTY, ANCHORS, placeText, topText, FACES, ancOf, flipPt, mirrorPt, mirR, model, bottomFree} = KDBox.make(S);
+const S = {type:"lid", form:"sq", W:120, D:120, H:70, t:3, wood:"birch", pat:"flower", text:"Karlo", faces:["lid"], act:"lid", anc:{}, font:"serif", drawers:2, dv:[], dh:[], handle:"none", top:"one", feet:"none", fh:20, cut:[], up:0};
+const {TAU, f2, clamp, polyD, rot, unit, circ, ell, rectP, arcP, band, heart, leaf, notchRect, CORNER, FULL, TONGUE, PATTERNS, lidArt, HANDLES, FEET, FEET_MIN, footH, footIcon, se, HSHAPE, handlePart, handleIcon, KERF, MINC, params, fingers, plain, panel, strip, tabsFor, divPos, maxDiv, evenFr, buildParts, lidArea, DR, chestMinH, UPMIN, minH, geom, cparams, chestParts, facesOf, clean, pathBox, layoutText, rectBox, EMPTY, ANCHORS, placeText, topText, FACES, ancOf, flipPt, mirrorPt, mirR, model, bottomFree} = KDBox.make(S);
 const {FONTS, WOODS, loadFont, loadImg} = KDBox;
+const hasLid = () => S.type !== "chest", hasDr = () => S.type !== "lid", tName = () => ({chest:"chest", combo:"combo"})[S.type] || "box";
+const isFor = el => el.dataset.for.split(" ").includes(S.type);      /* data-for="lid combo": the types a block belongs to */
 
 /* ---------- a design chosen in the search of «My workshop» (studio.html): #s=<base64url JSON {s:state, hide:[…], q, name}> ----------
    The state is checked and clamped by KDBox.state; the product is fixed, so only its own controls stay:
@@ -146,7 +153,7 @@ if(LINK){
   if(hide.includes("div")) $("#bxDivF").dataset.for = "none";
   const hold = document.createElement("div"); hold.hidden = true; document.body.appendChild(hold);
   document.querySelectorAll(".bx-pane").forEach(p => {
-    const live = Array.from(p.querySelectorAll("fieldset")).some(f => !f.hidden && (!f.dataset.for || f.dataset.for === S.type));
+    const live = Array.from(p.querySelectorAll("fieldset")).some(f => !f.hidden && (!f.dataset.for || isFor(f)));
     if(live) return;
     const tab = document.querySelector(`.bx-tabs [data-pane="${p.dataset.pane}"]`);
     p.classList.remove("bx-pane"); hold.append(p); if(tab){ tab.removeAttribute("role"); hold.append(tab); }
@@ -275,10 +282,10 @@ function partSVG(it, style){
 }
 function laserSVG(M){
   const L = layout(M), p = M.p, chest = p.type === "chest";
-  const what = chest ? `chest with ${p.n} drawers ${p.W}x${p.D}x${p.H} mm (outside)` : `box ${p.W}x${p.D}x${p.H} mm (outside)`;
+  const combo = p.type === "combo", what = combo ? `combo box ${p.W}x${p.D}x${p.H} mm (outside): hinged lid over a compartment, ${p.n} drawer(s) below` : chest ? `chest with ${p.n} drawers ${p.W}x${p.D}x${p.H} mm (outside)` : `box ${p.W}x${p.D}x${p.H} mm (outside)`;
   const note = chest
     ? `Drawers slide on ${p.hr} mm rails (strips on edge, tabs in the floor slots). Shelves go through slots in the sides. ${L.items.length} parts.`
-    : `Hinge: ${p.wp} x ${p.t} mm tongues on the back corners of the lid turn in ${f2(p.rh * 2)} mm holes. Dividers: ${p.xs.length} along the depth, ${p.ys.length} across, halved into each other, tabs in the bottom.`;
+    : (combo ? `Drawers slide on ${p.hr} mm rails. The floor of the compartment sits in slots of the sides; the upper front wall stands on its front edge. ` : "") + `Hinge: ${p.wp} x ${p.t} mm tongues on the back corners of the lid turn in ${f2(p.rh * 2)} mm holes. Dividers: ${p.xs.length} along the depth, ${p.ys.length} across, halved into each other, tabs in ${combo ? "that floor" : "the bottom"}.`;
   return `<?xml version="1.0" encoding="UTF-8"?>\n` +
 `<svg xmlns="http://www.w3.org/2000/svg" width="${L.w}mm" height="${L.h}mm" viewBox="0 0 ${L.w} ${L.h}">\n` +
 `<!-- Karlo_design ${what}, plywood ${p.t} mm, wood ${S.wood}, pattern ${S.pat}, text "${(M.text.text || "").replace(/--/g, "- -")}" on ${M.part || "-"}, font ${FONTS[S.font].name}.\n` +
@@ -340,7 +347,7 @@ function render(cv, M, img){
   const fl = [proj(0, 0, 0), proj(W, 0, 0), proj(W, D, 0), proj(0, D, 0)].map(q => [ox + k * q[0], oy + k * q[1]]);
   ctx.shadowColor = "rgba(0,0,0,.75)"; ctx.shadowBlur = 28; ctx.shadowOffsetY = 10; ctx.fillStyle = "rgba(0,0,0,.6)";
   ctx.beginPath(); fl.forEach((q, i) => i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1])); ctx.closePath(); ctx.fill(); ctx.restore();
-  (p.type === "chest" ? renderChest : renderLid)(G, M);
+  (p.type === "chest" ? renderChest : renderLid)(G, M); if(p.type === "combo") renderLower(G, M);
 }
 const pathOf = (pt, extra) => { const P = new Path2D(polyD(pt.pts)); (pt.holes || []).concat(extra || []).forEach(h => P.addPath(new Path2D(polyD(h)))); return P; };
 
@@ -367,6 +374,13 @@ function renderLid(G, M){
     edge(hx - p.wp / 2, hy - t / 2, p.wp, t, true); }
 }
 
+/* the drawers of a combo, closed (the flat picture is only seen until the 3D view has loaded) */
+function renderLower(G, M){
+  const {face, wood, edge, burn, outline, dark, ctx} = G, {p, parts, eng} = M, {t, W, H, zd, floors, Wd, Hd, dc} = p;
+  face([0, 0, H], AX, [0, 1]); dark(t, H - zd, W - 2 * t, zd - t); edge(0, H - zd, t, zd); edge(W - t, H - zd, t, zd); edge(0, H - t, W, t);
+  floors.slice(1).forEach(z => edge(t, H - z, W - 2 * t, t));
+  parts.drawers.forEach((d, i) => { ctx.save(); ctx.translate(t + dc, H - d.z - Hd); const P = new Path2D(polyD(d.front.pts)); wood(P, "rgba(0,0,0,.06)"); if(i === parts.drawers.length - 1 && eng.drawer.text) burn(eng.drawer.text); outline(P, 1); ctx.restore(); });
+}
 function renderChest(G, M){
   const {ctx, face, wood, edge, burn, outline, dark} = G, {p, parts, eng} = M, {t, W, D, H, floors, Wd, Dd, Hd, xr, c, hr} = p;
   /* top */
@@ -410,8 +424,8 @@ function renderChest(G, M){
 /* ---------- inside view: drag the dividers ---------- */
 const inBox = $("#bxIn"); let cell = null;
 function renderInside(){
-  if(S.type !== "lid") return;
-  const p = params(); buildParts(p);
+  if(!hasLid()) return;
+  const {p} = geom();
   const {t, W, D} = p, Wi = W - 2 * t, Di = D - 2 * t, fs = clamp(Math.max(W, D) * (stage.clientHeight < 340 ? .066 : .035), 3, 18), hw = Math.max(t * 3, Math.max(W, D) * .045);
   const mL = 4, mT = 4, mR = fs * 4.6, mB = fs * 3.4, Y = y => D - y;      /* front at the bottom */
   let s = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${-mL} ${-mT} ${W + mL + mR} ${D + mT + mB}" role="img" style="font-size:${fs}px">` +
@@ -446,7 +460,7 @@ $("#bxCell").addEventListener("change", e => { const k = e.target.dataset.cz, v 
 $("#bxCell").addEventListener("click", e => { if(e.target.closest("[data-cx]")){ cell = null; renderInside(); } });
 /* a tap without a move: on a wall — take this piece out / put it back, on a compartment — its size */
 function tapInside(q){
-  const p = params(); buildParts(p); const t = S.t, x = q.x - t, y = S.D - q.y - t, hw = Math.max(t * 1.5, Math.max(S.W, S.D) * .0225);
+  const {p} = geom(), t = S.t, x = q.x - t, y = S.D - q.y - t, hw = Math.max(t * 1.5, Math.max(S.W, S.D) * .0225);
   const near = (a, v) => a.reduce((b, c, i) => Math.abs(c - v) < hw && (b < 0 || Math.abs(c - v) < Math.abs(a[b] - v)) ? i : b, -1), sec = (a, v) => a.filter(c => c < v).length;
   if(x < 0 || y < 0 || x > S.W - 2 * t || y > S.D - 2 * t) return;
   const i = near(p.xs, x), j = near(p.ys, y); let k = "";
@@ -520,10 +534,10 @@ function icon(key){
   return `<svg viewBox="0 0 60 60" aria-hidden="true"><rect x="1.5" y="1.5" width="57" height="57" rx="2"/>` +
          (art.polys.length ? `<path fill-rule="evenodd" d="${art.polys.map(polyD).join("")}"/>` : "") + `</svg>`;
 }
-const FACE_KEY = (k, type = S.type) => type === "chest" && (k === "lid" || k === "front") ? {lid:"fc_top", front:"fc_dr"}[k] : "fc_" + k;
+const FACE_KEY = (k, type = S.type) => type === "chest" && (k === "lid" || k === "front") ? {lid:"fc_top", front:"fc_dr"}[k] : k === "drawer" ? (S.drawers > 1 ? "fc_dr" : "fc_dr1") : "fc_" + k;
 function buildOptions(){
   const radio = (name, v, cur) => `<input type="radio" name="${name}" value="${v}"${v === cur ? " checked" : ""}>`;
-  $("#bxTypes").innerHTML = [["lid", "M6 18H42V42H6Z M6 18L10 6H46L42 18 M42 42L46 30V6"], ["chest", "M6 6H42V42H6Z M6 18H42 M6 30H42 M20 12H28 M20 24H28 M20 36H28"]].map(([k, d]) =>
+  $("#bxTypes").innerHTML = [["lid", "M6 18H42V42H6Z M6 18L10 6H46L42 18 M42 42L46 30V6"], ["chest", "M6 6H42V42H6Z M6 18H42 M6 30H42 M20 12H28 M20 24H28 M20 36H28"], ["combo", "M6 16H42V44H6Z M6 16L10 4H46L42 16 M6 25H42 M6 34.500H42 M20 30H28 M20 39H28"]].map(([k, d]) =>
     `<label class="kc-opt">${radio("type", k, S.type)}<span class="box"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="${d}"/></svg><span data-i18n="ty_${k}"></span></span></label>`).join("");
   $("#bxTops").innerHTML = [["one", "M6 18H42V42H6Z M6 18L12 5H48L42 18"], ["tab", "M6 20H42V42H6Z M6 20L12 7H48L42 20 M18 20v3q0 3 3 3h6q3 0 3-3v-3"], ["two", "M8 20H40V42H8Z M8 20L-1 8 M40 20L49 8 M8 20L17 12 M40 20L31 12 M-1 8L8 1L17 12 M49 8L40 1L31 12"], ["open", "M6 18H42V42H6Z M6 18L12 8H48L42 18 M42 42L48 32V8"]].map(([k, d]) =>
     `<label class="kc-opt">${radio("top", k, S.top)}<span class="box"><svg viewBox="-2 0 52 48" aria-hidden="true"><path d="${d}"/></svg><span data-i18n="top_${k}"></span></span></label>`).join("");
@@ -531,8 +545,8 @@ function buildOptions(){
     `<label class="kc-opt bx-hdl bx-ft">${radio("feet", k, S.feet)}<span class="box">${footIcon(k)}<span data-i18n="ft_${k}"></span></span></label>`).join("");
   $("#bxForms").innerHTML = [["sq", "M8 8H40V40H8Z"], ["rect", "M2 13H46V35H2Z"]].map(([k, d]) =>
     `<label class="kc-opt">${radio("form", k, S.form)}<span class="box"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="${d}"/></svg><span data-i18n="f_${k}"></span></span></label>`).join("");
-  $("#bxDrs").innerHTML = [2, 3].map(v =>
-    `<label class="kc-opt bx-pos">${radio("drawers", String(v), String(S.drawers))}<span class="box"><span data-i18n="dr${v}"></span></span></label>`).join("");
+  $("#bxDrs").innerHTML = [1, 2, 3].map(v =>
+    `<label class="kc-opt bx-pos" data-for="${["combo", "chest combo", "chest"][v - 1]}">${radio("drawers", String(v), String(S.drawers))}<span class="box"><span data-i18n="dr${v}"></span></span></label>`).join("");
   $("#bxPly").innerHTML = [3].map(v =>
     `<label class="kc-opt bx-ply">${radio("t", String(v), String(S.t))}<span class="box"><i style="height:${v * 3}px"></i><span data-i18n="ply${v}"></span></span></label>`).join("");
   $("#bxWoods").innerHTML = Object.keys(WOODS).map(k =>
@@ -546,14 +560,25 @@ function buildOptions(){
 }
 /* show what belongs to the chosen type */
 function applyType(){
-  const chest = S.type === "chest";
+  const chest = S.type === "chest", combo = S.type === "combo";
+  S.drawers = combo ? Math.min(S.drawers, 2) : Math.max(S.drawers, 2);
+  if(!combo){ S.faces = S.faces.filter(f => f !== "drawer"); if(S.act === "drawer") S.act = S.faces[0] || null; }
   ["type", "drawers", "t", "form", "top", "feet", "handle"].forEach(n => document.querySelectorAll(`input[name=${n}]`).forEach(r => { r.checked = r.value === String(S[n]); }));
-  document.querySelectorAll("[data-for]").forEach(el => { el.hidden = el.dataset.for !== S.type; });
+  const drF = $("#bxDrs").closest("fieldset"); if(combo) $("#bxTypes").closest("fieldset").after(drF); else if(drF.nextElementSibling !== $("#bxDivF")) $("#bxDivF").before(drF);   /* one or two drawers: right under the type of a combo */
+  document.querySelectorAll("[data-for]").forEach(el => { el.hidden = !isFor(el); });
   if(typeof renderNav === "function") renderNav();
   $("#bxPatL").dataset.i18n = chest ? "b_pat_top" : "b_pat"; $("#bxPatL").textContent = KD.t($("#bxPatL").dataset.i18n);
   if(chest && view === "in") setView("3d");
-  if(chest) S.H = Math.max(S.H, chestMinH(S.drawers, S.t));
+  if(hasDr()) S.H = Math.max(S.H, minH());
+  upUI();
   syncInputs(); feetUI();
+}
+/* a combo just chosen gets a height that leaves real room in the compartment and in every drawer; the slider still goes down to the minimum */
+const roomy = () => { S.H = Math.max(S.H, S.drawers > 1 ? 115 : 90); };
+/* the height of the compartment under the lid of a combo */
+function upUI(){
+  if(S.type !== "combo") return;
+  const p = geom().p, r = $("#bxUp"), n = $("#bxUpN"); r.min = n.min = UPMIN; r.max = n.max = Math.max(UPMIN, Math.floor(p.upMax)); r.value = p.up; if(document.activeElement !== n) n.value = f2(p.up); paint(r);
 }
 /* what the feet and the opening allow: a small box has no feet, a box without a lid has no handle */
 function feetUI(){
@@ -576,7 +601,7 @@ function fitCanvas(){
   const w = Math.round(r.width * dpr), h = Math.round(r.height * dpr);
   if(w && h && (cv.width !== w || cv.height !== h)){ cv.width = w; cv.height = h; }
 }
-const fmt = v => String(f2(+v.toFixed(1))).replace(".", KD.lang === "en" ? "." : ",");
+const fmt = v => !isFinite(v) ? "" : String(f2(+v.toFixed(1))).replace(".", KD.lang === "en" ? "." : ",");
 
 async function update(){
   let font = null;
@@ -588,13 +613,15 @@ async function update(){
   if(view === "3d"){ if(window.BX3D) BX3D.show(M, img, S.wood); else { fitCanvas(); render(cv, M, img); } } else if(view === "plan") plan.innerHTML = planSVG(M); else renderInside();
   const p = M.p;
   const MM = /^(ru|uk)$/.test(KD.lang) ? "мм" : "mm";
-  sizeEl.textContent = `${S.W} × ${S.D} × ${p.HT} ${MM}`; feetUI();
-  $("#bxInner").textContent = p.type === "chest" ? `${fmt(p.Wd - 2 * p.t)} × ${fmt(p.Dd - 2 * p.t)} × ${fmt(p.Hd - p.t)} ${MM}`
+  sizeEl.textContent = `${S.W} × ${S.D} × ${p.HT} ${MM}`; feetUI(); upUI();
+  const combo = p.type === "combo", up3 = `${fmt(p.W - 2 * p.t)} × ${fmt(p.D - 2 * p.t)} × ${fmt(p.up || 0)} ${MM}`, dr3 = `${fmt(p.Wd - 2 * p.t)} × ${fmt(p.Dd - 2 * p.t)} × ${fmt(p.Hd - p.t)} ${MM}`;
+  if(combo) $("#bxInner").textContent = `${up3} · ${KD.t("inner_dr").toLowerCase()}: ${dr3}`;
+  else $("#bxInner").textContent = p.type === "chest" ? `${fmt(p.Wd - 2 * p.t)} × ${fmt(p.Dd - 2 * p.t)} × ${fmt(p.Hd - p.t)} ${MM}`
                                                  : `${fmt(p.W - 2 * p.t)} × ${fmt(p.D - 2 * p.t)} × ${fmt(p.Hf - p.t)} ${MM}`;
-  $("#bxInnerL").dataset.i18n = p.type === "chest" ? "inner_dr" : "inner"; $("#bxInnerL").textContent = KD.t($("#bxInnerL").dataset.i18n);
+  $("#bxInnerL").dataset.i18n = combo ? "inner_up" : p.type === "chest" ? "inner_dr" : "inner"; $("#bxInnerL").textContent = KD.t($("#bxInnerL").dataset.i18n);
   price(M);
   const mh = $("#bxMinH");
-  mh.textContent = p.type === "chest" ? KD.t("min_h").replace("{n}", p.n).replace("{h}", chestMinH(p.n, p.t)) : "";
+  mh.textContent = p.type === "chest" ? KD.t("min_h").replace("{n}", p.n).replace("{h}", chestMinH(p.n, p.t)) : combo ? KD.t("min_hc").replace("{n}", p.n).replace("{h}", minH()) : "";
   const info = $("#bxTextInfo");
   if(M.text.d){
     info.innerHTML = `${KD.esc(KD.t("letters"))}: <b>${fmt(M.text.h)} ${/^(ru|uk)$/.test(KD.lang) ? "мм" : "mm"}</b>` + (M.text.h < 2.8 ? `<em>${KD.esc(KD.t("small"))}</em>` : "") +
@@ -614,19 +641,20 @@ function price(M){
   document.querySelectorAll(".bx-prnote").forEach(el => { el.dataset.i18n = spec ? "pr_spec" : "pr_note"; el.textContent = KD.t(el.dataset.i18n); });
 }
 
-const cuts = () => S.type !== "lid" ? 0 : S.cut.filter(k => { const [a, j] = k.slice(1).split(":").map(Number), v = k[0] === "v"; return a < S[v ? "dv" : "dh"].length && j <= S[v ? "dh" : "dv"].length; }).length;
+const cuts = () => !hasLid() ? 0 : S.cut.filter(k => { const [a, j] = k.slice(1).split(":").map(Number), v = k[0] === "v"; return a < S[v ? "dv" : "dh"].length && j <= S[v ? "dh" : "dv"].length; }).length;
 function comps(key){
   const t = S.t, Li = (key === "dv" ? S.W : S.D) - 2 * t, pos = divPos(S[key], Li, t), e = [0].concat(pos, [Li]), n = pos.length;
   return e.slice(0, -1).map((a, i) => f2(e[i + 1] - a - (i ? t / 2 : 0) - (i < n ? t / 2 : 0)));
 }
 function describe(lang){
-  const t = k => (T[lang] || T.en)[k], chest = S.type === "chest", H = (chest ? Math.max(S.H, chestMinH(S.drawers, S.t)) : S.H) + footH();
+  const t = k => (T[lang] || T.en)[k], chest = S.type === "chest", H = (hasDr() ? Math.max(S.H, minH()) : S.H) + footH();
   const U = /^(ru|uk)$/.test(lang) ? "мм" : "mm";
-  let s = `${t(chest ? "chest" : "box")} ${S.W}×${S.D}×${H} ${U} · ${t("b_ply").toLowerCase()} ${S.t} ${U} · ${t("w_" + S.wood)} · ${t("p_" + S.pat)}`;
-  if(chest) s += ` · ${t("dr" + S.drawers)}`;
+  let s = `${t(tName())} ${S.W}×${S.D}×${H} ${U} · ${t("b_ply").toLowerCase()} ${S.t} ${U} · ${t("w_" + S.wood)} · ${t("p_" + S.pat)}`;
+  if(hasDr()) s += ` · ${t("dr" + S.drawers)}`;
+  if(S.type === "combo") s += ` · ${t("b_up").replace(/,.*/, "").toLowerCase()} ${f2(geom().p.up)} ${U}`;
   if(!chest) s += ` · ${t("top_" + S.top).toLowerCase()}`;
   if(footH()) s += ` · ${t("b_feet").toLowerCase()}: ${t("ft_" + S.feet)}, ${footH()} ${U}`;
-  if(S.handle !== "none" && (chest || S.top !== "open")) s += ` · ${t("b_handle").toLowerCase()}: ${t("h_" + S.handle)}`;
+  if(S.handle !== "none" && (hasDr() || S.top !== "open")) s += ` · ${t("b_handle").toLowerCase()}: ${t("h_" + S.handle)}`;
   if(!chest && (S.dv.length || S.dh.length)){
     const part = (key, lbl) => S[key].length ? `${t(lbl)}: ${S[key].length} (${comps(key).join(" / ")} mm)` : "";
     s += ` · ${t("b_div").toLowerCase()}: ` + [part("dv", "dv_v"), part("dh", "dv_h")].filter(Boolean).join(", ") + (cuts() ? `, ${t("cut_n")}: ${cuts()}` : "");
@@ -638,7 +666,7 @@ function describe(lang){
 }
 function summary(){
   const el = $("#bxSum"); if(!el) return;
-  el.innerHTML = `<b>${S.text.trim() ? "«" + KD.esc(S.text.trim()) + "»" : KD.esc(KD.t(S.type === "chest" ? "chest" : "box"))}</b><span>${KD.esc(describe(KD.lang))}</span>`;
+  el.innerHTML = `<b>${S.text.trim() ? "«" + KD.esc(S.text.trim()) + "»" : KD.esc(KD.t(tName()))}</b><span>${KD.esc(describe(KD.lang))}</span>`;
 }
 
 function pngData(){
@@ -699,16 +727,16 @@ function laserDXF(M){
 /* ---------- printed assembly guide for a kit: parts list, tips, steps with pictures of the client's own box ---------- */
 const partKey = name => {
   const m = /^(drawer\d+-)?(.+?)(-left|-right|\d+)?$/.exec(name), base = m[2];
-  if(m[1]) return {front:"dfront", back:"dback", bottom:"dbottom", side:"dside"}[base];
-  return {"divider-v":"dv", "divider-h":"dh", "foot-a":"fta", "foot-b":"ftb", "skirt-front":"skf", "skirt-side":"sks"}[base] || base;
+  if(m[1]) return {front:"dfront", back:"dback", bottom:"dbottom", side:"dside", handle:"hdd"}[base];
+  return {"divider-v":"dv", "divider-h":"dh", "foot-a":"fta", "foot-b":"ftb", "skirt-front":"skf", "skirt-side":"sks", "drawer-handle":"hdd"}[base] || base;
 };
 const parts0 = M => M.parts.feet || [];
 function instrHTML(M, lang){
-  const I = window.BX_INS[lang] || window.BX_INS.en, p = M.p, chest = p.type === "chest";
+  const I = window.BX_INS[lang] || window.BX_INS.en, p = M.p, chest = p.type === "chest", combo = p.type === "combo";
   /* the parts, grouped; numbers in the order they are listed */
   const groups = [];
   M.list.forEach(it => { const k = partKey(it.name), z = /^d[vh]$/.test(k) ? polyD(it.pt.pts) : ""; let g = groups.find(x => x.k === k && x.z === z); if(!g){ g = {k, z, it, n:0}; groups.push(g); } g.n++; });
-  const ORDER = chest ? ["top", "bottom", "back", "side", "shelf", "rail", "dfront", "dback", "dbottom", "dside", "handle", "fta", "ftb", "skf", "sks"] : ["bottom", "front", "back", "side", "lid", "handle", "dv", "dh", "fta", "ftb", "skf", "sks"];
+  const ORDER = combo ? ["bottom", "back", "side", "deck", "front", "lid", "handle", "dv", "dh", "shelf", "rail", "dfront", "dback", "dbottom", "dside", "hdd", "fta", "ftb", "skf", "sks"] : chest ? ["top", "bottom", "back", "side", "shelf", "rail", "dfront", "dback", "dbottom", "dside", "handle", "fta", "ftb", "skf", "sks"] : ["bottom", "front", "back", "side", "lid", "handle", "dv", "dh", "fta", "ftb", "skf", "sks"];
   groups.sort((a, b) => ORDER.indexOf(a.k) - ORDER.indexOf(b.k));
   const no = {}; groups.forEach((g, i) => { g.no = i + 1; (no[g.k] = no[g.k] || []).push(i + 1); });
   const esc = KD.esc, badge = k => (no[k] || []).map(n => `<b class="nb">${n}</b>`).join(" ");
@@ -716,10 +744,23 @@ function instrHTML(M, lang){
   const thumb = it => { const pt = it.pt, m = Math.max(pt.w, pt.h) * .04;
     return `<svg viewBox="${-m} ${-m} ${f2(pt.w + 2 * m)} ${f2(pt.h + 2 * m)}">` + partSVG(Object.assign({}, it, {x:0, y:0, rot:0}), {sw:f2(Math.max(pt.w, pt.h) / 160)}) + `</svg>`; };
   /* the steps and what each picture shows */
-  const hd = p.hdl ? ["handle"] : [], ft = p.fh ? ["feet"] : [], leg = parts0(M).some(f => f.name === "foot-a");
-  const all = (chest ? ["top", "bottom", "back", "sideL", "sideR", "shelf", "rail", "drawer"] : ["bottom", "front", "back", "sideL", "sideR", "dv", "dh", "lid"]).concat(hd, ft);
+  const hd = p.hdl ? ["handle"] : [], hd2 = combo && p.hdd ? ["handle2"] : [], ft = p.fh ? ["feet"] : [], leg = parts0(M).some(f => f.name === "foot-a");
+  const all = (combo ? ["bottom", "deck", "front", "back", "sideL", "sideR", "dv", "dh", "lid", "shelf", "rail", "drawer"].concat(hd2) : chest ? ["top", "bottom", "back", "sideL", "sideR", "shelf", "rail", "drawer"] : ["bottom", "front", "back", "sideL", "sideR", "dv", "dh", "lid"]).concat(hd, ft);
   let steps;
-  if(chest){
+  if(combo){
+    const dv = p.xs.length, dh = p.ys.length, divs = (dv ? ["dv"] : []).concat(dh ? ["dh"] : []), sh = p.n > 1 ? ["shelf"] : [], n1 = p.n > 1 ? "" : "0";
+    const low = ["bottom", "rail"].concat(sh), upr = ["deck", "front"].concat(divs), body = all.filter(k => !["drawer", "handle2"].includes(k)), no = (...k) => body.filter(x => !k.includes(x)), two = p.top === "two";
+    steps = [{txt:p.n > 1 ? "rail" : "rail0", show:low, hi:["rail"]}];
+    if(divs.length) steps.push({txt:dv && dh ? "cdiv" : "cdiv1", show:["deck"].concat(divs), hi:divs});
+    steps.push({txt:"cfr", show:upr, hi:["front"]});
+    if(two) steps.push({txt:"c2s" + n1, show:no("back", "lid", "handle"), hi:["sideL", "sideR"]}, ...(p.hdl ? [{txt:"hd2", show:["lid", "handle"], hi:["handle"]}] : []),
+      {txt:"lid2", show:no("back"), hi:["lid"].concat(hd), lid:.75, th:2.5}, {txt:"bk2", show:body, hi:["back"], lid:.75, th:2.5});
+    else steps.push({txt:"cbb", show:low.concat("back"), hi:["back"]}, {txt:"csl" + n1, show:no("sideR", "lid", "handle"), hi:["sideL"], th:-.62},
+      ...(p.top === "open" ? [{txt:"cs0", show:body, hi:["sideR"]}] : (p.hdl ? [{txt:"hd", show:["lid", "handle"], hi:["handle"]}] : []).concat(
+        {txt:"lid", show:no("sideR"), hi:["lid"].concat(hd), lid:.6, th:-.62}, {txt:"sr", show:body, hi:["sideR"], lid:.6})));
+    steps.push({txt:p.hdd ? "drh" : "dr", show:all.filter(k => k !== "handle2"), hi:["drawer"], dr:1}, ...(p.hdd ? [{txt:"hdr", show:all, hi:["handle2"], dr:1}] : []),
+      {txt:p.n > 1 ? "drin" : "drin1", show:all, hi:[], dr:.35}, {txt:"", show:all, hi:[], lid:1, dr:.6});
+  }else if(chest){
     steps = [
       {txt:p.n > 1 ? "rail" : "rail0", show:["bottom", "shelf", "rail"], hi:["rail"]},
       {txt:p.n > 1 ? "case" : "case0", show:["sideL", "bottom", "shelf", "rail", "back"], hi:["sideL", "back"], th:-.62},
@@ -770,8 +811,8 @@ ul{margin:0;padding-left:20px}li{margin:4px 0}
   groups.map(g => `<div class="part">${thumb(g.it)}<p><b class="nb">${g.no}</b> <b>${esc(I.n[g.k] || g.k)}</b> × ${g.n}<br><small>${f2(g.it.pt.w)} × ${f2(g.it.pt.h)} mm</small></p></div>`).join("") + `</div>
 <h2>${esc(I.tips_t)}</h2><ul>${I.tips.map(t => `<li>${esc(t)}</li>`).join("")}</ul>
 <h2>${esc(I.steps_t)}</h2>` +
-  steps.map((s, i) => `<div class="step">${pics[i] ? `<img src="${pics[i]}" alt="">` : "<div></div>"}<div><h3>${esc(I.step)} ${i + 1}</h3><p>${fill(s.txt === "drh" ? I.s.dr.replace(/\s[^.]+\.$/, "") : I.s[s.txt])}</p></div></div>`).join("") +
-  `<div class="end">${!chest && lastPic ? `<img src="${lastPic}" alt="">` : ""}<h3 style="margin:0 0 6px">${esc(I.done_t)}</h3><p style="margin:0">${esc(chest ? I.done_ch : p.top === "open" ? I.done.replace(/^.*?[.!]\s/, "") : I.done)}</p></div>
+  steps.map((s, i) => `<div class="step">${pics[i] ? `<img src="${pics[i]}" alt="">` : "<div></div>"}<div><h3>${esc(I.step)} ${i + 1}</h3><p>${fill((s.txt === "drh" ? I.s.dr.replace(/\s[^.]+\.$/, "") : I.s[s.txt]).replace(/\{handle\}/g, combo && s.txt === "hdr" ? "{hdd}" : "$&").replace(p.top === "open" && /^csl/.test(s.txt) ? /, (круглым отверстием назад|the round hole at the back|pyöreä reikä takana|круглим отвором назад)/ : /$^/, ""))}</p></div></div>`).join("") +
+  `<div class="end">${!chest && lastPic ? `<img src="${lastPic}" alt="">` : ""}<h3 style="margin:0 0 6px">${esc(I.done_t)}</h3><p style="margin:0">${esc(combo ? (p.top === "open" ? I.done_ch : I.done_cb) : chest ? I.done_ch : p.top === "open" ? I.done.replace(/^.*?[.!]\s/, "") : I.done)}</p></div>
 <p class="foot">${esc(I.made)}</p></body></html>`;
 }
 
@@ -786,7 +827,7 @@ Object.keys(inputs).forEach(k => {
   inputs[k].addEventListener("input", () => { r.value = inputs[k].value; paint(r); });
 });
 const lim = k => {
-  if(k === "H") return S.type === "chest" ? [chestMinH(S.drawers, S.t), LIM.H[1]] : LIM.H;
+  if(k === "H") return [minH(), LIM.H[1]];
   const other = S[k === "W" ? "D" : "W"];   /* special order: one side up to 290, the other up to 400 */
   return [LIM[k][0], S.form === "sq" || other > SPEC_MAX[0] ? SPEC_MAX[0] : SPEC_MAX[1]];
 };
@@ -841,13 +882,13 @@ form.addEventListener("submit", async e => {
     street:val("street"), zip:val("zip"), city:val("city"), country:val("country"),
     qty:Math.max(1, Math.min(500, parseInt(val("qty"), 10) || 1)),
     comment:describe("ru") + (KD.promo() ? `\nПромокод из игры: ${KD.promo().code} (${KD.promo().pct === 100 ? "бесплатно" : "−" + KD.promo().pct + " %"})` : "") + (client ? "\n— " + client : ""), promo:KD.promo() ? KD.promo().code : "",
-    shape:"box", shape_name:chest ? T.ru.chest : T.ru.box + " " + (S.form === "sq" ? T.ru.f_sq : T.ru.f_rect).toLowerCase(),
+    shape:"box", shape_name:hasDr() ? T.ru[tName()] : T.ru.box + " " + (S.form === "sq" ? T.ru.f_sq : T.ru.f_rect).toLowerCase(),
     font:S.font, font_name:FONTS[S.font].name, wood:S.wood, wood_name:KD.t("w_" + S.wood),
-    line1:KD.t(chest ? "ord_ch" : "ord_l1").slice(0, 14), line2:`${S.W}×${S.D}×${H} mm`.slice(0, 14), size_mm:`${S.W}x${S.D}x${H}`,
+    line1:KD.t(chest ? "ord_ch" : hasDr() ? "ord_cb" : "ord_l1").slice(0, 14), line2:`${S.W}×${S.D}×${H} mm`.slice(0, 14), size_mm:`${S.W}x${S.D}x${H}`,
     box:{type:S.type, w:S.W, d:S.D, h:H, ply:S.t, pattern:S.pat, text:S.text.trim(), position:FACES.filter(f => S.faces.includes(f)), anchor:Object.fromEntries(FACES.filter(f => S.faces.includes(f)).map(f => [f, ancOf(f)])),
          sheets:layout(current.M).sheets ? layout(current.M).n : 0, special:!layout(current.M).sheets,
          material_eur:layout(current.M).sheets ? layout(current.M).n * SHEET_EUR : null,
-         drawers:chest ? S.drawers : 0, assembly:asm, handle:current.M.p.hdl ? S.handle : "none", lid:chest ? "" : S.top, feet:footH() ? S.feet : "none", feet_h:footH(), walls_out:cuts() ? S.cut : [], compartments_w:chest ? [] : comps("dv"), compartments_d:chest ? [] : comps("dh")},
+         drawers:hasDr() ? S.drawers : 0, compartment_h:S.type === "combo" ? current.M.p.up : 0, assembly:asm, handle:current.M.p.hdl || current.M.p.hdd ? S.handle : "none", lid:chest ? "" : S.top, feet:footH() ? S.feet : "none", feet_h:footH(), walls_out:cuts() ? S.cut : [], compartments_w:chest ? [] : comps("dv"), compartments_d:chest ? [] : comps("dh")},
     svg:laserSVG(current.M), dxf:laserDXF(current.M), instr:asm === "kit" ? instrHTML(current.M, KD.lang) : "", png:pngData(), lang:KD.lang, page:location.href, website:""
   };
   try{
@@ -870,10 +911,10 @@ window.KDTrySrc = (yaw, pitch) => (window.BX3D && BX3D.snap && current) ? BX3D.s
 window.KDBuild = {kind:"box", ready:() => !!current,
   check:() => { if(form.elements.asm.value) return ""; $(".bx-asm").classList.add("need"); $(".bx-asm").scrollIntoView({behavior:"smooth", block:"center"}); return KD.t("e_asm"); },
   item:() => {
-  const chest = S.type === "chest", H = current.M.p.HT, asm = form.elements.asm.value;
-  const it = {kind:"box", wood:S.wood, title:`${KD.t(chest ? "chest" : "box")} ${S.W}×${S.D}×${H} mm`, desc:describe(KD.lang), note:describe("ru"), png:pngData(),
+  const H = current.M.p.HT, asm = form.elements.asm.value;
+  const it = {kind:"box", wood:S.wood, title:`${KD.t(tName())} ${S.W}×${S.D}×${H} mm`, desc:describe(KD.lang), note:describe("ru"), png:pngData(),
     payload:{svg:laserSVG(current.M), dxf:laserDXF(current.M), instr:asm === "kit" ? instrHTML(current.M, KD.lang) : "", png:pngData(), size_mm:`${S.W}x${S.D}x${H}`,
-      font:FONTS[S.font].name, line1:S.text.trim().slice(0, 40), shape:chest ? T.ru.chest : T.ru.box}};
+      font:FONTS[S.font].name, line1:S.text.trim().slice(0, 40), shape:T.ru[tName()]}};
   return it;
 }};
 /* «I'll assemble it» / «Assembled»; the guide can be looked at right away */
@@ -905,13 +946,14 @@ buildOptions(); syncInputs();
 document.addEventListener("change", e => {
   const t = e.target;
   if(t.name === "form"){ S.form = t.value; if(S.form === "sq"){ S.W = Math.min(S.W, SPEC_MAX[0]); S.D = S.W; } else if(S.D === S.W) S.D = Math.max(LIM.D[0], Math.round(S.W * .6)); syncInputs(); sizeChanged(); }
-  else if(t.name === "type"){ S.type = t.value; applyType(); sizeChanged(); }
-  else if(t.name === "drawers" || t.name === "t"){ S[t.name] = +t.value; if(S.type === "chest") S.H = Math.max(S.H, chestMinH(S.drawers, S.t)); syncInputs(); sizeChanged(); }
+  else if(t.name === "type"){ if(t.value === "combo"){ if(S.type === "lid") S.drawers = 1; S.type = "combo"; roomy(); } S.type = t.value; applyType(); sizeChanged(); }
+  else if(t.name === "drawers" || t.name === "t"){ S[t.name] = +t.value; if(S.type === "combo") roomy(); if(hasDr()) S.H = Math.max(S.H, minH()); renderNav(); syncInputs(); sizeChanged(); }
   else if(t.name === "handle"){ S.handle = t.value; sizeChanged(); }
   else if(t.name === "top" || t.name === "feet"){ S[t.name] = t.value; if(t.name === "feet") lookFeet(); if(t.name === "top" && t.value === "open"){ S.faces = S.faces.filter(f => f !== "lid"); if(S.act === "lid") S.act = S.faces[0] || null; } renderNav(); feetUI(); sizeChanged(); }
   else if(["wood", "pat", "font"].includes(t.name)){ S[t.name] = t.value; schedule(); }
 });
 ["#bxFh", "#bxFhN"].forEach(q => ["input", "change"].forEach(ev => $(q).addEventListener(ev, e => { const v = Math.round(+e.target.value); if(v >= 10 && v <= 40) S.fh = v; else if(ev === "input") return; feetUI(); schedule(); })));
+["#bxUp", "#bxUpN"].forEach(q => ["input", "change"].forEach(ev => $(q).addEventListener(ev, e => { const v = Math.round(+e.target.value), r = $("#bxUp"); if(v >= +r.min && v <= +r.max) S.up = v; else if(ev === "input") return; upUI(); schedule(); })));
 const txt = $("#bxText"), cnt = $("#bxCnt");
 txt.value = S.text; cnt.textContent = S.text.length + "/" + MAX_CHARS;
 txt.addEventListener("input", () => { S.text = KD.engraveText(txt, $("#bxTextNote")); cnt.textContent = txt.value.length + "/" + MAX_CHARS; schedule(); });
@@ -1011,7 +1053,7 @@ const navGrid = () => `<div class="nv9" role="radiogroup">` + ANCHORS.map(a =>
 const faceName = k => KD.t(FACE_KEY(k));
 function renderNav(){
   const has = S.faces.includes(S.act), esc = KD.esc;
-  $("#bxPos").innerHTML = FACES.filter(k => k !== "lid" || S.type === "chest" || S.top !== "open").map(k => `<button type="button" class="bx-fc${S.faces.includes(k) ? " on" : ""}${has && k === S.act ? " act" : ""}" data-face="${k}" aria-pressed="${S.faces.includes(k)}">${esc(faceName(k))}</button>`).join("");
+  $("#bxPos").innerHTML = facesOf().map(k => `<button type="button" class="bx-fc${S.faces.includes(k) ? " on" : ""}${has && k === S.act ? " act" : ""}" data-face="${k}" aria-pressed="${S.faces.includes(k)}">${esc(faceName(k))}</button>`).join("");
   $("#bxNv").innerHTML = has ? `<p class="bx-nvl">${esc(KD.t("nv_t"))}: <b>${esc(faceName(S.act))}</b></p>` + navGrid() : `<p class="note">${esc(KD.t("nv_none"))}</p>`;
   navF.innerHTML = `<div class="nvf-h"><span><small>${esc(KD.t("nv_t"))}</small><b>${has ? esc(faceName(S.act)) : "—"}</b></span>` +
     `<button type="button" class="nvf-x" aria-label="${esc(KD.t("nv_close"))}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>` +
@@ -1026,7 +1068,7 @@ function engraveSync(look){
 /* a tap on a wall (on the model or on its button): a new wall gets the text and is the one being placed;
    a chosen wall becomes the one being placed; a second tap on the one being placed takes the text off it */
 function tapFace(k, look){
-  if(k === "lid" && S.type === "lid" && S.top === "open") return;
+  if(!facesOf().includes(k)) return;
   if(!S.faces.includes(k)){ S.faces.push(k); S.act = k; }
   else if(S.act !== k) S.act = k;
   else { S.faces = S.faces.filter(f => f !== k); S.act = S.faces[S.faces.length - 1] || null; }

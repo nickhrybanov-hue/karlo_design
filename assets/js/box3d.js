@@ -4,7 +4,7 @@
    or close it, tap a drawer to pull it out or push it back. box.js calls BX3D.show(model, woodImage, wood). */
 import * as THREE from "./vendor/three.module.min.js";
 import {OrbitControls} from "./vendor/OrbitControls.js";
-import {makeBox, LID_MAX} from "./box3d-parts.js?v=ft3";
+import {makeBox, LID_MAX} from "./box3d-parts.js?v=cb1";
 
 const stage = document.getElementById("bxStage");
 const t_ = k => (window.KD ? KD.t(k) : k);
@@ -59,7 +59,7 @@ function build(M, img, wood){
   const B = makeBox(M, img, wood); disposables.push(...B.disposables);
   root = B.root; lid = B.lid; lids = B.lids; drawers = B.drawers;
   drawers.forEach((g, i) => {
-    const prev = model && model.p.type === "chest" ? drawerState[i] : null;
+    const prev = model ? drawerState[i] : null;
     const st = prev || {open:false, v:0};
     g.userData.st = st; g.position.y = -st.v * g.userData.max;
   });
@@ -83,7 +83,7 @@ function applySel(){
     o.material = lv ? o.userData.m0.map(m => glowOf(m, lv)) : o.userData.m0; });
   needs = true;
 }
-const VIEWS = {lid:[.3, .62], front:[.32, 1.22], back:[Math.PI - .32, 1.22], right:[1.25, 1.2], left:[-1.25, 1.2], bottom:[.4, 2.42]};
+const VIEWS = {lid:[.3, .62], front:[.32, 1.22], drawer:[.32, 1.3], back:[Math.PI - .32, 1.22], right:[1.25, 1.2], left:[-1.25, 1.2], bottom:[.4, 2.42]};
 
 /* ---------- camera ---------- */
 function frame(p, keepDir){
@@ -162,16 +162,15 @@ cv.addEventListener("pointermove", e => {
 });
 cv.addEventListener("pointerleave", () => { if(hover){ hover = null; needs = true; } });
 tog.addEventListener("click", () => {
-  if(lid) lidOpen = !lidOpen;
-  else { const open = !drawers.some(g => g.userData.st.open); drawers.forEach(g => { g.userData.st.open = open; }); }
+  const open = !anyOpen(); if(lid) lidOpen = open; drawers.forEach(g => { g.userData.st.open = open; });
   tapped = true; hint.hidden = true; label(); needs = true;
 });
-function anyOpen(){ return lid ? lidOpen : drawers.some(g => g.userData.st.open); }
+function anyOpen(){ return !!lid && lidOpen || drawers.some(g => g.userData.st.open); }
 function label(){
   const open = anyOpen(), still = !lid && !drawers.length;       /* an open box: nothing to open */
   tog.hidden = !active || still; if(still) hint.hidden = true;
   tog.classList.toggle("open", open);
-  tog.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${lid ? (open ? '<path d="M4 19h16M5 15h14"/>' : '<path d="M4 19h16M6 15l13-7"/>') : (open ? '<path d="M4 6h16v12H4zM4 12h16"/>' : '<path d="M4 6h16v12H4zM4 12h16M9 12v5h10"/>')}</svg><span>${t_(open ? "g_close" : "g_open")}</span>`;
+  tog.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${lid ? (open ? '<path d="M4 19h16M5 15h14"/>' : '<path d="M4 19h16M6 15l13-7"/>') : (open ? '<path d="M4 6h16v12H4zM4 12h16"/>' : '<path d="M4 6h16v12H4zM4 12h16M9 12v5h10"/>')}</svg><span>${t_(open ? "g_close" : lid && drawers.length ? "g_all" : "g_open")}</span>`;
   hint.querySelector("span").textContent = t_(lid ? "g_lid" : "g_dr");
   rot.querySelector("span").textContent = t_("g_rot");
   cv.setAttribute("aria-label", t_("stage_alt"));
@@ -194,9 +193,9 @@ function tick(now){
   drawers.forEach(g => { const st = g.userData.st, to = st.open ? 1 : 0;
     if(Math.abs(to - st.v) > .0005){ st.v += (to - st.v) * ease; if(Math.abs(to - st.v) < .001) st.v = to; g.position.y = -st.v * g.userData.max; dirty = true; } });
   /* glow: a soft pulse on what can be tapped until the first tap, steady under the mouse */
-  const targets = lid ? lids : drawers, pulse = !tapped ? .5 + .5 * Math.sin(now / 420) : 0;
+  const targets = drawers.concat(lids), pulse = !tapped ? .5 + .5 * Math.sin(now / 420) : 0;
   targets.forEach((g, i) => {
-    const on = g === hover || lid && lids.includes(hover) ? .32 : (!tapped && (lid || i === drawers.length - 1) ? .06 + .2 * pulse : 0);
+    const on = g === hover || lids.includes(g) && lids.includes(hover) ? .32 : (!tapped && (lids.includes(g) || i === drawers.length - 1) ? .06 + .2 * pulse : 0);
     g.userData.mats.forEach(m => { if(m.emissiveIntensity !== on || !m.emissive.r){ m.emissive.setRGB(.95, .66, .26); m.emissiveIntensity = on; } });
   });
   if((!tapped && !engMode) || hover) dirty = true;
@@ -227,7 +226,7 @@ window.BX3D = {
   /* turn the camera: feet are seen from low down */
   look(th, ph){ lookTo = [th, ph]; needs = true; },
   show(M, img, wood){
-    const key = [M.p.type, M.p.W, M.p.D, M.p.HT, M.p.top].join();
+    const key = [M.p.type, M.p.W, M.p.D, M.p.HT, M.p.top, M.p.type === "combo" ? M.p.n : 0].join();
     const typeChanged = !model || model.p.type !== M.p.type;
     if(typeChanged){ tapped = false; hover = null; lidOpen = false; lidT = 0; drawerState = []; }
     build(M, img, wood); model = M;
@@ -252,12 +251,13 @@ window.BX3D = {
     const out = steps.map(st => {
       meshes.forEach(([o, m]) => { o.visible = st.show === "all" || st.show.includes(o.userData.tag); o.material = (st.hi || []).includes(o.userData.tag) ? m.map(hi) : m; });
       turn(st.lid || 0);
-      drawers.forEach(g => { g.position.y = -(st.dr || 0) * g.userData.max; });
+      drawers.forEach((g, i) => { g.position.y = -(st.dr || 0) * g.userData.max * (1 - .4 * i / Math.max(1, drawers.length - 1)); });   /* like stairs: the lower one further out */
       const th = st.th === undefined ? .62 : st.th, ph = st.ph === undefined ? .98 : st.ph, bx = new THREE.Box3();
       under.visible = ph > 1.6; root.updateMatrixWorld(true);
       meshes.forEach(([o]) => { if(o.visible){ o.geometry.computeBoundingBox(); bx.union(o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld)); } });
       const c = bx.isEmpty() ? sph.center : bx.getCenter(new THREE.Vector3());
-      camera.position.copy(c).addScaledVector(new THREE.Vector3(Math.sin(ph) * Math.sin(th), Math.cos(ph), Math.sin(ph) * Math.cos(th)), dist);
+      const near = st.hi && !bx.isEmpty() ? Math.min(dist, Math.max(dist * .5, bx.getBoundingSphere(new THREE.Sphere()).radius / Math.sin(vf) * .98)) : dist;   /* a guide step: closer to a small unit */
+      camera.position.copy(c).addScaledVector(new THREE.Vector3(Math.sin(ph) * Math.sin(th), Math.cos(ph), Math.sin(ph) * Math.cos(th)), near);
       camera.lookAt(c);
       renderer.render(scene, camera);
       const url = cv.toDataURL(opt.type || "image/jpeg", .86);

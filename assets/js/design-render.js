@@ -4,7 +4,7 @@
    window.KDR.render(version, {w, h}) → Promise<dataURL>; KDR.ok = false when WebGL is not there. Pictures are cached by key. */
 import * as THREE from "./vendor/three.module.min.js";
 import {RoomEnvironment} from "./vendor/RoomEnvironment.js";
-import {makeBox} from "./box3d-parts.js?v=ft3";
+import {makeBox} from "./box3d-parts.js?v=cb1";
 
 let R = null, scene, camera, sun, fill, rim, ground, ready = false;
 const cache = new Map();

@@ -18,25 +18,25 @@ const TX = {
     lead:"Write it in your own words — a little house, a car, a box, anything. Karlo draws 10 versions, you choose one.",
     or:"Or tap one:", x:"Close", add:"Add to my works", adding:"Saving…", added:"Added to «My works». Now a parent has to confirm it — then it becomes your task for the class.",
     full:"The browser memory is full: the work was not saved.", none:"Open a model in the editor first.",
-    box:"Keepsake box", chest:"Chest of drawers", caddy:"Desk organiser", type:"Type", pat:"Pattern", text:"Engraving", drawers:"Drawers", div:"Compartments", parts:"Parts", special:"Special order"},
+    box:"Keepsake box", combo:"Combo box", chest:"Chest of drawers", caddy:"Desk organiser", type:"Type", pat:"Pattern", text:"Engraving", drawers:"Drawers", div:"Compartments", parts:"Parts", special:"Special order"},
   fi:{tap:"Napauta kuvaa, josta pidät", s1:"Valitse", s2:"Muokkaa", s3:"Tallenna", lv1:"Helppo", lv2:"Keskitaso", lv3:"Haastava", other:"Valitse toinen", free:"Muokkaa mallia niin kuin haluat", fin:"Valmis! Tallenna",
     lead2:"Valitse, mitä teet: auto, pieni talo tai rasia. Sitten muokkaat sen rakentajassa.", go:"Valmistaudu tunnille", go2:"Tee oma malli", t:"Mitä haluaisit tehdä?",
     lead:"Kirjoita omin sanoin — pieni talo, auto, rasia, mitä vain. Karlo piirtää 10 versiota, sinä valitset yhden.",
     or:"Tai napauta:", x:"Sulje", add:"Lisää omiin töihin", adding:"Tallennetaan…", added:"Lisätty «Omiin töihin». Nyt vanhemman pitää vahvistaa se — sitten siitä tulee tehtäväsi tunnille.",
     full:"Selaimen muisti on täynnä: työtä ei tallennettu.", none:"Avaa ensin malli editoriin.",
-    box:"Lipas", chest:"Laatikosto", caddy:"Järjestelijä", type:"Tyyppi", pat:"Kuvio", text:"Kaiverrus", drawers:"Laatikot", div:"Lokerot", parts:"Osia", special:"Erikoistilaus"},
+    box:"Lipas", combo:"Yhdistelmälipas", chest:"Laatikosto", caddy:"Järjestelijä", type:"Tyyppi", pat:"Kuvio", text:"Kaiverrus", drawers:"Laatikot", div:"Lokerot", parts:"Osia", special:"Erikoistilaus"},
   ru:{tap:"Нажми на картинку, которая нравится", s1:"Выбери", s2:"Настрой", s3:"Сохрани", lv1:"Легко", lv2:"Средне", lv3:"Сложно", other:"Выбрать другое", free:"Меняй всё, что хочешь", fin:"Готово! Сохранить",
     lead2:"Выбери, что будешь делать: машинку, домик или шкатулку. Потом настроишь её в конструкторе.", go:"Подготовиться к мастер-классу", go2:"Создать свою модель", t:"Что ты хочешь сделать?",
     lead:"Напиши своими словами — домик, машинку, шкатулку, что угодно. Карло нарисует 10 вариантов, а ты выберешь один.",
     or:"Или выбери сразу:", x:"Закрыть", add:"Добавить в мои работы", adding:"Сохраняю…", added:"Добавлено в «Мои работы». Теперь родитель должен подтвердить — и это станет твоим заданием на мастер-класс.",
     full:"Память браузера заполнена: работа не сохранилась.", none:"Сначала открой модель в редакторе.",
-    box:"Шкатулка", chest:"Комод", caddy:"Органайзер", type:"Тип", pat:"Узор", text:"Надпись", drawers:"Ящики", div:"Отсеки", parts:"Деталей", special:"Особый заказ"},
+    box:"Шкатулка", combo:"Комбо-шкатулка", chest:"Комод", caddy:"Органайзер", type:"Тип", pat:"Узор", text:"Надпись", drawers:"Ящики", div:"Отсеки", parts:"Деталей", special:"Особый заказ"},
   uk:{tap:"Натисни на картинку, яка подобається", s1:"Обери", s2:"Налаштуй", s3:"Збережи", lv1:"Легко", lv2:"Середньо", lv3:"Складно", other:"Обрати інше", free:"Змінюй усе, що хочеш", fin:"Готово! Зберегти",
     lead2:"Обери, що робитимеш: машинку, будиночок або скриньку. Потім налаштуєш її в конструкторі.", go:"Підготуватися до майстер-класу", go2:"Створити свою модель", t:"Що ти хочеш зробити?",
     lead:"Напиши своїми словами — будиночок, машинку, скриньку, що завгодно. Карло намалює 10 варіантів, а ти обереш один.",
     or:"Або обери одразу:", x:"Закрити", add:"Додати до моїх робіт", adding:"Зберігаю…", added:"Додано до «Моїх робіт». Тепер батьки мають підтвердити — і це стане твоїм завданням на майстер-клас.",
     full:"Пам'ять браузера заповнена: роботу не збережено.", none:"Спершу відкрий модель у редакторі.",
-    box:"Скринька", chest:"Комод", caddy:"Органайзер", type:"Тип", pat:"Візерунок", text:"Напис", drawers:"Шухляди", div:"Відділення", parts:"Деталей", special:"Особливе замовлення"}
+    box:"Скринька", combo:"Комбо-скринька", chest:"Комод", caddy:"Органайзер", type:"Тип", pat:"Візерунок", text:"Напис", drawers:"Шухляди", div:"Відділення", parts:"Деталей", special:"Особливе замовлення"}
 };
 const LANGS = ["en", "fi", "ru", "uk"];
 /* the button and the note also live in the cabinet's own text pass (kd-student.js applyTexts → KD.t): sc_mk_* via STUDIO_DICT */
@@ -108,11 +108,11 @@ if(document.getElementById("bxStage")){
       if(!M){ $(".skm-msg", w).textContent = tx("none"); return; }
       if(held("box")){ $(".skm-msg", w).textContent = KDLevel.why("box", tx("box")); return; }
       b.disabled = true; $("span", b).textContent = tx("adding");
-      const S = X.state, p = M.p, chest = S.type === "chest", Ly = X.layout(M);
-      const nm = {}; LANGS.forEach(l => { nm[l] = tx(chest ? "chest" : "box", l) + (S.text && S.text.trim() ? " «" + S.text.trim() + "»" : ""); });
-      const specs = [["sc_size", `${S.W} × ${S.D} × ${p.HT || p.H} ${MM()}`], [tx("type"), KD.t(chest ? "chest" : "box")]];
-      if(chest) specs.push([tx("drawers"), String(S.drawers)]);
-      else if(S.dv.length || S.dh.length) specs.push([tx("div"), String((S.dv.length + 1) * (S.dh.length + 1))]);
+      const S = X.state, p = M.p, chest = S.type === "chest", bt = S.type === "lid" ? "box" : S.type, Ly = X.layout(M);
+      const nm = {}; LANGS.forEach(l => { nm[l] = tx(bt, l) + (S.text && S.text.trim() ? " «" + S.text.trim() + "»" : ""); });
+      const specs = [["sc_size", `${S.W} × ${S.D} × ${p.HT || p.H} ${MM()}`], [tx("type"), KD.t(bt)]];
+      if(S.type !== "lid") specs.push([tx("drawers"), String(S.drawers)]);
+      if(!chest && (S.dv.length || S.dh.length)) specs.push([tx("div"), String((S.dv.length + 1) * (S.dh.length + 1))]);
       if(S.pat && S.pat !== "none") specs.push([tx("pat"), KD.t("p_" + S.pat)]);
       if(S.text && S.text.trim() && S.faces && S.faces.length) specs.push([tx("text"), "«" + S.text.trim() + "»"]);
       if(!Ly.sheets) specs.push([tx("special"), "> 280 × 280 " + MM()]);

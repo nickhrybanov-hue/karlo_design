@@ -26,12 +26,13 @@ const NOUN = {
   keep:L4("Keepsake box", "Muistorasia", "Шкатулка на память", "Скринька на згадку"),
   chest:L4("Chest of drawers", "Lipasto", "Комод", "Комод"),
   teachest:L4("Tea chest of drawers", "Teelipasto", "Чайный комод", "Чайний комод"),
-  jchest:L4("Jewellery chest", "Korulipasto", "Комод для украшений", "Комод для прикрас")
+  jchest:L4("Jewellery chest", "Korulipasto", "Комод для украшений", "Комод для прикрас"),
+  combo:L4("Combo box: lid and drawers", "Yhdistelmälipas: kansi ja laatikot", "Комбо-шкатулка: крышка и ящики", "Комбо-скринька: кришка й шухляди")
 };
 const S_CELLS = n => each(l => n === 1 ? ({en:"1 compartment", fi:"1 lokero", ru:"1 отсек", uk:"1 відсік"})[l]
   : ({en:`${n} compartments`, fi:`${n} lokeroa`, ru:`${n} ${n % 10 >= 2 && n % 10 <= 4 && (n < 12 || n > 14) ? "отсека" : "отсеков"}`, uk:`${n} ${n % 10 >= 2 && n % 10 <= 4 && (n < 12 || n > 14) ? "відсіки" : "відсіків"}`})[l]);
 const S_LID = L4("hinged lid", "saranakansi", "откидная крышка", "відкидна кришка");
-const S_DR = n => each(l => ({en:`${n} drawers`, fi:`${n} laatikkoa`, ru:`${n} ящика`, uk:`${n} шухляди`})[l]);
+const S_DR = n => each(l => n === 1 ? ({en:"1 drawer", fi:"1 laatikko", ru:"1 ящик", uk:"1 шухляда"})[l] : ({en:`${n} drawers`, fi:`${n} laatikkoa`, ru:`${n} ящика`, uk:`${n} шухляди`})[l]);
 const S_DIM = (W, D, H) => each(l => `${W}×${D}×${H} ${MM(l)}`);
 const S_CELL = (w, d) => each(l => ({en:"cell", fi:"lokero", ru:"ячейка", uk:"комірка"})[l] + ` ${w}×${d} ${MM(l)}`);
 const S_TEXT = s => each(l => ({en:"engraved", fi:"kaiverrus", ru:"гравировка", uk:"гравіювання"})[l] + ` «${s}»`);
@@ -66,9 +67,14 @@ function boxes(I, r, page){
     add({type:"chest", form:W === D ? "sq" : "rect", W, D, H:0, drawers:dr, pat:["laurel", "frame", "none", "deco"][i % 4], handle:hd, text:"", faces:[]}, nounOf(k === "tea" ? "teachest" : k === "jewel" ? "jchest" : "chest"),
       [S_DR(dr), S_DIM(W, D, KDBox.state({type:"chest", W, D, H:0, drawers:dr}).H)], ["type", "div"]);
   });
+  /* the combo (Dec 25): a hinged lid with compartments on top, one or two drawers below */
+  const combos = list => list.forEach(([W, D, H, dr, cols, rows], i) => { const E = (c, L) => c > 1 ? KDBox.G.evenFr(c - 1, L - 2 * T3, T3) : [];
+    const st = {type:"combo", form:W === D ? "sq" : "rect", W, D, H, drawers:dr, dv:E(cols, W), dh:E(rows, D), pat:["frame", "laurel", "deco"][(i + page) % 3], handle:HANDLES[(i * 2 + page) % HANDLES.length], text:"", faces:[]};
+    add(st, NOUN.combo, [S_LID, S_DR(dr)].concat(cols * rows > 1 ? [S_CELLS(cols * rows)] : [], [S_DIM(W, D, KDBox.state(st).H)]), ["type"]); });
   if(prof === "chest"){
+    combos([[160, 120, 100, 1, 3, 1], [180, 140, 130, 2, 2, 2], [120, 120, 90, 1, 2, 1]]);
     const L = shuffle([[120, 110, 2], [160, 120, 3], [100, 100, 2], [200, 140, 3], [140, 140, 2], [240, 150, 3], [180, 120, 2], [110, 130, 3], [260, 180, 2], [150, 100, 3]], rng(hash("ch" + page)));
-    chests("chest", 0, (f.n === 2 || f.n === 3 ? L.filter(x => x[2] === f.n).concat(L.filter(x => x[2] !== f.n)) : L).slice(0, 10));
+    chests("chest", 0, (f.n === 2 || f.n === 3 ? L.filter(x => x[2] === f.n).concat(L.filter(x => x[2] !== f.n)) : L).slice(0, 7));
     return out;
   }
   const doProf = (k, quota, skip) => {
@@ -99,10 +105,12 @@ function boxes(I, r, page){
     const plan = shuffle(["none", "many", "tea", "jewel", "pencil", "none", "cards", "spice"], rng(hash("mix" + page)));
     const used = {};
     plan.forEach(k => { doProf(k, Math.min(8, out.length + 1), (used[k] = (used[k] || 0) + 1) - 1 + page); });
-    chests("chest", 0, [[140, 120, 2], [180, 130, 3]].map(x => page ? [x[0] + 20 * page % 60, x[1], x[2]] : x));
+    combos([[160 + 20 * page % 60, 120, 110, 1 + page % 2, 3, 1]]);
+    chests("chest", 0, [[180, 130, 3]].map(x => page ? [x[0] + 20 * page % 60, x[1], x[2]] : x));
   }else{
     const P = PROF[prof] || PROF.many;
     doProf(prof in PROF ? prof : "many", P.chest || f.drawers ? 8 : 10);
+    if(prof === "jewel" || f.drawers) combos([[180, 130, 110, 1 + page % 2, 3, 2]]);
     if(out.length < 10 && (P.chest || f.drawers)) chests(prof, 0, prof === "tea" ? [[100, 112, 2], [96, 104, 3], [190, 112, 2]].slice(0, 10 - out.length) : [[140, 120, 3], [120, 100, 2], [180, 140, 3]].slice(0, 10 - out.length));
     if(out.length < 10) doProf("many", 10);
   }

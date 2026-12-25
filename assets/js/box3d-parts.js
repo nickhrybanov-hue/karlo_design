@@ -94,33 +94,21 @@ export function makeBox(M, img, wood){
   let lid = null; const drawers = [], lids = [];
   tag(ctx, "feet"); parts.feet.forEach(f => slab(root, ctx, f.pt, f.O, f.dir === "h" ? X : Y, nZ, f.dir === "h" ? Y : X));
   if(p.type === "chest"){
-    const {W, D, H, Wd, Dd, Hd, c, hr} = p;
+    const {W, D, H} = p;
     tag(ctx, "top"); put(root, ctx, "lid", [0, D, H - t], X, nY, Z, "top");
     tag(ctx, "bottom"); put(root, ctx, "bottom", [0, D, 0], X, nY, Z, "bottom");
     tag(ctx, "back"); put(root, ctx, "back", [0, D - t, H], X, nZ, Y, "top");
     tag(ctx, "sideL"); put(root, ctx, "left", [0, 0, H], Y, nZ, X, "bottom"); tag(ctx, "sideR"); put(root, ctx, "right", [W - t, 0, H], Y, nZ, X, "top");
-    tag(ctx, "shelf"); parts.shelves.forEach(s => slab(root, ctx, s, [0, 0, s.z - t], X, Y, Z));
-    tag(ctx, "rail"); parts.rails.forEach(r => slab(root, ctx, r, [r.x - t / 2, 2, r.z + hr], Y, nZ, X));
-    const top = parts.drawers.length - 1, Xl = t + c;
-    parts.drawers.forEach((d, i) => {
-      const g = new THREE.Group(), o = own(ctx), z = d.z; tag(o, "drawer");
-      if(i === top) put(g, o, "front", [Xl, 0, z + Hd], X, nZ, Y, "bottom"); else slab(g, o, d.front, [Xl, 0, z + Hd], X, nZ, Y);
-      slab(g, o, d.back, [Xl, Dd - t, z + Hd], X, nZ, Y);
-      slab(g, o, d.side, [Xl, 0, z + Hd], Y, nZ, X); slab(g, o, d.side, [Xl + Wd - t, 0, z + Hd], Y, nZ, X);
-      slab(g, o, d.bottom, [Xl, 0, z], X, Y, Z);
-      if(p.hdl){ tag(o, "handle"); const h = p.hdl; slab(g, o, h, [Xl + (Wd - h.w) / 2, -h.Hh, z + Hd - p.hv - t / 2], X, Y, Z); tag(o, "drawer"); }
-      g.userData = {act:"dr", i, mats:glowMats(g), max:Dd * .55, at:[Xl + Wd / 2, 0, z + Hd * .55]};
-      root.add(g); drawers.push(g);
-    });
   }else{
-    const {W, D, H, Hf, Hb, Dl, c, m, ya, za, hd} = p, two = p.top === "two";
-    tag(ctx, "bottom"); put(root, ctx, "bottom", [0, 0, 0], X, Y, Z, "bottom");
+    const {W, D, H, Hf, Hb, Dl, c, m, ya, za, hd} = p, two = p.top === "two", combo = p.type === "combo", zf = combo ? p.z0 : t;
+    tag(ctx, "bottom"); if(combo) put(root, ctx, "bottom", [0, D, 0], X, nY, Z, "bottom"); else put(root, ctx, "bottom", [0, 0, 0], X, Y, Z, "bottom");
+    if(combo){ tag(ctx, "deck"); slab(root, ctx, parts.deck, [0, 0, p.zd], X, Y, Z); }
     tag(ctx, "front"); put(root, ctx, "front", [0, 0, two ? H : Hf], X, nZ, Y, "bottom");
     tag(ctx, "back"); put(root, ctx, "back", [0, D - t, two ? H : Hb], X, nZ, Y, "top");
     tag(ctx, "sideL"); put(root, ctx, "left", [0, 0, two ? Hb : H], Y, nZ, X, "bottom"); tag(ctx, "sideR"); put(root, ctx, "right", [W - t, 0, two ? Hb : H], Y, nZ, X, "top");
     parts.divs.forEach(d => { tag(ctx, "d" + d.dir); d.dir === "v"
-      ? slab(root, ctx, d, [t + d.at - t / 2, t + d.from, t + hd], Y, nZ, X)
-      : slab(root, ctx, d, [t + d.from, t + d.at - t / 2, t + hd], X, nZ, Y); });
+      ? slab(root, ctx, d, [t + d.at - t / 2, t + d.from, zf + hd], Y, nZ, X)
+      : slab(root, ctx, d, [t + d.from, t + d.at - t / 2, zf + hd], X, nZ, Y); });
     if(two) parts.leaves.forEach((l, i) => {      /* two leaves, each on its own hinge: the left one on the left, the right one on the right */
       const g = new THREE.Group(), ax = i ? W - p.xh : p.xh, lo = own(ctx), x0 = l.x0 - ax; g.position.set(ax, 0, za);
       tag(lo, "lid"); lo.eng = "lid"; slab(g, lo, l, [x0, D + p.lip, H - m - t - za], X, nY, Z, face(l, [[l.eng.pat, "evenodd"], [l.eng.text]], "top"));
@@ -133,6 +121,22 @@ export function makeBox(M, img, wood){
     if(p.hdl){ tag(lo, "handle"); const h = p.hdl; slab(lid, lo, h, [(W - h.w) / 2, p.hf - t / 2 - ya, H - m + h.Hh - za], X, nZ, Y); }
     lid.userData = {act:"lid", mats:glowMats(lid), at:[W / 2, (Dl - ya) / 2 - Dl / 2, -t / 2], turn:v => { lid.rotation.x = -v * LID_MAX; }};
     root.add(lid); lids.push(lid); }
+  }
+  if(parts.drawers){                                       /* a chest, or the lower part of a combo */
+    const {W, Wd, Dd, Hd, hr} = p;
+    tag(ctx, "shelf"); parts.shelves.forEach(s => slab(root, ctx, s, [0, 0, s.z - t], X, Y, Z));
+    tag(ctx, "rail"); parts.rails.forEach(r => slab(root, ctx, r, [r.x - t / 2, 2, r.z + hr], Y, nZ, X));
+    const top = parts.drawers.length - 1, Xl = t + (p.dc || p.c), fk = p.type === "combo" ? "drawer" : "front";
+    parts.drawers.forEach((d, i) => {
+      const g = new THREE.Group(), o = own(ctx), z = d.z; tag(o, "drawer");
+      if(i === top) put(g, o, fk, [Xl, 0, z + Hd], X, nZ, Y, "bottom"); else slab(g, o, d.front, [Xl, 0, z + Hd], X, nZ, Y);
+      slab(g, o, d.back, [Xl, Dd - t, z + Hd], X, nZ, Y);
+      slab(g, o, d.side, [Xl, 0, z + Hd], Y, nZ, X); slab(g, o, d.side, [Xl + Wd - t, 0, z + Hd], Y, nZ, X);
+      slab(g, o, d.bottom, [Xl, 0, z], X, Y, Z);
+      if(p.hdd){ tag(o, p.type === "combo" ? "handle2" : "handle"); const h = p.hdd; slab(g, o, h, [Xl + (Wd - h.w) / 2, -h.Hh, z + Hd - p.hv - t / 2], X, Y, Z); tag(o, "drawer"); }
+      g.userData = {act:"dr", i, mats:glowMats(g), max:Dd * .55, at:[Xl + Wd / 2, 0, z + Hd * .55]};
+      root.add(g); drawers.push(g);
+    });
   }
   return {root, lid:lids[0] || null, lids, drawers, disposables};
 }

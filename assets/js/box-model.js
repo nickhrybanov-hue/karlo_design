@@ -1,6 +1,6 @@
 /* Karlo_design — the box geometry, shared by the box builder (box.html, box.js) and the design search (studio.html).
    Moved out of box.js unchanged: KDBox.make(S) returns every geometry function bound to the state object S
-   ({type:"lid"|"chest", form, W, D, H, t:3, wood, pat, text, faces, act, anc, font, drawers, dv, dh, handle});
+   ({type:"lid"|"chest"|"combo", form, W, D, H, t:3, wood, pat, text, faces, act, anc, font, drawers, dv, dh, handle});
    model(font) → {p, parts, list, eng, fp, …} is what box3d.js / box3d-parts.js draw and what goes to the laser.
    KDBox.state(o) checks and clamps a state from outside (search variants, #s= links) the way the builder's own inputs do. */
 (() => {
@@ -27,7 +27,7 @@ function loadImg(src){
   if(!imgCache[src]) imgCache[src] = new Promise(res => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = src; });
   return imgCache[src];
 }
-const DEF = {type:"lid", form:"sq", W:120, D:120, H:70, t:3, wood:"birch", pat:"flower", text:"Karlo", faces:["lid"], act:"lid", anc:{}, font:"serif", drawers:2, dv:[], dh:[], handle:"none", top:"one", feet:"none", fh:20, cut:[]};
+const DEF = {type:"lid", form:"sq", W:120, D:120, H:70, t:3, wood:"birch", pat:"flower", text:"Karlo", faces:["lid"], act:"lid", anc:{}, font:"serif", drawers:2, dv:[], dh:[], handle:"none", top:"one", feet:"none", fh:20, cut:[], up:0};
 const TOPS = ["one", "tab", "two", "open"], FEET_MIN = 70;
 function make(S){
   /* ---------- small geometry helpers (millimetres, y down) ---------- */
@@ -387,7 +387,7 @@ function make(S){
     const q = {type:"lid", top:S.top, fh:footH(), t, c, W, D, H, wp, rh, m, za, ya, Wl, Dl, Lb, Hf, R, Hb, hd, hdl, hf};
     if(S.top === "tab"){ q.lip = D > 293 ? 6 : clamp(293 - Dl, 2, 6); q.lw = clamp(W * .24, 16, 44); }
     if(S.top === "two"){                         /* two leaves turn on the front and back walls, their lips lie in a notch of these walls */
-      q.xh = rh + br; q.x0 = q.xh - Lb; q.gap = .3; q.lip = D > 293 ? 4 : clamp((293 - D) / 2, 1, 4);   /* the leaf still fits the 300 mm sheet */ q.lw = clamp(W * .13, 9, 24); q.bl = t + c;
+      q.xh = rh + br; q.x0 = q.xh - Lb; q.gap = .3; q.lip = D > 293 ? 4 : clamp((293 - D) / 2, 1, 4);   /* the leaf still fits the 300 mm sheet */ q.lw = clamp(W * .13, 9, 24); q.bl = t + c; q.nx = q.lw + q.gap + clamp((80 - W) * .045, 0, .9);   /* a short leaf swings its lip closer to the notch */
       q.hdl = S.handle !== "none" ? handlePart(S.handle, clamp(D * .32, 24, 56), clamp(W * .09, 9, 13), t) : null;
       q.hf = clamp(W * .05, 5, 8) + t / 2;
     }
@@ -454,7 +454,7 @@ function make(S){
     const parts = {bottom:{w:W, h:D, pts:panel(W, D, [F(W, "b"), F(D, "b"), F(W, "b"), F(D, "b")]), holes:[]}, divs:[], feet:[], leaves:[]};
     if(two){
       /* front and back are the tall walls with two hinge holes and the notch for the lips; the sides stay below the turning leaves */
-      const nx = p.lw + p.gap, nd = p.m + t, wall = panel(W, H, [plain(W), plain(H - Hb).concat(F(Hb, "a")), F(W, "a"), F(Hb, "a").concat(plain(H - Hb))]);
+      const nx = p.nx, nd = p.m + t, wall = panel(W, H, [plain(W), plain(H - Hb).concat(F(Hb, "a")), F(W, "a"), F(Hb, "a").concat(plain(H - Hb))]);
       const pts = [wall[0], [W / 2 - nx, 0], [W / 2 - nx, nd], [W / 2 + nx, nd], [W / 2 + nx, 0]].concat(wall.slice(1)), holes = () => [circ(p.xh, H - p.za, p.rh, 48), circ(W - p.xh, H - p.za, p.rh, 48)];
       parts.front = {w:W, h:H, pts, holes:holes()}; parts.back = {w:W, h:H, pts, holes:holes()};
       parts.side = {w:D, h:Hb, pts:panel(D, Hb, [plain(D), F(Hb, "b"), F(D, "a"), F(Hb, "b")]), holes:[]};
@@ -474,6 +474,12 @@ function make(S){
     }
     const blk = [];
     if(p.fh){ parts.feet = footParts(p, blk); parts.bottom.holes.push(...parts.feet.holes); }
+    dividers(p, parts, parts.bottom, blk);
+    return parts;
+  }
+  /* floor = the plate the dividers stand on (part y = box y), blk = the slots it already has */
+  function dividers(p, parts, floor, blk){
+    const {t, W, D, hd} = p;
     /* dividers: they stand on the bottom with tabs in its slots. A wall between two compartments can be taken out (S.cut "v0:1" = divider v0 between
        cross walls 0 and 1): what is left becomes separate pieces. Where two directions meet, the front-to-back one owns the lower half of the
        crossing and the cross one the upper half — a full crossing, a T and a corner go together the same way, always from above. */
@@ -491,14 +497,13 @@ function make(S){
           const bad = (u, v) => blk.some(q => { const r = dir === "v" ? [t + at - t / 2, t + from + u, t + at + t / 2, t + from + v] : [t + from + u, t + at - t / 2, t + from + v, t + at + t / 2]; return Math.max(q[0] - r[2], r[0] - q[2], 0) < 3.9 && Math.max(q[1] - r[3], r[1] - q[3], 0) < 3.9; });
           const tabs = freeTabs(L, x, clamp(L * .14, 6, 12), t, bad), nt = x.map(c => [c - t / 2, c + t / 2, hd / 2]);
           parts.divs.push({name:"divider-" + dir + (++count[dir]), w:L, h:hd + t, pts:stripN(L, hd, dir === "v" ? nt : [], dir === "h" ? nt : [], tabs, t), dir, at, from});
-          tabs.forEach(([u, v]) => { const q = dir === "v" ? [t + at - t / 2, t + from + u, t + at + t / 2, t + from + v] : [t + from + u, t + at - t / 2, t + from + v, t + at + t / 2]; parts.bottom.holes.push(rectP(...q)); blk.push(q); });
+          tabs.forEach(([u, v]) => { const q = dir === "v" ? [t + at - t / 2, t + from + u, t + at + t / 2, t + from + v] : [t + from + u, t + at - t / 2, t + from + v, t + at + t / 2]; floor.holes.push(rectP(...q)); blk.push(q); });
           a = b;
         }
       };
       xs.forEach((x, i) => lay("v", i, x, p.seg.v[i], ys, p.seg.h, Di));
       ys.forEach((y, j) => lay("h", j, y, p.seg.h[j], xs, p.seg.v, Wi));
     }
-    return parts;
   }
   /* like strip(), but a half slot may lie right at an end of the strip (a T or a corner of two dividers) */
   function stripN(L, h, top, bot, tabs, tabD){
@@ -531,23 +536,31 @@ function make(S){
     const Wd = W - 2 * t - 2 * DR.c, Dd = D - t - DR.back, Hd = bayH - DR.hr - DR.top;
     const xr = 2 * t + DR.c + 5;                 /* rails run under the drawer bottoms, away from the joints */
     const hdl = S.handle !== "none" ? handlePart(S.handle, clamp(Wd * .32, 26, 56), clamp(Wd * .09, 9, 13), t) : null;
-    return {type:"chest", fh:footH(), t, W, D, H, n, bayH, floors, Wd, Dd, Hd, xr, Lr:D - t - 4, c:DR.c, hr:DR.hr, hdl, hv:Hd * .42};
+    return {type:"chest", fh:footH(), t, W, D, H, Hs:H, n, bayH, floors, Wd, Dd, Hd, xr, Lr:D - t - 4, c:DR.c, hr:DR.hr, hdl, hdd:hdl, hv:Hd * .42};
   }
   function chestParts(p){
-    const {t, W, D, H, n, floors, Wd, Dd, Hd, xr, Lr, hr} = p, F = (L, ty) => fingers(L, t, ty);
+    const {t, W, D, H} = p, F = (L, ty) => fingers(L, t, ty);
     const plate = () => ({w:W, h:D, pts:panel(W, D, [F(W, "b"), F(D, "b"), plain(W), F(D, "b")]), holes:[]});   /* y = 0 at the back */
     const parts = {top:plate(), bottom:plate(), back:{w:W, h:H, pts:panel(W, H, [F(W, "a"), F(H, "a"), F(W, "a"), F(H, "a")])},
       side:{w:D, h:H, pts:panel(D, H, [F(D, "a"), F(H, "b"), F(D, "a"), plain(H)]), holes:[]}, shelves:[], rails:[], drawers:[], feet:[]}, blk = [];
     if(p.fh){ parts.feet = footParts(p, blk); parts.bottom.holes.push(...parts.feet.holes.map(h => h.map(([x, y]) => [x, D - y]).reverse())); }
+    drawerParts(p, parts, blk);
+    return parts;
+  }
+  /* tabs of a shelf in the side walls: distance from the front along the side */
+  const shelfTabs = (D, t) => { const Ls = D - t, w = clamp(Ls * .2, 6, 20); return [.25, .75].map(f => [Ls * f - w / 2, Ls * f + w / 2]); };
+  /* everything behind the open front: shelves, rails, drawers (a chest, or the lower part of a combo) */
+  function drawerParts(p, parts, blk){
+    const {t, W, D, n, floors, Wd, Dd, Hd, xr, Lr, hr, Hs} = p, F = (L, ty) => fingers(L, t, ty);
     /* shelves between the drawers: tabs through slots in the side walls */
-    const Ls = D - t, tws = clamp(Ls * .2, 6, 20), stabs = [.25, .75].map(f => [Ls * f - tws / 2, Ls * f + tws / 2]);
+    const Ls = D - t, stabs = shelfTabs(D, t);
     for(let k = 1; k < n; k++){
       const z = floors[k], pts = [[t, 0], [W - t, 0]];
       stabs.forEach(([a, b]) => pts.push([W - t, a], [W, a], [W, b], [W - t, b]));
       pts.push([W - t, Ls], [t, Ls]);
       stabs.slice().reverse().forEach(([a, b]) => pts.push([t, b], [0, b], [0, a], [t, a]));
       parts.shelves.push({w:W, h:Ls, pts, holes:[], z});
-      stabs.forEach(([a, b]) => parts.side.holes.push(rectP(a, H - z, b, H - z + t)));
+      stabs.forEach(([a, b]) => parts.side.holes.push(rectP(a, Hs - z, b, Hs - z + t)));
     }
     /* rails: thin strips on edge, two per drawer, with tabs in the floor below them */
     const twr = clamp(Lr * .12, 5, 10), rtab0 = [.2, .8].map(f => [Lr * f - twr / 2, Lr * f + twr / 2]);
@@ -564,16 +577,70 @@ function make(S){
     const r = clamp(Math.min(Hd * .42, Wd * .12), 5, 14);
     const front = panel(Wd, Hd, [plain(Wd), F(Hd, "a"), F(Wd, "a"), F(Hd, "a")]);
     /* with a handle the front stays whole and gets two slots; without one it has the round finger pull */
-    const fp = p.hdl ? front : [front[0]].concat(arcP(Wd / 2, 0, r, 180, 0, 8), front.slice(1));
-    const fh = p.hdl ? p.hdl.tabs.map(([a, b]) => { const x0 = (Wd - p.hdl.w) / 2; return rectP(x0 + a, p.hv - t / 2, x0 + b, p.hv + t / 2); }) : [];
-    p.pull = p.hdl ? 0 : r;
+    const fp = p.hdd ? front : [front[0]].concat(arcP(Wd / 2, 0, r, 180, 0, 8), front.slice(1));
+    const fh = p.hdd ? p.hdd.tabs.map(([a, b]) => { const x0 = (Wd - p.hdd.w) / 2; return rectP(x0 + a, p.hv - t / 2, x0 + b, p.hv + t / 2); }) : [];
+    p.pull = p.hdd ? 0 : r;
     floors.forEach((z, k) => parts.drawers.push({z:z + hr, k,
       bottom:{w:Wd, h:Dd, pts:panel(Wd, Dd, [F(Wd, "b"), F(Dd, "b"), F(Wd, "b"), F(Dd, "b")])},
       front:{w:Wd, h:Hd, pts:fp, holes:fh},
       back:{w:Wd, h:Hd, pts:panel(Wd, Hd, [plain(Wd), F(Hd, "a"), F(Wd, "a"), F(Hd, "a")])},
       side:{w:Dd, h:Hd, pts:panel(Dd, Hd, [plain(Dd), F(Hd, "b"), F(Dd, "a"), F(Hd, "b")])}}));
+  }
+
+  /* ---------- combo: a hinged lid with a compartment on top, one or two drawers below (owner, Dec 25) ----------
+     z from the table: bottom 0…t · drawer bays · floor of the compartment zd…z0 · compartment z0…Hf · lid.
+     The lid, its hinges, the back wall and the dividers are those of the lid box; bottom, rails and drawers those of the chest.
+     The upper front wall reaches down to the underside of the compartment floor and is finger-jointed with its front edge;
+     the floor sits with four tabs in slots of the sides. */
+  const UPMIN = 18;                                     /* lowest compartment, mm */
+  const comboTop = t => Math.hypot(TONGUE / 2, t / 2) + .2 + 2 + t / 2;   /* from the lid's rest to the top of the walls */
+  const comboMinH = (n, t) => Math.ceil(t + n * (DR.minH + DR.hr + DR.top) + n * t + UPMIN + comboTop(t));
+  function comboUp(H, n, t, Hf){                        /* height of the compartment: the wish S.up, or a balanced share */
+    const free = Hf - t - n * t, max = free - n * (DR.minH + DR.hr + DR.top);
+    return clamp(S.up > 0 ? S.up : Math.round(free * (n > 1 ? .38 : .5)), UPMIN, Math.max(UPMIN, Math.floor(max)));
+  }
+  function comboParams(){
+    const n = clamp(S.drawers, 1, 2), h0 = S.H; S.H = Math.max(S.H, comboMinH(n, S.t));
+    let p; try{ p = params(); }finally{ S.H = h0; }
+    const {t, W, D, Hf} = p, up = comboUp(p.H, n, t, Hf), z0 = Hf - up, zd = z0 - t;
+    const bayH = (zd - t - (n - 1) * t) / n, Wd = W - 2 * t - 2 * DR.c, Hd = bayH - DR.hr - DR.top;
+    const hdd = S.handle !== "none" ? handlePart(S.handle, clamp(Wd * .32, 26, 56), clamp(Wd * .09, 9, 13), t) : null;
+    return Object.assign(p, {type:"combo", n, up, upMax:Hf - t - n * t - n * (DR.minH + DR.hr + DR.top), z0, zd, bayH, floors:Array.from({length:n}, (_, k) => t + k * (bayH + t)), Wd, Dd:D - t - DR.back, Hd,
+      xr:2 * t + DR.c + 5, Lr:D - t - 4, dc:DR.c, hr:DR.hr, hdd, hv:Hd * .42, hd:Hf - z0 - 2.5, Hs:p.top === "two" ? p.Hb : p.H});
+  }
+  function comboParts(p){
+    const {t, W, D, H, Hs, zd, Hb, Hf} = p, F = (L, ty) => fingers(L, t, ty), blk = [], S0 = l => l.filter(g => g.l > 1e-6);
+    const parts = buildParts(Object.assign({}, p, {hd:0, fh:0}));       /* the lid (or its leaves), the back and the lid handle */
+    parts.bottom = {w:W, h:D, pts:panel(W, D, [F(W, "b"), F(D, "b"), plain(W), F(D, "b")]), holes:[]};   /* y = 0 at the back, as in the chest */
+    if(p.fh){ parts.feet = footParts(p, blk); parts.bottom.holes.push(...parts.feet.holes.map(h => h.map(([x, y]) => [x, D - y]).reverse())); }
+    /* the sides: open in front of the drawers, finger-jointed with the upper front wall */
+    const Ff = p.top === "one" || p.top === "tab" ? Hf : Hs, Fb = p.top === "open" ? H : Hb;
+    parts.side = Object.assign({}, parts.side, {w:D, h:Hs, holes:[], pts:panel(D, Hs, [plain(D), S0(plain(Hs - Fb).concat(F(Fb, "b"))), F(D, "a"), S0(plain(zd).concat(F(Ff - zd, "b"), plain(Hs - Ff)))])});
+    /* the upper front wall: its lower edge interlocks with the compartment floor */
+    const top = p.top === "two" ? H : Hf, hw = top - zd, edge = plain(t).concat(F(W - 2 * t, "a"), plain(t)), up = plain(top - Ff);
+    const wall = panel(W, hw, [plain(W), S0(up.concat(F(Ff - zd, "a"))), edge, S0(F(Ff - zd, "a").concat(up))]);
+    if(p.top === "two"){ const nx = p.nx, nd = p.m + t;
+      parts.front = {w:W, h:hw, pts:[wall[0], [W / 2 - nx, 0], [W / 2 - nx, nd], [W / 2 + nx, nd], [W / 2 + nx, 0]].concat(wall.slice(1)), holes:[circ(p.xh, H - p.za, p.rh, 48), circ(W - p.xh, H - p.za, p.rh, 48)]};
+    }else parts.front = {w:W, h:hw, pts:wall, holes:[]};
+    /* the floor of the compartment */
+    const Ls = D - t, stabs = shelfTabs(D, t).map(([a, b]) => { const d = Math.max(0, t + 4 - a); return [a + d, b + d]; }), pts = [[t, t]]; let x = t;
+    F(W - 2 * t, "a").forEach((g, i) => { if(i % 2) pts.push([x, t], [x, 0], [x + g.l, 0], [x + g.l, t]); x += g.l; });
+    pts.push([W - t, t]);
+    stabs.forEach(([a, b]) => pts.push([W - t, a], [W, a], [W, b], [W - t, b]));
+    pts.push([W - t, Ls], [t, Ls]);
+    stabs.slice().reverse().forEach(([a, b]) => pts.push([t, b], [0, b], [0, a], [t, a]));
+    parts.deck = {w:W, h:Ls, pts, holes:[], z:p.z0};
+    stabs.forEach(([a, b]) => parts.side.holes.push(rectP(a, Hs - p.z0, b, Hs - zd)));
+    parts.shelves = []; parts.rails = []; parts.drawers = []; parts.divs = [];
+    drawerParts(p, parts, blk);
+    dividers(p, parts, parts.deck, []);
     return parts;
   }
+  /* the smallest height of a box with drawers, and the parts of the current state whatever its type */
+  const minH = () => S.type === "chest" ? chestMinH(S.drawers, S.t) : S.type === "combo" ? comboMinH(clamp(S.drawers, 1, 2), S.t) : LIM.H[0];
+  const geom = () => { const p = S.type === "chest" ? cparams() : S.type === "combo" ? comboParams() : params(); return {p, parts:p.type === "chest" ? chestParts(p) : p.type === "combo" ? comboParts(p) : buildParts(p)}; };
+
+  
 
   /* ---------- text → curves ---------- */
   const clean = (font, s) => Array.from(s || "").filter(c => c === " " || font.charToGlyphIndex(c) > 0).join("").replace(/\s+/g, " ").trim().slice(0, MAX_CHARS);
@@ -623,7 +690,8 @@ function make(S){
     return placeText(font, art.center, anc, 12, .34);
   }
   /* the walls that can carry the text; on a chest «lid» is the top plate and «front» the top drawer */
-  const FACES = ["lid", "front", "back", "left", "right", "bottom"];
+  const FACES = ["lid", "front", "drawer", "back", "left", "right", "bottom"];      /* «drawer» = the top drawer of a combo */
+  const facesOf = () => FACES.filter(f => f === "drawer" ? S.type === "combo" : f !== "lid" || S.type === "chest" || S.top !== "open");
   const ancOf = f => S.anc[f] || (f === "lid" ? "bc" : "mc");
   /* a part turned over (u → w − u): its engraving then reads the right way from outside the box */
   const flipPt = ([x, y], w) => [w - x, y];
@@ -649,35 +717,43 @@ function make(S){
     return polys.map(q => side(side(q, x0, 1), x1, -1)).filter(q => q.length > 2).map(q => polyD(q.map(([u, v]) => [u + dx, v + dy]))).join("");
   };
   function model(font){
-    const hasText = !!(font && S.text.trim()), chest = S.type === "chest";
-    const p = chest ? cparams() : params(), parts = chest ? chestParts(p) : buildParts(p), t = p.t;
+    const hasText = !!(font && S.text.trim()), chest = S.type === "chest", combo = S.type === "combo";
+    const {p, parts} = geom(), t = p.t;
     let A;
     if(chest){ const e = clamp(Math.min(p.W, p.D) * .035, 3, 6); A = {x0:t + e, y0:t + e, x1:p.W - t - e, y1:p.D - e}; }
     else A = lidArea(p);
     const two = p.top === "two", open = p.top === "open", art = open ? lidArt("none", A) : lidArt(S.pat, A);
     /* which walls read wrong unless turned over (see box3d: the outer face and the handedness of the placement) */
-    const MIR = chest ? {back:1, left:1, bottom:1} : {back:1, left:1};
+    const MIR = chest || combo ? {back:1, left:1, bottom:1} : {back:1, left:1};
     const base = chest ? {lid:parts.top, front:parts.drawers[parts.drawers.length - 1].front, back:parts.back, left:parts.side, right:parts.side, bottom:parts.bottom}
                        : {lid:parts.lid || {w:p.W, h:p.D, pts:[], holes:[]}, front:parts.front, back:parts.back, left:parts.side, right:parts.side, bottom:parts.bottom};
-    const faces = hasText ? FACES.filter(f => S.faces.includes(f) && !(open && f === "lid")) : [];
+    if(combo) base.drawer = parts.drawers[parts.drawers.length - 1].front;
+    const faces = hasText ? facesOf().filter(f => S.faces.includes(f)) : [];
     const fp = {}, eng = {}, texts = {};
-    FACES.forEach(f => { const on = faces.includes(f); fp[f] = on && MIR[f] ? mirrorPt(base[f]) : base[f]; eng[f] = {text:""}; });
+    FACES.filter(f => base[f]).forEach(f => { const on = faces.includes(f); fp[f] = on && MIR[f] ? mirrorPt(base[f]) : base[f]; eng[f] = {text:""}; });
     eng.lid.pat = art.polys.map(polyD).join("");
     /* the free rectangle of each wall, in the coordinates of the part as it is cut (before turning over) */
     const region = f => {
       const pt = base[f];
+      if(f === "drawer") return {x0:t + 4, x1:p.Wd - t - 4, y0:p.hdd ? p.hv + t / 2 + 1.5 : p.pull + 1.5, y1:p.Hd - t - 1.5};
       if(f === "front") return chest ? {x0:t + 4, x1:p.Wd - t - 4, y0:p.hdl ? p.hv + t / 2 + 1.5 : p.pull + 1.5, y1:p.Hd - t - 1.5}
-                                     : {x0:t + 5, x1:p.W - t - 5, y0:two ? p.H - p.za + p.rh + 3 : 2.5, y1:(two ? p.H : p.Hf) - t - 2.5};
+                                     : {x0:t + 5, x1:p.W - t - 5, y0:two ? p.H - p.za + p.rh + 3 : 2.5, y1:(combo ? pt.h : two ? p.H : p.Hf) - t - 2.5};
       if(f === "back") return chest ? {x0:t + 5, x1:p.W - t - 5, y0:t + 5, y1:p.H - t - 5} : {x0:t + 5, x1:p.W - t - 5, y0:two ? p.H - p.za + p.rh + 3 : 2.5, y1:(two ? p.H : p.Hb) - t - 2.5};
       if(f === "bottom"){
         const kp = p.fh ? parts.feet.keep : 0;
-        if(chest){ const x0 = Math.max(p.xr + t + 3, kp); return {x0, x1:p.W - x0, y0:t + 6 + (parts.feet[0] && /skirt/.test(parts.feet[0].name) ? 6 : 0), y1:p.D - 6 - (kp ? 6 : 0)}; }
+        if(chest || combo){ const x0 = Math.max(p.xr + t + 3, kp); return {x0, x1:p.W - x0, y0:t + 6 + (parts.feet[0] && /skirt/.test(parts.feet[0].name) ? 6 : 0), y1:p.D - 6 - (kp ? 6 : 0)}; }
         if(kp && !p.xs.length && !p.ys.length) return {x0:kp, x1:p.W - kp, y0:14, y1:p.D - 14};
         const [cx, cy, w, h] = bottomFree(p); return {x0:cx - w / 2, x1:cx + w / 2, y0:cy - h / 2, y1:cy + h / 2};
       }
       /* sides */
       if(!chest) return {x0:t + 4, x1:pt.w - t - 4, y0:two || open ? 3 : p.H - p.za + p.rh + 3, y1:pt.h - t - 3};
       return {x0:4, x1:pt.w - t - 4, y0:t + 3, y1:p.H - t - 3};
+    };
+    /* a combo side: the row picks a storey — top = the compartment, middle = the highest one, bottom = the lowest drawer */
+    const storey = (R, anc) => {
+      const Y = p.Hs, st = [[two || open ? 3 : p.H - p.za + p.rh + 3, Y - p.z0 - 2.5]].concat(p.floors.map(z => [Y - z - p.bayH + 2.5, Y - z - 2.5]).reverse());
+      const k = anc[0] === "t" ? 0 : anc[0] === "b" ? st.length - 1 : st.reduce((b, q, i) => q[1] - q[0] > st[b][1] - st[b][0] ? i : b, 0);
+      return [{x0:R.x0, x1:R.x1, y0:st[k][0], y1:st[k][1]}, "m" + anc[1]];
     };
     /* a chest side has a shelf slot between the drawers: the text keeps to one bay (top, middle or bottom row) */
     const bay = (R, anc) => {
@@ -692,9 +768,10 @@ function make(S){
       else {
         let R = region(f), a = anc;
         if(chest && (f === "left" || f === "right")) [R, a] = bay(R, anc);
+        if(combo && (f === "left" || f === "right")) [R, a] = storey(R, anc);
         if(MIR[f]) R = mirR(R, pt.w);
-        const [max, hk] = f === "bottom" ? (chest ? [16, .26] : [16, Math.min(1, 18 / (R.y1 - R.y0))])
-          : f === "front" ? (chest ? [12, .62] : [14, .4]) : f === "back" ? (chest ? [16, .3] : [14, .4]) : (chest ? [12, .62] : [14, .4]);
+        const [max, hk] = f === "drawer" ? [12, .62] : f === "bottom" ? (chest || combo ? [16, .26] : [16, Math.min(1, 18 / (R.y1 - R.y0))])
+          : f === "front" ? (chest ? [12, .62] : [14, .4]) : f === "back" ? (chest ? [16, .3] : [14, .4]) : (chest || combo ? [12, .62] : [14, .4]);
         r = placeText(font, R, a, max, hk);
       }
       texts[f] = r; eng[f].text = r.d;
@@ -707,19 +784,22 @@ function make(S){
     if(chest){
       list = [{name:"top", pt:fp.lid, eng:eng.lid}, {name:"bottom", pt:fp.bottom, eng:eng.bottom}, {name:"back", pt:fp.back, eng:eng.back},
         {name:"side-left", pt:fp.left, eng:eng.left}, {name:"side-right", pt:fp.right, eng:eng.right}];
-      parts.shelves.forEach((s, i) => list.push({name:"shelf" + (i + 1), pt:s}));
-      parts.drawers.forEach((d, i) => {
-        const nm = "drawer" + (i + 1) + "-", top = i === parts.drawers.length - 1;
-        list.push({name:nm + "front", pt:top ? fp.front : d.front, eng:top ? eng.front : null}, {name:nm + "back", pt:d.back}, {name:nm + "bottom", pt:d.bottom},
-                  {name:nm + "side", pt:d.side}, {name:nm + "side", pt:d.side});
-      });
-      parts.rails.forEach((r, i) => list.push({name:"rail" + (i + 1), pt:r}));
-      if(p.hdl) parts.drawers.forEach((d, i) => list.push({name:"handle" + (i + 1), pt:p.hdl}));
     }else{
       list = [{name:"bottom", pt:fp.bottom, eng:eng.bottom}].concat(two ? parts.leaves.map(l => ({name:l.name, pt:l, eng:l.eng})) : open ? [] : [{name:"lid", pt:fp.lid, eng:eng.lid}], [{name:"front", pt:fp.front, eng:eng.front},
         {name:"back", pt:fp.back, eng:eng.back}, {name:"side-left", pt:fp.left, eng:eng.left}, {name:"side-right", pt:fp.right, eng:eng.right}]);
+      if(combo) list.push({name:"deck", pt:parts.deck});
       parts.divs.forEach(d => list.push({name:d.name, pt:d}));
       if(p.hdl) list.push(...(two ? [1, 2] : [""]).map(k => ({name:"handle" + k, pt:p.hdl})));
+    }
+    if(chest || combo){
+      parts.shelves.forEach((s, i) => list.push({name:"shelf" + (i + 1), pt:s}));
+      parts.drawers.forEach((d, i) => {
+        const nm = "drawer" + (i + 1) + "-", top = i === parts.drawers.length - 1, k = combo ? "drawer" : "front";
+        list.push({name:nm + "front", pt:top ? fp[k] : d.front, eng:top ? eng[k] : null}, {name:nm + "back", pt:d.back}, {name:nm + "bottom", pt:d.bottom},
+                  {name:nm + "side", pt:d.side}, {name:nm + "side", pt:d.side});
+      });
+      parts.rails.forEach((r, i) => list.push({name:"rail" + (i + 1), pt:r}));
+      if(p.hdd) parts.drawers.forEach((d, i) => list.push({name:(combo ? "drawer-handle" : "handle") + (i + 1), pt:p.hdd}));
     }
     parts.feet.forEach(f => list.push({name:f.name, pt:f.pt}));
     p.HT = p.H + (p.fh || 0);                               /* the height on the table, with the feet */
@@ -736,29 +816,30 @@ function make(S){
     return best;
   }
 
-  return {TAU, f2, clamp, polyD, rot, unit, circ, ell, rectP, arcP, band, heart, leaf, notchRect, CORNER, FULL, TONGUE, PATTERNS, lidArt, HANDLES, FEET, FEET_MIN, footH, footIcon, se, HSHAPE, handlePart, handleIcon, KERF, MINC, params, fingers, plain, panel, strip, tabsFor, divPos, maxDiv, evenFr, buildParts, lidArea, DR, chestMinH, cparams, chestParts, clean, pathBox, layoutText, rectBox, EMPTY, ANCHORS, placeText, topText, FACES, ancOf, flipPt, mirrorPt, mirR, model, bottomFree};
+  return {TAU, f2, clamp, polyD, rot, unit, circ, ell, rectP, arcP, band, heart, leaf, notchRect, CORNER, FULL, TONGUE, PATTERNS, lidArt, HANDLES, FEET, FEET_MIN, footH, footIcon, se, HSHAPE, handlePart, handleIcon, KERF, MINC, params, fingers, plain, panel, strip, tabsFor, divPos, maxDiv, evenFr, buildParts, lidArea, DR, chestMinH, comboMinH, UPMIN, minH, geom, cparams, chestParts, comboParams, comboParts, facesOf, clean, pathBox, layoutText, rectBox, EMPTY, ANCHORS, placeText, topText, FACES, ancOf, flipPt, mirrorPt, mirR, model, bottomFree};
 }
 const G0 = make(Object.assign({}, DEF));
 /* a state from outside → a valid state (unknown keys dropped, numbers clamped to the builder's limits, 3 mm plywood) */
 function state(o){
   const s = JSON.parse(JSON.stringify(DEF)); o = o && typeof o === "object" ? o : {};
   const pick = (k, list) => { if(list.includes(o[k])) s[k] = o[k]; };
-  pick("type", ["lid", "chest"]); pick("form", ["sq", "rect"]); pick("wood", Object.keys(WOODS)); pick("pat", G0.PATTERNS);
+  pick("type", ["lid", "chest", "combo"]); pick("form", ["sq", "rect"]); pick("wood", Object.keys(WOODS)); pick("pat", G0.PATTERNS);
   pick("font", Object.keys(FONTS)); pick("handle", G0.HANDLES); pick("top", TOPS); pick("feet", G0.FEET);
-  if([2, 3].includes(+o.drawers)) s.drawers = +o.drawers;
+  if((s.type === "combo" ? [1, 2] : [2, 3]).includes(+o.drawers)) s.drawers = +o.drawers; else if(s.type === "combo") s.drawers = 1;
   const num = (k, a, b) => { const v = Math.round(+o[k]); if(isFinite(v)) s[k] = Math.max(a, Math.min(b, v)); };
   num("W", LIM.W[0], SPEC_MAX[0]); num("D", LIM.D[0], s.form === "sq" ? SPEC_MAX[0] : SPEC_MAX[1]); num("H", LIM.H[0], LIM.H[1]);
   if(s.form === "sq") s.D = s.W;
   if(s.type === "chest") s.H = Math.max(s.H, G0.chestMinH(s.drawers, 3));
+  if(s.type === "combo"){ s.H = Math.max(s.H, G0.comboMinH(s.drawers, 3)); num("up", 0, 130); }
   s.t = 3;
   if(typeof o.text === "string") s.text = o.text.replace(/[\u0000-\u001f<>]/g, "").slice(0, MAX_CHARS);
-  if(Array.isArray(o.faces)) s.faces = o.faces.filter(f => G0.FACES.includes(f)).filter((f, i, a) => a.indexOf(f) === i);
+  if(Array.isArray(o.faces)) s.faces = o.faces.filter(f => G0.FACES.includes(f) && (f !== "drawer" || s.type === "combo")).filter((f, i, a) => a.indexOf(f) === i);
   s.act = G0.FACES.includes(o.act) ? o.act : s.faces[0] || null;
   if(o.anc && typeof o.anc === "object") for(const f of G0.FACES) if(G0.ANCHORS.includes(o.anc[f])) s.anc[f] = o.anc[f];
   const fr = a => Array.isArray(a) ? a.map(Number).filter(v => v > 0 && v < 1).sort((x, y) => x - y).slice(0, 6) : [];
   num("fh", 10, 40); if(s.type === "chest") s.top = "one";
   if(Array.isArray(o.cut)) s.cut = o.cut.filter(k => /^[vh]\d:\d$/.test(k)).filter((k, i, a) => a.indexOf(k) === i);
-  s.dv = s.type === "lid" ? fr(o.dv) : []; s.dh = s.type === "lid" ? fr(o.dh) : [];
+  s.dv = s.type !== "chest" ? fr(o.dv) : []; s.dh = s.type !== "chest" ? fr(o.dh) : [];
   return s;
 }
 /* the model of a state; font = an opentype font or null (no letters) */
