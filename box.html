@@ -140,6 +140,11 @@ html.embed body>*:not(main):not(dialog):not(script){display:none!important}html.
         <legend data-i18n="b_form">Shape</legend>
         <div class="kc-opts kc-2" id="bxForms"></div>
       </fieldset>
+      <fieldset class="kc-f">
+        <legend data-i18n="b_rd">Corners</legend>
+        <div class="kc-opts kc-2" id="bxRds" style="grid-template-columns:repeat(3,minmax(0,1fr))"></div>
+        <p class="note tip" data-i18n="rd_note"></p>
+      </fieldset>
         <div class="bx-step"><button type="button" class="bx-prev" data-go="-1"><span data-i18n="tb_prev"></span></button><span class="bx-dots"></span><button type="button" class="bx-next" data-go="1"><span data-i18n="tb_next"></span></button></div>
       </section>
       <section class="bx-pane" data-pane="size" role="tabpanel">
@@ -340,9 +345,9 @@ html.embed body>*:not(main):not(dialog):not(script){display:none!important}html.
 <script src="assets/js/joymenu.js?v=jm2" defer></script>
 <script src="assets/js/vendor/opentype.min.js" defer></script>
 <script src="assets/js/box-instr.js?v=cb1" defer></script>
-<script src="assets/js/box-model.js?v=cb1" defer></script>
+<script src="assets/js/box-model.js?v=rd1" defer></script>
 <script src="assets/js/kd-stick.js?v=ks1" defer></script>
-<script src="assets/js/box.js?v=cb1" defer></script>
+<script src="assets/js/box.js?v=rd1" defer></script>
 <script defer src="assets/js/box-stick.js?v=ks1"></script>
 <script src="assets/js/kd-student-config.js?v=lv1" defer></script>
 <script src="assets/js/core-config.js?v=kc3" defer></script>

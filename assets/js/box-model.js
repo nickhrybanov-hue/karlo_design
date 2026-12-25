@@ -27,7 +27,7 @@ function loadImg(src){
   if(!imgCache[src]) imgCache[src] = new Promise(res => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = src; });
   return imgCache[src];
 }
-const DEF = {type:"lid", form:"sq", W:120, D:120, H:70, t:3, wood:"birch", pat:"flower", text:"Karlo", faces:["lid"], act:"lid", anc:{}, font:"serif", drawers:2, dv:[], dh:[], handle:"none", top:"one", feet:"none", fh:20, cut:[], up:0};
+const DEF = {type:"lid", form:"sq", W:120, D:120, H:70, t:3, wood:"birch", pat:"flower", text:"Karlo", faces:["lid"], act:"lid", anc:{}, font:"serif", drawers:2, dv:[], dh:[], handle:"none", top:"one", feet:"none", fh:20, cut:[], up:0, rd:2};
 const TOPS = ["one", "tab", "two", "open"], FEET_MIN = 70;
 function make(S){
   /* ---------- small geometry helpers (millimetres, y down) ---------- */
@@ -577,7 +577,8 @@ function make(S){
     const r = clamp(Math.min(Hd * .42, Wd * .12), 5, 14);
     const front = panel(Wd, Hd, [plain(Wd), F(Hd, "a"), F(Wd, "a"), F(Hd, "a")]);
     /* with a handle the front stays whole and gets two slots; without one it has the round finger pull */
-    const fp = p.hdd ? front : [front[0]].concat(arcP(Wd / 2, 0, r, 180, 0, 8), front.slice(1));
+    const fl = S.rd ? Math.min(1.2 * S.rd, r * .4) : 0, r1 = r - fl, cx = Wd / 2;   /* the lips of the finger pull are rounded too */
+    const fp = p.hdd ? front : [front[0]].concat(fl ? arcP(cx - r1 - fl, fl, fl, -90, 0, 15) : [], arcP(cx, fl, r1, 180, 0, 8), fl ? arcP(cx + r1 + fl, fl, fl, 180, 270, 15) : [], front.slice(1));
     const fh = p.hdd ? p.hdd.tabs.map(([a, b]) => { const x0 = (Wd - p.hdd.w) / 2; return rectP(x0 + a, p.hv - t / 2, x0 + b, p.hv + t / 2); }) : [];
     p.pull = p.hdd ? 0 : r;
     floors.forEach((z, k) => parts.drawers.push({z:z + hr, k,
@@ -638,7 +639,41 @@ function make(S){
   }
   /* the smallest height of a box with drawers, and the parts of the current state whatever its type */
   const minH = () => S.type === "chest" ? chestMinH(S.drawers, S.t) : S.type === "combo" ? comboMinH(clamp(S.drawers, 1, 2), S.t) : LIM.H[0];
-  const geom = () => { const p = S.type === "chest" ? cparams() : S.type === "combo" ? comboParams() : params(); return {p, parts:p.type === "chest" ? chestParts(p) : p.type === "combo" ? comboParts(p) : buildParts(p)}; };
+  /* ---------- rounded corners (owner, Dec 25: «более плавные, не острые углы»): S.rd 0 sharp, 1 soft, 2 smooth ----------
+     Only corners where no other part ends are touched, so the joints stay as they are. at = [x, y, reach along x, reach along y] of a right corner */
+  function roundCorners(pt, at){
+    const P = pt.pts.slice(), out = [], n = P.length;
+    P.forEach((v, i) => {
+      const c = at.find(([x, y]) => Math.hypot(v[0] - x, v[1] - y) < 1e-3), a = P[(i + n - 1) % n], b = P[(i + 1) % n];
+      const hor = c && Math.abs(a[1] - v[1]) < 1e-6 && Math.abs(b[0] - v[0]) < 1e-6, ver = c && Math.abs(a[0] - v[0]) < 1e-6 && Math.abs(b[1] - v[1]) < 1e-6;
+      if(!hor && !ver){ out.push(v); return; }
+      const h = hor ? a : b, w = hor ? b : a, rx = Math.min(c[2], Math.abs(h[0] - v[0]) - .4), ry = Math.min(c[3], Math.abs(w[1] - v[1]) - .4);
+      if(rx < .5 || ry < .5){ out.push(v); return; }
+      const sx = Math.sign(h[0] - v[0]), sy = Math.sign(w[1] - v[1]), arc = [];      /* a quarter of an ellipse from the horizontal edge to the vertical one */
+      for(let k = 0; k <= 12; k++){ const u = k / 12 * Math.PI / 2; arc.push([v[0] + sx * rx * (1 - Math.sin(u)), v[1] + sy * ry * (1 - Math.cos(u))]); }
+      out.push(...(hor ? arc : arc.reverse()));
+    });
+    return Object.assign({}, pt, {pts:out});
+  }
+  function soften(p, parts){
+    if(!S.rd) return parts;
+    const {t} = p, big = S.rd > 1, k = Math.min(t - .2, big ? 9 : 1.8), base = big ? 6 : 3;           /* k = inside the corner block of one wall */
+    const all = (q, a, b = a) => [[0, 0, a, a], [q.w, 0, a, a], [0, q.h, b, b], [q.w, q.h, b, b]], hinge = p.type === "chest" ? 0 : Math.min(p.rh + 2, big ? 9 : 3);
+    const sd = parts.side, sc = [];
+    if(p.type === "chest"){ sc.push([0, 0, base, base], [0, sd.h, base, base]); parts.back = roundCorners(parts.back, all(parts.back, k)); }
+    else{
+      const lid1 = p.top === "one" || p.top === "tab", bk = parts.back, fr = parts.front, combo = p.type === "combo";
+      if(lid1){ const up = p.H - p.Hf; sc.push([0, 0, big ? clamp(p.D * .16, 8, 24) : 4, big ? up - .3 : Math.min(4, up - .3)], [p.D, 0, hinge, hinge]);     /* a long soft slope over the front, a circle round the hinge */
+        parts.lid = roundCorners(parts.lid, [[t, parts.lid.h, k + 1, k + 1], [parts.lid.w - t, parts.lid.h, k + 1, k + 1], [t, p.Dl, k + 1, k + 1], [parts.lid.w - t, p.Dl, k + 1, k + 1]]); }
+      const tp = p.top === "two" ? hinge : p.top === "open" ? k : 0, cs = q => [[0, 0, tp, tp], [q.w, 0, tp, tp]], low = q => [[0, q.h, k, k], [q.w, q.h, k, k]];
+      parts.back = roundCorners(bk, cs(bk).concat(low(bk))); parts.front = roundCorners(fr, cs(fr).concat(combo ? [] : low(fr)));
+      if(combo) sc.push([0, sd.h, base, base]);
+    }
+    parts.side = roundCorners(sd, sc);
+    (parts.drawers || []).forEach(d => { d.front = roundCorners(d.front, all(d.front, k)); d.back = roundCorners(d.back, all(d.back, k)); });
+    return parts;
+  }
+  const geom = () => { const p = S.type === "chest" ? cparams() : S.type === "combo" ? comboParams() : params(); return {p, parts:soften(p, p.type === "chest" ? chestParts(p) : p.type === "combo" ? comboParts(p) : buildParts(p))}; };
 
   
 
@@ -831,7 +866,7 @@ function state(o){
   if(s.form === "sq") s.D = s.W;
   if(s.type === "chest") s.H = Math.max(s.H, G0.chestMinH(s.drawers, 3));
   if(s.type === "combo"){ s.H = Math.max(s.H, G0.comboMinH(s.drawers, 3)); num("up", 0, 130); }
-  s.t = 3;
+  s.t = 3; num("rd", 0, 2);
   if(typeof o.text === "string") s.text = o.text.replace(/[\u0000-\u001f<>]/g, "").slice(0, MAX_CHARS);
   if(Array.isArray(o.faces)) s.faces = o.faces.filter(f => G0.FACES.includes(f) && (f !== "drawer" || s.type === "combo")).filter((f, i, a) => a.indexOf(f) === i);
   s.act = G0.FACES.includes(o.act) ? o.act : s.faces[0] || null;

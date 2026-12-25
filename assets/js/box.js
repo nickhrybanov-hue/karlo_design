@@ -122,13 +122,18 @@ Object.assign(T.en, {"ty_combo": "Lid + drawers", "combo": "Combo box", "ord_cb"
 Object.assign(T.fi, {"ty_combo": "Kansi + laatikot", "combo": "Yhdistelmälipas", "ord_cb": "Lipas", "dr1": "1 laatikko", "fc_dr1": "Laatikko", "b_up": "Ylälokero, mm", "up_note": "Kannen alla olevan lokeron korkeus. Loput rasian korkeudesta jää laatikoille.", "inner_up": "Kannen alla", "min_hc": "Kun alla on laatikoita ({n}), korkeus on vähintään {h} mm.", "g_all": "Avaa kaikki"});
 Object.assign(T.ru, {"ty_combo": "Комбо: крышка + ящики", "combo": "Комбо-шкатулка", "ord_cb": "Комбо", "dr1": "1 ящик", "fc_dr1": "Ящик", "b_up": "Верхний отсек, мм", "up_note": "Высота отсека под крышкой. Остальная высота коробочки достаётся ящикам.", "inner_up": "Под крышкой", "min_hc": "Ящиков снизу: {n} — высота от {h} мм.", "g_all": "Открыть всё"});
 Object.assign(T.uk, {"ty_combo": "Комбо: кришка + шухляди", "combo": "Комбо-скринька", "ord_cb": "Комбо", "dr1": "1 шухляда", "fc_dr1": "Шухляда", "b_up": "Верхній відсік, мм", "up_note": "Висота відсіку під кришкою. Решта висоти скриньки дістається шухлядам.", "inner_up": "Під кришкою", "min_hc": "Шухляд знизу: {n} — висота від {h} мм.", "g_all": "Відкрити все"});
+/* rounded corners (owner, Dec 25) */
+Object.assign(T.en, {"b_rd": "Corners", "rd0": "Sharp", "rd1": "Soft", "rd2": "Smooth", "rd_note": "The corners of the walls, the lid and the drawers are rounded. The joints stay as tight as before."});
+Object.assign(T.fi, {"b_rd": "Kulmat", "rd0": "Terävät", "rd1": "Pehmeät", "rd2": "Pyöreät", "rd_note": "Seinien, kannen ja laatikoiden kulmat pyöristetään. Liitokset pysyvät yhtä tiukkoina."});
+Object.assign(T.ru, {"b_rd": "Углы", "rd0": "Острые", "rd1": "Мягкие", "rd2": "Плавные", "rd_note": "Скругляются углы стенок, крышки и ящиков. Соединения остаются такими же тугими."});
+Object.assign(T.uk, {"b_rd": "Кути", "rd0": "Гострі", "rd1": "М'які", "rd2": "Плавні", "rd_note": "Заокруглюються кути стінок, кришки та шухляд. З'єднання лишаються такими ж тугими."});
 Object.assign(T.en, {from_s:"Chosen in the search:", from_back:"other versions"});
 Object.assign(T.fi, {from_s:"Valittu haussa:", from_back:"muut versiot"});
 Object.assign(T.ru, {from_s:"Выбрано в поиске:", from_back:"другие варианты"});
 Object.assign(T.uk, {from_s:"Обрано в пошуку:", from_back:"інші варіанти"});
 
 /* ---------- the box geometry lives in box-model.js (KDBox), bound here to this builder's state S ---------- */
-const S = {type:"lid", form:"sq", W:120, D:120, H:70, t:3, wood:"birch", pat:"flower", text:"Karlo", faces:["lid"], act:"lid", anc:{}, font:"serif", drawers:2, dv:[], dh:[], handle:"none", top:"one", feet:"none", fh:20, cut:[], up:0};
+const S = {type:"lid", form:"sq", W:120, D:120, H:70, t:3, wood:"birch", pat:"flower", text:"Karlo", faces:["lid"], act:"lid", anc:{}, font:"serif", drawers:2, dv:[], dh:[], handle:"none", top:"one", feet:"none", fh:20, cut:[], up:0, rd:2};
 const {TAU, f2, clamp, polyD, rot, unit, circ, ell, rectP, arcP, band, heart, leaf, notchRect, CORNER, FULL, TONGUE, PATTERNS, lidArt, HANDLES, FEET, FEET_MIN, footH, footIcon, se, HSHAPE, handlePart, handleIcon, KERF, MINC, params, fingers, plain, panel, strip, tabsFor, divPos, maxDiv, evenFr, buildParts, lidArea, DR, chestMinH, UPMIN, minH, geom, cparams, chestParts, facesOf, clean, pathBox, layoutText, rectBox, EMPTY, ANCHORS, placeText, topText, FACES, ancOf, flipPt, mirrorPt, mirR, model, bottomFree} = KDBox.make(S);
 const {FONTS, WOODS, loadFont, loadImg} = KDBox;
 const hasLid = () => S.type !== "chest", hasDr = () => S.type !== "lid", tName = () => ({chest:"chest", combo:"combo"})[S.type] || "box";
@@ -545,6 +550,8 @@ function buildOptions(){
     `<label class="kc-opt bx-hdl bx-ft">${radio("feet", k, S.feet)}<span class="box">${footIcon(k)}<span data-i18n="ft_${k}"></span></span></label>`).join("");
   $("#bxForms").innerHTML = [["sq", "M8 8H40V40H8Z"], ["rect", "M2 13H46V35H2Z"]].map(([k, d]) =>
     `<label class="kc-opt">${radio("form", k, S.form)}<span class="box"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="${d}"/></svg><span data-i18n="f_${k}"></span></span></label>`).join("");
+  $("#bxRds").innerHTML = ["M10 38V10H38", "M10 38V18Q10 10 18 10H38", "M10 38V32Q10 10 32 10H38"].map((d, k) =>
+    `<label class="kc-opt">${radio("rd", String(k), String(S.rd))}<span class="box"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="${d}"/></svg><span data-i18n="rd${k}"></span></span></label>`).join("");
   $("#bxDrs").innerHTML = [1, 2, 3].map(v =>
     `<label class="kc-opt bx-pos" data-for="${["combo", "chest combo", "chest"][v - 1]}">${radio("drawers", String(v), String(S.drawers))}<span class="box"><span data-i18n="dr${v}"></span></span></label>`).join("");
   $("#bxPly").innerHTML = [3].map(v =>
@@ -563,7 +570,7 @@ function applyType(){
   const chest = S.type === "chest", combo = S.type === "combo";
   S.drawers = combo ? Math.min(S.drawers, 2) : Math.max(S.drawers, 2);
   if(!combo){ S.faces = S.faces.filter(f => f !== "drawer"); if(S.act === "drawer") S.act = S.faces[0] || null; }
-  ["type", "drawers", "t", "form", "top", "feet", "handle"].forEach(n => document.querySelectorAll(`input[name=${n}]`).forEach(r => { r.checked = r.value === String(S[n]); }));
+  ["type", "drawers", "rd", "t", "form", "top", "feet", "handle"].forEach(n => document.querySelectorAll(`input[name=${n}]`).forEach(r => { r.checked = r.value === String(S[n]); }));
   const drF = $("#bxDrs").closest("fieldset"); if(combo) $("#bxTypes").closest("fieldset").after(drF); else if(drF.nextElementSibling !== $("#bxDivF")) $("#bxDivF").before(drF);   /* one or two drawers: right under the type of a combo */
   document.querySelectorAll("[data-for]").forEach(el => { el.hidden = !isFor(el); });
   if(typeof renderNav === "function") renderNav();
@@ -653,6 +660,7 @@ function describe(lang){
   if(hasDr()) s += ` · ${t("dr" + S.drawers)}`;
   if(S.type === "combo") s += ` · ${t("b_up").replace(/,.*/, "").toLowerCase()} ${f2(geom().p.up)} ${U}`;
   if(!chest) s += ` · ${t("top_" + S.top).toLowerCase()}`;
+  s += ` · ${t("b_rd").toLowerCase()}: ${t("rd" + S.rd).toLowerCase()}`;
   if(footH()) s += ` · ${t("b_feet").toLowerCase()}: ${t("ft_" + S.feet)}, ${footH()} ${U}`;
   if(S.handle !== "none" && (hasDr() || S.top !== "open")) s += ` · ${t("b_handle").toLowerCase()}: ${t("h_" + S.handle)}`;
   if(!chest && (S.dv.length || S.dh.length)){
@@ -888,7 +896,7 @@ form.addEventListener("submit", async e => {
     box:{type:S.type, w:S.W, d:S.D, h:H, ply:S.t, pattern:S.pat, text:S.text.trim(), position:FACES.filter(f => S.faces.includes(f)), anchor:Object.fromEntries(FACES.filter(f => S.faces.includes(f)).map(f => [f, ancOf(f)])),
          sheets:layout(current.M).sheets ? layout(current.M).n : 0, special:!layout(current.M).sheets,
          material_eur:layout(current.M).sheets ? layout(current.M).n * SHEET_EUR : null,
-         drawers:hasDr() ? S.drawers : 0, compartment_h:S.type === "combo" ? current.M.p.up : 0, assembly:asm, handle:current.M.p.hdl || current.M.p.hdd ? S.handle : "none", lid:chest ? "" : S.top, feet:footH() ? S.feet : "none", feet_h:footH(), walls_out:cuts() ? S.cut : [], compartments_w:chest ? [] : comps("dv"), compartments_d:chest ? [] : comps("dh")},
+         drawers:hasDr() ? S.drawers : 0, compartment_h:S.type === "combo" ? current.M.p.up : 0, assembly:asm, handle:current.M.p.hdl || current.M.p.hdd ? S.handle : "none", lid:chest ? "" : S.top, feet:footH() ? S.feet : "none", feet_h:footH(), corners:S.rd, walls_out:cuts() ? S.cut : [], compartments_w:chest ? [] : comps("dv"), compartments_d:chest ? [] : comps("dh")},
     svg:laserSVG(current.M), dxf:laserDXF(current.M), instr:asm === "kit" ? instrHTML(current.M, KD.lang) : "", png:pngData(), lang:KD.lang, page:location.href, website:""
   };
   try{
@@ -948,6 +956,7 @@ document.addEventListener("change", e => {
   if(t.name === "form"){ S.form = t.value; if(S.form === "sq"){ S.W = Math.min(S.W, SPEC_MAX[0]); S.D = S.W; } else if(S.D === S.W) S.D = Math.max(LIM.D[0], Math.round(S.W * .6)); syncInputs(); sizeChanged(); }
   else if(t.name === "type"){ if(t.value === "combo"){ if(S.type === "lid") S.drawers = 1; S.type = "combo"; roomy(); } S.type = t.value; applyType(); sizeChanged(); }
   else if(t.name === "drawers" || t.name === "t"){ S[t.name] = +t.value; if(S.type === "combo") roomy(); if(hasDr()) S.H = Math.max(S.H, minH()); renderNav(); syncInputs(); sizeChanged(); }
+  else if(t.name === "rd"){ S.rd = +t.value; schedule(); }
   else if(t.name === "handle"){ S.handle = t.value; sizeChanged(); }
   else if(t.name === "top" || t.name === "feet"){ S[t.name] = t.value; if(t.name === "feet") lookFeet(); if(t.name === "top" && t.value === "open"){ S.faces = S.faces.filter(f => f !== "lid"); if(S.act === "lid") S.act = S.faces[0] || null; } renderNav(); feetUI(); sizeChanged(); }
   else if(["wood", "pat", "font"].includes(t.name)){ S[t.name] = t.value; schedule(); }
