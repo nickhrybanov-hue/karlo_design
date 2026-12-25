@@ -247,7 +247,7 @@ function build(model){
   };
   walk(list, 0, P.map((p, i) => i), 1, null);
   /* «does it turn?» after the last part of every moving unit */
-  Object.keys(mv).forEach(k => { let s = null; steps.forEach(x => { if((x.put || x.parts).some(i => P[i].move === k)) s = x; }); if(s && mv[k].spin) s.test = "turns"; else if(s && !s.test && typeof mv[k].open === "number") s.test = k === "steer" ? "steers" : mv[k].tab ? "slides" : "opens"; });
+  Object.keys(mv).forEach(k => { let s = null; steps.forEach(x => { if((x.put || x.parts).some(i => P[i].move === k)) s = x; }); if(s && (mv[k].spin || mv[k].step)) s.test = "turns"; else if(s && !s.test && typeof mv[k].open === "number") s.test = k === "steer" ? "steers" : mv[k].tab ? "slides" : "opens"; });
   const no = new Array(N).fill(0); let n = 0; steps.forEach(s => s.parts.forEach(i => { if(!no[i]) no[i] = ++n; })); P.forEach((p, i) => { if(!no[i]) no[i] = ++n; });
   const r = {steps, no, nodes, say, R}; kept.set(model, r); return r;
 }

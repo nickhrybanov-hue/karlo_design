@@ -19,7 +19,7 @@
    Bend of the finger: ε = 1.5·h·y/L² (engineering/joints.mjs, snapStrain), y = bite. */
 (function(root){
 "use strict";
-const KERF = .15, H = 1.9, SLIT = .5, FREE = 11, LAG = .1, WOOD = 2.2, BITE = .3, NOT = {}, CLEAN = {house:1}, BITES = {soft:.2, mid:.3, hard:.4}, KEY = "kd_click";
+const KERF = .15, H = 1.9, SLIT = .5, FREE = 11, LAG = .1, WOOD = 2.2, BITE = .3, NOT = {cryptex:1} /* its discs lie one on another: no tab may stick out, and everything is held by key bars and the lock disc */, CLEAN = {house:1}, BITES = {soft:.2, mid:.3, hard:.4}, KEY = "kd_click";
 let OUT = 1.6;   /* 1.2 where the longer tabs would cost one more sheet */
 const PC = () => root.polygonClipping, area = R => { let s = 0; for(let i = 0, j = R.length - 1; i < R.length; j = i++) s += R[j][0] * R[i][1] - R[i][0] * R[j][1]; return s / 2; };
 const inPoly = (P, x, y) => { let c = false; for(let i = 0, j = P.length - 1; i < P.length; j = i++){ const [a, b] = P[i], [d, e] = P[j]; if((b > y) !== (e > y) && x < (d - a) * (y - b) / (e - b) + a) c = !c; } return c; };

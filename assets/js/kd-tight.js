@@ -41,7 +41,7 @@ function check(model, o){
     return {p:Object.assign({}, p, {pos:p.pos || [0, 0, 0], src:vw.src}), on:vw.on, curve:vw.on && !vw.end, R, Ri:tr(R), n:[R[0][2], R[1][2], R[2][2]], t, lo, hi}; });
   const J = [];
   for(const A of Q) for(const B of Q){
-    if(A === B || A.p.src === B.p.src || A.curve || (A.p.move || "") !== (B.p.move || "")) continue;
+    if(A === B || A.p.src === B.p.src || (B.p.src.slip || []).some(n => A.p.src.name.startsWith(n)) /* threaded on, glides through: no press fit (the discs on the rails of the cryptex) */ || A.curve || (A.p.move || "") !== (B.p.move || "")) continue;
     if(![0, 1, 2].every(k => A.lo[k] < B.hi[k] - .2 && B.lo[k] < A.hi[k] - .2)) continue;
     if(Math.abs(A.n[0] * B.n[0] + A.n[1] * B.n[1] + A.n[2] * B.n[2]) > .02) continue;          /* square joints only */
     /* the middle plane of A meets the middle plane of B in a line; walk it in both parts' own mm */

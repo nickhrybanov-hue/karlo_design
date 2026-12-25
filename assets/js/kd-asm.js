@@ -98,6 +98,8 @@ function ways(m){
   own.forEach((o, n) => base[n].forEach(i => { if(Math.abs(dot(o.d, Q[i].ax[2])) < .9995) return; Q.forEach((r, j) => { if(!o.ids.has(j) && ar(r) < 1.5 * ar(Q[i]) && [0, 1, 2].every(k => box[i].lo[k] <= box[j].hi[k] - 1 && box[j].lo[k] <= box[i].hi[k] - 1)) o.ids.add(j); }); }));
   own.slice(0, 40).forEach(o => { const [u, n] = scan(Q, o.d, o.ids), lim = s => s.map((x, i) => o.ids.has(i) ? x : null); dirs.push(o.d, o.d.map(v => -v)); blk.push(lim(u), lim(n)); });
   Q.filter(q => q.p.bend).forEach(q => { const S = over({Q}, q); dirs.forEach((d, k) => { if(dot(d, q.ax[2]) > .9995 && blk[k][q.i]) blk[k][q.i] = S; }); });
+  /* a bayonet disc (part.twist, the lock of the cryptex) is put over the hooks named in part.slip and then turned: along its own axis they are not in its way */
+  Q.filter(q => q.p.twist).forEach(q => Q.forEach(r => { if((q.p.slip || []).some(n => r.p.name.startsWith(n))) dirs.forEach((d, k) => { if(Math.abs(dot(d, q.ax[2])) < .9995 || !blk[k][q.i] || !blk[k][r.i]) return; blk[k][q.i].delete(r.i); blk[k][r.i].delete(q.i); }); }));
   /* who presses against whom: boxes that meet (0.3 mm) and a way that is shut right there */
   const touch = Q.map((q, i) => new Set(Q.filter((r, j) => j !== i && [0, 1, 2].every(k => box[i].lo[k] <= box[j].hi[k] + .4 && box[j].lo[k] <= box[i].hi[k] + .4) && blk.some(b => b[i] && b[i].has(j))).map(r => r.i)));
   const W = {n:Q.length, dirs, blk, touch, box, Q}; memo.set(m, W); return W;

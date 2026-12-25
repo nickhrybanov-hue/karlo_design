@@ -174,7 +174,7 @@ function clear(){
 }
 const AX = {x:new THREE.Vector3(1, 0, 0), y:new THREE.Vector3(0, 1, 0), z:new THREE.Vector3(0, 0, 1)};
 function show(model, look){
-  const keep = {}; for(const k in pivots) keep[k] = {on:pivots[k].on, cur:pivots[k].cur};
+  const keep = {}; for(const k in pivots) keep[k] = {on:pivots[k].on, cur:pivots[k].cur, at:pivots[k].at || 0};
   const sameModel = current && current.model && model.moves && current.model.moves && Object.keys(model.moves).join() === Object.keys(current.model.moves).join();
   clear(); current = {model, look};
   group = new THREE.Group();
@@ -206,6 +206,8 @@ function show(model, look){
   }
   /* a machine shows at once what it can do: its handle turns by itself for a while (model.auto = the key; owner, Dec 23: «сразу появлялось восхищение») */
   if(model.auto && pivots[model.auto] && !sameModel && !look.keepCam && !reduce.matches){ for(const k in pivots) if(pivots[k].spin) pivots[k].on = true; autoOff = performance.now() + 24000; } else if(!model.auto) autoOff = 0;
+  /* a cryptex shows itself: the rings run from wrong letters to the word one after another, the drawer comes out and goes home */
+  if(model.demo && pivots[model.demo] && !sameModel && !look.keepCam && !reduce.matches){ const d = pivots[model.demo]; d.locks.forEach((k, i) => { const p = pivots[k]; p.cur = -p.step * (2 + (i * 3 + 1) % 5); p.wait = 700 + i * 450; }); d.show = 700 + d.locks.length * 450 + 900; }
   for(const k in pivots) pose(pivots[k]);
   /* sit the model on the floor, centred (measured closed, so opening a door does not move it) */
   const opened = {}; for(const k in pivots){ opened[k] = pivots[k].cur; pivots[k].cur = 0; pose(pivots[k]); }
@@ -247,16 +249,28 @@ function animate(dt){
     const p = pivots[k];
     if(p.follow) continue;   /* goes together with another one (the catch with the magazine) */
     if(p.spin){ if(p.on){ p.cur -= dt * 4.2 * (typeof p.spin === "number" ? p.spin : 1); pose(p); busy = true; } continue; }   /* spin: a number = speed ratio (gear trains) */
-    const to = p.on ? p.open : 0, d = to - p.cur;
+    if(p.wait > 0){ p.wait -= dt * 1000; busy = true; continue; }
+    if(p.show){ p.show -= dt * 1000; busy = true; if(p.show <= 0){ if(!p.on){ p.on = true; p.show = 3200; } else { p.on = false; p.show = 0; } } }
+    if(p.jam && p.on && p.open * JAM / p.tab.x[1] - p.cur < .004){ p.on = false; busy = true; }   /* locked: it moves as far as the tooth lets it and springs back */
+    const to = p.step ? p.step * (p.at || 0) : p.on ? p.jam ? p.open * JAM / p.tab.x[1] : p.open : 0, d = to - p.cur;
     if(Math.abs(d) > .002){ p.cur += d * Math.min(1, dt * 6); pose(p); busy = true; }
     else if(p.cur !== to){ p.cur = to; pose(p); }
+    if(p.step && p.at >= p.n && p.cur === to){ p.at -= p.n; p.cur = p.step * p.at; pose(p); }   /* once round = home */
     if(p.pulse && p.on && Math.abs(p.open - p.cur) < p.open * .02){ p.on = false; busy = true; }   /* pulled back, it runs home by itself (the bolt) */
   }
   for(const k in pivots){ const p = pivots[k], q = p.follow && pivots[p.follow]; if(q && p.cur !== q.cur){ p.cur = q.cur; pose(p); } }
   return busy;
 }
+const JAM = 2;   /* mm a locked drawer gives */
 function toggle(key){
   const p = pivots[key]; if(!p) return;
+  if(p.step || p.locks){   /* the cryptex: a tap turns a ring by one letter; the drawer comes only when every ring is home */
+    const D = p.locks ? p : Object.values(pivots).find(q => q.locks && q.locks.includes(key)); for(const k of D ? D.locks : []) pivots[k].wait = 0; if(D) D.show = 0;
+    if(p.locks){ if(p.on){ p.on = false; } else { p.jam = p.locks.some(k => (pivots[k].at || 0) % pivots[k].n); p.on = true; } }
+    else if(D && (D.on || D.cur > .02)) D.on = false;   /* the teeth stand in the gates: first the drawer goes home */
+    else p.at = (p.at || 0) + 1;
+    if(hint) hint.classList.add("gone"); controls.autoRotate = false; wake(); return;
+  }
   if(p.follow) return toggle(p.follow);
   if(p.needs && pivots[p.needs]) pivots[p.needs].on = false;   /* the bolt moves only when the lever is down */
   autoOff = 0;
@@ -343,7 +357,7 @@ window.ST3D = {
   },
   show, setLight, get lightOn(){ return lightOn; },
   /* open or close every moving part at once (doors, hatch, ladder); wheels keep their own state */
-  openAll(on){ for(const k in pivots) if(!pivots[k].spin) pivots[k].on = on; wake(); },
+  openAll(on){ for(const k in pivots) if(!pivots[k].spin && !pivots[k].step){ if(pivots[k].locks){ if(pivots[k].on !== !!on) toggle(k); } else pivots[k].on = on; } wake(); },
   toggle,
   /* turn a moving part to an angle (a «live» slider, e.g. the tank turret); 0 = home position */
   aim(key, a){ const p = pivots[key]; if(!p || p.spin) return; if(a){ p.open = a; p.on = true; } else { p.on = false; if(p.tap !== undefined) p.open = p.tap; } wake(); },   /* 0 = home; a tap then opens to `tap` */
