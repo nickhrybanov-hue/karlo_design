@@ -1,14 +1,14 @@
 /* Karlo_design — «Собрать моё изделие»: the child puts the saved piece together on the screen before the class (owner, Dec 25 2026: «он нажимает
    „Собрать моё изделие“… справа пластинки, пластина номер 1. Он выбирает детальки, они подсвечиваются, он выбирает и их соединяет… сможет отрепетировать»).
    The same parts and settings as the laser file (work.design), the same sheets (kd-sheet.js), the same order as the guide (kd-plan.js / kd-asm.js).
-   Drag a glowing part from the sheet to the model: near its place it waits there, let go = click; elsewhere it goes back. Equal parts may go to any of
+   Drag a glowing part from the sheet to the model: close to its place it clicks in by itself, a little farther it waits there and clicks when let go; elsewhere it goes back. Equal parts may go to any of
    their equal places. After a wrong try (or «Hint») the place shines. The step is remembered on this device per work. No star is given: stars are for real wood.
    KDAssemble.btn(work) → the button for a work's card, KDAssemble.open(id | work). The 3D (kd-assemble-3d.js) loads only after the tap. */
 (() => {
 "use strict";
 /* which kits are on, and up to how many parts. The simplest first (owner: «начнём с самых примитивных»); add a kind here to widen the game */
 const ON = {plane:40, house:40};
-const V = "?v=as1", KEY = id => "kd_asm_" + id;
+const V = "?v=as2", KEY = id => "kd_asm_" + id;
 const TX = {
   en:{btn:"Build my piece", load:"Putting the parts on the sheets…", err:"It did not open. Check the internet and try again.", x:"Close", back:"Step back", hint:"Show the place", sheet:"Sheet {n}", turn:"Turn the phone sideways: there is more room.",
     first:"Take part {n} and drag it to the table.", part:"Take part {n} and drag it to its place.", parts:"Now parts {n}. Drag them one by one.", other:"This part is on sheet {s}.", unit:"The unit is ready! Drag it to the model.", node:"Now a small unit, separately on the table.", main:"Now the main build again.",
@@ -49,6 +49,8 @@ function dialog(){
   D.addEventListener("click", e => { const b = e.target.closest("[data-a]"), s = e.target.closest("[data-s]"); if(s && G){ G.sheet = +s.dataset.s; draw(); return; } if(!b) return; const a = b.dataset.a;
     if(a === "x") D.close(); else if(!G) return; else if(a === "back") go(G.done.length ? G.s : G.s - 1); else if(a === "hint"){ G.miss = 9; shine(); if(!here()) G.sheet = G.at.get(need()[0]) ?? G.sheet; draw(); } else if(a === "again"){ G.item = G.item.map((_, i) => i); go(0); } });
   D.addEventListener("close", shut); $(".kas-sh").addEventListener("pointerdown", grab);
+  /* the phone must not take the finger for scrolling: it would cut the drag half-way (pointercancel) */
+  $(".kas-sh").addEventListener("touchstart", e => { if(e.cancelable) e.preventDefault(); }, {passive:false}); D.addEventListener("touchmove", e => { if(e.cancelable) e.preventDefault(); }, {passive:false});
   $(".kas-sh").addEventListener("keydown", e => { if(e.key !== "Enter" && e.key !== " ") return; const p = e.target.closest("[data-i],[data-u]"); if(!p) return; e.preventDefault(); if(p.dataset.u) put(-1, G.todo[0]); else { const i = +p.dataset.i, k = G.todo.find(k => same(k[0], i)); k ? put(i, k) : later(); } });
   if(window.KD && KD.onLang) KD.onLang(() => { if(D.open){ words(); draw(); say(); } });
   return D;
@@ -79,7 +81,7 @@ async function open(w){
   }catch(e){ if(me === my){ $(".kas-wait").textContent = t("err"); console.warn("KDAssemble", e); } }
   return true;
 }
-function shut(){ my++; document.documentElement.classList.remove("kas-on"); drop(); if(G){ keep(); G.E.drop(); G = null; } if(document.fullscreenElement) document.exitFullscreen().catch(() => 0); }
+function shut(){ my++; document.documentElement.classList.remove("kas-on"); document.dispatchEvent(new Event("kas:shut")); drop(); if(G){ keep(); G.E.drop(); G = null; } if(document.fullscreenElement) document.exitFullscreen().catch(() => 0); }
 function keep(){ if(G) try{ localStorage.setItem(KEY(G.w.id), JSON.stringify({sig:G.sig, s:G.s, item:G.item})); }catch(e){} }
 
 /* ---------- the steps ---------- */
@@ -113,12 +115,22 @@ function marks(p){ const P = a => a.map(q => q.map(v => v.toFixed(2)).join(" "))
   return (p.marks || []).map(k => k.k === "line" ? `<path class="ml" stroke-width="${k.lw || .8}" d="M${P(k.pts)}"/>` : k.k === "poly" ? `<path ${f(k)} d="M${P(k.pts)}Z"/>` : k.k === "rings" ? `<path ${f(k)} fill-rule="evenodd" d="${k.rings.map(r => "M" + P(r) + "Z").join("")}"/>` : k.k === "circle" || k.k === "shield" ? `<circle ${f(k)} cx="${k.x}" cy="${k.y}" r="${k.r}"/>` : k.k === "rect" ? `<rect ${f(k)} x="${k.x}" y="${k.y}" width="${k.w}" height="${k.h}" rx="${k.r || 0}"/>` : k.k === "text" ? tx(k) : "").join("") + (p.engrave ? tx(p.engrave) : ""); }
 const line = p => [p.outer, ...(p.holes || [])].map(r => "M" + r.map(q => q[0].toFixed(2) + " " + q[1].toFixed(2)).join("L") + "Z").join("");
 const place = q => q.rot ? `matrix(0 -1 -1 0 ${q.x + q.b.h + q.b.y} ${q.y + q.b.w + q.b.x})` : `matrix(1 0 0 -1 ${q.x - q.b.x} ${q.y + q.b.h + q.b.y})`;
+/* the sheet with its engraving as one picture, kept for the whole game */
+function paint(cv, P){ const g = G, k = G.sheet, put = im => { if(cv.isConnected) cv.getContext("2d").drawImage(im, 0, 0, 1000, 1000); }; g.pics = g.pics || {}; if(g.pics[k]) return put(g.pics[k]);
+  const css = "path{fill:#c8a874;stroke:#7b5027;stroke-width:.6}.ml{fill:none;stroke:#4a2810}.mf{fill:#4a2810;stroke:none}text{font-family:Arial,sans-serif;font-weight:700;text-anchor:middle;dominant-baseline:central;fill:#4a2810}circle.ml,rect.ml{fill:none}";
+  const u = URL.createObjectURL(new Blob([`<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1000" viewBox="0 0 300 300"><style>${css}</style><rect width="300" height="300" rx="3" fill="#d9bd8b"/>${P.map(q => `<g transform="${place(q)}"><path fill-rule="evenodd" d="${line(q.p)}"/>${marks(q.p)}</g>`).join("")}</svg>`], {type:"image/svg+xml"})), im = new Image();
+  im.onload = () => { g.pics[k] = im; put(im); URL.revokeObjectURL(u); }; im.src = u; }
 function draw(){
   if(!G) return; const U = used(), n = need(), N = new Set(n), S = step(), tot = G.m.parts.length, cnt = U.size;
   $(".kas-pr i").style.width = cnt / tot * 100 + "%"; $(".kas-n").textContent = t("got", {a:cnt, b:tot}); $("[data-a=back]").disabled = !G.s && !G.done.length;
   $(".kas-tabs").innerHTML = G.L.sheets.map((s, k) => `<button type="button" role="tab" data-s="${k}" aria-selected="${k === G.sheet}" class="${n.some(i => G.at.get(i) === k) ? "hot" : ""}">${esc(t("sheet", {n:k + 1}))}</button>`).join("");
-  $(".kas-sh").innerHTML = `<svg viewBox="0 0 300 300" class="kas-pl"><rect class="pl" width="300" height="300" rx="3"/>${G.L.sheets[G.sheet].place.map(q => { const i = G.idx.get(q.p), gone = U.has(i), hot = N.has(i), w = q.rot ? q.b.h : q.b.w, h = q.rot ? q.b.w : q.b.h, r = Math.max(4, Math.min(8, Math.min(w, h) * .32));
-    return gone ? `<g transform="${place(q)}"><path class="gone" fill-rule="evenodd" d="${line(q.p)}"/></g>` : `<g class="pc${hot ? " hot" : ""}" data-i="${i}" role="button" aria-label="${G.no[i]}"${hot ? ' tabindex="0"' : ""}><g transform="${place(q)}"><path fill-rule="evenodd" d="${line(q.p)}"/>${marks(q.p)}</g><g class="nm" transform="translate(${q.x + w / 2} ${q.y + h / 2})"><circle r="${r}"/><text font-size="${r * 1.15}">${G.no[i]}</text></g></g>`; }).join("")}</svg>${isUnit() ? `<button type="button" class="kas-un" data-u="1"><img src="${G.pic}" alt="" draggable="false"><b>${esc(t("card"))}</b></button>` : ""}`;
+  const P = G.L.sheets[G.sheet].place, box = $(".kas-sh"), at = q => { const w = q.rot ? q.b.h : q.b.w, h = q.rot ? q.b.w : q.b.h; return {w, h, r:Math.max(4, Math.min(8, Math.min(w, h) * .32))}; };
+  /* three layers: the engraved sheet = a picture drawn once; the parts for the finger; the glow = its own layer that only changes its opacity (the whole engraved sheet drawn anew 60 times a second stopped phones) */
+  if(box.dataset.k !== G.sheet + "|" + G.sig || !$(".kas-pl")){ box.innerHTML = `<div class="kas-pw"><canvas width="1000" height="1000"></canvas><svg viewBox="0 0 300 300" class="kas-hot"></svg><svg viewBox="0 0 300 300" class="kas-pl"></svg></div>`; box.dataset.k = G.sheet + "|" + G.sig; paint($("canvas", box), P); }
+  $(".kas-pl").innerHTML = P.map(q => { const i = G.idx.get(q.p), gone = U.has(i), hot = N.has(i), o = at(q);
+    return gone ? `<g transform="${place(q)}"><path class="gone" fill-rule="evenodd" d="${line(q.p)}"/></g>` : `<g class="pc${hot ? " hot" : ""}" data-i="${i}" role="button" aria-label="${G.no[i]}"${hot ? ' tabindex="0"' : ""}><g transform="${place(q)}"><path class="hit" d="${line(q.p)}"/></g><g class="nm" transform="translate(${q.x + o.w / 2} ${q.y + o.h / 2})"><circle r="${o.r}"/><text font-size="${o.r * 1.15}">${G.no[i]}</text></g></g>`; }).join("");
+  $(".kas-hot").innerHTML = P.filter(q => N.has(G.idx.get(q.p))).map(q => `<g transform="${place(q)}"><path fill-rule="evenodd" d="${line(q.p)}"/></g>`).join("");
+  const un = $(".kas-un"); if(un) un.remove(); if(isUnit()) box.insertAdjacentHTML("beforeend", `<button type="button" class="kas-un" data-u="1"><img src="${G.pic}" alt="" draggable="false"><b>${esc(t("card"))}</b></button>`);
 }
 
 /* ---------- the finger ---------- */
@@ -128,23 +140,31 @@ function grab(e){
   /* small parts on a small screen: a touch beside a glowing part takes it */
   if((!el || (el.dataset.i && !el.classList.contains("hot"))) && !isUnit()){ let best = 26; D.querySelectorAll(".pc.hot").forEach(p => { const r = p.getBoundingClientRect(), d = Math.hypot(Math.max(r.left - e.clientX, 0, e.clientX - r.right), Math.max(r.top - e.clientY, 0, e.clientY - r.bottom)); if(d < best && (!el || d < 12)){ best = d; el = p; } }); }
   if(!el) return; e.preventDefault();
+  if(e.pointerId !== undefined) try{ $(".kas-sh").setPointerCapture(e.pointerId); }catch(x){}
   const unit = !!el.dataset.u, i = unit ? -1 : +el.dataset.i, r = el.getBoundingClientRect(), gh = $(".kas-gh"), k = $(".kas-pl").getBoundingClientRect().width / 300;
   if(unit) gh.innerHTML = `<img src="${G.pic}" alt="" style="width:150px">`; else { const q = G.L.sheets[G.sheet].place.find(q => G.idx.get(q.p) === i), w = q.rot ? q.b.h : q.b.w, h = q.rot ? q.b.w : q.b.h; gh.innerHTML = `<svg style="width:${w * k + 8}px;height:${h * k + 8}px" viewBox="${q.x - 4 / k} ${q.y - 4 / k} ${w + 8 / k} ${h + 8 / k}"><g class="pc hot"><g transform="${place(q)}"><path fill-rule="evenodd" d="${line(q.p)}"/>${marks(q.p)}</g></g></svg>`; }
-  H = {id:e.pointerId, i, unit, el, ok:unit ? G.todo.slice() : G.todo.filter(s => same(s[0], i)), lift:e.pointerType === "mouse" ? 0 : 46, x0:e.clientX, y0:e.clientY, near:null, on:false}; el.classList.add("held"); gh.hidden = false; move(e);
-  addEventListener("pointermove", move); addEventListener("pointerup", up); addEventListener("pointercancel", drop);
+  H = {id:e.pointerId, i, unit, el, ok:unit ? G.todo.slice() : G.todo.filter(s => same(s[0], i)), lift:e.pointerType === "mouse" ? 0 : 46, x0:e.clientX, y0:e.clientY, near:null, on:false}; el.classList.add("held"); gh.hidden = false; follow(e);
+  addEventListener("pointermove", move); addEventListener("pointerup", up); addEventListener("pointercancel", up);
 }
-function move(e){
-  if(!H || e.pointerId !== H.id) return; const gh = $(".kas-gh"), c = $(".kas-st").getBoundingClientRect(), x = e.clientX, y = e.clientY - Math.min(H.lift, Math.max(0, innerHeight - e.clientY)) /* the part hangs above the finger; at the lower edge it comes down to it */, on = x > c.left && x < c.right && y > c.top && y < c.bottom; H.moved = H.moved || Math.hypot(x - H.x0, e.clientY - H.y0) > 8;
-  gh.style.transform = `translate(${x}px,${y}px) translate(-50%,-50%)`; H.on = on && H.moved; H.near = null;
+/* a phone sends moves faster than it can draw: only the newest one counts, once per frame */
+function move(e){ if(!H || e.pointerId !== H.id) return; H.e = {clientX:e.clientX, clientY:e.clientY}; if(!H.raf) H.raf = requestAnimationFrame(() => { if(H){ H.raf = 0; follow(H.e); } }); }
+function follow(e){
+  const gh = $(".kas-gh"), c = $(".kas-st").getBoundingClientRect(), x = e.clientX, y = e.clientY - Math.min(H.lift, Math.max(0, innerHeight - e.clientY)) /* the part hangs above the finger; at the lower edge it comes down to it */, on = x > c.left && x < c.right && y > c.top && y < c.bottom; H.moved = H.moved || Math.hypot(x - H.x0, e.clientY - H.y0) > 8;
+  gh.style.transform = `translate(${x}px,${y}px) translate(-50%,-50%)`; H.on = on && H.moved; const was = H.near; H.near = null;
   if(!on || !H.moved || !H.ok.length){ gh.hidden = false; if(H.in){ G.E.let(); H.in = false; } return; }
-  const px = x - c.left, py = y - c.top, free = !step().show.length && !G.done.length; let best = null, bd = 1e9;
-  H.ok.forEach(s => { const a = G.E.at(s), d = Math.hypot(a.x - px, a.y - py); if(d < bd){ bd = d; best = {s, a}; } });
-  const near = free || bd < Math.max(40, Math.min(80, best.a.r * .45)); if(near) H.near = best.s; gh.hidden = true; H.in = true; G.E.drag(best.s, px, py, near && !free, step().way || {});
+  const px = x - c.left, py = y - c.top, fy = e.clientY - c.top, free = !step().show.length && !G.done.length; let best = null, bd = 1e9;
+  /* the child may bring the part or the finger to the place: both are right */
+  H.ok.forEach(s => { const a = G.E.at(s), d = Math.min(Math.hypot(a.x - px, a.y - py), Math.hypot(a.x - px, a.y - fy)); if(d < bd){ bd = d; best = {s, a}; } });
+  const lim = Math.max(60, Math.min(110, best.a.r * .65)), tight = Math.max(34, Math.min(64, best.a.r * .4));
+  const near = free || bd < (was === best.s ? lim * 1.35 : lim);   /* once caught it does not jump back and forth at the edge */
+  if(near) H.near = best.s; gh.hidden = true; H.in = true;
+  if(bd < tight && Math.hypot(x - H.x0, e.clientY - H.y0) > 30){ const h = H; G.E.drag(best.s, px, py, !free, step().way || {}); drop(true); put(h.i, h.near); return; }   /* click, by itself */
+  G.E.drag(best.s, px, py, near && !free, step().way || {});
 }
-function up(e){ if(!H || e.pointerId !== H.id) return; const h = H; drop(true);
+function up(e){ if(!H || e.pointerId !== H.id) return; const id = H; follow(e.type === "pointercancel" ? H.e || e : e); if(H !== id) return; const h = H; drop(true);
   if(h.near){ put(h.i, h.near); return; } G.E.let();
   if(!h.ok.length){ later(); return; } if(h.on){ G.miss++; shine(); tell(t("miss")); } else if(!h.moved) say(); }
-function drop(keepIt){ if(!H) return; const h = H; H = null; removeEventListener("pointermove", move); removeEventListener("pointerup", up); removeEventListener("pointercancel", drop); h.el.classList.remove("held"); $(".kas-gh").hidden = true; if(keepIt !== true && G) G.E.let(); }
+function drop(keepIt){ if(!H) return; const h = H; H = null; cancelAnimationFrame(h.raf); removeEventListener("pointermove", move); removeEventListener("pointerup", up); removeEventListener("pointercancel", up); h.el.classList.remove("held"); $(".kas-gh").hidden = true; if(keepIt !== true && G) G.E.let(); }
 
 window.KDAssemble = {ON, btn, open, get game(){ return G; }};
 })();

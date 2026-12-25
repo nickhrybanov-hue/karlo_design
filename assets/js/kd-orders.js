@@ -54,7 +54,7 @@ function need(){
     /* pictures of the guide: optional, a phone without WebGL still gets the texts. The studio 3D (meshes of the parts) wants its stage:
        a hidden one here, it never draws on screen */
     if(!document.getElementById("stStage")){ const st = document.createElement("div"); st.id = "stStage"; st.hidden = true; st.setAttribute("aria-hidden", "true"); document.body.appendChild(st); }
-    import("./studio3d.js?v=sd1").then(() => import("./design-render.js?v=sd1")).catch(() => null);
+    import("./studio3d.js?v=as2").then(() => import("./design-render.js?v=sd1")).catch(() => null);
   })().catch(e => { libs = null; throw e; });
   return libs;
 }

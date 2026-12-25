@@ -287,9 +287,11 @@ function loop(now){
   const moved = controls.update(), anim = animate(dt); if(anim) sun.shadow.needsUpdate = true;
   renderer.render(scene, camera);
   if(moved || anim || controls.autoRotate) idle = 0; else idle++;
-  if(visible && !document.hidden && idle < 30) raf = requestAnimationFrame(loop); else last = 0;
+  if(visible && !document.hidden && !gameOn() && idle < 30) raf = requestAnimationFrame(loop); else last = 0;
 }
-function wake(){ idle = 0; if(!raf && visible) raf = requestAnimationFrame(loop); }
+const gameOn = () => document.documentElement.classList.contains("kas-on");   /* the assembly game covers the page: this view rests */
+document.addEventListener("kas:shut", () => wake());
+function wake(){ idle = 0; if(!raf && visible && !gameOn()) raf = requestAnimationFrame(loop); }
 new IntersectionObserver(es => { visible = es[0].isIntersecting; if(visible) wake(); }).observe(stage);
 document.addEventListener("visibilitychange", wake);
 resize();
