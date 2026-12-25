@@ -8,6 +8,8 @@
    - BALCONIES= rings round the façade, slots in the inner edge, each lies on a ledge of the ribs (they get narrower upwards).
    - CROWN    = the roof ring on the tabs of ribs and walls. On it: a second storey (upper), an arch, masts, flags, lights.
    - TOWERS   = Milan: crossed plates with discs, girders over them; Helsinki: a box tower.
+   upper.slope = so many bays on each side where the second storey runs down in a wave; web = a second façade of crossed twigs in front of the ribs (Beijing);
+   cap = one more, narrower ring on the crown (Munich); apron = the base reaches further out (Paris: its roof stands far over the walls).
    A new stadium = one line in KINDS. part.seq / stage / unit = its step in the guide. */
 (function(root){
 "use strict";
@@ -42,25 +44,25 @@ function edge(kind, a, b, r, uf){
 const TYPES = {
   rome:     {plan:"oval", r:2, w:.84, rows:5, H:42, roof:"open", bal:1, wall:"arches", field:"arena", upper:{at:[[.02, .52]], h:20, walls:true}, text:"ROMA"},
   london:   {plan:"oval", r:2.3, w:.86, rows:4, H:40, roof:"ring", bal:1, wall:"glass", sky:"bars", arch:92, text:"LONDON", flags:false},
-  beijing:  {plan:"oval", r:2.1, w:.88, rows:4, H:35, roof:"ring", flare:4, wall:"nest", sky:"nest", upper:{at:[[.12, .38], [.62, .88]], h:19, walls:true}, text:"BEIJING"},
-  munich:   {plan:"oval", r:2.4, w:.88, rows:4, H:44, roof:"ring", bal:4, slim:3.1, belly:true, wall:"diamonds", sky:"diamonds", text:"MÜNCHEN"},
+  beijing:  {plan:"oval", r:2.1, w:.88, rows:4, H:35, roof:"ring", over:7, web:true, wall:"nest", sky:"nest", upper:{at:[[.15, .35], [.65, .85]], h:17, walls:true, slope:2}, text:"BEIJING"},
+  munich:   {plan:"oval", r:2.4, w:.88, rows:4, H:44, roof:"ring", bal:4, slim:3.3, belly:true, cap:true, wall:"diamonds", sky:"diamonds", text:"MÜNCHEN"},
   milan:    {plan:"rect", r:14, w:.86, rows:4, H:42, roof:"ring", bal:3, wall:"ramps", sky:"bars", towers:80, text:"MILANO"},
   rio:      {plan:"oval", r:2, w:.89, rows:4, H:37, roof:"wide", flare:7, over:4, wall:"columns", sky:"bars", text:"RIO"},
-  barcelona:{plan:"oval", r:2.4, w:.87, rows:6, H:44, roof:"open", bal:2, wall:"windows", upper:{at:[[.13, .37]], h:15, walls:false}, flags:true, text:"BARCELONA"},
-  paris:    {plan:"oval", r:2.1, w:.86, rows:4, H:38, roof:"wide", over:6, wall:"glass", sky:"bars", needles:30, text:"PARIS"},
+  barcelona:{plan:"oval", r:2.4, w:.87, rows:6, H:44, roof:"open", bal:2, wall:"windows", upper:{at:[[.17, .33]], h:20, walls:true, slope:3, canopy:true}, flags:true, text:"BARCELONA"},
+  paris:    {plan:"oval", r:2.1, w:.86, rows:4, H:38, roof:"wide", over:14, apron:6, wall:"glass", sky:"bars", needles:32, text:"PARIS"},
   dortmund: {plan:"rect", r:12, w:.86, rows:5, H:42, roof:"ring", bal:1, wall:"windows", sky:"bars", masts:48, text:"DORTMUND"},
   helsinki: {plan:"oval", r:2.5, w:.8, rows:4, H:32, roof:"open", bal:1, wall:"slats", field:"track", tower:112, upper:{at:[[.14, .36]], h:14, walls:false}, text:"HELSINKI"}
 };
 
 function stadium(o){
   const t = +o.ply || 3, ty = TYPES[o.type] ? o.type : "london", K = TYPES[ty], L = +o.L || 240, S = L / 240, hk = (+o.ht || 100) / 100, parts = [], opt = (v, d) => v === undefined || v === "auto" ? d : v === "on" ? true : v === "off" ? false : v;
-  const mech = opt(o.smech, true) && !!root.KGear && !!root.KDStadiumArt, BMIN = mech ? 37.6 : 28 * S, R0 = clamp(+opt(o.srows, K.rows) || K.rows, 3, 6), roof = opt(o.sroof, K.roof), wall = opt(o.swall, K.wall), fieldK = opt(o.sfield, K.field || "ball"), seats = o.sseat || "lines", nb = K.bal || 0, slim = K.slim || 2.6, over = K.over || 1.5;
+  const mech = opt(o.smech, true) && !!root.KGear && !!root.KDStadiumArt, BMIN = mech ? 37.6 : 28 * S, R0 = clamp(+opt(o.srows, K.rows) || K.rows, 3, 6), roof = opt(o.sroof, K.roof), wall = opt(o.swall, K.wall), fieldK = opt(o.sfield, K.field || "ball"), seats = o.sseat || "lines", nb = K.bal || 0, web = !!K.web && wall === "nest", cap = !!K.cap && !opt(o.sflag, false) && !opt(o.slight, false), slim = K.slim || 2.6, over = K.over || 1.5;
   const N = L >= 230 ? 20 : 16, W = L * K.w, marg = 4.5; let R, run, uR, a, b, C, PW, WALL, outX, G; const ST = range(N, i => (i + .5) / N), MID = range(N, i => i / N);
   /* a flat wall between two ribs cuts off a little of the curve: the walls stand so far out that the last row never meets them */
-  for(PW = E + 1.6; PW < 16; PW += .4){ WALL = PW + t + 2.6; outX = WALL + Math.max(nb * slim + marg, over, K.flare || 0); const free = W / 2 - outX - BMIN; R = clamp(Math.floor(free / 6), 2, R0); run = clamp(free / R, 5.6, 8.6); uR = R * run; const D = uR + outX; a = L / 2 - D; b = W / 2 - D; C = edge(K.plan, a, b, Math.min(K.r, K.plan === "rect" ? b - 4 : 9), uR * .45); G = ST.map(f => C.at(f));
+  for(PW = E + 1.6; PW < 16; PW += .4){ WALL = PW + t + 2.6; outX = WALL + Math.max(nb * slim + marg, over, K.flare || 0, web ? 11 : 0); const free = W / 2 - outX - BMIN; R = clamp(Math.floor(free / 6), 2, R0); run = clamp(free / R, 5.6, 8.6); uR = R * run; const D = uR + outX; a = L / 2 - D; b = W / 2 - D; C = edge(K.plan, a, b, Math.min(K.r, K.plan === "rect" ? b - 4 : 9), uR * .45); G = ST.map(f => C.at(f));
     if(MID.every((f, i) => { const m = C.at(f); return [G[(i + N - 1) % N], G[i]].every(g => (g.p[0] + g.n[0] * (uR + PW) - m.p[0]) * m.n[0] + (g.p[1] + g.n[1] * (uR + PW) - m.p[1]) * m.n[1] > uR + E + .45); })) break; }
   const Hc = Math.max((K.H * Math.sqrt(S)) * hk, 4 + R * (t + 1.7) + 3), h0 = 4, rise = Math.min(8, (Hc - h0 - 5) / R), yC = t + Hc;
-  const uP = uR + PW, uO = uR + WALL, cOut = uO + over, cIn = roof === "wide" ? Math.max(4, uR * .2) : roof === "open" ? (K.arch || K.masts ? uR - 15 : uR - 4) : uR * .42, tab = [uR + 2, uR + WALL - 2];
+  const uP = uR + PW, uO = uR + WALL, cOut = uO + over, cIn = roof === "wide" ? Math.max(4, uR * .2) : roof === "open" ? (K.arch || K.masts ? uR - 15 : uR - 4) : uR * .42, tab = [uR + 2, uR + WALL - (cap ? 5 : 2)];
   const put = q => { parts.push(Object.assign({holes:[], marks:[], t, pos:[0, 0, 0], mat:"wood"}, q)); return parts[parts.length - 1]; };
   const flat = (name, y, outer, holes, q) => put(Object.assign({name, outer, holes, pos:[0, y, 0], rot:[-PI / 2, 0, 0]}, q));
   /* an upright plate: p = its foot on the plan (the middle of its thickness), d = where its own u axis looks; the face looks to the right of d */
@@ -71,7 +73,8 @@ function stadium(o){
   const inU = (f, l) => (l || []).some(([p, q]) => f > p && f < q), Up = K.upper, hU = Up ? Up.h * Math.sqrt(S) * hk : 0;
 
   /* ---- balconies: height and the outside of the rib above each one ---- */
-  const B = range(nb, j => ({y:t + Hc * (K.belly ? .42 + .5 * j / nb : (j + 1) / (nb + 1)) , u:uO + (nb - 1 - j) * slim}));
+  const B = range(nb, j => { const g = j / Math.max(1, nb - 1); return {y:t + Hc * (K.belly ? .34 + .53 * (.45 * g + .55 * Math.sqrt(1 - (1 - g) ** 2)) : (j + 1) / (nb + 1)), u:uO + (nb - 1 - j) * slim}; });
+  if(K.belly) for(let j = nb - 1, y = yC; j >= 0; j--){ B[j].y = Math.min(B[j].y, y - t - .9); y = B[j].y; }   /* the rings come closer towards the top, but never touch */
   /* ---- ribs ---- */
   const Ro = ST.map(f => {
     const uB = K.belly ? uO + 1 : nb ? B[0].u + 2.6 : uO, tall = inU(f, Up && Up.at), foot = [[5, 14], [uO - 14, uO - 4]], q = [[0, t]];
@@ -83,7 +86,7 @@ function stadium(o){
     q.push([end, yC]);
     if(tall) q.push([end, yC + t + hU], [end - 1.5, yC + t + hU], [end - 1.5, yC + 2 * t + hU], [T0 + 1.5, yC + 2 * t + hU], [T0 + 1.5, yC + t + hU], [T0, yC + t + hU]);
     else if(K.needles){ const m = (T0 + end) / 2, y1 = yC + t, y2 = yC + t + K.needles * S * hk; q.push([end, y1 + .5], [m + 2.4, y1 + 5], [m + 1.5, y2 - 1.5], [m + .8, y2], [m - .8, y2], [m - 1.5, y2 - 1.5], [m - 2.4, y1 + 5], [T0, y1 + .5]); }
-    else q.push([end, yC + t], [T0, yC + t]);
+    else q.push([end, yC + (cap ? 2 : 1) * t], [T0, yC + (cap ? 2 : 1) * t]);
     q.push([T0, yC], [uR, yC]);
     for(let k = R - 1; k >= 0; k--){ const y = t + h0 + k * rise; q.push([(k + 1) * run, y], [k * run, y]); }
     return {q, tall}; });
@@ -121,16 +124,27 @@ function stadium(o){
     let mk = slatM(x0, x1, t, yC); const H = holesOf(wall, x0, x1, t, yC, i, door ? 1 : 0); if(door) mk = mk.filter(m => m.pts[0][1] > t + 22);
     up("wall" + (i + 1), p.c, p.d, q, {holes:H, marks:mk, seq:30, stage:"wall", door}); T.forEach(([a, b]) => base.push(slotAt(p.c, p.d, a, b))); crown.push(slotAt(p.c, p.d, xm - tt, xm + tt)); });
 
+  /* ---- the nest: big plates of crossed twigs in front of the ribs, each over two bays ---- */
+  let webU = 0;
+  if(web){ const W = range(N / 2, j => { const m = C.at(ST[2 * j]), c = [m.p[0] + m.n[0] * (uO + .5 + t / 2), m.p[1] + m.n[1] * (uO + .5 + t / 2)]; return {c, n:m.n, d:[-m.n[1], m.n[0]], i:[c[0] - m.n[0] * t / 2, c[1] - m.n[1] * t / 2]}; });
+    const meet = (A, Z) => { const v = [Z.i[0] - A.i[0], Z.i[1] - A.i[1]], k = A.d[0] * Z.d[1] - A.d[1] * Z.d[0]; return (v[0] * Z.d[1] - v[1] * Z.d[0]) / k; };
+    W.forEach((A, j) => { const x1 = meet(A, W[(j + 1) % W.length]) - .35, x0 = meet(A, W[(j + W.length - 1) % W.length]) + .35, w = x1 - x0, h = Hc, r = noise(401 + j * 97), fr = 2.8, box = [[x0 + fr, t + fr + .8], [x1 - fr, t + fr + .8], [x1 - fr, yC - fr], [x0 + fr, yC - fr]], bars = [];
+      const n = Math.max(3, Math.round(w / 15)); range(n, i => { const x = x0 + w * (i + .2 + .6 * r()) / n, lean = (i % 2 ? 1 : -1) * h * (.25 + .55 * r()); bars.push(stick([x - lean / 2 - lean * .1, t - h * .1], [x + lean / 2 + lean * .1, yC + h * .1], 2.8 + r() * .7)); });
+      range(3, i => { const y = t + h * (.2 + .3 * i + .1 * r()), k = (i % 2 ? 1 : -1) * h * (.18 + .4 * r()); bars.push(stick([x0 - 2, y - k / 2], [x1 + 2, y + k / 2], 2.7)); });
+      const T = [x0 + w * .27, x1 - w * .27].map(x => [x - 5, x + 5]), q = [[x0, t]]; T.forEach(([a, b]) => q.push([a, t], [a, 0], [b, 0], [b, t])); q.push([x1, t], [x1, yC]); T.slice().reverse().forEach(([a, b]) => q.push([b, yC], [b, yC + t], [a, yC + t], [a, yC])); q.push([x0, yC]);
+      up("web" + (j + 1), A.c, A.d, q, {holes:cut(box, bars, 9).map(p => p.outer), seq:36, stage:"web", mat:"wood2"}); T.forEach(([a, b]) => { base.push(slotAt(A.c, A.d, a, b)); crown.push(slotAt(A.c, A.d, a, b)); [a, b].forEach(x => { webU = Math.max(webU, C.U([A.c[0] + A.d[0] * x + A.n[0] * t / 2, A.c[1] + A.d[1] * x + A.n[1] * t / 2])); }); }); }); }
+
   /* ---- balconies ---- */
   B.forEach((k, j) => { const ui = uP + t + .7, s = cut(C.ring(k.u + 3.6), [C.ring(ui)].concat(G.map(g => openAt(g.p, g.n, ui - 3, k.u))))[0]; flat("bal" + (j + 1), k.y, s.outer, s.holes, {seq:35 + j, stage:"bal", mat:"wood2", marks:[{k:"line", pts:range(145, i => C.P(i / 144, k.u + 1.8)), lw:.5}]}); });
 
   /* ---- second storey on a part of the crown ---- */
-  if(Up) Up.at.forEach(([f0, f1], z) => { const I = ST.map((f, i) => i).filter(i => ST[i] > f0 && ST[i] < f1), y0 = yC + t, y1 = y0 + hU, fa = ST[I[0]] - .3 / N, fb = ST[I[I.length - 1]] + .3 / N, aIn = Up.walls ? uR : uR - Math.min(16, uR * .4), sl = I.map(i => slotAt(G[i].p, G[i].n, tab[0] + 1.5, tab[1] - 1.5));
-    if(Up.walls) I.concat(I[I.length - 1] + 1).forEach((i, n, all) => { const p = PL[i % N], {x0, x1} = p, first = !n, last = n === all.length - 1, s0 = x0 + 2.2, s1 = x1 - 2.2, xm = (x0 + x1) / 2, st = Math.min(5, xm - 3.5 - s0 - 2), T = [[s0, s0 + st], [s1 - st, s1]], yl = first ? y0 + 5 : y1, yr = last ? y0 + 5 : y1;
-      const q = [[x0, y0]]; T.forEach(([a, b]) => q.push([a, y0], [a, yC], [b, yC], [b, y0])); q.push([x1, y0], [x1, yr]); if(!first && !last) q.push([xm + 3.5, y1], [xm + 3.5, y1 + t], [xm - 3.5, y1 + t], [xm - 3.5, y1]); else if(ty === "rome") range(3, k => { const g = (k + 1) / 4, x = x1 + (x0 - x1) * g, y = yr + (yl - yr) * g; q.push([x + 1.2, y - (last ? 1 : -1) * 0], [x - 1.2, y]); }); q.push([x0, yl]);
-      const H = first || last ? [] : holesOf(wall, x0, x1, y0, y1, i + 40, 0); up("up" + z + "_" + n, p.c, p.d, q, {holes:H, marks:first || last ? [] : slatM(x0, x1, y0, y1), seq:45, stage:"up"}); T.forEach(([a, b]) => crown.push(slotAt(p.c, p.d, a, b))); if(!first && !last) sl.push(slotAt(p.c, p.d, xm - 3.5, xm + 3.5)); });
-    const ring = C.band(fa, fb, aIn, uO + 1), mk = Up.walls ? [] : range(I.length * 3, i => { const f = fa + (fb - fa) * (i + .5) / (I.length * 3); return {k:"line", pts:[C.P(f, aIn + 2), C.P(f, uR - 1)], lw:.5}; });
-    flat("arc" + z, y1, ring, sl, {seq:46, stage:Up.walls ? "arc" : "canopy", mat:"wood2", marks:mk}); });
+  if(Up) Up.at.forEach(([f0, f1], z) => { const I = ST.map((f, i) => i).filter(i => ST[i] > f0 && ST[i] < f1), y0 = yC + t, y1 = y0 + hU, fa = ST[I[0]] - .3 / N, fb = ST[I[I.length - 1]] + .3 / N, aIn = Up.walls && !Up.canopy ? uR : uR - Math.min(16, uR * .4), sl = I.map(i => slotAt(G[i].p, G[i].n, tab[0] + 1.5, tab[1] - 1.5));
+    const sn = Up.slope || 0, wave = k => sn ? 4 + (hU - 4) * (.5 + .5 * Math.cos(PI * k / sn)) : k ? 5 : hU, side = Math.max(1, sn), i0 = I[0], i1 = I[I.length - 1];
+    if(Up.walls) range(i1 - i0 + 2 * side, n => i0 - side + 1 + n).forEach((i, n) => { const p = PL[(i + N) % N], {x0, x1} = p, first = i <= i0, last = i > i1, k = first ? i0 - i : i - i1 - 1, s0 = x0 + 2.2, s1 = x1 - 2.2, xm = (x0 + x1) / 2, st = Math.min(5, xm - 3.5 - s0 - 2), T = [[s0, s0 + st], [s1 - st, s1]], yl = y0 + (first ? wave(k + 1) : last ? wave(k) : hU), yr = y0 + (first ? wave(k) : last ? wave(k + 1) : hU);
+      const q = [[x0, y0]]; T.forEach(([a, b]) => q.push([a, y0], [a, yC], [b, yC], [b, y0])); q.push([x1, y0], [x1, yr]); if(!first && !last) q.push([xm + 3.5, y1], [xm + 3.5, y1 + t], [xm - 3.5, y1 + t], [xm - 3.5, y1]); else if(ty === "rome") range(3, k => { const g = (k + 1) / 4, x = x1 + (x0 - x1) * g, y = yr + (yl - yr) * g; q.push([x + 1.2, y], [x - 1.2, y]); }); q.push([x0, yl]);
+      const H = first || last ? (sn ? holesOf(wall, x0, x1, y0, Math.min(yl, yr), i + 40, 0) : []) : holesOf(wall, x0, x1, y0, y1, i + 40, 0); up("up" + z + "_" + n, p.c, p.d, q, {holes:H, marks:first || last ? [] : slatM(x0, x1, y0, y1), seq:45, stage:"up"}); T.forEach(([a, b]) => crown.push(slotAt(p.c, p.d, a, b))); if(!first && !last) sl.push(slotAt(p.c, p.d, xm - 3.5, xm + 3.5)); });
+    const ring = C.band(fa, fb, aIn, uO + (web ? 4 : 1)), mk = Up.walls && !Up.canopy ? [] : range(I.length * 3, i => { const f = fa + (fb - fa) * (i + .5) / (I.length * 3); return {k:"line", pts:[C.P(f, aIn + 2), C.P(f, uR - 1)], lw:.5}; });
+    flat("arc" + z, y1, ring, sl, {seq:46, stage:Up.walls && !Up.canopy ? "arc" : "canopy", mat:"wood2", marks:mk}); });
 
   /* ---- the arch: two bows with rungs between them, feet in the crown ---- */
   if(K.arch){ const gap = 8, bw = 9, yA = b * .42, hA = K.arch * S * Math.sqrt(hk) - Hc * .55, spots = [yA, yA + t + gap].map(y => { let lo = null, hi = null; for(let x = 0; x < L / 2; x += .25){ const u = C.U([x, y]); if(u > cIn + 3 && u < uR - .5){ if(lo === null) lo = x; hi = x; } } return [lo, hi]; }), xf = (Math.max(spots[0][0], spots[1][0]) + Math.min(spots[0][1], spots[1][1])) / 2, y0 = yC + t;
@@ -147,12 +161,12 @@ function stadium(o){
   if(K.masts && tw >= 4.8){ const h = K.masts * S * hk, [p, q] = uT, m = (p + q) / 2, far = Math.max(cIn + 1, m - 26), out = uO, k = N / 4, ids = [1, k - 1, k + 1, 2 * k - 1, 2 * k + 1, 3 * k - 1, 3 * k + 1, 4 * k - 1];
     ids.forEach((i, n) => pole("mast" + (n + 1), i, [[p, yC], [q, yC], [q, y0], [out, y0], [out, y0 + 3.6], [m + 3.4, y0 + h - 9], [m + 3.4, y0 + h], [m - 3.4, y0 + h], [m - 3.4, y0 + h - 9], [far, y0 + 3.6], [far, y0], [p, y0]],
       {seq:50, stage:"mast", holes:[[[m - 2.6 - 1.4, y0 + 3.6], [m - 2.6, y0 + 3.6], [m - 2.6, y0 + h - 15], [far + 5.5 + (m - far) * .06, y0 + 3.6]].slice(1), [[m + 2.6, y0 + 3.6], [out - 4.8, y0 + 3.6], [m + 2.6, y0 + h - 17]]].filter(H => Math.abs(area(H)) > 20 && H.every(v => v[0] >= far))})); }
-  const every = (k, off) => MID.map((_, i) => i).filter(i => i % k === off && !busy.has(i) && !(Up && !i && Up.at.some(q => q[0] < 1.4 / N)) && !(Up && inU(MID[i], Up.at.map(([p, q]) => [p - 1.4 / N, q + 1.4 / N])) ));
+  const every = (k, off) => MID.map((_, i) => i).filter(i => i % k === off && !busy.has(i) && !(Up && !i && Up.at.some(q => q[0] < 1.4 / N)) && !(Up && inU(MID[i], Up.at.map(([p, q]) => [p - (1.4 + (Up.slope || 0)) / N, q + (1.4 + (Up.slope || 0)) / N])) ));
   if(opt(o.slight, false) && tw >= 4.8) every(N / 4, 2).slice(0, 4).forEach((i, n) => { const [p, q] = uT, m = (p + q) / 2, h = K.towers ? Math.min(30 * S, K.towers * S * hk - 12 - Hc - 5) : 30 * S; if(h < 18) return; pole("lamp" + (n + 1), i, [[p, yC], [q, yC], [q, y0], [q + 1, y0], [q + 1, y0 + 2], [m + 2.3, y0 + 6], [m + 2, y0 + h - 9], [m + 6.5, y0 + h - 9], [m + 6.5, y0 + h], [m - 6.5, y0 + h], [m - 6.5, y0 + h - 9], [m - 2, y0 + h - 9], [m - 2.3, y0 + 6], [p - 1, y0 + 2], [p - 1, y0], [p, y0]], {seq:60, stage:"lamp", marks:[-4, 0, 4].map(x => ({k:"circle", x:m + x, y:y0 + h - 4.5, r:1.5, lw:.5}))}); });
   if(opt(o.sflag, !!K.flags) && tw >= 4.8) every(2, N === 20 ? 0 : 1).slice(0, 10).forEach((i, n) => { const [p, q] = uT, m = (p + q) / 2, h = 22 * S; pole("flag" + (n + 1), i, [[p, yC], [q, yC], [q, y0], [q + 1, y0], [q + 1, y0 + 2], [m + 2, y0 + 5], [m + 2, y0 + h - 9], [m + 13, y0 + h - 7], [m + 10, y0 + h - 4], [m + 13, y0 + h - .5], [m + 2, y0 + h], [m - 2, y0 + h], [m - 2, y0 + 5], [p - 1, y0 + 2], [p - 1, y0], [p, y0]], {seq:61, stage:"flag"}); });
 
   /* ---- the crown itself ---- */
-  { const s = cut(C.ring(cOut), [C.ring(cIn)])[0], mk = [], win = []; const w0 = cIn + 3.5, w1 = uR - 1.5 - 1.5;
+  { const s = cut(C.ring(Math.max(cOut, webU ? webU + 2.4 : 0)), [C.ring(cIn)])[0], mk = [], win = []; const w0 = cIn + 3.5, w1 = uR - 1.5 - 1.5;
     MID.forEach((f, i) => { const wide = w1 - w0, f0 = f - .5 / N + 2.4 / (N * 14), f1 = f + .5 / N - 2.4 / (N * 14);
       if(K.sky && wide >= 6 && !busy.has(i)){ const g = .012 * 20 / N, bx = C.band(f - .5 / N + g * .9, f + .5 / N - g * .9, w0, w1, 6);
         if(K.sky === "nest"){ const r = noise(900 + i * 57); win.push(...cut(bx, [stick(C.P(f - .5 / N, w0 + wide * r() * .5), C.P(f + .5 / N, w1 - wide * r() * .5), 2.8), stick(C.P(f - .25 / N, w1 + 2), C.P(f + (.3 * r()) / N, w0 - 2), 2.8)], 9).map(p => p.outer)); }
@@ -160,10 +174,11 @@ function stadium(o){
         else win.push(...cut(bx, [stick(C.P(f, w0 - 2), C.P(f, w1 + 2), 2.8)], 9).map(p => p.outer)); }
       else if(wide >= 6 && !K.arch) [-.25, .25].forEach(d => mk.push({k:"line", pts:[C.P(f + d / N, w0), C.P(f + d / N, w1)], lw:.5})); });
     if(cIn < uR - 8) mk.push({k:"line", pts:range(145, i => C.P(i / 144, cIn + 1.7)), lw:.6});
-    flat("crown", yC, s.outer, s.holes.concat(crown, win), {seq:40, stage:"crown", mat:"wood2", marks:mk}); }
+    flat("crown", yC, s.outer, s.holes.concat(crown, win), {seq:40, stage:"crown", mat:"wood2", marks:mk});
+    if(cap){ const q = cut(C.ring(tab[1] + 2.6), [C.ring(uR - 1.4)])[0]; flat("cap", yC + t, q.outer, q.holes.concat(G.map(g => slotAt(g.p, g.n, tab[0], tab[1]))), {seq:41, stage:"cap", marks:MID.map(f => { const w0 = uR + .6, w1 = tab[1] + .8, m = (w0 + w1) / 2; return {k:"line", pts:[C.P(f, w0), C.P(f + .22 / N, m), C.P(f, w1), C.P(f - .22 / N, m), C.P(f, w0)], lw:.5}; })}); } }
 
   /* ---- base: pitch, tongue with the name, room for towers ---- */
-  const uB = uO + nb * slim + marg - (K.belly ? 4 : 0), dy = mech ? 3 * t + .8 : 0, X0 = a + uB, Y0 = b + uB; let plan = C.ring(uB), TX = 0, TY = 0;
+  const uB = Math.max(uO + nb * slim + marg - (K.belly ? 4 : 0) + (K.apron || 0), webU + 4.5), dy = mech ? 3 * t + .8 : 0, X0 = a + uB, Y0 = b + uB; let plan = C.ring(uB), TX = 0, TY = 0;
   const rr = (x, y, r) => [[x - r, y - r, 0], [-x + r, y - r, 1], [-x + r, -y + r, 2], [x - r, -y + r, 3]].flatMap(([p, q, s]) => range(9, i => { const g = (s + i / 8) * PI / 2; return [p + r * Math.cos(g), q + r * Math.sin(g)]; }));
   if(K.towers) plan = rr(X0, Y0, 9); if(K.tower) plan = join(plan, rr(17, 15.5, 6).map(q => [q[0] - X0 + 16, q[1] + Y0 - 14.5]), stick([-X0 + 16, Y0 - 14.5], [(-X0 + 16) * .6, (Y0 - 14.5) * .6], 30));
 
@@ -248,7 +263,7 @@ function stadium(o){
 
   let lo = [1e9, 1e9], hi = [-1e9, -1e9]; [bp, ...parts.filter(p => /^(crown|bal)/.test(p.name))].forEach(p => p.outer.forEach(q => [0, 1].forEach(i => { lo[i] = Math.min(lo[i], q[i]); hi[i] = Math.max(hi[i], q[i]); })));
   const top = Math.max(...parts.filter(p => !(Math.abs((p.rot || [0])[0] + PI / 2) < 1e-6 && !(p.rot[1] || p.rot[2]))).map(p => /^rung/.test(p.name) ? 0 : Math.max(...p.outer.map(q => q[1]))));
-  return {parts, moves, order:mech || undefined, auto:mech ? "crank" : undefined, extras:[], light:null, cam:{k:1.05, up:1, ph:1}, run:["rib", "wall", "up", "disc", "rung", "flag", "lamp", "mast", "post"], say:SAY, size:{w:hi[0] - lo[0], d:hi[1] - lo[1], h:top}, stadium:{N, rows:R, C, field:[a, b]}};
+  return {parts, moves, order:mech || undefined, auto:mech ? "crank" : undefined, extras:[], light:null, cam:{k:1.05, up:1, ph:1}, run:["rib", "wall", "web", "up", "disc", "rung", "flag", "lamp", "mast", "post"], say:SAY, size:{w:hi[0] - lo[0], d:hi[1] - lo[1], h:top}, stadium:{N, rows:R, C, field:[a, b]}};
 }
 
 const N4 = (ru, uk, en, fi) => ({ru, uk, en, fi});
@@ -258,6 +273,7 @@ const SAY = {bottom:N4("🧱 Нижнее дно: на нём будет мех�
   base:N4("🏟️ Начинаем с дна: на нём поле.", "🏟️ Починаємо з дна: на ньому поле.", "🏟️ We begin with the base: the pitch is on it.", "🏟️ Aloitetaan pohjasta: kenttä on siinä."), goal:N4("🥅 Ворота ставим сразу: потом рукой не достать.", "🥅 Ворота ставимо одразу: потім рукою не дістати.", "🥅 The goals go in now: later your hand will not reach.", "🥅 Maalit heti: myöhemmin käsi ei yllä."),
   rib:N4("🧩 Рёбра по кругу: ступеньками к полю.", "🧩 Ребра по колу: сходинками до поля.", "🧩 The ribs go round: steps towards the pitch.", "🧩 Kaaret ympäri: portaat kentälle päin."), row:N4("💺 Трибуна: кольцо кладём сверху на ступеньки.", "💺 Трибуна: кільце кладемо зверху на сходинки.", "💺 The stand: lay the ring on the steps from above.", "💺 Katsomo: laske rengas portaille ylhäältä."),
   wall:N4("🧱 Стенки: каждая между двумя рёбрами. С аркой — напротив середины поля.", "🧱 Стінки: кожна між двома ребрами. З аркою — навпроти середини поля.", "🧱 The walls: each between two ribs. The ones with a gate stand in the middle of a side.", "🧱 Seinät: kukin kahden kaaren väliin. Portilliset sivun keskelle."), bal:N4("🔁 Балкон: кольцо надеваем сверху, оно ложится на выступы рёбер.", "🔁 Балкон: кільце надягаємо зверху, воно лягає на виступи ребер.", "🔁 The balcony: slide the ring on from above, it rests on the ledges.", "🔁 Parveke: pujota rengas ylhäältä, se jää kaarien olakkeille."),
+  web:N4("🪹 Гнездо: большие плетёные стенки снаружи, перед рёбрами.", "🪹 Гніздо: великі плетені стінки зовні, перед ребрами.", "🪹 The nest: the big woven walls stand outside, in front of the ribs.", "🪹 Pesä: isot punotut seinät tulevat ulkopuolelle, kaarien eteen."), cap:N4("🔘 Верхнее кольцо на те же шипы: подушка закругляется.", "🔘 Верхнє кільце на ті самі шипи: подушка заокруглюється.", "🔘 The top ring goes on the same tabs: the cushion gets its round edge.", "🔘 Ylärengas samoihin tappeihin: tyyny pyöristyy."),
   crown:N4("👑 Крыша-кольцо: сначала наживи все шипы, потом прижимай по кругу.", "👑 Дах-кільце: спершу наживи всі шипи, потім притискай по колу.", "👑 The roof ring: first set it on all the tabs, then press it down going round.", "👑 Kattorengas: aseta ensin kaikille tapeille, paina sitten kiertäen."), up:N4("🧱 Второй этаж: стенки в прорези крыши.", "🧱 Другий поверх: стінки у прорізи даху.", "🧱 The second storey: walls into the slots of the ring.", "🧱 Toinen kerros: seinät renkaan rakoihin."), arc:N4("🌙 Верхняя дуга закрывает второй этаж.", "🌙 Верхня дуга закриває другий поверх.", "🌙 The upper arc closes the second storey.", "🌙 Yläkaari sulkee toisen kerroksen."), canopy:N4("⛱️ Козырёк над трибуной.", "⛱️ Козирок над трибуною.", "⛱️ The canopy over the stand.", "⛱️ Katos katsomon päälle."),
   arch:N4("🌈 Арка: собираем на столе. Первая дуга.", "🌈 Арка: збираємо на столі. Перша дуга.", "🌈 The arch is built on the table. The first bow.", "🌈 Kaari kootaan pöydällä. Ensimmäinen kaari."), rung:N4("🪜 Перекладины вставляем в дугу.", "🪜 Перекладини вставляємо в дугу.", "🪜 The rungs go into the bow.", "🪜 Poikkipuut kaareen."), arch2:N4("🌈 Вторая дуга сверху на перекладины.", "🌈 Друга дуга зверху на перекладини.", "🌈 The second bow goes onto the rungs.", "🌈 Toinen kaari poikkipuiden päälle."),
   mast:N4("🗼 Мачты держат крышу.", "🗼 Щогли тримають дах.", "🗼 The masts hold the roof.", "🗼 Mastot kannattelevat kattoa."), tower:N4("🏛️ Башня: две детали крест-накрест.", "🏛️ Вежа: дві деталі навхрест.", "🏛️ A tower: cross the two plates.", "🏛️ Torni: kaksi levyä ristiin."), disc:N4("🌀 Кольца башни: снизу самое широкое отверстие, сверху самое узкое.", "🌀 Кільця вежі: знизу найширший отвір, зверху найвужчий.", "🌀 The rings of the tower: the widest hole at the bottom, the narrowest on top.", "🌀 Tornin renkaat: levein reikä alas, kapein ylös."),

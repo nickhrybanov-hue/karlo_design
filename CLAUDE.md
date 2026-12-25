@@ -236,7 +236,13 @@ Owner: «добавить еще один конструктор… стадио
 - Mechanism (`smech`, on by default): finger wheel in front → idler → shaft in the middle of the pitch, all between the lower plate and the base; on the pitch a fixed sun gear (3 toothpicks), a carrier and 3 planets with figures: they run round the cup and turn. All turning joints by the hub standard.
 - `inside` view = only the plates and the gears. `cam:{k, up, ph}` of a model: `up` = the studio camera looks from higher, `ph` = tilt of the cards (design-render.js): a bowl must be looked into.
 - **Sheets (`kd-sheet.js`):** big parts now lie inside the holes of rings, small ones in the middle that is left; the number of a ring stands on its wood (`KDSheet.spot`). `studio.js` has no layout of its own any more: `kd-sheet.js` MUST be loaded before `studio.js` (studio.html, lab.html). After any change of the layout: `node tests/kits/stadium.cjs sheets` (every kit, by the real outlines).
+- Second round (Dec 25, «и стадионы перестраивай»): Beijing `web` = a second façade of crossed twigs before the ribs; Paris `over` 14 + `apron`; Munich rings closer towards the top + `cap`; Barcelona and Beijing `upper.slope` = the rim rises in a wave. At most 8 sheets 300×300 per arena. Comparison page for the owner: `stadiony.html` (model pictures in `assets/img/stadiums/`: render again after a change of shape).
 - Check: `node tests/kits/stadium.cjs 1/4` … `4/4` in parallel (all types × 5 sizes with turning poses, settings, thicknesses; long). Not verified by a real cut.
+
+## «Погрешность лазера» (owner, Dec 25 2026: «в настройке, где толщина, добавь возможность менять погрешность»)
+- ALL kits are drawn for a beam of 0.15 mm and stay so: never put another kerf into a kit. The master's value is applied once, in the FILES: `KDSheet.kerf(v)` → `KDSheet.grow` moves every outline out and every hole in by (v − 0.15) / 2; boxes the same in `BX.cut(…, kerf)`. So slots, tabs, gears, toothpick holes and clicks follow together. Previews and 3D do not change.
+- One value for the laser (0.05…0.4, default 0.15): «Заказы» → «Фанера и лазер», order field `kerf` of `_all` on the core (`core/app.mjs`, `core.gs`); in the laboratory its own field (`kd_lab_kerf`). It goes into orders of every tray, boxes and the trial piece. Tight → smaller, loose → bigger, by 0.03.
+- A new way to make cutting files must go through it. Check: `node tests/kits/kerf.cjs`.
 
 ## Camera helper of the guide: «Куда эта деталь?» (owner, Dec 23 2026)
 «Он не понимает, куда идёт эта деталька… наводит на детальку — и показывается, куда её вставить.» Button in the guide (`.kp-one` and above the step list) → full screen → camera → number of the part, its step with the part flying in, what it goes into.

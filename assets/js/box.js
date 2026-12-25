@@ -257,9 +257,10 @@ function offsetPoly(pts, d){
 }
 /* the laser files (owner, Dec 22: «сборка без клея, тугая посадка»): the beam takes ~0.15 mm; outlines are drawn .085 mm out and slots .1 mm in per side,
    so a finger or a tab is a press fit of about 0.05 mm. Round holes (hinges, knobs) keep half the kerf: they must turn */
-const CUT_OUT = .085, holeOff = h => h.length > 11 ? KERF / 2 : .1;
+let beamD = 0;   /* half of what this laser takes more than 0.15 mm (BX.cut, the master's «Погрешность лазера») */
+const CUT_OUT = .085, holeOff = h => (h.length > 11 ? KERF / 2 : .1) + beamD;
 function partSVG(it, style){
-  const pt = it.pt, laser = style === "laser", kf = laser ? CUT_OUT : 0;
+  const pt = it.pt, laser = style === "laser", kf = laser ? CUT_OUT + beamD : 0;
   const holes = (pt.holes || []).slice(); if(pt.hole) holes.push(circ(pt.hole[0], pt.hole[1], pt.hole[2], 72));
   const cut = [polyD(kf ? offsetPoly(pt.pts, kf) : pt.pts)].concat(holes.map(h => polyD(kf ? offsetPoly(h, -holeOff(h)) : h)));
   const e = it.eng || {}, en = [];
@@ -683,7 +684,7 @@ function laserDXF(M){
     out.push("0", "SEQEND", "8", layer);
   };
   L.items.forEach(it => {
-    const pt = it.pt, kf = CUT_OUT;
+    const pt = it.pt, kf = CUT_OUT + beamD;
     const tf = it.rot ? ([x, y]) => [it.x + pt.h - y, it.y + x] : ([x, y]) => [it.x + x, it.y + y];
     const e = it.eng || {};
     [e.pat, e.text].forEach(d => { if(d) pathPolys(d).forEach(p => poly(p, "ENGRAVE", tf)); });
@@ -1055,7 +1056,7 @@ setTimeout(() => Object.keys(FONTS).forEach(k => loadFont(k).catch(() => {})), 1
 
 /* for testing from the console */
 window.BX = {/* files for the laser at the plywood the master measured (kd-cut.js); keep = put the shown thickness back afterwards */
-  async cut(ply, keep, sheet){ const t0 = S.t; S.t = ply; await update(); if(Array.isArray(sheet)) [SHEET, SHEET_V] = sheet; layoutCache.delete(current.M); const L = layout(current.M), r = {svg:laserSVG(current.M), dxf:laserDXF(current.M), sheets:L.sheets ? L.n : 1, w:L.w, h:L.h, size:`${S.W}x${S.D}x${current.M.p.HT}`, parts:L.items.length, big:!L.sheets}; SHEET = SHEET_V = 300; layoutCache.delete(current.M); if(keep){ S.t = t0; await update(); } return r; },
+  async cut(ply, keep, sheet, kerf){ const t0 = S.t; S.t = ply; await update(); if(Array.isArray(sheet)) [SHEET, SHEET_V] = sheet; layoutCache.delete(current.M); const L = layout(current.M); beamD = kerf >= .05 && kerf <= .4 ? (kerf - .15) / 2 : 0; const r = {svg:laserSVG(current.M), dxf:laserDXF(current.M), sheets:L.sheets ? L.n : 1, w:L.w, h:L.h, size:`${S.W}x${S.D}x${current.M.p.HT}`, parts:L.items.length, big:!L.sheets}; beamD = 0; SHEET = SHEET_V = 300; layoutCache.delete(current.M); if(keep){ S.t = t0; await update(); } return r; },
   svg:() => current && laserSVG(current.M), plan:() => current && planSVG(current.M), png:() => current && pngData(),
   state:S, model:() => current && current.M, params, cparams, buildParts, chestParts, lidArt, PATTERNS, CORNER, FULL, offsetPoly, layout, setView, setCount,
   set:(o) => { Object.assign(S, o); S.t = 3; if(!WOODS[S.wood]) S.wood = "birch"; applyType(); compInputs(); if(view === "in") renderInside(); return update(); }};
