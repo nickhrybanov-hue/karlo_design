@@ -377,77 +377,9 @@ const SHEET_TXT = SHEET_W + "×" + SHEET_H;
 const ENDPOINT = "https://script.google.com/macros/s/AKfycbxRxy6rg3FuSNiE-lkOuybJczjOaHNdUdxenjx7NTnuYr3cEXYwpQUIsiIVgT-pBc8/exec";
 function bbox(p){ let a = 1e9, b = 1e9, c = -1e9, d = -1e9; p.outer.forEach(([x, y]) => { a = Math.min(a, x); b = Math.min(b, y); c = Math.max(c, x); d = Math.max(d, y); }); return {x:a, y:b, w:c - a, h:d - b}; }
 /* the layout is the workshop's own one (kd-sheet.js, loaded before this file) */
-const layout = m => KDSheet.layout(m), sheetTf = (q, ox) => KDSheet.tf(q, ox);
-/* engraving of a part (part.marks, in the outline's own mm) as black SVG: the laser engraves, it does not cut */
-function marksSvg(marks, tr, rot){
-  const P = pts => tr(pts).map(([x, y]) => x.toFixed(2) + "," + y.toFixed(2)).join(" ");
-  return marks.map(k => {
-    const fill = k.fill ? `fill="#000" stroke="none"` : `fill="none" stroke="#000" stroke-width="${k.lw || .8}"`;
-    if(k.k === "line") return `<polyline points="${P(k.pts)}" fill="none" stroke="#000" stroke-width="${k.lw || .8}"/>`;
-    if(k.k === "poly") return `<polygon points="${P(k.pts)}" ${fill}/>`;
-    if(k.k === "rings") return `<path d="${k.rings.map(r => "M" + P(r).replace(/ /g, "L") + "Z").join("")}" fill-rule="evenodd" ${fill}/>`;
-    if(k.k === "circle" || k.k === "shield"){ const [[x, y]] = tr([[k.x, k.y]]); return `<circle cx="${x.toFixed(2)}" cy="${y.toFixed(2)}" r="${k.r.toFixed(2)}" ${fill}/>`; }
-    if(k.k === "rect" && rot) return `<polygon points="${P([[k.x, k.y], [k.x + k.w, k.y], [k.x + k.w, k.y + k.h], [k.x, k.y + k.h]])}" ${fill}/>`;
-    if(k.k === "rect"){ const [[x, y]] = tr([[k.x, k.y + k.h]]); return `<rect x="${x.toFixed(2)}" y="${y.toFixed(2)}" width="${k.w.toFixed(2)}" height="${k.h.toFixed(2)}" rx="${(k.r || 0).toFixed(2)}" ${fill}/>`; }
-    if(k.k === "text"){ const [[x, y]] = tr([[k.x, k.y]]); return `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" font-family="Arial" font-weight="700" font-size="${k.size.toFixed(1)}" text-anchor="middle" dominant-baseline="middle" fill="#000"${rot ? ` transform="rotate(-90 ${x.toFixed(1)} ${y.toFixed(1)})"` : ""}>${esc(k.text)}</text>`; }
-    return "";
-  }).join("");
-}
-function svgFile(m, look){
-  const L = layout(m), W = L.sheets.length * (SHEET_W + 20), pv = look && look.preview;
-  const NO = window.KDPlan ? KDPlan.plan(m, KD.lang).no : null, idx = new Map(m.parts.map((p, i) => [p, i]));
-  const path = pts => "M" + pts.map(([x, y]) => x.toFixed(2) + " " + y.toFixed(2)).join("L") + "Z";
-  const bodies = L.sheets.map((s, i) => {
-    const ox = pv ? 0 : i * (SHEET_W + 20);
-    return `<g><rect x="${ox}" width="${SHEET_W}" height="${SHEET_H}" ${pv ? `fill="#f6efe2" stroke="#b49a76" stroke-width="1"` : `fill="none" stroke="#999" stroke-width=".2" stroke-dasharray="2 2"`}/>` + s.place.map(q => {
-      const tr = sheetTf(q, ox);
-      let g = pv ? `<path d="${path(tr(q.p.outer))}${(q.p.holes || []).map(h => path(tr(h))).join("")}" fill="#e7cfa1" fill-rule="evenodd" stroke="#6b3f17" stroke-width=".6"/>`
-        : `<path d="${path(tr(q.p.outer))}${(q.p.holes || []).map(h => path(tr(h))).join("")}" fill="none" stroke="#ff0000" stroke-width=".1"/>`;
-      if(q.p.engrave){ const [[x, y]] = tr([[q.p.engrave.x, q.p.engrave.y]]);
-        g += `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" font-family="Arial" font-size="${q.p.engrave.size.toFixed(1)}" text-anchor="middle" dominant-baseline="middle" fill="#000"${q.rot ? ` transform="rotate(-90 ${x.toFixed(1)} ${y.toFixed(1)})"` : ""}>${esc(q.p.engrave.text)}</text>`; }
-      g += marksSvg(q.p.marks || [], tr, q.rot);
-      const no = NO ? NO[idx.get(q.p)] : 0, bw = q.rot ? q.b.h : q.b.w, bh = q.rot ? q.b.w : q.b.h;
-      if(pv){ const sp = KDSheet.spot(q.p, q.b), r = Math.max(3.2, Math.min(7, Math.min(bw, bh) * .32, sp[2] + .5)), [[cx, cy]] = tr([[sp[0], sp[1]]]);
-        return g + (no ? `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r.toFixed(1)}" fill="#1f5fd1" stroke="#fff" stroke-width=".6"/><text x="${cx.toFixed(1)}" y="${(cy + r * .36).toFixed(1)}" font-family="Arial" font-weight="700" font-size="${(r * 1.05).toFixed(1)}" text-anchor="middle" fill="#fff">${no}</text>` : ""); }
-      return g + `<text x="${(ox + q.x + 2).toFixed(1)}" y="${(q.y + 5).toFixed(1)}" font-family="Arial" font-size="3" fill="#0000ff">${no ? "№" + no + " · " : ""}${esc(q.p.name)}</text>`;
-    }).join("") + `</g>`;
-  }), body = bodies.join("");
-  if(pv) return bodies.map(b => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 ${SHEET_W + 4} ${SHEET_H + 4}" role="img">${b}</svg>`);
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<!-- Karlo_design Workshop · ${kindNow} · red = cut, black = engrave, blue = part names (do not cut). Plywood ${P.ply || 3} mm; slots = plywood thickness. -->\n<svg xmlns="http://www.w3.org/2000/svg" width="${W}mm" height="${SHEET_H}mm" viewBox="0 0 ${W} ${SHEET_H}">${body}</svg>`;
-}
-/* the same layout as DXF for the laser: mm, layer CUT (red) — outlines and holes, layer ENGRAVE (blue) — the engraving */
-function dxfFile(m){
-  const L = layout(m), out = ["0", "SECTION", "2", "HEADER", "9", "$ACADVER", "1", "AC1009", "9", "$INSUNITS", "70", "4", "0", "ENDSEC",
-    "0", "SECTION", "2", "TABLES", "0", "TABLE", "2", "LAYER", "70", "2",
-    "0", "LAYER", "2", "CUT", "70", "0", "62", "1", "6", "CONTINUOUS",
-    "0", "LAYER", "2", "ENGRAVE", "70", "0", "62", "5", "6", "CONTINUOUS", "0", "ENDTAB", "0", "ENDSEC",
-    "0", "SECTION", "2", "ENTITIES"];
-  const n = v => (Math.round(v * 1000) / 1000).toString();
-  const poly = (pts, layer, closed) => {
-    out.push("0", "POLYLINE", "8", layer, "66", "1", "70", closed ? "1" : "0", "10", "0", "20", "0", "30", "0");
-    pts.forEach(([x, y]) => out.push("0", "VERTEX", "8", layer, "10", n(x), "20", n(y), "30", "0"));
-    out.push("0", "SEQEND", "8", layer);
-  };
-  L.sheets.forEach((sh, i) => {
-    const ox = i * (SHEET_W + 20);
-    sh.place.forEach(q => {
-      /* the same place as in the SVG, with y up */
-      const tf = sheetTf(q, ox), tr = pts => tf(pts).map(([x, y]) => [x, SHEET_H - y]), ang = q.rot ? "90" : "0";
-      poly(tr(q.p.outer), "CUT", true); (q.p.holes || []).forEach(h => poly(tr(h), "CUT", true));
-      (q.p.marks || []).forEach(k => {
-        if(k.k === "line") poly(tr(k.pts), "ENGRAVE", false);
-        else if(k.k === "poly") poly(tr(k.pts), "ENGRAVE", true);
-        else if(k.k === "rings") k.rings.forEach(r => poly(tr(r), "ENGRAVE", true));
-        else if(k.k === "circle" || k.k === "shield"){ const [[x, y]] = tr([[k.x, k.y]]); out.push("0", "CIRCLE", "8", "ENGRAVE", "10", n(x), "20", n(y), "30", "0", "40", n(k.r)); }
-        else if(k.k === "rect") poly(tr([[k.x, k.y], [k.x + k.w, k.y], [k.x + k.w, k.y + k.h], [k.x, k.y + k.h]]), "ENGRAVE", true);
-        else if(k.k === "text"){ const [[x, y]] = tr([[k.x, k.y]]); out.push("0", "TEXT", "8", "ENGRAVE", "10", n(x), "20", n(y), "30", "0", "40", n(k.size * .7), "1", String(k.text), "50", ang, "72", "1", "73", "2", "11", n(x), "21", n(y), "31", "0"); }
-      });
-      if(q.p.engrave){ const e = q.p.engrave, [[x, y]] = tr([[e.x, e.y]]); out.push("0", "TEXT", "8", "ENGRAVE", "10", n(x), "20", n(y), "30", "0", "40", n(e.size * .7), "1", String(e.text), "50", ang, "72", "1", "73", "2", "11", n(x), "21", n(y), "31", "0"); }
-    });
-  });
-  out.push("0", "ENDSEC", "0", "EOF");
-  return out.join("\n") + "\n";
-}
+const layout = m => KDSheet.layout(m);
+/* the sheets as pictures and the files for the laser: the workshop's own (kd-sheet.js) */
+const svgFile = (m, look) => KDSheet.svg(m, Object.assign({kind:kindNow, ply:P.ply || 3}, look)), dxfFile = m => KDSheet.dxf(m);
 
 /* the sizes a kit can have (kd-limits.js): ready in the table, found before on this device, or worked out in the background thread — meanwhile the
    range of the same builder's usual model stands in, and the slider follows as soon as the answer is there */

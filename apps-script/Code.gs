@@ -307,7 +307,7 @@ function studio_(d) {
       return '<tr><td style="color:#777;border-bottom:1px solid #eee;vertical-align:top">' + esc_(r[0]) + '</td>' +
              '<td style="border-bottom:1px solid #eee;white-space:pre-wrap"><b>' + esc_(r[1]) + '</b></td></tr>';
     }).join('') + '</table>' +
-    '<p>Файлы для резки во вложении (DXF: слой CUT — резать, ENGRAVE — гравировать) и в папке «' + esc_(FOLDER_NAME) + '».</p>' +
+    '<p>Файлы для резки во вложении (DXF: красный — наружные контуры, чёрный — отверстия, вырезать полностью, зелёный — гравировка) и в папке «' + esc_(FOLDER_NAME) + '».</p>' +
     classListHtml_() + '</div>';
   var mail = {to: ownerEmail_(), subject: '🪵 Мастер-класс ' + num + ': ' + kid + ' — ' + cut(d.item, 80) + (extra ? ' (+' + eur_(extra) + ' € фанера)' : ''),
     htmlBody: html, name: SHOP_NAME + ' мастерская', attachments: blobs};
@@ -591,9 +591,9 @@ function mailOwner_(d, num, pngBlob, svgBlob, svgUrl, pngUrl, extra) {
     '<p><img src="cid:preview" width="300" alt="Превью"></p>' +
     '<p>Файлы в Drive: <a href="' + svgUrl + '">SVG для лазера</a> · <a href="' + pngUrl + '">PNG-превью</a>' +
     extra.map(function (f) { return ' · <a href="' + f.getUrl() + '">' + esc_(f.getName()) + '</a>'; }).join('') + '</p>' +
-    (extra.length ? '<p style="color:#777">DXF: слой CUT — рез, слой ENGRAVE — гравировка (контуры, в xTool Creative Space поставить «заливку»). ' +
+    (extra.length ? '<p style="color:#777">DXF: красный — наружные контуры, чёрный — отверстия, вырезать полностью, зелёный — гравировка (контуры, в xTool Creative Space поставить «заливку»). ' +
       'Линии реза уже смещены на половину пропила (пропил 0,12 мм), детали садятся туго без клея.</p>' : '') +
-    '<p style="color:#777">SVG: красная линия 0.1 мм — рез, синяя заливка — гравировка. Размер в мм, реальный.</p></div>';
+    '<p style="color:#777">SVG: красная линия 0.1 мм — наружные контуры, чёрная — отверстия, вырезать полностью, зелёная заливка — гравировка. Размер в мм, реальный.</p></div>';
   var mail = {
     to: ownerEmail_(),
     subject: (d.shape === 'box' ? 'Заказ коробочки ' : d.shape === 'keyholder' ? 'Заказ ключницы ' : 'Заказ брелка ') + num + ' — ' + d.name,

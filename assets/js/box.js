@@ -279,9 +279,7 @@ function partSVG(it, style){
   const tf = it.rot ? `transform="translate(${f2(it.x + pt.h)} ${f2(it.y)}) rotate(90)"` : `transform="translate(${f2(it.x)} ${f2(it.y)})"`;
   if(e.pat) en.push(`<path fill-rule="evenodd" d="${e.pat}"/>`);
   if(e.text) en.push(`<path d="${e.text}"/>`);
-  if(laser)
-    return `<!-- ${it.name} -->\n` + (en.length ? `<g ${tf} fill="#0000FF" stroke="none">${en.join("")}</g>\n` : "") +
-           `<g ${tf} fill="none" stroke="#FF0000" stroke-width="0.1"><path d="${cut.join("")}"/></g>\n`;
+  if(laser) return {ENGRAVE:en.length ? `<g ${tf}>${en.join("")}</g>\n` : "", CUT_INNER:cut.length > 1 ? `<g ${tf}><path d="${cut.slice(1).join("")}"/></g>\n` : "", CUT_OUTER:`<!-- ${it.name} --><g ${tf}><path d="${cut[0]}"/></g>\n`};
   return `<g ${tf}><path d="${cut.join("")}" fill="#ead7b5" fill-rule="evenodd" stroke="#a8402a" stroke-width="${style.sw}"/>` +
          (en.length ? `<g fill="#4a2c16">${en.join("")}</g>` : "") + `</g>`;
 }
@@ -294,11 +292,11 @@ function laserSVG(M){
   return `<?xml version="1.0" encoding="UTF-8"?>\n` +
 `<svg xmlns="http://www.w3.org/2000/svg" width="${L.w}mm" height="${L.h}mm" viewBox="0 0 ${L.w} ${L.h}">\n` +
 `<!-- Karlo_design ${what}, plywood ${p.t} mm, wood ${S.wood}, pattern ${S.pat}, text "${(M.text.text || "").replace(/--/g, "- -")}" on ${M.part || "-"}, font ${FONTS[S.font].name}.\n` +
-`     Blue fill = engrave, red 0.1 mm = cut. Slots are drawn smaller than the plywood for a tight fit without glue.\n` +
+`     Green fill = engrave, black 0.1 mm = inner contours (cut through), red 0.1 mm = outer contours. Slots are drawn smaller than the plywood for a tight fit without glue.\n` +
 (L.sheets ? `     ${L.n} sheet(s) ${SHEET} x ${SHEET_V} mm, side by side with ${SHEET_SP} mm between them: sheet k starts at x = (k-1) x ${SHEET + SHEET_SP} mm.\n`
           : `     SPECIAL ORDER: larger than ${STD_MAX} x ${STD_MAX} mm, parts do not fit a ${SHEET} x ${SHEET_V} mm sheet.\n`) +
 `     ${note}\n     Two identical sides: turn one over. Text on the bottom: the engraved face goes outside. -->\n` +
-L.items.map(it => partSVG(it, "laser")).join("") + `</svg>\n`;
+(A => `<g id="ENGRAVE" fill="#00ff00" stroke="none">\n${A.map(a => a.ENGRAVE).join("")}</g>\n` + [["CUT_INNER", "#000000"], ["CUT_OUTER", "#ff0000"]].map(([k, c]) => `<g id="${k}" fill="none" stroke="${c}" stroke-width="0.1">\n${A.map(a => a[k]).join("")}</g>\n`).join(""))(L.items.map(it => partSVG(it, "laser"))) + `</svg>\n`;
 }
 function planSVG(M){
   const L = layout(M), sw = f2(Math.max(L.w, L.h) / 500);
@@ -689,7 +687,7 @@ function pngData(){
   return c.toDataURL("image/png");
 }
 
-/* ---------- DXF for the laser (xTool S1): the same layout as the SVG, mm, layers CUT (red) and ENGRAVE (blue) ---------- */
+/* ---------- DXF for the laser (xTool S1): the same layout as the SVG, mm, layers CUT_OUTER (red), CUT_INNER (black), ENGRAVE (green), outlines last (kd-sheet.js, INK) ---------- */
 /* outlines of an SVG path with absolute M / L / Q / C / Z (polyD and opentype give only these) */
 function pathPolys(d){
   const tk = d.match(/[MLQCZ]|-?\d*\.?\d+(?:e[-+]?\d+)?/gi) || [], out = [];
@@ -708,14 +706,13 @@ function pathPolys(d){
   return out.filter(p => p.length > 2);
 }
 function laserDXF(M){
-  const L = layout(M), out = ["0", "SECTION", "2", "HEADER", "9", "$ACADVER", "1", "AC1009", "9", "$INSUNITS", "70", "4", "0", "ENDSEC",
-    "0", "SECTION", "2", "TABLES", "0", "TABLE", "2", "LAYER", "70", "2",
-    "0", "LAYER", "2", "CUT", "70", "0", "62", "1", "6", "CONTINUOUS",
-    "0", "LAYER", "2", "ENGRAVE", "70", "0", "62", "5", "6", "CONTINUOUS", "0", "ENDTAB", "0", "ENDSEC",
+  const ACI = {ENGRAVE:"3", CUT_INNER:"7", CUT_OUTER:"1"}, late = [], L = layout(M), out = ["0", "SECTION", "2", "HEADER", "9", "$ACADVER", "1", "AC1009", "9", "$INSUNITS", "70", "4", "0", "ENDSEC",
+    "0", "SECTION", "2", "TABLES", "0", "TABLE", "2", "LAYER", "70", "3",
+    ...Object.entries(ACI).flatMap(([k, c]) => ["0", "LAYER", "2", k, "70", "0", "62", c, "6", "CONTINUOUS"]), "0", "ENDTAB", "0", "ENDSEC",
     "0", "SECTION", "2", "ENTITIES"];
   const num = v => (Math.round(v * 1000) / 1000).toString();
   const poly = (pts, layer, tf) => {
-    out.push("0", "POLYLINE", "8", layer, "66", "1", "70", "1", "10", "0", "20", "0", "30", "0");
+    out.push("0", "POLYLINE", "8", layer, "62", ACI[layer], "66", "1", "70", "1", "10", "0", "20", "0", "30", "0");
     pts.forEach(p => { const [X, Y] = tf(p); out.push("0", "VERTEX", "8", layer, "10", num(X), "20", num(L.h - Y), "30", "0"); });
     out.push("0", "SEQEND", "8", layer);
   };
@@ -724,10 +721,11 @@ function laserDXF(M){
     const tf = it.rot ? ([x, y]) => [it.x + pt.h - y, it.y + x] : ([x, y]) => [it.x + x, it.y + y];
     const e = it.eng || {};
     [e.pat, e.text].forEach(d => { if(d) pathPolys(d).forEach(p => poly(p, "ENGRAVE", tf)); });
-    poly(offsetPoly(pt.pts, kf), "CUT", tf);
+    late.push([offsetPoly(pt.pts, kf), "CUT_OUTER", tf]);
     const holes = (pt.holes || []).slice(); if(pt.hole) holes.push(circ(pt.hole[0], pt.hole[1], pt.hole[2], 72));
-    holes.forEach(h => poly(offsetPoly(h, -holeOff(h)), "CUT", tf));
+    holes.forEach(h => late.unshift([offsetPoly(h, -holeOff(h)), "CUT_INNER", tf]));
   });
+  late.forEach(a => poly(...a));
   out.push("0", "ENDSEC", "0", "EOF");
   return out.join("\n") + "\n";
 }

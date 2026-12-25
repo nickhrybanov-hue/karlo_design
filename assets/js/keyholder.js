@@ -298,20 +298,21 @@ function sheetSVG(parts, t){
   P.forEach(o => { if(x + o.b.w + gap > SHEET_W){ x = gap; y += row + gap; row = 0; } place.push([o, x, y]); x += o.b.w + gap; row = Math.max(row, o.b.h); });
   const H = y + row + gap, out = [];
   out.push(`<svg xmlns="http://www.w3.org/2000/svg" width="${SHEET_W}mm" height="${f2(H)}mm" viewBox="0 0 ${SHEET_W} ${f2(H)}">`,
-    `<!-- Karlo_design wall key holder · plywood ${t} mm · red 0.1 mm = cut · blue = living hinge, cut · black = engrave · green = engrave on the back side -->`);
+    `<!-- Karlo_design wall key holder · plywood ${t} mm · red 0.1 mm = outer contours · black 0.1 mm = inner contours and the living hinge (cut through) · green = engrave · magenta = engrave on the back side -->`);
   place.forEach(([o, px, py]) => {
     const {p, b} = o, T = ([X, Y]) => `${f2(X - b.x0 + px)},${f2(b.y1 - Y + py)}`;
     const d = ls => ls.map(l => "M" + open(l).map(T).join("L") + "Z").join("");
     out.push(`<g id="${p.id || "part" + String(p.n).padStart(2, "0")}">`);
-    if(p.engrave && p.engrave.length) out.push(`<path fill="#000" fill-rule="evenodd" stroke="none" d="${d(p.engrave)}"/>`);
+    if(p.engrave && p.engrave.length) out.push(`<path fill="#00ff00" fill-rule="evenodd" stroke="none" d="${d(p.engrave)}"/>`);
     if(p.faceImg){   // photo: 1-bit picture, 10 px/mm, clipped to the oval — raster engrave
       const F = p.faceImg, X = F.cx - b.x0 + px, Y = b.y1 - F.cy + py, cid = "face-" + (p.id || p.n);
       out.push(`<clipPath id="${cid}"><ellipse cx="${f2(X)}" cy="${f2(Y)}" rx="${F.rx}" ry="${F.ry}"/></clipPath>`,
         `<image href="${F.url}" x="${f2(X - F.rx)}" y="${f2(Y - F.ry)}" width="${f2(2 * F.rx)}" height="${f2(2 * F.ry)}" preserveAspectRatio="none" clip-path="url(#${cid})" style="image-rendering:pixelated"/>`);
     }
-    if(p.engraveBack && p.engraveBack.length) out.push(`<path fill="#00a000" fill-rule="evenodd" stroke="none" d="${d(p.engraveBack)}"/>`);
-    out.push(`<path fill="none" stroke="#ff0000" stroke-width="0.1" d="${d(p.loops)}"/>`);
-    if(p.hinge) out.push(`<path fill="none" stroke="#0000ff" stroke-width="0.1" d="${p.hinge.map(l => "M" + l.map(T).join("L")).join("")}"/>`);
+    if(p.engraveBack && p.engraveBack.length) out.push(`<path fill="#ff00ff" fill-rule="evenodd" stroke="none" d="${d(p.engraveBack)}"/>`);
+    if(p.loops.length > 1) out.push(`<path fill="none" stroke="#000000" stroke-width="0.1" d="${d(p.loops.slice(1))}"/>`);
+    if(p.hinge) out.push(`<path fill="none" stroke="#000000" stroke-width="0.1" d="${p.hinge.map(l => "M" + l.map(T).join("L")).join("")}"/>`);
+    out.push(`<path fill="none" stroke="#ff0000" stroke-width="0.1" d="${d([p.loops[0]])}"/>`);
     out.push("</g>");
   });
   out.push("</svg>");

@@ -259,6 +259,13 @@ Owner, with photos of a wooden engine: «Мы делаем 10 моделей… 
 - One value for the laser (0.05…0.4, default 0.15): «Заказы» → «Фанера и лазер», order field `kerf` of `_all` on the core (`core/app.mjs`, `core.gs`); in the laboratory its own field (`kd_lab_kerf`). It goes into orders of every tray, boxes and the trial piece. Tight → smaller, loose → bigger, by 0.03.
 - A new way to make cutting files must go through it. Check: `node tests/kits/kerf.cjs`.
 
+## Colours of the laser files (owner, Dec 25 2026; for EVERY file for cutting, also of new builders)
+«Наружный контур красный, внутренний, что вырезается полностью, чёрный, гравировка зелёная… чтобы я выбрал красный — и это все наружные контуры, которые должны быть недорезаны… вручную это очень долго настраивать.»
+- Red `#ff0000` / DXF colour 1 = outer contours, layer `CUT_OUTER` (the owner puts tabs on them). Black `#000000` / 7 = holes, slots, flex cuts, layer `CUT_INNER` (cut right through). Green `#00ff00` / 3 = engraving, layer `ENGRAVE`. In this order in the file: a part never comes loose before its holes are cut. Blue in SVG = part names, magenta = engraving on the back (key holder). xTool makes its layers from the colours.
+- One source for the kits: `INK`, `inks()` in `kd-sheet.js` (studio.js has no exporter of its own any more). The box, keychain, key holder, KForge and `engineering/export.mjs` write the same colours themselves.
+- A flex cut that runs out over the edge is a black open line, the red outline goes straight on. An opening with other parts laid inside it is RED: cut through, that piece of the sheet would move with uncut parts on it.
+- Previews on the pages keep their wood colours. Check: `node tests/kits/colors.cjs [kinds]`.
+
 ## Camera helper of the guide: «Куда эта деталь?» (owner, Dec 23 2026)
 «Он не понимает, куда идёт эта деталька… наводит на детальку — и показывается, куда её вставить.» Button in the guide (`.kp-one` and above the step list) → full screen → camera → number of the part, its step with the part flying in, what it goes into.
 - **`kd-finder-core.js`** = the arithmetic (no DOM; Node, and a background thread named `kd-finder`): cut the part out of the table → compare with the kit's OWN drawings (plain and with the click cuts, both sides) by laying each drawing over the picture (turn, tilt, distance, lens). `sure` only within `SURE`. **Never set `SURE` by eye:** `node tests/kits/finder.cjs calibrate` prints the table; check it on another `seed=`. A sure but wrong answer must stay under 1 %.

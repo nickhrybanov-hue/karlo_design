@@ -5,7 +5,7 @@ import { GENERATORS } from "../../engineering/joints.mjs";
 import { hinge } from "../../engineering/kerf.mjs";
 import { validateDesign, validatePart } from "../../engineering/validate.mjs";
 import { couponSheet, kerfFromStrip, fitsFromComb } from "../../engineering/calib.mjs";
-import { toSVG, toDXF } from "../../engineering/export.mjs";
+import { toSVG, toDXF } from "../../engineering/export.mjs?v=cl1";
 
 const $ = id => document.getElementById(id);
 const KEY = "kd_eng_measured";

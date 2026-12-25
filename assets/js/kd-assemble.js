@@ -70,7 +70,7 @@ async function open(w){
     const p = STM.fill(kind, w.design.params), lg = (STM.legacy || {})[kind] || {}; for(const f in lg) if(p[f] in lg[f]) p[f] = lg[f][p[f]]; p.lang = KD.lang;
     const bg = window.KDWork && KDWork.ok(kind);
     const [m, plan, eng] = await Promise.all([bg ? KDWork.build(kind, p).catch(() => STM.build(kind, p)) : STM.build(kind, p), bg ? KDWork.guide(kind, p).catch(() => null) : null,
-      (window.KD3D ? KD3D.load() : Promise.resolve()).then(() => import(new URL("assets/js/kd-assemble-3d.js" + V, location.href))), window.KDSheet ? 0 : lib("assets/js/kd-sheet.js?v=lc1")]);
+      (window.KD3D ? KD3D.load() : Promise.resolve()).then(() => import(new URL("assets/js/kd-assemble-3d.js" + V, location.href))), window.KDSheet ? 0 : lib("assets/js/kd-sheet.js?v=cl1")]);
     if(me !== my || !D.open) return; if(plan && plan.n === m.parts.length) KDPlan.prime(m, plan.b);
     const pl = KDPlan.plan(m, KD.lang), L = KDSheet.layout(m), old = $(".kas-st canvas"), cv = document.createElement("canvas"); old.replaceWith(cv);
     const E = await eng.create(cv, m, calm()); if(me !== my || !D.open){ E.drop(); return; }

@@ -1,6 +1,6 @@
 /* Karlo_design — cutting sheets of a studio model, without the studio page (master.html «Заказы мастерской», kd-orders.js).
    MaxRects layout on 300×300 mm plywood (studio.js uses this one too), SVG previews with blue part numbers,
-   the SVG file for the laser (red = cut, black = engrave, blue = names) and DXF R12 (layers CUT / ENGRAVE).
+   the SVG file for the laser and DXF R12, colours and layers = INK below.
    KDSheet.layout(model) → {sheets, big}; KDSheet.svg(model, {preview, no, names, kind, ply, note}) → string | [svg per sheet];
    KDSheet.dxf(model) → string (all sheets in a row); KDSheet.dxf(model, i) → only sheet i, at 0,0 (one file per sheet for the laser).
    The sheet may be another one (owner, Dec 23: «не всегда 300 на 300 идёт… чтобы автоматически раскрой менялся под габариты листа»): [w, h] in mm as
@@ -84,6 +84,19 @@ function layout(m, sz){
   });
   return {sheets, big};
 }
+/* colours of the laser files (owner, Dec 25: «наружный контур красный, внутренний, что вырезается полностью, чёрный, гравировка зелёная… чтобы выбрать красный — и это все
+   наружные контуры, которые должны быть недорезаны»). The files write engraving first, then the inner cuts, the outlines last: a part never comes loose before its holes are cut */
+const INK = {ENGRAVE:["#00ff00", 3], CUT_INNER:["#000000", 7], CUT_OUTER:["#ff0000", 1]}, LAYERS = Object.keys(INK);
+/* a flex cut that runs out over the edge is a notch of the outline: in the files the outline goes straight on and the notch is an inner line of three sides */
+function notches(p){ const O = p.outer, n = O.length, lines = [], out = []; if(!p.bend && !p.flex) return {outer:O, lines};
+  const D = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]); let i = 0, from = 0; const at = k => O[(k + n) % n], is = k => { const [a, b, c, d] = [at(k), at(k + 1), at(k + 2), at(k + 3)]; return D(b, c) < .9 && D(a, d) < .9 && D(a, b) > 2 && D(c, d) > 2 && Math.abs(a[0] - b[0]) < .02 && Math.abs(c[0] - d[0]) < .02; };
+  while(from < n && [0, 1, 2, 3].some(k => is(from - k))) from++;
+  for(i = from; i < from + n;){ if(is(i)){ lines.push([at(i), at(i + 1), at(i + 2), at(i + 3)]); out.push(at(i), at(i + 3)); i += 4; } else out.push(at(i++)); }
+  return {outer:out, lines}; }
+/* a part for the file → {outer, inner:[closed], lines:[open], held:[closed]}; held = an opening with other parts laid inside it: were it cut right through, that piece of
+   the sheet would move under the laser with uncut parts on it, so it goes with the outlines */
+function inks(q, sheet){ const c = cutOf(q.p), N = notches(c), tf = sheetTf(q, 0), others = sheet.place.filter(o => o !== q).map(o => [o.x + (o.rot ? o.b.h : o.b.w) / 2, o.y + (o.rot ? o.b.w : o.b.h) / 2]), inner = [], held = [];
+  (c.holes || []).forEach(h => { const H = tf(h); (others.some(([x, y]) => inP(H, x, y)) ? held : inner).push(h); }); return {outer:N.outer, lines:N.lines, inner, held}; }
 /* a part's own mm → the sheet (SVG: y down from the top edge); a turned part goes 90° counter-clockwise */
 function sheetTf(q, ox){
   const b = q.b, H = q.rot ? b.w : b.h;
@@ -93,18 +106,18 @@ function sheetTf(q, ox){
 function spot(p, b){ const x = b.x + b.w / 2, y = b.y + b.h / 2; if(!wide(p).some(h => inP(h, x, y))) return [x, y, 99]; let best = [x, y, 0];
   for(let i = 0; i < 72; i++){ const g = 2 * Math.PI * i / 72 + 2.2; for(let k = .3; k <= 1; k += .02){ const u = x + b.w / 2 * k * Math.cos(g) * 1.1, v = y + b.h / 2 * k * Math.sin(g) * 1.1; if(!inP(p.outer, u, v) || p.holes.some(h => inP(h, u, v))) continue; const d = Math.min(near(p.outer, u, v), ...p.holes.map(h => near(h, u, v))); if(d > best[2] + .4) best = [u, v, d]; } }
   return best; }
-/* engraving of a part (part.marks, in the outline's own mm) as black SVG: the laser engraves, it does not cut */
-function marksSvg(marks, tr, rot){
-  const P = pts => tr(pts).map(([x, y]) => x.toFixed(2) + "," + y.toFixed(2)).join(" ");
+/* engraving of a part (part.marks, in the outline's own mm) as SVG: the laser engraves, it does not cut */
+function marksSvg(marks, tr, rot, ink){
+  ink = ink || "#000"; const P = pts => tr(pts).map(([x, y]) => x.toFixed(2) + "," + y.toFixed(2)).join(" ");
   return marks.map(k => {
-    const fill = k.fill ? `fill="#000" stroke="none"` : `fill="none" stroke="#000" stroke-width="${k.lw || .8}"`;
-    if(k.k === "line") return `<polyline points="${P(k.pts)}" fill="none" stroke="#000" stroke-width="${k.lw || .8}"/>`;
+    const fill = k.fill ? `fill="${ink}" stroke="none"` : `fill="none" stroke="${ink}" stroke-width="${k.lw || .8}"`;
+    if(k.k === "line") return `<polyline points="${P(k.pts)}" fill="none" stroke="${ink}" stroke-width="${k.lw || .8}"/>`;
     if(k.k === "poly") return `<polygon points="${P(k.pts)}" ${fill}/>`;
     if(k.k === "rings") return `<path d="${k.rings.map(r => "M" + P(r).replace(/ /g, "L") + "Z").join("")}" fill-rule="evenodd" ${fill}/>`;
     if(k.k === "circle" || k.k === "shield"){ const [[x, y]] = tr([[k.x, k.y]]); return `<circle cx="${x.toFixed(2)}" cy="${y.toFixed(2)}" r="${k.r.toFixed(2)}" ${fill}/>`; }
     if(k.k === "rect" && rot) return `<polygon points="${P([[k.x, k.y], [k.x + k.w, k.y], [k.x + k.w, k.y + k.h], [k.x, k.y + k.h]])}" ${fill}/>`;
     if(k.k === "rect"){ const [[x, y]] = tr([[k.x, k.y + k.h]]); return `<rect x="${x.toFixed(2)}" y="${y.toFixed(2)}" width="${k.w.toFixed(2)}" height="${k.h.toFixed(2)}" rx="${(k.r || 0).toFixed(2)}" ${fill}/>`; }
-    if(k.k === "text"){ const [[x, y]] = tr([[k.x, k.y]]); return `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" font-family="Arial" font-weight="700" font-size="${k.size.toFixed(1)}" text-anchor="middle" dominant-baseline="middle" fill="#000"${rot ? ` transform="rotate(-90 ${x.toFixed(1)} ${y.toFixed(1)})"` : ""}>${esc(k.text)}</text>`; }
+    if(k.k === "text"){ const [[x, y]] = tr([[k.x, k.y]]); return `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" font-family="Arial" font-weight="700" font-size="${k.size.toFixed(1)}" text-anchor="middle" dominant-baseline="middle" fill="${ink}"${rot ? ` transform="rotate(-90 ${x.toFixed(1)} ${y.toFixed(1)})"` : ""}>${esc(k.text)}</text>`; }
     return "";
   }).join("");
 }
@@ -113,15 +126,18 @@ function svgFile(m, look){
   const [SHEET_W, SHEET_H] = of(look.sheet), L = layout(m, look.sheet), W = L.sheets.length * (SHEET_W + 20), pv = look.preview;
   const NO = look.no || (window.KDPlan ? KDPlan.plan(m, "ru").no : null), NM = look.names || {}, idx = new Map(m.parts.map((p, i) => [p, i]));
   const path = pts => "M" + pts.map(([x, y]) => x.toFixed(2) + " " + y.toFixed(2)).join("L") + "Z";
+  const ink = pv ? "#000" : INK.ENGRAVE[0], lay = {ENGRAVE:[], CUT_INNER:[], CUT_OUTER:[]}, open = pts => path(pts).slice(0, -1);
   const bodies = L.sheets.map((s, i) => {
     const ox = pv ? 0 : i * (SHEET_W + 20);
     return `<g><rect x="${ox}" width="${SHEET_W}" height="${SHEET_H}" ${pv ? `fill="#f6efe2" stroke="#b49a76" stroke-width="1"` : `fill="none" stroke="#999" stroke-width=".2" stroke-dasharray="2 2"`}/>` + s.place.map(q => {
       const tr = sheetTf(q, ox);
       let g = pv ? `<path d="${path(tr(q.p.outer))}${(q.p.holes || []).map(h => path(tr(h))).join("")}" fill="#e7cfa1" fill-rule="evenodd" stroke="#6b3f17" stroke-width=".6"/>`
-        : `<path d="${path(tr(cutOf(q.p).outer))}${(cutOf(q.p).holes || []).map(h => path(tr(h))).join("")}" fill="none" stroke="#ff0000" stroke-width=".1"/>`;
+        : "";
+      if(!pv){ const K = inks(q, s), z = q.p.name ? ` data-part="${esc(q.p.name)}"` : ""; if(K.inner.length + K.lines.length) lay.CUT_INNER.push(`<path${z} d="${K.inner.map(h => path(tr(h))).concat(K.lines.map(h => open(tr(h)))).join("")}"/>`);
+        K.held.concat([K.outer]).forEach(h => lay.CUT_OUTER.push(`<path${z} d="${path(tr(h))}"/>`)); }
       if(q.p.engrave){ const [[x, y]] = tr([[q.p.engrave.x, q.p.engrave.y]]);
-        g += `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" font-family="Arial" font-size="${q.p.engrave.size.toFixed(1)}" text-anchor="middle" dominant-baseline="middle" fill="#000"${q.rot ? ` transform="rotate(-90 ${x.toFixed(1)} ${y.toFixed(1)})"` : ""}>${esc(q.p.engrave.text)}</text>`; }
-      g += marksSvg(q.p.marks || [], tr, q.rot);
+        g += `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" font-family="Arial" font-size="${q.p.engrave.size.toFixed(1)}" text-anchor="middle" dominant-baseline="middle" fill="${ink}"${q.rot ? ` transform="rotate(-90 ${x.toFixed(1)} ${y.toFixed(1)})"` : ""}>${esc(q.p.engrave.text)}</text>`; }
+      g += marksSvg(q.p.marks || [], tr, q.rot, ink); if(!pv){ if(g) lay.ENGRAVE.push(g); g = ""; }
       const no = NO ? NO[idx.get(q.p)] : 0, bw = q.rot ? q.b.h : q.b.w, bh = q.rot ? q.b.w : q.b.h;
       if(pv){ const sp = spot(q.p, q.b), r = Math.max(3.2, Math.min(7, Math.min(bw, bh) * .32, sp[2] + .5)), [[cx, cy]] = tr([[sp[0], sp[1]]]);
         const lab = NM[idx.get(q.p)] ? `<text x="${cx.toFixed(1)}" y="${(cy + r + 4).toFixed(1)}" font-family="Arial" font-weight="700" font-size="4" text-anchor="middle" fill="#1f5fd1" stroke="#f6efe2" stroke-width="1.2" paint-order="stroke">${esc(NM[idx.get(q.p)])}</text>` : "";
@@ -129,42 +145,44 @@ function svgFile(m, look){
       return g + `<text x="${(ox + q.x + 2).toFixed(1)}" y="${(q.y + 5).toFixed(1)}" font-family="Arial" font-size="3" fill="#0000ff">${no ? "№" + no + " · " : ""}${esc(NM[idx.get(q.p)] || q.p.name)}</text>`;
     }).join("") + `</g>`;
   }), body = bodies.join("");
+  const cuts = LAYERS.map(k => k === "ENGRAVE" ? `<g id="ENGRAVE">${lay[k].join("")}</g>` : `<g id="${k}" fill="none" stroke="${INK[k][0]}" stroke-width=".1">${lay[k].join("")}</g>`).join("\n");
   if(pv) return bodies.map(b => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 ${SHEET_W + 4} ${SHEET_H + 4}" role="img">${b}</svg>`);
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<!-- Karlo_design Workshop · ${esc(look.kind || "")} · red = cut, black = engrave, blue = part names (do not cut). Plywood ${look.ply || 3} mm, sheet ${SHEET_W}x${SHEET_H} mm; slots = plywood thickness, beam ${beam} mm.${look.note ? " Note: " + esc(look.note).replace(/--/g, "—") : ""} -->\n<svg xmlns="http://www.w3.org/2000/svg" width="${W}mm" height="${SHEET_H}mm" viewBox="0 0 ${W} ${SHEET_H}">${body}</svg>`;
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<!-- Karlo_design Workshop · ${esc(look.kind || "")} · red = outer contours, black = inner contours (cut through), green = engrave, blue = part names (do not cut). Plywood ${look.ply || 3} mm, sheet ${SHEET_W}x${SHEET_H} mm; slots = plywood thickness, beam ${beam} mm.${look.note ? " Note: " + esc(look.note).replace(/--/g, "—") : ""} -->\n<svg xmlns="http://www.w3.org/2000/svg" width="${W}mm" height="${SHEET_H}mm" viewBox="0 0 ${W} ${SHEET_H}">${body}\n${cuts}</svg>`;
 }
-/* the same layout as DXF for the laser: mm, layer CUT (red) — outlines and holes, layer ENGRAVE (blue) — the engraving */
+/* the same layout as DXF for the laser: mm, layers CUT_OUTER (red), CUT_INNER (black), ENGRAVE (green) */
 function dxfFile(m, only, sz){
   const [SHEET_W, SHEET_H] = of(sz), L = layout(m, sz), out = ["0", "SECTION", "2", "HEADER", "9", "$ACADVER", "1", "AC1009", "9", "$INSUNITS", "70", "4", "0", "ENDSEC",
-    "0", "SECTION", "2", "TABLES", "0", "TABLE", "2", "LAYER", "70", "2",
-    "0", "LAYER", "2", "CUT", "70", "0", "62", "1", "6", "CONTINUOUS",
-    "0", "LAYER", "2", "ENGRAVE", "70", "0", "62", "5", "6", "CONTINUOUS", "0", "ENDTAB", "0", "ENDSEC",
+    "0", "SECTION", "2", "TABLES", "0", "TABLE", "2", "LAYER", "70", String(LAYERS.length),
+    ...LAYERS.flatMap(k => ["0", "LAYER", "2", k, "70", "0", "62", String(INK[k][1]), "6", "CONTINUOUS"]), "0", "ENDTAB", "0", "ENDSEC",
     "0", "SECTION", "2", "ENTITIES"];
   const n = v => (Math.round(v * 1000) / 1000).toString();
   const poly = (pts, layer, closed) => {
-    out.push("0", "POLYLINE", "8", layer, "66", "1", "70", closed ? "1" : "0", "10", "0", "20", "0", "30", "0");
+    out.push("0", "POLYLINE", "8", layer, "62", String(INK[layer][1]), "66", "1", "70", closed ? "1" : "0", "10", "0", "20", "0", "30", "0");
     pts.forEach(([x, y]) => out.push("0", "VERTEX", "8", layer, "10", n(x), "20", n(y), "30", "0"));
     out.push("0", "SEQEND", "8", layer);
   };
+  const late = [];
   L.sheets.forEach((sh, i) => {
     if(only !== undefined && i !== only) return;
     const ox = only !== undefined ? 0 : i * (SHEET_W + 20);
     sh.place.forEach(q => {
       /* the same place as in the SVG, with y up */
       const tf = sheetTf(q, ox), tr = pts => tf(pts).map(([x, y]) => [x, SHEET_H - y]), ang = q.rot ? "90" : "0";
-      const cp = cutOf(q.p); poly(tr(cp.outer), "CUT", true); (cp.holes || []).forEach(h => poly(tr(h), "CUT", true));
+      const K = inks(q, sh); K.inner.forEach(h => late.push([1, tr(h), "CUT_INNER", true])); K.lines.forEach(h => late.push([1, tr(h), "CUT_INNER", false])); K.held.concat([K.outer]).forEach(h => late.push([2, tr(h), "CUT_OUTER", true]));
       (q.p.marks || []).forEach(k => {
         if(k.k === "line") poly(tr(k.pts), "ENGRAVE", false);
         else if(k.k === "poly") poly(tr(k.pts), "ENGRAVE", true);
         else if(k.k === "rings") k.rings.forEach(r => poly(tr(r), "ENGRAVE", true));
-        else if(k.k === "circle" || k.k === "shield"){ const [[x, y]] = tr([[k.x, k.y]]); out.push("0", "CIRCLE", "8", "ENGRAVE", "10", n(x), "20", n(y), "30", "0", "40", n(k.r)); }
+        else if(k.k === "circle" || k.k === "shield"){ const [[x, y]] = tr([[k.x, k.y]]); out.push("0", "CIRCLE", "8", "ENGRAVE", "62", "3", "10", n(x), "20", n(y), "30", "0", "40", n(k.r)); }
         else if(k.k === "rect") poly(tr([[k.x, k.y], [k.x + k.w, k.y], [k.x + k.w, k.y + k.h], [k.x, k.y + k.h]]), "ENGRAVE", true);
-        else if(k.k === "text"){ const [[x, y]] = tr([[k.x, k.y]]); out.push("0", "TEXT", "8", "ENGRAVE", "10", n(x), "20", n(y), "30", "0", "40", n(k.size * .7), "1", String(k.text), "50", ang, "72", "1", "73", "2", "11", n(x), "21", n(y), "31", "0"); }
+        else if(k.k === "text"){ const [[x, y]] = tr([[k.x, k.y]]); out.push("0", "TEXT", "8", "ENGRAVE", "62", "3", "10", n(x), "20", n(y), "30", "0", "40", n(k.size * .7), "1", String(k.text), "50", ang, "72", "1", "73", "2", "11", n(x), "21", n(y), "31", "0"); }
       });
-      if(q.p.engrave){ const e = q.p.engrave, [[x, y]] = tr([[e.x, e.y]]); out.push("0", "TEXT", "8", "ENGRAVE", "10", n(x), "20", n(y), "30", "0", "40", n(e.size * .7), "1", String(e.text), "50", ang, "72", "1", "73", "2", "11", n(x), "21", n(y), "31", "0"); }
+      if(q.p.engrave){ const e = q.p.engrave, [[x, y]] = tr([[e.x, e.y]]); out.push("0", "TEXT", "8", "ENGRAVE", "62", "3", "10", n(x), "20", n(y), "30", "0", "40", n(e.size * .7), "1", String(e.text), "50", ang, "72", "1", "73", "2", "11", n(x), "21", n(y), "31", "0"); }
     });
   });
+  late.sort((a, b) => a[0] - b[0]).forEach(([, pts, k, z]) => poly(pts, k, z));
   out.push("0", "ENDSEC", "0", "EOF");
   return out.join("\n") + "\n";
 }
-window.KDSheet = {kerf, okKerf, BEAM, KMIN, KMAX, grow, spot, tf:sheetTf, W:DEF[0], H:DEF[1], size, txt, layout, svg:svgFile, dxf:dxfFile, count:(m, sz) => layout(m, sz).sheets.length};
+window.KDSheet = {INK, inks, kerf, okKerf, BEAM, KMIN, KMAX, grow, spot, tf:sheetTf, W:DEF[0], H:DEF[1], size, txt, layout, svg:svgFile, dxf:dxfFile, count:(m, sz) => layout(m, sz).sheets.length};
 })();

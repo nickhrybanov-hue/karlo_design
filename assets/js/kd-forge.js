@@ -247,9 +247,9 @@ const place = (it, pts) => pts.map(([px, py]) => { let u = px - it.bb.x0, v = py
 const d = pts => "M" + pts.map(([x, y]) => x.toFixed(2) + " " + y.toFixed(2)).join("L") + "Z";
 function svg(sheet){
   if(!sheet) return "";
-  const cut = [], eng = [];
+  const cut = [], inn = [], eng = [];
   sheet.items.forEach(it => {
-    cut.push(d(place(it, it.p.outer))); (it.p.holes || []).forEach(h => cut.push(d(place(it, h))));
+    cut.push(d(place(it, it.p.outer))); (it.p.holes || []).forEach(h => inn.push(d(place(it, h))));
     (it.p.marks || []).forEach(m => {
       if(m.k === "circle") eng.push(d(place(it, circle(m.x, m.y, m.r, 24))));
       else if(m.k === "poly" || m.k === "line"){ const q = place(it, m.pts); eng.push("M" + q.map(([x, y]) => x.toFixed(2) + " " + y.toFixed(2)).join("L") + (m.k === "poly" ? "Z" : "")); }
@@ -259,23 +259,24 @@ function svg(sheet){
   });
   const paths = eng.filter(e => typeof e === "string"), texts = eng.filter(e => typeof e !== "string");
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${SHEET[0]}mm" height="${SHEET[1]}mm" viewBox="0 0 ${SHEET[0]} ${SHEET[1]}">` +
-    `<g id="engrave" fill="none" stroke="#0000ff" stroke-width="0.2">${paths.map(p => `<path d="${p}"/>`).join("")}</g>` +
-    `<g id="engrave-text" fill="#0000ff" font-family="Arial" text-anchor="middle">${texts.map(q => `<text x="${q.x.toFixed(1)}" y="${q.y.toFixed(1)}" font-size="${q.size.toFixed(1)}">${q.text}</text>`).join("")}</g>` +
-    `<g id="cut" fill="none" stroke="#ff0000" stroke-width="0.1">${cut.map(p => `<path d="${p}"/>`).join("")}</g></svg>`;
+    `<g id="ENGRAVE" fill="none" stroke="#00ff00" stroke-width="0.2">${paths.map(p => `<path d="${p}"/>`).join("")}</g>` +
+    `<g id="ENGRAVE_TEXT" fill="#00ff00" font-family="Arial" text-anchor="middle">${texts.map(q => `<text x="${q.x.toFixed(1)}" y="${q.y.toFixed(1)}" font-size="${q.size.toFixed(1)}">${q.text}</text>`).join("")}</g>` +
+    `<g id="CUT_INNER" fill="none" stroke="#000000" stroke-width="0.1">${inn.map(p => `<path d="${p}"/>`).join("")}</g>` +
+    `<g id="CUT_OUTER" fill="none" stroke="#ff0000" stroke-width="0.1">${cut.map(p => `<path d="${p}"/>`).join("")}</g></svg>`;
 }
-/* DXF R12: closed polylines, layer CUT (outlines, holes) and ENGRAVE (marks); each sheet shifted along X */
+/* DXF R12: closed polylines, layers CUT_OUTER (red), CUT_INNER (black), ENGRAVE (green), outlines last; each sheet shifted along X */
 function dxf(sheets){
-  const L = ["0", "SECTION", "2", "ENTITIES"];
-  const poly = (layer, pts, closed) => { L.push("0", "POLYLINE", "8", layer, "66", "1", "70", closed ? "1" : "0"); pts.forEach(([x, y]) => L.push("0", "VERTEX", "8", layer, "10", x.toFixed(3), "20", y.toFixed(3))); L.push("0", "SEQEND"); };
+  const ACI = {ENGRAVE:"3", CUT_INNER:"7", CUT_OUTER:"1"}, late = [], L = ["0", "SECTION", "2", "TABLES", "0", "TABLE", "2", "LAYER", "70", "3", ...Object.entries(ACI).flatMap(([k, c]) => ["0", "LAYER", "2", k, "70", "0", "62", c, "6", "CONTINUOUS"]), "0", "ENDTAB", "0", "ENDSEC", "0", "SECTION", "2", "ENTITIES"];
+  const poly = (layer, pts, closed) => { L.push("0", "POLYLINE", "8", layer, "62", ACI[layer], "66", "1", "70", closed ? "1" : "0"); pts.forEach(([x, y]) => L.push("0", "VERTEX", "8", layer, "10", x.toFixed(3), "20", y.toFixed(3))); L.push("0", "SEQEND"); };
   sheets.forEach((sh, k) => {
     const dx = k * (SHEET[0] + 20), fl = q => q.map(([x, y]) => [x + dx, SHEET[1] - y]);
     sh.items.forEach(it => {
-      poly("CUT", fl(place(it, it.p.outer)), true); (it.p.holes || []).forEach(h => poly("CUT", fl(place(it, h)), true));
+      late.push(["CUT_OUTER", fl(place(it, it.p.outer)), true]); (it.p.holes || []).forEach(h => late.unshift(["CUT_INNER", fl(place(it, h)), true]));
       (it.p.marks || []).forEach(m => { if(m.k === "circle") poly("ENGRAVE", fl(place(it, circle(m.x, m.y, m.r, 24))), true);
         else if(m.k === "poly" || m.k === "line") poly("ENGRAVE", fl(place(it, m.pts)), m.k === "poly"); });
     });
   });
-  L.push("0", "ENDSEC", "0", "EOF");
+  late.forEach(a => poly(...a)); L.push("0", "ENDSEC", "0", "EOF");
   return L.join("\n");
 }
 

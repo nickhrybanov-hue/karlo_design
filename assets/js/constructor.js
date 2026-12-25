@@ -245,14 +245,14 @@ function layoutText(font, shape){
   return {d:p.toPathData(3), size, lines};
 }
 
-/* ---------- laser SVG (mm, real size): red 0.1 mm = cut, blue fill = engrave ---------- */
+/* ---------- laser SVG (mm, real size): red 0.1 mm = outer contour, black = inner (cut through), green fill = engrave ---------- */
 function laserSVG(shape, text){
   const [hx, hy, hr] = shape.hole;
   return `<?xml version="1.0" encoding="UTF-8"?>\n` +
 `<svg xmlns="http://www.w3.org/2000/svg" width="${shape.w}mm" height="${shape.h}mm" viewBox="0 0 ${shape.w} ${shape.h}">\n` +
-`<!-- Karlo_design keychain · ${S.shape} · ${shape.w}x${shape.h} mm · font ${FONTS[S.font].name} · wood ${S.wood}. Blue fill = engrave, red 0.1 mm = cut. -->\n` +
-(text.d ? `<g id="engrave" fill="#0000FF" stroke="none"><path d="${text.d}"/></g>\n` : "") +
-`<g id="cut" fill="none" stroke="#FF0000" stroke-width="0.1">\n<path d="${shape.d}"/>\n<path d="${circlePath(hx, hy, hr)}"/>\n</g>\n</svg>\n`;
+`<!-- Karlo_design keychain · ${S.shape} · ${shape.w}x${shape.h} mm · font ${FONTS[S.font].name} · wood ${S.wood}. Green fill = engrave, black 0.1 mm = inner contour (cut through), red 0.1 mm = outer contour. -->\n` +
+(text.d ? `<g id="ENGRAVE" fill="#00ff00" stroke="none"><path d="${text.d}"/></g>\n` : "") +
+`<g id="CUT_INNER" fill="none" stroke="#000000" stroke-width="0.1">\n<path d="${circlePath(hx, hy, hr)}"/>\n</g>\n<g id="CUT_OUTER" fill="none" stroke="#ff0000" stroke-width="0.1">\n<path d="${shape.d}"/>\n</g>\n</svg>\n`;
 }
 
 /* ---------- canvas rendering (live preview and PNG) ---------- */
