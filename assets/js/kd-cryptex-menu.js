@@ -35,7 +35,7 @@ const TYPE = {
 /* ---------- the caps, seen from the end ---------- */
 const RIM = {round:p(ring(24, 24, 19)), gear:p(gear(24, 24, 20.5, 14)), scallop:p(wave(24, 24, 20, 10)), poly:p(poly(24, 24, 20.5, 8))}, IN = l(ring(24, 24, 12.5)) + p(ring(24, 24, 4.5));
 const owl = p("M14 15L15 9L20 12.500Q24 11 28 12.500L33 9L34 15V28Q33 38 24 39Q15 38 14 28Z") + p(ring(19.5, 19, 4)) + p(ring(28.5, 19, 4)) + k(ring(19.5, 19, 1.5) + ring(28.5, 19, 1.5) + "M22.500 22.500H25.500L24 26Z") + l("M18 30q2 2.500 4 0q2 2.500 4 0q2 2.500 4 0M20 34.500q2 2 4 0q2 2 4 0");
-const DISC = l(ring(24, 24, 20.5)), ART = {none:DISC, compass:DISC + l(ring(24, 24, 15.5) + rays(24, 24, 15.5, 18.5, 12)) + p("M24 10.500L27.500 24H20.500Z") + k("M20.500 24H27.500L24 37.500Z"),
+const DISC = l(ring(24, 24, 20.5)), ART = {none:DISC, flower:DISC + l(ring(24, 24, 8.5) + R(6, i => { const a = i * T / 6; return ring(24 + 8.5 * Math.cos(a), 24 + 8.5 * Math.sin(a), 8.5); })), compass:DISC + l(ring(24, 24, 15.5) + rays(24, 24, 15.5, 18.5, 12)) + p("M24 10.500L27.500 24H20.500Z") + k("M20.500 24H27.500L24 37.500Z"),
   rose:DISC + R(6, i => { const a = i * T / 6; return p(`M24 24Q${at(24, 24, 13, a - .55)} ${at(24, 24, 17, a)}Q${at(24, 24, 13, a + .55)} 24 24Z`); }) + p(ring(24, 24, 3.6)), sun:DISC + p(ring(24, 24, 7.5)) + l(rays(24, 24, 10.5, 16.5, 12)) + k(ring(21.5, 23, 1) + ring(26.5, 23, 1)) + l("M21 26.300Q24 29 27 26.300"),
   gear:DISC + p(gear(24, 24, 15, 9)) + p(ring(24, 24, 4.5)), star:DISC + p(star(24, 25, 16)), owl};
 /* the drawer half out of the tube, with the handle at its end */
@@ -43,14 +43,16 @@ const PULL = p("M2 13H20V35H2Z") + l("M8 13V35M14 13V35") + p("M20 10H24V38H20Z"
 const LIE = p(box(11, 12, 37, 28)) + l(R(4, i => `M${n1(16.2 + i * 5.2)} 12V28`)) + p(box(5, 9, 11, 31)) + p(box(37, 9, 43, 31)), STAND = {cradle:LIE + p("M13 28V33H9V40H39V33H35V28L31 31.500H17Z") + l("M9 36.500H39"), none:LIE + l("M3 32.500H45")};
 /* so many symbols on one ring: a ring from its end with as many marks */
 const SYM = n => p(ring(24, 24, 20.5)) + p(ring(24, 24, 9.5)) + l(rays(24, 24, 9.5, 20.5, n, T / 4 + T / n / 2)) + k(R(n, i => { const a = -T / 4 + i * T / n; return ring(24 + 15 * Math.cos(a), 24 + 15 * Math.sin(a), i ? 1.1 : 2.1); }));
+/* one deep gate at the bottom and so many shallow false ones */
+const TRAP = n => { const G = [[T / 4, 6], [-.35, 3], [-T / 4 - .5, 3], [T / 2 + .1, 3]].slice(0, n + 1), r = 11, w = .2, P = []; for(let i = 0; i < 180; i++){ const a = i * T / 180, g = G.find(q => Math.abs(Math.atan2(Math.sin(a - q[0]), Math.cos(a - q[0]))) < w); P.push(at(24, 24, r + (g ? g[1] : 0), a)); } return p(ring(24, 24, 20.5)) + p("M" + P.join("L") + "Z") + k(ring(24, 44.5, 1.6)); };
 /* what «as the model» means for each look */
-const AUTO = {davinci:["round", "compass", "rings"], steam:["gear", "gear", "cross"], pirate:["scallop", "compass", "cross"], castle:["poly", "rose", "rings"], space:["round", "star", "star"], magic:["scallop", "star", "star"], pharaoh:["round", "sun", "rings"], forest:["scallop", "owl", "rings"]};
+const AUTO = {davinci:["round", "flower", "rings"], steam:["gear", "gear", "cross"], pirate:["scallop", "compass", "cross"], castle:["poly", "rose", "cross"], space:["round", "star", "star"], magic:["scallop", "owl", "star"], pharaoh:["poly", "sun", "rings"], forest:["scallop", "rose", "rings"]};
 const own = (P, i) => (AUTO[(P || {}).type] || AUTO.davinci)[i], MARK = k("M42 .500l1.500 3.200 3.500.450-2.600 2.450.700 3.500-3.100-1.700-3.100 1.700.700-3.500-2.600-2.450 3.500-.450Z");
 const auto = (v, i, P, f) => v === "auto" ? f(own(P, i)) + MARK : f(v);
-const icon = (f, v, P) => f === "type" ? TYPE[v] || "" : f === "csym" ? SYM(+v) : f === "crim" ? auto(v, 0, P, q => RIM[q] ? RIM[q] + IN : "") : f === "cart" ? auto(v, 1, P, q => ART[q] || "") : f === "cgrip" ? auto(v, 2, P, q => GRIP[q] ? PULL + GRIP[q] : "") : f === "cstand" ? STAND[v] || "" : "";
+const icon = (f, v, P) => f === "type" ? TYPE[v] || "" : f === "csym" ? SYM(+v) : f === "ctrap" ? TRAP(+v) : f === "crim" ? auto(v, 0, P, q => RIM[q] ? RIM[q] + IN : "") : f === "cart" ? auto(v, 1, P, q => ART[q] || "") : f === "cgrip" ? auto(v, 2, P, q => GRIP[q] ? PULL + GRIP[q] : "") : f === "cstand" ? STAND[v] || "" : "";
 root.KDDockBox = Object.assign(root.KDDockBox || {}, {cryptex:{icon, big:["type"], tap:N("Tap the rings: each tap is the next letter. Make the word and tap the handle", "Napauta renkaita: jokainen napautus on seuraava kirjain. Kokoa sana ja napauta kahvaa", "Нажимай на кольца: каждое нажатие — следующая буква. Собери слово и нажми на ручку", "Натискай на кільця: кожне натискання — наступна літера. Склади слово й натисни на ручку"),
   tabs:[["look", '<path d="M6 7h12v10H6zM3 5h3v14H3zM18 5h3v14h-3zM10 7v10M14 7v10"/>', N("Look", "Tyyli", "Вид", "Вигляд"), ["type"]],
-    ["code", '<path d="M7 11V8a5 5 0 0 1 10 0v3M5 11h14v10H5z"/><path d="M9 16h.01M12 16h.01M15 16h.01"/>', N("Word", "Sana", "Слово", "Слово"), ["text", "csym"]],
+    ["code", '<path d="M7 11V8a5 5 0 0 1 10 0v3M5 11h14v10H5z"/><path d="M9 16h.01M12 16h.01M15 16h.01"/>', N("Word", "Sana", "Слово", "Слово"), ["text", "csym", "ctrap"]],
     ["size", '<path d="M3 16L16 3l5 5L8 21z"/><path d="M7 12l2 2M10 9l2 2M13 6l2 2"/>', N("Size", "Koko", "Размер", "Розмір"), ["W"]],
     ["caps", '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5.500"/><path d="M12 8.500l1.200 2.300 2.500.400-1.800 1.800.400 2.500-2.300-1.200-2.300 1.200.400-2.500-1.800-1.800 2.500-.400z"/>', N("Caps", "Päädyt", "Крышки", "Кришки"), ["crim", "cart"]],
     ["handle", '<path d="M3 7h9v10H3zM12 10h4v4h-4zM16 6h2v12h-2zM20 8v8"/>', N("Handle", "Kahva", "Ручка", "Ручка"), ["cgrip"]],

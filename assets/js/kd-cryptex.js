@@ -8,6 +8,9 @@
    - DRAWER  = floor, back, two sides that end in the tongues of the handle (a key bar behind the knob: a pull goes straight into the sides), and the COMB below the floor.
                One tooth of the comb stands inside every ring: it passes both discs of a ring only through the gates.
    - The code is made while building: the tile of the right letter goes to the dot inside the ring. Turn the lock disc with the drawer out → take the rings off → a new word.
+   - TRAPS   (owner: «думай, как да Винчи думал») = shallow false gates in drB, 0–3 a ring. The teeth have a low step in front: on a trap the drawer gives some millimetres more and
+               sticks again (the high step meets the disc), so feeling for the letters by pulling leads the thief astray. Without traps the teeth are full.
+   - The handle steps down by the golden section; the Renaissance look is drawn with compasses only and carries Leonardo's motto in mirror writing.
    part.seq / stage / unit = its step in the guide. Moves: r1… (step), box (tab, locks) — see studio3d.js. Texts: kd-cryptex-text.js, menu: kd-cryptex-menu.js. */
 (function(root){
 "use strict";
@@ -22,7 +25,7 @@ const quad = (f, r0, r1, w) => [[-w, r0], [w, r0], [w, r1], [-w, r1]].map(([s, r
 
 /* rim: edge of the end caps, ring: edge of the letter rings, grip: the knob, art: engraving of the caps, pic: two small pictures (KDArt) */
 const TYPES = {
-  davinci:{rim:"round", ring:"round", grip:"rings", art:"compass", pic:"key"}, steam:{rim:"gear", ring:"gear", grip:"cross", art:"gear", pic:"p_gear"}, pirate:{rim:"scallop", ring:"round", grip:"cross", art:"compass", pic:"anchor"},
+  davinci:{rim:"round", ring:"round", grip:"rings", art:"flower", pic:"motto"}, steam:{rim:"gear", ring:"gear", grip:"cross", art:"gear", pic:"p_gear"}, pirate:{rim:"scallop", ring:"round", grip:"cross", art:"compass", pic:"anchor"},
   castle:{rim:"poly", ring:"poly", grip:"cross", art:"rose", pic:"fence"}, space:{rim:"round", ring:"round", grip:"star", art:"star", pic:"p_planet"}, magic:{rim:"scallop", ring:"scallop", grip:"star", art:"owl", pic:"p_moon"},
   pharaoh:{rim:"poly", ring:"round", grip:"rings", art:"sun", pic:"pyramid"}, forest:{rim:"scallop", ring:"scallop", grip:"rings", art:"rose", pic:"p_leaf"}
 };
@@ -47,9 +50,16 @@ function motif(name, r){
   if(name === "sun") return [ringM(r), ringM(r * .4), ringM(r * .32, .4), ...range(16, i => i % 2 ? line([pt(i * PI / 8, r * .47), pt(i * PI / 8, r * .8)], .7) : solid([pt(i * PI / 8 - .16, r * .47), pt(i * PI / 8 + .16, r * .47), pt(i * PI / 8, r - 1.6)]))];
   if(name === "gear") return [ringM(r), {k:"poly", pts:range(12, i => [[-.3, .7], [-.18, .88], [.18, .88], [.3, .7]].map(([a, q]) => pt((i + a) * PI / 6, q * r))).flat(), lw:.6}, ringM(r * .5), ...range(6, i => { const c = pt(i * PI / 3 + PI / 6, r * .34); return {k:"circle", x:c[0], y:c[1], r:r * .1, lw:.5}; })];
   if(name === "star") return [ringM(r), solid(star(5, r * .62, r * .25)), ...range(10, i => solid(star(4, r * (i % 2 ? .1 : .07), .5).map(q => { const c = pt(i * PI / 5 + PI / 10 + (i % 2) * .1, r * (i % 2 ? .8 : .7)); return [q[0] + c[0], q[1] + c[1]]; })))];
+  /* 19 equal circles, every one through the middles of its neighbours: one opening of the compasses draws all of it */
+  if(name === "flower"){ const q = r / 3, C = []; for(let a = -2; a <= 2; a++) for(let c = -2; c <= 2; c++) if(Math.abs(a + c) <= 2) C.push([(a + c / 2) * q, c * q * Math.sqrt(3) / 2]); const arc = (c, f, d) => range(9, i => { const g = f + d * i / 8; return [c[0] + q * Math.cos(g), c[1] + q * Math.sin(g)]; });
+    return [ringM(r, .7), ...C.map(c => ({k:"circle", x:c[0], y:c[1], r:q, lw:.4})), ...range(6, i => { const f = i * PI / 3, a = [q * Math.cos(f - PI / 3), q * Math.sin(f - PI / 3)], b = [q * Math.cos(f + PI / 3), q * Math.sin(f + PI / 3)]; return solid(arc(a, f + PI * 2 / 3, -PI / 3).concat(arc(b, f - PI / 3, -PI / 3))); })]; }
   if(name === "none") return [ringM(r), ringM(r - 2)];
   return [ringM(r), ringM(r - 1.6)];
 }
+/* letters of single strokes (box 4 × 6) for the motto; (x to the right, y up) */
+const STROKE = {O:[[1.2, 0, 0, 1.4, 0, 4.6, 1.2, 6, 2.8, 6, 4, 4.6, 4, 1.4, 2.8, 0, 1.2, 0]], S:[[4, 5, 3, 6, 1, 6, 0, 5, 0, 4, 1, 3.2, 3, 2.8, 4, 2, 4, 1, 3, 0, 1, 0, 0, 1]], T:[[0, 6, 4, 6], [2, 6, 2, 0]], I:[[2, 0, 2, 6]], N:[[0, 0, 0, 6, 4, 0, 4, 6]], A:[[0, 0, 2, 6, 4, 0], [.8, 2.2, 3.2, 2.2]], R:[[0, 0, 0, 6, 3, 6, 4, 5, 4, 4, 3, 3, 0, 3], [2, 3, 4, 0]], G:[[4, 5, 3, 6, 1.2, 6, 0, 4.6, 0, 1.4, 1.2, 0, 3, 0, 4, 1, 4, 2.8, 2.4, 2.8]], E:[[4, 0, 0, 0, 0, 6, 4, 6], [0, 3, 3, 3]]};
+/* Leonardo's own motto («hostinato rigore», stubborn rigour) round a circle. A plate seen from its engraved side turns it over: mirror writing, as he wrote */
+function motto(r, h){ const T = [..."OSTINATO RIGORE "], k = h / 6; return T.flatMap((c, i) => (STROKE[c] || []).map(q => { const f = (i - 7) * 2 * PI / T.length; return line(range(q.length / 2, j => { const x = (q[2 * j] - 2) * k, y = r - h / 2 + q[2 * j + 1] * k; return [x * Math.cos(f) + y * Math.sin(f), y * Math.cos(f) - x * Math.sin(f)]; }), .6); })).concat([(() => { const c = pt(8 * 2 * PI / T.length, r); return {k:"circle", x:c[0], y:c[1], r:.8, fill:true}; })()]); }
 /* a picture of KDArt as engraving: outline + its own lines, h mm high, in the middle of (x, y) */
 function pic(name, x, y, h){ const a = root.KDArt && root.KDArt.get(name); if(!a) return []; const X = a.o.map(p => p[0]), Y = a.o.map(p => p[1]), b = [Math.min(...X), Math.min(...Y), Math.max(...X), Math.max(...Y)], k = h / Math.max(b[3] - b[1], b[2] - b[0]), f = R => R.map(p => [x + (p[0] - (b[0] + b[2]) / 2) * k, y + (p[1] - (b[1] + b[3]) / 2) * k]);
   return [{k:"poly", pts:f(a.o), lw:.5}, ...(a.h || []).map(q => ({k:"poly", pts:f(q), lw:.4})), ...(a.m || []).filter(q => q.rings).map(q => ({k:"rings", rings:q.rings.map(f), fill:q.fill, lw:.4}))]; }
@@ -65,7 +75,7 @@ function keep(marks, H){
 
 const pick = (v, d) => v === undefined || v === "auto" || v === "" ? d : v;
 function cryptex(o){
-  const t = +o.ply || 3, T = TYPES[o.type] || TYPES.davinci, R = clamp(+o.W || 80, 76, 92) / 2, W = word(o.text), n = W.length, N = +o.csym || 10, dl = 2 * PI / N, crim = pick(o.crim, T.rim), grip = pick(o.cgrip, T.grip), art = pick(o.cart, T.art), stand = (o.cstand || "cradle") === "cradle";
+  const t = +o.ply || 3, T = TYPES[o.type] || TYPES.davinci, R = clamp(+o.W || 80, 76, 92) / 2, W = word(o.text), n = W.length, N = +o.csym || 10, dl = 2 * PI / N, crim = pick(o.crim, T.rim), grip = pick(o.cgrip, T.grip), art = pick(o.cart, T.art), stand = (o.cstand || "cradle") === "cradle", traps = clamp(o.ctrap === undefined ? 2 : +o.ctrap || 0, 0, 3), PHI = (1 + Math.sqrt(5)) / 2;
   const parts = [], put = q => { const p = Object.assign({holes:[], marks:[], t, pos:[0, 0, 0], mat:"wood", sharp:true, noBrand:true}, q); parts.push(p); return p; };
   /* ---- radii ---- */
   const Rd = R - 2, Rg = R - 4, ri = Rd - 3.6 - t, rb = ri - 4.4, rh = rb - .3, tip = ri - .5, k = rh / 26.7, gate = ri + .25, rs = rb + 4.6, yc = stand ? R + 9 : R;
@@ -95,14 +105,17 @@ function cryptex(o){
   /* ---------- 2. the rings and their cages ---------- */
   const w = 2 * ri * Math.tan(dl / 2) - .5, gw = t / 2 + (N > 10 ? 1.1 : 1.6), tab = Math.min(5, w / 2 - 2.6, (ri * Math.sin(dl / 2) - gw - 2) / Math.cos(dl / 2)), TW = S - .4, phi = i => fr - i * dl, F = i => PI + (i + .5) * dl;
   const ringO = T.ring === "gear" ? range(N * 2, i => [[-.34, Rd - 1.5], [-.27, Rd], [.27, Rd], [.34, Rd - 1.5]].map(([a, q]) => pt(PI + (i + .5 + a) * dl / 2, q))).flat() : T.ring === "poly" ? range(N * 2, i => pt(PI + (i + .5) * dl / 2, Rd)) : range(N * 24, i => { const c = Math.cos(i * 2 * PI / 24); return pt(PI + i * dl / 24, Rd - (T.ring === "scallop" ? 1.5 : .9) * Math.max(0, c) ** (T.ring === "scallop" ? 1 : 6)); });
-  const bore = uni(disc(rb), box(-gw, gw, -gate, -rb + 3)), ds = pt(fr, rb + 2.1), moves = {};
+  const bore = uni(disc(rb), box(-gw, gw, -gate, -rb + 3)), ds = pt(fr, rb + 2.1), moves = {}, lure = {}, low = rb + 1.8;
+  /* the false gates of ring j: letters 1…N − 1 on which the drawer gives and sticks again, other ones on every ring */
+  const fake = j => { let s = (j + 3) * 6271 + W[j].codePointAt(0); const P = range(N - 1, i => i + 1), L = []; while(L.length < traps){ s = s * 48271 % 2147483647; L.push(P.splice(s % P.length, 1)[0]); } return L; };
   const hubO = cut(disc(rh), way(rh + 3)), spO = cut(uni(disc(rs), quad(fr, rs - 2, Rd - 2.4, 2.6), nib(Rd - 3, Rd + .6, 2.6)), way(rs + 3)), brT = [[-7 * k, 7 * k, by, 0], [sl + 2.4, sl + 2.4 + 7 * k, -by - t, 1], [-sl - 2.4 - 7 * k, -sl - 2.4, -by - t, 2]], brS = brT.map(([a, c, y]) => box(a + 1.2 + FP, c - 1.2 - FP, y + FP, y + t - FP));
   range(n, j => {
     const xs = j * pitch, un = {unit:"ring" + (j + 1)}, key = "r" + (j + 1), L = letters(W[j], N, j + 1), sq = 20 + j; moves[key] = {axis:"x", origin:[0, yc, 0], step:dl, n:N, open:dl};
     const mv = {move:key, stage:"ring", unit:"ring" + (j + 1)}, H = () => [bore].concat(range(N, i => quad(phi(i), ri + FP, ri + t - FP, tab)));
     across("drA" + (j + 1), xs + .2, ringO, H(), Object.assign({seq:sq, marks:[{k:"circle", x:ds[0], y:ds[1], r:1, fill:true}]}, mv));
     range(N, i => { const f = phi(i), c = L[i], sz = /[MWШЩЮЖМФ]/.test(c) ? 8.4 : 9.6; put(Object.assign({name:"tile" + (j + 1) + "_" + (i + 1), outer:[[0, -w / 2], [TW, -w / 2], [TW, -tab], [TW + t, -tab], [TW + t, tab], [TW, tab], [TW, w / 2], [0, w / 2], [0, tab], [-t, tab], [-t, -tab], [0, -tab]], pos:[xs + .2 + t, yc + ri * Math.cos(f), ri * Math.sin(f)], rot:[f - PI / 2, 0, 0], marks:[{k:"text", text:c, x:TW / 2, y:0, size:Math.min(sz, w * .66)}], seq:sq + .1, mat:i % 2 ? "wood2" : "wood"}, mv)); });
-    across("drB" + (j + 1), xs + .2 + t + TW, ringO, H(), Object.assign({seq:sq + .2}, mv));
+    lure[key] = fake(j); const HB = H(); if(traps) HB[0] = uni(bore, ...lure[key].map(i => rot(box(-gw, gw, -rb - 2.3, -rb + 3), -i * dl)));
+    across("drB" + (j + 1), xs + .2 + t + TW, ringO, HB, Object.assign({seq:sq + .2}, mv));
     const cg = Object.assign({stage:"cage"}, un); across("hubA" + (j + 1), xs, hubO.o, [...slip, ...brS], Object.assign({seq:sq + .3}, cg, slipOn));
     brT.forEach(([a, c, y, q]) => lie("bridge" + (j + 1) + "_" + (q + 1), y, [[xs, a + 1.2], [xs + t, a + 1.2], [xs + t, a], [xs + t + S, a], [xs + t + S, a + 1.2], [xs + 2 * t + S, a + 1.2], [xs + 2 * t + S, c - 1.2], [xs + t + S, c - 1.2], [xs + t + S, c], [xs + t, c], [xs + t, c - 1.2], [xs, c - 1.2]], [], Object.assign({seq:sq + .4, mat:"wood2"}, cg)));
     across("hubB" + (j + 1), xs + t + S, hubO.o, [...slip, ...brS], Object.assign({seq:sq + .5}, cg, slipOn, {stage:"cageB"}));
@@ -117,7 +130,7 @@ function cryptex(o){
 
   /* ---------- 4. the drawer ---------- */
   const dm = {move:"box", unit:"drawer"}, yF = -hh + 4, yB = -hh + .5, yT = hh - .5, hi = hw - t, xb = 4, xt = xd + 5 * t, ft = Math.max(1, Math.round((xd - 24) / 34)), f1 = range(ft + 1, i => xb + t + 14 + (xd - xb - t - 24) * i / ft), f2 = range(ft, i => (f1[i] + f1[i + 1]) / 2), dy = hh - 5;
-  const teeth = range(n, j => j * pitch + t + S / 2).map(x => [[x - 3, -rh + 4], [x + 3, -rh + 4], [x + 3, -tip + .8], [x + 2.2, -tip], [x - 2.2, -tip], [x - 3, -tip + .8]]);
+  const teeth = range(n, j => j * pitch + t + S / 2).map(x => traps ? [[x - 3, -rh + 4], [x + 3, -rh + 4], [x + 3, -low + .5], [x + 2.5, -low], [x + .4, -low], [x + .4, -tip + .5], [x - .1, -tip], [x - 2.2, -tip], [x - 3, -tip + .8]] : [[x - 3, -rh + 4], [x + 3, -rh + 4], [x + 3, -tip + .8], [x + 2.2, -tip], [x - 2.2, -tip], [x - 3, -tip + .8]]);
   const cb = uni(box(1, xd, -rh + 1.8, yF), ...teeth, box(xd - 1, xd + t, -rh + 4, yF - 4), box(xb + t, xb + t + 5, yF - 1, yF + t + 6), box(xb, xb + t + 1, yF + t + 1.6, yF + t + 6), ...f2.map(x => box(x - 4, x + 4, yF - 1, yF + t)));
   side("comb", -t / 2, 1, cb, [], Object.assign({seq:50, stage:"comb"}, dm));
   { const e = [[xb + t, sl], [xb + t + 5.2, sl], [xb + t + 5.2, -sl], [xb + t, -sl]], f = uni(box(xb + t, xd, -hi, hi), ...f1.map(x => box(x - 5, x + 5, -hw, hw))), c = cut(f, e.map(([x, z]) => [x === xb + t ? x - 1 : x, z])); lie("boxFloor", yF, c.o, f2.map(x => box(x - 4 + FP, x + 4 - FP, -t / 2 + FP, t / 2 - FP)), Object.assign({seq:51, stage:"floor"}, dm)); }
@@ -126,13 +139,13 @@ function cryptex(o){
   const win = g2(zi, zo, -b, b, .5), tong = press(hi, hw, -tg, tg), dn = (i, name, O, H, mk, st, mat) => across(name, xd + i * t, O, H, Object.assign({seq:54 + i, stage:st, marks:mk, mat}, dm));
   dn(0, "capD1", rim(crim, R), [...win, ...tong, box(-t / 2 + FP, t / 2 - FP, -rh + 4 + FP, yF - 4 - FP)], [ringM(R - 3.2)], "capD", "wood");
   dn(1, "capD2", disc(Rg + 1), [...win.map(h => h.slice()), ...tong], [], "capD", "wood2");
-  const kr = RA * .74, pr = (RA + kr) / 2 + .2, ph = Math.min(6.4, RA - kr - 2.4);
-  dn(2, "capD3", disc(RA), tong, [ringM(RA - 1.8), ...range(6, i => { const c = pt(i * PI / 3, pr); return pic(T.pic, c[0], c[1], ph); }).flat(), ...range(6, i => { const c = pt(i * PI / 3 + PI / 6, pr); return {k:"circle", x:c[0], y:c[1], r:.8, fill:true}; })], "capD", "wood");
-  dn(3, "neck", disc(17 * k), tong, [], "knob", "wood2");
+  const kr = R / PHI, pr = (RA + kr) / 2 + .2, ph = Math.min(6.4, RA - kr - 2.4);
+  dn(2, "capD3", disc(RA), tong, [ringM(RA - 1.8), ...(T.pic === "motto" ? motto(pr, ph * .8) : [...range(6, i => { const c = pt(i * PI / 3, pr); return pic(T.pic, c[0], c[1], ph); }).flat(), ...range(6, i => { const c = pt(i * PI / 3 + PI / 6, pr); return {k:"circle", x:c[0], y:c[1], r:.8, fill:true}; })])], "capD", "wood");
+  dn(3, "neck", disc(kr / PHI), tong, [], "knob", "wood2");
   const kn = grip === "cross" ? uni(disc(kr * .74), ...range(8, i => quad(i * PI / 4, 4, kr - 2.6, 2.5)), ...range(8, i => { const c = pt(i * PI / 4, kr - 2.8); return circle(c[0], c[1], 3.2, 20); })) : grip === "star" ? range(20, i => pt(i * PI / 10, i % 2 ? kr * .8 : kr + 1)) : rim("scallop", kr, 14);
   dn(4, "knob", kn, tong, art === "owl" ? [ringM(kr * .76), ...pic("owl", 0, kr * .4, kr * .5), ...pic("owl", 0, -kr * .4, kr * .5)] : motif(art, kr * (grip === "rings" ? .88 : .74)), "knob", "wood");
   across("keyD", xt, key(hw), [], Object.assign({seq:60, stage:"keyD", mat:"wood2"}, dm));
-  moves.box = {axis:"x", origin:[0, yc, 0], tab:{a:[0, 0], x:[0, Len * .52]}, open:2 * PI * .999, locks:range(n, j => "r" + (j + 1))};
+  moves.box = {axis:"x", origin:[0, yc, 0], tab:{a:[0, 0], x:[0, Len * .52]}, open:2 * PI * .999, locks:range(n, j => "r" + (j + 1)), lure:traps ? lure : null};
 
   /* ---------- 5. the cradle ---------- */
   const hiY = yc + R + 3; if(stand){
@@ -144,7 +157,7 @@ function cryptex(o){
     lie("shelf", yl - 1, [[xa, -10], [xa + t, -10], [xa + t, -14], [xe, -14], [xe, -10], [xe + t, -10], [xe + t, 10], [xe, 10], [xe, 14], [xa + t, 14], [xa + t, 10], [xa, 10]], [], Object.assign({seq:72, stage:"stand", mat:"wood2"}, un));
   }
   const x0 = -4 * t - 3.2, x1 = xt + t + 3.2;
-  return {parts, moves, extras:[], light:null, cam:{k:1.2, up:.75, x:Len * .16}, order:true, demo:"box", say:SAY, size:{w:x1 - x0, d:2 * R, h:hiY}, cryptex:{word:W.join(""), n, N, dl, R, rb, rh, tip, gate, TH, b, nk, zi, zo, xK, LK, Len, yc, ent}};
+  return {parts, moves, extras:[], light:null, cam:{k:1.2, up:.75, x:Len * .16}, order:true, demo:"box", say:traps ? SAY : Object.assign({}, SAY, {ring:Object.fromEntries(Object.entries(SAY.ring).map(([l, v]) => [l, v.split(". ").slice(0, 2).join(". ") + "."]))}), size:{w:x1 - x0, d:2 * R, h:hiY}, cryptex:{word:W.join(""), n, N, dl, R, rb, rh, tip, gate, TH, b, nk, zi, zo, xK, LK, Len, yc, ent}};
 }
 
 const N4 = (ru, uk, en, fi) => ({ru, uk, en, fi});
@@ -152,7 +165,7 @@ const SAY = {
   rail:N4("🛤️ Рельсы: на них наденется весь криптекс. Язычки с окошком смотрят влево.", "🛤️ Рейки: на них надінеться весь криптекс. Язички з віконцем дивляться ліворуч.", "🛤️ The rails: the whole cryptex goes on them. The tongues with a window look to the left.", "🛤️ Kiskot: koko kryptex tulee niiden päälle. Ikkunalliset kielekkeet osoittavat vasemmalle."),
   capL:N4("🔵 Левая крышка: большой диск со стрелкой, средний и диск с рисунком.", "🔵 Ліва кришка: великий диск зі стрілкою, середній і диск з малюнком.", "🔵 The left cap: the big disc with the arrow, the middle one, the disc with the picture.", "🔵 Vasen kansi: iso nuolikiekko, keskimmäinen ja kuvakiekko."),
   keyL:N4("🔑 Ключ-планка: протолкни сквозь оба окошка. Она держит всю крышку.", "🔑 Ключ-планка: проштовхни крізь обидва віконця. Вона тримає всю кришку.", "🔑 The key bar: push it through both windows. It holds the whole cap.", "🔑 Avaintappi: työnnä molempien ikkunoiden läpi. Se pitää kannen paikallaan."),
-  ring:N4("🔤 Кольцо с буквами: буква из секретного слова встаёт напротив точки. Остальные по алфавиту, как на картинке.", "🔤 Кільце з літерами: літера із секретного слова стає навпроти крапки. Решта за абеткою, як на малюнку.", "🔤 The letter ring: the letter of the secret word goes to the dot. The others by the alphabet, as in the picture.", "🔤 Kirjainrengas: salasanan kirjain tulee pisteen kohdalle. Muut aakkosjärjestyksessä kuvan mukaan."),
+  ring:N4("🔤 Кольцо с буквами: буква из секретного слова встаёт напротив точки. Остальные по алфавиту, как на картинке. Глубокая прорезь одного диска — напротив глубокой прорези другого, мелкие — обманки.", "🔤 Кільце з літерами: літера із секретного слова стає навпроти крапки. Решта за абеткою, як на малюнку. Глибокий проріз одного диска — навпроти глибокого прорізу другого, мілкі — обманки.", "🔤 The letter ring: the letter of the secret word goes to the dot. The others by the alphabet, as in the picture. The deep notch of one disc faces the deep notch of the other; the shallow ones are traps.", "🔤 Kirjainrengas: salasanan kirjain tulee pisteen kohdalle. Muut aakkosjärjestyksessä kuvan mukaan. Kiekkojen syvät lovet tulevat kohdakkain; matalat lovet ovat ansoja."),
   cage:N4("⚙️ Втулка: два круга и три мостика. Кольцо крутится на ней.", "⚙️ Втулка: два кола і три місточки. Кільце крутиться на ній.", "⚙️ The hub: two discs and three bridges. The ring turns on it.", "⚙️ Napa: kaksi kiekkoa ja kolme siltaa. Rengas pyörii sen päällä."),
   cageB:N4("⚙️ Закрой втулку вторым кругом. Потом надевай кольца по порядку слова: первая буква — у левой крышки.", "⚙️ Закрий втулку другим колом. Потім надягай кільця за порядком слова: перша літера — біля лівої кришки.", "⚙️ Close the hub with the second disc. Then put the rings on in the order of the word: the first letter next to the left cap.", "⚙️ Sulje napa toisella kiekolla. Pujota renkaat sitten sanan järjestyksessä: ensimmäinen kirjain vasemman kannen viereen."),
   spacer:N4("➖ Разделитель: зубчик смотрит туда же, куда стрелка. После него — кольцо со следующей буквой слова.", "➖ Роздільник: зубчик дивиться туди ж, куди стрілка. Після нього — кільце з наступною літерою слова.", "➖ The spacer: its nib looks the same way as the arrow. After it comes the ring with the next letter of the word.", "➖ Välikiekko: nokka samaan suuntaan kuin nuoli. Sen jälkeen tulee sanan seuraavan kirjaimen rengas."),
@@ -163,6 +176,6 @@ const SAY = {
   capD:N4("🎖️ Передняя крышка ящичка: три диска по очереди.", "🎖️ Передня кришка шухлядки: три диски по черзі.", "🎖️ The front cap of the drawer: three discs, one after another.", "🎖️ Laatikon etukansi: kolme kiekkoa vuorotellen."), knob:N4("✊ Ручка: маленький диск, потом большой.", "✊ Ручка: маленький диск, потім великий.", "✊ The knob: the small disc, then the big one.", "✊ Nuppi: pieni kiekko, sitten iso."), keyD:N4("🔑 Ключ-планка ручки: теперь можно тянуть.", "🔑 Ключ-планка ручки: тепер можна тягнути.", "🔑 The key bar of the knob: now it can be pulled.", "🔑 Nupin avaintappi: nyt siitä voi vetää."), stand:N4("🏆 Подставка: криптекс ложится в неё канавками.", "🏆 Підставка: криптекс лягає в неї канавками.", "🏆 The cradle: the grooves of the cryptex lie in it.", "🏆 Jalusta: kryptexin urat asettuvat siihen.")
 };
 root.STK = Object.assign(root.STK || {}, {cryptex}); root.KDCryptex = {TYPES, word, letters};
-STM.KINDS.cryptex = {type:Object.keys(TYPES), W:[76, 92, 80, 2], csym:["10", "8", "12"], crim:["auto", "round", "gear", "scallop", "poly"], cgrip:["auto", "rings", "cross", "star"], cart:["auto", "none", "compass", "rose", "sun", "gear", "star", "owl"], cstand:["cradle", "none"], text:""};
+STM.KINDS.cryptex = {type:Object.keys(TYPES), W:[76, 92, 80, 2], csym:["10", "8", "12"], ctrap:["2", "1", "3", "0"], crim:["auto", "round", "gear", "scallop", "poly"], cgrip:["auto", "rings", "cross", "star"], cart:["auto", "none", "flower", "compass", "rose", "sun", "gear", "star", "owl"], cstand:["cradle", "none"], text:""};
 STM.SIZEFIX = Object.assign(STM.SIZEFIX || {}, {cryptex:[76, 92]}); STM.SIZEMIN = Object.assign(STM.SIZEMIN || {}, {cryptex:76});
 })(typeof window !== "undefined" ? window : globalThis);
