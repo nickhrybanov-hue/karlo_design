@@ -19,3 +19,4 @@ End: add a section to CLAUDE.md, update docs/STATE.md, commit, merge origin/main
 - Lesson (stadium, Dec 24): poles, lamps and flags are clashes waiting to happen when another setting (height, roof, rows) moves the part beside them: test the settings together, not one by one. Rings waste sheets: let the layout fill their holes, and test the sheet by real outlines.
 - Lesson (cryptex, Dec 25): plates lying one on another add up their errors: n plates need about 0.04 mm × n of play at the lock. And a guide of equal units must say in which order they go on when their content differs.
 - A new kit also goes into `GROUPS` of kd-picker.js (menu groups) and gets a ready picture.
+- Every part must get its engraved number (Dec 27): `node tests/kits/numbers.cjs <kind>` says «all good». Parts of a sub-assembly get the same `unit`: the guide builds all units first, then the main build. A part too small for a number: give it `numAt` or make it bigger.

@@ -10,7 +10,7 @@
 (() => {
 "use strict";
 const TX = {
-  ru:{sort:"Разложи детали по кучкам", sortT:"Сначала разложи детали. Номера смотри на листе раскроя. На каждый узел своя кучка, как на картинках ниже: всего {N}. Клади кучки отдельно и не смешивай. Собирай по одной: взял кучку, собрал узел, взял следующую.", rest:"для общей сборки", one1:"деталь", plan:"Общая схема", first:"Сначала собираем узлы, каждый отдельно: всего {N}. Потом соединим их вместе.", scheme:"Все узлы готовы: {N}. Разложи их по порядку, как на схеме: {L}. Дальше соединяем их по одному.",
+  ru:{schemeU:"Все узлы готовы: {N}. На картинке светится место каждого узла. Теперь берём остальные детали и по одному добавляем к ним узлы.", sort:"Разложи детали по кучкам", sortT:"Сначала разложи детали. Номер выгравирован на каждой детали, он же есть на листе раскроя. На каждый узел своя кучка, как на картинках ниже: всего {N}. Клади кучки отдельно и не смешивай. Собирай по одной: взял кучку, собрал узел, взял следующую.", rest:"для общей сборки", one1:"деталь", plan:"Общая схема", first:"Сначала собираем узлы, каждый отдельно: всего {N}. Потом соединим их вместе.", scheme:"Все узлы готовы: {N}. Разложи их по порядку, как на схеме: {L}. Дальше соединяем их по одному.",
     many1:"детали", many1g:"детали", oneg:"деталь", one:"деталь", many:"детали", g1:"детали", gm:"деталей", and:" и ",
     from:{up:"сверху", down:"снизу", side:"сбоку"}, no1:"Начинаем!",
     base:"Возьми {D}. Положи на стол, как на картинке.",
@@ -29,7 +29,7 @@ const TX = {
     note:"Номера синие — их не режут. Найди деталь по номеру на листе.", wait:"Рисую шаг…",
     U:{door:"🚪 Дверь.", hatch:"🪟 Люк.", wheel:"🛞 Колёса.", ladder:"🪜 Лестница.", steer:"🏍 Руль.", stand:"Подножка.", board:"Выдвижная дощечка.",
        gear:"⚙️ Шестерёнка.", prop:"🌀 Пропеллер.", elev:"✈️ Руль высоты.", leg:"🦖 Ноги.", jaw:"🦖 Пасть.", tail:"🦖 Хвост.", turn:"🔄 Поворотный круг.", unit:"⚙️ Подвижный узел."}},
-  uk:{sort:"Розклади деталі по купках", sortT:"Спочатку розклади деталі. Номери дивись на аркуші розкрою. На кожен вузол своя купка, як на малюнках нижче: усього {N}. Клади купки окремо й не змішуй. Збирай по одній: взяв купку, зібрав вузол, взяв наступну.", rest:"для загального збирання", one1:"деталь", plan:"Загальна схема", first:"Спочатку збери вузли, кожен окремо: {N}. Потім з’єднаємо їх разом.", scheme:"Усі вузли готові: {N}. Розклади їх за порядком, як на схемі: {L}. Далі з’єднуємо їх по одному.",
+  uk:{schemeU:"Усі вузли готові: {N}. На малюнку світиться місце кожного вузла. Тепер беремо решту деталей і по одному додаємо до них вузли.", sort:"Розклади деталі по купках", sortT:"Спочатку розклади деталі. Номер вигравірувано на кожній деталі, він є і на аркуші розкрою. На кожен вузол своя купка, як на малюнках нижче: усього {N}. Клади купки окремо й не змішуй. Збирай по одній: взяв купку, зібрав вузол, взяв наступну.", rest:"для загального збирання", one1:"деталь", plan:"Загальна схема", first:"Спочатку збери вузли, кожен окремо: {N}. Потім з’єднаємо їх разом.", scheme:"Усі вузли готові: {N}. Розклади їх за порядком, як на схемі: {L}. Далі з’єднуємо їх по одному.",
     many1:"деталі", many1g:"деталі", oneg:"деталь", one:"деталь", many:"деталі", g1:"деталі", gm:"деталей", and:" і ",
     from:{up:"зверху", down:"знизу", side:"збоку"}, no1:"Починаємо!",
     base:"Візьми {D}. Поклади на стіл, як на малюнку.",
@@ -48,7 +48,7 @@ const TX = {
     note:"Номери сині — їх не ріжуть. Знайди деталь за номером на аркуші.", wait:"Малюю крок…",
     U:{door:"🚪 Двері.", hatch:"🪟 Люк.", wheel:"🛞 Колеса.", ladder:"🪜 Драбина.", steer:"🏍 Кермо.", stand:"Підніжка.", board:"Висувна дощечка.",
        gear:"⚙️ Шестірня.", prop:"🌀 Пропелер.", elev:"✈️ Кермо висоти.", leg:"🦖 Ноги.", jaw:"🦖 Паща.", tail:"🦖 Хвіст.", turn:"🔄 Поворотне коло.", unit:"⚙️ Рухомий вузол."}},
-  en:{sort:"Sort the parts into piles", sortT:"First sort the parts. Find the numbers on the cutting sheet. Every unit has its own pile, like in the pictures below: {N} in all. Keep the piles apart and do not mix them. Build one at a time: take a pile, build the unit, take the next pile.", rest:"for the main build", one1:"part", plan:"The whole scheme", first:"First build {N} units, each one by itself. Then we join them.", scheme:"All {N} units are ready. Lay them out in order, like in the scheme: {L}. Now we join them one by one.",
+  en:{schemeU:"All {N} units are ready. The picture shows the place of each unit. Now take the other parts and add the units to them one by one.", sort:"Sort the parts into piles", sortT:"First sort the parts. The number is engraved on every part, and it is on the cutting sheet too. Every unit has its own pile, like in the pictures below: {N} in all. Keep the piles apart and do not mix them. Build one at a time: take a pile, build the unit, take the next pile.", rest:"for the main build", one1:"part", plan:"The whole scheme", first:"First build {N} units, each one by itself. Then we join them.", scheme:"All {N} units are ready. Lay them out in order, like in the scheme: {L}. Now we join them one by one.",
     many1:"parts", many1g:"parts", oneg:"part", one:"part", many:"parts", g1:"part", gm:"parts", and:" and ",
     from:{up:"from above", down:"from below", side:"from the side"}, no1:"Let’s start!",
     base:"Take {D}. Lay it on the table like in the picture.",
@@ -67,7 +67,7 @@ const TX = {
     note:"The numbers are blue — they are not cut. Find each part by its number on the sheet.", wait:"Drawing the step…",
     U:{door:"🚪 Door.", hatch:"🪟 Hatch.", wheel:"🛞 Wheels.", ladder:"🪜 Ladder.", steer:"🏍 Handlebar.", stand:"Kickstand.", board:"Sliding board.",
        gear:"⚙️ Gear.", prop:"🌀 Propeller.", elev:"✈️ Elevator.", leg:"🦖 Legs.", jaw:"🦖 Jaw.", tail:"🦖 Tail.", turn:"🔄 Turntable.", unit:"⚙️ Moving unit."}},
-  fi:{sort:"Lajittele osat kasoihin", sortT:"Lajittele osat ensin. Numerot näkyvät leikkausarkilla. Jokaisella osakokonaisuudella on oma kasa, kuten alla olevissa kuvissa: yhteensä {N}. Pidä kasat erillään äläkä sekoita niitä. Kokoa yksi kerrallaan: ota kasa, kokoa se, ota seuraava.", rest:"loppukokoonpanoon", tag:"Osak. {q}", one1:"osa", plan:"Kokoamiskaavio", first:"Kokoa ensin {N} osakokonaisuutta, jokainen erikseen. Sitten liitämme ne yhteen.", scheme:"Kaikki {N} osakokonaisuutta ovat valmiina. Laita ne järjestykseen kuten kaaviossa: {L}. Nyt liitämme ne yksi kerrallaan.",
+  fi:{schemeU:"Kaikki {N} osakokonaisuutta ovat valmiina. Kuvassa hohtaa jokaisen paikka. Ota nyt muut osat ja lisää osakokonaisuudet niihin yksi kerrallaan.", sort:"Lajittele osat kasoihin", sortT:"Lajittele osat ensin. Numero on kaiverrettu jokaiseen osaan, ja se on myös leikkausarkilla. Jokaisella osakokonaisuudella on oma kasa, kuten alla olevissa kuvissa: yhteensä {N}. Pidä kasat erillään äläkä sekoita niitä. Kokoa yksi kerrallaan: ota kasa, kokoa se, ota seuraava.", rest:"loppukokoonpanoon", tag:"Osak. {q}", one1:"osa", plan:"Kokoamiskaavio", first:"Kokoa ensin {N} osakokonaisuutta, jokainen erikseen. Sitten liitämme ne yhteen.", scheme:"Kaikki {N} osakokonaisuutta ovat valmiina. Laita ne järjestykseen kuten kaaviossa: {L}. Nyt liitämme ne yksi kerrallaan.",
     many1:"osat", many1g:"osat", oneg:"osa", one:"osa", many:"osat", g1:"osan", gm:"osien", and:" ja ",
     from:{up:"ylhäältä", down:"alhaalta", side:"sivulta"}, no1:"Aloitetaan!",
     base:"Ota {D}. Laita pöydälle kuten kuvassa.",
@@ -184,8 +184,25 @@ function roles(model){
 }
 /* a chain (kd-track.js: model.chain = {links:[{st, ids:[shoe, cheek, cheek], in:the way the cheeks look}], before:stage, join:{4 languages}}, its parts are the last ones):
    the machine without it is planned as always; then the links are made on the table, all of a kind together, and the chain goes on in one step */
+/* units first, for EVERY kit (owner, Dec 27: «в инструкции мы сначала собираем узлы. Потом узлы добавляем к детали и таким образом собираем всю конструкцию»):
+   all units are built on the table, then the scheme (where every finished unit goes), then the main build. model.solo (cryptex) = units are never merged, the scheme is drawn apart in the order of the build */
+function first(model, steps, nodes, box){
+  if(!nodes.length) return; const P = model.parts, pre = steps.filter(s => s.node), main = steps.filter(s => !s.node), all = P.map((p, i) => i), tags = []; let sch = null;
+  if(model.solo){
+    const fan = {}, B0 = [0, 1, 2].map(() => [1e9, -1e9]);
+    main.forEach((s, n) => { const d = n ? s.way[s.look[0]] || [0, 1, 0] : [0, 0, 0], k = [0, 1, 2].reduce((a, b) => Math.abs(d[b]) > Math.abs(d[a]) ? b : a, 0), up = d[k] > 0, lo = Math.min(...s.look.map(i => box[i].lo[k])), hi = Math.max(...s.look.map(i => box[i].hi[k])), v = [0, 0, 0];
+      if(n) v[k] = up ? Math.max(0, B0[k][1] + 13 - lo) : -Math.max(0, hi - B0[k][0] + 9);
+      s.look.forEach(i => { fan[i] = v; [0, 1, 2].forEach(a => { B0[a][0] = Math.min(B0[a][0], box[i].lo[a] + v[a]); B0[a][1] = Math.max(B0[a][1], box[i].hi[a] + v[a]); }); }); tags.push({of:s.kind === "unit" ? s.of : 0, ids:s.look, low:k !== 0}); });
+    sch = {kind:"scheme", parts:[], look:all, show:[], frame:all, way:{}, fan, tags, node:0, times:1, to:[]};
+  } else {
+    /* the finished model with its units shining: one label for each unit, at its first place */
+    const u = main.filter(s => s.kind === "unit"), seen = new Set(), look = [...new Set(u.flatMap(s => s.look))], on = new Set(look); u.forEach(s => { if(!seen.has(s.of)){ seen.add(s.of); const c = nodes[s.of - 1].copies.find(c => c.every(i => s.look.includes(i))) || s.look; tags.push({of:s.of, ids:c}); } });
+    if(tags.length > 1 && tags.length <= 12) sch = {kind:"scheme", parts:[], look, show:all.filter(i => !on.has(i)), frame:all, way:{}, tags, node:0, times:1, to:[]};
+  }
+  steps.splice(0, steps.length, ...pre, ...(sch ? [sch] : []), ...main);
+}
 function chained(model){
-  const C = model.chain, ids = C.links.flatMap(l => l.ids), n0 = Math.min(...ids), B = build(Object.assign({}, model, {chain:null, parts:model.parts.slice(0, n0)})), {R, say} = roles(model), steps = B.steps.slice(), nodes = B.nodes.slice();
+  const C = model.chain, ids = C.links.flatMap(l => l.ids), n0 = Math.min(...ids), B = build(Object.assign({}, model, {chain:null, raw:null, part:true, parts:model.parts.slice(0, n0)})), {R, say} = roles(model), steps = B.steps.slice(), nodes = B.nodes.slice();
   let at = steps.findIndex(s => s.stage === C.before); if(at < 0) at = steps.length; const rest = [...new Set(steps.slice(0, at).flatMap(s => s.parts))], add = [], way = {};
   [...new Set(C.links.map(l => l.st))].forEach(st => { const L = C.links.filter(l => l.st === st).sort((a, b) => a.flat - b.flat), a = L[0], q = nodes.length + 1; nodes.push({q, times:L.length, copies:L.map(l => l.ids), st, u:st});
     const g = {frame:a.ids, node:q, times:L.length, stage:st, via:{}, twins:"", many:false, pair:false, lock:false};
@@ -194,12 +211,15 @@ function chained(model){
   /* a tank has two tracks: one step for each side */
   [...new Set(C.links.map(l => l.side || 0))].forEach((sd, k, all) => { const L = C.links.filter(l => (l.side || 0) === sd), ids = L.flatMap(l => l.ids), rest0 = rest.concat(C.links.filter(l => all.indexOf(l.side || 0) < k).flatMap(l => l.ids));
   add.push({kind:"unit", chain:true, parts:[], put:ids, look:ids, show:rest0, frame:model.parts.map((p, i) => i), way, node:0, of:nodes.length, n:L.length, times:1, to:[], test:"turns"}); });
-  steps.slice(at).forEach(s => { if(!s.node) s.show = s.show.concat(ids); });   /* not beside what is built on the table */ steps.splice(at, 0, ...add);
+  steps.slice(at).forEach(s => { if(!s.node) s.show = s.show.concat(ids); });   /* not beside what is built on the table */ steps.splice(at, 0, ...add); first(model, steps, nodes, []);
   const no = new Array(model.parts.length).fill(0); let n = 0; steps.forEach(s => s.parts.forEach(i => { if(!no[i]) no[i] = ++n; }));
   const r = {steps, no, nodes, say, R}; kept.set(model, r); return r;
 }
 function build(model){
-  if(kept.has(model)) return kept.get(model); if(model.chain) return chained(model);
+  if(kept.has(model)) return kept.get(model);
+  /* a model made ready for the laser (kd-tight.js, kd-click.js) keeps the numbers and the order of the plain one: the engraved numbers must be those of the child's guide */
+  if(model.raw && model.raw.parts.length === model.parts.length){ const r = build(model.raw); kept.set(model, r); return r; }
+  if(model.chain) return chained(model);
   const P = model.parts, N = P.length, {R, say} = roles(model), own = P.every(p => p.seq !== undefined), mv = model.moves || {}, run = model.run || [];
   const by = {}; P.forEach((p, i) => { const k = R[i].u || p.move || (own ? R[i].st + "|" + Math.floor(R[i].r) : ""); if(k) (by[k] = by[k] || []).push(i); });
   const {W, list} = KDAsm.order(model, R.map(o => o.r), Object.values(by).filter(u => u.length > 2 || (u.length === 2 && R[u[0]].u)));
@@ -250,15 +270,7 @@ function build(model){
     }
   };
   walk(list, 0, P.map((p, i) => i), 1, null);
-  /* model.solo (owner, Dec 27: «сначала каждый отдельно узел, а потом общая схема сборки»): every unit by itself with its own numbers, all units first,
-     then the scheme (the finished units drawn apart in their order), then the general assembly */
-  if(model.solo && nodes.length){
-    const pre = steps.filter(s => s.node), main = steps.filter(s => !s.node), fan = {}, tags = [], B0 = [0, 1, 2].map(() => [1e9, -1e9]);
-    main.forEach((s, n) => { const d = n ? s.way[s.look[0]] || [0, 1, 0] : [0, 0, 0], k = [0, 1, 2].reduce((a, b) => Math.abs(d[b]) > Math.abs(d[a]) ? b : a, 0), up = d[k] > 0, lo = Math.min(...s.look.map(i => W.box[i].lo[k])), hi = Math.max(...s.look.map(i => W.box[i].hi[k])), v = [0, 0, 0];
-      if(n) v[k] = up ? Math.max(0, B0[k][1] + 13 - lo) : -Math.max(0, hi - B0[k][0] + 9);
-      s.look.forEach(i => { fan[i] = v; [0, 1, 2].forEach(a => { B0[a][0] = Math.min(B0[a][0], W.box[i].lo[a] + v[a]); B0[a][1] = Math.max(B0[a][1], W.box[i].hi[a] + v[a]); }); }); tags.push({of:s.kind === "unit" ? s.of : 0, ids:s.look, low:k !== 0}); });
-    const all = P.map((p, i) => i); steps.splice(0, steps.length, ...pre, {kind:"scheme", parts:[], look:all, show:[], frame:all, way:{}, fan, tags, node:0, times:1, to:[]}, ...main);
-  }
+  if(!model.part) first(model, steps, nodes, W.box);
   /* «does it turn?» after the last part of every moving unit */
   Object.keys(mv).forEach(k => { let s = null; steps.forEach(x => { if((x.put || x.parts).some(i => P[i].move === k)) s = x; }); if(s && (mv[k].spin || mv[k].step)) s.test = "turns"; else if(s && !s.test && typeof mv[k].open === "number") s.test = k === "steer" ? "steers" : mv[k].tab ? "slides" : "opens"; });
   const no = new Array(N).fill(0); let n = 0; steps.forEach(s => s.parts.forEach(i => { if(!no[i]) no[i] = ++n; })); P.forEach((p, i) => { if(!no[i]) no[i] = ++n; });
@@ -266,7 +278,7 @@ function build(model){
 }
 const q0 = n => String(n).replace(/[ab]$/, ""), dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 function plan(model, lang){
-  const B = build(model), no = B.no, L = TX[lang] || TX.en, P = model.parts, list = ids => {
+  const B = build(model), no = model.nos && model.nos.length === model.parts.length ? model.nos : B.no, L = TX[lang] || TX.en, P = model.parts, list = ids => {
     const v = [...new Set(ids.map(i => no[i]))].sort((a, b) => a - b), out = [];
     for(let i = 0; i < v.length; i++){ let j = i; while(j + 1 < v.length && v[j + 1] === v[j] + 1) j++; if(j - i >= 2){ out.push(v[i] + "–" + v[j]); i = j; } else out.push(String(v[i])); }
     return out.length > 1 ? out.slice(0, -1).join(", ") + L.and + out[out.length - 1] : out[0] || "";
@@ -280,12 +292,13 @@ function plan(model, lang){
   const steps = B.steps.map((s, k) => {
     const d = s.way[s.look[0]], nd = B.nodes[s.node - 1], fresh = s.node && (k === 0 || B.steps[k - 1].node !== s.node) && s.kind === "base", tx = [];
     const st = s.chain ? "" : s.kind === "unit" ? B.nodes[s.of - 1].st : s.stage, own = model.solo && (s.kind === "unit" ? B.say["put@" + B.nodes[s.of - 1].u] : B.say[st + "@" + B.R[s.look[0]].u] || B.say[st]), say = own ? null : st && B.say[st];
-    if(model.solo && !k) tx.push(L.first.replace("{N}", B.nodes.length));
-    if(fresh && !(model.solo && !k)){ tx.push(L.ub); if(s.times > 1) tx.push(L.ux.replace("{N}", s.times)); }
+    const start = !k && B.nodes.length > 1; if(start) tx.push(L.first.replace("{N}", B.nodes.length));
+    if(fresh && !(model.solo && !k)){ if(!start) tx.push(L.ub); if(s.times > 1) tx.push(L.ux.replace("{N}", s.times)); }
     if(say && s.kind !== "unit" && said !== st + s.node) tx.push(say[lang] || say.en); said = st + s.node;
     if(s.flip) tx.push(L.flip); else if(s.turned) tx.push(L.rot);
     const g = s.to.length ? s.to : s.show.slice(0, 1), W = s.kind === "base" ? "" : from(d);
     /* the kit's own full sentences: {D} parts, {Q} unit, {L} «number → letter» of engraved tiles */
+    if(s.kind === "scheme" && !s.fan) tx.push(L.schemeU.replace("{N}", B.nodes.length)); else
     if(s.kind === "scheme") tx.push(L.scheme.replace("{N}", B.nodes.length).replace("{L}", s.tags.map(t => t.of ? L.node.replace("{q}", t.of) : L.one1 + " " + list(t.ids)).join(" → "))); else
     if(own) tx.push((own[lang] || own.en).replace("{D}", D(s.parts)).replace("{Q}", s.of || "").replace("{L}", s.parts.map(i => [no[i], ((P[i].marks || []).find(m => m.k === "text") || {}).text || ""]).sort((a, b) => a[0] - b[0]).map(x => x[0] + " → " + x[1]).join(", "))); else
     if(s.chain) tx.push(model.chain.join[lang] || model.chain.join.en); else
@@ -293,15 +306,15 @@ function plan(model, lang){
     if(!own && s.kind !== "unit" && s.parts.length > 1 && s.times < 2){ if(s.pair) tx.push(L.pair); else if(s.twins === "same") tx.push(L.same); }
     if(s.via && Object.keys(s.via).length) tx.push(L.bend); if(s.many && !own && s.kind !== "run" && s.kind !== "disc" && s.kind !== "shaft") tx.push(L.many); if(s.test && !own) tx.push(L[s.test]);
     const nm = nd && model.names && model.names[nd.u], say2 = !nm && nd && nd.st && B.say[nd.st], name = s.node ? L.node.replace("{q}", s.node) + (nd.times > 1 ? " · " + L.x.replace("{N}", nd.times) : "") + (nm ? " · " + (nm[lang] || nm.en) : "") : B.nodes.length ? s.kind === "scheme" ? L.plan : L.body : "";
-    return Object.assign({}, s, s.tags ? {tags:s.tags.map(t => ({ids:t.ids, low:t.low, name:t.of ? (L.tag || L.node).replace("{q}", t.of) : ""}))} : null, {unit:s.node ? "u" + s.node : "", title:name, sub:say2 ? (say2[lang] || say2.en).split(":")[0].split(".")[0] : "", text:tx.join(" ")});
+    return Object.assign({}, s, s.tags ? {tags:s.tags.map(t => ({ids:t.ids, low:t.low, name:t.of ? (!s.fan && s.tags.length > 5 ? L.node[0] + "{q}" : L.tag || L.node).replace("{q}", t.of) : ""}))} : null, {unit:s.node ? "u" + s.node : "", title:name, sub:say2 ? (say2[lang] || say2.en).split(":")[0].split(".")[0] : "", text:tx.join(" ")});
   });
   const pz = steps.filter(s => s.parts.length && s.parts.every(i => /^piece\b/.test(P[i].name))); if(pz.length > 1){ const f = pz[0]; f.parts = pz.flatMap(s => s.parts); f.look = f.parts; f.kind = "puzzle"; f.text = L.puzzle.replace("{L}", list(f.parts)); f.way = {}; pz.slice(1).forEach(s => steps.splice(steps.indexOf(s), 1)); }
   steps.push({kind:"done", parts:[], look:[], put:[], to:[], show:P.map((p, i) => i), frame:P.map((p, i) => i), way:{}, node:0, title:"", text:L.done});
   /* first of all: every unit's parts in a pile of their own (kd-piles.js) */
-  if(model.solo && B.nodes.length){
+  if(B.nodes.length){
     const byNo = (a, b) => no[a] - no[b], left = new Set(P.map((p, i) => i)), H = model.heaps || [], cap = s => s[0].toUpperCase() + s.slice(1);
     const heaps = ids => { const o = []; ids.sort(byNo).forEach(i => { const h = H.find(x => x[0].includes(P[i].stage)), n = h ? h[1][lang] || h[1].en : "", g = o.find(x => x.name === n); if(g) g.parts.push(i); else o.push({name:n, parts:[i]}); }); return o; };
-    const piles = B.nodes.map((nd, q) => { const ids = [...new Set(steps.filter(s => s.node === q + 1).flatMap(s => s.parts))], nm = model.names && model.names[nd.u]; ids.forEach(i => left.delete(i)); return {name:L.node.replace("{q}", q + 1) + (nm ? " · " + (nm[lang] || nm.en) : ""), heaps:heaps(ids)}; });
+    const piles = B.nodes.map((nd, q) => { const ids = [...new Set(steps.filter(s => s.node === q + 1).flatMap(s => s.parts))], nm = model.names && model.names[nd.u], sy = !nm && nd.st && B.say[nd.st], sub = nm ? nm[lang] || nm.en : sy ? (sy[lang] || sy.en).split(":")[0].split(".")[0] : ""; ids.forEach(i => left.delete(i)); return {name:L.node.replace("{q}", q + 1) + (nd.times > 1 ? " · " + L.x.replace("{N}", nd.times) : "") + (sub ? " · " + sub : ""), heaps:heaps(ids)}; });
     if(left.size) piles.push({name:cap(L.rest), heaps:heaps([...left])});
     steps.unshift({kind:"sort", piles, parts:[], look:[], put:[], to:[], show:[], frame:[], way:{}, node:0, title:L.sort, text:L.sortT.replace("{N}", piles.length)});
   }

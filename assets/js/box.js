@@ -271,7 +271,7 @@ function offsetPoly(pts, d){
    so a finger or a tab is a press fit of about 0.05 mm. Round holes (hinges, knobs) keep half the kerf: they must turn */
 let beamD = 0;   /* half of what this laser takes more than 0.15 mm (BX.cut, the master's «Погрешность лазера») */
 const CUT_OUT = .085, holeOff = h => (h.length > 11 ? KERF / 2 : .1) + beamD;
-function partSVG(it, style){
+function partSVG(it, style, nums){
   const pt = it.pt, laser = style === "laser", kf = laser ? CUT_OUT + beamD : 0;
   const holes = (pt.holes || []).slice(); if(pt.hole) holes.push(circ(pt.hole[0], pt.hole[1], pt.hole[2], 72));
   const cut = [polyD(kf ? offsetPoly(pt.pts, kf) : pt.pts)].concat(holes.map(h => polyD(kf ? offsetPoly(h, -holeOff(h)) : h)));
@@ -279,12 +279,13 @@ function partSVG(it, style){
   const tf = it.rot ? `transform="translate(${f2(it.x + pt.h)} ${f2(it.y)}) rotate(90)"` : `transform="translate(${f2(it.x)} ${f2(it.y)})"`;
   if(e.pat) en.push(`<path fill-rule="evenodd" d="${e.pat}"/>`);
   if(e.text) en.push(`<path d="${e.text}"/>`);
+  if(laser && nums) (nums.get(it.name) || []).forEach(l => en.push(`<polyline points="${l.map(q => q.map(f2).join(",")).join(" ")}" fill="none" stroke="#00ff00" stroke-width="0.1"/>`));
   if(laser) return {ENGRAVE:en.length ? `<g ${tf}>${en.join("")}</g>\n` : "", CUT_INNER:cut.length > 1 ? `<g ${tf}><path d="${cut.slice(1).join("")}"/></g>\n` : "", CUT_OUTER:`<!-- ${it.name} --><g ${tf}><path d="${cut[0]}"/></g>\n`};
   return `<g ${tf}><path d="${cut.join("")}" fill="#ead7b5" fill-rule="evenodd" stroke="#a8402a" stroke-width="${style.sw}"/>` +
          (en.length ? `<g fill="#4a2c16">${en.join("")}</g>` : "") + `</g>`;
 }
 function laserSVG(M){
-  const L = layout(M), p = M.p, chest = p.type === "chest";
+  const L = layout(M), p = M.p, chest = p.type === "chest", N = numLines(M);
   const combo = p.type === "combo", what = combo ? `combo box ${p.W}x${p.D}x${p.H} mm (outside): hinged lid over a compartment, ${p.n} drawer(s) below` : chest ? `chest with ${p.n} drawers ${p.W}x${p.D}x${p.H} mm (outside)` : `box ${p.W}x${p.D}x${p.H} mm (outside)`;
   const note = chest
     ? `Drawers slide on ${p.hr} mm rails (strips on edge, tabs in the floor slots). Shelves go through slots in the sides. ${L.items.length} parts.`
@@ -296,7 +297,7 @@ function laserSVG(M){
 (L.sheets ? `     ${L.n} sheet(s) ${SHEET} x ${SHEET_V} mm, side by side with ${SHEET_SP} mm between them: sheet k starts at x = (k-1) x ${SHEET + SHEET_SP} mm.\n`
           : `     SPECIAL ORDER: larger than ${STD_MAX} x ${STD_MAX} mm, parts do not fit a ${SHEET} x ${SHEET_V} mm sheet.\n`) +
 `     ${note}\n     Two identical sides: turn one over. Text on the bottom: the engraved face goes outside. -->\n` +
-(A => `<g id="ENGRAVE" fill="#00ff00" stroke="none">\n${A.map(a => a.ENGRAVE).join("")}</g>\n` + [["CUT_INNER", "#000000"], ["CUT_OUTER", "#ff0000"]].map(([k, c]) => `<g id="${k}" fill="none" stroke="${c}" stroke-width="0.1">\n${A.map(a => a[k]).join("")}</g>\n`).join(""))(L.items.map(it => partSVG(it, "laser"))) + `</svg>\n`;
+(A => `<g id="ENGRAVE" fill="#00ff00" stroke="none">\n${A.map(a => a.ENGRAVE).join("")}</g>\n` + [["CUT_INNER", "#000000"], ["CUT_OUTER", "#ff0000"]].map(([k, c]) => `<g id="${k}" fill="none" stroke="${c}" stroke-width="0.1">\n${A.map(a => a[k]).join("")}</g>\n`).join(""))(L.items.map(it => partSVG(it, "laser", N))) + `</svg>\n`;
 }
 function planSVG(M){
   const L = layout(M), sw = f2(Math.max(L.w, L.h) / 500);
@@ -711,8 +712,8 @@ function laserDXF(M){
     ...Object.entries(ACI).flatMap(([k, c]) => ["0", "LAYER", "2", k, "70", "0", "62", c, "6", "CONTINUOUS"]), "0", "ENDTAB", "0", "ENDSEC",
     "0", "SECTION", "2", "ENTITIES"];
   const num = v => (Math.round(v * 1000) / 1000).toString();
-  const poly = (pts, layer, tf) => {
-    out.push("0", "POLYLINE", "8", layer, "62", ACI[layer], "66", "1", "70", "1", "10", "0", "20", "0", "30", "0");
+  const nums = numLines(M), poly = (pts, layer, tf, open) => {
+    out.push("0", "POLYLINE", "8", layer, "62", ACI[layer], "66", "1", "70", open ? "0" : "1", "10", "0", "20", "0", "30", "0");
     pts.forEach(p => { const [X, Y] = tf(p); out.push("0", "VERTEX", "8", layer, "10", num(X), "20", num(L.h - Y), "30", "0"); });
     out.push("0", "SEQEND", "8", layer);
   };
@@ -721,6 +722,7 @@ function laserDXF(M){
     const tf = it.rot ? ([x, y]) => [it.x + pt.h - y, it.y + x] : ([x, y]) => [it.x + x, it.y + y];
     const e = it.eng || {};
     [e.pat, e.text].forEach(d => { if(d) pathPolys(d).forEach(p => poly(p, "ENGRAVE", tf)); });
+    (nums.get(it.name) || []).forEach(l => poly(l, "ENGRAVE", tf, true));
     late.push([offsetPoly(pt.pts, kf), "CUT_OUTER", tf]);
     const holes = (pt.holes || []).slice(); if(pt.hole) holes.push(circ(pt.hole[0], pt.hole[1], pt.hole[2], 72));
     holes.forEach(h => late.unshift([offsetPoly(h, -holeOff(h)), "CUT_INNER", tf]));
@@ -737,13 +739,24 @@ const partKey = name => {
   return {"divider-v":"dv", "divider-h":"dh", "foot-a":"fta", "foot-b":"ftb", "skirt-front":"skf", "skirt-side":"sks", "drawer-handle":"hdd"}[base] || base;
 };
 const parts0 = M => M.parts.feet || [];
-function instrHTML(M, lang){
-  const I = window.BX_INS[lang] || window.BX_INS.en, p = M.p, chest = p.type === "chest", combo = p.type === "combo";
-  /* the parts, grouped; numbers in the order they are listed */
+/* the parts of a box, grouped; numbers in the order they are listed: the same in the guide and engraved in the laser files (owner, Dec 27, kd-num.js) */
+function groupsOf(M){
+  const p = M.p, chest = p.type === "chest", combo = p.type === "combo";
   const groups = [];
   M.list.forEach(it => { const k = partKey(it.name), z = /^d[vh]$/.test(k) ? polyD(it.pt.pts) : ""; let g = groups.find(x => x.k === k && x.z === z); if(!g){ g = {k, z, it, n:0}; groups.push(g); } g.n++; });
   const ORDER = combo ? ["bottom", "back", "side", "deck", "front", "lid", "handle", "dv", "dh", "shelf", "rail", "dfront", "dback", "dbottom", "dside", "hdd", "fta", "ftb", "skf", "sks"] : chest ? ["top", "bottom", "back", "side", "shelf", "rail", "dfront", "dback", "dbottom", "dside", "handle", "fta", "ftb", "skf", "sks"] : ["bottom", "front", "back", "side", "lid", "handle", "dv", "dh", "fta", "ftb", "skf", "sks"];
   groups.sort((a, b) => ORDER.indexOf(a.k) - ORDER.indexOf(b.k));
+  return groups;
+}
+function numLines(M){
+  const by = new Map(); if(!window.KDNum) return by; const G = groupsOf(M);
+  M.list.forEach(it => { const k = partKey(it.name), z = /^d[vh]$/.test(k) ? polyD(it.pt.pts) : "", n = G.findIndex(x => x.k === k && x.z === z) + 1, e = it.eng || {}, pt = it.pt, holes = (pt.holes || []).slice(); if(pt.hole) holes.push(circ(pt.hole[0], pt.hole[1], pt.hole[2], 36));
+    const r = n && KDNum.put({outer:pt.pts, holes, marks:[e.pat, e.text].filter(Boolean).flatMap(d => pathPolys(d)).map(q => ({k:"poly", pts:q}))}, n, {down:true}); by.set(it.name, r ? r.lines : []); });
+  return by;
+}
+function instrHTML(M, lang){
+  const I = window.BX_INS[lang] || window.BX_INS.en, p = M.p, chest = p.type === "chest", combo = p.type === "combo";
+  const groups = groupsOf(M);
   const no = {}; groups.forEach((g, i) => { g.no = i + 1; (no[g.k] = no[g.k] || []).push(i + 1); });
   const esc = KD.esc, badge = k => (no[k] || []).map(n => `<b class="nb">${n}</b>`).join(" ");
   const fill = s => esc(s).replace(/\{(\w+)\}/g, (_, k) => badge(k));

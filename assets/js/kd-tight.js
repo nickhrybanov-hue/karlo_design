@@ -80,7 +80,7 @@ function squeeze(part, j){
   return mark.size;
 }
 function tighten(model){
-  const cp = R => R.map(q => q.slice()), m = Object.assign({}, model, {parts:model.parts.map(p => Object.assign({}, p, {outer:cp(p.outer), holes:(p.holes || []).map(cp)}))});
+  const cp = R => R.map(q => q.slice()), m = Object.assign({}, model, {raw:model.raw || model, parts:model.parts.map(p => Object.assign({}, p, {outer:cp(p.outer), holes:(p.holes || []).map(cp)}))});
   let r = check(m);
   for(let n = 0; n < 3 && r.loose.some(j => j.sq > -WIDE); n++){
     let did = 0; const seen = new Set();

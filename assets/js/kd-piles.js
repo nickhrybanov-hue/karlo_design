@@ -1,6 +1,6 @@
 /* Karlo_design — the first step of a guide by units (model.solo, kd-plan.js): «Sort the parts into piles» (owner, Dec 27, building the cryptex:
    «сначала логически разложить детали, держатели букв сгруппировать, отдельно сложить, чтобы они все сходились»).
-   Every unit = one card with its parts drawn flat, all in one scale, the number UNDER the part (never on it). model.heaps = [[stages…], name{4}] = small groups in a card.
+   Every unit = one card with its parts drawn flat, all in one scale, the number UNDER the part. model.heaps = [[stages…], name{4}] = small groups in a card.
    KDPiles.html(model, plan, step) → HTML; used by the guide (kd-plan-ui.js) and the master's orders (kd-orders.js). Look: kd-plan.css (.kp-pl…). */
 (() => {
 "use strict";
@@ -16,6 +16,9 @@ function one(p, no){
   const x = p.outer.map(q => q[0]), y = p.outer.map(q => -q[1]), a = Math.min(...x) - 1, b = Math.min(...y) - 1, w = Math.max(...x) + 1 - a, h = Math.max(...y) + 1 - b, side = w > 130 && w > h, k = Math.min(K, 290 / w);
   return `<figure class="kp-pp${side ? " kp-pw" : ""}"><svg viewBox="${f(a)} ${f(b)} ${f(w)} ${f(h)}" width="${f(w * k)}" height="${f(h * k)}" aria-hidden="true"><path d="${path(p.outer) + (p.holes || []).map(path).join("")}" fill="#e9c88f" fill-rule="evenodd" stroke="#7a4d20" stroke-width=".7"/>${(p.marks || []).map(mark).join("")}</svg><figcaption>${no}</figcaption></figure>`;
 }
-const html = (m, pl, s) => `<div class="kp-pls">${s.piles.map(q => `<section class="kp-pl"><h4>${esc(q.name)}</h4>${q.heaps.map(h => `<div class="kp-ph">${h.name ? `<p>${esc(h.name)}</p>` : ""}<div>${h.parts.map(i => one(m.parts[i], pl.no[i])).join("")}</div></div>`).join("")}</section>`).join("")}</div>`;
+/* equal parts are drawn once, with all their numbers */
+const nums = L => { const v = [...new Set(L)].sort((a, b) => a - b), o = []; for(let i = 0; i < v.length; i++){ let j = i; while(j + 1 < v.length && v[j + 1] === v[j] + 1) j++; if(j - i > 1){ o.push(v[i] + "–" + v[j]); i = j; } else o.push(v[i]); } return o.join(", "); };
+const heap = (m, pl, ids) => { const by = new Map(); ids.forEach(i => { const p = m.parts[i], k = JSON.stringify([p.outer, p.holes || 0, p.marks || 0, p.engrave || 0], (_, v) => typeof v === "number" ? Math.round(v * 50) / 50 : v); if(!by.has(k)) by.set(k, []); by.get(k).push(i); }); return [...by.values()].map(L => one(m.parts[L[0]], nums(L.map(i => pl.no[i])) + (L.length > 2 ? " (×" + L.length + ")" : ""))).join(""); };
+const html = (m, pl, s) => `<div class="kp-pls">${s.piles.map((q, i, L) => `<section class="kp-pl${i === L.length - 1 ? " kp-plr" : ""}"><h4>${esc(q.name)}</h4>${q.heaps.map(h => `<div class="kp-ph">${h.name ? `<p>${esc(h.name)}</p>` : ""}<div>${heap(m, pl, h.parts)}</div></div>`).join("")}</section>`).join("")}</div>`;
 window.KDPiles = {html};
 })();

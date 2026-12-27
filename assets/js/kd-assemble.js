@@ -75,7 +75,7 @@ async function open(w){
     const pl = KDPlan.plan(m, KD.lang), L = KDSheet.layout(m), old = $(".kas-st canvas"), cv = document.createElement("canvas"); old.replaceWith(cv);
     const E = await eng.create(cv, m, calm()); if(me !== my || !D.open){ E.drop(); return; }
     const at = new Map(), idx = new Map(m.parts.map((q, i) => [q, i])); L.sheets.forEach((s, k) => s.place.forEach(q => at.set(idx.get(q.p), k)));
-    G = {w, m, no:pl.no, steps:pl.steps.filter(s => s.kind !== "done"), L, at, idx, E, s:0, sheet:0, done:[], todo:[], miss:0, item:m.parts.map((_, i) => i), sig:kind + JSON.stringify(w.design.params || {}) + m.parts.length, key:m.parts.map(q => JSON.stringify([q.outer, (q.holes || []).map(h => JSON.stringify(h)).sort(), q.marks || 0, q.engrave || 0]))};
+    G = {w, m, no:pl.no, steps:pl.steps.filter(s => !["done", "sort", "scheme"].includes(s.kind)), L, at, idx, E, s:0, sheet:0, done:[], todo:[], miss:0, item:m.parts.map((_, i) => i), sig:"u2" + kind + JSON.stringify(w.design.params || {}) + m.parts.length, key:m.parts.map(q => JSON.stringify([q.outer, (q.holes || []).map(h => JSON.stringify(h)).sort(), q.marks || 0, q.engrave || 0]))};
     let sv = null; try{ sv = JSON.parse(localStorage.getItem(KEY(w.id)) || "null"); }catch(e){} if(sv && sv.sig === G.sig && Array.isArray(sv.item) && sv.item.length === m.parts.length){ G.item = sv.item; G.s = Math.min(sv.s | 0, G.steps.length); }
     $(".kas-in").classList.remove("wait"); words(); E.resize(); go(G.s);
   }catch(e){ if(me === my){ $(".kas-wait").textContent = t("err"); console.warn("KDAssemble", e); } }

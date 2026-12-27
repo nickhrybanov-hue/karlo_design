@@ -80,7 +80,7 @@ const inp = c.querySelector("input"), inz = c.querySelector("[data-z]"), ine = c
 const boxOn = () => { const f = $("iframe.st-boxf"); return f && !f.hidden ? f : null; };
 const place = () => { const b = $("#stBuilder"), f = boxOn(); if(f){ if(c.previousElementSibling !== f) f.after(c); } else { const k = $("#kkCard") || info; if(c.nextElementSibling !== k) k.before(c); } };
 let mk = "", mm = null;
-const model = () => { const s = window.STUDIO; if(!s || !s.kind) return null; const k = s.kind + ply + (window.KDClick ? KDClick.mode() : "") + JSON.stringify(s.params); if(k !== mk){ mk = k; try{ mm = STM.build(s.kind, Object.assign({}, s.params, {ply, lang:KD.lang})); if(window.KDTight) mm = KDTight.tighten(mm); if(window.KDClick) mm = KDClick.use(s.kind, mm); }catch(e){ mm = null; } } return mm; };
+const model = () => { const s = window.STUDIO; if(!s || !s.kind) return null; const k = s.kind + ply + (window.KDClick ? KDClick.mode() : "") + JSON.stringify(s.params); if(k !== mk){ mk = k; try{ mm = STM.build(s.kind, Object.assign({}, s.params, {ply, lang:KD.lang})); if(window.KDTight) mm = KDTight.tighten(mm); if(ply !== 3){ KDNum.like(mm, STM.build(s.kind, Object.assign({}, s.params, {lang:KD.lang}))); } if(window.KDClick) mm = KDClick.use(s.kind, mm); }catch(e){ mm = null; } } return mm; };
 /* the thickness must suit the open piece; tested once per piece, near 3 mm it always does */
 const LM = new Map();
 async function suits(fr){
@@ -94,7 +94,7 @@ async function suits(fr){
 function some(m, text){
   const t = String(text || "").trim(); if(!t || !window.KDPlan) return {m}; const no = KDPlan.plan(m, KD.lang).no, n = Math.max(...no), want = new Set();
   for(const q of t.split(/[\s,;]+(?![-–])/).filter(Boolean)){ const x = q.match(/^№?(\d+)(?:[-–](\d+))?$/), a = x && +x[1], b = x && +(x[2] || x[1]); if(!x || a < 1 || b > n || b < a) return {bad:q, n}; for(let i = a; i <= b; i++) want.add(i); }
-  return {m:Object.assign({}, m, {parts:m.parts.filter((p, i) => want.has(no[i]))}), of:[...want].join("-")};
+  return {m:Object.assign({}, m, {raw:null, nos:no.filter(x => want.has(x)), parts:m.parts.filter((p, i) => want.has(no[i]))}), of:[...want].join("-")};
 }
 let tm = 0;
 const draw = () => { place(); c.children[0].textContent = "✂️ " + tx("t"); c.children[1].textContent = tx("d"); c.querySelector("label span").textContent = tx("p"); inz.previousElementSibling.textContent = tx("z"); ine.previousElementSibling.textContent = tx("e"); ino.previousElementSibling.textContent = tx("o"); ino.placeholder = tx("oa"); ino.parentNode.hidden = !!boxOn(); if(ino.dataset.k && ino.dataset.k !== (window.STUDIO || {}).kind) ino.value = ""; ino.dataset.k = (window.STUDIO || {}).kind || ""; c.children[3].textContent = tx("eh") + (boxOn() ? "" : " " + tx("oh")); c.children[4].innerHTML = tx("c").map((x, i) => `<li><i style="background:${["#ff0000", "#000", "#00ff00"][i]}"></i>${x}</li>`).join(""); if(boxOn()){ msg.textContent = tx("b"); return; } clearTimeout(tm); tm = setTimeout(() => { if(!okPly(ply)){ msg.textContent = tx("bad"); return; } if(!sheet){ msg.textContent = tx("zb"); return; } if(!okKerf(kerf)){ msg.textContent = tx("eb"); return; } const m = model(), L = m && KDSheet.layout(m, sheet); msg.textContent = m ? L.big ? tx("zo").replace("{z}", KDSheet.txt(sheet)) : tx("s").replace("{z}", KDSheet.txt(sheet)).replace("{n}", L.sheets.length).replace("{k}", m.parts.length) : window.STUDIO && STUDIO.kind ? tx("err") : ""; }, 350); };

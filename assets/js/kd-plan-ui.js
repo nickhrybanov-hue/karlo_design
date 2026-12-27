@@ -45,7 +45,7 @@ function line(){
 }
 /* ---------- the guide, one step on the screen at a time: the part flies to its place, big «Next» ---------- */
 let pl = null, sess = null, at = 0, play = 0, shown = null, lang = "", want = null, eye = null;
-const calm = () => matchMedia("(prefers-reduced-motion:reduce)").matches, LS = m => "kd_step_" + (m.kind || "") + "_" + m.parts.length + (m.solo ? "_s" : "");
+const calm = () => matchMedia("(prefers-reduced-motion:reduce)").matches, LS = m => "kd_step_" + (m.kind || "") + "_" + m.parts.length + "_u2";
 function draw(){
   const m = window.STUDIO && STUDIO.model; if(!mount() || !m || !window.KDPlan) return;
   const L = KDPlan.TX[KD.lang] || KDPlan.TX.en; line();

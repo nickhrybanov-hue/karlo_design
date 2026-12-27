@@ -71,6 +71,7 @@
 /* first step of a guide by units: the parts sorted into piles (kd-piles.js) */
 .kp-pic[hidden],.kp-piles[hidden]{display:none}
 .kp-pls{display:grid;gap:.7rem;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));align-items:start}
+.kp-plr{grid-column:1/-1}
 .kp-pl{background:#f6efe2;color:#4a2f16;border-radius:12px;padding:.65rem .7rem .8rem}
 .kp-pl h4{margin:0 0 .3rem;font:700 1rem/1.3 Manrope,Arial,sans-serif;color:#4a2f16}
 .kp-ph{border-top:1px dashed rgba(122,77,32,.35);padding:.4rem 0 .15rem}

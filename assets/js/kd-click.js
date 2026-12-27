@@ -98,7 +98,7 @@ function setTip(A, T, s, bite){ const g = PC().union(ring(A.outer), ring(tip(T, 
 /* upright plates (the sides of a car, a tank, a stand): UP clicks on a plate, far from each other, one for a part; the other tabs just sit tight */
 const UP = 4, key2 = T => T.ai + ">" + T.bi;
 function build(model, bite, busy, pre){
-  const m = Object.assign({}, model, {parts:model.parts.map(p => Object.assign({}, p))}), {list, no:no0, n} = pre || tabs(model), no = Object.assign({}, no0), done = [];
+  const m = Object.assign({}, model, {raw:model.raw || model, parts:model.parts.map(p => Object.assign({}, p))}), {list, no:no0, n} = pre || tabs(model), no = Object.assign({}, no0), done = [];
   const L = list.map((T, i) => Object.assign({}, T, {i, A:m.parts[T.ai], B:m.parts[T.bi], click:null}));
   const tryT = T => {
     if(busy.has(T.i)){ no.busy = (no.busy || 0) + 1; return false; }
@@ -153,7 +153,7 @@ function sample(ply){
       P.marks.push({k:"text", x:c[0] + (up ? 5 : -3), y:c[1] + (up ? -5 : -5), size:5, text:String(i + 1)});
     }
   });
-  return {parts, size:{w:W, h:D, d:t}};
+  return {parts, plain:true, size:{w:W, h:D, d:t}};
 }
 root.KDClick = {sample, mode, use, BITES, add, build, tabs, tip, finger, play, NOT, CLEAN, KERF, H, SLIT, FREE, LAG, BITE};
 })(typeof window !== "undefined" ? window : globalThis);
