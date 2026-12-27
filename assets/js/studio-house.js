@@ -103,6 +103,10 @@ function house(o){
   const K = {o, S, s, t, L, Lr, Wd, He, yb, yE, parts, moves, style, base:{holes:[], marks:[], pts:[]}, walls:{}, panels:[], late:[]};
   /* push a plate */
   K.plate = (name, outer, holes, f, opt) => {
+    /* opt.turned: the engraved face looks the other way; the plate stays in its place, its drawing is mirrored (a chimney: bricks outside on every side) */
+    if(opt && opt.turned){ const m = q => [-q[0], q[1]];
+      outer = outer.map(m).reverse(); holes = (holes || []).map(h => h.map(m).reverse()); f = frame(P3(f, 0, 0, t), mul(f.ex, -1), f.ey);
+      opt = Object.assign({}, opt, {marks:(opt.marks || []).map(k => Object.assign({}, k, k.pts ? {pts:k.pts.map(m)} : {}, k.x !== undefined ? {x:-k.x - (k.w || 0)} : {}))}); delete opt.turned; }
     const p = Object.assign({name, outer, holes:holes || [], t, mat:"wood"}, opt || {});
     p.pos = R(f.O); p.rot = euler(R(f.ex), R(f.ey), R(f.ez)); p.rotOrder = "XYZ"; p._f = f; parts.push(p); return p;
   };
@@ -474,7 +478,7 @@ function chimney(K, sp){
   const cf = frame([0, yT, 0], X, NZ), capH = [];
   [xa - t, xb].forEach((x0, i) => {
     const f = frame([x0, 0, 0], NZ, Y);
-    K.plate((sp.name || "CH") + (i + 1), cheek, fbSlots, f, {mat:"wood2", marks:brick(B[0], A[0], Math.min(A[1], B[1]), yT, cheek), round:1});
+    K.plate((sp.name || "CH") + (i + 1), cheek, fbSlots, f, {mat:"wood2", marks:brick(B[0], A[0], Math.min(A[1], B[1]), yT, cheek), round:1, turned:i === 0});
     onHoles.push(K.slot(onF, K.tab3(f, qRoof)));
     capH.push(K.slot(cf, K.tab3(f, qCap)));
   });
@@ -482,7 +486,7 @@ function chimney(K, sp){
   [[z0, z0 + t], [z1 - t, z1]].forEach(([za, zb], i) => {
     const yB = Math.max(topAt(za), topAt(zb)) + .2;
     const pl = tidy([[xa, yB], [xb, yB], ...edge([xb, yB], [xb, yT], [[yM - th / 2 - yB, yM + th / 2 - yB]], t).slice(1), [xb, yT], [xa, yT], ...edge([xa, yT], [xa, yB], [[yT - yM - th / 2, yT - yM + th / 2]], t).slice(1)]);
-    K.plate((sp.name || "CH") + "F" + (i + 1), pl, [], frame([0, 0, za], X, Y), {mat:"wood2", marks:brick(xa, xb, yB, yT, null).concat([{k:"line", pts:[[xa + .5, yT - 2.2], [xb - .5, yT - 2.2]], lw:.6}]), round:1});
+    K.plate((sp.name || "CH") + "F" + (i + 1), pl, [], frame([0, 0, za], X, Y), {mat:"wood2", marks:brick(xa, xb, yB, yT, null).concat([{k:"line", pts:[[xa + .5, yT - 2.2], [xb - .5, yT - 2.2]], lw:.6}]), round:1, turned:i === 0});
   });
   /* the cap */
   const cz0 = ze0 - 1.2, cz1 = ze1 + 1.2, cx0 = xa - t - WOOD - .8, cx1 = xb + t + WOOD + .8;
@@ -762,7 +766,7 @@ function stack(K, G, sp){
     const pts = [[t, yb], [t + 3, yb], [t + 3, yb - t], [t + 11, yb - t], [t + 11, yb], [wF, yb], [wF, yT], [wm + 3, yT], [wm + 3, yT + t], [wm - 3, yT + t], [wm - 3, yT],
       [wI, yT], [wI, ySh + (wI - t)], [t, ySh], [t, tB[1]], [0, tB[1]], [0, tB[0]], [t, tB[0]], [t, tA[1]], [0, tA[1]], [0, tA[0]], [t, tA[0]]];
     const ol = tidy(pts), f = K.perp(G, u);
-    K.plate("SC" + (i + 1), ol, [fA, fB].map(([a, b]) => M.inset(rect(wO, a, t, b - a), FP)), f, {mat:"wood2", marks:bricks(t, wF, yb, yT, ol), round:1});
+    K.plate("SC" + (i + 1), ol, [fA, fB].map(([a, b]) => M.inset(rect(wO, a, t, b - a), FP)), f, {mat:"wood2", marks:bricks(t, wF, yb, yT, ol), round:1, turned:i === 1});
     [tA, tB].forEach(([a, b]) => K.wallSlot(G, K.tab3(f, [[0, a], [t, a], [t, b], [0, b]])));
     K.baseSlot(K.tab3(f, [[t + 3, yb - t], [t + 11, yb - t], [t + 11, yb], [t + 3, yb]]));
     capH.push(K.slot(cf, K.tab3(f, [[wm - 3, yT], [wm + 3, yT], [wm + 3, yT + t], [wm - 3, yT + t]])));
