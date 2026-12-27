@@ -10,7 +10,7 @@
 (() => {
 "use strict";
 const TX = {
-  ru:{one1:"деталь", plan:"Общая схема", first:"Сначала собираем узлы, каждый отдельно: всего {N}. Потом соединим их вместе.", scheme:"Все узлы готовы: {N}. Разложи их по порядку, как на схеме: {L}. Дальше соединяем их по одному.",
+  ru:{sort:"Разложи детали по кучкам", sortT:"Сначала разложи детали. Номера смотри на листе раскроя. На каждый узел своя кучка, как на картинках ниже: всего {N}. Клади кучки отдельно и не смешивай. Собирай по одной: взял кучку, собрал узел, взял следующую.", rest:"для общей сборки", one1:"деталь", plan:"Общая схема", first:"Сначала собираем узлы, каждый отдельно: всего {N}. Потом соединим их вместе.", scheme:"Все узлы готовы: {N}. Разложи их по порядку, как на схеме: {L}. Дальше соединяем их по одному.",
     many1:"детали", many1g:"детали", oneg:"деталь", one:"деталь", many:"детали", g1:"детали", gm:"деталей", and:" и ",
     from:{up:"сверху", down:"снизу", side:"сбоку"}, no1:"Начинаем!",
     base:"Возьми {D}. Положи на стол, как на картинке.",
@@ -29,7 +29,7 @@ const TX = {
     note:"Номера синие — их не режут. Найди деталь по номеру на листе.", wait:"Рисую шаг…",
     U:{door:"🚪 Дверь.", hatch:"🪟 Люк.", wheel:"🛞 Колёса.", ladder:"🪜 Лестница.", steer:"🏍 Руль.", stand:"Подножка.", board:"Выдвижная дощечка.",
        gear:"⚙️ Шестерёнка.", prop:"🌀 Пропеллер.", elev:"✈️ Руль высоты.", leg:"🦖 Ноги.", jaw:"🦖 Пасть.", tail:"🦖 Хвост.", turn:"🔄 Поворотный круг.", unit:"⚙️ Подвижный узел."}},
-  uk:{one1:"деталь", plan:"Загальна схема", first:"Спочатку збери вузли, кожен окремо: {N}. Потім з’єднаємо їх разом.", scheme:"Усі вузли готові: {N}. Розклади їх за порядком, як на схемі: {L}. Далі з’єднуємо їх по одному.",
+  uk:{sort:"Розклади деталі по купках", sortT:"Спочатку розклади деталі. Номери дивись на аркуші розкрою. На кожен вузол своя купка, як на малюнках нижче: усього {N}. Клади купки окремо й не змішуй. Збирай по одній: взяв купку, зібрав вузол, взяв наступну.", rest:"для загального збирання", one1:"деталь", plan:"Загальна схема", first:"Спочатку збери вузли, кожен окремо: {N}. Потім з’єднаємо їх разом.", scheme:"Усі вузли готові: {N}. Розклади їх за порядком, як на схемі: {L}. Далі з’єднуємо їх по одному.",
     many1:"деталі", many1g:"деталі", oneg:"деталь", one:"деталь", many:"деталі", g1:"деталі", gm:"деталей", and:" і ",
     from:{up:"зверху", down:"знизу", side:"збоку"}, no1:"Починаємо!",
     base:"Візьми {D}. Поклади на стіл, як на малюнку.",
@@ -48,7 +48,7 @@ const TX = {
     note:"Номери сині — їх не ріжуть. Знайди деталь за номером на аркуші.", wait:"Малюю крок…",
     U:{door:"🚪 Двері.", hatch:"🪟 Люк.", wheel:"🛞 Колеса.", ladder:"🪜 Драбина.", steer:"🏍 Кермо.", stand:"Підніжка.", board:"Висувна дощечка.",
        gear:"⚙️ Шестірня.", prop:"🌀 Пропелер.", elev:"✈️ Кермо висоти.", leg:"🦖 Ноги.", jaw:"🦖 Паща.", tail:"🦖 Хвіст.", turn:"🔄 Поворотне коло.", unit:"⚙️ Рухомий вузол."}},
-  en:{one1:"part", plan:"The whole scheme", first:"First build {N} units, each one by itself. Then we join them.", scheme:"All {N} units are ready. Lay them out in order, like in the scheme: {L}. Now we join them one by one.",
+  en:{sort:"Sort the parts into piles", sortT:"First sort the parts. Find the numbers on the cutting sheet. Every unit has its own pile, like in the pictures below: {N} in all. Keep the piles apart and do not mix them. Build one at a time: take a pile, build the unit, take the next pile.", rest:"for the main build", one1:"part", plan:"The whole scheme", first:"First build {N} units, each one by itself. Then we join them.", scheme:"All {N} units are ready. Lay them out in order, like in the scheme: {L}. Now we join them one by one.",
     many1:"parts", many1g:"parts", oneg:"part", one:"part", many:"parts", g1:"part", gm:"parts", and:" and ",
     from:{up:"from above", down:"from below", side:"from the side"}, no1:"Let’s start!",
     base:"Take {D}. Lay it on the table like in the picture.",
@@ -67,7 +67,7 @@ const TX = {
     note:"The numbers are blue — they are not cut. Find each part by its number on the sheet.", wait:"Drawing the step…",
     U:{door:"🚪 Door.", hatch:"🪟 Hatch.", wheel:"🛞 Wheels.", ladder:"🪜 Ladder.", steer:"🏍 Handlebar.", stand:"Kickstand.", board:"Sliding board.",
        gear:"⚙️ Gear.", prop:"🌀 Propeller.", elev:"✈️ Elevator.", leg:"🦖 Legs.", jaw:"🦖 Jaw.", tail:"🦖 Tail.", turn:"🔄 Turntable.", unit:"⚙️ Moving unit."}},
-  fi:{tag:"Osak. {q}", one1:"osa", plan:"Kokoamiskaavio", first:"Kokoa ensin {N} osakokonaisuutta, jokainen erikseen. Sitten liitämme ne yhteen.", scheme:"Kaikki {N} osakokonaisuutta ovat valmiina. Laita ne järjestykseen kuten kaaviossa: {L}. Nyt liitämme ne yksi kerrallaan.",
+  fi:{sort:"Lajittele osat kasoihin", sortT:"Lajittele osat ensin. Numerot näkyvät leikkausarkilla. Jokaisella osakokonaisuudella on oma kasa, kuten alla olevissa kuvissa: yhteensä {N}. Pidä kasat erillään äläkä sekoita niitä. Kokoa yksi kerrallaan: ota kasa, kokoa se, ota seuraava.", rest:"loppukokoonpanoon", tag:"Osak. {q}", one1:"osa", plan:"Kokoamiskaavio", first:"Kokoa ensin {N} osakokonaisuutta, jokainen erikseen. Sitten liitämme ne yhteen.", scheme:"Kaikki {N} osakokonaisuutta ovat valmiina. Laita ne järjestykseen kuten kaaviossa: {L}. Nyt liitämme ne yksi kerrallaan.",
     many1:"osat", many1g:"osat", oneg:"osa", one:"osa", many:"osat", g1:"osan", gm:"osien", and:" ja ",
     from:{up:"ylhäältä", down:"alhaalta", side:"sivulta"}, no1:"Aloitetaan!",
     base:"Ota {D}. Laita pöydälle kuten kuvassa.",
@@ -297,6 +297,14 @@ function plan(model, lang){
   });
   const pz = steps.filter(s => s.parts.length && s.parts.every(i => /^piece\b/.test(P[i].name))); if(pz.length > 1){ const f = pz[0]; f.parts = pz.flatMap(s => s.parts); f.look = f.parts; f.kind = "puzzle"; f.text = L.puzzle.replace("{L}", list(f.parts)); f.way = {}; pz.slice(1).forEach(s => steps.splice(steps.indexOf(s), 1)); }
   steps.push({kind:"done", parts:[], look:[], put:[], to:[], show:P.map((p, i) => i), frame:P.map((p, i) => i), way:{}, node:0, title:"", text:L.done});
+  /* first of all: every unit's parts in a pile of their own (kd-piles.js) */
+  if(model.solo && B.nodes.length){
+    const byNo = (a, b) => no[a] - no[b], left = new Set(P.map((p, i) => i)), H = model.heaps || [], cap = s => s[0].toUpperCase() + s.slice(1);
+    const heaps = ids => { const o = []; ids.sort(byNo).forEach(i => { const h = H.find(x => x[0].includes(P[i].stage)), n = h ? h[1][lang] || h[1].en : "", g = o.find(x => x.name === n); if(g) g.parts.push(i); else o.push({name:n, parts:[i]}); }); return o; };
+    const piles = B.nodes.map((nd, q) => { const ids = [...new Set(steps.filter(s => s.node === q + 1).flatMap(s => s.parts))], nm = model.names && model.names[nd.u]; ids.forEach(i => left.delete(i)); return {name:L.node.replace("{q}", q + 1) + (nm ? " · " + (nm[lang] || nm.en) : ""), heaps:heaps(ids)}; });
+    if(left.size) piles.push({name:cap(L.rest), heaps:heaps([...left])});
+    steps.unshift({kind:"sort", piles, parts:[], look:[], put:[], to:[], show:[], frame:[], way:{}, node:0, title:L.sort, text:L.sortT.replace("{N}", piles.length)});
+  }
   return {steps, no, nodes:B.nodes, tx:L};
 }
 window.KDPlan = {plan, build, ready:m => kept.has(m), prime:(m, b) => { if(!kept.has(m)) kept.set(m, b); }, TX, wbox};

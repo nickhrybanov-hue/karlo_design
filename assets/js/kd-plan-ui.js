@@ -45,7 +45,7 @@ function line(){
 }
 /* ---------- the guide, one step on the screen at a time: the part flies to its place, big «Next» ---------- */
 let pl = null, sess = null, at = 0, play = 0, shown = null, lang = "", want = null, eye = null;
-const calm = () => matchMedia("(prefers-reduced-motion:reduce)").matches, LS = m => "kd_step_" + (m.kind || "") + "_" + m.parts.length + (m.solo ? "_u" : "");
+const calm = () => matchMedia("(prefers-reduced-motion:reduce)").matches, LS = m => "kd_step_" + (m.kind || "") + "_" + m.parts.length + (m.solo ? "_s" : "");
 function draw(){
   const m = window.STUDIO && STUDIO.model; if(!mount() || !m || !window.KDPlan) return;
   const L = KDPlan.TX[KD.lang] || KDPlan.TX.en; line();
@@ -62,6 +62,7 @@ function draw(){
       <div class="kp-hd"><b class="kp-t"></b><span class="kp-c"></span></div>
       <div class="kp-bar" aria-hidden="true"><i></i></div>
       <div class="kp-pic"><canvas width="960" height="660" aria-hidden="true"></canvas><div class="kp-ov"></div><span class="kp-wait">${esc(L.wait)}</span></div>
+      <div class="kp-piles" hidden></div>
       <div class="kp-go"><button type="button" class="kp-b" data-go="-1">${esc(L.prev)}</button><button type="button" class="kp-b kp-re" data-go="0" aria-label="${esc(L.again)}" title="${esc(L.again)}">↻</button><button type="button" class="kp-b kp-nx" data-go="1">${esc(L.next)}</button></div>
       <div class="kp-tx" aria-live="polite"><p></p><div class="kp-nos" aria-label="${esc(L.parts)}"></div></div>
       <p class="kp-hint">${esc(L.hint)}</p></div>
@@ -82,13 +83,14 @@ function step(k, quiet){
   const nos = [...new Set(s.parts.map(i => pl.no[i]))].sort((a, b) => a - b), p = $(".kp-one", box);
   $(".kp-t", p).textContent = s.title || L.step.replace("{n}", at + 1); $(".kp-c", p).textContent = L.step.replace("{n}", L.of.replace("{a}", at + 1).replace("{b}", pl.steps.length));
   $(".kp-bar i", p).style.width = (at + 1) / pl.steps.length * 100 + "%"; $(".kp-tx p", p).textContent = s.text; $(".kp-nos", p).innerHTML = nos.map(n => `<i>${n}</i>`).join("");
-  p.classList.toggle("kp-unit", !!s.node); p.classList.toggle("kp-done", s.kind === "done"); $("[data-go='-1']", p).disabled = !at; $("[data-go='1']", p).disabled = at === pl.steps.length - 1; $(".kp-hint", p).hidden = ["done", "base", "scheme"].includes(s.kind);
+  p.classList.toggle("kp-unit", !!s.node); p.classList.toggle("kp-done", s.kind === "done"); $("[data-go='-1']", p).disabled = !at; $("[data-go='1']", p).disabled = at === pl.steps.length - 1; $(".kp-hint", p).hidden = ["done", "base", "scheme", "sort"].includes(s.kind);
+  const pil = $(".kp-piles", p), so = s.kind === "sort" && !!window.KDPiles; pil.hidden = !so; $(".kp-pic", p).hidden = so; p.classList.toggle("kp-sort", so); pil.innerHTML = so ? `<p class="kp-plt">${esc(s.text)}</p>` + KDPiles.html(STUDIO.model, pl, s) : "";
   box.querySelectorAll(".kp-all [data-step]").forEach(b => b.classList.toggle("on", +b.dataset.step === at));
   if(!quiet) show();
 }
 /* hold with numbers and the arrow → the part goes in → hold; three times, then it waits with the arrow */
 function show(){
-  stop(); if(!sess || !pl) return; const s = pl.steps[at], cv = $(".kp-pic canvas", box), ov = $(".kp-ov", box), cx = cv.getContext("2d"), r = sess.set(s, 960, 660, 92); $(".kp-wait", box).hidden = true;
+  stop(); if(!sess || !pl) return; const s = pl.steps[at]; if(s.kind === "sort") return; const cv = $(".kp-pic canvas", box), ov = $(".kp-ov", box), cx = cv.getContext("2d"), r = sess.set(s, 960, 660, 92); $(".kp-wait", box).hidden = true;
   ov.innerHTML = sess.over(r, i => pl.no[i]); ov.style.opacity = 1; sess.draw(cx, r.arrows.length || s.fan ? 0 : 1); if(!r.arrows.length || calm()) return;
   const t0 = performance.now(), A = 1700, B = 1300, C = 1100, T = A + B + C; let was = 0;
   const tick = now => { if(!sess || !box.open) return; const e = now - t0, n = Math.floor(e / T), u = e % T; if(n > 2){ sess.draw(cx, 0); ov.style.opacity = 1; play = 0; return; }

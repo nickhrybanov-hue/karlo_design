@@ -19,8 +19,8 @@ const STATUS = {parent:"ждёт родителя", task:"задание", done:
 const STATE = {new:"новый", ready:"в работе", sent:"выполнен"};   /* the core knows these three words */
 /* the studio's building scripts, in the order lab.html loads them (bump with lab.html) */
 const LIBS = ["vendor/polygon-clipping.umd.min.js", "studio-models.js?v=gd1", "studio-kits.js?v=gd4", "studio-kits2.js?v=gd2", "studio-house.js?v=gd3",
-  "design-geo.js?v=dg4", "kd-shapes.js?v=sh2", "design-gen.js?v=gd2", "kd-gears.js?v=gr4b", "kd-more.js?v=mo2c", "kd-form.js?v=fo3b", "kd-ship-fig.js?v=sf2", "kd-ship.js?v=gd1", "kd-art.js?v=ar2", "kd-room-fig.js?v=rf2", "kd-room.js?v=ro4", "kd-park-art.js?v=pk1", "kd-park.js?v=gd1", "kd-blaster.js?v=bg5", "kd-blaster-rich.js?v=bgr5", "kd-blaster-rich2.js?v=bgr4", "kd-track.js?v=tn3", "kd-tank.js?v=tn3", "kd-stadium-art.js?v=sd1", "kd-stadium.js?v=sd3", "kd-loco.js?v=lc2", "kd-loco-text.js?v=lc1", "kd-cryptex.js?v=un1", "kd-cryptex-text.js?v=cx2",
-  "kd-asm.js?v=cx1", "kd-plan-wheels.js?v=gd4", "kd-plan-kits.js?v=tn1", "kd-plan.js?v=un1", "kd-sheet.js?v=cl1", "kd-fit.js?v=lc1", "kd-tight.js?v=cx1", "kd-click.js?v=cx1", "box-model.js?v=rd1"];
+  "design-geo.js?v=dg4", "kd-shapes.js?v=sh2", "design-gen.js?v=gd2", "kd-gears.js?v=gr4b", "kd-more.js?v=mo2c", "kd-form.js?v=fo3b", "kd-ship-fig.js?v=sf2", "kd-ship.js?v=gd1", "kd-art.js?v=ar2", "kd-room-fig.js?v=rf2", "kd-room.js?v=ro4", "kd-park-art.js?v=pk1", "kd-park.js?v=gd1", "kd-blaster.js?v=bg5", "kd-blaster-rich.js?v=bgr5", "kd-blaster-rich2.js?v=bgr4", "kd-track.js?v=tn3", "kd-tank.js?v=tn3", "kd-stadium-art.js?v=sd1", "kd-stadium.js?v=sd3", "kd-loco.js?v=lc2", "kd-loco-text.js?v=lc1", "kd-cryptex.js?v=pl1", "kd-cryptex-text.js?v=cx2",
+  "kd-asm.js?v=cx1", "kd-plan-wheels.js?v=gd4", "kd-plan-kits.js?v=tn1", "kd-plan.js?v=pl1", "kd-sheet.js?v=cl1", "kd-fit.js?v=lc1", "kd-tight.js?v=cx1", "kd-click.js?v=cx1", "box-model.js?v=rd1"];
 let data = null, filt = "new", libs = null, busy = false, cur = null, off = new Set(), last = null, work = "";   /* off = unticked orders, last = {keys, n} just downloaded */
 
 /* ---------- helpers ---------- */
@@ -311,6 +311,7 @@ async function shots(){
   for(let k = 0; k < c.order.length; k++){
     if(my !== c.gen || c !== cur) return;
     const i0 = c.order[k].i, st = c.pl.steps[i0]; let r = c.shots.get(i0);
+    if(st.kind === "sort"){ const el = $(`#moDlg .kp-step[data-k="${k}"] .kp-pic`); if(el && window.KDPiles){ el.classList.add("kp-pic-pl"); el.innerHTML = KDPiles.html(c.m, c.pl, st); } continue; }
     if(!r){ try{ r = c.guide.still(st, 640, 440, 64, i => c.pl.no[i]); }catch(e){ r = null; } c.shots.set(i0, r); await new Promise(z => setTimeout(z, 0)); }
     if(my !== c.gen || c !== cur) return;
     const el = $(`#moDlg .kp-step[data-k="${k}"] .kp-pic`); if(!el) continue;
