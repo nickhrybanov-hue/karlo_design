@@ -45,7 +45,7 @@ function line(){
 }
 /* ---------- the guide, one step on the screen at a time: the part flies to its place, big «Next» ---------- */
 let pl = null, sess = null, at = 0, play = 0, shown = null, lang = "", want = null, eye = null;
-const calm = () => matchMedia("(prefers-reduced-motion:reduce)").matches, LS = m => "kd_step_" + (m.kind || "") + "_" + m.parts.length;
+const calm = () => matchMedia("(prefers-reduced-motion:reduce)").matches, LS = m => "kd_step_" + (m.kind || "") + "_" + m.parts.length + (m.solo ? "_u" : "");
 function draw(){
   const m = window.STUDIO && STUDIO.model; if(!mount() || !m || !window.KDPlan) return;
   const L = KDPlan.TX[KD.lang] || KDPlan.TX.en; line();
@@ -82,14 +82,14 @@ function step(k, quiet){
   const nos = [...new Set(s.parts.map(i => pl.no[i]))].sort((a, b) => a - b), p = $(".kp-one", box);
   $(".kp-t", p).textContent = s.title || L.step.replace("{n}", at + 1); $(".kp-c", p).textContent = L.step.replace("{n}", L.of.replace("{a}", at + 1).replace("{b}", pl.steps.length));
   $(".kp-bar i", p).style.width = (at + 1) / pl.steps.length * 100 + "%"; $(".kp-tx p", p).textContent = s.text; $(".kp-nos", p).innerHTML = nos.map(n => `<i>${n}</i>`).join("");
-  p.classList.toggle("kp-unit", !!s.node); p.classList.toggle("kp-done", s.kind === "done"); $("[data-go='-1']", p).disabled = !at; $("[data-go='1']", p).disabled = at === pl.steps.length - 1; $(".kp-hint", p).hidden = s.kind === "done" || s.kind === "base";
+  p.classList.toggle("kp-unit", !!s.node); p.classList.toggle("kp-done", s.kind === "done"); $("[data-go='-1']", p).disabled = !at; $("[data-go='1']", p).disabled = at === pl.steps.length - 1; $(".kp-hint", p).hidden = ["done", "base", "scheme"].includes(s.kind);
   box.querySelectorAll(".kp-all [data-step]").forEach(b => b.classList.toggle("on", +b.dataset.step === at));
   if(!quiet) show();
 }
 /* hold with numbers and the arrow → the part goes in → hold; three times, then it waits with the arrow */
 function show(){
   stop(); if(!sess || !pl) return; const s = pl.steps[at], cv = $(".kp-pic canvas", box), ov = $(".kp-ov", box), cx = cv.getContext("2d"), r = sess.set(s, 960, 660, 92); $(".kp-wait", box).hidden = true;
-  ov.innerHTML = sess.over(r, i => pl.no[i]); ov.style.opacity = 1; sess.draw(cx, r.arrows.length ? 0 : 1); if(!r.arrows.length || calm()) return;
+  ov.innerHTML = sess.over(r, i => pl.no[i]); ov.style.opacity = 1; sess.draw(cx, r.arrows.length || s.fan ? 0 : 1); if(!r.arrows.length || calm()) return;
   const t0 = performance.now(), A = 1700, B = 1300, C = 1100, T = A + B + C; let was = 0;
   const tick = now => { if(!sess || !box.open) return; const e = now - t0, n = Math.floor(e / T), u = e % T; if(n > 2){ sess.draw(cx, 0); ov.style.opacity = 1; play = 0; return; }
     const v = u < A ? 0 : u < A + B ? (u - A) / B : 1; ov.style.opacity = v ? 0 : 1; if(v !== was){ sess.draw(cx, v); was = v; } play = requestAnimationFrame(tick); };

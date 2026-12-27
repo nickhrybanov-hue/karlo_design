@@ -134,10 +134,20 @@ function shot(model, opt){
 /* assembly-guide callouts (owner: numbers never on the parts): the numbers stand in a neat column in the empty strip
    on the left and the right, sorted top to bottom so no lines cross, each joined to its part by a thin line with a dot;
    parts with the same number share one label. callouts({pts, w, h, pad}, i => number) → SVG to lay over the picture */
+/* the scheme of the whole (step.tags): the units in a row above, single parts in a row below, both from left to right, so no lines cross */
+function rows(q0, no){
+  const z = q0.w / 960, r = {w:960, h:q0.h / z, pts:q0.pts.map(p => Object.assign({}, p, {x:p.x / z, y:p.y / z}))};   /* always drawn 960 wide, the picture may be smaller */
+  const f = v => v.toFixed(1), top = [], low = []; r.pts.forEach(p => (p.tag && !p.low ? top : low).push({p, n:p.tag || no(p.i)})); let o = "", n = "";
+  [[top, 34], [low, r.h - 34]].forEach(([L, y]) => { L.sort((a, b) => a.p.x - b.p.x); const wd = L.map(q => String(q.n).length * 15 + 26), xs = L.map(q => q.p.x); xs.forEach((x, k) => { xs[k] = Math.max(k ? xs[k - 1] + (wd[k - 1] + wd[k]) / 2 + 6 : wd[0] / 2 + 6, x); });
+    for(let k = xs.length - 1; k >= 0; k--) xs[k] = Math.min(xs[k], k < xs.length - 1 ? xs[k + 1] - (wd[k] + wd[k + 1]) / 2 - 6 : r.w - wd[k] / 2 - 6);
+    L.forEach((q, k) => { const yy = y + (y < r.h / 2 ? 23 : -23); o += `M${f(xs[k])} ${f(yy)}L${f(q.p.x)} ${f(q.p.y)}`; n += `<circle cx="${f(q.p.x)}" cy="${f(q.p.y)}" r="5"/><rect x="${f(xs[k] - wd[k] / 2)}" y="${f(y - 23)}" width="${f(wd[k])}" height="46" rx="14"/><text x="${f(xs[k])}" y="${f(y)}" font-size="25">${q.n}</text>`; }); });
+  return `<svg class="kp-co" viewBox="0 0 ${r.w} ${r.h}" aria-hidden="true"><path class="kp-co-h" d="${o}"/><path class="kp-co-l" d="${o}"/><g class="kp-co-n">${n}</g></svg>`;
+}
 function callouts(r, no){
+  if(r && r.rows) return rows(r, no);
   if(!r || !r.pts || !r.pts.length) return "";
   const w = r.w, h = r.h, pad = r.pad || Math.round(w * .09), by = new Map();
-  r.pts.forEach(p => { const n = no(p.i); if(n == null) return; const g = by.get(n) || {n, a:[]}; g.a.push(p); by.set(n, g); });
+  r.pts.forEach(p => { const n = p.tag || no(p.i); if(n == null) return; const g = by.get(n) || {n, a:[]}; g.a.push(p); by.set(n, g); });
   const gs = [...by.values()].map(g => ({...g, x:g.a.reduce((s, p) => s + p.x, 0) / g.a.length, y:g.a.reduce((s, p) => s + p.y, 0) / g.a.length}));
   const L = [], Rt = [];
   gs.sort((a, b) => a.x - b.x).forEach(g => (g.x < w / 2 ? L : Rt).push(g));
@@ -175,7 +185,7 @@ async function guide(model, look){
   const at = t => { const e = t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t); S.look.forEach(i => { const o = off.get(i); kids[i].position.copy(home[i]); if(!o) return; if(o.via){ if(e < .75) kids[i].position.add(o.via).addScaledVector(o.v, 1 - e / .75); else kids[i].position.addScaledVector(o.via, 1 - (e - .75) / .25); } else kids[i].position.addScaledVector(o.v, 1 - e); }); pins.forEach(c => { c.visible = e > .02 || true; }); };
   const stage = f => { const keep = scene.children.includes(flip); scene.add(flip); try{ return f(); }finally{ if(!keep) scene.remove(flip); } };
   function set(step, w, h, pad){
-    clean(); S = step; W = w; H = h; off = new Map(); pad = pad || 0;
+    clean(); S = step; W = w; H = h; off = new Map(); pad = step.tags ? 14 : pad || 0;
     turn.rotation.y = -(step.turn || 0); flip.rotation.x = step.flip ? Math.PI : 0; flip.updateMatrixWorld(true);
     const on = new Set(step.show.concat(step.look)); kids.forEach((m, i) => { m.visible = on.has(i); m.children.forEach(c => { if(c.userData.stick) c.visible = !step.node; }); });   /* the pins of a chain come when the links are joined, not while a link is made */
     const all = box([...on]), size = Math.max(...all.getSize(V()).toArray(), 12);
@@ -183,24 +193,27 @@ async function guide(model, look){
     const raw = new THREE.Box3(), rb = i => { const b = new THREE.Box3(), m = kids[i], q = m.geometry; if(!q.boundingBox) q.computeBoundingBox(); m.updateMatrix(); return b.copy(q.boundingBox).applyMatrix4(m.matrix); }; step.show.forEach(i => raw.union(rb(i)));
     step.look.forEach(i => { const d = (step.way || {})[i]; if(!d || !step.show.length) return; const v = vec(d), b = rb(i); let clear = 0; if(!raw.isEmpty()) [0, 1, 2].forEach(k => { const c = v.getComponent(k); if(Math.abs(c) < .4) return; const need = (c > 0 ? raw.max.getComponent(k) - b.min.getComponent(k) : b.max.getComponent(k) - raw.min.getComponent(k)) / Math.abs(c); clear = clear ? Math.min(clear, need) : need; });
       const s = Math.max(16, size * .26, Math.min(clear + size * .1, size * .75)); off.set(i, {v:v.multiplyScalar(s), via:step.via && step.via[i] ? vec(step.via[i]) : null}); });
+    /* the scheme of the whole: everything drawn apart in its order */
+    if(step.fan) step.look.forEach(i => { const v = vec(step.fan[i]); if(v.length() > .1) off.set(i, {v}); });
     if(step.kind === "unit") { let m = 0; off.forEach(o => { m = Math.max(m, o.v.length()); }); off.forEach(o => o.v.setLength(m)); }
-    step.look.forEach(i => tint(kids[i], 0xd99a2b, .55)); (step.to || []).forEach(i => { if(on.has(i) && !step.look.includes(i)) tint(kids[i], 0x2f6fd6, .2); });
+    if(!step.fan) step.look.forEach(i => tint(kids[i], 0xd99a2b, .55)); (step.to || []).forEach(i => { if(on.has(i) && !step.look.includes(i)) tint(kids[i], 0x2f6fd6, .2); });
     if(step.kind === "layer") step.look.forEach(i => { const p = model.parts[i], t = p.t || 3; (p.holes || []).forEach(q => { let a = 1e9, b = 1e9, c = -1e9, d = -1e9; q.forEach(([x, y]) => { a = Math.min(a, x); b = Math.min(b, y); c = Math.max(c, x); d = Math.max(d, y); }); if(c - a > 2.2 || d - b > 2.2) return; const m = new THREE.Mesh(new THREE.CylinderGeometry(.9, .9, 5 * t, 10), pin); kids[i].updateMatrix(); m.position.set((a + c) / 2, (b + d) / 2, t / 2).applyMatrix4(kids[i].matrix); m.quaternion.copy(kids[i].quaternion).multiply(new THREE.Quaternion().setFromAxisAngle(V(1, 0, 0), Math.PI / 2)); m.castShadow = true; g.add(m); pins.push(m); }); });
     /* frame: what is there + where the new part starts */
     g.position.set(0, 0, 0); at(0); flip.updateMatrixWorld(true); const bb = box([...on]); at(1); flip.updateMatrixWorld(true); bb.union(box([...on]));
     const fake = new THREE.Mesh(new THREE.BoxGeometry(...bb.getSize(V()).toArray().map(x => Math.max(x, 1)))); fake.position.copy(bb.getCenter(V())); fake.updateMatrixWorld(true); frame(fake, w - 2 * pad, h, ""); camera.aspect = w / h; camera.updateProjectionMatrix(); fake.geometry.dispose();
     /* closer: the corners of every part, at the start and at the end of its way, fill the picture between the two strips for the numbers */
     const pts3 = []; for(const t of [0, 1]){ at(t); flip.updateMatrixWorld(true); on.forEach(i => { const b = kids[i].geometry.boundingBox || (kids[i].geometry.computeBoundingBox(), kids[i].geometry.boundingBox); for(let c = 0; c < 8; c++) pts3.push(V(c & 1 ? b.max.x : b.min.x, c & 2 ? b.max.y : b.min.y, c & 4 ? b.max.z : b.min.z).applyMatrix4(kids[i].matrixWorld)); }); }
-    const fx = .97 * (1 - 2 * pad / w), fy = .9, right = V(), up = V(), fwd = V(), mid0 = V(); bb.getCenter(mid0); let dist = camera.position.distanceTo(mid0);
+    const fx = .97 * (1 - 2 * pad / w), fy = step.tags ? .66 : .9, right = V(), up = V(), fwd = V(), mid0 = V(); bb.getCenter(mid0); let dist = camera.position.distanceTo(mid0);
     for(let k = 0; k < 5; k++){ camera.updateMatrixWorld(true); let x0 = 9, x1 = -9, y0 = 9, y1 = -9; pts3.forEach(p => { const q = p.clone().project(camera); x0 = Math.min(x0, q.x); x1 = Math.max(x1, q.x); y0 = Math.min(y0, q.y); y1 = Math.max(y1, q.y); });
       camera.matrixWorld.extractBasis(right, up, fwd); const th = Math.tan(camera.fov * Math.PI / 360); camera.position.addScaledVector(right, (x0 + x1) / 2 * th * camera.aspect * dist).addScaledVector(up, (y0 + y1) / 2 * th * dist);
       const z = Math.max((x1 - x0) / 2 / fx, (y1 - y0) / 2 / fy), nd = dist * z; camera.position.addScaledVector(fwd, nd - dist); dist = nd; }
     at(1); flip.updateMatrixWorld(true); gy = box(step.show.length ? step.show : step.look).min.y; camera.updateMatrixWorld(true); cam = {p:camera.position.clone(), q:camera.quaternion.clone(), a:camera.aspect, n:camera.near, f:camera.far}; lamps = [sun.position.clone(), sun.target.position.clone(), Object.assign({}, ...["left", "right", "top", "bottom", "near", "far"].map(k => ({[k]:sun.shadow.camera[k]}))), fill.position.clone(), rim.position.clone(), ground.scale.clone(), ground.position.clone()]; lamps[6].y = gy;
     const px = o => { const q = o.clone().project(camera); return {x:(q.x + 1) / 2 * w, y:(1 - q.y) / 2 * h}; }, mid = i => new THREE.Box3().setFromObject(kids[i]).getCenter(V()), end = new Map(step.look.map(i => [i, mid(i)]));
     at(0); flip.updateMatrixWorld(true); const pts = [], arrows = [], start = new Map(step.look.map(i => [i, mid(i)])); (step.parts.length ? step.look : []).forEach(i => pts.push(Object.assign({i}, px(start.get(i)))));
+    (step.tags || []).forEach(t => { const c = V(); t.ids.forEach(i => c.add(start.get(i))); pts.push(Object.assign({i:t.ids[0], tag:t.name, low:t.low}, px(c.multiplyScalar(1 / t.ids.length)))); });
     const seen = []; const arrow = ids => { const a = V(), b = V(); ids.forEach(i => { a.add(start.get(i)); b.add(end.get(i)); }); a.multiplyScalar(1 / ids.length); b.multiplyScalar(1 / ids.length); if(a.distanceTo(b) < 2) return; const p = px(a), q = px(b), l = Math.hypot(q.x - p.x, q.y - p.y); if(l < 14) return; if(seen.some(s => Math.hypot(s.x - p.x, s.y - p.y) < 26)) return; seen.push(p); arrows.push([p, q]); };
-    if(step.kind === "unit"){ const by = new Map(); step.look.forEach(i => { const k = (step.way[i] || []).join(); if(!by.has(k)) by.set(k, []); by.get(k).push(i); }); by.forEach(v => arrow(v)); } else step.look.filter(i => off.has(i)).forEach(i => arrow([i]));
-    return {pts, arrows, w, h, pad};
+    if(step.kind === "unit"){ const by = new Map(); step.look.forEach(i => { const k = (step.way[i] || []).join(); if(!by.has(k)) by.set(k, []); by.get(k).push(i); }); by.forEach(v => arrow(v)); } else if(!step.fan) step.look.filter(i => off.has(i)).forEach(i => arrow([i]));
+    return {pts, arrows, w, h, pad, rows:!!step.tags};
   }
   function draw(ctx, t){
     if(!S) return; stage(() => { at(t); flip.updateMatrixWorld(true); R.setSize(W, H, false); camera.position.copy(cam.p); camera.quaternion.copy(cam.q); camera.aspect = cam.a; camera.near = cam.n; camera.far = cam.f; camera.updateProjectionMatrix(); camera.updateMatrixWorld(true);
