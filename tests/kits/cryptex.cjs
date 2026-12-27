@@ -1,7 +1,7 @@
 /* Karlo_design — the cryptex (kd-cryptex.js): does it lock, does it open, can it be built?
      node tests/kits/cryptex.cjs [quick] [share, e.g. 2/4]     prints «!» for a fault
    1 every setting: no parts in each other at rest, rings between two letters, drawer on its way out; edges, slivers, sheets, the guide
-   2 the lock (a false gate gives 4 mm, not 6): with every ring on a wrong letter (all of them, one by one) the comb hits the ring; with the word it passes
+   2 the lock (a false gate gives 1.7 mm, not 3.2): with every ring on a wrong letter (all of them, one by one) the comb hits the ring; with the word it passes
    3 the lock disc: passes the hooks when put on, turns on the necks without touching, then holds both rails */
 const fs = require("fs"), vm = require("vm"), path = require("path"), R = path.join(__dirname, "../../assets/js/"), quick = process.argv.includes("quick"), [part, of] = (process.argv.find(a => /^\d+\/\d+$/.test(a)) || "1/1").split("/").map(Number);
 global.window = global.self = globalThis; global.document = {addEventListener(){}, querySelector:() => null, querySelectorAll:() => []};
@@ -12,8 +12,8 @@ all.forEach(q => { const e = []; let m; try{ m = STM.build("cryptex", Object.ass
   const C = m.cryptex, keys = m.moves.box.locks, out = f => ({box:m.moves.box.open * f}), hit = ps => KDFit.check(m, {poses:ps, only:KDFit.movers(m, ps), step:1}).clashes;
   const free = [["rest", KDFit.check(m).clashes], ["between", hit(Object.fromEntries(keys.map(k => [k, C.dl * .5])))], ["quarter", hit(Object.fromEntries(keys.map(k => [k, C.dl * 1.27])))], ...[.03, .1, .2, .35, .5, .7, 1].map(f => ["out " + f, hit(out(f))])];
   free.forEach(([n, c]) => c.length && e.push(n + ": " + [...new Set(c.map(x => x.a + "/" + x.b + " " + x.at))].slice(0, 4)));
-  /* locked: the tooth moves 3…5 mm and must meet the disc, for every wrong letter of every ring */
-  const u = 4.2 / m.moves.box.tab.x[1]; keys.forEach(k => { const j = k.slice(1), few = Object.assign({}, m, {parts:m.parts.filter(p => ["comb", "drA" + j, "drB" + j].includes(p.name))}); for(let i = 1; i < C.N; i++){ const c = KDFit.check(few, {poses:Object.assign(out(u), {[k]:C.dl * i}), step:.8}).clashes; const lure = ((m.moves.box.lure || {})[k] || []).includes(i); if(!c.length !== lure) e.push((lure ? "false gate does not give " : "OPENS with a wrong letter ") + k + " +" + i); if(lure && !KDFit.check(few, {poses:Object.assign(out(6.2 / m.moves.box.tab.x[1]), {[k]:C.dl * i}), step:.6}).clashes.length) e.push("OPENS through a false gate " + k + " +" + i); } });
+  /* locked: the tooth moves 1 mm (2.3 on a false gate) and must meet the disc, for every wrong letter of every ring */
+  const u = 2.05 / m.moves.box.tab.x[1]; keys.forEach(k => { const j = k.slice(1), few = Object.assign({}, m, {parts:m.parts.filter(p => ["comb", "drA" + j, "drB" + j].includes(p.name))}); for(let i = 1; i < C.N; i++){ const c = KDFit.check(few, {poses:Object.assign(out(u), {[k]:C.dl * i}), step:.35}).clashes; const lure = ((m.moves.box.lure || {})[k] || []).includes(i); if(!c.length !== lure) e.push((lure ? "false gate does not give " : "OPENS with a wrong letter ") + k + " +" + i); if(lure && !KDFit.check(few, {poses:Object.assign(out(3.4 / m.moves.box.tab.x[1]), {[k]:C.dl * i}), step:.35}).clashes.length) e.push("OPENS through a false gate " + k + " +" + i); } });
   /* the bayonet */
   const pc = polygonClipping, ring = P => [P.concat([P[0]])], ar = r => r.reduce((s, p) => s + p.reduce((a, g, i) => a + (i ? -1 : 1) * Math.abs(g.reduce((v, z, j) => { const w = g[(j + 1) % g.length]; return v + z[0] * w[1] - w[0] * z[1]; }, 0) / 2), 0), 0);
   const L = [C.LK.o.concat([C.LK.o[0]]), ...C.LK.h.map(h => h.concat([h[0]]))], turn = (P, a) => P.map(([z, y]) => [z * Math.cos(a) + y * Math.sin(a), y * Math.cos(a) - z * Math.sin(a)]), bar = (s, h) => [[s * C.zi, -h], [s * C.zo, -h], [s * C.zo, h], [s * C.zi, h]];

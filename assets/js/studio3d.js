@@ -263,7 +263,7 @@ function animate(dt){
   for(const k in pivots){ const p = pivots[k], q = p.follow && pivots[p.follow]; if(q && p.cur !== q.cur){ p.cur = q.cur; pose(p); } }
   return busy;
 }
-const JAM = 2, LURE = 4.6;   /* mm a locked drawer gives; with every wrong ring on a false gate (p.lure) a little more */
+const JAM = 1, LURE = 2.3;   /* mm a locked drawer gives; with every wrong ring on a false gate (p.lure) a little more */
 function toggle(key){
   const p = pivots[key]; if(!p) return;
   if(p.step || p.locks){   /* the cryptex: a tap turns a ring by one letter; the drawer comes only when every ring is home */
