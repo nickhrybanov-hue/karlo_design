@@ -13,17 +13,20 @@ const STOCK = p("M44 14H26L8 12V38L26 24H44Z"), SCOPE = p("M4 14H12V11H30V8H44V2
 const MAG = {box:p("M16 5H32V40L16 43Z") + p("M17 14H31M17 22H31M17 30H31", "l"), curved:p("M10 5H26Q28 24 40 36L28 45Q12 30 10 5Z") + p("M12 14L26 12M14 22L28 19M18 30L32 26", "l"), drum:p("M17 4H31V14H17Z") + o(24, 28, 16) + o(24, 28, 4) + p("M24 20V14M24 36V42M16 28H10M32 28H38", "l")};
 /* much detail = a body with ribs, screws, a magazine; little = the bare outline */
 const BODY = p("M3 14H45V24H30V28H24L20 42H10L14 28H3Z"), DET = {rich:BODY + p("M6 17H26V21H6ZM31 17H42M31 20H42M16 31H20M15 35H19", "l") + o(29, 19, 1.6) + p("M31 24H38L41 40H33Z") + p("M33 29H38M34 34H39", "l"), simple:BODY};
+/* the bow from above: two limbs on a short stock */
+const BW = {recurve:"M4 12Q6 20 12 22Q20 26 24 32Q28 26 36 22Q42 20 44 12L47 13Q46 26 37 30Q28 33 26 40H22Q20 33 11 30Q2 26 1 13Z", classic:"M2 34Q8 18 24 16Q40 18 46 34L43 36Q36 25 24 24Q12 25 5 36Z", wings:"M1 32Q8 14 24 14Q40 14 47 32L41 29L38 39L33 28L29 38L24 25L19 38L15 28L10 39L7 29Z", wheels:"M9 28Q14 17 24 16Q34 17 39 28L34 31Q31 25 24 24Q17 25 14 31Z"}, bow = v => p(BW[v]) + p("M22 6H26V46H22Z") + (v === "wheels" ? o(9, 32, 7) + o(39, 32, 7) + o(9, 32, 2) + o(39, 32, 2) : "");
 const cache = {};
 function icon(f, v, P){ const key = f + v + (f === "mag" ? P.type : ""); if(cache[key]) return cache[key]; let s = "";
-  if(f === "type") s = `<image href="assets/img/kits/blaster/${v}.webp?v=4" x="0" y="0" width="48" height="48"/>`;
+  if(f === "type") s = `<image href="assets/img/kits/blaster/${v}.webp?v=5" x="0" y="0" width="48" height="48"/>`;
   else if(f === "n") s = p("M" + R(+v * 4, i => { const a = Math.PI * 2 * (Math.floor(i / 4) + [.18, .32, .68, .82][i % 4]) / v, r = i % 4 === 1 || i % 4 === 2 ? 20 : 13; return f1(24 + r * Math.sin(a)) + " " + f1(24 - r * Math.cos(a)); }).join("L") + "Z") + p("M21 21H27V27H21Z", "k");
-  else if(f === "detail") s = DET[v]; else if(f === "ink") s = INK[v]; else if(f === "lace") s = LACE[v]; else if(f === "stock") s = v === "on" ? STOCK : NO(STOCK); else if(f === "sight") s = v === "scope" ? SCOPE : IRON; else if(f === "bipod") s = v === "on" ? LEGS : NO(LEGS);
+  else if(f === "bow") s = bow(v); else if(f === "detail") s = DET[v]; else if(f === "ink") s = INK[v]; else if(f === "lace") s = LACE[v]; else if(f === "stock") s = v === "on" ? STOCK : NO(STOCK); else if(f === "sight") s = v === "scope" ? SCOPE : IRON; else if(f === "bipod") s = v === "on" ? LEGS : NO(LEGS);
   else if(f === "mag") s = v === "none" ? NO(MAG.box) : MAG[v] || MAG[{smg:"box", mgun:"drum"}[P.type] || "curved"];
   return (cache[key] = s || ""); }
 root.KDDockBox = Object.assign(root.KDDockBox || {}, {blaster:{icon, big:["type"], tap:N("Tap the parts: trigger, magazine, bolt, lever — whatever this toy has moves. Never aim at faces, people or animals!", "Napauta osia: liipaisin, lipas, lukko, vipu — kaikki mitä mallissa on, liikkuu. Älä koskaan tähtää kasvoihin, ihmisiin tai eläimiin!", "Нажимай на детали: курок, магазин, затвор, рычажок — всё, что есть у модели, двигается. Никогда не целься в лицо, людей и животных!", "Натискай на деталі: курок, магазин, затвор, важіль — усе, що є в моделі, рухається. Ніколи не цілься в обличчя, людей і тварин!"),
   tabs:[["model", '<path d="M2 7h19v5h-9l-1 3H9l-2 5H3l2-8H2z"/>', N("Toy", "Malli", "Модель", "Модель"), ["type", "detail"]],
     ["size", '<path d="M3 16L16 3l5 5L8 21z"/><path d="M7 12l2 2M10 9l2 2M13 6l2 2"/>', N("Barrel", "Piippu", "Ствол", "Ствол"), ["L"]],
     ["shots", '<path d="M12 2l3 5h5l-2 5 2 5h-5l-3 5-3-5H4l2-5-2-5h5z"/><circle cx="12" cy="12" r="2"/>', N("Shots", "Laukaukset", "Заряды", "Заряди"), ["n"]],
+    ["bow", '<path d="M3 5c6 1 12 5 14 14l-2 1C13 12 9 8 3 7z"/><path d="M3 21L21 3M21 3h-5M21 3v5"/>', N("Bow", "Jousi", "Лук", "Лук"), ["bow"]],
     ["mag", '<path d="M8 2h8c0 8 2 12 5 16l-7 4C9 16 8 10 8 2z"/>', N("Magazine", "Lipas", "Магазин", "Магазин"), ["mag"]],
     ["parts", '<path d="M2 8h6l2-3h9v7h-9l-2-1H2zM11 12v8M15 12l4 8M11 12l-4 8"/>', N("Parts", "Osat", "Детали", "Деталі"), ["stock", "sight", "bipod"]],
     ["lace", '<path d="M2 8h20v8H2z"/><circle cx="7" cy="12" r="1.800"/><circle cx="12" cy="12" r="1.800"/><circle cx="17" cy="12" r="1.800"/>', N("Barrel holes", "Piipun aukot", "Вырезы", "Вирізи"), ["lace"]],

@@ -142,6 +142,9 @@ const shapeOf = p => {
 /* toothpicks that are the pins of a chain (kd-track.js): bought, not cut; part.sticks = [{x, y, z0, z1}] in the part's own mm */
 const pickMat = new THREE.MeshStandardMaterial({color:0xe9cf9c, roughness:.65});
 function sticks(p, mesh, move){ p.sticks.forEach(s => { const g = new THREE.CylinderGeometry(.9, .9, s.z1 - s.z0, 12); g.rotateX(Math.PI / 2); const m = new THREE.Mesh(g, pickMat); m.position.set(s.x, s.y, (s.z0 + s.z1) / 2); m.castShadow = true; m.userData.stick = true; if(move) m.userData.move = move; mesh.add(m); }); }
+/* a string (the bow of the crossbow): the child's own rubber bands, not cut; part.cords = [[[x, y, z], …], …] in the part's own mm */
+const cordMat = new THREE.MeshStandardMaterial({color:0x8a3b1e, roughness:.8});
+function cords(p, mesh, move){ p.cords.forEach(c => { const path = new THREE.CurvePath(); c.slice(1).forEach((v, i) => path.add(new THREE.LineCurve3(new THREE.Vector3(...c[i]), new THREE.Vector3(...v)))); const m = new THREE.Mesh(new THREE.TubeGeometry(path, (c.length - 1) * 4, .8, 8), cordMat); m.castShadow = true; m.userData.stick = true; if(move) m.userData.move = move; mesh.add(m); }); }
 /* a plate with flex cuts bent over ribs (part.bend = {r, a}, the formula of kd-fit.js): the triangles of the flat plate are cut along x so that none runs straight
    across the curve (neighbours are cut at the same places: no cracks), then every point and every normal goes round. The texture keeps the flat mm: engraving bends too */
 function bendGeo(g, p){
@@ -191,7 +194,7 @@ function show(model, look){
     const glow = p.mat === "glow" && lightOn ? model.light && model.light.color : 0;
     const mesh = new THREE.Mesh(extrude(p), [faceMat(kind, glow), edgeMat(p.t), markedMat(p, kind, glow)]);
     mesh.castShadow = true; mesh.receiveShadow = true;
-    if(p.sticks) sticks(p, mesh, p.move);
+    if(p.sticks) sticks(p, mesh, p.move); if(p.cords) cords(p, mesh, p.move);
     const holder = new THREE.Group(); holder.add(mesh);
     const pv = p.move && pivots[p.move];
     holder.position.set(...p.pos); if(p.rot) holder.rotation.set(p.rot[0], p.rot[1], p.rot[2], p.rotOrder || "XYZ");
@@ -333,7 +336,7 @@ function meshes(model, look){
     const glow = p.mat === "glow" && look.lit ? model.light && model.light.color : 0;
     const mesh = new THREE.Mesh(extrude(p), [faceMat(kind, glow), edgeMat(p.t), markedMat(p, kind, glow)]);
     mesh.castShadow = true; mesh.receiveShadow = true;
-    if(p.sticks) sticks(p, mesh);
+    if(p.sticks) sticks(p, mesh); if(p.cords) cords(p, mesh);
     mesh.position.set(...p.pos); if(p.rot) mesh.rotation.set(p.rot[0], p.rot[1], p.rot[2], p.rotOrder || "XYZ");
     g.add(mesh);
   });
