@@ -836,12 +836,7 @@ function twoWheel(o, sp){
     moves[key] = {origin:[B[0], B[1], 0], axis:"z", spin:true, slow:true};
     const zh = zc + 2 * t + 1;
     parts.push(shaftZ("AXC" + i, ...B, -zh, zh, AW, key));
-    if(i === 0 && chain){   /* the chain loop round the ring and the rear sprocket (the sprocket sits on the rear axle strip) */
-      const r1 = rg + S(.4), r2 = gearR(S(4.5)), c1 = B, c2 = R, d = Math.hypot(c2[0] - c1[0], c2[1] - c1[1]), base = Math.atan2(c2[1] - c1[1], c2[0] - c1[0]), al = Math.acos(Math.max(-1, Math.min(1, (r1 - r2) / d)));
-      const loop = (w) => [...arc(c1[0], c1[1], r1 + w, base + al, base + 2 * PI - al, 20), ...arc(c2[0], c2[1], r2 + w, base - al, base + al, 10)];
-      parts.push({name:"CH", outer:loop(Math.max(S(1.6), WALL)), holes:[loop(0)], t, pos:[0, 0, zc], mat:"wood2"});
-      parts.push({name:"SPR", outer:gear(...R, r2, 12), holes:[sqH(...R, AW)], t, pos:[0, 0, zc], mat:"wood2", move:"spinR"});
-    }
+    if(i === 0 && chain) parts.push({name:"SPR", outer:gear(...R, gearR(S(4.5)), 12), holes:[sqH(...R, AW)], t, pos:[0, 0, zc], mat:"wood2", move:"spinR"});
   });
   if(sp.extra) sp.extra(ctx);
   /* the kickstand turns like the box lid: a strip glued in its rectangular hole turns in a round hole of the left frame */
@@ -855,6 +850,29 @@ function twoWheel(o, sp){
     if(wash) parts.push(KW);
     (ctx.engines || []).forEach(e => { if(P[0] > e.x - rr0(LW) && P[0] < e.x + e.w + rr0(LW) && P[1] > e.y - rr0(LW) && P[1] < e.y + e.h + rr0(LW)) e.hole(rdH(...P, LW)); });
     moves.stand = {origin:[P[0], P[1], 0], axis:"z", open:-1.25}; }
+  /* the chain (owner, Dec 27: «педали не могут крутиться, так как на них сплошная деталь с цельного куска»): it does not hang on the teeth any more.
+     It stands still, pressed flat on the right frame by two toothpicks through a bar along the chain stay; both chain wheels turn freely in
+     round windows of it (AIR all round), and the pedal arm passes 0.6 mm in front of it */
+  if(chain && window.polygonClipping){ const PC = window.polygonClipping, cl = p => [[...p, p[0]]], B = Bs[0], AIR = 1.2, DW = M.TOOTHPICK_HOLE / 2, BW = DW + 2.4;
+    const r1 = gearR(S(sp.ring || 10)) + AIR, r2 = gearR(S(4.5)) + AIR, d = Math.hypot(R[0] - B[0], R[1] - B[1]), base = Math.atan2(R[1] - B[1], R[0] - B[0]), al = Math.acos(Math.max(-1, Math.min(1, (r1 - r2) / d)));
+    const loop = w => [...arc(...B, r1 + w, base + al, base + 2 * PI - al, 28), ...arc(...R, r2 + w, base - al, base + al, 18)];
+    const on = k => [R[0] + (B[0] - R[0]) * k / d, R[1] + (B[1] - R[1]) * k / d];
+    /* the two toothpicks: on the chain stay, as far from each other as the wood allows, clear of the hole of the kickstand (a very small bicycle: beside the stay) */
+    const u = [(B[0] - R[0]) / d, (B[1] - R[1]) / d], far = (q, c) => Math.hypot(q[0] - c[0], q[1] - c[1]), spot = [], solid = FRp.holes.slice(wins.length);
+    for(let v = 0; v <= 5; v += .5) for(const sg of v ? [1, -1] : [1]) for(let k = r2; k <= d - r1; k += .5){ const q = [on(k)[0] - u[1] * v * sg, on(k)[1] + u[0] * v * sg];
+      if(far(q, B) < r1 + DW + 1.7 || far(q, R) < r2 + DW + 1.7 || P && far(q, P) < rr0(LW) + DW + 1.7 || solid.some(h => edgeD(h, q) < DW + 1.7) || [[true, FRp.outer], ...wins.map(h => [false, h])].some(([wood, h]) => inside(q, h) !== wood && edgeD(h, q) > 1.5)) continue; spot.push([q, v]); }
+    let pins = [], top = -1e9; spot.forEach(([a, va], i) => { for(let j = i + 1; j < spot.length; j++){ const [b, vb] = spot[j], m = Math.min(far(a, b), 16) - .8 * (va + vb) - (far(a, b) < 4.5 ? 20 : 0); if(m > top){ top = m; pins = [a, b]; } } });
+    if(window.WHEELLOG && (pins.length < 2 || Math.hypot(pins[0][0] - pins[1][0], pins[0][1] - pins[1][1]) < 4.4)) window.WHEELLOG.push("no place for the toothpicks of the chain");
+    const gaps = PC.difference(cl(loop(0)), cl(circle(...B, r1 + WALL, 40)), cl(circle(...R, r2 + WALL, 40)), cl(strip(R, B, 2 * BW)), ...pins.map(q => cl(circle(...q, BW, 24)))).map(pg => pg[0].slice(0, -1)).filter(q => area(q) > 12);
+    /* the links: engraved along the middle of the band */
+    const mid = loop(WALL / 2), len = [0]; mid.forEach((q, i) => { const w = mid[(i + 1) % mid.length]; len.push(len[i] + Math.hypot(w[0] - q[0], w[1] - q[1])); });
+    const L = len[mid.length], n = 2 * Math.round(L / 9), pt = v => { let i = 0; while(i < mid.length - 1 && len[i + 1] < v) i++; const a = mid[i], b = mid[(i + 1) % mid.length], k = (v - len[i]) / (len[i + 1] - len[i] || 1); return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k]; };
+    const marks = Array.from({length:n}, (_, i) => { const a = pt(L * i / n), b = pt(L * (i + 1) / n); return i % 2 ? {k:"line", pts:[a, b], lw:.5} : {k:"poly", pts:capsule(a, b, 1), lw:.35}; });
+    const g = grow(FRp.outer, pins.map(q => [...q, DW + 2]), wins), n0 = wins.length; wins = g.holes;   /* wood round the toothpicks: small bosses on both frames, hidden behind the chain */
+    FRp.outer = g.outer; FRp.holes = [...wins, ...FRp.holes.slice(n0)]; FLp.outer = mx(FRp.outer, Lm); FLp.holes = FRp.holes.map(h => mx(h, Lm)); ctx.frame = FRp.outer;
+    const CH = {name:"CH", outer:loop(WALL), holes:[circle(...B, r1, 40), circle(...R, r2, 32), ...gaps], t, pos:[0, 0, z2], mat:"wood2", marks, dowel:"FR"};
+    pins.forEach(q => { FRp.holes.push(circle(...q, DW, 12)); CH.holes.push(circle(...q, DW, 12)); });
+    parts.push(CH); }
   /* the frame bag and the rear fender lie in the middle plane: they give way (0.6 mm of air) to every other still part that crosses
      that plane — the seat with its post, the pins, a cargo box; the bag keeps the piece that both spacers hold, or is left out */
   if(window.polygonClipping){

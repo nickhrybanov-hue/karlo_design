@@ -67,7 +67,7 @@ const TWO = [
   [/^T[C][rl]$/, "arm", 31], [/^TP[rl]$/, "pedal", 32], [/^TW[rl]$/, "rearout", 33],
   [/^SS\d$/, "seat", 35], [/^SC\d$/, "seat", 36], [/^RB$/, "bar2", 37],
   [/^EN[rl]$/, "engine", 40], [/^FP$/, "pegs", 41], [/^EXW$/, "exhaust", 42], [/^EX$/, "exhaust", 43], [/^KS$/, "leg", 45],
-  [/^SPR$/, "gear", 46], [/^AXC\d$/, "crank", 47], [/^CR\d$/, "gear2", 48], [/^CH$/, "chain", 49], [/^CA\d[rl]$/, "arm", 50], [/^PD\d[rl]$/, "pedal", 51], [/^PG0/, "peg", 52],
+  [/^SPR$/, "gear", 46], [/^AXC\d$/, "crank", 47], [/^CR\d$/, "gear2", 48], [/^CH$/, "chain", 45.5], [/^CA\d[rl]$/, "arm", 50], [/^PD\d[rl]$/, "pedal", 51], [/^PG0/, "peg", 52],
   [/^BGS$/, "case0", 55], [/^X[RLFNB]([rl])$/, "case", 56, "case$1"], [/^X[RLFNB]$/, "box", 57, "box"],
   [/^PB$/, "blue", 3.2, "tail"], [/^PL[rl]$/, "blue", 3.4, "tail"],
   [/^SR\d$/, "strut", 65], [/^SCi$/, "boat", 66, "boat"], [/^SC[FN]$/, "boat", 66.3, "boat"], [/^SCo$/, "boat", 66.6, "boat"], [/^AXS$/, "boatw", 68], [/^SCW$/, "boatw", 69]
@@ -102,7 +102,7 @@ const TWO = [
   gear:say("⚙️ Маленькая звёздочка.", "⚙️ Маленька зірочка.", "⚙️ The small chain wheel.", "⚙️ Pieni ratas."),
   gear2:say("⚙️ Большая звёздочка.", "⚙️ Велика зірочка.", "⚙️ The big chain wheel.", "⚙️ Iso ratas."),
   crank:say("➡️ Ось педалей.", "➡️ Вісь педалей.", "➡️ The axle of the pedals.", "➡️ Poljinten akseli."),
-  chain:say("⛓️ Цепь: надень её на обе звёздочки.", "⛓️ Ланцюг: надінь його на обидві зірочки.", "⛓️ The chain: put it round both chain wheels.", "⛓️ Ketju: pujota se molempien rattaiden ympäri."),
+  chain:say("⛓️ Цепь: она держится на раме, а звёздочки будут крутиться в её окошках.", "⛓️ Ланцюг: він тримається на рамі, а зірочки крутитимуться в його віконцях.", "⛓️ The chain: it is held by the frame, the chain wheels will turn in its windows.", "⛓️ Ketju: se on kiinni rungossa, ja rattaat pyörivät sen aukoissa."),
   arm:say("🦶 Рычаги педалей.", "🦶 Важелі педалей.", "🦶 The arms of the pedals.", "🦶 Poljinten kammet."),
   pedal:say("🦶 Педали.", "🦶 Педалі.", "🦶 The pedals.", "🦶 Polkimet."),
   case0:say("📌 На этой планке висят сумки.", "📌 На цій планці висять сумки.", "📌 The side cases hang on this strip.", "📌 Sivulaukut roikkuvat tässä tangossa."),

@@ -322,6 +322,10 @@ Owner, with photos of a wooden engine: «Мы делаем 10 моделей… 
 ## Engraving always looks outside (owner, Dec 27 2026: «гравировочка идёт не снаружи, а внутри»)
 - Two equal plates facing each other (chimney, box, tower) are NOT the same part when they are engraved: one of them must be drawn mirrored. In studio-house.js `K.plate(…, {turned:true})` does it (the plate stays in its place). For every new kit look at the model from behind too.
 
+## Bicycle chain (owner, Dec 27 2026: «педали не могут крутиться, так как на них сплошная деталь»)
+- A one-piece chain round two toothed wheels jams: it must never hang on what turns. `CH` in studio-kits.js stands still, flat on the right frame, two toothpicks (`dowel:"FR"`), round windows with 1.2 mm of air round both chain wheels, 0.6 mm to the pedal arm. The pedals do not drive the wheel.
+- **Lesson:** a green clash test does not mean that a thing turns in wood: a loose plate squeezed between two others is a brake. Ask of every still part: what holds it? `KDFit.check` takes `poses` as ONE object {move: angle}, not a list.
+
 ## Pieces open by level (owner, Dec 25 2026)
 «Танк можно заказать, когда ученик находится на 5 уровне… Аттракцион на 3 уровне», «возможность устанавливать, на каком уровне доступно изделие… чтоб я мог вручную это всё выставлять, убирать, ставить».
 - The rule: everybody may look, turn and set a piece up; **«Add to my works» opens at the level**. The master is never held. A work taken before stays, whatever changes later.
