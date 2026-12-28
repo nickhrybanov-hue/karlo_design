@@ -67,11 +67,12 @@ function stadium(o){
   const flat = (name, y, outer, holes, q) => put(Object.assign({name, outer, holes, pos:[0, y, 0], rot:[-PI / 2, 0, 0]}, q));
   /* an upright plate: p = its foot on the plan (the middle of its thickness), d = where its own u axis looks; the face looks to the right of d */
   const up = (name, p, d, outer, q) => put(Object.assign({name, outer, pos:[p[0] - d[1] * t / 2, 0, -p[1] - d[0] * t / 2], rot:euler([d[0], 0, -d[1]], [0, 1, 0], [d[1], 0, d[0]])}, q));
-  const slotAt = (p, d, u0, u1) => { const e = [-d[1], d[0]], q = (u, v) => [p[0] + d[0] * u + e[0] * v, p[1] + d[1] * u + e[1] * v], h = t / 2 - FP; return [q(u0 + FW, -h), q(u1 - FW, -h), q(u1 - FW, h), q(u0 + FW, h)]; };
+  /* w = a window: so many mm wider than the wood, nothing to catch on */
+  const slotAt = (p, d, u0, u1, w = 0) => { const e = [-d[1], d[0]], q = (u, v) => [p[0] + d[0] * u + e[0] * v, p[1] + d[1] * u + e[1] * v], h = t / 2 - FP + w / 2, f = w ? -.35 : FW; return [q(u0 + f, -h), q(u1 - f, -h), q(u1 - f, h), q(u0 + f, h)]; };
   /* a row and a balcony sit on 16-20 ribs at once: EASY mm of play in every notch (owner, Dec 28: «деталь 66: сделай пошире прорезы, чтобы оно хорошо садилось»; «деталь 67 сломалась из-за того, что туго входит… давай максимально ослабь»); the crown and the upper decks too */
   /* «чтобы они просто садились на своё место, в одном каком-то месте чтобы зажималось, и всё»: the notch of the first rib is the only one that grips */
   /* a rib that leans a little in the base is a millimetre away at the top («98 вообще не попадает на прорези»): the higher the plate, the more play */
-  const EASY = y => clamp(.35 + .015 * y, .4, 1), openAt = (p, d, u0, u1, i, y) => { const e = [-d[1], d[0]], q = (u, v) => [p[0] + d[0] * u + e[0] * v, p[1] + d[1] * u + e[1] * v], h = t / 2 + (i ? EASY(y) / 2 : 0) - M.KERF / 2; return [q(u0, -h), q(u1, -h), q(u1, h), q(u0, h)]; };
+  const EASY = y => clamp(.35 + .015 * y, .4, 1), openAt = (p, d, u0, u1, i, y) => { const e = [-d[1], d[0]], q = (u, v) => [p[0] + d[0] * u + e[0] * v, p[1] + d[1] * u + e[1] * v], h = t / 2 + (i % 4 ? 1.4 : i ? EASY(y) / 2 : 0) - M.KERF / 2; return [q(u0, -h), q(u1, -h), q(u1, h), q(u0, h)]; };
   const base = [], crown = [], busy = new Set(), tangent = n => [-n[1], n[0]];
   /* few slots, not all of them (owner, Dec 28, № 97: «слишком много пазов, оставь три-четыре ключевых, также убери их на этих стойках»): the upper arc stands on 4 ribs,
      the crown takes every second wall and every second low rib; the other tops are plain and only carry */
@@ -82,7 +83,7 @@ function stadium(o){
   const B = range(nb, j => { const g = j / Math.max(1, nb - 1); return {y:t + Hc * (K.belly ? .34 + .53 * (.45 * g + .55 * Math.sqrt(1 - (1 - g) ** 2)) : (j + 1) / (nb + 1)), u:uO + (nb - 1 - j) * slim}; });
   if(K.belly) for(let j = nb - 1, y = yC; j >= 0; j--){ B[j].y = Math.min(B[j].y, y - t - .9); y = B[j].y; }   /* the rings come closer towards the top, but never touch */
   /* ---- ribs ---- */
-  const arcKey = new Set((Up ? Up.at : []).flatMap(([p, r]) => keys(range(N, i => i).filter(i => ST[i] > p && ST[i] < r)))), lowKey = i => !(i % 2) || cap || K.needles || inU(ST[i], Up && Up.at);
+  const arcKey = new Set((Up ? Up.at : []).flatMap(([p, r]) => keys(range(N, i => i).filter(i => ST[i] > p && ST[i] < r)))), lowKey = i => !(i % 4) || cap || K.needles || inU(ST[i], Up && Up.at);
   const Ro = ST.map((f, i) => {
     const uB = K.belly ? uO + 1 : nb ? B[0].u + 2.6 : uO, tall = inU(f, Up && Up.at), foot = [[5, 14], [uO - 14, uO - 4]], q = [[0, t]];
     foot.forEach(([p, s]) => q.push([p, t], [p, 0], [s, 0], [s, t])); q.push([uB, t]);
@@ -98,7 +99,7 @@ function stadium(o){
     q.push([T0, yC], [uR, yC]);
     for(let k = R - 1; k >= 0; k--){ const y = t + h0 + k * rise; q.push([(k + 1) * run, y], [k * run, y]); }
     return {q, tall}; });
-  ST.forEach((f, i) => { const g = G[i], r = Ro[i]; up("rib" + (i + 1), g.p, g.n, r.q, {seq:10, stage:"rib", mat:"wood2"}); base.push(slotAt(g.p, g.n, 5, 14), slotAt(g.p, g.n, uO - 14, uO - 4)); if(lowKey(i)) crown.push(slotAt(g.p, g.n, tab[0], tab[1])); });
+  ST.forEach((f, i) => { const g = G[i], r = Ro[i]; up("rib" + (i + 1), g.p, g.n, r.q, {seq:10, stage:"rib", mat:"wood2"}); base.push(slotAt(g.p, g.n, 5, 14), slotAt(g.p, g.n, uO - 14, uO - 4)); if(lowKey(i)) crown.push(slotAt(g.p, g.n, tab[0], tab[1], i % 4 && r.tall ? 1.4 : 0)); });
 
   /* ---- the stands ---- */
   const seatMarks = (u0, u1) => { if(seats === "plain") return [];
@@ -130,7 +131,7 @@ function stadium(o){
   PL.forEach((p, i) => { const {x0, x1} = p, xm = (x0 + x1) / 2, w = x1 - x0, bt = Math.min(6, w / 2 - 5), door = gate(i), T = door ? [[x0 + 1.5, x0 + 6.5], [x1 - 6.5, x1 - 1.5]] : [[xm - bt, xm + bt]], tt = 3.5;
     const q = [[x0, t]]; T.forEach(([a, b]) => q.push([a, t], [a, 0], [b, 0], [b, t])); q.push([x1, t], [x1, yC]); if(!(i % 2)) q.push([xm + tt, yC], [xm + tt, yC + t], [xm - tt, yC + t], [xm - tt, yC]); q.push([x0, yC]);
     let mk = slatM(x0, x1, t, yC); const H = holesOf(wall, x0, x1, t, yC, i, door ? 1 : 0); if(door) mk = mk.filter(m => m.pts[0][1] > t + 22);
-    up("wall" + (i + 1), p.c, p.d, q, {holes:H, marks:mk, seq:30, stage:"wall", door}); T.forEach(([a, b]) => base.push(slotAt(p.c, p.d, a, b))); if(!(i % 2)) crown.push(slotAt(p.c, p.d, xm - tt, xm + tt)); });
+    up("wall" + (i + 1), p.c, p.d, q, {holes:H, marks:mk, seq:30, stage:"wall", door}); T.forEach(([a, b]) => base.push(slotAt(p.c, p.d, a, b))); if(!(i % 2)) crown.push(slotAt(p.c, p.d, xm - tt, xm + tt, 1.4)); });
 
   /* ---- the nest: big plates of crossed twigs in front of the ribs, each over two bays ---- */
   let webU = 0;
@@ -182,7 +183,7 @@ function stadium(o){
         else win.push(...cut(bx, [stick(C.P(f, w0 - 2), C.P(f, w1 + 2), 2.8)], 9).map(p => p.outer)); }
       else if(wide >= 6 && !K.arch) [-.25, .25].forEach(d => mk.push({k:"line", pts:[C.P(f + d / N, w0), C.P(f + d / N, w1)], lw:.5})); });
     if(cIn < uR - 8) mk.push({k:"line", pts:range(145, i => C.P(i / 144, cIn + 1.7)), lw:.6});
-    flat("crown", yC, s.outer, s.holes.concat(crown, win), {seq:40, ease:Math.min(.6, EASY(yC)), stage:"crown", mat:"wood2", marks:mk});
+    flat("crown", yC, s.outer, s.holes.concat(crown, win), {seq:40, win:1.35, ease:Math.min(.6, EASY(yC)), stage:"crown", mat:"wood2", marks:mk});
     if(cap){ const q = cut(C.ring(tab[1] + 2.6), [C.ring(uR - 1.4)])[0]; flat("cap", yC + t, q.outer, q.holes.concat(G.map(g => slotAt(g.p, g.n, tab[0], tab[1]))), {seq:41, ease:Math.min(.6, EASY(yC)), stage:"cap", marks:MID.map(f => { const w0 = uR + .6, w1 = tab[1] + .8, m = (w0 + w1) / 2; return {k:"line", pts:[C.P(f, w0), C.P(f + .22 / N, m), C.P(f, w1), C.P(f - .22 / N, m), C.P(f, w0)], lw:.5}; })}); } }
 
   /* ---- base: pitch, tongue with the name, room for towers ---- */

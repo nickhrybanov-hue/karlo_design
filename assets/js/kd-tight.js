@@ -66,7 +66,7 @@ function check(model, o){
         a:A.p.name, b:B.p.name, slot:+slot.toFixed(3), ply:A.t, sq:+(A.t - slot - kerf).toFixed(3), len:+L.toFixed(3)});
     }
   }
-  const loose = J.filter(j => { const e = j.B.play !== undefined ? j.B.play : j.B.ease; return j.sq <= 0 && !(e !== undefined && j.sq >= -e - .03); }), v = J.map(j => j.sq);
+  const loose = J.filter(j => { const e = j.B.play !== undefined ? j.B.play : j.B.ease; return j.sq <= 0 && !(j.B.win && Math.abs(j.sq + j.B.win) < .1) /* part.win = v: its windows are v mm wider than the wood on purpose */ && !(e !== undefined && j.sq >= -e - .03); }), v = J.map(j => j.sq);
   return {n:J.length, tight:J.length - loose.length, loose, min:v.length ? Math.min(...v) : 0, max:v.length ? Math.max(...v) : 0, joints:J};
 }
 
@@ -97,16 +97,45 @@ function plays(m, joints){
   over.forEach((S, B) => { if(B.play !== undefined) return; if(B.ease !== undefined){ B.play = B.ease; return; } if(B.move || B.bend || B.seq === undefined) return; const n = [...S].filter(a => a.seq !== undefined && a.seq < B.seq).length; B.play = n >= MANY && n >= S.size * .6 ? LID : 0; });
   over.forEach((S, B) => { if(!(B.play > .1) || B.grip) return; let b = null; joints.forEach(j => { if(j.B === B && (!b || j.len > b.len + .01)) b = j; }); B.grip = b.a; });
 }
+/* Fewer slots (owner, Dec 28: «перерассмотри полностью все конструкции… лишние пазы, отверстия, все лишнее поубирай»):
+   · two plates are joined by two tabs, the outer ones; the tabs between them go;
+   · a plate that comes down over 5 tabs and more is keyed by 4 of them, spread out; another part loses its tab there if two other parts hold it anyway.
+   A tab goes together with its hole: only a plain end tab in a closed slot of its own, never on what moves, bends or goes through. part.keep = true: leave its slots and tabs alone. */
+const KEYS = 4, FEW = 5;
+function untab(j, joints){
+  const A = j.A, B = j.B, h = (B.t || 3) / 2, [dx, dy] = j.along, l = Math.hypot(dx, dy), D = [dx / l, dy / l], N = [-D[1], D[0]], c = j.at, on = v => wood(A, c[0] + N[0] * v, c[1] + N[1] * v), far = h + 1.2;
+  const up = on(far), dn = on(-far); if(up === dn) return false; const s = up ? -1 : 1, hi = (B.holes || []).findIndex(q => inPoly(q, j.spot[0], j.spot[1])); if(hi < 0) return false;
+  const H = B.holes[hi]; if(H.length > 8 || joints.some(k => k !== j && k.B === B && !k.gone && inPoly(H, k.spot[0], k.spot[1]))) return false;
+  const x = H.map(q => (q[0] - j.spot[0]) * j.nA[1] - (q[1] - j.spot[1]) * j.nA[0]); if(Math.max(...x) - Math.min(...x) > j.len + 1.5) return false;
+  const P = A.outer, n = P.length, u = q => (q[0] - c[0]) * D[0] + (q[1] - c[1]) * D[1], d = q => ((q[0] - c[0]) * N[0] + (q[1] - c[1]) * N[1]) * s + h, tab = P.map(q => d(q) > .35 && Math.abs(u(q)) < j.len / 2 + .4), cnt = tab.filter(Boolean).length;
+  if(cnt < 2 || cnt > n - 2 || P.some((q, i) => tab[i] && d(q) > 2 * h + 1.6)) return false; const first = tab.findIndex((v, i) => v && !tab[(i + n - 1) % n]); for(let i = 0; i < cnt; i++) if(!tab[(first + i) % n]) return false;
+  if((A.holes || []).some(q => q.some(v => d(v) > -.8 && Math.abs(u(v)) < j.len / 2 + 1))) return false;
+  const a = P[(first + n - 1) % n], b = P[(first + cnt) % n], p = P[first], q = P[(first + cnt - 1) % n], cut = (o, i) => { const e = d(o), f = d(i), k = -e / (f - e); return [o[0] + (i[0] - o[0]) * k, o[1] + (i[1] - o[1]) * k]; };
+  if(d(a) > .36 || d(b) > .36) return false; const out = []; for(let i = 0; i < n - cnt; i++) out.push(P[(first + cnt + i) % n]);
+  if(d(a) < -.01) out.push(cut(a, p)); if(d(b) < -.01) out.push(cut(b, q)); A.outer = out; B.holes.splice(hi, 1); j.gone = true; return true;
+}
+function less(m, joints){
+  const ok = j => !j.A.move && !j.B.move && !j.A.bend && !j.B.bend && !j.A.keep && !j.B.keep && !j.A.slip && !j.B.slip && (j.B.holes || []).some(q => inPoly(q, j.spot[0], j.spot[1])), dist = (a, b) => Math.hypot(a.spot[0] - b.spot[0], a.spot[1] - b.spot[1]);
+  let n = 0; const J = joints.filter(j => j.sq > -WIDE), T = J.filter(ok), pairs = new Map(), lids = new Map();
+  T.forEach(j => { let P = pairs.get(j.A); if(!P) pairs.set(j.A, P = new Map()); if(!P.has(j.B)) P.set(j.B, []); P.get(j.B).push(j); });
+  pairs.forEach(P => P.forEach(L => { if(L.length < 3) return; let e = [L[0], L[1]]; L.forEach(a => L.forEach(b => { if(dist(a, b) > dist(...e)) e = [a, b]; })); L.forEach(j => { if(!e.includes(j) && untab(j, joints)) n++; }); }));
+  T.forEach(j => { if(!j.gone && (j.A.seq || 0) < (j.B.seq || 0)){ if(!lids.has(j.B)) lids.set(j.B, []); lids.get(j.B).push(j); } });
+  const held = (A, B) => new Set(J.filter(j => !j.gone && (j.A === A || j.B === A)).map(j => j.A === A ? j.B : j.A).filter(x => x !== B)).size;
+  lids.forEach((L, B) => { if(L.length < FEW) return; const K = [L.find(j => j.a === B.grip) || L.reduce((a, b) => b.len > a.len + .01 ? b : a)];
+    while(K.length < KEYS) K.push(L.filter(j => !K.includes(j)).reduce((a, b) => Math.min(...K.map(k => dist(k, b))) > Math.min(...K.map(k => dist(k, a))) + .01 ? b : a));
+    L.forEach(j => { if(!K.includes(j) && held(j.A, B) >= 2 && untab(j, joints)) n++; }); });
+  return n;
+}
 function tighten(model){
   const cp = R => R.map(q => q.slice()), m = Object.assign({}, model, {raw:model.raw || model, parts:model.parts.map(p => Object.assign({}, p, {outer:cp(p.outer), holes:(p.holes || []).map(cp)}))});
-  let r = check(m); plays(m, r.joints); const goal = j => j.B.play === undefined ? SQUEEZE : j.B.grip === j.a ? 0 : -j.B.play, off = j => j.sq > -WIDE && (j.B.play !== undefined ? Math.abs(j.sq - goal(j)) > .004 : j.sq < SQUEEZE - .004);
+  let r = check(m); const gone = less(m, r.joints); if(gone) r = check(m); plays(m, r.joints); const goal = j => j.B.play === undefined ? SQUEEZE : j.B.grip === j.a ? 0 : -j.B.play, off = j => j.sq > -WIDE && (j.B.play !== undefined ? Math.abs(j.sq - goal(j)) > .004 : j.sq < SQUEEZE - .004);
   r.joints.forEach(j => { if((!j.B.move || j.B.ease !== undefined) && !j.B.bend && !j.A.bend && j.sq > -WIDE) free(j.B, j); });
   for(let n = 0; n < 3 && r.joints.some(j => j.sq > -WIDE && (j.sq <= 0 || j.B.play !== undefined) && off(j)); n++){
     let did = 0; const seen = new Set();
     r.joints.filter(off).forEach(j => { const [c, l, rr] = j.hit[0], k = m.parts.indexOf(j.B) + "|" + [c[0] + j.nA[0] * (l + rr) / 2, c[1] + j.nA[1] * (l + rr) / 2].map(v => Math.round(v * 4)).join(); if(seen.has(k)) return; seen.add(k); did += squeeze(j.B, j, goal(j)); });
     if(!did) break; r = check(m);
   }
-  r.loose = r.loose.filter(j => j.sq > -WIDE); r.tight = r.n - r.loose.length; m.fit = {n:r.n, tight:r.tight, loose:r.loose.map(j => ({a:j.a, b:j.b, slot:j.slot, sq:j.sq}))};
+  m.less = gone; r.loose = r.loose.filter(j => j.sq > -WIDE); r.tight = r.n - r.loose.length; m.fit = {n:r.n, tight:r.tight, loose:r.loose.map(j => ({a:j.a, b:j.b, slot:j.slot, sq:j.sq}))};
   return m;
 }
 
