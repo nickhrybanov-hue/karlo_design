@@ -50,7 +50,10 @@ function way(prog, R = 45){ const W = G.XF - G.XA, per = 2 * PI * (R + .5), out 
 
 function vinci(o){
   const t = +o.ply || 3, RW = (+o.W || 90) / 2, e = RW - 45, D0 = 57 + e, D1 = D0 + t; G.R = G.YA = RW; const parts = [], moves = {}, XA = G.XA, YA = G.YA, prog = progOf(o), look = o.vwheel || "spokes", YL = k => D1 + k * t;   /* YL(k) = the layer k above the deck */
-  G.YTOP = D1; const C = count(t), k1 = [box(-3 + FP, 3 - FP, -t / 2 + FP, t / 2 - FP)], key = c => k1.map(h => h.map(p => [p[0] + c[0], p[1] + c[1]]));
+  G.YTOP = D1; const C = count(t), key = (c, w = 6) => [box(c[0] - w / 2 + FP, c[0] + w / 2 - FP, c[1] - t / 2 + FP, c[1] + t / 2 - FP)];
+  /* NOTHING ON A SHAFT IS PLACED BY EYE (owner, Dec 28): every strip has steps (≥ .6 mm a side), widest in the middle; a part goes on from its end up to its step or its neighbour.
+     strip = its outline: [[from, to, width], …] along the shaft; PLAY = air at every wall, set by the steps, not by hand */
+  const PLAY = .3, strip = (x, L) => { const q = L.flatMap(([a, b, w]) => [[w / 2, a], [w / 2, b]]); return q.map(([u, v]) => [x + u, v]).concat(q.slice().reverse().map(([u, v]) => [x - u, v])).filter((p, i, a) => { const m = a[(i + 1) % a.length]; return p[0] !== m[0] || p[1] !== m[1]; }); }, along = (x, L) => strip(x, L.map(([a, b, w]) => [-b, -a, w]).reverse());   /* along: L in z */
   const put = (name, outer, holes, pos, rot, q) => { const p = Object.assign({name, outer, holes:holes || [], t, pos, rot, mat:"wood", marks:[]}, q); parts.push(p); return p; };
   const side = (n, z, O, H, q) => put(n, O, H, [0, 0, z], null, q), lie = (n, y, O, H, q) => put(n, O, H, [0, y, 0], HP, q);      /* lie: drawing (x, v), z = −v */
   const across = (n, x, O, H, q) => put(n, O, H, [x, 0, 0], VB, q);                                                             /* across: drawing (z, y), wood from x − t to x */
@@ -71,29 +74,30 @@ function vinci(o){
 
   /* ---------- 2. the disc with the route: shaft, star, disc, cap; hub and stop from below ---------- */
   const st = {move:"star"}, un2 = Object.assign({unit:"disc"}, st), tp = range(8, i => [24.5, 37].map(r => pt(S0, r, i * PI / 4))).flat(), pin = r => tp.map(p => circle(p[0], p[1], r, 14));
-  const yb = D0 - t - 1.4;
-  put("shaft", box(XA - 3, XA + 3, yb, YL(4) + 1.4), [], [0, 0, -t / 2], null, Object.assign({seq:10, stage:"shaft", sharp:true, mat:"wood2"}, un2));
+  const yb = D0 - t - PLAY - 1.4;
+  put("shaft", strip(XA, [[yb, D0 - PLAY, 6], [D0 - PLAY, D1, 7.4], [D1, YL(4) + 1.4, 6]]), [], [0, 0, -t / 2], null, Object.assign({seq:10, stage:"shaft", sharp:true, mat:"wood2"}, un2));
   lie("wash", YL(0), disc(S0, 12), key(S0), Object.assign({seq:11, stage:"star", mat:"wood2"}, un2));
   const beta = C.rest;   /* the star is drawn so that place 1 stands exactly in front when the fingers lie flat */
   lie("star", YL(1), at(S0, starAt(beta)), [...key(S0), ...pin(TH)], Object.assign({seq:12, stage:"star", sharp:true, marks:range(8, i => { const c = pt(S0, 46.8, -i * PI / 4); return {k:"text", text:String(i + 1), x:c[0], y:c[1], size:5.4}; })}, un2));
   lie("disc", YL(2), disc(S0, G.RD), [...key(S0), ...pin(TH)], Object.assign({seq:13, stage:"disc", mat:"wood2", sticks:tp.map(p => ({x:p[0], y:p[1], z0:-t, z1:2 * t})), marks:[ring(S0, 40.8), ...range(8, i => lineM([pt(S0, 17, (i + .5) * PI / 4), pt(S0, 40, (i + .5) * PI / 4)], .5))]}, un2));
   lie("cap", YL(3), disc(S0, 14), key(S0), Object.assign({seq:14, stage:"cap", marks:[ring(S0, 11.6), ...range(12, i => lineM([pt(S0, 7, i * PI / 6), pt(S0, 10, i * PI / 6)], .6))]}, un2));
-  lie("hubD", D0, disc(S0, 8), key(S0), Object.assign({seq:20, stage:"hubD", mat:"wood2"}, st));
-  lie("stopD", D0 - t, disc(S0, 11), key(S0), Object.assign({seq:21, stage:"stopD"}, st));
+  lie("hubD", D0, disc(S0, 8), key(S0, 7.4), Object.assign({seq:20, stage:"hubD", mat:"wood2"}, st));
+  lie("stopD", D0 - t - PLAY, disc(S0, 11), key(S0), Object.assign({seq:21, stage:"stopD"}, st));
 
   /* ---------- 3. the fork with the front wheel ---------- */
-  const ci = 1.5 * t + .4, FA = [G.XF, G.RF], fk = {move:"fork"}, un3 = Object.assign({unit:"front"}, fk), wf = {move:"fw", unit:"front"}, neck = [ci, -ci - t], nh = () => neck.map(z => box(G.XF - 6 + FP, G.XF + 6 - FP, -z - t + FP, -z - FP)), Fa = key(FA);
+  const ci = 1.5 * t + .4, FA = [G.XF, G.RF], fk = {move:"fork"}, un3 = Object.assign({unit:"front"}, fk), wf = {move:"fw", unit:"front"}, neck = [ci, -ci - t], nh = () => neck.map(z => box(G.XF - 6 + FP, G.XF + 6 - FP, -z - t + FP, -z - FP));
   const spoke = (c, r, n, st1) => { const w = r > 30 ? 5.5 : 3.6, r0 = r * .34, r1 = r * .8; return range(n, i => { const m = i * 2 * PI / n, h0 = PI / n - w / 2 / r0, h1 = PI / n - w / 2 / r1;
     if(st1 === "gear") return disc(pt(c, (r0 + r1) / 2, m), Math.min((r1 - r0) / 2, (r0 + r1) / 2 * Math.sin(PI / n) - w / 2), 28);
     if(st1 === "sun") return [pt(c, r0 * 1.12, m - h0 * .55), pt(c, r0 * 1.12, m + h0 * .55), pt(c, r1 * .93, m + h1 * .82), pt(c, r1, m), pt(c, r1 * .93, m - h1 * .82)];
     return [...range(6, k => pt(c, r1, m - h1 + 2 * h1 * k / 5)), ...range(4, k => pt(c, r0, m + h0 - 2 * h0 * k / 3))]; }); };
-  put("axF", box(G.XF - 3, G.XF + 3, -ci - 2 * t - 1.6, ci + 2 * t + 1.6), [], [0, G.RF - t / 2, 0], HP, Object.assign({seq:30, stage:"axF", sharp:true, mat:"wood2"}, wf));
-  side("wheelF", -t / 2, disc(FA, G.RF, 72), [...Fa, ...spoke(FA, G.RF, 6, look)], Object.assign({seq:31, stage:"wheelF", sharp:true, marks:[ring(FA, G.RF - 2), ring(FA, 5.6, .5)]}, wf));
+  const zF = ci + t + .2, wF = {R:6.2, L:7.6, cap:5};
+  put("axF", along(G.XF, [[-zF - t - 1.4, -zF, wF.cap], [-zF, -t / 2, wF.L], [-t / 2, zF, wF.R], [zF, zF + t + 1.4, wF.cap]]), [], [0, G.RF - t / 2, 0], HP, Object.assign({seq:30, stage:"axF", sharp:true, mat:"wood2"}, wf));
+  side("wheelF", -t / 2, disc(FA, G.RF, 72), [...key(FA, wF.R), ...spoke(FA, G.RF, 6, look)], Object.assign({seq:31, stage:"wheelF", sharp:true, marks:[ring(FA, G.RF - 2), ring(FA, 5.6, .5)]}, wf));
   [1, -1].forEach(s => { const u = s > 0 ? "R" : "L", z = a => s > 0 ? a : -a - t;
-    side("stF" + u, z(t / 2), disc(FA, 9), Fa, Object.assign({seq:32, stage:"stF", mat:"wood2"}, wf));
+    side("stF" + u, z(t / 2), disc(FA, 9), key(FA, wF[u]), Object.assign({seq:32, stage:"stF", mat:"wood2"}, wf));
     side("fork" + u, z(ci), uni(disc(FA, 11.5), [[G.XF - 11.5, G.RF], [G.XF + 11.5, G.RF], [G.XF + 14, D0 - t], [G.XF - 14, D0 - t]], box(G.XF - 6, G.XF + 6, D0 - t - 1, YL(5) + 5)), [disc(FA, 6.5 + M.FIT_TURN), box(G.XF - 3 + FP, G.XF + 3 - FP, YL(4) + .4, YL(5) + .4 - 2 * FP)], Object.assign({seq:33, stage:"fork", marks:[ring(FA, 9.2), dot([G.XF, 40 + e], 1.6), dot([G.XF - 5, 44 + e], 1), dot([G.XF + 5, 44 + e], 1)]}, un3));
-    side("hubF" + u, z(ci), disc(FA, 6.5), Fa, Object.assign({seq:34, stage:"hubF", mat:"wood2"}, wf));
-    side("capF" + u, z(ci + t + .2), disc(FA, 10), Fa, Object.assign({seq:35, stage:"capF", marks:[ring(FA, 7.6)]}, wf)); });
+    side("hubF" + u, z(ci), disc(FA, 6.5), key(FA, wF[u]), Object.assign({seq:34, stage:"hubF", mat:"wood2"}, wf));
+    side("capF" + u, z(ci + t + .2), disc(FA, 10), key(FA, wF.cap), Object.assign({seq:35, stage:"capF", marks:[ring(FA, 7.6)]}, wf)); });
   lie("table", D0 - t, disc(F0, 20), nh(), Object.assign({seq:36, stage:"table", mat:"wood2"}, un3));
   lie("hubT", D0, disc(F0, 14), nh(), Object.assign({seq:37, stage:"hubT"}, fk));
   lie("stopT", YL(0), disc(F0, 19), nh(), Object.assign({seq:40, stage:"stopT", mat:"wood2"}, fk));
@@ -114,14 +118,15 @@ function vinci(o){
   put("wedge", box(x2 - 3, x2 + 3, -ci - t - 5, ci + t + 5), [], [0, YL(4) + .4 - FP, 0], HP, Object.assign({seq:61, stage:"wedge", mat:"wood2", sharp:true}, fk));
 
   /* ---------- 5. the rear axle: drum with the hook, fingers ---------- */
-  const ax = {move:"ax"}, un5 = Object.assign({unit:"axle"}, ax), ka = () => key(A), ZE = ZI + 5 * t + 2;
-  put("axle", box(XA - 3, XA + 3, -ZE, ZE), [], [0, YA - t / 2, 0], HP, Object.assign({seq:70, stage:"axle", sharp:true, mat:"wood2"}, un5));
+  const ax = {move:"ax"}, un5 = Object.assign({unit:"axle"}, ax), WA = {mid:9.8, drum:8.6, wall:7.4, wheel:6.2, cap:5}, ka = w => key(A, WA[w]), ZE = ZI + 5 * t + 2 + PLAY, zS = ZI - t - PLAY, zW = ZI + t + PLAY, zC = ZI + 4 * t + PLAY;
+  put("axle", along(XA, [[-ZE - PLAY, -zC - PLAY, WA.cap], [-zC - PLAY, -zW, WA.wheel], [-zW, -zS, WA.wall], [-zS, dz + 2.5 * t, WA.drum], [dz + 2.5 * t, G.ZF, WA.mid], [G.ZF, zS, WA.drum], [zS, zW, WA.wall], [zW, zC - PLAY, WA.wheel], [zC - PLAY, ZE, WA.cap]]), [], [0, YA - t / 2, 0], HP, Object.assign({seq:70, stage:"axle", sharp:true, mat:"wood2"}, un5));
   const hook = at(A, uni(disc([0, 0], 6.8), [[5, 3.5], [3.6, 8.4], [-.6, 11.6], [-6, 12.8], [-3.4, 9.6], [-3.2, 7], [-5, 4]])), dzs = [-1.5, -.5, .5].map(k => dz + k * t);
-  side("drumA", dz - 2.5 * t, disc(A, dr), ka(), Object.assign({seq:71, stage:"drum", marks:[ring(A, 13)]}, un5));
-  dzs.forEach((z, i) => side("hook" + (i + 1), z, hook, ka(), Object.assign({seq:72 + i / 10, stage:"drum", sharp:true, mat:"wood2"}, un5)));
-  side("drumB", dz + 1.5 * t, disc(A, dr), ka(), Object.assign({seq:73, stage:"drum", marks:[ring(A, 13)]}, un5));
-  side("finger", G.ZF, at(A, FINGER()), ka(), Object.assign({seq:74, stage:"finger", sharp:true}, un5));
-  [1, -1].forEach(s => side("stopA" + (s > 0 ? "R" : "L"), s > 0 ? ZI - t : -ZI, disc(A, 11), ka(), Object.assign({seq:75, stage:"stopA", mat:"wood2"}, un5)));
+  /* the step is on the right of the drum: drumB goes on first, then the hooks, drumA last, all from the left */
+  side("drumA", dz - 2.5 * t, disc(A, dr), ka("drum"), Object.assign({seq:73, stage:"drum", marks:[ring(A, 13)]}, un5));
+  dzs.forEach((z, i) => side("hook" + (i + 1), z, hook, ka("drum"), Object.assign({seq:72 + (2 - i) / 10, stage:"drum", sharp:true, mat:"wood2"}, un5)));
+  side("drumB", dz + 1.5 * t, disc(A, dr), ka("drum"), Object.assign({way:[0, 0, -1], seq:71, stage:"drum", marks:[ring(A, 13)]}, un5));
+  side("finger", G.ZF, at(A, FINGER()), ka("drum"), Object.assign({seq:74, stage:"finger", sharp:true}, un5));
+  [1, -1].forEach(s => side("stopA" + (s > 0 ? "R" : "L"), s > 0 ? zS : -zS - t, disc(A, 11), ka("wall"), Object.assign({seq:75, stage:"stopA", mat:"wood2"}, un5)));
 
   /* ---------- 6. the sides, the wheels ---------- */
   const yT = D1 + 7, yl = 39 + e, name = String(o.text === undefined ? "" : o.text).trim().slice(0, 12);
@@ -133,12 +138,12 @@ function vinci(o){
     const H = [hub, ...tabX.map(x => box(x - 8 + FP, x + 8 - FP, D0 + FP, D1 - FP)), ...bx.map(x => box(x - t + FP, x - FP, 43 + e + FP, 52 + e - FP))].map(flip);
     const mk2 = s > 0 ? mk : mk.map(k => k.pts ? Object.assign({}, k, {pts:k.pts.map(p => [-p[0], p[1]])}) : Object.assign({}, k, {x:-k.x}));
     put("side" + u, O, H, s > 0 ? [0, 0, ZI] : [0, 0, -ZI], s > 0 ? null : [0, PI, 0], {seq:80, stage:"side", marks:mk2});
-    const z = k => s > 0 ? ZI + k * t : -ZI - (k + 1) * t, W = Object.assign({}, s > 0 ? ax : {move:"lw"}), wh = disc(A, G.R, 144), free = s < 0, bore = free ? [disc(A, 9 + M.FIT_TURN)] : ka(), pins = range(4, i => pt(A, G.R * .87, PI / 8 + i * PI / 2));
-    side("hubA" + u, z(0), disc(A, 7.5), ka(), Object.assign({seq:82, stage:"hubA", mat:"wood2"}, ax));
-    side("washA" + u, z(1), disc(A, 11.5), ka(), Object.assign({seq:83, stage:"hubA", mat:"wood2"}, ax));
-    if(free) [2, 3].forEach(k => side("free" + (k - 1), z(k), disc(A, 9), ka(), Object.assign({seq:84 + k / 10, stage:"free", mat:"wood2"}, ax)));
+    const z = k => { const v = ZI + k * t + (k ? PLAY : 0) + (k === 4 && s < 0 ? PLAY : 0); return s > 0 ? v : -v - t; }, W = Object.assign({}, s > 0 ? ax : {move:"lw"}), wh = disc(A, G.R, 144), free = s < 0, bore = free ? [disc(A, 9 + M.FIT_TURN)] : ka("wheel"), pins = range(4, i => pt(A, G.R * .87, PI / 8 + i * PI / 2));
+    side("hubA" + u, z(0), disc(A, 7.5), ka("wall"), Object.assign({seq:82, stage:"hubA", mat:"wood2"}, ax));
+    side("washA" + u, z(1), disc(A, 11.5), ka("wheel"), Object.assign({seq:83, stage:"hubA", mat:"wood2"}, ax));
+    if(free) [2, 3].forEach(k => side("free" + (k - 1), z(k), disc(A, 9), ka("wheel"), Object.assign({seq:84 + k / 10, stage:"free", mat:"wood2"}, ax)));
     [2, 3].forEach(k => side("wheel" + u + (k - 1), z(k), wh, [...bore.map(h => h.slice()), ...spoke(A, G.R, 8, look), ...pins.map(p => circle(p[0], p[1], TH, 14))], Object.assign({seq:85 + k / 10, stage:free ? "wheelL" : "wheelR", sharp:true, unit:"wheel" + u, mat:k === 3 ? "wood" : "wood2", marks:[ring(A, G.R - 2.4), ring(A, 13.4, .5), ...range(24, i => dot(pt(A, G.R * .87, i * PI / 12 + PI / 24), .9))]}, W, k === 3 ? {sticks:pins.map(p => ({x:p[0], y:p[1], z0:s > 0 ? -t : 0, z1:s > 0 ? t : 2 * t}))} : {})));
-    side("capA" + u, z(4), disc(A, 13), ka(), Object.assign({seq:87, stage:"capA", marks:[ring(A, 10.6), ...range(8, i => dot(pt(A, 8, i * PI / 4), .8))]}, ax)); });
+    side("capA" + u, z(4), disc(A, 13), ka("cap"), Object.assign({seq:87, stage:"capA", marks:[ring(A, 10.6), ...range(8, i => dot(pt(A, 8, i * PI / 4), .8))]}, ax)); });
 
   /* ---------- 7. the pin of the rubber band, the petals, two passengers ---------- */
   const tog = across("toggle", bx[1] + t, box(dz - 12, dz + 12, 43.5 + e, 50.5 + e), [], {seq:90, stage:"toggle", mat:"wood2"});
