@@ -159,6 +159,8 @@ function order(m, rank, units){
       if(!pick) pick = sort(one.filter(c => inU.has(c.i))).find(c => tidy(c.S)) || sort(cand.concat(one))[0];
       if(!pick){ let best = null; for(let k = 0; k < 6; k++) for(const S of sinks(W, k, R)) if(S.size > 1 && (!best || S.size < best.size)) best = S;
         if(best){ if(best.size > R.size / 2 + 1){ const o = new Set([...R].filter(i => !best.has(i))); const f = free(W, o, R); if(f.length) best = o; } pick = {S:best, f:free(W, best, R), u:1}; } }
+      /* part.bent = the kit knows that this part goes in with a small shift (the round plates of a drum): its turn is not put off until nothing else moves */
+      for(const i of R) if(m.parts[i].bent && (!pick || rank[i] > pick.r)){ const b = bend(W, i, R); if(b){ pick = {S:new Set([i]), f:[b.dir], via:b.via, u:0}; break; } }
       if(!pick){ for(const i of [...R].sort((a, b) => rank[b] - rank[a])){ const b = bend(W, i, R); if(b){ pick = {S:new Set([i]), f:[b.dir], via:b.via, u:0}; break; } } }
       if(!pick){ out.push({ids:[...R].sort((a, b) => rank[a] - rank[b]), out:[], lock:true}); R.clear(); break; }
       const S = [...pick.S]; S.forEach(i => R.delete(i));

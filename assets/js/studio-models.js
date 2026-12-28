@@ -353,6 +353,69 @@ function axle(o){
   if(o.moves) o.moves[key] = spec;
   return {parts, hole:circle(x, y, holeR, Math.max(28, Math.ceil(holeR * 2.4))), plateR:holeR + WOOD, move:{key, spec}, hubR, holeR, retR, strips:n, w, cutout, z0, z1};
 }
+/* A SHAFT WITHOUT GUESSWORK (owner, Dec 28: «на одном валу две детальки, а между ними никаких ни ограничителей, ни фиксаторов, то есть наугад нужно выставлять»; «деталька 155 в воздухе висит»).
+   seat(model, names, opt): takes the finished parts of a kit, finds what sits on each shaft strip `names` (4 corners, w × t) and in what it turns, then
+     1. every bare round hole the strip turns in gets a round hub (name HU<strip>-<plate>) pressed on the strip; the hole and the wood round it grow with it;
+     2. opt.stop = also a bigger stop disc (HS…) right outside each hub (two plates, wheels far outside them);
+     opt.home = {strip:number of parts before the widest place}, opt.skip = plates it only passes, opt.gap = air between hub and stop, opt.fw / fp = the holes drawn smaller
+     3. the strip gets steps of .6 mm a side: every part is pushed on up to a step or to the neighbour that is already there, the holes follow the width.
+   The widest place («home») is where the fewest steps are needed: in the middle, or a head at one end. → the widths, for tests */
+const HUBW = 2, STEP = .6;
+/* three.js: order «XYZ» = Rx·Ry·Rz, «ZYX» = Rz·Ry·Rx (as KDFit.partMat, which is not loaded everywhere a kit is built) */
+const matOf = p => { const [a, b, c] = p.rot || [0, 0, 0], C = Math.cos, S = Math.sin, X = {X:[[1, 0, 0], [0, C(a), -S(a)], [0, S(a), C(a)]], Y:[[C(b), 0, S(b)], [0, 1, 0], [-S(b), 0, C(b)]], Z:[[C(c), -S(c), 0], [S(c), C(c), 0], [0, 0, 1]]};
+  return (p.rotOrder || "XYZ").split("").map(k => X[k]).reduce((A, B) => A.map(r => [0, 1, 2].map(j => r[0] * B[0][j] + r[1] * B[1][j] + r[2] * B[2][j]))); };
+function seat(m, names, opt){
+  const P = m.parts, PC = PCL(); opt = opt || {}; if(!PC) return;
+  names.forEach(nm => { const A = P.find(p => p.name === nm); if(!A || A.outer.length !== 4) return; const t = A.t || 3, MA = matOf(A);
+    const xs = A.outer.map(q => q[0]), ys = A.outer.map(q => q[1]), b = [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)], k = b[2] - b[0] > b[3] - b[1] ? 0 : 1, w0 = b[3 - k] - b[1 - k], mid = (b[3 - k] + b[1 - k]) / 2;
+    const dir = [0, 1, 2].map(r => MA[r][k]), wide = [0, 1, 2].map(r => MA[r][1 - k]), at = s => [0, 1, 2].map(r => A.pos[r] + dir[r] * s + wide[r] * mid + MA[r][2] * t / 2);
+    const own = (B, M, w) => { const d = w.map((x, r) => x - B.pos[r]); return [0, 1, 2].map(r => M[0][r] * d[0] + M[1][r] * d[1] + M[2][r] * d[2]); };
+    let it = [];
+    P.forEach(B => { if(B === A || B.bend || opt.skip && opt.skip.test(B.name)) return; const M = matOf(B), n = [0, 1, 2].map(r => M[r][2]), c = n[0] * dir[0] + n[1] * dir[1] + n[2] * dir[2]; if(Math.abs(c) < .99) return;
+      const q0 = own(B, M, at(0)), tb = B.t || 3, s = (tb / 2 - q0[2]) / c, q = own(B, M, at(s)); if(s < b[k] || s > b[2 + k]) return;
+      const h = (B.holes || []).findIndex(h => { const hx = h.map(v => v[0]), hy = h.map(v => v[1]), cx = (Math.min(...hx) + Math.max(...hx)) / 2, cy = (Math.min(...hy) + Math.max(...hy)) / 2; return Math.hypot(cx - q[0], cy - q[1]) < .3 && Math.max(...hx) - Math.min(...hx) < w0 + 6; }); if(h < 0) return;
+      const u = [0, 1].map(j => M[0][j] * wide[0] + M[1][j] * wide[1] + M[2][j] * wide[2]);   /* the wide side of the strip as this plate sees it */
+      B.holes = B.holes.slice();   /* twin plates may share one list of holes */
+      it.push({B, h, q, u, s0:s - tb / 2, s1:s + tb / 2, turn:B.holes[h].length > 9}); });
+    it.sort((x, y) => x.s0 - y.s0); if(!it.length) return;
+    /* the stop discs outside two plates whose wheels stand far away: the hub lies .3 mm further out, so the discs never pinch the plates */
+    /* a hub beside a part it turns with, 0.75–1.2 mm away: it goes up to that part (2 mm of it stay in the plate), so the two are one stack */
+    it.forEach((i, j) => { if(!i.turn) return; const p = it[j - 1], q = it[j + 1], a = p && !p.turn ? i.s0 - p.s1 : 9, z = q && !q.turn ? q.s0 - i.s1 : 9, near = v => v > (opt.near || .75) && v <= 1.21; if(near(z)){ if(!near(a) || z <= a){ i.s0 += z; i.s1 += z; return; } } if(near(a)){ i.s0 -= a; i.s1 -= a; } });
+    let L = it.slice(); if(opt.stop){ const T = it.filter(i => i.turn), a = T[0], z = T[T.length - 1]; if(T.length === 2) [[a, -1], [z, 1]].forEach(([i, sg]) => { const next = it[it.indexOf(i) + sg], room = !next ? 99 : sg > 0 ? next.s0 - i.s1 : i.s0 - next.s1; const G = opt.gap || 0; if(room < G + t + .6) return; i.s0 += sg * .3; i.s1 += sg * .3; L.push({disc:true, near:i, s0:sg > 0 ? i.s1 + G : i.s0 - G - t, s1:sg > 0 ? i.s1 + G + t : i.s0 - G}); }); L.sort((x, y) => x.s0 - y.s0); }
+    const n = L.length, touch = (i, j) => { const g = L[Math.max(i, j)].s0 - L[Math.min(i, j)].s1; return g < (L[i].turn ? .75 : .06); }, lev = g => { const v = new Array(n).fill(0); let a = 0, z = 0; for(let i = g; i < n; i++){ if(i === g || !touch(i, i - 1)) a++; v[i] = -a; } for(let i = g - 1; i >= 0; i--){ if(i === g - 1 || !touch(i, i + 1)) z++; v[i] = -z; } for(let i = 0; i < n; i++) v[i] += i < g ? z : a; return {v, top:Math.max(a, z)}; };
+    let best = null; for(let g = 0; g <= n; g++){ const l = lev(g), len = g && g < n ? L[g].s0 - L[g - 1].s1 : 2; if(len < 1) continue; const cost = (len < 1.5 ? 12 : 0) + l.top * 10 - Math.min(len, 6) * .5 + (!opt.home || opt.home[nm] === undefined || opt.home[nm] === g ? 0 : 1e3); if(!best || cost < best.cost) best = Object.assign(l, {g, cost}); }
+    const top = w0 + 2 * STEP * best.top, W = i => w0 + 2 * STEP * best.v[i], g = best.g;
+    /* the strip: from the left end to the right end, the width changes at the inner face of each part that needs a step */
+    let e0 = b[k], e1 = b[2 + k]; if(g === 0) e0 = Math.min(e0, L[0].s0 - (opt.end || 2)); if(g === n) e1 = Math.max(e1, L[n - 1].s1 + (opt.end || 2));
+    const run = []; let s = e0; for(let i = 0; i < g; i++) if(i === g - 1 || W(i) !== W(i + 1)){ run.push([s, L[i].s1, W(i)]); s = L[i].s1; } const right = []; let z = e1; for(let i = n - 1; i >= g; i--) if(i === g || W(i) !== W(i - 1)){ right.unshift([L[i].s0, z, W(i)]); z = L[i].s0; } run.push([s, z, top], ...right);
+    const pt = (v, y) => k ? [mid + y, v] : [v, mid + y], lo = [], hi = []; run.forEach(([p, q, w]) => { lo.push(pt(p, -w / 2), pt(q, -w / 2)); hi.unshift(pt(q, w / 2), pt(p, w / 2)); }); A.outer = lo.concat(hi); if(k) A.outer.reverse(); A.steps = run;
+    /* polygon-clipping trips over points that almost coincide («Unable to complete output ring»): whole 1/1000 mm, and a disc a hair smaller if it still does */
+    const joinDisc = (rs, q, R) => { const cl = r => { const o = r.map(v => v.map(x => Math.round(x * 1e3) / 1e3)); return [...o, o[0]]; }; for(let k = 0; ; k++){ try{ return PC.union([cl(rs[0]), ...rs.slice(1).map(cl)], [cl(circle(q[0], q[1], R - k * .017, 36 + k))]); }catch(x){ if(k > 7) throw x; } } };
+    const rectAt = (c, u, w) => { const y = [-u[1], u[0]], o = (a, d) => [c[0] + u[0] * a + y[0] * d, c[1] + u[1] * a + y[1] * d]; return [o(-w / 2 + fw, -t / 2 + fp), o(w / 2 - fw, -t / 2 + fp), o(w / 2 - fw, t / 2 - fp), o(-w / 2 + fw, t / 2 - fp)]; };
+    const extra = [], fw = opt.fw || 0, fp = opt.fp || 0;
+    L.forEach((i, j) => { const w = W(j); if(i.disc) return; if(!i.turn){ i.B.holes[i.h] = rectAt(i.q, i.u, w); return; }
+      const rh = Math.hypot(w, t) / 2 + HUBW, rr = rh + FIT_TURN, B = i.B; i.rr = rr;
+      /* wood round the bigger hole: 2.5 mm, less only where a slot is near; a window beside it gives way */
+      const cl = p => [...p, p[0]], old = B.holes[i.h], rest = B.holes.filter(h => h !== old), slots = rest.filter(h => h.length < 9 || Math.max(...h.map(p => p[0])) - Math.min(...h.map(p => p[0])) < 14.5), d = Math.min(...slots.map(h => Math.min(...h.map((a, y) => { const c = h[(y + 1) % h.length], dx = c[0] - a[0], dy = c[1] - a[1], f = Math.max(0, Math.min(1, ((i.q[0] - a[0]) * dx + (i.q[1] - a[1]) * dy) / (dx * dx + dy * dy || 1))); return Math.hypot(a[0] + dx * f - i.q[0], a[1] + dy * f - i.q[1]); }))), 1e9);
+      const R = Math.min(rr + (opt.wood || 2.5), d - .05), wins = rest.filter(h => !slots.includes(h));
+      if(R > rr){ const u = joinDisc([B.outer, ...wins], i.q, R).sort((x, y) => Math.abs(area(y[0])) - Math.abs(area(x[0])))[0]; B.outer = clean(u[0].slice(0, -1)); B.holes = [...u.slice(1).map(h => h.slice(0, -1)).filter(h => Math.abs(area(h)) > 12), ...slots]; } else B.holes = rest;
+      B.holes.push(circle(i.q[0], i.q[1], rr, 32));
+    });
+    const like = (nm2, i, r, s0) => { /* a disc on the strip: lies like the first plate of the shaft */
+      const R = i.B, M = matOf(R), c = M[0][2] * dir[0] + M[1][2] * dir[1] + M[2][2] * dir[2], w = W(L.indexOf(i.me || i)), p = at(c > 0 ? s0 : s0 + t); return Object.assign({name:nm2, outer:circle(0, 0, r, 32), holes:[rectAt([0, 0], i.u, w)], t, pos:p, rot:R.rot, mat:"wood2", move:A.move, sharp:true}, R.rotOrder ? {rotOrder:R.rotOrder} : {}, A.seq !== undefined ? {seq:A.seq} : {}, A.stage ? {stage:A.stage} : {}, A.unit ? {unit:A.unit} : {}, A.axle ? {axle:A.axle} : {}); };
+    L.forEach(i => { if(!i.turn) return; const no = "-" + i.B.name; extra.push(like("HU" + nm + no, i, i.rr - FIT_TURN, i.s0)); const d = L.find(q => q.near === i); if(d) extra.push(like("HS" + nm + no, Object.assign({}, i, {me:d}), i.rr + HUBW, d.s0)); });
+    /* part.along = the order on the shaft, from the home place outwards (kd-plan.js: parts of one rank follow it) */
+    L.forEach((i, j) => { const p = i.disc ? extra.find(p => p.name === "HS" + nm + "-" + i.near.B.name) : i.turn ? extra.find(p => p.name === "HU" + nm + "-" + i.B.name) : i.B; p.along = j >= g ? j - g + 1 : n - j; }); A.along = 0;
+    P.splice(P.indexOf(A) + 1, 0, ...extra); });
+}
+/* a stop disc (on a small car also the hub, .3 mm outside its plate) that reaches up into the floor plate over it: an open notch from the floor's edge (rot = LID_H plates, stops of seat()) */
+function stopRoom(parts, floor){
+  const F = parts.find(p => p.name === floor), PC = PCL(); if(!F) return;
+  [/^HS/, /^HU/].forEach((re, hub) => parts.filter(p => re.test(p.name)).forEach(p => { const R = Math.max(...p.outer.map(q => Math.hypot(...q))) + (hub ? .2 : .5), dy = F.pos[1] - p.pos[1], zm = p.pos[2] + (p.t || 3) / 2; if(dy >= R || dy < 0) return;
+    const w = Math.sqrt(R * R - dy * dy) + .4, z = Math.abs(zm) - (hub ? 0 : (p.t || 3) / 2 + .4), x = p.pos[0], gap = zm > 0 ? rect(x - w, -z - 60, 2 * w, 60) : rect(x - w, z, 2 * w, 60);
+    if(!hub || !PC){ F.outer = cut(F.outer, gap); return; }
+    const cl = q => [...q, q[0]], u = PC.difference([cl(F.outer), ...F.holes.map(cl)], [cl(gap)]).sort((a, b) => Math.abs(area(b[0])) - Math.abs(area(a[0])))[0]; F.outer = clean(u[0].slice(0, -1)); F.holes = u.slice(1).map(q => q.slice(0, -1)); }));   /* the notch runs into the slot of the bracket */
+}
 /* ROUNDED CORNERS: fillet the convex corners of an outer contour with radius r. A corner is left square when an edge next to it
    is shorter than max(3r, 8 mm) (tabs, finger joints, shaft ends, polygonised arcs), when it hardly turns (< 12°), or when the
    fillet would bring the outline closer than WOOD to a hole (or another vertex) that was not that close before. Holes never change.
@@ -426,7 +489,7 @@ function finish(m){
   });
   return m;
 }
-const mech = {KERF, FIT_PRESS, FIT_PRESS_W, FIT_TURN, FIT_TURN_GEAR, TOOTHPICK_D, TOOTHPICK_HOLE, AXW, AXW2, HUB_BIG, PLAY, TONGUE, WOOD, erode, keepIn, shaftR, tongueR, knuckleR, hingeOff, shaftHole, shaft, axle, round, roundR, finish, union, cut, meet, inset, ysAt, spanY, sideLimits, hingeDoor, area};
+const mech = {KERF, FIT_PRESS, FIT_PRESS_W, FIT_TURN, FIT_TURN_GEAR, TOOTHPICK_D, TOOTHPICK_HOLE, AXW, AXW2, HUB_BIG, PLAY, TONGUE, WOOD, erode, keepIn, shaftR, tongueR, knuckleR, hingeOff, shaftHole, shaft, axle, seat, stopRoom, round, roundR, finish, union, cut, meet, inset, ysAt, spanY, sideLimits, hingeDoor, area};
 
 /* ======================= FIRE TRUCK: a plywood box on tabs and slots, like the box and key holder builders =======================
    Model mm: X along the truck (0 = rear, front at Lf), Y up, Z across (+Z = right side).
@@ -595,6 +658,7 @@ function fire(o){
   parts.push({name:"LB2", outer:RR(S(182.5), -S(14), S(7), S(28), S(3)), holes:[-1, 1].map(k => pick(S(186), k * S(4.5))), t, pos:[0, yR - dE, 0], rot:H, mat:"wood2",
     marks:[-1, 0, 1].map(k => ({k:"circle", x:S(186), y:k * S(9), r:S(2.4), fill:k !== 0}))});
 
+  M.seat({parts}, ["AX1", "AX2"], {stop:true, gap:1.7}); M.stopRoom(parts, "F"); M.seat({parts}, ["LP"], {home:{LP:0}});
   return {parts, extras:[], moves, light:null, size:{w:Lf + t, h:yL0 + lad.h, d:2 * (hw + 1 + 2 * t)}, cam:{}};
 }
 

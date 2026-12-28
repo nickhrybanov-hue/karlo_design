@@ -25,6 +25,8 @@ const big = r => { const s = r.slice().sort((a, b) => Math.abs(M.area(b[0])) - M
 const op = (f, a, b) => { for(const k of [1e4, 997, 313, 101]) try{ return PC()[f](...[].concat(a).map(q => Array.isArray(q[0][0]) ? [q.map(r => [...rnd(r, k), rnd(r, k)[0]])] : ringOf(rnd(q, k))), ...(b || []).map(q => ringOf(rnd(q, k)))); }catch(x){ if(k === 101) throw x; } };
 const uni = (...p) => big(op("union", p)), sub = (a, ...p) => big(op("difference", [a], p));
 const disc = (p, r) => circle(p[0], p[1], r, Math.max(28, Math.ceil(r * 2.4)));
+/* a strip along z at x with steps: runs [z0, z1, width] */
+const stepped = (x, R) => R.flatMap(([a, b, w]) => [[x + w / 2, -a], [x + w / 2, -b]]).concat(R.slice().reverse().flatMap(([a, b, w]) => [[x - w / 2, -b], [x - w / 2, -a]]));
 const hull = P => { const s = P.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]), cr = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]), half = q => { const h = []; q.forEach(p => { while(h.length > 1 && cr(h[h.length - 2], h[h.length - 1], p) <= 0) h.pop(); h.push(p); }); h.pop(); return h; }; return half(s).concat(half(s.slice().reverse())); };
 const blob = (...cs) => hull(cs.flatMap(([x, y, r]) => r ? circle(x, y, r, 40) : [[x, y]]));      /* a rounded shape round some circles */
 const chain = cs => range(cs.length - 1, i => blob(cs[i], cs[i + 1]));                                /* a bent limb of changing width */
@@ -86,9 +88,12 @@ function kit(o, t){
     st.flat().forEach(q => cs.forEach(c => { const r = box(c, w, 0), b0 = bb(r); q.p.holes.push(rect(b0[0] + FP, b0[1] + FP, b0[2] - b0[0] - 2 * FP, b0[3] - b0[1] - 2 * FP)); })); S.push(body); return true; };
   K.tryEach = (list, q) => list.some(a => K.space(...a, q || {}));
   /* a shaft of two strips with its hubs in A and B and the stops outside */
-  K.cut = p => rect(p[0] - 3 + FW, p[1] - t + FP, 6 - 2 * FW, 2 * t - 2 * FP);
-  K.shaft = (n, key, p, seq, stage) => { const z0 = -.5 - t, z1 = zB + t + .5 + t; for(let j = 0; j < 2; j++) put({name:n + "s" + (j + 1), outer:rect(p[0] - 3, -z1, 6, z1 - z0), pos:[0, p[1] - t + j * t, 0], rot:HP, move:key, mat:"wood2", sharp:true, seq, stage});
-    const D = (m, r, z, sq, sg) => put({name:n + m, outer:disc(p, r), holes:[K.cut(p)], pos:[0, 0, z], move:key, mat:"wood2", sharp:true, seq:sq, stage:sg, marks:r > 9 ? [{k:"circle", x:p[0], y:p[1], r:r - 1.8, lw:.5}] : []}); D("ha", HUB, 0, seq, stage); D("hb", HUB, zB, 43, "hubs"); D("oa", STOP, z0, 44, "stops"); D("ob", STOP, zB + t + .5, 44, "stops"); };
+  /* the strips have steps of .6 mm a side (owner, Dec 28: nothing on a shaft is placed by eye): 6 mm under the stops, 7.2 under what turns between the sides, 8.4 at the widest place.
+     Wheel: hub, disc, star, disc, hub touch each other (each hub 1 mm further in, 2 mm of it stay in its side), all pushed on from above down to the widest place, which lies between the lower hub and its stop.
+     Both are built on the table as units, then go into the first side. Trigger: widest between the lower hub and the trigger; its upper hub goes down to a step at the inner face of the side. */
+  K.cut = (p, w) => rect(p[0] - (w || 6) / 2 + FW, p[1] - t + FP, (w || 6) - 2 * FW, 2 * t - 2 * FP);
+  K.shaft = (n, key, p, seq, stage) => { const z0 = -.5 - t, z1 = zB + t + .5 + t, stack = key === "wheel", e = stack ? 1 : 0, run = stack ? [[z0, -.5, 6], [-.5, e, 8.4], [e, z1 - t, 7.2], [z1 - t, z1, 6]] : [[z0, -.5, 6], [-.5, t, 7.2], [t, 2 * t + 1, 8.4], [2 * t + 1, zB, 7.2], [zB, z1, 6]]; for(let j = 0; j < 2; j++) put({name:n + "s" + (j + 1), outer:stepped(p[0], run), pos:[0, p[1] - t + j * t, 0], rot:HP, move:key, mat:"wood2", sharp:true, seq, stage, unit:n + "u"});
+    const D = (m, r, z, sq, sg, w, unit) => put({name:n + m, unit, outer:disc(p, r), holes:[K.cut(p, w)], pos:[0, 0, z], move:key, mat:"wood2", sharp:true, seq:sq, stage:sg, marks:r > 9 ? [{k:"circle", x:p[0], y:p[1], r:r - 1.8, lw:.5}] : []}); D("ha", HUB, e, seq + .01, stage, 7.2, n + "u"); D("hb", HUB, zB - e, 43, "hubs", stack ? 7.2 : 6); D("oa", STOP, z0, 44, "stops"); D("ob", STOP, zB + t + .5, 44, "stops"); };
   return K; }
 
 /* ---------- drawings ---------- */
@@ -142,8 +147,8 @@ const cut = (q, ok) => { const out = []; let run = []; q.pts.slice(0, -1).forEac
 /* the wheel, the trigger and how they move in the 3D view: the same in every toy, simple or rich */
 function mechParts(K, m, star, trig, pull){
   /* wheel, trigger */
-  const t = K.t, zs = 2 * t + 1, nk = [0, 0]; K.shaft("W", "wheel", nk, 10, "wheel"); K.put({name:"Ws", outer:star.map(v => v.slice()), holes:[K.cut(nk)], pos:[0, 0, zs], move:"wheel", mat:"wood", sharp:true, seq:10, stage:"wheel", marks:range(m.N, i => ({k:"circle", ...(q => ({x:q[0], y:q[1]}))(pol(10.6, m.a0 + i * 2 * PI / m.N)), r:1.1, lw:.4, fill:true}))}); [zs - t, zs + t].forEach((z, i) => K.put({name:"Wd" + (i + 1), outer:disc(nk, RD), holes:[K.cut(nk)], pos:[0, 0, z], move:"wheel", mat:"wood2", sharp:true, seq:10, stage:"wheel", marks:[ringM(0, 0, RD - 2)]}));
-  K.shaft("T", "trigger", PV, 20, "trigger"); K.put({name:"Tr", outer:trig.map(v => v.slice()), holes:[K.cut(PV)], pos:[0, 0, zs], move:"trigger", mat:"wood2", sharp:true, seq:20, stage:"trigger", marks:[ringM(...PV, 8.4)]});
+  const t = K.t, zs = 2 * t + 1, nk = [0, 0]; K.shaft("W", "wheel", nk, 10, "wheel"); K.put({name:"Ws", outer:star.map(v => v.slice()), holes:[K.cut(nk, 7.2)], pos:[0, 0, zs], move:"wheel", mat:"wood", sharp:true, seq:10.03, stage:"wheel", unit:"Wu", marks:range(m.N, i => ({k:"circle", ...(q => ({x:q[0], y:q[1]}))(pol(10.6, m.a0 + i * 2 * PI / m.N)), r:1.1, lw:.4, fill:true}))}); [zs - t, zs + t].forEach((z, i) => K.put({name:"Wd" + (i + 1), outer:disc(nk, RD), holes:[K.cut(nk, 7.2)], pos:[0, 0, z], move:"wheel", mat:"wood2", sharp:true, seq:10.02 + i * .02, stage:"wheel", unit:"Wu", marks:[ringM(0, 0, RD - 2)]}));
+  K.shaft("T", "trigger", PV, 20, "trigger"); K.put({name:"Tr", outer:trig.map(v => v.slice()), holes:[K.cut(PV, 7.2)], pos:[0, 0, zs], move:"trigger", mat:"wood2", sharp:true, seq:20.02, stage:"trigger", unit:"Tu", marks:[ringM(...PV, 8.4)]});
   /* the 3D view: all shots one after another (the tables run backwards: studio3d turns with −spin) */
   { const n = m.N, one = pull.tr.length - 1, tr = [], wh = []; for(let s = 0; s < n; s++) for(let i = 0; i < one; i++){ tr.push(pull.tr[i]); wh.push(pull.wh[i] - s * 2 * PI / n); } tr.push(0); wh.push(-2 * PI); tr.reverse(); wh.reverse(); wh[wh.length - 1] = 0; const spin = .8 / n; K.moves.wheel = {origin:[0, 0, 0], axis:"z", spin, tab:{a:wh}}; K.moves.trigger = {origin:[...PV, 0], axis:"z", spin, tab:{a:tr}}; }
 }
@@ -220,7 +225,7 @@ const SAY = {side:N4("🔫 The first side: lay it on the table.", "🔫 Ensimmä
   stock:N4("🪵 The stock.", "🪵 Tukki.", "🪵 Приклад.", "🪵 Приклад."), mag:N4("📦 The magazine.", "📦 Lipas.", "📦 Магазин.", "📦 Магазин."), barrel:N4("📏 The long barrel.", "📏 Pitkä piippu.", "📏 Длинный ствол.", "📏 Довгий ствол."), scope:N4("🔭 The scope.", "🔭 Kiikari.", "🔭 Прицел.", "🔭 Приціл."), bipod:N4("🦿 The legs.", "🦿 Jalat.", "🦿 Сошки.", "🦿 Сошки."), pads:N4("✋ Grip pads.", "✋ Kahvan levyt.", "✋ Накладки на рукоятку.", "✋ Накладки на руків’я."), cover:N4("🎨 The covers.", "🎨 Koristelevyt.", "🎨 Накладки на ствол.", "🎨 Накладки на ствол."), drum:N4("🎯 The drum.", "🎯 Rulla.", "🎯 Барабан.", "🎯 Барабан.")};
 root.STK = Object.assign(root.STK || {}, {blaster});
 const KDB = root.KDBlaster = {TYPES, LONG, MECH, PV, cycle, star:"Ws", trigger:"Tr", RICH:{}, RICHF:{},
-  lib:{RT, HUB, STOP, TOP, HP, VB, FP, FW, FT, M, range, add, pol, dist, rot, bb, uni, sub, disc, hull, blob, chain, soft, thin, isIn, rim, polyD, kit, cycOf, mechParts, free, cut, star5, heart, line, ringM, fieldL, clip, inkOf, edgeLine, windowsOf, horn, N4:(...a) => N4(...a), get SAY(){ return SAY; }}};
+  lib:{stepped, RT, HUB, STOP, TOP, HP, VB, FP, FW, FT, M, range, add, pol, dist, rot, bb, uni, sub, disc, hull, blob, chain, soft, thin, isIn, rim, polyD, kit, cycOf, mechParts, free, cut, star5, heart, line, ringM, fieldL, clip, inkOf, edgeLine, windowsOf, horn, N4:(...a) => N4(...a), get SAY(){ return SAY; }}};
 STM.KINDS.blaster = {type:TYPES, L:[150, 185, 165, 5], n:["8", "7", "6", "5"], bow:["recurve", "classic", "wings", "wheels"], stock:["on", "none"], mag:["on", "box", "curved", "drum", "none"], sight:["iron", "scope"], bipod:["none", "on"], detail:["rich", "simple"], ink:["grid", "lines", "waves", "stars", "hearts", "none"], lace:["round", "slots", "stars", "hearts", "none"]};
 const COMMON = ["type", "L", "n", "ink", "lace", "text"], LG = COMMON.concat(["stock", "sight", "bipod"]), LM = LG.concat(["mag"]);
 KDB.FIELDS = {western:LG.filter(f => f !== "ink"), smg:LM, assault:LM, sniper:LG, mgun:LM};

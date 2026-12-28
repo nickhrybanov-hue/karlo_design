@@ -268,6 +268,7 @@ function kitCar(o, sp){
     const hits = an => D.some(q => STM.fit.sweep(q, others, mv.origin, ax, [an, an * .5], {step:1.2}));
     let an = mv.open; for(let i = 0; i < 30 && Math.abs(an) > .2 && hits(an); i++) an *= .93;
     if(an !== mv.open) mv.open = an * .96; }
+  M.seat({parts}, axles.map((a, i) => "AX" + (i + 1)), {stop:true, gap:1.7}); M.stopRoom(parts, "F");
   return {parts, extras, moves, light:null, size:{w:Lf + t, h:top, d:2 * (hw + 1 + 2 * t)}, cam:{}};
 }
 
@@ -523,8 +524,8 @@ function twoWheel(o, sp){
   /* ---- the frame outline ---- */
   const Bs = (sp.pedals || []).map(bb => SP([bb])[0]);
   let P = sp.stand ? SP([sp.stand])[0] : null;
-  /* the stand pivot keeps clear of the crank: it slides back along the chain stay */
-  if(P) Bs.forEach(B => { const need = rr0(AW) + rr0(LW) + WALL + .5, d = Math.hypot(P[0] - B[0], P[1] - B[1]);
+  /* the stand pivot keeps clear of the crank (both turn on round hubs, see seat()): it slides back along the chain stay */
+  if(P) Bs.forEach(B => { const need = half(AW + 1.2) + half(LW) + 4.5 + Math.min(WALL, 2) + .1, d = Math.hypot(P[0] - B[0], P[1] - B[1]);
     if(d < need){ const q = Math.hypot(R[0] - B[0], R[1] - B[1]) || 1; P = [B[0] + (R[0] - B[0]) / q * need, B[1] + (R[1] - B[1]) / q * need]; } });
   const h5 = S(5.2), sh5 = Math.min(S(1.5), 1.5);      /* a spacer's tab and its shoulders above and below */
   /* a spacer never sits on the crank: it moves up along the seat tube */
@@ -716,7 +717,9 @@ function twoWheel(o, sp){
   const vS = low ? cBot : Math.max(sBot, fTop - S(sp.fl));
   parts.push({name:"STC", outer:strip(at(vS), at(cTop + t), CW), holes:[], t, pos:[0, 0, -t / 2], mat:"wood2", move:steer});
   /* the fork legs: from the front axle up through the crowns, flush with the top crown */
-  const forkLeg = grow(strip(F, at(cTop + t), 2 * fwv), [[...F, fwv], [...F, rbossR(AW)]]);
+  /* .6 mm wider on each side below the lower crown: the crown goes down to this step */
+  const legS = strip(F, at(cTop + t), 2 * fwv), legW = strip(F, at(cBot), 2 * fwv + 1.2), legN = strip(at(cBot), at(cTop + t), 2 * fwv);
+  const forkLeg = grow(low ? [legW[0], legW[1], legN[0], legN[1], legN[2], legN[3], legW[2], legW[3]] : legS, [[...F, fwv], [...F, rbossR(AW)]]);
   [1, -1].forEach(sg => parts.push({name:"FK" + (sg > 0 ? "r" : "l"), outer:forkLeg.outer, holes:[...forkLeg.holes, rdH(...F, AW)], t, pos:[0, 0, sg > 0 ? zf : -zf2], mat:sp.forkMat || "wood2", move:steer,
     marks:sp.suspension ? [{k:"line", pts:[[F[0] + ax[0] * S(10), F[1] + ax[1] * S(10)], [F[0] + ax[0] * S(30), F[1] + ax[1] * S(30)]], lw:1.4}] : []}));
   wheel("WF", F, rf, 0, steer);
@@ -847,7 +850,7 @@ function twoWheel(o, sp){
     const KW = {name:"KW", outer:circle(0, 0, bossR(LW), 22), holes:[sqH(0, 0, LW)], t, pos:[P[0], P[1], -z1], mat:"wood2", move:"stand"};
     const wash = Math.hypot(P[0] - R[0], P[1] - R[1]) - r > bossR(LW) + 1 && !STM.fit.hit(KW, parts.filter(q => !q.move), {m:.05});
     parts.push(shaftZ("KP", ...P, zz, wash ? -z1 + t : -z1, LW, "stand"));
-    if(wash) parts.push(KW);
+    if(wash){ KW.axle = parts[parts.length - 1].axle = "kick"; parts.push(KW); }   /* strip and collar are put together on the table: once the strip is in the frame the collar cannot pass */
     (ctx.engines || []).forEach(e => { if(P[0] > e.x - rr0(LW) && P[0] < e.x + e.w + rr0(LW) && P[1] > e.y - rr0(LW) && P[1] < e.y + e.h + rr0(LW)) e.hole(rdH(...P, LW)); });
     moves.stand = {origin:[P[0], P[1], 0], axis:"z", open:-1.25}; }
   /* the chain (owner, Dec 27: «педали не могут крутиться, так как на них сплошная деталь с цельного куска»): it does not hang on the teeth any more.
@@ -860,7 +863,7 @@ function twoWheel(o, sp){
     /* the two toothpicks: on the chain stay, as far from each other as the wood allows, clear of the hole of the kickstand (a very small bicycle: beside the stay) */
     const u = [(B[0] - R[0]) / d, (B[1] - R[1]) / d], far = (q, c) => Math.hypot(q[0] - c[0], q[1] - c[1]), spot = [], solid = FRp.holes.slice(wins.length);
     for(let v = 0; v <= 5; v += .5) for(const sg of v ? [1, -1] : [1]) for(let k = r2; k <= d - r1; k += .5){ const q = [on(k)[0] - u[1] * v * sg, on(k)[1] + u[0] * v * sg];
-      if(far(q, B) < r1 + DW + 1.7 || far(q, R) < r2 + DW + 1.7 || P && far(q, P) < rr0(LW) + DW + 1.7 || solid.some(h => edgeD(h, q) < DW + 1.7) || [[true, FRp.outer], ...wins.map(h => [false, h])].some(([wood, h]) => inside(q, h) !== wood && edgeD(h, q) > 1.5)) continue; spot.push([q, v]); }
+      if(far(q, B) < r1 + DW + 1.7 || far(q, R) < r2 + DW + 1.7 || P && far(q, P) < half(LW) + 2.25 + DW + 1.7 || solid.some(h => edgeD(h, q) < DW + 1.7) || [[true, FRp.outer], ...wins.map(h => [false, h])].some(([wood, h]) => inside(q, h) !== wood && edgeD(h, q) > 1.5)) continue; spot.push([q, v]); }
     let pins = [], top = -1e9; spot.forEach(([a, va], i) => { for(let j = i + 1; j < spot.length; j++){ const [b, vb] = spot[j], m = Math.min(far(a, b), 16) - .8 * (va + vb) - (far(a, b) < 4.5 ? 20 : 0); if(m > top){ top = m; pins = [a, b]; } } });
     if(window.WHEELLOG && (pins.length < 2 || Math.hypot(pins[0][0] - pins[1][0], pins[0][1] - pins[1][1]) < 4.4)) window.WHEELLOG.push("no place for the toothpicks of the chain");
     const gaps = PC.difference(cl(loop(0)), cl(circle(...B, r1 + WALL, 40)), cl(circle(...R, r2 + WALL, 40)), cl(strip(R, B, 2 * BW)), ...pins.map(q => cl(circle(...q, BW, 24)))).map(pg => pg[0].slice(0, -1)).filter(q => area(q) > 12);
@@ -893,6 +896,12 @@ function twoWheel(o, sp){
       if(cuts.length){ const ring = p => [...p, p[0]]; let g = PC.difference([ring(BGp.outer), ...BGp.holes.map(ring)], ...cuts);
         const pcs = g.map(pg => pg.map(ring => ring.slice(0, -1))), sp0 = spacers;
         const holds = pg => sp0.every(([x, y]) => inside([x, y - h5 / 2 - sh5 - 1], pg[0]) && inside([x, y + h5 / 2 + sh5 + 1], pg[0]));
+        /* a round hole at the very edge of the bag (the pin of the kickstand) is opened: no thread of wood round it */
+        pcs.forEach((pg, i) => { const thin = pg.slice(1).filter(h => h.length > 12 && Math.min(...h.map(v => edgeD(pg[0], v))) < 1.7); if(!thin.length) return;
+          const slits = thin.map(h => { const c = [0, 1].map(k => h.reduce((q, v) => q + v[k], 0) / h.length), rh = Math.max(...h.map(v => Math.hypot(v[0] - c[0], v[1] - c[1]))); let e = null, d = 1e9;
+            pg[0].forEach((u, j) => { const w = pg[0][(j + 1) % pg[0].length], dx = w[0] - u[0], dy = w[1] - u[1], f = Math.max(0, Math.min(1, ((c[0] - u[0]) * dx + (c[1] - u[1]) * dy) / (dx * dx + dy * dy || 1))), q = [u[0] + dx * f, u[1] + dy * f], l = Math.hypot(q[0] - c[0], q[1] - c[1]); if(l < d){ d = l; e = q; } });
+            return cl(capsule(c, [c[0] + (e[0] - c[0]) / d * (d + rh), c[1] + (e[1] - c[1]) / d * (d + rh)], rh)); });
+          const o = PC.difference(pg.map(ring), ...slits).map(q => q.map(z => z.slice(0, -1))).sort((a, b) => area(b[0]) - area(a[0]))[0]; if(o) pcs[i] = o; });
         const best = pcs.filter(holds).sort((a, b) => area(b[0]) - area(a[0]))[0];
         if(best){ BGp.outer = best[0]; BGp.holes = best.slice(1).filter(q => area(q) > 1); } else parts.splice(parts.indexOf(BGp), 1); } }
     /* the rear fender has an arm: it is one plate with the frame bag, or (no bag) it sits with a rectangular hole on a spacer, hidden between the frames */
@@ -928,6 +937,10 @@ function twoWheel(o, sp){
     /* the front wheel with its axle is turned by the same angle: with the fork on it, it goes in whole, along the steering axis */
     parts.forEach(p => { if(p.move !== steer || !/^(AXF|WF\d|FH[rl]|PG1.*|T[CP][rl])$/.test(p.name)) return; const a = p.pos[0] - F[0], b = p.pos[1] - F[1], r0 = p.rot || [0, 0, 0];
       p.pos = [F[0] + a * cr - b * sr, F[1] + a * sr + b * cr, p.pos[2]]; p.rot = [r0[0], r0[1], r0[2] + rake]; p.rotOrder = "ZYX"; }); }
+  if(o.type === "trike") for(let i = parts.length - 1; i >= 0; i--) if(/^WR/.test(parts[i].name)) parts.splice(i, 1);   /* no wheel between its frames (kitBike): the axle is stepped without it */
+  M.seat({parts}, parts.filter(p => /^AX[RFSC]\d?$/.test(p.name)).map(p => p.name), {home:{AXS:0}});
+  /* the pin of the kickstand: its widest place inside the frame (outside the pedal arm passes); the hub goes up to the stand */
+  M.seat({parts}, ["KP"], {home:{KP:0}, near:.55, end:1.2});
   return {parts, extras, moves, light:null, size:{w:Math.max(F[0] + rf, x1) - Math.min(R[0] - r, x0), h:Math.max(y1, TC[1] + S(10)), d:2 * Math.max(bw, zf2 + 2, frontHalf, rearHalf)}, cam:{}};
 }
 

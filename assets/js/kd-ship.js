@@ -185,8 +185,8 @@ function ship(o){
     if(over > 0){ const k = (293 - (base - m.foot) - 40) / (m.top - base - 40); m.top = m.foot + 293;
       const f = y => y <= base ? y : base + (y - base) * k; m.items.forEach(q => q.y = f(q.y)); m.sails.forEach(q => { q.y0 = f(q.y0 - t) + t; q.y1 = f(q.y1); }); }
     /* the mast gets thinner by .4 mm at every plate threaded on it from the top, so each slides easily to its own place */
-    const N = m.items.length; m.g = y => { const k = m.items.filter(q => q.y <= y + .01).length; return g0 + .2 * (N - k); }; m.gf = g0 + .2 * N;
-    m.items.forEach((q, k) => q.g = g0 + .2 * (N - k - 1));
+    const N = m.items.length; m.g = y => { const k = m.items.filter(q => q.y <= y + .01).length; return g0 + .6 * (N - k); }; m.gf = g0 + .6 * N;
+    m.items.forEach((q, k) => q.g = g0 + .6 * (N - k - 1));
     dkAt(m.x).forEach(d => { hole(d, m.x - m.gf, m.x + m.gf, -m.gf, m.gf, true); d.cross = (d.cross || []).concat([[m.x, m.gf]]); });
   });
   const crossHole = (x, b, g) => M.union(rect(x - tz + FP, b - g + FP, t - 2 * FP, 2 * g - 2 * FP), rect(x - g + FP, b - tz + FP, 2 * g - 2 * FP, t - 2 * FP));
@@ -430,6 +430,10 @@ function ship(o){
       add({name:"AH" + nm, outer:circle(xw, yAx, hubR, 32), holes:[sh], pos:[0, 0, sg > 0 ? zo - t : -zo], move:mv, sharp:true, mat:"wood2"});
       [0, 1].forEach(k => add({name:"PW" + (k + 1) + nm, outer:pad, holes:[sh], pos:[0, 0, sg > 0 ? zo + .4 + k * t : -zo - .4 - (k + 1) * t], move:mv, sharp:true, marks:[{k:"circle", x:xw, y:yAx, r:R * .66}, ...range(n, j => ({k:"line", pts:[[xw + 9 * Math.cos(j * PI * 2 / n), yAx + 9 * Math.sin(j * PI * 2 / n)], [xw + R * .94 * Math.cos(j * PI * 2 / n), yAx + R * .94 * Math.sin(j * PI * 2 / n)]], lw:.6}))]}));
       add({name:"PC" + nm, outer:circle(xw, yAx, 8, 32), holes:[sh], pos:[0, 0, sg > 0 ? zo + .4 + 2 * t : -zo - .4 - 3 * t], move:mv, sharp:true, mat:"wood2", marks:[{k:"circle", x:xw, y:yAx, r:6.4}]}); });
+    M.seat({parts}, ["AX"], {skip:/^K/, fw:FW, fp:FP});
+    /* the keel does not carry the axle: its hole lets the widest place of the axle turn */
+    { const ax = parts.find(p => p.name === "AX"), wide = Math.max(...ax.outer.map(v => v[0])) - xw, kb = parts.find(p => p.name === "K"), at = h => h.reduce((s, v) => [s[0] + v[0] / h.length, s[1] + v[1] / h.length], [0, 0]), rk = Math.hypot(wide, t / 2) + .8;
+      if(kb) kb.holes = kb.holes.map(h => { const c = at(h); return Math.hypot(c[0] - xw, c[1] - yAx) < .5 && h.length > 13 && Math.max(...h.map(v => v[0])) - xw < rk ? circle(xw, yAx, rk, 32) : h; }); }
     moves[mv] = {origin:[xw, yAx, 0], axis:"z", spin:true}; }
 
   /* ---------- the sea: a stand of waves ---------- */

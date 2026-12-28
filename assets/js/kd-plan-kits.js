@@ -42,9 +42,9 @@ S.house = {rules:[
 
 S.dino = {rules:[
   [/^BD$/, "spine", 1], [/^SHf$/, "wings", 2, "wings"], [/^WI[RL]$/, "wings", 2.1, "wings"], [/^SHb$/, "wings", 2.2, "wings"], [/^RB\d+$/, "ribs", 3],
-  [/^SFtail$/, "tail", 4], [/^CHtailr$/, "tail", 4.1], [/^(SP|)tail$|^TAIL$/i, "tail", 4.2], [/^CHtaill$/, "tail", 4.3],
-  [/^SFjaw$/, "jaw", 5], [/^CHjawr$/, "jaw", 5.1], [/^(JAW|SPjaw)$/, "jaw", 5.2], [/^CHjawl$/, "jaw", 5.3],
-  [/^SL0$/, "legB", 6], [/^LG0[rl]$/, "legB", 6.1], [/^SL1$/, "legF", 7], [/^LG1[rl]$/, "legF", 7.1]
+  [/^SFtail$/, "tail", 4], [/^CHtailr$/, "tail", 4.1], [/^SPtail$|^TAIL$|^HUSPtail/, "tail", 4.2, "tail"], [/^CHtaill$/, "tail", 4.3],
+  [/^SFjaw$/, "jaw", 5], [/^CHjawr$/, "jaw", 5.1], [/^JAW$|^SPjaw$|^HUSPjaw/, "jaw", 5.2, "jaw"], [/^CHjawl$/, "jaw", 5.3],
+  [/^SL0$|^LG0r$/, "legB", 6, "legB"], [/^HUSL0/, "legB", 6.05], [/^LG0l$/, "legB", 6.1], [/^SL1$|^LG1r$/, "legF", 7, "legF"], [/^HUSL1/, "legF", 7.05], [/^LG1l$/, "legF", 7.1]
 ], say:{
   spine:T("🦴 Спина и голова.", "🦴 Спина і голова.", "🦴 The back and the head.", "🦴 Selkä ja pää."),
   wings:T("🪽 Крылья на плечах: они машут.", "🪽 Крила на плечах: вони махають.", "🪽 The wings in their shoulders: they flap.", "🪽 Siivet hartioissa: ne räpyttävät."),
@@ -58,13 +58,14 @@ S.dino = {rules:[
 S.plane = {rules:[
   [/^FU[ab]?$/, "body", 1], [/^BH\d$/, "ribs", 2], [/^LY1[rl]$/, "skin", 3], [/^LY2[rl]$/, "skin", 3.1], [/^EN[rl]$/, "jets", 6],
   [/^WG0[ab]$/, "wing", 4, "wing"], [/^WG0$/, "wing", 4], [/^WG1[ab]?$/, "topwing", 5, "topwing"], [/^SR\d[rl]$/, "topwing", 5.1, "topwing"], [/^MS[rl]$/, "rockets", 6],
-  [/^ST$/, "stub", 7], [/^FL[rl]$/, "floats", 7.5], [/^SK[rl]$/, "skids", 7.5], [/^GL[rl]?$/, "gear", 8], [/^AXwheels$/, "wheels", 8.1], [/^WHwheels[rl]$/, "wheels", 8.2], [/^AXwheelsN$/, "nosewheel", 8.3], [/^WHwheelsN[rl]$/, "nosewheel", 8.4],
+  [/^ST$/, "stub", 7], [/^FL[rl]$/, "floats", 7.5], [/^SK[rl]$/, "skids", 7.5], [/^GL[rl]?$/, "gear", 8], [/^AXwheels$|^WHwheelsr$/, "wheels", 8.1, "wheels"], [/^HUAXwheels-(FU|GLr)$/, "hubs", 8.1, "wheels"], [/^HUAXwheels-GLl$/, "hubs", 8.15], [/^WHwheelsl$/, "wheels", 8.2], [/^AXwheelsN$|^WHwheelsNr$/, "nosewheel", 8.3, "nosewheel"], [/^HUAXwheelsN-/, "hubs", 8.3, "nosewheel"], [/^WHwheelsNl$/, "nosewheel", 8.4],
   [/^EL$/, "tail", 9],
-  ...["0r", "0l", "1r", "1l"].flatMap((q, n) => ["EP", "WS", "SX", "PR", "SN"].map((a, k) => [new RegExp("^" + a + "prop" + q + "$"), "engine", 10 + n * .1 + k * .01, "engine" + q])),   /* one whole engine after another */
-  [/^NP$/, "prop", 11], [/^WSprop$/, "prop", 11.1], [/^SXprop$/, "prop", 11.2], [/^PRprop$/, "prop", 11.3], [/^SNprop$/, "prop", 11.4],
-  [/^TS$/, "tailrotor", 2.5], [/^T[RW]$/, "tailrotor", 2.6],
-  [/^RF$/, "rotor", 13], [/^WS$/, "rotor", 13.1], [/^RT$/, "rotor", 13.2], [/^HB$/, "rotor", 13.3], [/^MS$/, "rotor", 13.4]
+  ...["0r", "0l", "1r", "1l"].flatMap((q, n) => ["SX", "WS", "HUSX", "EP", "PR", "SN"].map((a, k) => [new RegExp("^" + a + "prop" + q + "(-|$)"), "engine", 10 + n * .1 + k * .01, "engine" + q])),   /* one whole engine after another */
+  [/^SXprop$/, "prop", 11, "prop"], [/^WSprop$/, "prop", 11.1, "prop"], [/^HUSXprop/, "hubs", 11.2, "prop"], [/^NP$/, "prop", 11.3, "prop"], [/^PRprop$/, "prop", 11.4, "prop"], [/^SNprop$/, "prop", 11.5, "prop"],
+  [/^T[SR]$/, "tailrotor", 2.5, "tailrotor"], [/^HUTS/, "hubs", 2.5, "tailrotor"], [/^TW$/, "tailrotor", 2.6],
+  [/^MS$/, "rotor", 13, "rotor"], [/^HUMS/, "hubs", 13.1, "rotor"], [/^WS$/, "rotor", 13.2, "rotor"], [/^RF$/, "rotor", 13.3, "rotor"], [/^RT$/, "rotor", 13.4, "rotor"], [/^HB$/, "rotor", 13.5, "rotor"]
 ], say:{
+  hubs:T("⚪ Круглая втулка: до ступеньки вала. Она крутится в круглом отверстии.", "⚪ Кругла втулка: до сходинки вала. Вона крутиться в круглому отворі.", "⚪ A round hub: up to the step of the shaft. It turns in the round hole.", "⚪ Pyöreä napa: akselin olakkeeseen asti. Se pyörii pyöreässä reiässä."),
   body:T("✈️ Корпус: на нём держится всё.", "✈️ Корпус: на ньому тримається все.", "✈️ The body: everything sits on it.", "✈️ Runko: kaikki kiinnittyy siihen."),
   ribs:T("🦴 Рёбра корпуса.", "🦴 Ребра корпусу.", "🦴 The ribs of the body.", "🦴 Rungon kaaret."),
   skin:T("🛡️ Бока корпуса.", "🛡️ Боки корпусу.", "🛡️ The sides of the body.", "🛡️ Rungon kyljet."),
@@ -87,10 +88,11 @@ S.plane = {rules:[
 
 S.tree = {rules:[
   [/^BT$/, "stand", 1], [/^BS[rl]$/, "stand", 1.1], [/^BF$/, "stand", 1.2], [/^BK$/, "stand", 1.3],
-  [/^TA$/, "tree", 2], [/^TB$/, "tree", 2.1], [/^WS$/, "ring", 3], [/^SR$/, "star", 4]
+  [/^TA$/, "tree", 2], [/^TB$/, "tree", 2.1], [/^HU$/, "hub", 2.9], [/^WS$/, "ring", 3], [/^SR$/, "star", 4]
 ], say:{
   stand:T("🎁 Подставка.", "🎁 Підставка.", "🎁 The stand.", "🎁 Jalusta."),
   tree:T("🎄 Ёлка: две половинки крест-накрест.", "🎄 Ялинка: дві половинки навхрест.", "🎄 The tree: two halves crossed.", "🎄 Kuusi: kaksi puolikasta ristiin."),
+  hub:T("⚙️ Круглая втулка на ствол снизу до упора: ёлка на ней крутится.", "⚙️ Кругла втулка на стовбур знизу до упору: ялинка на ній крутиться.", "⚙️ The round hub on the trunk from below, up to the stop: the tree turns on it.", "⚙️ Pyöreä holkki runkoon alhaalta vasteeseen asti: kuusi pyörii sen varassa."),
   ring:T("🔒 Кольцо снизу: ёлка не выпадет.", "🔒 Кільце знизу: ялинка не випаде.", "🔒 The ring at the bottom: the tree cannot fall out.", "🔒 Rengas alhaalla: kuusi ei putoa."),
   star:T("⭐ Верхушка.", "⭐ Верхівка.", "⭐ The top.", "⭐ Latva.")
 }};
