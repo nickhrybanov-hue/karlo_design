@@ -5,10 +5,10 @@
    the versions of the kit scripts, otherwise the table is ignored and the thread finds the range). */
 (() => {
 "use strict";
-const KIND = ["lamp", "car", "moto", "bike", "dino", "plane", "tree", "house", "tank", "ship", "room", "park", "blaster", "track", "stadium", "loco", "cryptex", "vinci", "beat"];
-const FILES = ["vendor/polygon-clipping.umd.min.js", "studio-models.js", "studio-kits.js", "studio-kits2.js", "studio-house.js", "design-geo.js", "design-gen.js", "kd-ship-fig.js", "kd-ship.js", "kd-art.js", "kd-room-fig.js", "kd-room.js", "kd-gears.js", "kd-park-art.js", "kd-park.js", "kd-blaster.js", "kd-blaster-rich.js", "kd-blaster-rich2.js", "kd-track.js", "kd-tank.js", "kd-stadium-art.js", "kd-stadium.js", "kd-loco.js", "kd-cryptex.js", "kd-vinci.js", "kd-vinci-text.js", "kd-beat-art.js", "kd-beat.js", "kd-beat-text.js"];
+const KIND = ["lamp", "car", "moto", "bike", "dino", "plane", "tree", "house", "tank", "ship", "room", "park", "blaster", "track", "stadium", "loco", "cryptex", "vinci", "beat", "flyer"];
+const FILES = ["vendor/polygon-clipping.umd.min.js", "studio-models.js", "studio-kits.js", "studio-kits2.js", "studio-house.js", "design-geo.js", "design-gen.js", "kd-ship-fig.js", "kd-ship.js", "kd-art.js", "kd-room-fig.js", "kd-room.js", "kd-gears.js", "kd-park-art.js", "kd-park.js", "kd-blaster.js", "kd-blaster-rich.js", "kd-blaster-rich2.js", "kd-track.js", "kd-tank.js", "kd-stadium-art.js", "kd-stadium.js", "kd-loco.js", "kd-cryptex.js", "kd-vinci.js", "kd-vinci-text.js", "kd-beat-art.js", "kd-beat.js", "kd-beat-text.js", "kd-flyer.js", "kd-flyer-text.js"];
 const src = f => { const s = [...document.scripts].find(x => (x.getAttribute("src") || "").split("?")[0].endsWith("/" + f)); return s ? s.src : ""; };
-const V = "?v=bt1", libs = FILES.map(src).filter(Boolean), sig = libs.map(u => u.split("/").pop()).join(" ");
+const V = "?v=fl1", libs = FILES.map(src).filter(Boolean), sig = libs.map(u => u.split("/").pop()).join(" ");
 const kept = new Map(), u = f => new URL("assets/js/" + f, location.href).href; let dead = !window.Worker || libs.length < 5;
 /* two threads: pieces to show in one, the long sums (size ranges, assembly check) in the other, so a sum never holds up a piece */
 function lane(){

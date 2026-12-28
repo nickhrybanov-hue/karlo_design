@@ -371,3 +371,11 @@ Owner, with photos of a wooden engine: «Мы делаем 10 моделей… 
 - Cryptex: a dot at the key letter on BOTH ring discs and on the tab of the key letter.
 - When a cut part has unequal walls, compare it with the file first: outer contours (red) are cut after the inner ones (black), so a sheet or head that moved between them shifts all slots of a part the same way. Seen twice on Dec 27 (about 1 mm), the files were exact.
 - Cryptex, lesson of the first real one (Dec 28, owner: «хлюпенький… гуляет на 5 миллиметров… сделать его более жёстким»): play adds up. A stack of plates is always pulled together by a WEDGE (slope 1 : 7, holds by itself), never by exact slots alone. A locked slider moves ≤ 1 mm (false gate ≤ 2.5); gates are wide enough for a ring turned a little wrong. The drawer has 2 mm free behind it, so it always closes.
+
+## Flying machine (owner, Dec 28 2026: «теперь давай добавим летающую машину 10 вариантов»; `kd-flyer.js`, texts `kd-flyer-text.js`, menu `kd-flyer-menu.js`)
+- Leonardo's ornithopter on a stand (kind `flyer`). It flaps, it does NOT fly: say so honestly. Ten types in `TYPES`: wings (`WINGS[id](U)` in u/w = away from the hull / towards the nose), windscreen, tail, propeller, prow, stand, shape of the windows. 57 parts, 2–3 sheets.
+- Drive: handle shaft → gears 20 : 14 → main shaft → round ECCENTRIC (off its middle by `G.E`) in the window of a SLIDE → round heads of the two wing levers in the notches of the slide. No pins. The slide is guided by the two walls of the hull. Play up and down 0.24 mm; the wings swing ±24°.
+- `wing()` keeps the bands over the two ribs, drops windows that come nearer than 2.6 mm to a slot or an edge, and keeps everything outside `G.U0` (else the wing hits the frames). Nothing of the cockpit may be wider than ±26 mm in front of the wings.
+- NO flat animal figures standing in front of a machine (owner: «вообще не смотрится. Либо его вообще убрать, либо сделать нормально»): the cockpit has a windscreen (`SCREENS`). In new kits a figure is added only when it is part of the shape, never as a sticker.
+- Engraved rings must not touch neighbouring windows: look at the sheets.
+- Test: `node tests/kits/flyer.cjs [1/3]`.
