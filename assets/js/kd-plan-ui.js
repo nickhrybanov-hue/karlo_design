@@ -46,6 +46,15 @@ function line(){
 /* ---------- the guide, one step on the screen at a time: the part flies to its place, big «Next» ---------- */
 let pl = null, sess = null, at = 0, play = 0, shown = null, lang = "", want = null, eye = null;
 const calm = () => matchMedia("(prefers-reduced-motion:reduce)").matches, LS = m => "kd_step_" + (m.kind || "") + "_" + m.parts.length + "_u2";
+function sheets(){ if(!box || !window.STUDIO || !STUDIO.model) return;
+  /* the laboratory: the same sheets as the plan and the files (its ply, sheet size, close layout), or «sheet 5» here is sheet 4 there */
+  const C = window.KDCut && KDCut.lab, cm = C && C.model(), sv = cm ? KDSheet.svg(cm, {preview:true, sheet:C.size(), kind:STUDIO.kind}) : STUDIO.sheetSvg ? STUDIO.sheetSvg() : [];
+  $(".kp-sheets", box).innerHTML = (Array.isArray(sv) ? sv : [sv]).map(s => `<figure class="kp-sheet">${s}</figure>`).join("");
+  if(window.KDPartFind){ if(!box.kdFind) $(".kp-sheets", box).before(box.kdFind = KDPartFind.bar({root:() => $(".kp-sheets", box)})); box.kdFind.kdDraw(); }
+}
+/* the ply, the sheet or the close layout was changed in the card of the files */
+let st = 0; const again = () => { clearTimeout(st); st = setTimeout(() => { if(box && box.open && shown) sheets(); }, 250); };
+document.addEventListener("kd:cut", again); document.addEventListener("change", e => { if(e.target.closest && e.target.closest(".kcut")) again(); });
 function draw(){
   const m = window.STUDIO && STUDIO.model; if(!mount() || !m || !window.KDPlan) return;
   const L = KDPlan.TX[KD.lang] || KDPlan.TX.en; line();
@@ -56,8 +65,7 @@ function draw(){
   if(sess && shown === m && lang === KD.lang && $(".kp-one", box)){ if(!play) show(); return; }   /* the same model told again: the child stays where they are */
   lang = KD.lang; const my = ++gen; stop(); pl = KDPlan.plan(m, KD.lang); if(shown !== m){ shown = m; at = 0; try{ at = Math.min(pl.steps.length - 1, +localStorage.getItem(LS(m)) || 0); }catch(e){} }
   $(".kp-sh", box).textContent = L.sheet; $(".kp-st", box).textContent = L.title; $(".kp-note", box).textContent = L.note;
-  const sv = STUDIO.sheetSvg ? STUDIO.sheetSvg() : [];
-  $(".kp-sheets", box).innerHTML = (Array.isArray(sv) ? sv : [sv]).map(s => `<figure class="kp-sheet">${s}</figure>`).join("");
+  sheets();
   $(".kp-steps", box).innerHTML = `<div class="kp-one">
       <div class="kp-hd"><b class="kp-t"></b><span class="kp-c"></span></div>
       <div class="kp-bar" aria-hidden="true"><i></i></div>

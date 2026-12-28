@@ -56,15 +56,15 @@ function setMode(){
   hint(); if(m !== "box" && look !== "v3") setLook("v3"); label();
 }
 /* 3D · Inside · Cutting plan */
-let look = "v3", turning = false, nest = null;   /* nest = «Pack closer» (kd-nest.js), the laboratory only */
+let look = "v3", turning = false, nest = null, find = null;   /* nest = «Pack closer» (kd-nest.js), the laboratory only */
 document.addEventListener("kd:cut", () => { if(look === "plan" && mode === "box"){ paint(); if(nest) nest.kdDraw(); } });
-function setLook(v){ look = v; views.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.view === v)); stage.classList.toggle("dk-sheet", v === "plan"); ctrl.classList.toggle("dk-sheet", v === "plan"); if(v === "plan" && !nest && window.KDCut && KDCut.lab && window.KDNest){ nest = KDNest.bar({model:KDCut.lab.model, size:KDCut.lab.size, change:() => document.dispatchEvent(new Event("kd:cut"))}); ctrl.prepend(nest); } if(nest){ nest.hidden = v !== "plan"; nest.kdDraw(); } plan.hidden = v !== "plan"; paint(true); }
+function setLook(v){ look = v; views.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.view === v)); stage.classList.toggle("dk-sheet", v === "plan"); ctrl.classList.toggle("dk-sheet", v === "plan"); if(v === "plan" && !nest && window.KDCut && KDCut.lab && window.KDNest){ nest = KDNest.bar({model:KDCut.lab.model, size:KDCut.lab.size, change:() => document.dispatchEvent(new Event("kd:cut"))}); ctrl.prepend(nest); } if(nest){ nest.hidden = v !== "plan"; nest.kdDraw(); } if(v === "plan" && !find && window.KDPartFind) ctrl.prepend(find = KDPartFind.bar({root:() => plan, near:true})); if(find) find.hidden = v !== "plan"; plan.hidden = v !== "plan"; paint(true); }
 let inNow = false;
 /* the view keeps its turn, opened doors stay open, and the live sliders (the tank's turret and gun) keep their angle */
 function put(q){ const S = STUDIO, V = (STM.LIVE || {})[kind()] || {}; ST3D.show(q, Object.assign({}, S.look, {alt:KD.t("k_" + kind()), tap:KD.t("tap"), keepCam:true}));
   for(const f in V) if(+S.params[f]) ST3D.aim(V[f], S.params[f] * Math.PI / 180); hint(); }
 function paint(back){ const S = window.STUDIO, m = S && S.model; if(!m || mode !== "box") { if(!(back && m)) return; }
-  if(look === "plan"){ const C = window.KDCut && KDCut.lab, cm = C && C.model(), q = cm ? KDSheet.svg(cm, {preview:true, sheet:C.size(), kind:kind()}) : S.sheetSvg(); plan.innerHTML = (Array.isArray(q) ? q : [q]).map((x, i, all) => `<figure>${x}<figcaption>${i + 1} / ${all.length}</figcaption></figure>`).join(""); }
+  if(look === "plan"){ const C = window.KDCut && KDCut.lab, cm = C && C.model(), q = cm ? KDSheet.svg(cm, {preview:true, sheet:C.size(), kind:kind()}) : S.sheetSvg(); plan.innerHTML = (Array.isArray(q) ? q : [q]).map((x, i, all) => `<figure>${x}<figcaption>${i + 1} / ${all.length}</figcaption></figure>`).join(""); if(find) find.kdDraw(); }
   if(!window.ST3D) return; hint(); const see = look === "vin" && BOX() && BOX().inside;
   if(see){ put(BOX().inside(m)); inNow = true; } else { if(inNow && back) put(m); inNow = false; }
 }

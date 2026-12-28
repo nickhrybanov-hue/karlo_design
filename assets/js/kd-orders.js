@@ -20,7 +20,7 @@ const STATE = {new:"новый", ready:"в работе", sent:"выполнен
 /* the studio's building scripts, in the order lab.html loads them (bump with lab.html) */
 const LIBS = ["vendor/polygon-clipping.umd.min.js", "studio-models.js?v=gd1", "studio-kits.js?v=gd4", "studio-kits2.js?v=gd2", "studio-house.js?v=gd3",
   "design-geo.js?v=dg4", "kd-shapes.js?v=sh2", "design-gen.js?v=gd2", "kd-gears.js?v=gr4b", "kd-more.js?v=mo2c", "kd-form.js?v=fo3b", "kd-ship-fig.js?v=sf2", "kd-ship.js?v=gd1", "kd-art.js?v=ar2", "kd-room-fig.js?v=rf2", "kd-room.js?v=ro4", "kd-park-art.js?v=pk1", "kd-park.js?v=gd1", "kd-blaster.js?v=xb1", "kd-blaster-rich.js?v=bgr5", "kd-blaster-rich2.js?v=xb1", "kd-track.js?v=pk1", "kd-tank.js?v=tp1", "kd-stadium-art.js?v=sd1", "kd-stadium.js?v=sd3", "kd-loco.js?v=lc2", "kd-loco-text.js?v=lc1", "kd-cryptex.js?v=gl1", "kd-cryptex-text.js?v=cx2", "kd-vinci.js?v=pk1", "kd-vinci-text.js?v=vc1", "kd-beat-art.js?v=bt1", "kd-beat.js?v=bt1", "kd-beat-text.js?v=bt1", "kd-flyer.js?v=fl1", "kd-flyer-text.js?v=fl1",
-  "kd-asm.js?v=cx1", "kd-plan-wheels.js?v=gd4", "kd-plan-kits.js?v=tn1", "kd-plan.js?v=tp1", "kd-num.js?v=nm1", "kd-glyphs.js?v=gl1", "kd-sheet.js?v=pk3", "kd-fit.js?v=lc1", "kd-tight.js?v=nm1", "kd-click.js?v=nm1", "box-model.js?v=rd1"];
+  "kd-asm.js?v=cx1", "kd-plan-wheels.js?v=gd4", "kd-plan-kits.js?v=tn1", "kd-plan.js?v=tp1", "kd-num.js?v=nm1", "kd-glyphs.js?v=gl1", "kd-sheet.js?v=fd1", "kd-fit.js?v=lc1", "kd-tight.js?v=nm1", "kd-click.js?v=nm1", "box-model.js?v=rd1"];
 let data = null, filt = "new", libs = null, busy = false, cur = null, off = new Set(), last = null, work = "";   /* off = unticked orders, last = {keys, n} just downloaded */
 
 /* ---------- helpers ---------- */
@@ -299,6 +299,7 @@ function drawDlg(){
   /* «Уложить плотнее» (owner, Dec 28): one bar for the open work, it stays through the redraws */
   const pb = $("[data-pegone]", dlg); if(pb && window.KDPick){ const c = cur; if(!c.peg) c.peg = KDPick.bar({lang:"ru", ply:() => plyOf(c.w), val:() => pegOf(c.w), put:async v => { const y = await savePeg(c.k, v); if(y){ if(c === cur) drawDlg(); draw(); } return y; }}); pb.replaceWith(c.peg); c.peg.kdDraw(); }
   const nb = $("[data-nestbar]", dlg); if(nb && window.KDNest){ const c = cur; if(!c.nest) c.nest = KDNest.bar({lang:"ru", model:() => c.m, size:() => sheetOf(c.w), change:() => { if(c === cur) drawDlg(); draw(); }}); nb.replaceWith(c.nest); c.nest.kdDraw(); }
+  const fb = $("[data-findbar]", dlg); if(fb && window.KDPartFind){ const c = cur; if(!c.find) c.find = KDPartFind.bar({lang:"ru", root:() => $("#moDlg .kp-sheets")}); fb.replaceWith(c.find); const hd = $(".mo-dh", dlg); new ResizeObserver(() => { if(hd.offsetHeight) dlg.style.setProperty("--kdf-top", hd.offsetHeight + "px"); }).observe(hd); c.find.kdDraw(); }
 }
 function layPane(){
   const {m, pl, names} = cur; setKerf(cur.w);
@@ -307,7 +308,7 @@ function layPane(){
   const onSheet = KDSheet.nos(m, sheetOf(cur.w)).map(l => { const R = []; l.forEach(n => { const q = R[R.length - 1]; if(q && n <= q[1] + 1) q[1] = n; else R.push([n, n]); }); return R.map(([a, b]) => a === b ? a : a + "–" + b).join(", "); });
   const ME = KDSheet.metres(m, sheetOf(cur.w)), mt = v => v.toFixed(1).replace(".", ",");
   const rows = m.parts.map((p, i) => ({i, no:pl.no[i], p})).sort((a, b) => a.no - b.no);
-  return `<p class="mo-hint">Синие номера — их не режут. Построено под фанеру ${fmt(plyOf(cur.w))} мм, посадка тугая: ${press(plyOf(cur.w), cur.w)}.${m.click && m.click.n ? ` Со щелчком: ${m.click.n} — шип с зубчиком вставляйте до щелчка.` : ""}</p>
+  return `<div data-findbar></div><p class="mo-hint">Синие номера — их не режут. Построено под фанеру ${fmt(plyOf(cur.w))} мм, посадка тугая: ${press(plyOf(cur.w), cur.w)}.${m.click && m.click.n ? ` Со щелчком: ${m.click.n} — шип с зубчиком вставляйте до щелчка.` : ""}</p>
     ${pegsOf(cur.w) ? `<div class="mo-pegs"><p class="mo-hint"><b>Отверстия под зубочистки: ${pegsOf(cur.w)}.</b> ${ownP(cur.w) ? "У этого заказа свой размер." : "Сейчас размер как у всех заказов. Измените здесь, и у этого заказа будет свой."}</p><div data-pegone></div></div>` : ""}
     <div data-nestbar></div>
     <div class="kp-sheets">${(Array.isArray(sv) ? sv : [sv]).map((s, i) => `<figure class="kp-sheet"><figcaption>Лист ${i + 1}${onSheet[i] ? `: детали ${onSheet[i]}` : ""}${ME[i] ? `<br><small data-metres>рез ${mt(ME[i].cut)} м · гравировка ${mt(ME[i].engrave)} м</small>` : ""}</figcaption>${s}</figure>`).join("")}</div>
@@ -439,7 +440,7 @@ document.addEventListener("input", e => {
 document.addEventListener("change", e => {
   if(e.target.matches && e.target.matches("[data-click]")){ KDClick.mode(e.target.value); built.clear(); toast(e.target.value === "off" ? "Щелчок выключен" : "Макеты пересобраны: щелчок " + (CLICK.find(c => c[0] === e.target.value) || [])[1]); draw(); return; }
   const t = e.target;
-  if(cur && t.matches("#moDlg [data-name]")){ const sv = KDSheet.svg(cur.m, {sheet:sheetOf(cur.w), preview:true, no:cur.pl.no, names:cur.names}); $$("#moDlg .kp-sheet").forEach((fg, i) => { const s = (Array.isArray(sv) ? sv : [sv])[i]; if(s) fg.innerHTML = fg.querySelector("figcaption").outerHTML + s; }); return; }
+  if(cur && t.matches("#moDlg [data-name]")){ const sv = KDSheet.svg(cur.m, {sheet:sheetOf(cur.w), preview:true, no:cur.pl.no, names:cur.names}); $$("#moDlg .kp-sheet").forEach((fg, i) => { const s = (Array.isArray(sv) ? sv : [sv])[i]; if(s) fg.innerHTML = fg.querySelector("figcaption").outerHTML + s; }); if(cur.find) cur.find.kdDraw(); return; }
   if(t.matches("[data-allpick]") && data){ list().forEach(w => t.checked ? off.delete(keyOf(w)) : off.add(keyOf(w))); draw(); return; }
   const li = t.closest(".mo-w"); if(!li || !data) return;
   if(t.matches("[data-ply], [data-sheet], [data-kerf], [data-pegf], [data-pegd]")){

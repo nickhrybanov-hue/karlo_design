@@ -393,6 +393,8 @@ Owner, with photos of a wooden engine: «Мы делаем 10 моделей… 
 
 ## Cutting log (owner, Dec 28 2026: «запиши себе где-то… вырезалась она 1:20»)
 - `docs/cutting-log.md`: real cutting times named by the owner. Add every new one the same day, with kit, time, length of the cuts and what went wrong. Use it for estimates of time; say that it is an estimate. ALWAYS write the material and its thickness (owner, Dec 28: «стадион мы режем с двойки… материал тоже смотри») and whether engraving is in the time; never estimate 2 mm from a 3 mm cut or the other way round. Length of the lines per sheet: `KDSheet.metres(model, size)`, also shown in the order window; estimate = (cut + engraving) × minutes per metre from the log.
+- Metres of a sheet depend on the packing: with «Уложить плотнее» take them from the caption in the order window, never from the usual layout.
+- «Найти деталь» (`kd-find.js`, `KDPartFind.bar`): every place that shows cutting sheets has it. A part on a preview is `<g data-no>`; its number never lies under the number of a part packed inside it (`badges` in kd-sheet.js). Test: `tests/find.cjs - orders|studio|lab|box`.
 - Fields on a phone: letters never under 16px, else an iPhone zooms the page in and leaves it wider than the screen.
 
 ## Holes for toothpicks (owner, Dec 28 2026: «отверстия под зубочистки большие… не держит, приходится клеить»; «некоторые туго, некоторые проваливаются»; «рассчитывать так отверстие, чтобы оно собиралось нормально»; «в будущем нужно учитывать эти нюансы»)

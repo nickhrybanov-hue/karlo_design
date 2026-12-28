@@ -150,6 +150,16 @@ function sheetTf(q, ox){
 function spot(p, b){ const x = b.x + b.w / 2, y = b.y + b.h / 2; if(!wide(p).some(h => inP(h, x, y))) return [x, y, 99]; let best = [x, y, 0];
   for(let i = 0; i < 72; i++){ const g = 2 * Math.PI * i / 72 + 2.2; for(let k = .3; k <= 1; k += .02){ const u = x + b.w / 2 * k * Math.cos(g) * 1.1, v = y + b.h / 2 * k * Math.sin(g) * 1.1; if(!inP(p.outer, u, v) || p.holes.some(h => inP(h, u, v))) continue; const d = Math.min(near(p.outer, u, v), ...p.holes.map(h => near(h, u, v))); if(d > best[2] + .4) best = [u, v, d]; } }
   return best; }
+/* the blue numbers of a sheet on the preview → Map(place → [x, y, r]) in mm of the sheet. A small part packed inside an opening of a big one must not hide its number
+   (owner's photo, Dec 28: 192 lay over 98): then the number of the big part goes to its own wood, clear of the others */
+function badges(s, ox){ const M = new Map(), hits = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]) < a[2] + b[2] - .3;
+  s.place.forEach(q => { const sp = spot(q.p, q.b), c = sheetTf(q, ox)([[sp[0], sp[1]]])[0]; M.set(q, [c[0], c[1], Math.max(3.2, Math.min(7, Math.min(q.b.w, q.b.h) * .32, sp[2] + .5))]); });
+  [...s.place].sort((a, b) => b.b.w * b.b.h - a.b.w * a.b.h).forEach(q => { const me = M.get(q); if(![...M].some(([o, c]) => o !== q && hits(me, c))) return;
+    const b = q.b, tr = sheetTf(q, ox), H = q.p.holes || [], L = [...M].filter(([o]) => o !== q).map(x => x[1]); let best = null, bv = .6;
+    for(let i = 1; i < 48; i++) for(let k = 1; k < 48; k++){ const u = b.x + b.w * i / 48, v = b.y + b.h * k / 48; if(!inP(q.p.outer, u, v) || H.some(h => inP(h, u, v))) continue;
+      const d = Math.min(near(q.p.outer, u, v), ...H.map(h => near(h, u, v)), 7); if(d <= bv) continue; const [c] = tr([[u, v]]), r = Math.max(2.6, d); if(L.some(o => hits([c[0], c[1], r], o))) continue; best = [c[0], c[1], r]; bv = d; }
+    if(best) M.set(q, best); });
+  return M; }
 /* letters go into the files as outlines round their own middle, never as text (owner, Dec 28: «буквы смещённые, они не по центру») */
 const letters = k => window.KDGlyphs ? KDGlyphs.rings(k.text, k.x, k.y, k.size) : null;
 /* engraving of a part (part.marks, in the outline's own mm) as SVG: the laser engraves, it does not cut */
@@ -178,7 +188,7 @@ function svgFile(m, look){
   const path = pts => "M" + pts.map(([x, y]) => x.toFixed(2) + " " + y.toFixed(2)).join("L") + "Z";
   const ink = pv ? "#000" : INK.ENGRAVE[0], lay = {ENGRAVE:[], CUT_INNER:[], CUT_OUTER:[]}, open = pts => path(pts).slice(0, -1);
   const bodies = L.sheets.map((s, i) => {
-    const ox = pv ? 0 : i * (SHEET_W + 20), angOf = q => (q.rot ? 90 : 0) + (q.flip ? 180 : 0);
+    const ox = pv ? 0 : i * (SHEET_W + 20), BD = pv && badges(s, ox), angOf = q => (q.rot ? 90 : 0) + (q.flip ? 180 : 0);
     return `<g><rect x="${ox}" width="${SHEET_W}" height="${SHEET_H}" ${pv ? `fill="#f6efe2" stroke="#b49a76" stroke-width="1"` : `fill="none" stroke="#999" stroke-width=".2" stroke-dasharray="2 2"`}/>` + s.place.map(q => {
       const tr = sheetTf(q, ox);
       let g = pv ? `<path d="${path(tr(q.p.outer))}${(q.p.holes || []).map(h => path(tr(q.p.raw ? h : pegTo(h, q.p)))).join("")}" fill="#e7cfa1" fill-rule="evenodd" stroke="#6b3f17" stroke-width=".6"/>`
@@ -188,9 +198,9 @@ function svgFile(m, look){
       if(q.p.engrave) g += marksSvg([Object.assign({k:"text"}, q.p.engrave)], tr, angOf(q), ink);
       g += marksSvg(q.p.marks || [], tr, angOf(q), ink); if(!pv){ g += numOf(q.p, NO && NO[idx.get(q.p)]).map(l => `<polyline points="${tr(l).map(([x, y]) => x.toFixed(2) + "," + y.toFixed(2)).join(" ")}" fill="none" stroke="${ink}" stroke-width=".1"/>`).join(""); if(g) lay.ENGRAVE.push(g); g = ""; }
       const no = NO ? NO[idx.get(q.p)] : 0, bw = q.rot ? q.b.h : q.b.w, bh = q.rot ? q.b.w : q.b.h;
-      if(pv){ const sp = spot(q.p, q.b), r = Math.max(3.2, Math.min(7, Math.min(bw, bh) * .32, sp[2] + .5)), [[cx, cy]] = tr([[sp[0], sp[1]]]);
+      if(pv){ const [cx, cy, r] = BD.get(q);
         const lab = NM[idx.get(q.p)] ? `<text x="${cx.toFixed(1)}" y="${(cy + r + 4).toFixed(1)}" font-family="Arial" font-weight="700" font-size="4" text-anchor="middle" fill="#1f5fd1" stroke="#f6efe2" stroke-width="1.2" paint-order="stroke">${esc(NM[idx.get(q.p)])}</text>` : "";
-        return g + lab + (no ? `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r.toFixed(1)}" fill="#1f5fd1" stroke="#fff" stroke-width=".6"/><text x="${cx.toFixed(1)}" y="${(cy + r * .36).toFixed(1)}" font-family="Arial" font-weight="700" font-size="${(r * 1.05).toFixed(1)}" text-anchor="middle" fill="#fff">${no}</text>` : ""); }
+        return `<g${no ? ` data-no="${no}"` : ""}>` + g + lab + (no ? `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r.toFixed(1)}" fill="#1f5fd1" stroke="#fff" stroke-width=".6"/><text x="${cx.toFixed(1)}" y="${(cy + r * .36).toFixed(1)}" font-family="Arial" font-weight="700" font-size="${(r * 1.05).toFixed(1)}" text-anchor="middle" fill="#fff">${no}</text>` : "") + "</g>"; }
       const nm = q.close ? tr([spot(q.p, q.b).slice(0, 2)])[0] : [ox + q.x + 2, q.y + 5];   /* in the close layout a corner of the box may lie on a neighbour */
       return g + `<text x="${nm[0].toFixed(1)}" y="${nm[1].toFixed(1)}" font-family="Arial" font-size="3" fill="#0000ff">${no ? "№" + no + " · " : ""}${esc(NM[idx.get(q.p)] || q.p.name)}</text>`;
     }).join("") + `</g>`;

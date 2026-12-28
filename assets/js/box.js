@@ -309,15 +309,25 @@ function laserSVG(M){
 `     ${note}\n     Two identical sides: turn one over. Text on the bottom: the engraved face goes outside. -->\n` +
 (A => `<g id="ENGRAVE" fill="#00ff00" stroke="none">\n${A.map(a => a.ENGRAVE).join("")}</g>\n` + [["CUT_INNER", "#000000"], ["CUT_OUTER", "#ff0000"]].map(([k, c]) => `<g id="${k}" fill="none" stroke="${c}" stroke-width="0.1">\n${A.map(a => a[k]).join("")}</g>\n`).join(""))(L.items.map(it => partSVG(it, "laser", N))) + `</svg>\n`;
 }
+/* the plan on the screen: every part carries the number of the guide (equal parts have the same one), so it can be found (kd-find.js) */
+const spots = new WeakMap();
+function spotOf(pt){ if(spots.has(pt)) return spots.get(pt);
+  const E = [pt.pts, ...(pt.holes || []), ...(pt.hole ? [circ(pt.hole[0], pt.hole[1], pt.hole[2], 24)] : [])]; let b = [pt.w / 2, pt.h / 2, 0];
+  for(let i = 1; i < 24; i++) for(let j = 1; j < 24; j++){ const x = pt.w * i / 24, y = pt.h * j / 24; let inn = false, d = 1e9;
+    E.forEach(P => P.forEach((p, k) => { const q = P[(k + 1) % P.length], vx = q[0] - p[0], vy = q[1] - p[1], t = Math.max(0, Math.min(1, ((x - p[0]) * vx + (y - p[1]) * vy) / (vx * vx + vy * vy || 1))); d = Math.min(d, Math.hypot(p[0] + vx * t - x, p[1] + vy * t - y)); if((p[1] > y) !== (q[1] > y) && x < vx * (y - p[1]) / vy + p[0]) inn = !inn; }));
+    d = Math.min(d, 9) - Math.hypot(x - pt.w / 2, y - pt.h / 2) * .01; if(inn && d > b[2]) b = [x, y, d]; }
+  spots.set(pt, b); return b; }
+function planPart(it, sw, n){ const g = partSVG(it, {sw}); if(!n) return g; const s = spotOf(it.pt), x = it.x + (it.rot ? it.pt.h - s[1] : s[0]), y = it.y + (it.rot ? s[0] : s[1]), r = Math.max(4, Math.min(9, s[2] + 1));
+  return `<g data-no="${n}" data-s="${Math.floor(it.x / (SHEET + SHEET_SP)) + 1}">${g}<circle cx="${f2(x)}" cy="${f2(y)}" r="${f2(r)}" fill="#1f5fd1" stroke="#fff" stroke-width=".8"/><text x="${f2(x)}" y="${f2(y + r * .36)}" font-family="Arial" font-weight="700" font-size="${f2(r * 1.05)}" text-anchor="middle" fill="#fff">${n}</text></g>`; }
 function planSVG(M){
-  const L = layout(M), sw = f2(Math.max(L.w, L.h) / 500);
+  const G = groupsOf(M), NO = new Map(M.list.map(it => { const k = partKey(it.name), z = /^d[vh]$/.test(k) ? polyD(it.pt.pts) : ""; return [it.name, G.findIndex(g => g.k === k && g.z === z) + 1]; })), L = layout(M), sw = f2(Math.max(L.w, L.h) / 500);
   let frames = "";
   for(let k = 0; k < L.n; k++){
     const x0 = k * (SHEET + SHEET_SP);
     frames += `<rect x="${x0}" y="0" width="${SHEET}" height="${SHEET_V}" fill="rgba(234,215,181,.06)" stroke="#d9a441" stroke-width="${sw}" stroke-dasharray="${sw * 6} ${sw * 4}"/>` +
       `<text x="${x0 + 6}" y="${SHEET_V - 6}" font-size="${f2(SHEET / 22)}" fill="#d9a441" font-family="sans-serif">${k + 1} · ${SHEET}×${SHEET_V}</text>`;
   }
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${-sw} ${-sw} ${f2(L.w + 2 * sw)} ${f2(L.h + 2 * sw)}" role="img">` + frames + L.items.map(it => partSVG(it, {sw})).join("") + `</svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${-sw} ${-sw} ${f2(L.w + 2 * sw)} ${f2(L.h + 2 * sw)}" role="img">` + frames + L.items.map(it => planPart(it, sw, NO.get(it.name))).join("") + `</svg>`;
 }
 
 /* ---------- 3D preview ---------- */
@@ -603,8 +613,9 @@ function feetUI(){
   $("#bxFhB").hidden = small || S.feet === "none";
   const r = $("#bxFh"), n = $("#bxFhN"), h = Math.round(footH() || S.fh); r.min = n.min = S.feet === "hearts" ? 22 : 10; r.value = h; if(document.activeElement !== n) n.value = h; paint(r);
 }
+let find = null;
 function setView(v){
-  view = v;
+  view = v; if(v === "plan" && !find && window.KDPartFind) document.querySelector(".bx-ctrl .bx-tabs").before(find = KDPartFind.bar({root:() => plan, near:true})); if(find) find.hidden = v !== "plan";
   document.querySelectorAll("[data-view]").forEach(x => x.setAttribute("aria-pressed", String(x.dataset.view === v)));
   stage.classList.toggle("plan", v !== "3d"); cv.hidden = v !== "3d" || !!window.BX3D;
   if(window.BX3D) BX3D.active(v === "3d"); if(typeof engraveSync === "function") engraveSync(false); plan.hidden = v !== "plan"; inBox.hidden = v !== "in";
@@ -626,7 +637,7 @@ async function update(){
   loadEl.hidden = true;
   const M = model(font);
   current = {M, img};
-  if(view === "3d"){ if(window.BX3D) BX3D.show(M, img, S.wood); else { fitCanvas(); render(cv, M, img); } } else if(view === "plan") plan.innerHTML = planSVG(M); else renderInside();
+  if(view === "3d"){ if(window.BX3D) BX3D.show(M, img, S.wood); else { fitCanvas(); render(cv, M, img); } } else if(view === "plan"){ plan.innerHTML = planSVG(M); if(find) find.kdDraw(); } else renderInside();
   const p = M.p;
   const MM = /^(ru|uk)$/.test(KD.lang) ? "мм" : "mm";
   sizeEl.textContent = `${S.W} × ${S.D} × ${p.HT} ${MM}`; feetUI(); upUI();
