@@ -70,7 +70,7 @@ async function open(w){
     const p = STM.fill(kind, w.design.params), lg = (STM.legacy || {})[kind] || {}; for(const f in lg) if(p[f] in lg[f]) p[f] = lg[f][p[f]]; p.lang = KD.lang;
     const bg = window.KDWork && KDWork.ok(kind);
     const [m, plan, eng] = await Promise.all([bg ? KDWork.build(kind, p).catch(() => STM.build(kind, p)) : STM.build(kind, p), bg ? KDWork.guide(kind, p).catch(() => null) : null,
-      (window.KD3D ? KD3D.load() : Promise.resolve()).then(() => import(new URL("assets/js/kd-assemble-3d.js" + V, location.href))), window.KDSheet ? 0 : lib("assets/js/kd-sheet.js?v=cl1")]);
+      (window.KD3D ? KD3D.load() : Promise.resolve()).then(() => import(new URL("assets/js/kd-assemble-3d.js" + V, location.href))), window.KDSheet ? 0 : lib("assets/js/kd-sheet.js?v=ns1")]);
     if(me !== my || !D.open) return; if(plan && plan.n === m.parts.length) KDPlan.prime(m, plan.b);
     const pl = KDPlan.plan(m, KD.lang), L = KDSheet.layout(m), old = $(".kas-st canvas"), cv = document.createElement("canvas"); old.replaceWith(cv);
     const E = await eng.create(cv, m, calm()); if(me !== my || !D.open){ E.drop(); return; }
@@ -114,7 +114,7 @@ async function put(piece, slot){
 function marks(p){ const P = a => a.map(q => q.map(v => v.toFixed(2)).join(" ")).join("L"), f = k => k.fill ? 'class="mf"' : `class="ml" stroke-width="${k.lw || .8}"`, tx = k => `<text transform="translate(${k.x} ${k.y}) scale(1 -1)" font-size="${k.size}">${esc(k.text)}</text>`;
   return (p.marks || []).map(k => k.k === "line" ? `<path class="ml" stroke-width="${k.lw || .8}" d="M${P(k.pts)}"/>` : k.k === "poly" ? `<path ${f(k)} d="M${P(k.pts)}Z"/>` : k.k === "rings" ? `<path ${f(k)} fill-rule="evenodd" d="${k.rings.map(r => "M" + P(r) + "Z").join("")}"/>` : k.k === "circle" || k.k === "shield" ? `<circle ${f(k)} cx="${k.x}" cy="${k.y}" r="${k.r}"/>` : k.k === "rect" ? `<rect ${f(k)} x="${k.x}" y="${k.y}" width="${k.w}" height="${k.h}" rx="${k.r || 0}"/>` : k.k === "text" ? tx(k) : "").join("") + (p.engrave ? tx(p.engrave) : ""); }
 const line = p => [p.outer, ...(p.holes || [])].map(r => "M" + r.map(q => q[0].toFixed(2) + " " + q[1].toFixed(2)).join("L") + "Z").join("");
-const place = q => q.rot ? `matrix(0 -1 -1 0 ${q.x + q.b.h + q.b.y} ${q.y + q.b.w + q.b.x})` : `matrix(1 0 0 -1 ${q.x - q.b.x} ${q.y + q.b.h + q.b.y})`;
+const place = q => q.flip ? (q.rot ? `matrix(0 1 1 0 ${q.x - q.b.y} ${q.y - q.b.x})` : `matrix(-1 0 0 1 ${q.x + q.b.w + q.b.x} ${q.y - q.b.y})`) : q.rot ? `matrix(0 -1 -1 0 ${q.x + q.b.h + q.b.y} ${q.y + q.b.w + q.b.x})` : `matrix(1 0 0 -1 ${q.x - q.b.x} ${q.y + q.b.h + q.b.y})`;
 /* the sheet with its engraving as one picture, kept for the whole game */
 function paint(cv, P){ const g = G, k = G.sheet, put = im => { if(cv.isConnected) cv.getContext("2d").drawImage(im, 0, 0, 1000, 1000); }; g.pics = g.pics || {}; if(g.pics[k]) return put(g.pics[k]);
   const css = "path{fill:#c8a874;stroke:#7b5027;stroke-width:.6}.ml{fill:none;stroke:#4a2810}.mf{fill:#4a2810;stroke:none}text{font-family:Arial,sans-serif;font-weight:700;text-anchor:middle;dominant-baseline:central;fill:#4a2810}circle.ml,rect.ml{fill:none}";

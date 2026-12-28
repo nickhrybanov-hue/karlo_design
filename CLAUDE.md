@@ -380,3 +380,11 @@ Owner, with photos of a wooden engine: «Мы делаем 10 моделей… 
 - NO flat animal figures standing in front of a machine (owner: «вообще не смотрится. Либо его вообще убрать, либо сделать нормально»): the cockpit has a windscreen (`SCREENS`). In new kits a figure is added only when it is part of the shape, never as a sticker.
 - Engraved rings must not touch neighbouring windows: look at the sheets.
 - Test: `node tests/kits/flyer.cjs [1/3]`.
+
+## Close layout, «Уложить плотнее» (owner, Dec 28 2026: «не совсем компактно все детальки расположены… сделай кнопку перестроить макет… максимально компактно»; `kd-nest.js`)
+- The usual sheets stay as they are (rectangles, in the order of the building). The button packs the real OUTLINES (0/90/180/270°, also inside holes of others), never nearer than 2 mm, 3 mm from the edge; bent parts turn by 180° only. Each press goes on from the layout found before; it never takes a worse one. «Вернуть по порядку сборки» drops it.
+- Where: laboratory (card «Файлы для резки» and the view «Раскрой»), master's order window «Макет». One element for all: `KDNest.bar({model, size, change})`. Not for boxes (their own builder lays them).
+- Kept by `KDSheet.keep/drop/kept` in this browser (localStorage `kd_nest`) for exactly these outlines and this sheet: another thickness, size or setting = the usual layout again. `KDSheet.layout/svg/dxf/used` give the kept one; `count/tight/big` (prices, limits, clicks) never do.
+- A place has `rot` and `flip` (half a turn more): whoever draws a place itself must know both (`KDSheet.tf`, kd-assemble.js).
+- «Раскрой» of the laboratory shows what the card «Файлы для резки» will write (its thickness, sheet and numbers of parts).
+- Tests: `node tests/kits/nest.cjs [kinds] [--part 1/4]`, `node tests/nest-ui.cjs [shots dir] [lab|orders]`.

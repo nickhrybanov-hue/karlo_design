@@ -49,7 +49,16 @@ function inside(H){
    (one f for all, then a different one for every sheet, always the same row of numbers) are judged by how far the numbers of a sheet lie apart */
 const bySize = (u, v) => Math.max(v.b.w, v.b.h) - Math.max(u.b.w, u.b.h) || v.b.w * v.b.h - u.b.w * u.b.h, CALM = new WeakMap();
 const tight = (m, sz) => pack(m.parts.map(p => ({p, b:bbox(p)})).sort(bySize), sz);
+/* The closest layout found by the button «Уложить плотнее» (kd-nest.js; owner, Dec 28): kept in this browser for exactly these outlines and this sheet; everything that
+   draws or writes sheets gets it from layout(). keep(m, size, place) · drop(m, size) · kept(m, size) → [{i, s, x, y, rot, flip}] or null · used(m, size) = sheets really laid */
+const NK = "kd_nest", NMAX = 24; let NEST = null; const nests = () => { if(!NEST){ try{ NEST = JSON.parse(localStorage.getItem(NK)) || {}; }catch(e){ NEST = {}; } } return NEST; };
+const signOf = (m, sz) => { let h = 5381, g = 7; const add = v => { v = Math.round(v * 100) | 0; h = Math.imul(h, 33) ^ v; g = Math.imul(g ^ v, 16777619) + 11 | 0; }; m.parts.forEach(p => { const b = bbox(p); [p.outer, ...(p.holes || [])].forEach(r => { add(r.length); r.forEach(([x, y]) => { add(x - b.x); add(y - b.y); }); }); }); return of(sz).join("x") + ":" + m.parts.length + ":" + (h >>> 0).toString(36) + (g >>> 0).toString(36); };
+const saveN = () => { const N = nests(), K = Object.keys(N).sort((a, b) => N[b].t - N[a].t); K.slice(NMAX).forEach(k => { delete N[k]; }); try{ localStorage.setItem(NK, JSON.stringify(N)); }catch(e){} };
+function keep(m, sz, place){ nests()[signOf(m, sz)] = {t:Date.now(), p:place.map(q => [q.i, q.s, q.x, q.y, (q.rot ? 1 : 0) + (q.flip ? 2 : 0)])}; saveN(); }
+function drop(m, sz){ delete nests()[signOf(m, sz)]; saveN(); }
+function kept(m, sz){ const N = nests(); for(const k in N){ const q = N[signOf(m, sz)]; return q && Array.isArray(q.p) && q.p.length === m.parts.length && new Set(q.p.map(v => v[0])).size === m.parts.length && q.p.every(v => m.parts[v[0]]) ? q.p.map(([i, s, x, y, r]) => ({i, s, x, y, rot:!!(r & 1), flip:!!(r & 2)})) : null; } return null; }
 function layout(m, sz){
+  const P = kept(m, sz); if(P){ const sheets = []; P.forEach(q => { const p = m.parts[q.i]; (sheets[q.s] = sheets[q.s] || {place:[]}).place.push({p, b:bbox(p), x:q.x, y:q.y, rot:q.rot, flip:q.flip, close:true}); }); return {sheets:sheets.filter(Boolean), big:false, close:true}; }
   const L = tight(m, sz), S = L.sheets.length; if(S < 2 || L.big) return L; const no = nosOf(m); if(!no) return L;
   const key = of(sz).join() + "|" + no.join(), old = CALM.get(m.parts); if(old && old.key === key) return old.L;
   const [W, H] = of(sz), rank = new Map(m.parts.map((p, i) => [p, no[i]])), items = m.parts.map(p => ({p, b:bbox(p), a:0})).sort((u, v) => rank.get(u.p) - rank.get(v.p));
@@ -116,12 +125,12 @@ function notches(p){ const O = p.outer, n = O.length, lines = [], out = []; if(!
   return {outer:out, lines}; }
 /* a part for the file → {outer, inner:[closed], lines:[open], held:[closed]}; held = an opening with other parts laid inside it: were it cut right through, that piece of
    the sheet would move under the laser with uncut parts on it, so it goes with the outlines */
-function inks(q, sheet){ const c = cutOf(q.p), N = notches(c), tf = sheetTf(q, 0), others = sheet.place.filter(o => o !== q).map(o => [o.x + (o.rot ? o.b.h : o.b.w) / 2, o.y + (o.rot ? o.b.w : o.b.h) / 2]), inner = [], held = [];
+function inks(q, sheet){ const c = cutOf(q.p), N = notches(c), tf = sheetTf(q, 0), others = sheet.place.filter(o => o !== q).map(o => sheetTf(o, 0)([o.p.outer[0]])[0]), inner = [], held = [];
   (c.holes || []).forEach(h => { const H = tf(h); (others.some(([x, y]) => inP(H, x, y)) ? held : inner).push(h); }); return {outer:N.outer, lines:N.lines, inner, held}; }
-/* a part's own mm → the sheet (SVG: y down from the top edge); a turned part goes 90° counter-clockwise */
+/* a part's own mm → the sheet (SVG: y down from the top edge); a turned part (rot) goes 90° counter-clockwise, flip = half a turn more */
 function sheetTf(q, ox){
-  const b = q.b, H = q.rot ? b.w : b.h;
-  return pts => pts.map(([x, y]) => { const u = x - b.x, v = y - b.y, U = q.rot ? b.h - v : u, Vv = q.rot ? u : v; return [ox + q.x + U, q.y + H - Vv]; });
+  const b = q.b, H = q.rot ? b.w : b.h, W = q.rot ? b.h : b.w;
+  return pts => pts.map(([x, y]) => { const u = x - b.x, v = y - b.y, U = q.rot ? b.h - v : u, Vv = q.rot ? u : v; return q.flip ? [ox + q.x + W - U, q.y + Vv] : [ox + q.x + U, q.y + H - Vv]; });
 }
 /* where the number of a part stands on the preview, in its own mm: its middle, or, for a ring, the widest place of the wood → [x, y, room round it] */
 function spot(p, b){ const x = b.x + b.w / 2, y = b.y + b.h / 2; if(!wide(p).some(h => inP(h, x, y))) return [x, y, 99]; let best = [x, y, 0];
@@ -141,7 +150,7 @@ function marksSvg(marks, tr, rot, ink){
     if(k.k === "rect" && rot) return `<polygon points="${P([[k.x, k.y], [k.x + k.w, k.y], [k.x + k.w, k.y + k.h], [k.x, k.y + k.h]])}" ${fill}/>`;
     if(k.k === "rect"){ const [[x, y]] = tr([[k.x, k.y + k.h]]); return `<rect x="${x.toFixed(2)}" y="${y.toFixed(2)}" width="${k.w.toFixed(2)}" height="${k.h.toFixed(2)}" rx="${(k.r || 0).toFixed(2)}" ${fill}/>`; }
     if(k.k === "text"){ const G = letters(k); if(G) return `<path d="${G.map(r => "M" + P(r).replace(/ /g, "L") + "Z").join("")}" fill="${ink}" stroke="none"/>`;
-      const [[x, y]] = tr([[k.x, k.y]]); return `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" font-family="Arial" font-weight="700" font-size="${k.size.toFixed(1)}" text-anchor="middle" dominant-baseline="middle" fill="${ink}"${rot ? ` transform="rotate(-90 ${x.toFixed(1)} ${y.toFixed(1)})"` : ""}>${esc(k.text)}</text>`; }
+      const [[x, y]] = tr([[k.x, k.y]]); return `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" font-family="Arial" font-weight="700" font-size="${k.size.toFixed(1)}" text-anchor="middle" dominant-baseline="middle" fill="${ink}"${rot ? ` transform="rotate(${-rot} ${x.toFixed(1)} ${y.toFixed(1)})"` : ""}>${esc(k.text)}</text>`; }
     return "";
   }).join("");
 }
@@ -155,20 +164,21 @@ function svgFile(m, look){
   const path = pts => "M" + pts.map(([x, y]) => x.toFixed(2) + " " + y.toFixed(2)).join("L") + "Z";
   const ink = pv ? "#000" : INK.ENGRAVE[0], lay = {ENGRAVE:[], CUT_INNER:[], CUT_OUTER:[]}, open = pts => path(pts).slice(0, -1);
   const bodies = L.sheets.map((s, i) => {
-    const ox = pv ? 0 : i * (SHEET_W + 20);
+    const ox = pv ? 0 : i * (SHEET_W + 20), angOf = q => (q.rot ? 90 : 0) + (q.flip ? 180 : 0);
     return `<g><rect x="${ox}" width="${SHEET_W}" height="${SHEET_H}" ${pv ? `fill="#f6efe2" stroke="#b49a76" stroke-width="1"` : `fill="none" stroke="#999" stroke-width=".2" stroke-dasharray="2 2"`}/>` + s.place.map(q => {
       const tr = sheetTf(q, ox);
       let g = pv ? `<path d="${path(tr(q.p.outer))}${(q.p.holes || []).map(h => path(tr(h))).join("")}" fill="#e7cfa1" fill-rule="evenodd" stroke="#6b3f17" stroke-width=".6"/>`
         : "";
       if(!pv){ const K = inks(q, s), z = q.p.name ? ` data-part="${esc(q.p.name)}"` : ""; if(K.inner.length + K.lines.length) lay.CUT_INNER.push(`<path${z} d="${K.inner.map(h => path(tr(h))).concat(K.lines.map(h => open(tr(h)))).join("")}"/>`);
         K.held.concat([K.outer]).forEach(h => lay.CUT_OUTER.push(`<path${z} d="${path(tr(h))}"/>`)); }
-      if(q.p.engrave) g += marksSvg([Object.assign({k:"text"}, q.p.engrave)], tr, q.rot, ink);
-      g += marksSvg(q.p.marks || [], tr, q.rot, ink); if(!pv){ g += numOf(q.p, NO && NO[idx.get(q.p)]).map(l => `<polyline points="${tr(l).map(([x, y]) => x.toFixed(2) + "," + y.toFixed(2)).join(" ")}" fill="none" stroke="${ink}" stroke-width=".1"/>`).join(""); if(g) lay.ENGRAVE.push(g); g = ""; }
+      if(q.p.engrave) g += marksSvg([Object.assign({k:"text"}, q.p.engrave)], tr, angOf(q), ink);
+      g += marksSvg(q.p.marks || [], tr, angOf(q), ink); if(!pv){ g += numOf(q.p, NO && NO[idx.get(q.p)]).map(l => `<polyline points="${tr(l).map(([x, y]) => x.toFixed(2) + "," + y.toFixed(2)).join(" ")}" fill="none" stroke="${ink}" stroke-width=".1"/>`).join(""); if(g) lay.ENGRAVE.push(g); g = ""; }
       const no = NO ? NO[idx.get(q.p)] : 0, bw = q.rot ? q.b.h : q.b.w, bh = q.rot ? q.b.w : q.b.h;
       if(pv){ const sp = spot(q.p, q.b), r = Math.max(3.2, Math.min(7, Math.min(bw, bh) * .32, sp[2] + .5)), [[cx, cy]] = tr([[sp[0], sp[1]]]);
         const lab = NM[idx.get(q.p)] ? `<text x="${cx.toFixed(1)}" y="${(cy + r + 4).toFixed(1)}" font-family="Arial" font-weight="700" font-size="4" text-anchor="middle" fill="#1f5fd1" stroke="#f6efe2" stroke-width="1.2" paint-order="stroke">${esc(NM[idx.get(q.p)])}</text>` : "";
         return g + lab + (no ? `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r.toFixed(1)}" fill="#1f5fd1" stroke="#fff" stroke-width=".6"/><text x="${cx.toFixed(1)}" y="${(cy + r * .36).toFixed(1)}" font-family="Arial" font-weight="700" font-size="${(r * 1.05).toFixed(1)}" text-anchor="middle" fill="#fff">${no}</text>` : ""); }
-      return g + `<text x="${(ox + q.x + 2).toFixed(1)}" y="${(q.y + 5).toFixed(1)}" font-family="Arial" font-size="3" fill="#0000ff">${no ? "№" + no + " · " : ""}${esc(NM[idx.get(q.p)] || q.p.name)}</text>`;
+      const nm = q.close ? tr([spot(q.p, q.b).slice(0, 2)])[0] : [ox + q.x + 2, q.y + 5];   /* in the close layout a corner of the box may lie on a neighbour */
+      return g + `<text x="${nm[0].toFixed(1)}" y="${nm[1].toFixed(1)}" font-family="Arial" font-size="3" fill="#0000ff">${no ? "№" + no + " · " : ""}${esc(NM[idx.get(q.p)] || q.p.name)}</text>`;
     }).join("") + `</g>`;
   }), body = bodies.join("");
   const cuts = LAYERS.map(k => k === "ENGRAVE" ? `<g id="ENGRAVE">${lay[k].join("")}</g>` : `<g id="${k}" fill="none" stroke="${INK[k][0]}" stroke-width=".1">${lay[k].join("")}</g>`).join("\n");
@@ -193,7 +203,7 @@ function dxfFile(m, only, sz){
     const ox = only !== undefined ? 0 : i * (SHEET_W + 20);
     sh.place.forEach(q => {
       /* the same place as in the SVG, with y up */
-      const tf = sheetTf(q, ox), tr = pts => tf(pts).map(([x, y]) => [x, SHEET_H - y]), ang = q.rot ? "90" : "0";
+      const tf = sheetTf(q, ox), tr = pts => tf(pts).map(([x, y]) => [x, SHEET_H - y]), ang = String((q.rot ? 90 : 0) + (q.flip ? 180 : 0));
       const K = inks(q, sh); K.inner.forEach(h => late.push([1, tr(h), "CUT_INNER", true])); K.lines.forEach(h => late.push([1, tr(h), "CUT_INNER", false])); K.held.concat([K.outer]).forEach(h => late.push([2, tr(h), "CUT_OUTER", true]));
       (q.p.marks || []).forEach(k => {
         if(k.k === "line") poly(tr(k.pts), "ENGRAVE", false);
@@ -213,5 +223,5 @@ function dxfFile(m, only, sz){
   out.push("0", "ENDSEC", "0", "EOF");
   return out.join("\n") + "\n";
 }
-window.KDSheet = {INK, inks, kerf, okKerf, BEAM, KMIN, KMAX, grow, spot, tf:sheetTf, W:DEF[0], H:DEF[1], size, txt, layout, tight, nos:(m, sz) => { const no = nosOf(m); return no ? layout(m, sz).sheets.map(s => [...new Set(s.place.map(q => no[m.parts.indexOf(q.p)]))].sort((a, b) => a - b)) : []; }, svg:svgFile, dxf:dxfFile, big:(m, sz) => tight(m, sz).big, count:(m, sz) => tight(m, sz).sheets.length};
+window.KDSheet = {INK, inks, kerf, okKerf, BEAM, KMIN, KMAX, grow, spot, tf:sheetTf, W:DEF[0], H:DEF[1], size, txt, layout, tight, keep, drop, kept, used:(m, sz) => { const P = kept(m, sz); return P ? new Set(P.map(q => q.s)).size : tight(m, sz).sheets.length; }, nos:(m, sz) => { const no = nosOf(m); return no ? layout(m, sz).sheets.map(s => [...new Set(s.place.map(q => no[m.parts.indexOf(q.p)]))].sort((a, b) => a - b)) : []; }, svg:svgFile, dxf:dxfFile, big:(m, sz) => tight(m, sz).big, count:(m, sz) => tight(m, sz).sheets.length};
 })();

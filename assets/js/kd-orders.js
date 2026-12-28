@@ -20,7 +20,7 @@ const STATE = {new:"новый", ready:"в работе", sent:"выполнен
 /* the studio's building scripts, in the order lab.html loads them (bump with lab.html) */
 const LIBS = ["vendor/polygon-clipping.umd.min.js", "studio-models.js?v=gd1", "studio-kits.js?v=gd4", "studio-kits2.js?v=gd2", "studio-house.js?v=gd3",
   "design-geo.js?v=dg4", "kd-shapes.js?v=sh2", "design-gen.js?v=gd2", "kd-gears.js?v=gr4b", "kd-more.js?v=mo2c", "kd-form.js?v=fo3b", "kd-ship-fig.js?v=sf2", "kd-ship.js?v=gd1", "kd-art.js?v=ar2", "kd-room-fig.js?v=rf2", "kd-room.js?v=ro4", "kd-park-art.js?v=pk1", "kd-park.js?v=gd1", "kd-blaster.js?v=xb1", "kd-blaster-rich.js?v=bgr5", "kd-blaster-rich2.js?v=xb1", "kd-track.js?v=tn3", "kd-tank.js?v=tn3", "kd-stadium-art.js?v=sd1", "kd-stadium.js?v=sd3", "kd-loco.js?v=lc2", "kd-loco-text.js?v=lc1", "kd-cryptex.js?v=gl1", "kd-cryptex-text.js?v=cx2", "kd-vinci.js?v=vc1", "kd-vinci-text.js?v=vc1", "kd-beat-art.js?v=bt1", "kd-beat.js?v=bt1", "kd-beat-text.js?v=bt1", "kd-flyer.js?v=fl1", "kd-flyer-text.js?v=fl1",
-  "kd-asm.js?v=cx1", "kd-plan-wheels.js?v=gd4", "kd-plan-kits.js?v=tn1", "kd-plan.js?v=nm1", "kd-num.js?v=nm1", "kd-glyphs.js?v=gl1", "kd-sheet.js?v=or1", "kd-fit.js?v=lc1", "kd-tight.js?v=nm1", "kd-click.js?v=nm1", "box-model.js?v=rd1"];
+  "kd-asm.js?v=cx1", "kd-plan-wheels.js?v=gd4", "kd-plan-kits.js?v=tn1", "kd-plan.js?v=nm1", "kd-num.js?v=nm1", "kd-glyphs.js?v=gl1", "kd-sheet.js?v=ns1", "kd-fit.js?v=lc1", "kd-tight.js?v=nm1", "kd-click.js?v=nm1", "box-model.js?v=rd1"];
 let data = null, filt = "new", libs = null, busy = false, cur = null, off = new Set(), last = null, work = "";   /* off = unticked orders, last = {keys, n} just downloaded */
 
 /* ---------- helpers ---------- */
@@ -82,7 +82,7 @@ function modelOf(w){
   built.set(k, m);
   return m;
 }
-const sheetsOf = w => { const m = modelOf(w); return m && window.KDSheet ? KDSheet.count(m, sheetOf(w)) : Math.max(1, +w.sheets || 1); };
+const sheetsOf = w => { const m = modelOf(w); return m && window.KDSheet ? KDSheet.used(m, sheetOf(w)) : Math.max(1, +w.sheets || 1); };
 
 /* ---------- «Перестроить макет»: does this plywood suit the piece? (owner, Dec 22) ---------- */
 const lims = new Map();
@@ -280,6 +280,8 @@ function drawDlg(){
     <div class="mo-save"><span class="mo-dirty">${cur.dirty ? "Есть несохранённые изменения" : "Всё сохранено"}</span>
       <button type="button" class="btn pri mo-keep"${cur.dirty ? "" : " disabled"}><span>Сохранить</span></button></div>`;
   if(cur.tab === "plan") shots();
+  /* «Уложить плотнее» (owner, Dec 28): one bar for the open work, it stays through the redraws */
+  const nb = $("[data-nestbar]", dlg); if(nb && window.KDNest){ const c = cur; if(!c.nest) c.nest = KDNest.bar({lang:"ru", model:() => c.m, size:() => sheetOf(c.w), change:() => { if(c === cur) drawDlg(); draw(); }}); nb.replaceWith(c.nest); c.nest.kdDraw(); }
 }
 function layPane(){
   const {m, pl, names} = cur;
@@ -288,6 +290,7 @@ function layPane(){
   const onSheet = KDSheet.nos(m, sheetOf(cur.w)).map(l => { const R = []; l.forEach(n => { const q = R[R.length - 1]; if(q && n <= q[1] + 1) q[1] = n; else R.push([n, n]); }); return R.map(([a, b]) => a === b ? a : a + "–" + b).join(", "); });
   const rows = m.parts.map((p, i) => ({i, no:pl.no[i], p})).sort((a, b) => a.no - b.no);
   return `<p class="mo-hint">Синие номера — их не режут. Построено под фанеру ${fmt(plyOf(cur.w))} мм, посадка тугая: ${press(plyOf(cur.w), cur.w)}.${m.click && m.click.n ? ` Со щелчком: ${m.click.n} — шип с зубчиком вставляйте до щелчка.` : ""}</p>
+    <div data-nestbar></div>
     <div class="kp-sheets">${(Array.isArray(sv) ? sv : [sv]).map((s, i) => `<figure class="kp-sheet"><figcaption>Лист ${i + 1}${onSheet[i] ? `: детали ${onSheet[i]}` : ""}</figcaption>${s}</figure>`).join("")}</div>
     <label class="mo-note"><span>Текст к макету (для резки и для письма)</span><textarea data-note rows="3" maxlength="2000" placeholder="например: шлифовать кромки колёс, гравировку сделать светлее">${esc(cur.note)}</textarea></label>
     <div class="mo-dl"><button type="button" class="btn" data-dl="svg"><span>Скачать SVG</span></button><button type="button" class="btn" data-dl="dxf"><span>Скачать DXF</span></button></div>
@@ -352,7 +355,7 @@ async function zipAll(){
     try{
       if(await unfit(w, ply)) throw 0; setKerf(w);
       const m = modelOf(w);
-      if(m){ const z = sheetOf(w); if(KDSheet.big(m, z)) throw 0; n = KDSheet.count(m, z); for(let k = 0; k < n; k++) files.push({name:dir + nm + (n > 1 ? ` — лист ${k + 1} из ${n}` : "") + ".dxf", text:KDSheet.dxf(m, k, z)}); }
+      if(m){ const z = sheetOf(w); if(KDSheet.big(m, z)) throw 0; n = KDSheet.used(m, z); for(let k = 0; k < n; k++) files.push({name:dir + nm + (n > 1 ? ` — лист ${k + 1} из ${n}` : "") + ".dxf", text:KDSheet.dxf(m, k, z)}); }
       else if((w.design || {}).go === "box"){ const r = await KDCut.box(w.design, ply, sheetOf(w), kerfOf(w)); if(r.big) throw 0; n = r.sheets; size = r.size.replace(/x/g, " × ") + " мм"; files.push({name:dir + nm + ".dxf", text:r.dxf}); }
       else throw 0;
       rows.push(`${who} — ${nm}\r\n   фанера ${fmt(ply).replace(".", ",")} мм · погрешность реза ${kTxt(w)} · листов ${shTxt(w)}: ${n}${size ? " · размер " + size : ""}${note ? "\r\n   заметка: " + String(note).replace(/\s*\n\s*/g, " / ") : ""}`);
