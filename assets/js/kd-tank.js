@@ -62,7 +62,7 @@ function tank(o){
   base.gear.split(" ").forEach(k => { has[k] = true; });
   const sp = Object.assign({}, base, {brake:yes(o.brake, base.brake), cup:yes(o.cup, base.cup), skirt:yes(o.skirt, base.skirt)}), sL = (+o.L || 260) / 260; has.box = yes(o.boxes, has.box); if(has.box){ sp.wd = Math.max(sp.wd, 9); sp.ls = Math.min(sp.ls, 8); } if(o.guns === "1") sp.twin = false; if(o.guns === "2") sp.twin = true;
   const ts = 1.13 * (.6 + .4 * sL); sp.plan = base.plan.map(([x, z], i, a) => [x * ts, Math.max(z * 1.13, sp.twin && i > 0 ? (i === a.length - 1 ? (base.R > 7 ? 39 : 33) : 43) : 0)]);
-  const SKO = sp.skirt ? 6 * t + 9.6 - TR.SW - 1.8 : 0, WI = 21, GAP = 2 * t, zB = WI + t + GAP, Zc = zB + 2 * t + 1.2 + TR.ZW(t), FL = Zc + TR.SW + 1.8 + SKO;   /* inner face of a side, its outer plate, middle of a track, edge of the fender */
+  const SKO = sp.skirt ? 6 * t + 9.6 - TR.SW - 1.8 : 0, WI = 21, GAP = 3 * t, zB = WI + t + GAP, Zc = zB + 2 * t + 1.2 + TR.ZW(t), FL = Zc + TR.SW + 1.8 + SKO;   /* inner face of a side, its outer plate, middle of a track, edge of the fender */
   const parts = [], moves = {}, put = q => { parts.push(Object.assign({holes:[], t, mat:"wood"}, q)); return parts[parts.length - 1]; };
   /* a plate from its frame: X, Y = its own axes, p = the place of its zero; its face looks along X × Y */
   const plate = (nm, p, X, Y, outer, q) => { const r = put(Object.assign({name:nm, outer:ccw(outer), pos:p, rot:euler(X, Y, cross(X, Y))}, q)); FR.set(r, {p, X, Y, N:cross(X, Y)}); return r; }, FR = new Map(), FX = [1, 0, 0], UP = [0, 1, 0], BZ = [0, 0, -1];
@@ -254,7 +254,7 @@ function tank(o){
   chain.forEach((C, s) => { const d = parts.length - chainAt; C.forEach(p => { p.seq = undefined; parts.push(p); }); run.chain.links.forEach(l => links.push(Object.assign({}, l, {ids:l.ids.map(i => i + d), side:s}))); });
   parts.forEach(p => { p.outer = ccw(p.outer); ["g", "um", "hl", "room2", "isF", "side"].forEach(k => delete p[k]); });
   const y9 = Math.min(...G.road.map(c => c[1])) - G.r - 8.8;
-  return {parts, moves, extras:[], order:true, auto:"crankR", cam:{k:1.2}, light:null, size:{w:Math.max(x1, xm + (sp.rocket ? 16 : 0)) - x0, h:yR + t + (sp.radar ? 21 : sp.cup ? 3 * t : 2 * t) - y9, d:2 * FL}, say:Object.assign({}, TR.SAY, SAY), chain:Object.assign({}, run.chain, {links, join:JOIN, pegs:Object.assign({}, run.chain.pegs, {lock:LOCK})}), track:run.track};
+  return {parts, moves, extras:[], order:true, run:["bear", "rings"], auto:"crankR", cam:{k:1.2}, light:null, size:{w:Math.max(x1, xm + (sp.rocket ? 16 : 0)) - x0, h:yR + t + (sp.radar ? 21 : sp.cup ? 3 * t : 2 * t) - y9, d:2 * FL}, say:Object.assign({}, TR.SAY, SAY), chain:Object.assign({}, run.chain, {links, join:JOIN, pegs:Object.assign({}, run.chain.pegs, {lock:LOCK})}), track:run.track};
 }
 const cornerOf = (Q, i) => { const m = Q.length, p = Q[(i + m - 1) % m], c = Q[i], q = Q[(i + 1) % m]; let a = Math.atan2(c[1] - p[1], c[0] - p[0]) - Math.atan2(q[1] - c[1], q[0] - c[0]); while(a < 0) a += 2 * PI; return a; };
 const N4 = (ru, uk, en, fi) => ({ru, uk, en, fi});

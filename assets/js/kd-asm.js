@@ -134,18 +134,20 @@ function order(m, rank, units){
   const W = ways(m), area = W.Q.map(q => (q.bb[2] - q.bb[0]) * (q.bb[3] - q.bb[1])), big = Math.max(...area), avg = S => { let a = 0; S.forEach(i => a += rank[i]); return a / S.size; };
   const take = (R0, US) => {
     const R = new Set(R0), out = []; let last = -1;
+    US = US.filter(U => [...U].every(i => R.has(i)));
     US = US.filter(U => { if(U.size < 2 || U.size >= R.size || heaps(W, U) > 1) return false; const a0 = Math.min(...[...U].map(i => rank[i])), a1 = Math.max(...[...U].map(i => rank[i])); if([...R].filter(j => !U.has(j) && rank[j] > a0 && rank[j] < a1).length > 2) return false;   /* the kit itself builds it in several goes */
       const r = Math.min(...[...U].map(i => rank[i])), low = new Set([...R].filter(j => !U.has(j) && rank[j] < r && [...U].some(i => W.touch[i].has(j)))); return !low.size || free(W, U, low).length > 0; });
     while(R.size > 1){
-      const inU = new Map(); US.forEach(U => U.forEach(i => inU.set(i, U)));
+      const own = US.filter(U => !US.some(V => V !== U && V.size > U.size && [...U].every(i => V.has(i))));   /* a unit inside a unit (the axle of a side) waits for its turn there */
+      const inU = new Map(); own.forEach(U => U.forEach(i => inU.set(i, U)));
       const h0 = heaps(W, R), tidy = S => { const x = new Set(R); S.forEach(i => x.delete(i)); return heaps(W, x) <= h0 - (h0 > 1 && [...S].every(i => ![...W.touch[i]].some(j => R.has(j) && !S.has(j))) ? 1 : 0); };
-      const cand = []; US.forEach(U => { const f = free(W, U, R); if(f.length) cand.push({S:U, f, r:avg(U), u:1}); });
+      const cand = []; own.forEach(U => { const f = free(W, U, R); if(f.length) cand.push({S:U, f, r:avg(U), u:1}); });
       const one = []; for(const i of R){ const S = new Set([i]), f = free(W, S, R); if(f.length) one.push({S, f, r:rank[i], u:0, i}); }
       const sort = L => L.sort((a, b) => b.r - a.r || (b.i === undefined ? 0 : b.i) - (a.i === undefined ? 0 : a.i));
       const now = sort(cand.concat(one.filter(c => !inU.has(c.i)))); let pick = now.find(c => tidy(c.S));
       /* what should come last cannot leave on its own: either small things that come off right now hold it (a crank before a cabin: they go on after it),
          or it leaves together with its neighbours (a sail, the little plane, the swinging ship): then that is a unit, built on the table */
-      if(pick){ const free1 = new Set(now.flatMap(c => [...c.S])), X = sort(US.map(U => ({S:U, r:avg(U)})).concat([...R].filter(i => !inU.has(i)).map(i => ({S:new Set([i]), r:rank[i], i})))).filter(x => x.r > pick.r + .9 && ![...x.S].every(i => free1.has(i))).slice(0, 14);
+      if(pick){ const free1 = new Set(now.flatMap(c => [...c.S])), X = sort(own.map(U => ({S:U, r:avg(U)})).concat([...R].filter(i => !inU.has(i)).map(i => ({S:new Set([i]), r:rank[i], i})))).filter(x => x.r > pick.r + .9 && ![...x.S].every(i => free1.has(i))).slice(0, 14);
         let found = null; for(const x of X){ let best = null;
           for(let k = 0; k < 6 && !found; k++){ const C = new Set(), q = [...x.S]; while(q.length && C.size < R.size / 2){ for(const j of W.blk[k][q.pop()] || []) if(R.has(j) && !x.S.has(j) && !C.has(j)){ C.add(j); q.push(j); } }
             if(!C.size || C.size >= R.size / 2) continue;
@@ -161,7 +163,7 @@ function order(m, rank, units){
       if(!pick){ out.push({ids:[...R].sort((a, b) => rank[a] - rank[b]), out:[], lock:true}); R.clear(); break; }
       const S = [...pick.S]; S.forEach(i => R.delete(i));
       const inside = US.filter(U => S.length > U.size && [...U].every(i => pick.S.has(i)));
-      if(US.includes(pick.S)) US = US.filter(U => U !== pick.S); else US = US.filter(U => !S.some(i => U.has(i)) || (pick.u ? false : (U.delete(S[0]), U.size > 1)));
+      if(US.includes(pick.S)) US = US.filter(U => U !== pick.S && ![...U].every(i => pick.S.has(i))); else US = US.filter(U => !S.some(i => U.has(i)) || (pick.u ? false : (U.delete(S[0]), U.size > 1)));
       out.push(S.length > 1 ? {ids:S, out:pick.f, rest:[...R], sub:take(pick.S, inside)} : {ids:S, out:pick.f, via:pick.via, rest:[...R]});
     }
     if(R.size) out.push({ids:[...R], out:[], rest:[]});

@@ -127,7 +127,7 @@ function draft(model){
   if(body.length && body.every(i => P[i].seq !== undefined)){
     const by = {}; body.forEach(i => { const k = P[i].seq; (by[k] = by[k] || []).push(i); });
     /* model.run = stages whose parts simply follow one another (rings on a barrel, discs on a shaft): one long step instead of ten short ones, numbers in the order of the seq */
-    const run = model.run || [], keys = Object.keys(by).map(Number).sort((a, b) => a - b); keys.slice().forEach((k, i) => { const h = keys[i - 1], q = h === undefined ? null : by[h]; if(q && run.includes(P[by[k][0]].stage) && P[q[0]].stage === P[by[k][0]].stage && (P[q[0]].unit || "") === (P[by[k][0]].unit || "")){ by[k] = q.concat(by[k]); delete by[h]; } });
+    const run = model.run || [], keys = Object.keys(by).map(Number).sort((a, b) => a - b); keys.slice().forEach((k, i) => { const h = keys[i - 1], q = h === undefined ? null : by[h]; if(q && run.includes(P[by[k][0]].stage) && P[q[0]].stage === P[by[k][0]].stage && (P[q[0]].unit || "") === (P[by[k][0]].unit || "") && P[q[0]].row === P[by[k][0]].row){ by[k] = q.concat(by[k]); delete by[h]; } });
     /* with model.run every step is about one thing: parts of different stages never share a step */
     Object.keys(by).map(Number).sort((a, b) => a - b).flatMap(k => model.run ? [...new Set(by[k].map(i => P[i].stage))].map(s => by[k].filter(i => P[i].stage === s)) : [by[k]]).forEach(ids => {
       const stage = P[ids[0]].stage, max = run.includes(stage) ? 8 : /^(shields|oars|guns|sail)$/.test(stage) ? 6 : /^(wheel|trigger)$/.test(stage) && model.order ? 8 : 4;
@@ -174,7 +174,8 @@ function draft(model){
 }
 
 /* ---------- the guide ---------- */
-const shape = p => { const f = P => P.map(q => q.map(v => Math.round(v * 20)).join()).join(" "); return p._sh || (Object.defineProperty(p, "_sh", {value:f(p.outer) + "|" + (p.holes || []).map(f).sort().join("|"), enumerable:false}), p._sh); };
+const shape = p => { const o = p.axle ? [0, 1].map(k => Math.min(...p.outer.map(q => q[k]))) : [0, 0], f = P => P.map(q => q.map((v, k) => Math.round((v - o[k]) * 20 + (p.axle ? 1e-6 : 0))).join()).join(" ");   /* the discs of an axle are drawn at its place in the side: equal axles are equal wherever they stand */
+  return p._sh || (Object.defineProperty(p, "_sh", {value:f(p.outer) + "|" + (p.holes || []).map(f).sort().join("|"), enumerable:false}), p._sh); };
 const kept = new WeakMap();
 /* part roles of a kit that has no stages of its own: window.KDStage[kind] = {rules:[[/name/, stage, rank, unit?]], say:{stage:{ru…}}} (kd-plan-kits.js) */
 function roles(model){
@@ -254,13 +255,15 @@ function build(model){
   if(model.chain) return chained(model);
   const P = model.parts, N = P.length, {R, say} = roles(model), own = P.every(p => p.seq !== undefined), mv = model.moves || {}, run = model.run || [];
   const by = {}; P.forEach((p, i) => { const k = R[i].u || p.move || (own ? R[i].st + "|" + Math.floor(R[i].r) : ""); if(k) (by[k] = by[k] || []).push(i); });
-  const {W, list} = KDAsm.order(model, R.map(o => o.r), Object.values(by).filter(u => u.length > 2 || (u.length === 2 && R[u[0]].u)));
+  /* part.axle = a unit inside the unit: an axle with its bearings, built on the table */
+  const ax2 = {}; P.forEach((p, i) => { if(p.axle){ const k = (p.unit || "") + p.axle; (ax2[k] = ax2[k] || []).push(i); if(!R[i].u && by[p.move]) by[p.move] = by[p.move].filter(j => j !== i); } }); const inAx = new Set(Object.values(ax2).flat()); Object.keys(by).forEach(k => { if(!P[by[k][0]] || !R[by[k][0]].u) by[k] = by[k].filter(i => !inAx.has(i)); });
+  const {W, list} = KDAsm.order(model, R.map(o => o.r), Object.values(by).concat(Object.values(ax2)).filter(u => u.length > 2 || (u.length === 2 && R[u[0]].u)));
   const A = P.map(p => area(p.outer)), Amax = Math.max(...A), steps = [], nodes = []; let units = 0;
   /* from where: against what stops it, better from above, never from below if there is another way */
   const way = (it, S, rest) => { const has = new Set(rest); let best = null, top = -1e9; it.out.forEach(k => { const d = W.dirs[k], o = W.blk[k ^ 1], stop = S.some(i => o[i] && [...o[i]].some(j => has.has(j))); const v = (stop ? 4 : 0) + (d[1] > .7 ? 2 : d[1] < -.7 ? -1 : 1) + (d[2] > .5 ? .5 : 0) + (k > 5 ? .6 : 0); if(v > top){ top = v; best = d; } }); return best; };
   const near = (S, rest) => { const n = new Map(), has = new Set(rest); S.forEach(i => W.touch[i].forEach(j => { if(has.has(j)) n.set(j, (n.get(j) || 0) + 1); })); /* what it is pushed into (the wood of one stands in the hollow of the other) comes before what it only leans on */
     const deep = j => S.some(i => [0, 1, 2].every(k => Math.min(W.box[i].hi[k], W.box[j].hi[k]) - Math.max(W.box[i].lo[k], W.box[j].lo[k]) > 1)), all = [...n.keys()].sort((a, b) => A[b] - A[a]), d = all.filter(deep); return d.length ? d : all; };
-  const strip = (i, d) => { const q = W.Q[i], b = q.bb, w = b[2] - b[0], h = b[3] - b[1]; return !(P[i].holes || []).length && Math.min(w, h) <= 5 * q.t && Math.max(w, h) >= 2 * Math.min(w, h) && (!d || Math.abs(dot(d, q.ax[w > h ? 0 : 1])) > .99); };
+  const strip = (i, d) => { const q = W.Q[i], b = q.bb, w = b[2] - b[0], h = b[3] - b[1]; return (!(P[i].holes || []).length || P[i].axle && P[i].holes.length < 4) && Math.min(w, h) <= 5 * q.t && Math.max(w, h) >= 2 * Math.min(w, h) && (!d || Math.abs(dot(d, q.ax[w > h ? 0 : 1])) > .99); };
   const plain = n => String(n).replace(/\d+/g, "#").replace(/[rl]$/, "");
   const twin = (a, b) => plain(P[a].name) === plain(P[b].name) && R[a].st === R[b].st && Math.abs(A[a] - A[b]) <= .03 * A[a] && Math.abs(P[a].outer.length - P[b].outer.length) <= 2;
   const walk = (L, node, frame, times, map) => {
@@ -283,8 +286,8 @@ function build(model){
       const grp = [it], stage = R[first].st, lim = model.solo ? 12 : 8;
       if(built.length && !it.lock && !it.via) for(let k = 0; k < left.length && k < lim - 1 && grp.length < lim; k++){
         const o = left[k], j = o.ids[0]; if(o.sub || o.lock || o.via || (grp.length >= 4 && !run.includes(stage) && shape(P[j]) !== shape(P[first]))) continue;
-        if(run.includes(stage) && k === 0 && R[j].st === stage && (R[j].u || "") === (R[first].u || "")){ grp.push(o); left.splice(k--, 1); continue; }
-        if(!twin(first, j)) continue;
+        if(run.includes(stage) && k === 0 && R[j].st === stage && (R[j].u || "") === (R[first].u || "") && P[j].row === P[first].row){ grp.push(o); left.splice(k--, 1); continue; }
+        if(!twin(first, j) || P[j].row !== P[first].row) continue;   /* part.row = one shaft: its rings are one step */
         /* a twin a little further on may go in now if nothing in between is shut out by it, and the twins do not stand in each other's way */
         const g = new Set(grp.map(x => x.ids[0])), near0 = [...W.touch[j]].some(x => built.includes(x));
         if(!near0 || !left.slice(0, k).every(x => KDAsm.free(W, new Set(x.ids), new Set([...x.rest, j, ...x.ids])).length)) continue;
@@ -294,7 +297,7 @@ function build(model){
       const S = grp.flatMap(x => x.ids), w = {}, via = {}; grp.forEach(x => { const d = x.out.length ? way(x, x.ids, built) : null; x.ids.forEach(i => { w[i] = d; if(x.via) via[i] = x.via; }); });
       const to = near(S, rest), p = P[first], spin = p.move && (mv[p.move] || {}).spin, dir = w[first];
       const layer = built.length && tooth(p) && (p.dowel || to.some(j => tooth(P[j]) && Math.abs(dot(W.Q[j].ax[2], W.Q[first].ax[2])) > .99)) && (!dir || Math.abs(dot(dir, W.Q[first].ax[2])) > .99 || p.dowel);
-      const ax = spin && dir && Math.abs(dot(dir, W.Q[first].ax[2])) > .99, kind = !built.length ? "base" : run.includes(stage) && S.length > 2 ? "run" : layer ? "layer" : spin && dir && strip(first, dir) ? "shaft" : ax && (p.holes || []).length && rest.some(j => P[j].move === p.move && strip(j, dir)) ? "disc" : to.length ? "put" : "lay";
+      const ax = (spin || p.axle || to.some(j => P[j].axle)) && dir && Math.abs(dot(dir, W.Q[first].ax[2])) > .99, kind = !built.length ? "base" : run.includes(stage) && S.length > 2 ? "run" : layer ? "layer" : p.axle && strip(first) && rest.every(j => strip(j)) ? "lay" : spin && dir && strip(first, dir) ? "shaft" : ax && (p.holes || []).length && rest.some(j => P[j].move === p.move && strip(j, dir)) ? "disc" : to.length ? "put" : "lay";
       /* on toothpicks: straight along them, from the side away from the plate it lies on */
       if(kind === "layer") grp.forEach(x => { const i = x.ids[0], n = W.Q[i].ax[2], j = [...W.touch[i]].find(j => built.includes(j) && Math.abs(dot(W.Q[j].ax[2], n)) > .99); if(j === undefined || via[i]) return; const c = q => [0, 1, 2].map(k => (W.box[q].lo[k] + W.box[q].hi[k]) / 2), a = c(i), b = c(j), g = dot([a[0] - b[0], a[1] - b[1], a[2] - b[2]], n) < 0 ? -1 : 1, k = x.out.find(k => dot(W.dirs[k], n) * g > .99); if(k !== undefined) w[i] = W.dirs[k]; });
       steps.push({kind, parts:map ? S.flatMap(all) : S, look:S, show:rest, frame, way:w, via, node, times, to:(layer && p.dowel ? P.map((q, j) => j).filter(j => q0(P[j].name) === p.dowel || P[j].name === p.dowel).concat(to) : to).filter((x, n, a) => a.indexOf(x) === n).slice(0, 2), stage, many:to.length > 4 || (to.length > 3 && A[first] > .15 * Amax), twins:S.length > 1 ? (new Set(S.map(i => shape(P[i]))).size === 1 ? "same" : "") : "", pair:S.length === 2 && w[S[0]] && w[S[1]] && dot(w[S[0]], w[S[1]]) < -.9, lock:grp.some(x => x.lock)});
@@ -335,6 +338,8 @@ function plan(model, lang){
     if(own) tx.push((own[lang] || own.en).replace("{D}", D(s.parts)).replace("{Q}", s.of || "").replace("{L}", s.parts.map(i => [no[i], ((P[i].marks || []).find(m => m.k === "text") || {}).text || ""]).sort((a, b) => a[0] - b[0]).map(x => x[0] + " → " + x[1]).join(", "))); else
     if(s.tp) tx.push((s.tp[lang] || s.tp.en).replace(/\{(\w)\}/g, (_, k) => k === "L" ? s.len : k === "n" ? s.n : k === "D" ? D(s.on) : s.fill[k])); else
     if(s.chain) tx.push(model.chain.join[lang] || model.chain.join.en); else
+    if(s.kind === "run" && s.times > 1 && B.say["each@" + st]) tx.push((B.say["each@" + st][lang] || B.say["each@" + st].en).replace("{D}", D(s.parts)).replace("{n}", s.look.length)); else   /* {n} discs for each of the equal units */
+    if(s.kind === "unit" && B.say["put@" + st]) tx.push((B.say["put@" + st][lang] || B.say["put@" + st].en).replace("{Q}", s.of + (s.n > 1 ? " (" + L.x.replace("{N}", s.n) + ")" : ""))); else
     tx.push((s.kind === "unit" ? (s.n > 1 ? L.ups : L.up).replace("{Q}", s.of + (s.n > 1 ? " (" + L.x.replace("{N}", s.n) + ")" : "")) : s.on2 ? L.onpins : L[s.kind]).replace("{T}", (g.length > 1 ? L.tom : L.to1) + " " + list(g)).replace("{D}", D(s.parts)).replace("{E}", s.parts.length > 1 ? "them" : "it").replace("{W}", W).replace("{G}", G(g)));
     if(!own && s.kind !== "unit" && s.parts.length > 1 && s.times < 2){ if(s.pair) tx.push(L.pair); else if(s.twins === "same") tx.push(L.same); }
     if(s.via && Object.keys(s.via).length) tx.push(L.bend); if(s.many && !own && s.kind !== "run" && s.kind !== "disc" && s.kind !== "shaft") tx.push(L.many); if(s.test && !own) tx.push(L[s.test]);
