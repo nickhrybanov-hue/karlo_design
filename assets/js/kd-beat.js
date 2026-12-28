@@ -5,6 +5,8 @@
               the hub, so the arm is dragged, never pushed; turned the wrong way the steep side simply stops against the finger.
      CUSHION  a rubber band across under the arms carries them 1.5 mm above the bars: they strike by their swing and spring back (otherwise the bar would be damped).
      SOUND    bars of plywood lying on their nodes (0.224 of the length from each end): a bar shorter by 2^(1/24) sounds a semitone higher. Two sticks beat a drum of slats.
+     SHAFTS   nothing is placed by eye: every strip is widest in the middle and has a step for every disc, .6 mm a side, down to both ends. A disc slides on from its own end and stops
+              at its step; its hole is as wide as the shaft there. OUT = the air between a wall and the stop outside it.
    Turned by a crank, or (cart, train) by the wheels through two gears. Ten bodies with one and the same tested mechanism. Tables of motion are worked out from the real outlines.
    Proof: tests/kits/beat.cjs. Pictures: kd-beat-art.js (tools/art/beat.cjs), texts: kd-beat-text.js, menu and sound: kd-beat-menu.js. */
 (function(root){
@@ -41,7 +43,7 @@ const BEATS = {march:[[0, 4], [2, 6]], polka:[[0, 4], [2, 3, 6, 7]], gallop:[[0,
 const drums = (o, n) => { const three = n === 24, bar = three ? 6 : 8, B = (three ? BEATS3 : BEATS)[o.beat] || BEATS.march; return B.map(b => range(n / bar, k => b.map(i => k * bar + i)).flat()); };
 
 /* ---------- the numbers of the mechanism ---------- */
-const G = {YB:52, R0:38, H:4, HC:5.5, TIP:1.6, P:[-54, 101], X:76, YS:90.5, PITCH:15, D:30, GAP:.5, RH:9, XB:-66, XF:124, XG:-30, XC:36, XT:24};
+const G = {YB:52, R0:38, H:4, HC:5.5, TIP:1.6, P:[-54, 101], X:76, YS:90.5, PITCH:15, D:30, GAP:.5, RH:9, XB:-66, XF:124, XG:-30, XC:36, XT:24, ST:1.2, OUT:.3, BR:7.8};
 /* the disc of a hammer: teeth that end at the steps `hits`. Before the first turn (angle 90° = under the finger) there is no tooth */
 function teeth(n, hits){ const d = 2 * PI / n, set = new Set(hits), o = [], R = G.R0, T = R + G.H; for(let k = 0; k < n; k++){ const e = PI / 2 + (k + .78) * d; if(!set.has(k)){ range(3, j => o.push(pt([0, 0], R, e - d + d * (j + .5) / 3))); continue; }
     const w = n === 24 ? .62 : .74, a0 = e - w * d; if(!set.has((k + n - 1) % n)) o.push(pt([0, 0], R, e - d + .04)); range(6, j => o.push(pt([0, 0], R + G.H * j / 5, a0 + (w - .12) * d * j / 5))); o.push(pt([0, 0], T, e - .012), pt([0, 0], R, e)); } return o; }
@@ -112,39 +114,49 @@ function beat(o){
     face("front", G.XF, O, range(m, i => WIN[Y.win]([-W2 + 6 + (i + .5) * w, 27]).map(p => [(p[0] + W2 - 6 - (i + .5) * w) * Math.min(1, (w - 5) / 20) - W2 + 6 + (i + .5) * w, p[1]])), {seq:5, stage:"front", round:2, marks:[lineM([[-W2 + 4, 9], [W2 - 4, 9]]), ...range(m, i => ring([-W2 + 6 + (i + .5) * w, 45], Math.min(4, w / 2 - 4)))]}); }
 
   /* ---------- 3. the barrel ---------- */
-  const un = {move:mv, unit:"barrel"}, kb = (d => [box(-3.5 + d, 3.5 - d, -t + d, t - d)])(FP), kB = c => kb.map(h => at(c, h)), wheels = !!Y.wheels, E = W2 + (wheels ? 4 * t + 1.6 : 3 * t + 1.6), rs = 14, E2 = wheels ? E : W2 + 4 * t + .6;
-  [0, 1].forEach(j => put("shaft" + "AB"[j], box(-3.5, 3.5, -E2, E), [], [0, B[1] - t + j * t, 0], HP, Object.assign({seq:10 + j / 10, stage:"shaft", sharp:true, mat:"wood2"}, un)));
+  const un = {move:mv, unit:"barrel"}, kB = (c, w) => [at(c, box(-(w || 7) / 2 + FP, (w || 7) / 2 - FP, -t + FP, t - FP))], wheels = !!Y.wheels, OUT = G.OUT, E = W2 + OUT + (wheels ? 4 * t + 1.6 : 3 * t + 1.6), E2 = wheels ? E : W2 + 4 * t + .6;
+  /* its own rounding (part.hard keeps kd-soft.js off): the two ends R 1, the edge of a step only .2, so that the step stays a flat stop of .4 mm and more */
+  const ease = (Q, z1, z0) => Q.flatMap((p, i) => { const a = Q[(i + Q.length - 1) % Q.length], b = Q[(i + 1) % Q.length], la = Math.hypot(a[0] - p[0], a[1] - p[1]), lb = Math.hypot(b[0] - p[0], b[1] - p[1]), u = [(a[0] - p[0]) / la, (a[1] - p[1]) / la], v = [(b[0] - p[0]) / lb, (b[1] - p[1]) / lb], end = Math.min(Math.abs(p[1] + z1), Math.abs(p[1] + z0)) < .01, r = end ? 1 : .2;
+    return v[0] * u[1] - v[1] * u[0] < 0 ? [p] : range(end ? 7 : 3, k => { const g = k / (end ? 6 : 2) * PI / 2, x = r * (1 - Math.sin(g)), y = r * (1 - Math.cos(g)); return [p[0] + u[0] * x + v[0] * y, p[1] + u[1] * x + v[1] * y]; }); });
+  /* a strip with steps: [[z from, z to, width]…] from the left end to the right one, drawn as (x, −z) round x = c */
+  const steps = (c, W) => { const e = W.flatMap(([a, b, w]) => [[w / 2, a], [w / 2, b]]), q = e.concat(e.map(([x, z]) => [-x, z]).reverse()).map(([x, z]) => [c + x, -z]).reverse(); return ease(q.filter((p, i) => { const m = q[(i + 1) % q.length]; return Math.hypot(p[0] - m[0], p[1] - m[1]) > 1e-6; }), Math.max(...W.map(w => w[1])), Math.min(...W.map(w => w[0]))); };
+  /* the lanes left of the middle come from the left end, the others from the right one; wl(i, w) = width of the shaft at the lane i when the outermost lane has the width w */
+  const nl = lanes.length, hm = nl >> 1, isL = i => i < hm, deep = i => isL(i) ? i : nl - 1 - i, wl = (i, w) => w + G.ST * deep(i), wm = w => w + G.ST * Math.max(hm, nl - hm), out = i => isL(i) ? hm - 1 - i : i - hm;
+  /* from the first step of the lanes (z = a on the left, b on the right) through all of them */
+  const inner = (a, b, w) => [...lanes.map((_, i) => i).filter(isL).map(i => [i ? ZL[i - 1] + t : a, ZL[i] + t, wl(i, w)]), [ZL[hm - 1] + t, ZL[hm], wm(w)], ...lanes.map((_, i) => i).filter(i => !isL(i)).map(i => [ZL[i], i < nl - 1 ? ZL[i + 1] : b, wl(i, w)])];
+  const w0 = 7, w1 = w0 + G.ST, wD = w1 + G.ST, zO = W2 + t + OUT, zS = W2 - .4 - t, barrel = steps(0, [[-E, -zO, w0], [-zO, -zS, w1], ...inner(-zS, zS, wD), [zS, zO, w1], [zO, E2, w0]]);
+  [0, 1].forEach(j => put("shaft" + "AB"[j], barrel.map(p => p.slice()), [], [0, B[1] - t + j * t, 0], HP, Object.assign({seq:10 + j / 10, stage:"shaft", sharp:true, hard:true, mat:"wood2"}, un)));
   const spokeW = c => range(4, i => { const a = i * PI / 2 + PI / 4, r0 = 13, r1 = 31, h0 = PI / 4 - 4 / r0, h1 = PI / 4 - 4 / r1; return [...range(9, k => pt(c, r1, a - h1 + 2 * h1 * k / 8)), ...range(4, k => pt(c, r0, a + h0 - 2 * h0 * k / 3))]; });
   const hitsOf = i => S.notes.filter(q => q[1] === tones[i]).map(q => q[0]), DK = [{nm:"C", O:waves(n)}, ...tones.map((v, i) => ({nm:String(i + 1), O:teeth(n, hitsOf(i))})), ...dr.map((h, i) => ({nm:"AB"[i], O:teeth(n, h)}))];
-  side("stopL", -W2 + .4, disc(B, 11.5), kB(B), Object.assign({seq:11, stage:"stop", mat:"wood2"}, un));
-  DK.forEach((k, i) => side("disc" + k.nm, ZL[i], at(B, k.O), [...kB(B), ...spokeW(B)], Object.assign({seq:12 + i / 100, stage:"disc", sharp:true, mat:i % 2 ? "wood" : "wood2", marks:[ring(B, 33.2, .5), txt(i ? i <= nb ? i : k.nm : "K", pt(B, 9.4, PI / 2), 4.6), dot(pt(B, 35.6, PI / 2), 1)]}, un)));
-  side("stopR", W2 - .4 - t, disc(B, 11.5), kB(B), Object.assign({seq:13, stage:"stop", mat:"wood2"}, un));
+  side("stopL", -W2 + .4, disc(B, 11.5), kB(B, w1), Object.assign({seq:13, stage:"stop", mat:"wood2"}, un));
+  DK.forEach((k, i) => side("disc" + k.nm, ZL[i], at(B, k.O), [...kB(B, wl(i, wD)), ...spokeW(B)], Object.assign({seq:(isL(i) ? 12 : 11) + out(i) / 100, stage:"disc" + (isL(i) ? "L" : "R"), sharp:true, mat:i % 2 ? "wood" : "wood2", marks:[ring(B, 33.2, .5), txt(i ? i <= nb ? i : k.nm : "K", pt(B, 9.4, PI / 2), 4.6), dot(pt(B, 35.6, PI / 2), 1)]}, un)));
+  side("stopR", W2 - .4 - t, disc(B, 11.5), kB(B, w1), Object.assign({seq:13.1, stage:"stop", mat:"wood2"}, un));
 
   /* ---------- 4. the sides ---------- */
   const A = [-44, 28], A2 = [112, 28], top = 107, H1 = 7.5 + M.FIT_TURN, Rw = 36;
   let sO = uni(box(-72, 40, -1, top), box(30, 129, -1, 66), [[40, 66], [40, top - 6], ...range(9, i => { const u = i / 8; return [40 + 26 * u, 66 + (top - 72) * (1 - Math.sin(u * PI / 2))]; }), [66, 66]], ...[...FX.map(x => box(x - 14, x + 14, -6, 0))], ...(id === "castle" ? range(5, i => box(68 + i * 13, 75 + i * 13, 60, 73)) : id === "ship" || id === "forest" || id === "winter" ? range(4, i => disc([74 + i * 15, 64], 8)) : [[[66, 60], [129, 60], [129, 74], [122, 76], [80, 68]]]));
-  const nx = 2.4, notch = [box(P[0] - 3 + FP, P[0] + 3 - FP, P[1] - t / 2, 130), box(G.XG - t + FP, G.XG - FP, 95.6, 130), box(G.XT - 3 - nx, G.XT - 3, 94.6, 130), box(G.XT + 3, G.XT + 3 + nx, 94.6, 130)]; sO = cut(sO, ...notch);
+  const nx = 2.4, notch = [box(P[0] - 2.4 + FP, P[0] + 2.4 - FP, P[1] - t / 2, 130), box(G.XG - t + FP, G.XG - FP, 95.6, 130), box(G.XT - 3 - nx, G.XT - 3, 94.6, 130), box(G.XT + 3, G.XT + 3 + nx, 94.6, 130)]; sO = cut(sO, ...notch);
   const big4 = range(4, i => { const a = i * PI / 2 + PI / 4, r0 = 18, r1 = 34.5, h0 = PI / 4 - 4.5 / r0, h1 = PI / 4 - 4.5 / r1; return [...range(11, k => pt(B, r1, a - h1 + 2 * h1 * k / 10)), ...range(5, k => pt(B, r0, a + h0 - 2 * h0 * k / 4))]; });
   [1, -1].forEach(s => { const u = s > 0 ? "R" : "L", H = [disc(B, H1), ...FX.map(x => box(x - 8 + FP, x + 8 - FP, FP, t - FP)), box(G.XB - t + FP, G.XB - FP, 40 + FP, 56 - FP), box(G.XF - t + FP, G.XF - FP, 24 + FP, 36 - FP), box(G.XC - t + FP, G.XC - FP, 12 + FP, 24 - FP), ...big4, ...(wheels ? [A, A2].map(c => disc(c, 6.5 + M.FIT_TURN)) : []), ...(wheels ? [54, 76] : [54, 80, 106]).map(x => WIN[Y.win]([x, 40]))];
     const mk = [ring(B, 14.6), ring(B, 38.6), ring(B, 40.4, .5), ...range(12, i => dot(pt(B, 16.3, i * PI / 6 + PI / 12), .6)), ...(wheels ? [A, A2].map(c => ring(c, 8.2, .5)) : []), lineM([[-68, 9], [-58, 9], [-58, 9]], .7), lineM([[-68, 70], [-68, 102], [-60, 102]]),
       /* which way to turn: an arrow over the barrel (its top runs to the bars) */ lineM(range(9, i => pt(B, 45, (118 - i * 7) * PI / 180)), 1.1), lineM([pt(B, 42.6, 68 * PI / 180), pt(B, 45, 62 * PI / 180), pt(B, 47.8, 67 * PI / 180)], 1.1)];
     const fl = s > 0 ? h => h : h => h.map(p => [-p[0], p[1]]).reverse(), m2 = s > 0 ? mk : mk.map(k => k.pts ? Object.assign({}, k, {pts:k.pts.map(p => [-p[0], p[1]])}) : Object.assign({}, k, {x:-k.x}));
     put("side" + u, fl(sO), H.map(fl), [0, 0, s * W2], s > 0 ? null : [0, PI, 0], {seq:20 + (s > 0 ? .1 : 0), stage:"side" + u, round:2, marks:m2});
-    const z = k => s > 0 ? W2 + k * t : -W2 - (k + 1) * t, bm = {move:mv};
-    side("hub" + u, z(0), disc(B, 7.5), kB(B), Object.assign({seq:21, stage:"hub", mat:"wood2"}, bm)); side("wash" + u, z(1), disc(B, 12), kB(B), Object.assign({seq:22, stage:"hub", marks:[ring(B, 9.6)]}, bm)); });
+    const z = k => s > 0 ? W2 + k * t + (k ? OUT : 0) : -W2 - (k + 1) * t - (k ? OUT : 0), bm = {move:mv};
+    side("hub" + u, z(0), disc(B, 7.5), kB(B, w1), Object.assign({seq:21, stage:"hub", mat:"wood2"}, bm)); side("wash" + u, z(1), disc(B, 12), kB(B), Object.assign({seq:22, stage:"hub", marks:[ring(B, 9.6)]}, bm)); });
 
   /* ---------- 5. what turns it ---------- */
-  if(!wheels){ const zk = W2 + 2 * t, K = [0, B[1] - 31], sl = [box(-6 + FP, 6 - FP, K[1] - t / 2 + FP, K[1] + t / 2 - FP)];
+  if(!wheels){ const zk = W2 + 2 * t + OUT, K = [0, B[1] - 31], sl = [box(-6 + FP, 6 - FP, K[1] - t / 2 + FP, K[1] + t / 2 - FP)];
     side("crank", zk, uni(disc(B, 12), disc(K, 9.5), box(-6, 6, K[1], B[1])), [...kB(B), ...sl], {seq:25, stage:"crank", move:mv, marks:[ring(B, 9.4), ring([0, B[1] - 16], 2.6)]});
     put("grip", uni(box(-6, 6, zk, zk + t + 1), box(-7.5, 7.5, zk + t, zk + t + 24)).map(p => [p[0], -p[1]]).reverse(), [], [0, K[1] - t / 2, 0], HP, {seq:26, stage:"grip", move:mv, mat:"wood2", round:3}); }
   else { const mo = 2.5, z1 = 28, z2 = 12, d = mo * (z1 + z2) / 2, dx = -Math.sqrt(d * d - (A[1] - B[1]) ** 2); A[0] = dx; }
-  if(wheels){ const KG = root.KGear, z1 = 28, z2 = 12, psi = Math.atan2(A[1] - B[1], A[0] - B[0]), k1 = c => [at(c, box(-3 + FP, 3 - FP, -t / 2 + FP, t / 2 - FP))], zg = -W2 - 3 * t, w1 = {move:"wheels"}, w2 = {move:"front"}, EA = W2 + 6 * t + 1.6, ps = c => range(4, i => pt(c, Rw * .86, PI / 8 + i * PI / 2));
+  if(wheels){ const KG = root.KGear, z1 = 28, z2 = 12, psi = Math.atan2(A[1] - B[1], A[0] - B[0]), k1 = (c, w) => [at(c, box(-(w || 6) / 2 + FP, (w || 6) / 2 - FP, -t / 2 + FP, t / 2 - FP))], zg = -W2 - 3 * t - OUT, w1 = {move:"wheels"}, w2 = {move:"front"}, EA = W2 + 6 * t + OUT + 1.6, zI = W2 - OUT, ps = c => range(4, i => pt(c, Rw * .86, PI / 8 + i * PI / 2));
     side("gearB", zg, KG.gear(2.5, z1, {x:B[0], y:B[1], rot:psi}), [...kB(B), ...range(6, i => disc(pt(B, 20.5, i * PI / 3 + psi), 6.6))], {seq:25, stage:"gearB", move:mv, sharp:true, marks:[ring(B, 11)]});
-    side("knob", W2 + 2 * t, starP(B, 17, .86, 9), kB(B), {seq:25.5, stage:"knob", move:mv, marks:[ring(B, 11.5)]});
+    side("knob", W2 + 2 * t + OUT, starP(B, 17, .86, 9), kB(B), {seq:25.5, stage:"knob", move:mv, marks:[ring(B, 11.5)]});
     const sp = c => range(8, i => { const m = i * PI / 4, r0 = Rw * .36, r1 = Rw * .77, h0 = PI / 8 - 2.3 / r0, h1 = PI / 8 - 2.3 / r1; return [...range(5, k => pt(c, r1, m - h1 + 2 * h1 * k / 4)), ...range(3, k => pt(c, r0, m + h0 - 2 * h0 * k / 2))]; });
-    [[A, w1, "B"], [A2, w2, "F"]].forEach(([c, w, q], j) => { put("axle" + q, box(c[0] - 3, c[0] + 3, -EA, EA), [], [0, c[1] - t / 2, 0], HP, Object.assign({seq:30 + j, stage:"axle", sharp:true, mat:"wood2"}, w));
-      [1, -1].forEach(s => { const u = q + (s > 0 ? "R" : "L"), z = k => s > 0 ? W2 + k * t : -W2 - (k + 1) * t;
-        side("bush" + u, z(0), disc(c, 6.5), k1(c), Object.assign({seq:30.2 + j, stage:"bush", mat:"wood2"}, w)); side("ringA" + u, z(1), disc(c, 9.5), k1(c), Object.assign({seq:30.3 + j, stage:"bush"}, w));
+    [[A, w1, "B"], [A2, w2, "F"]].forEach(([c, w, q], j) => { put("axle" + q, steps(c[0], [[-EA, -zO, 6], [-zO, -zI, 7.2], [-zI, zI, 8.4], [zI, zO, 7.2], [zO, EA, 6]]), [], [0, c[1] - t / 2, 0], HP, Object.assign({seq:30 + j, stage:"axle", sharp:true, hard:true, mat:"wood2"}, w));
+      [1, -1].forEach(s => { const u = q + (s > 0 ? "R" : "L"), z = k => s > 0 ? W2 + k * t + (k ? OUT : 0) : -W2 - (k + 1) * t - (k ? OUT : 0);
+        side("bush" + u, z(0), disc(c, 6.5), k1(c, 7.2), Object.assign({seq:30.2 + j, stage:"bush", mat:"wood2"}, w)); side("ringA" + u, z(1), disc(c, 9.5), k1(c), Object.assign({seq:30.3 + j, stage:"bush"}, w));
         if(q === "B" && s < 0) side("pinion", z(2), KG.gear(2.5, z2, {x:c[0], y:c[1], rot:psi + PI + PI / z2}), k1(c), Object.assign({seq:30.4 + j, stage:"pinion", sharp:true, mat:"wood"}, w)); else side("ringC" + u, z(2), disc(c, 9.5), k1(c), Object.assign({seq:30.4 + j, stage:"bush", mat:"wood2"}, w));
         [3, 4].forEach(k => side("wheel" + u + (k - 2), z(k), disc(c, Rw, 120), [...k1(c), ...sp(c), ...ps(c).map(p => circle(p[0], p[1], TH, 14))], Object.assign({seq:30.5 + j + k / 100, stage:"wheel", sharp:true, mat:k === 4 ? "wood" : "wood2", marks:[ring(c, Rw - 2), ring(c, 11, .5), ...range(16, i => dot(pt(c, Rw * .86, i * PI / 8 + (i % 4 === 1 ? PI / 16 : 0)), .8)).filter((_, i) => i % 4 !== 1)]}, w, k === 4 ? {sticks:ps(c).map(p => ({x:p[0], y:p[1], z0:s > 0 ? -t : 0, z1:s > 0 ? t : 2 * t}))} : {})));
         side("nut" + u, z(5), disc(c, 9), k1(c), Object.assign({seq:30.7 + j, stage:"nut", marks:[ring(c, 6.8)]}, w)); }); });
@@ -165,15 +177,15 @@ function beat(o){
     if(i === nb - 1){ const yb = 95.6, w = q => [q[0], -q[2], q[1] - (YS - t)], e = W2 + t + .8; p.cords = [[[G.XT - 4.2, yb, -e], [G.XT - 4.2, yb, e], [G.XT + 4.2, yb, e], [G.XT + 4.2, yb, -e], [G.XT - 4.2, yb, -e]].map(w)]; } });
 
   /* ---------- 8. the arms on their hubs, in the guide ---------- */
-  const ua = {unit:"arms"}, kP = () => [at(P, box(-3 + FP, 3 - FP, -t / 2 + FP, t / 2 - FP))];
-  put("pivot", box(P[0] - 3, P[0] + 3, -W2 - t, W2 + t), [], [0, P[1] - t / 2, 0], HP, Object.assign({seq:60, stage:"pivot", sharp:true, mat:"wood2"}, ua));
+  const ua = {unit:"arms"}, kP = w => [at(P, box(-w / 2 + FP, w / 2 - FP, -t / 2 + FP, t / 2 - FP))], zP = W2 - OUT;
+  put("pivot", steps(P[0], [[-W2 - t, -zP, 4.8], ...inner(-zP, zP, 6), [zP, W2 + t, 4.8]]), [], [0, P[1] - t / 2, 0], HP, Object.assign({seq:60, stage:"pivot", sharp:true, hard:true, mat:"wood2"}, ua));
   const tipC = [0, G.YB + G.R0 + G.GAP + G.TIP], finger = uni([[-6, 98], [6, 98], [tipC[0] + G.TIP, tipC[1]], [tipC[0] - G.TIP, tipC[1]]], disc(tipC, G.TIP, 24)), HC = [X, YS + 1.5 + G.RH];
-  lanes.forEach((z, i) => { const w = {move:"h" + i}, nm = DK[i].nm; let O, H = [disc(P, 6.5 + M.FIT_TURN)], mk = [ring(P, 9)];
+  lanes.forEach((z, i) => { const w = {move:"h" + i}, nm = DK[i].nm; let O, H = [disc(P, G.BR + M.FIT_TURN)], mk = [ring(P, 9.5, .5)], sq = (isL(i) ? 61.5 : 61) + out(i) / 100, sg = "arm" + (isL(i) ? "L" : "R");
     if(i){ O = uni(disc(P, 11), [[P[0], 97], [X, 97.4], [X, 103], [P[0], 105.5]], finger, disc(HC, G.RH)); H.push(...[-4.6, 4.6].map(d => circle(HC[0] + d, HC[1], TH, 14))); mk.push(ring([20, 101], 1.6), ring([48, 100.4], 1.4)); }
     else { const F = getArt(Y.pal), k = F ? Math.min(44 / Math.max(...F.o.map(p => p[1])), 46 / (Math.max(...F.o.map(p => p[0])) - Math.min(...F.o.map(p => p[0])))) : 1, mx = F ? (Math.max(...F.o.map(p => p[0])) + Math.min(...F.o.map(p => p[0]))) / 2 : 0, my = F ? Math.min(...F.o.map(p => p[1])) : 0, f = p => [-6 + (p[0] - mx) * k, 104 + (p[1] - my) * k]; O = uni(disc(P, 11), [[P[0], 97], [16, 97], [18, 99], [18, 103], [16, 105.5], [P[0], 105.5]], finger, ...(F ? [F.o.map(f), box(-18, 8, 100, 108)] : []));
       if(F){ H.push(...(F.h || []).map(h => h.map(f))); mk.push(...(F.m || []).map(m => m.rings ? Object.assign({}, m, {rings:m.rings.map(r => r.map(f))}) : m)); } }
-    side("arm" + nm, ZL[i], O, H, Object.assign({seq:61 + i / 100, stage:"arm", sharp:true, mat:"wood", marks:mk}, ua, w));
-    side("boss" + nm, ZL[i], disc(P, 6.5), kP(), Object.assign({seq:61.005 + i / 100, stage:"arm", mat:"wood2"}, ua));
+    side("arm" + nm, ZL[i], O, H, Object.assign({seq:sq, stage:sg, sharp:true, mat:"wood", marks:mk}, ua, w));
+    side("boss" + nm, ZL[i], disc(P, G.BR), kP(wl(i, 6)), Object.assign({seq:sq + .005, stage:sg, mat:"wood2"}, ua));
     if(i) [-1, 1].forEach(s => side("head" + nm + (s > 0 ? "R" : "L"), ZL[i] + s * t, disc(HC, G.RH), [-4.6, 4.6].map(d => circle(HC[0] + d, HC[1], TH, 14)), Object.assign({seq:62 + i / 100, stage:"head", mat:"wood2"}, ua, w, s > 0 ? {sticks:[-4.6, 4.6].map(d => ({x:HC[0] + d, y:HC[1], z0:-2 * t, z1:t}))} : {}))); });
   across("guide", G.XG, (() => { let O = box(-W2 - t, W2 + t, 95.6, 109); O = uni(O, box(-W2 + 2, W2 - 2, 89, 97)); lanes.forEach(z => { const [a, b] = slotZ(z, .3); O = cut(O, box(a, b, 95.8, 130)); }); return O; })(), [], Object.assign({seq:63, stage:"guide", mat:"wood2", sharp:true}, ua));
 
@@ -182,7 +194,7 @@ function beat(o){
   DK.forEach((k, i) => { const r = rider(k.O), q = range(N, j => r(2 * PI * (N - j) / N)), a = range(N + 1, j => Math.max(q[j % N], q[(j + 1) % N], q[(j + N - 1) % N]));   /* never lower than next door: at the steep end the finger leaves the tooth first */ 
     moves["h" + i] = {axis:"z", origin:[P[0], P[1], 0], spin:SP, tab:{a, x:a.map(() => 0), y:a.map(() => 0)}}; });
   const hi = Math.max(...parts.find(p => p.name === "scene").outer.map(p => p[1]));
-  return {parts, moves, extras:[], light:null, auto:mv, order:true, run:["disc", "arm", "head", "slat"], solo:true, rests:"barrel", cam:{k:1.1, up:.55}, names:root.KDBeat.NAMES, say:root.KDBeat.SAY, size:{w:G.XF - G.XB + 12 + (wheels ? 18 : 0), d:2 * E + (wheels ? 14 : 24), h:hi + 6}, beat:{n, song:S, tones, drums:dr, len:tones.map(len), hits:DK.map((k, i) => i === 0 ? [] : i <= nb ? hitsOf(i - 1) : dr[i - nb - 1]), bad, id}};
+  return {parts, moves, extras:[], light:null, auto:mv, order:true, run:["discR", "discL", "armR", "armL", "head", "slat"], solo:true, rests:"barrel", cam:{k:1.1, up:.55}, names:root.KDBeat.NAMES, say:root.KDBeat.SAY, size:{w:G.XF - G.XB + 12 + (wheels ? 18 : 0), d:2 * E + (wheels ? 14 : 24), h:hi + 6}, beat:{n, song:S, tones, drums:dr, len:tones.map(len), hits:DK.map((k, i) => i === 0 ? [] : i <= nb ? hitsOf(i - 1) : dr[i - nb - 1]), bad, id}};
 }
 root.STK = Object.assign(root.STK || {}, {beat}); root.KDBeat = Object.assign(root.KDBeat || {}, {TYPES, SONGS, BEATS, G, song, drums, WIN, TOP, getArt, NAMES:undefined, SAY:undefined});
 STM.KINDS.beat = {type:Object.keys(TYPES), mel:[...Object.keys(SONGS), "own"], beat:Object.keys(BEATS), L:[80, 92, 88, 2], text:""};

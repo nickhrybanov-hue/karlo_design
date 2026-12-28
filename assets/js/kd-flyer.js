@@ -3,6 +3,7 @@
      HANDLE  → two gears (20 : 14) → the main shaft along the hull; on its nose turns the propeller.
      ECCENTRIC a round disc sitting off its middle by E turns in a wide window of the SLIDE: the slide only goes up and down, its edges run along the two walls of the hull.
      WINGS   two notches of the slide hold the round heads of the wing levers: slide up = wings down. No pins, no strings; both wings always beat alike.
+   Nothing on a shaft is placed by eye: every strip has steps (.6 mm a side, G.ST) and every part goes up to its step or to its neighbour. G.OUT = air beside a wall, G.HR = round hub.
    Every wing = a shaft strip on hubs in two frames, two ribs pressed on it, the wing plate pressed on the ribs. Ten bodies with one tested mechanism.
    Proof: tests/kits/flyer.cjs. Texts: kd-flyer-text.js, menu: kd-flyer-menu.js. */
 (function(root){
@@ -16,7 +17,7 @@ const flip = r => r.map(p => [-p[0], p[1]]).reverse(), at = (c, O) => O.map(p =>
 const seg = (p, a, b) => { const x = b[0] - a[0], y = b[1] - a[1], u = Math.max(0, Math.min(1, ((p[0] - a[0]) * x + (p[1] - a[1]) * y) / (x * x + y * y || 1))); return Math.hypot(p[0] - a[0] - u * x, p[1] - a[1] - u * y); }, far = (O, p) => { let d = 1e9; for(let i = 0; i < O.length; i++) d = Math.min(d, seg(p, O[i], O[(i + 1) % O.length])); return d; }, inn = (P, p) => { let c = false; for(let i = 0, j = P.length - 1; i < P.length; j = i++){ const a = P[i], b = P[j]; if((a[1] > p[1]) !== (b[1] > p[1]) && p[0] < (b[0] - a[0]) * (p[1] - a[1]) / (b[1] - a[1]) + a[0]) c = !c; } return c; }, gap = (A, B) => Math.min(...A.map(p => far(B, p)), ...B.map(p => far(A, p)));
 
 /* ---------- the numbers of the mechanism ---------- */
-const G = {YH:34, YC:76.5, A:23.5, YN:113.5, I:17, E:7, RE:15, HB:28.3, HS:28, FZ:18, TOP:101.5, LIFT:10 * PI / 180, UP:6.5, U0:17, Z1:20, Z2:14, MO:2.5, ZN:60, ZP:36, ZB:-68};
+const G = {YH:34, YC:76.5, A:23.5, YN:113.5, I:17, E:7, RE:15, HB:28.3, HS:28, FZ:18, TOP:101.5, LIFT:10 * PI / 180, UP:6.5, U0:17, Z1:20, Z2:14, MO:2.5, ZN:60, ZP:36, ZB:-68, ST:1.2, OUT:.3, HR:8.4};
 
 /* ---------- wings: seen from above, u = away from the hull, w = towards the nose. {O: [shapes to join], H: [windows], L: [engraved lines]} ---------- */
 const ell = (u, w, a, b, r) => range(48, i => { const x = a * Math.cos(i * PI / 24), y = b * Math.sin(i * PI / 24), c = Math.cos(r || 0), s = Math.sin(r || 0); return [u + x * c - y * s, w + x * s + y * c]; });
@@ -73,50 +74,56 @@ function flyer(o){
   const C = [0, G.YC], H = [0, G.YH], put = (name, outer, holes, pos, rot, q) => { const p = Object.assign({name, outer, holes:holes || [], t, pos, rot, mat:"wood", marks:[]}, q); parts.push(p); return p; };
   const side = (nm, z, O, h, q) => put(nm, O, h, [0, 0, z], null, q), lie = (nm, y, O, h, q) => put(nm, O, h, [0, y, 0], HP, q);
   const ring = (c, r, lw) => ({k:"circle", x:c[0], y:c[1], r, lw:lw || .7}), dot = (c, r) => ({k:"circle", x:c[0], y:c[1], r:r || .8, fill:true}), line = (pts, lw) => ({k:"line", pts, lw:lw || .7});
-  const kB = c => [at(c, box(-3.5 + FP, 3.5 - FP, -t + FP, t - FP))], k1 = c => [at(c, box(-3 + FP, 3 - FP, -t / 2 + FP, t / 2 - FP))], F1 = G.FZ, F2 = -G.FZ - t, eng = q => Object.assign({unit:"engine"}, q), zr = [F1 - t / 2, F2 - t / 2];
-  const strip2 = (nm, c, z0, z1, q) => [0, 1].forEach(j => put(nm + "AB"[j], box(-3.5, 3.5, -z1, -z0), [], [0, c[1] - t + j * t, 0], HP, Object.assign({sharp:true, mat:"wood2"}, q, {seq:q.seq + j / 10})));
+  const kB = (c, w) => [at(c, box(-(w || 7) / 2 + FP, (w || 7) / 2 - FP, -t + FP, t - FP))], k1 = (c, w) => [at(c, box(-(w || 6) / 2 + FP, (w || 6) / 2 - FP, -t / 2 + FP, t / 2 - FP))], OUT = G.OUT, w1 = 7 + G.ST, w2 = w1 + G.ST, w3 = w2 + G.ST, w4 = w3 + G.ST, HR = G.HR, F1 = G.FZ, F2 = -G.FZ - t, eng = q => Object.assign({unit:"engine"}, q), zL = F1 - t - OUT / 2, zR = F2 - t - OUT, zr = [zL + t / 2, zR + t / 2], zF = F1 + t + OUT, zB = F2 + 2 * t + OUT, zE = F2 - OUT;   /* zF, zE = steps for what stands outside the two frames, zB = inside behind */
+  /* its own rounding (part.hard keeps kd-soft.js off): the two ends R 1, the edge of a step only .2, so that the step stays a flat stop of .4 mm and more */
+  const ease = (Q, z1, z0) => Q.flatMap((p, i) => { const a = Q[(i + Q.length - 1) % Q.length], b = Q[(i + 1) % Q.length], la = Math.hypot(a[0] - p[0], a[1] - p[1]), lb = Math.hypot(b[0] - p[0], b[1] - p[1]), u = [(a[0] - p[0]) / la, (a[1] - p[1]) / la], v = [(b[0] - p[0]) / lb, (b[1] - p[1]) / lb], end = Math.min(Math.abs(p[1] + z1), Math.abs(p[1] + z0)) < .01, r = end ? 1 : .2;
+    return v[0] * u[1] - v[1] * u[0] < 0 ? [p] : range(end ? 7 : 3, k => { const g = k / (end ? 6 : 2) * PI / 2, x = r * (1 - Math.sin(g)), y = r * (1 - Math.cos(g)); return [p[0] + u[0] * x + v[0] * y, p[1] + u[1] * x + v[1] * y]; }); });
+  /* a strip with steps: [[z from, z to, width]…] from the tail to the nose, drawn as (x, −z) round x = c */
+  const steps = (c, W) => { const e = W.flatMap(([a, b, w]) => [[w / 2, a], [w / 2, b]]), q = e.concat(e.map(([x, z]) => [-x, z]).reverse()).map(([x, z]) => [c + x, -z]).reverse(); return ease(q.filter((p, i) => { const m = q[(i + 1) % q.length]; return Math.hypot(p[0] - m[0], p[1] - m[1]) > 1e-6; }), Math.max(...W.map(w => w[1])), Math.min(...W.map(w => w[0]))); };
+  const strip2 = (nm, c, W, q) => [0, 1].forEach(j => put(nm + "AB"[j], steps(0, W), [], [0, c[1] - t + j * t, 0], HP, Object.assign({sharp:true, hard:true, mat:"wood2"}, q, {seq:q.seq + j / 10})));
 
   /* ---------- 1. the engine: everything that lies on the four shafts between the two frames ---------- */
   const mn = {move:"main"}, hd = {move:"crank"};
-  strip2("shaft", C, F2 - t - 1.6, G.ZN + 6 * t + 1.6, eng({seq:1, stage:"shaft", move:"main"}));
-  side("flange", F1 - 2 * t, disc(C, 24), [...kB(C), ...range(6, i => disc(pt(C, 15.5, i * PI / 3), 4.6))], eng({seq:2, stage:"ecc", mat:"wood", marks:[ring(C, 22)], ...mn}));
-  const ec = [G.E, G.YC]; side("ecc", F1 - t, disc(ec, G.RE, 90), kB(C), eng({seq:2.1, stage:"ecc", mat:"wood2", sharp:true, marks:[ring(ec, 13), dot([ec[0] + 9, ec[1]], 1)], ...mn}));
+  const zk = F1 - 2 * t - OUT, zn = G.ZN, zi = zn - t - OUT, zo = zn + t + OUT;
+  strip2("shaft", C, [[zE - t - 1.6, zE, 7], [zE, zB, w1], [zB, zk, w4], [zk, zF, w3], [zF, zi, w2], [zi, zo, w1], [zo, zo + 5 * t + 1.6, 7]], eng({seq:1, stage:"shaft", move:"main"}));
+  side("flange", zk, disc(C, 24), [...kB(C, w3), ...range(6, i => disc(pt(C, 15.5, i * PI / 3), 4.6))], eng({seq:2, stage:"ecc", mat:"wood", marks:[ring(C, 22)], ...mn}));
+  const ec = [G.E, G.YC]; side("ecc", zk + t, disc(ec, G.RE, 90), kB(C, w3), eng({seq:2.1, stage:"ecc", mat:"wood2", sharp:true, marks:[ring(ec, 13), dot([ec[0] + 9, ec[1]], 1)], ...mn}));
   /* the slide: window for the eccentric, stem with two notches */
   const rh = 3.2, hs = G.HS, st = 9, nw = G.A - G.I;
   const slide = cut(uni(box(-hs, hs, G.YC - 20, G.YC + 20), box(-st, st, G.YC + 10, G.YN + 8)), ...[1, -1].map(s => box(...(s > 0 ? [nw - rh - .4, 20] : [-20, -nw + rh + .4]), G.YN - rh - .15, G.YN + rh + .15)));
-  side("slide", F1 - t, slide, [box(-G.RE - G.E - .2, G.RE + G.E + .2, G.YC - G.RE - .12, G.YC + G.RE + .12)], eng({seq:3, stage:"slide", sharp:true, mat:"wood", move:"slide", marks:[line([[-hs + 2.6, G.YC - 17], [-hs + 2.6, G.YC + 17]], .5), line([[hs - 2.6, G.YC - 17], [hs - 2.6, G.YC + 17]], .5)]}));
+  side("slide", zL, slide, [box(-G.RE - G.E - .2, G.RE + G.E + .2, G.YC - G.RE - .12, G.YC + G.RE + .12)], eng({seq:3, stage:"slide", sharp:true, mat:"wood", move:"slide", marks:[line([[-hs + 2.6, G.YC - 17], [-hs + 2.6, G.YC + 17]], .5), line([[hs - 2.6, G.YC - 17], [hs - 2.6, G.YC + 17]], .5)]}));
   /* wing levers and ribs. Right wing drawn, the left one mirrored */
   const La = Math.min(U * .66, 86), cb = Math.cos(G.LIFT), sb = Math.sin(G.LIFT), turn = ([x, y]) => [G.A + x * cb - y * sb, G.YN + x * sb + y * cb], tabs = [[G.U0 + 7, G.U0 + 19], [La - 14, La - 3]];
   const beam = [[0, -7], [12, -5.5], [La * .55, -1.5], [La, 1.6], [La + 2, G.UP], [6, G.UP], [0, 8]], tab = tabs.map(([a, b]) => box(a, b, G.UP - 1, G.UP + t)), lever = [[G.A, G.YN - 6], [G.A, G.YN + 6], [nw + 5, G.YN + 2.1], [nw, G.YN + 2.1], [nw, G.YN - 2.1], [nw + 5, G.YN - 2.1]];
   const lh = range(3, i => { const x = 13 + (La - 20) * (i + .5) / 3.4; return ell(x, G.UP - 5 + i * .6, (La - 20) / 9, 2.2 - i * .3); }).filter((_, i) => i < 2);
   [1, -1].forEach(s => { const u = s > 0 ? "R" : "L", m = s > 0 ? r => r : flip, w = {move:"wing" + u}, P = [s * G.A, G.YN], j = s > 0 ? 0 : .1;
-    put("pivot" + u, box(P[0] - 3, P[0] + 3, -(F1 + 2 * t + 1.6), -(F2 - 2 * t - 1.6)), [], [0, P[1] - t / 2, 0], HP, eng({seq:4 + j, stage:"pivot", sharp:true, mat:"wood2", ...w}));
-    side("lever" + u, F1 - t, m(uni(disc([G.A, G.YN], 8.5), lever, disc([nw, G.YN], rh, 40), beam.map(turn), ...tab.map(r => r.map(turn)))), [...k1(P), ...lh.map(r => m(r.map(turn)))], eng({seq:5 + j, stage:"lever", sharp:true, mat:"wood2", marks:[ring(P, 6.6, .5)], ...w}));
-    side("bossF" + u, F1, disc(P, 6.5), k1(P), eng({seq:7 + j, stage:"boss", mat:"wood2", ...w})); side("capF" + u, F1 + t, disc(P, 9.5), k1(P), eng({seq:7.2 + j, stage:"boss", marks:[ring(P, 7.4)], ...w}));
-    side("capB" + u, F2 + t, disc(P, 9.5), k1(P), eng({seq:10 + j, stage:"stopB", ...w})); side("bossB" + u, F2, disc(P, 6.5), k1(P), eng({seq:12 + j, stage:"bossB", mat:"wood2", ...w}));
-    side("rib" + u, F2 - t, m(uni(disc([G.A, G.YN], 8.5), beam.map(turn), ...tab.map(r => r.map(turn)))), [...k1(P), ...lh.map(r => m(r.map(turn)))], eng({seq:13 + j, stage:"rib", sharp:true, mat:"wood2", marks:[ring(P, 6.6, .5)], ...w}));
-    side("capE" + u, F2 - 2 * t, disc(P, 8.5), k1(P), eng({seq:14 + j, stage:"rib", marks:[ring(P, 6.4)], ...w})); });
-  /* the handle's shaft */
-  strip2("hand", H, F2 - t - 1.6, F1 + 4 * t + 1.6, eng({seq:4.5, stage:"hand", move:"crank"}));
-  side("handC", F1 - t, disc(H, 11.5), kB(H), eng({seq:4.7, stage:"hand", marks:[ring(H, 9)], ...hd}));
+    put("pivot" + u, steps(P[0], [[zR - t - 1.6, zE, 6], [zE, zB, 7.2], [zB, zL, 8.4], [zL, zF, 7.2], [zF, zF + t + 1.6, 6]]), [], [0, P[1] - t / 2, 0], HP, eng({seq:4 + j, stage:"pivot", sharp:true, hard:true, mat:"wood2", ...w}));
+    side("lever" + u, zL, m(uni(disc([G.A, G.YN], 8.5), lever, disc([nw, G.YN], rh, 40), beam.map(turn), ...tab.map(r => r.map(turn)))), [...k1(P, 7.2), ...lh.map(r => m(r.map(turn)))], eng({seq:5 + j, stage:"lever", sharp:true, mat:"wood2", marks:[ring(P, 6.6, .5)], ...w}));
+    side("bossF" + u, F1, disc(P, 6.5), k1(P, 7.2), eng({seq:7 + j, stage:"boss", mat:"wood2", ...w})); side("capF" + u, zF, disc(P, 9.5), k1(P), eng({seq:7.2 + j, stage:"boss", marks:[ring(P, 7.4)], ...w}));
+    side("capB" + u, zB - t, disc(P, 9.5), k1(P, 7.2), eng({seq:10 + j, stage:"stopB", ...w})); side("bossB" + u, F2, disc(P, 6.5), k1(P, 7.2), eng({seq:12 + j, stage:"bossB", mat:"wood2", ...w}));
+    side("rib" + u, zR, m(uni(disc([G.A, G.YN], 8.5), beam.map(turn), ...tab.map(r => r.map(turn)))), [...k1(P), ...lh.map(r => m(r.map(turn)))], eng({seq:13 + j, stage:"rib", sharp:true, mat:"wood2", marks:[ring(P, 6.6, .5)], ...w}));
+    side("capE" + u, zR - t, disc(P, 8.5), k1(P), eng({seq:14 + j, stage:"rib", marks:[ring(P, 6.4)], ...w})); });
+  /* the shaft of the handle goes through the front frame when that one stands; then the disc from behind up to the step in the wall */
+  strip2("hand", H, [[zE - t - 1.6, zE, 7], [zE, zB, w1], [zB, F1 - OUT, w2], [F1 - OUT, zF, w3], [zF, zF + 3 * t + 1.6, 7]], eng({seq:6.3, stage:"hand", move:"crank"}));
+  side("handC", F1 - t - OUT, disc(H, 11.5), kB(H, w2), eng({seq:6.5, stage:"handC", marks:[ring(H, 9)], ...hd}));
   /* the two frames */
-  const HB = G.HB, ty = [[60, 70], [86, 96]], hr = 7.5 + TURN, frame = (() => { const w = 37, y0 = G.TOP + 1.2, lx = range(16, i => { const y = t + (55 - t) * i / 15; return [HB - 9 * Math.sin(PI * i / 15) ** 2, y]; }), leg = [...lx, ...lx.map(p => [-p[0], p[1]]).reverse()]; return uni(box(-HB, HB, 54, y0 + 1), leg, box(-14, 14, 0, t + 1), ...ty.map(([a, b]) => box(-HB - t, HB + t, a, b)), [[-w, y0], [w, y0], [w, G.YN + 4], ...range(15, i => { const a = PI * (i + .5) / 15; return [w * Math.cos(a), G.YN + 4 + 13 * Math.sin(a)]; }), [-w, G.YN + 4]]); })();
+  const HB = G.HB, ty = [[60, 70], [86, 96]], hr = HR + TURN, frame = (() => { const w = 37, y0 = G.TOP + 1.2, lx = range(16, i => { const y = t + (55 - t) * i / 15; return [HB - 9 * Math.sin(PI * i / 15) ** 2, y]; }), leg = [...lx, ...lx.map(p => [-p[0], p[1]]).reverse()]; return uni(box(-HB, HB, 54, y0 + 1), leg, box(-14, 14, 0, t + 1), ...ty.map(([a, b]) => box(-HB - t, HB + t, a, b)), [[-w, y0], [w, y0], [w, G.YN + 4], ...range(15, i => { const a = PI * (i + .5) / 15; return [w * Math.cos(a), G.YN + 4 + 13 * Math.sin(a)]; }), [-w, G.YN + 4]]); })();
   const fh = [disc(C, hr), disc(H, hr), disc([G.A, G.YN], 6.5 + TURN), disc([-G.A, G.YN], 6.5 + TURN), ...[-1, 1].flatMap(s => [ell(s * 20, 59, 4, 8), ell(s * 18.5, 92, 4.6, 6.5)]), WIN[Y.win]([0, 14], 7)], fm = [ring(C, 10.5), ring(H, 10.5), ring([G.A, G.YN], 9), ring([-G.A, G.YN], 9), ring([0, G.YN + 2], 6), dot([0, G.YN + 2], 1.6), ...range(8, i => dot(pt([0, G.YN + 2], 8.2, i * PI / 4), .6)), line([[-HB + 4, 4.9], [HB - 4, 4.9]])];
   side("frameF", F1, frame, fh, eng({seq:6, stage:"frame", mat:"wood", marks:fm}));
-  side("hubF", F1, disc(C, 7.5), kB(C), eng({seq:7.4, stage:"hub", mat:"wood2", ...mn})); side("washF", F1 + t, disc(C, 11.5), kB(C), eng({seq:7.5, stage:"hub", marks:[ring(C, 9)], ...mn}));
-  side("hubH", F1, disc(H, 7.5), kB(H), eng({seq:7.6, stage:"hub", mat:"wood2", ...hd})); side("washH", F1 + t, disc(H, 11.5), kB(H), eng({seq:7.7, stage:"hub", marks:[ring(H, 9)], ...hd}));
+  side("hubF", F1, disc(C, HR), kB(C, w3), eng({seq:7.4, stage:"hub", mat:"wood2", ...mn})); side("washF", zF, disc(C, 11.5), kB(C, w2), eng({seq:7.5, stage:"hub", marks:[ring(C, 9)], ...mn}));
+  side("hubH", F1, disc(H, HR), kB(H, w3), eng({seq:7.6, stage:"hub", mat:"wood2", ...hd})); side("washH", zF, disc(H, 11.5), kB(H), eng({seq:7.7, stage:"hub", marks:[ring(H, 9)], ...hd}));
   const KG = root.KGear, psi = PI / 2, gh = (c, r, k, q) => range(q, i => disc(pt(c, r, i * 2 * PI / q + psi), k));
-  side("gearM", F1 + 2 * t, KG.gear(G.MO, G.Z2, {x:0, y:G.YC, rot:psi + PI + PI / G.Z2}), kB(C), eng({seq:8, stage:"gearM", sharp:true, marks:[ring(C, 10)], ...mn}));
-  side("gearH", F1 + 2 * t, KG.gear(G.MO, G.Z1, {x:0, y:G.YH, rot:psi}), [...kB(H), ...gh(H, 15, 4.6, 6)], eng({seq:8.1, stage:"gearH", sharp:true, mat:"wood2", marks:[ring(H, 8)], ...hd}));
-  side("stopC", F2 + t, disc(C, 11.5), kB(C), eng({seq:10.3, stage:"stopB", marks:[ring(C, 9)], ...mn})); side("stopH", F2 + t, disc(H, 11.5), kB(H), eng({seq:10.4, stage:"stopB", marks:[ring(H, 9)], ...hd}));
+  side("gearM", zF + t, KG.gear(G.MO, G.Z2, {x:0, y:G.YC, rot:psi + PI + PI / G.Z2}), kB(C, w2), eng({seq:8, stage:"gearM", sharp:true, marks:[ring(C, 10)], ...mn}));
+  side("gearH", zF + t, KG.gear(G.MO, G.Z1, {x:0, y:G.YH, rot:psi}), [...kB(H), ...gh(H, 15, 4.6, 6)], eng({seq:8.1, stage:"gearH", sharp:true, mat:"wood2", marks:[ring(H, 8)], ...hd}));
+  side("stopC", zB - t, disc(C, 11.5), kB(C, w1), eng({seq:10.3, stage:"stopB", marks:[ring(C, 9)], ...mn})); side("stopH", zB - t, disc(H, 11.5), kB(H, w1), eng({seq:10.4, stage:"stopB", marks:[ring(H, 9)], ...hd}));
   side("frameB", F2, frame.map(p => p.slice()), fh.map(h => h.slice()), eng({seq:11, stage:"frameB", mat:"wood", marks:[]}));
-  side("hubBC", F2, disc(C, 7.5), kB(C), eng({seq:12.3, stage:"bossB", mat:"wood2", ...mn})); side("endC", F2 - t, disc(C, 11.5), kB(C), eng({seq:13.3, stage:"end", ...mn}));
-  side("hubBH", F2, disc(H, 7.5), kB(H), eng({seq:12.4, stage:"bossB", mat:"wood2", ...hd})); side("endH", F2 - t, disc(H, 11.5), kB(H), eng({seq:13.4, stage:"end", ...hd}));
+  side("hubBC", F2, disc(C, HR), kB(C, w1), eng({seq:12.3, stage:"bossB", mat:"wood2", ...mn})); side("endC", zE - t, disc(C, 11.5), kB(C), eng({seq:13.3, stage:"end", ...mn}));
+  side("hubBH", F2, disc(H, HR), kB(H, w1), eng({seq:12.4, stage:"bossB", mat:"wood2", ...hd})); side("endH", zE - t, disc(H, 11.5), kB(H), eng({seq:13.4, stage:"end", ...hd}));
   /* the bearing at the nose */
-  const zn = G.ZN, nT = [G.YC - 4, G.YC + 14];
-  side("noseIn", zn - t, disc(C, 11.5), kB(C), eng({seq:20, stage:"nose", mat:"wood2", ...mn}));
+  const nT = [G.YC - 4, G.YC + 14];
+  side("noseIn", zi, disc(C, 11.5), kB(C, w1), eng({seq:20, stage:"nose", mat:"wood2", ...mn}));
   side("nose", zn, uni(box(-HB, HB, G.YC - 5, G.TOP - 4), disc(C, 19), box(-HB - t, HB + t, ...nT)), [disc(C, hr)], eng({seq:21, stage:"nose", marks:[ring(C, 10.5), ring(C, 16.5), ...range(12, i => dot(pt(C, 13.5, i * PI / 6), .7))]}));
-  side("noseH", zn, disc(C, 7.5), kB(C), eng({seq:22, stage:"noseH", mat:"wood2", ...mn})); side("noseW", zn + t, disc(C, 11.5), kB(C), eng({seq:22.1, stage:"noseH", marks:[ring(C, 9)], ...mn}));
+  side("noseH", zn, disc(C, HR), kB(C, w1), eng({seq:22, stage:"noseH", mat:"wood2", ...mn})); side("noseW", zo, disc(C, 11.5), kB(C), eng({seq:22.1, stage:"noseH", marks:[ring(C, 9)], ...mn}));
 
   /* ---------- 2. the two walls of the hull (also the guides of the slide), pushed on from both sides ---------- */
   const T0 = G.TOP, rise = {scroll:9, round:0, blunt:0, sleigh:20}[Y.prow], ze = zn + t + 5, zt = -92, pw = 26, zp = G.ZP, zb = G.ZB, low = z => 62 + 24 * ((Math.abs(z) - pw) / (Math.abs(zt) - pw)) ** 2.6;
@@ -145,11 +152,11 @@ function flyer(o){
     put("rudder", R.map(p => [p[0], p[1] + T0]), [WIN[Y.win]([-83, T0 + 16], 5)], [t / 2, 0, 0], VB, {seq:43, stage:"rudder", mat:"wood2", marks:[]}); }
 
   /* ---------- 4. the propeller, the handle, the wings ---------- */
-  const zs = zn + 2 * t; side("spacer", zs, disc(C, 9.5), kB(C), {seq:50, stage:"prop", mat:"wood2", ...mn});
+  const zs = zo + t; side("spacer", zs, disc(C, 9.5), kB(C), {seq:50, stage:"prop", mat:"wood2", ...mn});
   side("prop", zs + t, at(C, SPIN[spn](34)), kB(C), {seq:51, stage:"prop", sharp:true, mat:"wood", marks:[ring(C, 8)], ...mn}); side("propS", zs + 2 * t, star(C, 17, .72, 8), kB(C), {seq:52, stage:"prop", mat:"wood2", marks:[ring(C, 8.4)], ...mn});
   side("propN", zs + 3 * t, disc(C, 9), kB(C), {seq:53, stage:"prop", marks:[ring(C, 6.8)], ...mn});
-  const zk = F1 + 3 * t, K = [0, G.YH - 20]; side("crank", zk, uni(disc(H, 11.5), disc(K, 8.5), box(-6, 6, K[1], H[1])), [...kB(H), box(-5 + FP, 5 - FP, K[1] - t / 2 + FP, K[1] + t / 2 - FP)], {seq:55, stage:"crank", mat:"wood", marks:[ring(H, 9)], ...hd});
-  put("grip", uni(box(-5, 5, zk, zk + t + 1), box(-6.5, 6.5, zk + t, zk + t + 22)).map(p => [p[0], -p[1]]).reverse(), [], [0, K[1] - t / 2, 0], HP, {seq:56, stage:"grip", mat:"wood2", round:3, ...hd});
+  const zc = zF + 2 * t, K = [0, G.YH - 20]; side("crank", zc, uni(disc(H, 11.5), disc(K, 8.5), box(-6, 6, K[1], H[1])), [...kB(H), box(-5 + FP, 5 - FP, K[1] - t / 2 + FP, K[1] + t / 2 - FP)], {seq:55, stage:"crank", mat:"wood", marks:[ring(H, 9)], ...hd});
+  put("grip", uni(box(-5, 5, zc, zc + t + 1), box(-6.5, 6.5, zc + t, zc + t + 22)).map(p => [p[0], -p[1]]).reverse(), [], [0, K[1] - t / 2, 0], HP, {seq:56, stage:"grip", mat:"wood2", round:3, ...hd});
   { const sl = zr.flatMap(w => tabs.map(([a, b]) => box(a + FP, b - FP, w - t / 2 + FP, w + t / 2 - FP))), W = wing(id, U, zr, La, sl), v = r => r.map(p => [p[0], -p[1]]).reverse(), hO = v(W.O), hH = [...sl, ...W.H].map(v), lm = W.L.map(l => line(l.map(p => [p[0], -p[1]]), .8));
     [1, -1].forEach(s => { const u = s > 0 ? "R" : "L"; put("wing" + u, s > 0 ? hO : flip(hO), s > 0 ? hH : hH.map(flip), [s * (G.A - G.UP * sb), G.YN + G.UP * cb, 0], [-PI / 2, -s * G.LIFT, 0], {seq:60 + (s > 0 ? 0 : .1), stage:"wing", mat:"wood", round:1, marks:s > 0 ? lm : lm.map(mirrorM), move:"wing" + u}); }); }
 

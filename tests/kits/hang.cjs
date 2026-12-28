@@ -2,7 +2,8 @@
      node tests/kits/hang.cjs [i/n] [kinds…]   a round hole with a shaft in it must sit on a round hub in the same place (gap < 1 mm), never on the bare shaft;
      and (owner: «на расстоянии на одном валу две детальки, а между ними никаких ни ограничителей, ни фиксаторов, то есть наугад нужно выставлять») every part pushed on a shaft has a STOP:
      a step of the shaft, a key, a wall, or a neighbour close by that has one. The neighbour must be on the shaft
-     BEFORE it (the order of the guide): then its place is found by hand, never by eye */
+     BEFORE it (the order of the guide): then its place is found by hand, never by eye;
+     and it can really be put on from the side the guide shows: no wider place of the shaft in the way («cannot slide on», + = from the front, - = from behind) */
 const fs = require("fs"), vm = require("vm"), path = require("path"), R = path.join(__dirname, "../../assets/js/");
 global.window = global.self = globalThis; global.document = {addEventListener(){}, querySelector:() => null, querySelectorAll:() => []};
 fs.readFileSync(R + "kd-orders.js", "utf8").match(/const LIBS = \[([\s\S]*?)\];/)[1].match(/"[^"]+"/g).map(s => JSON.parse(s).split("?")[0]).forEach(f => vm.runInThisContext(fs.readFileSync(R + f, "utf8"), {filename:f}));
@@ -23,5 +24,14 @@ L.filter((_, i) => i % sh[1] === sh[0] - 1).forEach(([k, f, v]) => { n++; let m;
     next.set(B, N); if([...N].some(C => !S.some(s => s.B === C))) ok.add(B); });
   for(let go = true; go;){ go = false; next.forEach((N, B) => { if(!ok.has(B) && [...N].some(C => ok.has(C) && before(C, B))){ ok.add(B); go = true; } }); }
   const loose = S.filter(s => !ok.has(s.B)).map(s => s.B.p.name); if(loose.length) e.push("no stop: " + loose.join(" "));
+  /* the way on: from the side the guide shows, over everything that is already on the shaft, the hole never meets a place wider than itself (a step is .6 mm: too small for the rays of kd-asm.js) */
+  const at = new Map(P.map(q => [q.p, q])), plan = KDPlan.plan(m, "en"), shut = new Set();
+  const on = (B, h, dir, A) => { /* B with the square hole h leaves along dir past the strip A: sideways reach of the strip in the plane of B must fit into the hole */
+    const c = [0, 1].map(k => (Math.min(...h.map(q => q[k])) + Math.max(...h.map(q => q[k]))) / 2), hw = [0, 1].map(k => (Math.max(...h.map(q => q[k])) - Math.min(...h.map(q => q[k]))) / 2), z0 = B.t / 2, far = [], Q = A.p.outer, s = Math.sign([0, 1, 2].reduce((x, r) => x + dir[r] * B.n[r], 0)), S = [];
+    Q.forEach((q, i) => { const o = Q[(i + 1) % Q.length], l = Math.max(1, Math.ceil(Math.hypot(o[0] - q[0], o[1] - q[1]) / 1)); for(let j = 0; j < l; j++) S.push([q[0] + (o[0] - q[0]) * j / l, q[1] + (o[1] - q[1]) * j / l]); });
+    if(!S.some(q => { const v = own(B, A.w(q[0], q[1], A.t / 2)); return Math.abs(v[0] - c[0]) < hw[0] + .4 && Math.abs(v[1] - c[1]) < hw[1] + .4 && Math.abs(v[2] - z0) < 25; })) return false;
+    return S.some(q => { const v = own(B, A.w(q[0], q[1], A.t / 2)), d = (v[2] - z0) * s; if(d < B.t / 2 + .1) return false; const x = Math.max(Math.abs(v[0] - c[0]) - hw[0], Math.abs(v[1] - c[1]) - hw[1]); return x > .3 && x < 4; }); };
+  plan.steps.forEach(s => (s.parts || []).forEach(i => { const B = at.get(m.parts[i]), d = s.way && s.way[i], st = B && S.find(q => q.B === B); if(!st || !d || Math.abs(d[0] * B.n[0] + d[1] * B.n[1] + d[2] * B.n[2]) < .98) return; const seen = new Set(s.show.concat(s.parts)); st.H.forEach(({h, A}) => A.forEach(a => { if(seen.has(m.parts.indexOf(a.p)) && on(B, h, d, a)) shut.add(B.p.name + (d[2] > .5 ? "+" : d[2] < -.5 ? "-" : "")); })); }));
+  if(shut.size) e.push("cannot slide on: " + [...shut].join(" "));
   if(e.length) bad++; console.log(e.length ? "!" : "ok", k, v || "", e.slice(0, 14).join("; ")); });
 console.log(bad ? bad + " BAD of " + n : "all " + n + " good"); process.exitCode = bad ? 1 : 0;
