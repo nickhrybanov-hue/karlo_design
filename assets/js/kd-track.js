@@ -6,7 +6,7 @@
      ROAD      = pairs of discs on shafts of two strips; they roll on the shoes left and right of the cheeks, so the cheeks keep the track from slipping off.
      ROLLERS   = three carrier rollers under the upper run: the edges of the cheeks lie on their rings, the side discs keep the chain in the middle.
      IDLER     = a drum on a fixed shaft that sits on an eccentric: turn the knob behind → the chain gets tighter → a toothpick through the knob locks it.
-     BEARINGS  = round hubs in round holes of the two plates; round the sprocket and the idler rings fill the gap between the plates, so the hub turns in four plates.
+     BEARINGS  = round hubs in round holes of the two plates; every shaft carries them from wall to wall, the gap between the plates is full too; round the sprocket and the idler rings fill it as well, so the hub turns in four plates.
      KEYS      = flat bars pressed across through every shaft, behind the stop and in front of the wheel (inside its nut): a wheel cannot be pulled off.
      Model mm: x along, y up, z out (the middle of the chain = 0). B, A = the two plates of the side (bearings), behind the track. +spin = counter-clockwise.
    KDTrack.path(o) = the chain on its wheels (pins at every place), KDTrack.kit(o) → the model on a stand with a handle = STK.track. The tanks take the same side. */
@@ -114,7 +114,8 @@ function kit(o){
 
   /* ---- road wheels and carrier rollers: shaft, two hubs, stop and key behind, two discs, key and nut in front ---- */
   const small = (nm, c, r, sq, st, d) => { const key = "w" + nm, [a1, a2, a3] = d.w, n = d.n, hub = d.hub; spin(key, c, v1 / r);
-    strip(nm + "s", key, c, n, [[zE, -zw - t, a1], [-zw - t, zw, a2], [zw, zw + 2 * t + BEY, a3]], {seq:sq, stage:st}, [[zK - t, d.kr], [zw + t, d.kf]]); D(nm + "ha", key, c, hub, zA, a1, n, {seq:sq + .1, stage:st}); D(nm + "hb", key, c, hub, zB, a1, n, {seq:sq + .1, stage:st});
+    strip(nm + "s", key, c, n, [[zE, -zw - t, a1], [-zw - t, zw, a2], [zw, zw + 2 * t + BEY, a3]], {seq:sq, stage:st}, [[zK - t, d.kr], [zw + t, d.kf]]); D(nm + "ha", key, c, hub, zA, a1, n, {seq:sq + .1, stage:st}); for(let i = 1; i <= Math.round(GAP / t); i++) D(nm + "h" + (i + 1), key, c, hub, zA + i * t, a1, n, {seq:sq + .1, stage:st});   /* bearings from wall to wall, no empty place between them (owner, Dec 28) */
+    D(nm + "hb", key, c, hub, zB, a1, n, {seq:sq + .1, stage:st});
     D(nm + "r", key, c, d.stop, zK, a1, n, {seq:sq + .2, stage:st}); keyIn(nm + "k", key, c, n, zK - t, d.kr, d.dir, {seq:sq + .25, stage:st}); const a = D(nm + "i", key, c, r, -zw - t, a2, n, {seq:sq + .3, stage:st, mat:"wheel"}), b = D(nm + "f", key, c, r, zw, a3, n, {seq:51, stage:"outer", mat:"wheel"}), al = n * t / 2 + 2.1;
     if(d.carry) [-zo - t, -zi - t, zi, zo].forEach((z, i) => D(nm + "g" + (i + 1), key, c, RC, z, a2, n, {seq:sq + .32 + i * .01, stage:st}));
     if(d.win && r > 13){ a.holes.push(...windows("holes", 7.8, r - 2).map(q => mv(q, ...c))); b.holes.push(...windows(look, al + 2.7, r - 2).map(q => mv(q, ...c))); }

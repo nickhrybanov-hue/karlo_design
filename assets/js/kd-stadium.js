@@ -68,7 +68,7 @@ function stadium(o){
   /* an upright plate: p = its foot on the plan (the middle of its thickness), d = where its own u axis looks; the face looks to the right of d */
   const up = (name, p, d, outer, q) => put(Object.assign({name, outer, pos:[p[0] - d[1] * t / 2, 0, -p[1] - d[0] * t / 2], rot:euler([d[0], 0, -d[1]], [0, 1, 0], [d[1], 0, d[0]])}, q));
   /* w = a window: so many mm wider than the wood, nothing to catch on */
-  const slotAt = (p, d, u0, u1, w = 0) => { const e = [-d[1], d[0]], q = (u, v) => [p[0] + d[0] * u + e[0] * v, p[1] + d[1] * u + e[1] * v], h = t / 2 - FP + w / 2, f = w ? -.35 : FW; return [q(u0 + f, -h), q(u1 - f, -h), q(u1 - f, h), q(u0 + f, h)]; };
+  const slotAt = (p, d, u0, u1, w = 0) => { const e = [-d[1], d[0]], q = (u, v) => [p[0] + d[0] * u + e[0] * v, p[1] + d[1] * u + e[1] * v], h = t / 2 - FP + w / 2, f = w ? -.3 : FW; return [q(u0 + f, -h), q(u1 - f, -h), q(u1 - f, h), q(u0 + f, h)]; };
   /* a row and a balcony sit on 16-20 ribs at once: EASY mm of play in every notch (owner, Dec 28: «деталь 66: сделай пошире прорезы, чтобы оно хорошо садилось»; «деталь 67 сломалась из-за того, что туго входит… давай максимально ослабь»); the crown and the upper decks too */
   /* «чтобы они просто садились на своё место, в одном каком-то месте чтобы зажималось, и всё»: the notch of the first rib is the only one that grips */
   /* a rib that leans a little in the base is a millimetre away at the top («98 вообще не попадает на прорези»): the higher the plate, the more play */

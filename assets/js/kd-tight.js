@@ -109,7 +109,7 @@ function untab(j, joints){
   const x = H.map(q => (q[0] - j.spot[0]) * j.nA[1] - (q[1] - j.spot[1]) * j.nA[0]); if(Math.max(...x) - Math.min(...x) > j.len + 1.5) return false;
   const P = A.outer, n = P.length, u = q => (q[0] - c[0]) * D[0] + (q[1] - c[1]) * D[1], d = q => ((q[0] - c[0]) * N[0] + (q[1] - c[1]) * N[1]) * s + h, tab = P.map(q => d(q) > .35 && Math.abs(u(q)) < j.len / 2 + .4), cnt = tab.filter(Boolean).length;
   if(cnt < 2 || cnt > n - 2 || P.some((q, i) => tab[i] && d(q) > 2 * h + 1.6)) return false; const first = tab.findIndex((v, i) => v && !tab[(i + n - 1) % n]); for(let i = 0; i < cnt; i++) if(!tab[(first + i) % n]) return false;
-  if((A.holes || []).some(q => q.some(v => d(v) > -.8 && Math.abs(u(v)) < j.len / 2 + 1))) return false;
+  if((A.holes || []).some(q => q.some(v => d(v) > -1.7 && Math.abs(u(v)) < j.len / 2 + 2.5))) return false;
   const a = P[(first + n - 1) % n], b = P[(first + cnt) % n], p = P[first], q = P[(first + cnt - 1) % n], cut = (o, i) => { const e = d(o), f = d(i), k = -e / (f - e); return [o[0] + (i[0] - o[0]) * k, o[1] + (i[1] - o[1]) * k]; };
   if(d(a) > .36 || d(b) > .36) return false; const out = []; for(let i = 0; i < n - cnt; i++) out.push(P[(first + cnt + i) % n]);
   if(d(a) < -.01) out.push(cut(a, p)); if(d(b) < -.01) out.push(cut(b, q)); A.outer = out; B.holes.splice(hi, 1); j.gone = true; return true;
