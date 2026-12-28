@@ -291,6 +291,15 @@ Owner, with photos of a wooden engine: «Мы делаем 10 моделей… 
 - `model.apart = "<unit>"` = a unit that stands beside the model (the stand with spare petals): no «hangs in the air» fault. A unit must not have the same name as a `moves` key: the guide would merge them. Rubber bands (`cords`) belong to the part at whose step they are put on.
 - Not verified by a real cut: how far it runs, whether the wheel slips, how easily the slide moves.
 
+## Drum machine (owner, Dec 28 2026: «добавим барабан-автомат, но так, чтобы 10 вариантов и каждому можно выбрать мелодию»; `kd-beat.js`, pictures `kd-beat-art.js` (tools/art/beat.cjs), texts `kd-beat-text.js`, menu and sound `kd-beat-menu.js`)
+- `STK.beat`: ten bodies (`TYPES`: cart, organ, circus, castle, ship, train, forest, space, cats, winter), ANY melody of `SONGS` in any body, or `mel:"own"` = digits 1–6 and dashes in `text`. The song is cut into the teeth: one disc for one hammer, one turn = the whole song (32 or 24 steps). Only tunes that are free for everybody (folk, old classics); never a song with a living author.
+- Bars of plywood on their nodes sound (shorter by 2^(1/24) = a semitone up), two sticks beat a drum of slats. Crank, or wheels with two gears (cart, train). A rubber band under the arms lifts the hammers 1.5 mm off the bars after the blow.
+- A disc has no tooth under the finger at rest (teeth end at step + 0.78). The table of an arm takes the highest of three neighbours: at a steep edge the finger must leave first.
+- «Listen» sounds each note when its hammer falls in the 3D (reads `ST3D.state("crank")`), so picture and sound never part. `across` plates (VB) have the engraved side looking BACK; use `face` for walls seen from the front.
+- `node tests/kits/beat.cjs 1/3` … `3/3` at the same time: hears the song back from the real outlines, pitch, clashes in 49 poses, guide, sheets. A new song or body = one line in the table, then this test.
+- `model.rests = "<unit>"`: a unit that lies in open slots until the sides come (no «hangs in the air» fault).
+- Not verified by a real cut: loudness, the true pitch (depends on the plywood), whether hammers spring back well. If a bar sounds dull: thinner rubber band or more tension; too low: sand its end; too high: sand the middle underneath.
+
 ## Menu of the builders: groups, one strip, a joystick (owner, Dec 25 2026; `kd-picker.js` + `.css`, studio.html and lab.html)
 «Список может быть бесконечным. Сделать управление джойстиком и разбить на группы, подгруппы… чтобы интуитивно было понятно.»
 - **A new builder: write its kind into `GROUPS` in kd-picker.js** (group → subgroup), next to CAN (kd-kids.js), LIST (kd-admin-levels.js), PIC/LV (kd-student-make.js), and make its picture (`tests/kits/pictures.cjs`, READY in kd-chip-pics.js). A forgotten one stands in «Другое».

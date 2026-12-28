@@ -11,7 +11,7 @@ const GROUPS = [
   {id:"build", n:N("Buildings", "Rakennukset", "Постройки", "Будівлі"), i:'<path d="M3 11l9-7 9 7M5.500 9.500V20h13V9.500M10 20v-6h4v6"/>', s:[
     [N("Houses and rooms", "Talot ja huoneet", "Дома и комнаты", "Будинки й кімнати"), ["house", "room"]], [N("Stadiums and parks", "Stadionit ja puistot", "Стадионы и парки", "Стадіони й парки"), ["stadium", "park"]]]},
   {id:"mech", n:N("Mechanics", "Mekaniikka", "Механика", "Механіка"), i:'<circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.600 5.600l2.100 2.100M16.300 16.300l2.100 2.100M5.600 18.400l2.100-2.100M16.300 7.700l2.100-2.100"/>', s:[
-    [N("Secrets and gears", "Salat ja rattaat", "Тайны и шестерни", "Таємниці й шестерні"), ["cryptex", "gears", "vinci"]], [N("Games", "Pelit", "Игры", "Ігри"), ["blaster", "puzzle"]]]},
+    [N("Secrets and gears", "Salat ja rattaat", "Тайны и шестерни", "Таємниці й шестерні"), ["cryptex", "gears", "vinci", "beat"]], [N("Games", "Pelit", "Игры", "Ігри"), ["blaster", "puzzle"]]]},
   {id:"fig", n:N("Figures", "Hahmot", "Фигуры", "Фігури"), i:'<path d="M12 3l2.600 5.700 6.200.700-4.600 4.200 1.300 6.100L12 16.600 6.500 19.700l1.300-6.100L3.200 9.400l6.200-.700z"/>', s:[
     [N("Animals", "Eläimet", "Звери", "Звірі"), ["dino", "figure"]], [N("Shapes and holidays", "Muodot ja juhlat", "Формы и праздник", "Форми й свято"), ["orb", "tree"]]]},
   {id:"home", n:N("For home", "Kotiin", "Для дома", "Для дому"), i:'<path d="M8 3h8l3 8H5zM12 11v7M8 21h8M12 18v3"/>', s:[
