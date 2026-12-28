@@ -7,13 +7,14 @@
    intersected (polygon-clipping) — no overlap allowed. Registers STK.gears + STM.KINDS.gears + texts + ten search versions. */
 (function(root){
 "use strict";
-const PI = Math.PI, ALPHA = 20 * PI / 180, BACKLASH = .3;     /* total backlash per mesh, mm (half thinned off each gear) */
+const PI = Math.PI, ALPHA = 20 * PI / 180, BACKLASH = .6, SHORT = .2;     /* total backlash per mesh, mm (half thinned off each gear); SHORT = the tip is cut lower.
+   Owner, Dec 28 (a stadium carousel jammed in wood): «даже когда центр был сбит, они работали… не впритык» — a pair must turn with the centres .6 mm too close */
 const inv = a => Math.tan(a) - a;
 
 /* ---------- one gear: closed outline, tooth 0 centred on angle `rot` ---------- */
 function gear(m, z, o){
   o = o || {}; const cx = o.x || 0, cy = o.y || 0, rot = o.rot || 0, bl = o.backlash === undefined ? BACKLASH : o.backlash;
-  const rp = m * z / 2, rb = rp * Math.cos(ALPHA), ra = rp + m, rf = Math.max(rp - 1.25 * m, 1);
+  const rp = m * z / 2, rb = rp * Math.cos(ALPHA), ra = rp + m - (o.short === undefined ? SHORT : o.short), rf = Math.max(rp - 1.25 * m - (o.deep || 0), 1);
   const psi = PI / (2 * z) - (bl / 2) / (2 * rp);                     /* half tooth angle at the pitch circle */
   const half = r => psi + inv(ALPHA) - inv(Math.acos(Math.min(1, rb / Math.max(r, rb))));   /* half tooth angle at radius r */
   const r0 = Math.max(rb, rf), N = 7, flank = [];

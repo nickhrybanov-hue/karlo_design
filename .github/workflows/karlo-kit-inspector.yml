@@ -29,6 +29,7 @@ jobs:
       - run: node tests/kits/guide.cjs
       - run: node tests/kits/blaster.cjs
       - run: node tests/kits/track.cjs
+      - run: node tests/kits/gears.cjs
       - run: for i in 1 2 3 4; do node tests/kits/stadium.cjs $i/4 & P="$P $!"; done; for p in $P; do wait $p || exit 1; done
       - run: for i in 1 2 3 4; do node tests/kits/loco.cjs $i/4 & P="$P $!"; done; for p in $P; do wait $p || exit 1; done
       - run: node tests/kits/cryptex.cjs
