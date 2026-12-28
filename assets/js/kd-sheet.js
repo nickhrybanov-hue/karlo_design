@@ -24,7 +24,21 @@ function grow(pts, d){
   for(let k = 0; k < 40; k++){ const n = E.length, V = E.map((e, i) => meet(E[(i + n - 1) % n], e)), bad = E.map((e, i) => { const q = V[(i + 1) % n][0], o = V[i][V[i].length - 1]; return (q[0] - o[0]) * e.u[0] + (q[1] - o[1]) * e.u[1]; }), w = bad.reduce((m, v, i) => v < bad[m] ? i : m, 0); if(bad[w] >= -1e-6 || n < 4) return V.flat(); E.splice(w, 1); }
   return E.flatMap((e, i) => meet(E[(i + E.length - 1) % E.length], e));
 }
-const cutOf = p => { const d = (beam - BEAM) / 2; return Math.abs(d) < 1e-9 ? p : Object.assign({}, p, {outer:grow(p.outer, d), holes:(p.holes || []).map(h => grow(h, -d))}); };
+/* The hole for a toothpick (owner, Dec 28: «Отверстия под зубочистки большие получаются. Он вообще не держит»): every kit draws it 1.7 wide (STM.mech.TOOTHPICK_HOLE), in the files it gets the width
+   KDSheet.pick(), a setting of this browser (kd-pick.js). Previews and 3D do not change; free holes (2 mm and more) stay. A part with raw:true (the trial strip) keeps its holes */
+/* Two shapes (owner, Dec 28: some toothpicks fall through, some hardly go in; «отверстия, которые адаптируются»): star = three ribs inside a wider hole; the ribs touch a circle of the width pick(),
+   between them there is room for the thickest toothpick (pickMax + 0.2) and the crushed wood. Three, so all of them always touch; slim, so a thick toothpick still goes in by hand.
+   pickFor(thin, thick) = the calculation from measured toothpicks: the beam takes 0.15 more, so after the cut a rib bites 0.125 mm into the thinnest one round = a plain circle */
+const PEG = 1.7, PICK = {star:1.4, round:1.45}, okPick = v => v >= 1 && v <= 2.2, look = k => { try{ return localStorage.getItem(k); }catch(e){ return null; } }, pickKey = f => f === "star" ? "kd_pick_star" : "kd_pick"; let peg = 0, form = "";
+const pickForm = f => { if(f !== undefined){ form = f === "round" ? "round" : "star"; peg = 0; } if(!form) form = look("kd_pick_form") === "round" ? "round" : "star"; return form; };
+const pick = v => { if(v !== undefined) peg = okPick(+v) ? +v : PICK[pickForm()]; if(!peg){ const q = parseFloat(String(look(pickKey(pickForm()))).replace(",", ".")); peg = okPick(q) ? q : PICK[pickForm()]; } return peg; };
+let peak = 0; const pickMax = v => { if(v !== undefined) peak = v >= 1.8 && v <= 2.3 ? +v : 2.2; if(!peak){ const q = parseFloat(String(look("kd_pick_max")).replace(",", ".")); peak = q >= 1.8 && q <= 2.3 ? q : 2.2; } return peak; }, pickFor = (thin, f) => Math.round((thin - (f === "round" ? .35 : .4)) * 100) / 100, starD = d => Math.max(pickMax() + .2, d + .6);
+const pegRing = (x, y, d, f) => { if(f !== "star") return Array.from({length:24}, (_, i) => [x + d / 2 * Math.cos(i * Math.PI / 12), y + d / 2 * Math.sin(i * Math.PI / 12)]); const R = starD(d) / 2, r = d / 2, out = [], at = (q, a) => out.push([x + q * Math.cos(a), y + q * Math.sin(a)]);
+  for(let k = 0; k < 3; k++){ const a = Math.PI / 2 + k * 2 * Math.PI / 3, w = .16 / r, b = .4; at(r / Math.cos(w), a - w); at(r / Math.cos(w), a + w); for(let j = 0; j <= 6; j++) at(R, a + b + (2 * Math.PI / 3 - 2 * b) * j / 6); } return out; };
+const pegAt = h => { if(h.length < 8 || h.length > 40) return null; const n = h.length, x = h.reduce((s, q) => s + q[0], 0) / n, y = h.reduce((s, q) => s + q[1], 0) / n; return h.every(q => Math.abs(Math.hypot(q[0] - x, q[1] - y) - PEG / 2) < .012) ? [x, y] : null; };
+/* less than 1.2 mm of wood would stay beside a star: that hole is round */
+const pegTo = (h, p) => { const c = pegAt(h); if(!c) return h; const room = Math.min(near(p.outer, ...c), ...p.holes.map(q => q === h ? 1e9 : near(q, ...c))); return pickForm() === "star" && room - starD(pick()) / 2 < 1.2 ? pegRing(...c, Math.max(pick(), PICK.round), "round") : pegRing(...c, pick(), pickForm()); };
+const cutOf = p0 => { const p = p0.raw || !(p0.holes || []).some(pegAt) ? p0 : Object.assign({}, p0, {holes:p0.holes.map(h => pegTo(h, p0))}), d = (beam - BEAM) / 2; return Math.abs(d) < 1e-9 ? p : Object.assign({}, p, {outer:grow(p.outer, d), holes:(p.holes || []).map(h => grow(h, -d))}); };
 const DEF = [300, 300], GAP = 3;
 const size = v => { const n = Array.isArray(v) ? v.map(Number) : (String(v == null ? "" : v).replace(/,/g, ".").match(/\d+(\.\d+)?/g) || []).map(Number); if(n.length === 1) n.push(n[0]); return n.length === 2 && n.every(x => x >= 100 && x <= 3000) ? n.map(Math.round) : null; };
 const of = v => size(v) || DEF, txt = v => of(v).join("×");
@@ -223,5 +237,5 @@ function dxfFile(m, only, sz){
   out.push("0", "ENDSEC", "0", "EOF");
   return out.join("\n") + "\n";
 }
-window.KDSheet = {INK, inks, kerf, okKerf, BEAM, KMIN, KMAX, grow, spot, tf:sheetTf, W:DEF[0], H:DEF[1], size, txt, layout, tight, keep, drop, kept, used:(m, sz) => { const P = kept(m, sz); return P ? new Set(P.map(q => q.s)).size : tight(m, sz).sheets.length; }, nos:(m, sz) => { const no = nosOf(m); return no ? layout(m, sz).sheets.map(s => [...new Set(s.place.map(q => no[m.parts.indexOf(q.p)]))].sort((a, b) => a - b)) : []; }, svg:svgFile, dxf:dxfFile, big:(m, sz) => tight(m, sz).big, count:(m, sz) => tight(m, sz).sheets.length};
+window.KDSheet = {INK, inks, pick, pickMax, pickFor, starD, pickForm, pickKey, pegRing, pegAt, kerf, okKerf, BEAM, KMIN, KMAX, grow, spot, tf:sheetTf, W:DEF[0], H:DEF[1], size, txt, layout, tight, keep, drop, kept, used:(m, sz) => { const P = kept(m, sz); return P ? new Set(P.map(q => q.s)).size : tight(m, sz).sheets.length; }, nos:(m, sz) => { const no = nosOf(m); return no ? layout(m, sz).sheets.map(s => [...new Set(s.place.map(q => no[m.parts.indexOf(q.p)]))].sort((a, b) => a - b)) : []; }, svg:svgFile, dxf:dxfFile, big:(m, sz) => tight(m, sz).big, count:(m, sz) => tight(m, sz).sheets.length};
 })();

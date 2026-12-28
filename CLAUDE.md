@@ -393,3 +393,10 @@ Owner, with photos of a wooden engine: «Мы делаем 10 моделей… 
 
 ## Cutting log (owner, Dec 28 2026: «запиши себе где-то… вырезалась она 1:20»)
 - `docs/cutting-log.md`: real cutting times named by the owner. Add every new one the same day, with kit, time, length of the cuts and what went wrong. Use it for estimates of time; say that it is an estimate.
+
+## Holes for toothpicks (owner, Dec 28 2026: «отверстия под зубочистки большие… не держит, приходится клеить»; «некоторые туго, некоторые проваливаются»; «рассчитывать так отверстие, чтобы оно собиралось нормально»; «в будущем нужно учитывать эти нюансы»)
+- Toothpicks of one pack differ (we count on 1.8 to 2.2 mm) and the laser cuts small circles unevenly. So a tight hole ADAPTS: a star, three slim ribs inside a wider hole. A thin toothpick is held by the ribs, a thick one crushes them. Never a plain tight circle in a new kit.
+- A kit draws every tight hole as a circle of `M.TOOTHPICK_HOLE` (1.7); nothing else. `kd-sheet.js` turns it into the star in the FILES (`KDSheet.pick / pickForm / pickMax / pickFor / pegRing`), previews and 3D keep the circle, part numbers do not change. Less than 1.2 mm of wood beside a star: that hole stays round.
+- The calculation: number = thinnest toothpick − 0.4 (0.15 the beam, 0.25 = the bite); room between the ribs = thickest + 0.2. Default 1.4.
+- A hole where the toothpick must turn or slide (inner cheeks of the track 2.25, petals of the cart 2.1) is drawn at 2.1 or more, so that a 2.2 mm toothpick still goes in after the beam.
+- The setting (shape, number, «Рассчитать» from measured toothpicks, trial strip) is `kd-pick.js`, in the lab card «Файлы для резки» and in the orders window, kept in the browser. Test: `node tests/kits/pick.cjs [kinds]`. The star is not tried in wood yet: write the owner's result here and in docs/cutting-log.md.

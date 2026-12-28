@@ -19,8 +19,8 @@ const STATUS = {parent:"ждёт родителя", task:"задание", done:
 const STATE = {new:"новый", ready:"в работе", sent:"выполнен"};   /* the core knows these three words */
 /* the studio's building scripts, in the order lab.html loads them (bump with lab.html) */
 const LIBS = ["vendor/polygon-clipping.umd.min.js", "studio-models.js?v=gd1", "studio-kits.js?v=gd4", "studio-kits2.js?v=gd2", "studio-house.js?v=gd3",
-  "design-geo.js?v=dg4", "kd-shapes.js?v=sh2", "design-gen.js?v=gd2", "kd-gears.js?v=gr4b", "kd-more.js?v=mo2c", "kd-form.js?v=fo3b", "kd-ship-fig.js?v=sf2", "kd-ship.js?v=gd1", "kd-art.js?v=ar2", "kd-room-fig.js?v=rf2", "kd-room.js?v=ro4", "kd-park-art.js?v=pk1", "kd-park.js?v=gd1", "kd-blaster.js?v=xb1", "kd-blaster-rich.js?v=bgr5", "kd-blaster-rich2.js?v=xb1", "kd-track.js?v=tp1", "kd-tank.js?v=tp1", "kd-stadium-art.js?v=sd1", "kd-stadium.js?v=sd3", "kd-loco.js?v=lc2", "kd-loco-text.js?v=lc1", "kd-cryptex.js?v=gl1", "kd-cryptex-text.js?v=cx2", "kd-vinci.js?v=vc1", "kd-vinci-text.js?v=vc1", "kd-beat-art.js?v=bt1", "kd-beat.js?v=bt1", "kd-beat-text.js?v=bt1", "kd-flyer.js?v=fl1", "kd-flyer-text.js?v=fl1",
-  "kd-asm.js?v=cx1", "kd-plan-wheels.js?v=gd4", "kd-plan-kits.js?v=tn1", "kd-plan.js?v=tp1", "kd-num.js?v=nm1", "kd-glyphs.js?v=gl1", "kd-sheet.js?v=ns1", "kd-fit.js?v=lc1", "kd-tight.js?v=nm1", "kd-click.js?v=nm1", "box-model.js?v=rd1"];
+  "design-geo.js?v=dg4", "kd-shapes.js?v=sh2", "design-gen.js?v=gd2", "kd-gears.js?v=gr4b", "kd-more.js?v=mo2c", "kd-form.js?v=fo3b", "kd-ship-fig.js?v=sf2", "kd-ship.js?v=gd1", "kd-art.js?v=ar2", "kd-room-fig.js?v=rf2", "kd-room.js?v=ro4", "kd-park-art.js?v=pk1", "kd-park.js?v=gd1", "kd-blaster.js?v=xb1", "kd-blaster-rich.js?v=bgr5", "kd-blaster-rich2.js?v=xb1", "kd-track.js?v=pk1", "kd-tank.js?v=tp1", "kd-stadium-art.js?v=sd1", "kd-stadium.js?v=sd3", "kd-loco.js?v=lc2", "kd-loco-text.js?v=lc1", "kd-cryptex.js?v=gl1", "kd-cryptex-text.js?v=cx2", "kd-vinci.js?v=pk1", "kd-vinci-text.js?v=vc1", "kd-beat-art.js?v=bt1", "kd-beat.js?v=bt1", "kd-beat-text.js?v=bt1", "kd-flyer.js?v=fl1", "kd-flyer-text.js?v=fl1",
+  "kd-asm.js?v=cx1", "kd-plan-wheels.js?v=gd4", "kd-plan-kits.js?v=tn1", "kd-plan.js?v=tp1", "kd-num.js?v=nm1", "kd-glyphs.js?v=gl1", "kd-sheet.js?v=pk1", "kd-fit.js?v=lc1", "kd-tight.js?v=nm1", "kd-click.js?v=nm1", "box-model.js?v=rd1"];
 let data = null, filt = "new", libs = null, busy = false, cur = null, off = new Set(), last = null, work = "";   /* off = unticked orders, last = {keys, n} just downloaded */
 
 /* ---------- helpers ---------- */
@@ -155,6 +155,7 @@ const list = () => (data ? data.works : []).filter(w => filt === "all" || stOf(w
 const picked = () => list().filter(w => filt !== "all" && filt !== "sent" && !off.has(keyOf(w)));
 const worksWord = n => n % 10 === 1 && n % 100 !== 11 ? "заказ" : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? "заказа" : "заказов";
 const sizeOf = w => { const m = modelOf(w), z = m && m.size, d = (w.design || {}).s; return z ? [z.w, z.d, z.h].map(v => Math.round(v)).join(" × ") + " мм" : d && d.W ? [d.W, d.D, d.H].join(" × ") + " мм" : ""; };
+let pegBar = null;
 function draw(){
   const box = $("#moBody"); if(!box || !data) return;
   const L = list(), by = {}, P = picked(), cnt = {new:0, ready:0, sent:0}; data.works.forEach(w => cnt[stOf(w)]++);
@@ -173,6 +174,7 @@ function draw(){
         <button type="submit" class="btn pri"><span>Перестроить все макеты</span></button>
         <p class="mo-hint">Измерьте лист штангенциркулем в 3–4 местах и впишите среднее. Можно с запятой: 3,1. Прорези, шипы и петли пересчитаются. Другой лист для одного изделия — впишите толщину или размер в его карточке. Размер листа: сначала ширина, потом высота, например 400×600. Детали разложатся под него заново.</p>
         <p class="mo-hint"><b>Погрешность лазера</b> — сколько дерева съедает луч, обычно 0,15. Вырежьте пробу (кнопка «Скачать пробу» ниже). Шип не лезет — уменьшите на 0,03. Болтается — увеличьте на 0,03. Она для всех заказов, коробочек и пробы. Другая для одного изделия — впишите её в его карточке.</p>
+        <div data-pegbar></div>
         ${newOwn ? `<p class="mo-hint">Со своей толщиной, погрешностью или листом: ${newOwn}. <button type="button" class="lnk mo-unown">Убрать, пусть будет как у всех</button></p>` : ""}
       </form>
       <div class="mo-need" aria-live="polite">
@@ -193,6 +195,7 @@ function draw(){
       <p class="mo-hint" role="status" aria-live="polite">${work ? esc(work) : last ? `Скачано: ${esc(last.name)}. Там папки «Фанера … мм» → имя ученика → файлы DXF по листам и «Список.txt». Теперь отметьте: <b>в работу</b> или <b>выполнены</b> — и они уйдут из новых.` : "Один архив: папка по толщине фанеры, в ней папка каждого ученика с его макетами, плюс список."}</p>
     </div>` : ""}
     <ol class="mo-list">${L.map(card).join("") || `<li class="mo-none">${data.works.length ? {new:"Новых заказов нет.", ready:"В работе ничего нет.", sent:"Выполненных пока нет."}[filt] || "" : "Пока ни один ученик не выбрал работу. Когда ребёнок нажмёт «Добавить в мои работы» в «Моей мастерской», она появится здесь."}</li>`}</ol>`;
+  { const h = $("[data-pegbar]", box); if(h && window.KDPick){ if(!pegBar) pegBar = KDPick.bar({lang:"ru", need, ply:() => data.all.ply != null ? +data.all.ply : DEF_PLY}); pegBar.kdDraw(); h.replaceWith(pegBar); } }   /* one element, it stays through the redraws */
   loadPics(box);
 }
 function card(w){

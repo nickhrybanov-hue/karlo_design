@@ -143,7 +143,7 @@ function vinci(o){
   /* ---------- 7. the pin of the rubber band, the petals, two passengers ---------- */
   const tog = across("toggle", bx[1] + t, box(dz - 12, dz + 12, 43.5 + e, 50.5 + e), [], {seq:90, stage:"toggle", mat:"wood2"});
   const Pt = (kind, i, extra) => { const R = kind === "H" ? G.RH : G.RM, a = -i * PI / 4, c = pt([0, 0], 30.5, a), mk = kind === "H" ? [[-5, -4], [0, 5], [5, -4]] : [[-4, 0], [4, 0]], rot = p => { const u = -p[0], v = p[1]; return [S0[0] + c[0] + v * Math.cos(a) - u * Math.sin(a), S0[1] + c[1] + v * Math.sin(a) + u * Math.cos(a)]; };
-    return {O:at(S0, petal(R, i)), H:[24.5, 37].map(r => pt(S0, r, a)).map(p => circle(p[0], p[1], TH + .12, 14)), mk:[lineM(mk.map(rot), 1.1), lineM(range(7, j => pt(S0, R - 3.4, a + (j - 3) * .085)), .6)]}; };
+    return {O:at(S0, petal(R, i)), H:[24.5, 37].map(r => pt(S0, r, a)).map(p => circle(p[0], p[1], TH + .2, 14)), mk:[lineM(mk.map(rot), 1.1), lineM(range(7, j => pt(S0, R - 3.4, a + (j - 3) * .085)), .6)]}; };
   prog.split("").forEach((c, i) => { if(c === "L") return; const q = Pt(c, i); lie("petal" + c + (i + 1), YL(3), q.O, q.H, Object.assign({seq:95 + i / 100, stage:"petal" + c, mat:c === "H" ? "wood" : "wood2", sharp:true, marks:q.mk}, st)); });
   if(P) [1, -1].forEach(s => { const f = p => [px - p[0] * pk, D1 + p[1] * pk], g = r => r.map(f).reverse(); let O = uni(g(P.o), box(px - 9, px + 9, D1, D1 + 4), box(px - 7, px + 7, D0, D1 + 1)); O = cut(O, box(px - 60, px - 7, D0 - 5, D1), box(px + 7, px + 60, D0 - 5, D1));
     side("pal" + (s > 0 ? "R" : "L"), s * pz - t / 2, O, (P.h || []).map(g), {seq:98, stage:"pal", mat:"wood", marks:(P.m || []).map(m => m.rings ? Object.assign({}, m, {rings:m.rings.map(g)}) : m)}); });
