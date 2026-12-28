@@ -25,7 +25,7 @@ Read this file first, then `docs/STATE.md` (what is live, in work, waiting, next
 ## Style (the bar is «бомба»)
 - Modern, simple, with illustrations; dark warm background, gold accent (`--gold`), wood textures. Fonts: Cormorant Garamond (display), Manrope (UI). Buttons: `.btn`, `.btn.pri`, `.lnk` — one style everywhere; 44 px touch targets; visible focus rings.
 - Motion is welcome but must respect `prefers-reduced-motion` (`KD.reduce`). Sounds are generated with Web Audio (no audio files), unlocked on the first tap; vibration: Android `navigator.vibrate`, iPhone haptic tick via a hidden `<input type=checkbox switch>` (see `knob.js`, `joymenu.js`).
-- **Children's faces in photos must be blurred** before a photo goes into the repo.
+- **Children's faces in photos must be blurred** before a photo goes into the repo. Exception (owner, Dec 28 2026): the photos of the party of 20.12.2026 (`img/workshop/ws-11…18`, `assets/img/ws-hero`) stand unblurred, he said there was permission to publish them. For any other photo ask him first; a photo that a parent objects to is taken off at once.
 - Phones first: test at 390×844 (iPhone) and desktop 1280+.
 
 ## Files
