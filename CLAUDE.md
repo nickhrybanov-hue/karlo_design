@@ -262,6 +262,7 @@ Owner, with photos of a wooden engine: «Мы делаем 10 моделей… 
 ## «Погрешность лазера» (owner, Dec 25 2026: «в настройке, где толщина, добавь возможность менять погрешность»)
 - ALL kits are drawn for a beam of 0.15 mm and stay so: never put another kerf into a kit. The master's value is applied once, in the FILES: `KDSheet.kerf(v)` → `KDSheet.grow` moves every outline out and every hole in by (v − 0.15) / 2; boxes the same in `BX.cut(…, kerf)`. So slots, tabs, gears, toothpick holes and clicks follow together. Previews and 3D do not change.
 - One value for the laser (0.05…0.4, default 0.15): «Заказы» → «Фанера и лазер», order field `kerf` of `_all` on the core (`core/app.mjs`, `core.gs`); in the laboratory its own field (`kd_lab_kerf`). It goes into orders of every tray, boxes and the trial piece. Tight → smaller, loose → bigger, by 0.03.
+- Owner, Dec 28 («добавь сюда тоже возможность регулировать погрешность реза, допуск»): every order card has its own «Погрешность реза» with − (looser) and + (tighter), 0.03 a step, field `kerf` of that order, saved by «Перестроить макет»; empty = as for all. Everything that makes a file of one order calls `setKerf(w)` / `kerfOf(w)`, never the common value. A caption over a stepper is a div, not a label (a tap on a label presses its first button). Check: `node tests/orders-kerf.cjs` (own page, replaced server).
 - A new way to make cutting files must go through it. Check: `node tests/kits/kerf.cjs`.
 
 ## Colours of the laser files (owner, Dec 25 2026; for EVERY file for cutting, also of new builders)

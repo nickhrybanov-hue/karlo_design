@@ -92,3 +92,8 @@
   .mo-n{flex:1 0 100%;line-height:1.4}
 }
 .mo-click{grid-column:1/-1}.mo-crow{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;flex:1 0 100%}.mo-click .mo-st{flex:0 1 220px}.mo-click select{min-height:46px;width:100%;padding:0 12px;border-radius:12px;border:1px solid rgba(217,164,65,.4);background:#1b130d;color:#f5e2b0;font:600 14px var(--fb)}
+/* the allowance of the cut: − looser, + tighter (owner, Dec 28) */
+.mo-kf{display:flex;gap:6px;align-items:stretch}.mo-kf input{min-width:0}.mo-kf button{flex:0 0 46px;min-height:46px;border-radius:12px;border:1px solid rgba(217,164,65,.45);background:#1b130d;color:var(--gold);font:600 22px/1 var(--fb);cursor:pointer}.mo-kf button:hover,.mo-kf button:focus-visible{background:var(--gold);color:#1b120a}.mo-kf button:disabled{opacity:.4;cursor:default}
+.mo-kw em{font:500 12px/1.2 var(--fb);font-style:normal;letter-spacing:0;text-transform:none;color:var(--mut);text-align:center}
+@media (min-width:621px){.mo-one input{width:172px}.mo-one [data-sheet]{width:214px}.mo-one .mo-kf input{width:172px}.mo-row:has(.mo-kw){align-items:flex-start}.mo-row:has(.mo-kw)>.mo-re{margin-top:18px}.mo-row:has(.mo-kw)>.mo-n{flex:1 0 100%;line-height:1.4}}
+@media (max-width:620px){.mo-kw{flex:1 0 100%}.mo-kf input{flex:1}}
