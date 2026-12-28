@@ -59,7 +59,7 @@ function check(model, o){
       for(const f of [.2, .5, .8]){
         const g = s[i] + L * f, c = [P[0] + dir[0] * g, P[1] + dir[1] * g]; if(wood(B.p, c[0], c[1])) continue;
         const x = cuts(B.p, c, [nA[0], nA[1]]); let l = -1e9, r = 1e9; x.forEach(v => { if(v <= 0) l = Math.max(l, v); else r = Math.min(r, v); });
-        if(r - l < A.t + 1.5){ slot = Math.min(slot, r - l); top = Math.max(top, r - l); hit.push([c, l, r]); }
+        if(r - l < (o && o.deep ? 4.2 * A.t : A.t + 1.5)){   /* deep = also the holes for a shaft of two to four strips (kd-soft.js) */ slot = Math.min(slot, r - l); top = Math.max(top, r - l); hit.push([c, l, r]); }
       }
       if(slot < 1e9 && top - slot < .06) J.push({A:A.p.src, at:[PA[0] + DA[0] * m, PA[1] + DA[1] * m], along:DA, spot:[P[0] + dir[0] * m, P[1] + dir[1] * m], get room(){ const x = cuts(B.p, this.spot, dir); let l = -99, r = 99; x.forEach(v => { if(v <= 0) l = Math.max(l, v); else r = Math.min(r, v); }); return r - l; },   /* for the clicks (kd-click.js) */
         B:B.p.src, nA:[nA[0], nA[1]], hit,   /* straight walls only: a round hole is no slot */

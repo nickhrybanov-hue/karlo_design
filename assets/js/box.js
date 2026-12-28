@@ -281,10 +281,12 @@ function offsetPoly(pts, d){
    so a finger or a tab is a press fit of about 0.05 mm. Round holes (hinges, knobs) keep half the kerf: they must turn */
 let beamD = 0;   /* half of what this laser takes more than 0.15 mm (BX.cut, the master's «Погрешность лазера») */
 const CUT_OUT = .085, holeOff = h => (h.length > 11 ? KERF / 2 : .1) + beamD;
+/* round ends of the fingers and slots, so they go in by hand (kd-soft.js) */
+const softO = pt => window.KDSoft ? KDSoft.poly(pt.pts, S.t) : pt.pts, softH = (h, pt) => window.KDSoft ? KDSoft.hole(h, S.t, [pt.pts].concat((pt.holes || []).filter(q => q !== h))) : h;
 function partSVG(it, style, nums){
   const pt = it.pt, laser = style === "laser", kf = laser ? CUT_OUT + beamD : 0;
   const holes = (pt.holes || []).slice(); if(pt.hole) holes.push(circ(pt.hole[0], pt.hole[1], pt.hole[2], 72));
-  const cut = [polyD(kf ? offsetPoly(pt.pts, kf) : pt.pts)].concat(holes.map(h => polyD(kf ? offsetPoly(h, -holeOff(h)) : h)));
+  const cut = [polyD(kf ? offsetPoly(softO(pt), kf) : pt.pts)].concat(holes.map(h => polyD(kf ? offsetPoly(softH(h, pt), -holeOff(h)) : h)));
   const e = it.eng || {}, en = [];
   const tf = it.rot ? `transform="translate(${f2(it.x + pt.h)} ${f2(it.y)}) rotate(90)"` : `transform="translate(${f2(it.x)} ${f2(it.y)})"`;
   if(e.pat) en.push(`<path fill-rule="evenodd" d="${e.pat}"/>`);
@@ -744,9 +746,9 @@ function laserDXF(M){
     const e = it.eng || {};
     [e.pat, e.text].forEach(d => { if(d) pathPolys(d).forEach(p => poly(p, "ENGRAVE", tf)); });
     (nums.get(it.name) || []).forEach(l => poly(l, "ENGRAVE", tf, true));
-    late.push([offsetPoly(pt.pts, kf), "CUT_OUTER", tf]);
+    late.push([offsetPoly(softO(pt), kf), "CUT_OUTER", tf]);
     const holes = (pt.holes || []).slice(); if(pt.hole) holes.push(circ(pt.hole[0], pt.hole[1], pt.hole[2], 72));
-    holes.forEach(h => late.unshift([offsetPoly(h, -holeOff(h)), "CUT_INNER", tf]));
+    holes.forEach(h => late.unshift([offsetPoly(softH(h, pt), -holeOff(h)), "CUT_INNER", tf]));
   });
   late.forEach(a => poly(...a));
   out.push("0", "ENDSEC", "0", "EOF");

@@ -39,6 +39,8 @@ jobs:
       - run: node tests/kits/pick.cjs --all
       - run: node tests/kits/numbers.cjs
       - run: node tests/kits/letters.cjs
+      - run: node tests/kits/soft.cjs
+      - run: node tests/kits/hang.cjs track tank
       - run: node tests/kits/click.cjs all 8791
       - name: Save the report
         run: |
