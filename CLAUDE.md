@@ -401,3 +401,15 @@ Owner, with photos of a wooden engine: «Мы делаем 10 моделей… 
 - A hole where the toothpick must turn or slide (inner cheeks of the track 2.25, petals of the cart 2.1) is drawn at 2.1 or more, so that a 2.2 mm toothpick still goes in after the beam.
 - Every ORDER with toothpick holes shows their size (owner, Dec 28: «в настройке макета обязательно было»): on the card and in «Макет», kept on the server as `order.peg = {f, d, z}` (`_all` = one for all orders, a work's own wins); works without such holes do not show it. It goes into DXF, SVG, ZIP and «Список.txt». Test: `node tests/orders-peg.cjs`. The previews of the sheets draw the real hole too.
 - The setting (shape, number, «Рассчитать» from measured toothpicks, trial strip) is `kd-pick.js`, in the lab card «Файлы для резки» and in the orders window, kept in the browser. Test: `node tests/kits/pick.cjs [kinds]`. The star is not tried in wood yet: write the owner's result here and in docs/cutting-log.md.
+
+## The house standard is copied into every new product (owner, Dec 28 2026: «в каждое будущее изделие тоже нужно добавлять… берём любые изменения, правила, и потом их дублируем»)
+- A wish about ONE product is a rule for ALL: put it where every kit gets it (kd-sheet.js, kd-num.js, kd-click.js, kd-tight.js, kd-orders.js), apply it to the old kits at once, write the rule here, add a test that walks through `STM.KINDS` (a new kit is then tested by itself, also every night), and a line in the list below.
+- Every new product must have, before it goes live:
+  1. holes for toothpicks drawn only with `M.TOOTHPICK_HOLE`, so they become stars and their size can be set in the lab and in every order; a toothpick that turns or slides: 2.1 mm or more (`pick.cjs`);
+  2. fields for plywood, allowance of the cut, sheet and toothpick hole in the lab and on the order (they come by themselves if the kit is a normal `STM.KINDS` kit);
+  3. an engraved number on every part (`numbers.cjs`), letters as centred outlines (`letters.cjs`), red outer, black inner, green engraving (`colors.cjs`);
+  4. round corners on the end of a tab that goes through a slot and out again; the click where there is wood for it (`click.cjs`);
+  5. a guide of units first, one page «Приготовь зубочистки» and separate steps to join, push, cut off, when toothpicks are the joints (`pegs.cjs`, `guide.cjs`);
+  6. sheets in building order, the button «Уложить плотнее» (`nest.cjs`), engraving outside, no glue, no flat animal figures;
+  7. thickness limits (`limits.cjs`), 4 languages, phone and desktop, group in kd-picker.js, picture, the laboratory first;
+  8. after a real cut: time, material and thickness in docs/cutting-log.md, and what the building showed goes back into this list.

@@ -12,6 +12,7 @@ Rules that are easy to break:
 - The guide: seq + stage + unit on every part, then `node tests/kits/guide.cjs <kind>` must say ok (nothing shut out, nothing in the air); read the steps as a child would.
 - Checks before the push: tests/kits/inspect.cjs, click.cjs, limits.cjs, phone 390 and desktop 1280, 4 languages, no console errors, sheets counted, pictures looked at with your own eyes. At most 2 browsers at once.
 - Work only in your worktree; one file = one helper. Say honestly what was not verified (a real cut!).
+- FIRST read «The house standard is copied into every new product» in CLAUDE.md and go through its list point by point; in the report say for each point how it was checked.
 End: add a section to CLAUDE.md, update docs/STATE.md, commit, merge origin/main, push, check the live site, report.
 - Lesson (tank, Dec 24): a part with two big ends (shield + breech, handle with a hook) cannot go through a closed window: open the window at one edge. Look at LOCKED in guide.cjs, and think it through by hand too.
 - Lesson (tank, Dec 24): real proportions (length : width : height) first, then outline, then detail. Compare the picture with the real thing before showing it.
