@@ -1,0 +1,20 @@
+/* The menu of Leonardo's cart for the box-style panel (kd-dock.js). The route icon is the real way of the cart, worked out by KDVinci.way: a line on the floor, a dot = the start. */
+(function(root){
+"use strict";
+const KV = root.KDVinci; if(!KV) return;
+const N = (en, fi, ru, uk) => ({en, fi, ru, uk}), p = (d, c) => `<path${c ? ` class="${c}"` : ""} d="${d}"/>`, l = d => p(d, "l"), k = d => p(d, "k"), n1 = v => +v.toFixed(2), T = 2 * Math.PI, R = (n, f) => Array.from({length:n}, (_, i) => f(i));
+const ring = (x, y, r) => `M${n1(x - r)} ${n1(y)}a${r} ${r} 0 1 0 ${n1(2 * r)} 0a${r} ${r} 0 1 0 ${n1(-2 * r)} 0Z`, at = (r, a) => n1(24 + r * Math.cos(a)) + " " + n1(24 + r * Math.sin(a));
+const memo = {}, route = v => memo[v] || (memo[v] = (() => { const W = KV.way(KV.ROUTES[v]).map(q => [q[0], -q[1]]), a = [0, 1].map(j => Math.min(...W.map(q => q[j]))), b = [0, 1].map(j => Math.max(...W.map(q => q[j]))), s = Math.min(36 / Math.max(1, b[0] - a[0]), 36 / Math.max(1, b[1] - a[1])), f = q => [24 + (q[0] - (a[0] + b[0]) / 2) * s, 24 + (q[1] - (a[1] + b[1]) / 2) * s], P = W.filter((q, i) => i % 6 === 0 || i === W.length - 1).map(f), e = P[P.length - 1], w = W[W.length - 1], u = W[W.length - 8], g = Math.atan2(w[1] - u[1], w[0] - u[0]), h = d => n1(e[0] + 6 * Math.cos(g + d)) + " " + n1(e[1] + 6 * Math.sin(g + d));
+  return l("M" + P.map(q => n1(q[0]) + " " + n1(q[1])).join("L")) + l(`M${h(2.5)}L${n1(e[0])} ${n1(e[1])}L${h(-2.5)}`) + k(ring(P[0][0], P[0][1], 2.4)); })());
+const RIM = p(ring(24, 24, 20)), WHEEL = {spokes:RIM + p(ring(24, 24, 15.5)) + l(R(8, i => `M${at(5, i * T / 8)}L${at(15.5, i * T / 8)}`).join("")) + p(ring(24, 24, 5)), sun:RIM + p("M" + R(16, i => at(i % 2 ? 9 : 16, i * T / 16)).join("L") + "Z") + p(ring(24, 24, 4.5)), gear:RIM + R(8, i => { const a = i * T / 8; return p(ring(24 + 12.5 * Math.cos(a), 24 + 12.5 * Math.sin(a), 3.6)); }).join("") + p(ring(24, 24, 4.5))};
+const pal = v => { const A = root.KDParkArt && v !== "none" && root.KDParkArt.get(v); if(!A) return l(ring(24, 24, 15) + "M13.500 34.500L34.500 13.500"); const X = A.o.map(q => q[0]), Y = A.o.map(q => q[1]), a = Math.min(...X), b = Math.max(...X), c = Math.min(...Y), d = Math.max(...Y), s = Math.min(38 / (b - a), 38 / (d - c)); return p("M" + A.o.map(q => n1(24 + (q[0] - (a + b) / 2) * s) + " " + n1(24 - (q[1] - (c + d) / 2) * s)).join("L") + "Z"); };
+const petal = (y, w) => `M${24 - w} ${y}q${w} -5 ${2 * w} 0l-3 5h${-(2 * w - 6)}Z`, SET = {yes:p("M8 38H40V43H8Z") + p(petal(31, 15)) + p(petal(24, 15)) + p(petal(17, 12)) + l("M20 38V8M28 38V8"), no:p("M8 38H40V43H8Z") + l("M20 38V8M28 38V8")};
+const icon = (f, v) => f === "type" ? route(v) : f === "vwheel" ? WHEEL[v] || "" : f === "vpal" ? pal(v) : f === "vset" ? SET[v] || "" : "";
+root.KDDockBox = Object.assign(root.KDDockBox || {}, {vinci:{icon, big:["type"], tap:N("Tap a rear wheel: the cart drives and the disc steers it", "Napauta takapyörää: vaunu ajaa ja kiekko ohjaa sitä", "Нажми на заднее колесо: тележка поедет, а диск будет ею рулить", "Натисни на заднє колесо: візок поїде, а диск ним керуватиме"),
+  tabs:[["route", '<path d="M5 20c0-6 14-4 14-10S8 8 8 3"/><path d="M5.500 5L8 2.500 10.500 5"/><circle cx="5" cy="20" r="1.500"/>', N("Route", "Reitti", "Маршрут", "Маршрут"), ["type", "vset"]],
+    ["wheels", '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.500"/><path d="M12 3v6.500M12 14.500V21M3 12h6.500M14.500 12H21"/>', N("Wheels", "Pyörät", "Колёса", "Колеса"), ["W", "vwheel"]],
+    ["name", '<path d="M4 6h16v12H4z"/><path d="M8 15V9h3.500M8 12h3M14 9v6M17 9v6"/>', N("Name", "Nimi", "Имя", "Ім'я"), ["text"]],
+    ["pals", '<path d="M7 20v-6c0-4 2-6 5-6s5 2 5 6v6M9 9L7 4l4 3.500M15 9l2-5-4 3.500"/>', N("Passengers", "Matkustajat", "Пассажиры", "Пасажири"), ["vpal"]]],
+  /* without the sides, the wheels on the right and the passengers: the disc, the fingers and the steering */
+  inside:m => Object.assign({}, m, {parts:m.parts.filter(q => !/^(sideR|wheelR|capAR|washAR|pal)/.test(q.name))})}});
+})(window);

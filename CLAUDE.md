@@ -284,6 +284,13 @@ Owner, with photos of a wooden engine: «Мы делаем 10 моделей… 
 - **One spoiled part (owner, Dec 27: «одна не ложится никуда»):** his photo showed the letter slots of one disc as a true circle about 1 mm off the middle of the disc; the files are exact (3840 discs in DXF and SVG), so the sheet or the head moved between the cuts. Do not recut a sheet for that: «Файлы для резки» in the laboratory has the field «Только детали №» (`some()` in kd-cut.js, numbers of the guide). The false gates tell which disc of which ring is on a photo.
 - KDClick is off for it: its discs lie one on another, no tab may stick out. `STM.TEXTLEN` = length of the text of a builder.
 
+## Leonardo's cart (owner, Dec 28 2026: «Добавляйте изделие в лабораторию. Проверим»; `kd-vinci.js`, texts `kd-vinci-text.js`, menu `kd-vinci-menu.js`)
+- Number 2 of `docs/ideas/leonardo-carts.jpg`. Two chained rubber bands on a drum drive the right rear wheel (the left one is free on its hub: bends). Two fingers on the axle push a star of 16 slots: one turn of the wheel = 1/8 of the disc. Petals on toothpick stubs = the program: high → left, middle → straight, empty → right; a slide turns the fork.
+- Routes = `ROUTES` (8 places, place 1 always M, always an M between H and L: a jump of 12 mm would be too steep). `W` = diameter of the big wheels 80–120 (`SIZEFIX`). Motion = tables worked out from the real outlines (`count`, `lift`).
+- `node tests/kits/vinci.cjs 1/3` … `3/3` at the same time (20 s): counter, slide against petals in 1920 places, clashes in 65 poses, guide. **Lesson:** the first version turned the petals the other way than the slide expected, and a coarse clash test showed it only as a few odd points: check a cam by its own outlines in many places.
+- `model.apart = "<unit>"` = a unit that stands beside the model (the stand with spare petals): no «hangs in the air» fault. A unit must not have the same name as a `moves` key: the guide would merge them. Rubber bands (`cords`) belong to the part at whose step they are put on.
+- Not verified by a real cut: how far it runs, whether the wheel slips, how easily the slide moves.
+
 ## Menu of the builders: groups, one strip, a joystick (owner, Dec 25 2026; `kd-picker.js` + `.css`, studio.html and lab.html)
 «Список может быть бесконечным. Сделать управление джойстиком и разбить на группы, подгруппы… чтобы интуитивно было понятно.»
 - **A new builder: write its kind into `GROUPS` in kd-picker.js** (group → subgroup), next to CAN (kd-kids.js), LIST (kd-admin-levels.js), PIC/LV (kd-student-make.js), and make its picture (`tests/kits/pictures.cjs`, READY in kd-chip-pics.js). A forgotten one stands in «Другое».

@@ -52,7 +52,7 @@ function guide(m, pl){
   pl.steps.forEach((s, q) => { if(s.lock) out.push({t:"lock", s:q + 1, ids:s.look});   /* also when it is the first step of a unit */ if(s.kind === "done" || s.kind === "scheme" || !s.show.length || s.chain) return;   /* a chain is laid round the wheels open and closed there */
     const S = s.look.filter(i => !(s.via && s.via[i])), all = new Set([...s.show, ...s.look]); let left = s.kind === "unit" ? [S] : S.map(i => [i]);
     while(left.length && left[0].length){ const x = left.find(x => KDAsm.free(W, new Set(x), all).length); if(!x){ out.push({t:"way", s:q + 1, ids:left.flat()}); break; } x.forEach(i => all.delete(i)); left = left.filter(y => y !== x); }
-    if(KDAsm.heaps(W, new Set([...s.show, ...s.look])) > 1) out.push({t:"float", s:q + 1, ids:s.look}); });
+    if(KDAsm.heaps(W, new Set([...s.show, ...s.look].filter(i => s.node || !m.apart || m.parts[i].unit !== m.apart))) > 1) out.push({t:"float", s:q + 1, ids:s.look}); });
   return out;
 }
 function one(it){
