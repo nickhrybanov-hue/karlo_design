@@ -9,7 +9,11 @@
      turned), a part off the 300×300 sheet or thinner than 4 mm, a slot at the edge or into another slot, loose joints, other proportions = the limit. */
 (function(root){
 "use strict";
-const KERF = .15, SQUEEZE = .05, WIDE = .65, EPS = 1e-6;   /* WIDE = more play than this is wanted (a passage, not a joint) */
+const KERF = .15, SQUEEZE = .05, WIDE = .65, EPS = 1e-6, LID = .2, MANY = 6, ENDS = .03;   /* WIDE = more play than this is wanted (a passage, not a joint) */
+/* Easy to put together (owner, Dec 28, building the Colosseum: «просто невозможно его вставить… слои стадиона тоже давай сделай, чтобы они легко садились… тугая посадка слишком»):
+   a plate that goes down over MANY parts at once (a row of seats, a crown, a roof: part.seq comes after theirs) gets LID mm of play in every slot, it is held by their number;
+   In ONE place it grips (size to size): part.grip = the name of the part there, else the longest tab («в одном каком-то месте сделай, чтобы оно там зажималось, и все»).
+   part.ease = v: every slot of this part gets v mm of play (0 = size to size); and no tab is squeezed at its ENDS. Every other fixed slot is size to size (before: .05 mm of press; «в одно всё вставляется нормально, во второе…»: the wood itself differs by ±.1). What turns keeps its grip. */
 const inPoly = (P, x, y) => { let c = false; for(let i = 0, j = P.length - 1; i < P.length; j = i++){ const [xi, yi] = P[i], [xj, yj] = P[j]; if((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) c = !c; } return c; };
 const app = (M, v) => [0, 1, 2].map(i => M[i][0] * v[0] + M[i][1] * v[1] + M[i][2] * v[2]);
 const tr = M => [0, 1, 2].map(i => [M[0][i], M[1][i], M[2][i]]);
@@ -62,13 +66,13 @@ function check(model, o){
         a:A.p.name, b:B.p.name, slot:+slot.toFixed(3), ply:A.t, sq:+(A.t - slot - kerf).toFixed(3), len:+L.toFixed(3)});
     }
   }
-  const loose = J.filter(j => j.sq <= 0), v = J.map(j => j.sq);
+  const loose = J.filter(j => { const e = j.B.play !== undefined ? j.B.play : j.B.ease; return j.sq <= 0 && !(e !== undefined && j.sq >= -e - .03); }), v = J.map(j => j.sq);
   return {n:J.length, tight:J.length - loose.length, loose, min:v.length ? Math.min(...v) : 0, max:v.length ? Math.max(...v) : 0, joints:J};
 }
 
 /* the walls of the slot (edges across the plate's thickness direction) move towards each other by d */
-function squeeze(part, j){
-  const [nx, ny] = j.nA, d = (SQUEEZE - j.sq) / 2, off = (q, c) => (q[0] - c[0]) * nx + (q[1] - c[1]) * ny, along = (q, c) => (q[1] - c[1]) * nx - (q[0] - c[0]) * ny;
+function squeeze(part, j, goal){
+  const [nx, ny] = j.nA, d = (goal - j.sq) / 2, off = (q, c) => (q[0] - c[0]) * nx + (q[1] - c[1]) * ny, along = (q, c) => (q[1] - c[1]) * nx - (q[0] - c[0]) * ny;
   const mark = new Map();
   for(const [c, l, r] of j.hit) for(const [w, sg] of [[l, 1], [r, -1]]) for(const R of rings(part)) for(let i = 0, k = R.length - 1; i < R.length; k = i++){
     const a = R[k], b = R[i]; if(Math.abs(off(a, c) - w) > .015 || Math.abs(off(b, c) - w) > .015) continue;
@@ -79,12 +83,27 @@ function squeeze(part, j){
   mark.forEach((sg, q) => { q[0] += sg * nx * d; q[1] += sg * ny * d; });
   return mark.size;
 }
+/* the ends of a closed slot stand off the tab by ENDS (after the beam) */
+function free(part, j){
+  const [nx, ny] = j.nA, dir = [-ny, nx], c = j.spot, h = j.len / 2, x = cuts(part, c, dir); let l = -1e9, r = 1e9; x.forEach(v => { if(v <= 0) l = Math.max(l, v); else r = Math.min(r, v); });
+  if(r - l > j.len + .6 || r - l < j.len - .6) return 0; const w = j.hit[0][2] - j.hit[0][1], mid = (j.hit[0][2] + j.hit[0][1]) / 2; let n = 0;
+  for(const [e, sg] of [[l, -1], [r, 1]]){ const d = h + Math.max(ENDS, Math.min(.15, (part.play || 0) / 2)) - KERF / 2 - sg * e; if(d < .004) continue;
+    for(const R of rings(part)) for(const q of R){ const u = (q[0] - c[0]) * dir[0] + (q[1] - c[1]) * dir[1], v = (q[0] - c[0]) * nx + (q[1] - c[1]) * ny; if(Math.abs(u - e) < .015 && Math.abs(v - mid) < w / 2 + .03){ q[0] += sg * d * dir[0]; q[1] += sg * d * dir[1]; n++; } } }
+  return n;
+}
+/* the play of every plate: part.ease, or LID for a plate that comes down over many parts */
+function plays(m, joints){
+  const over = new Map(); joints.forEach(j => { if(!over.has(j.B)) over.set(j.B, new Set()); over.get(j.B).add(j.A); });
+  over.forEach((S, B) => { if(B.play !== undefined) return; if(B.ease !== undefined){ B.play = B.ease; return; } if(B.move || B.bend || B.seq === undefined) return; const n = [...S].filter(a => a.seq !== undefined && a.seq < B.seq).length; B.play = n >= MANY && n >= S.size * .6 ? LID : 0; });
+  over.forEach((S, B) => { if(!(B.play > .1) || B.grip) return; let b = null; joints.forEach(j => { if(j.B === B && (!b || j.len > b.len + .01)) b = j; }); B.grip = b.a; });
+}
 function tighten(model){
   const cp = R => R.map(q => q.slice()), m = Object.assign({}, model, {raw:model.raw || model, parts:model.parts.map(p => Object.assign({}, p, {outer:cp(p.outer), holes:(p.holes || []).map(cp)}))});
-  let r = check(m);
-  for(let n = 0; n < 3 && r.loose.some(j => j.sq > -WIDE); n++){
+  let r = check(m); plays(m, r.joints); const goal = j => j.B.play === undefined ? SQUEEZE : j.B.grip === j.a ? 0 : -j.B.play, off = j => j.sq > -WIDE && (j.B.play !== undefined ? Math.abs(j.sq - goal(j)) > .004 : j.sq < SQUEEZE - .004);
+  r.joints.forEach(j => { if((!j.B.move || j.B.ease !== undefined) && !j.B.bend && !j.A.bend && j.sq > -WIDE) free(j.B, j); });
+  for(let n = 0; n < 3 && r.joints.some(j => j.sq > -WIDE && (j.sq <= 0 || j.B.play !== undefined) && off(j)); n++){
     let did = 0; const seen = new Set();
-    r.joints.filter(j => j.sq < SQUEEZE - .004 && j.sq > -WIDE).forEach(j => { const [c, l, rr] = j.hit[0], k = m.parts.indexOf(j.B) + "|" + [c[0] + j.nA[0] * (l + rr) / 2, c[1] + j.nA[1] * (l + rr) / 2].map(v => Math.round(v * 4)).join(); if(seen.has(k)) return; seen.add(k); did += squeeze(j.B, j); });
+    r.joints.filter(off).forEach(j => { const [c, l, rr] = j.hit[0], k = m.parts.indexOf(j.B) + "|" + [c[0] + j.nA[0] * (l + rr) / 2, c[1] + j.nA[1] * (l + rr) / 2].map(v => Math.round(v * 4)).join(); if(seen.has(k)) return; seen.add(k); did += squeeze(j.B, j, goal(j)); });
     if(!did) break; r = check(m);
   }
   r.loose = r.loose.filter(j => j.sq > -WIDE); r.tight = r.n - r.loose.length; m.fit = {n:r.n, tight:r.tight, loose:r.loose.map(j => ({a:j.a, b:j.b, slot:j.slot, sq:j.sq}))};

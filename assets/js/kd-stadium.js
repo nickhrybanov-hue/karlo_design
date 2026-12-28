@@ -68,7 +68,10 @@ function stadium(o){
   /* an upright plate: p = its foot on the plan (the middle of its thickness), d = where its own u axis looks; the face looks to the right of d */
   const up = (name, p, d, outer, q) => put(Object.assign({name, outer, pos:[p[0] - d[1] * t / 2, 0, -p[1] - d[0] * t / 2], rot:euler([d[0], 0, -d[1]], [0, 1, 0], [d[1], 0, d[0]])}, q));
   const slotAt = (p, d, u0, u1) => { const e = [-d[1], d[0]], q = (u, v) => [p[0] + d[0] * u + e[0] * v, p[1] + d[1] * u + e[1] * v], h = t / 2 - FP; return [q(u0 + FW, -h), q(u1 - FW, -h), q(u1 - FW, h), q(u0 + FW, h)]; };
-  const openAt = (p, d, u0, u1) => { const e = [-d[1], d[0]], q = (u, v) => [p[0] + d[0] * u + e[0] * v, p[1] + d[1] * u + e[1] * v], h = t / 2 - FP; return [q(u0, -h), q(u1, -h), q(u1, h), q(u0, h)]; };
+  /* a row and a balcony sit on 16-20 ribs at once: EASY mm of play in every notch (owner, Dec 28: «деталь 66: сделай пошире прорезы, чтобы оно хорошо садилось»; «деталь 67 сломалась из-за того, что туго входит… давай максимально ослабь»); the crown and the upper decks too */
+  /* «чтобы они просто садились на своё место, в одном каком-то месте чтобы зажималось, и всё»: the notch of the first rib is the only one that grips */
+  /* a rib that leans a little in the base is a millimetre away at the top («98 вообще не попадает на прорези»): the higher the plate, the more play */
+  const EASY = y => clamp(.35 + .015 * y, .4, 1), openAt = (p, d, u0, u1, i, y) => { const e = [-d[1], d[0]], q = (u, v) => [p[0] + d[0] * u + e[0] * v, p[1] + d[1] * u + e[1] * v], h = t / 2 + (i ? EASY(y) / 2 : 0) - M.KERF / 2; return [q(u0, -h), q(u1, -h), q(u1, h), q(u0, h)]; };
   const base = [], crown = [], busy = new Set(), tangent = n => [-n[1], n[0]];
   const inU = (f, l) => (l || []).some(([p, q]) => f > p && f < q), Up = K.upper, hU = Up ? Up.h * Math.sqrt(S) * hk : 0;
 
@@ -97,7 +100,7 @@ function stadium(o){
     const m = [range(145, i => C.P(i / 144, u0 + 2))], n = N * 4, k = range(n, i => i).filter(i => i % 4 !== 2);
     if(seats === "dots") return k.map(i => { const p = C.P(i / n, (u0 + u1) / 2 + .6); return {k:"circle", x:p[0], y:p[1], r:1.1, lw:.5}; });
     return m.map(pts => ({k:"line", pts, lw:.5})).concat(k.map(i => ({k:"line", pts:[C.P(i / n, u0 + 2.6), C.P(i / n, u1 - .9)], lw:.5}))); };
-  range(R, k => { const u0 = k * run, u1 = u0 + run + E, s = cut(C.ring(u1), [C.ring(u0)].concat(G.map(g => openAt(g.p, g.n, u0 + run, u1 + 3))))[0]; flat("row" + (k + 1), t + h0 + k * rise, s.outer, s.holes, {seq:20 + k, stage:"row", mat:k % 2 ? "wood2" : "wood", marks:seatMarks(u0, u0 + run)}); });
+  range(R, k => { const u0 = k * run, u1 = u0 + run + E, s = cut(C.ring(u1), [C.ring(u0)].concat(G.map((g, i) => openAt(g.p, g.n, u0 + run - EASY(t + h0 + k * rise) * .7, u1 + 3, i, t + h0 + k * rise))))[0]; flat("row" + (k + 1), t + h0 + k * rise, s.outer, s.holes, {seq:20 + k, ease:EASY(t + h0 + k * rise), grip:"rib1", stage:"row", mat:k % 2 ? "wood2" : "wood", marks:seatMarks(u0, u0 + run)}); });
 
   /* ---- walls: a plate between two ribs; where it stands (its ends are at uP), how wide it may be ---- */
   const place = i => { const m = C.at(MID[i]), d = [-m.n[1], m.n[0]], A = G[(i + N - 1) % N], Z = G[i], lo = [A, Z].map(g => (g.p[0] + g.n[0] * uP - m.p[0]) * m.n[0] + (g.p[1] + g.n[1] * uP - m.p[1]) * m.n[1]), h = Math.min(...lo, uP), c = [m.p[0] + m.n[0] * h, m.p[1] + m.n[1] * h];
@@ -135,7 +138,7 @@ function stadium(o){
       up("web" + (j + 1), A.c, A.d, q, {holes:cut(box, bars, 9).map(p => p.outer), seq:36, stage:"web", mat:"wood2"}); T.forEach(([a, b]) => { base.push(slotAt(A.c, A.d, a, b)); crown.push(slotAt(A.c, A.d, a, b)); [a, b].forEach(x => { webU = Math.max(webU, C.U([A.c[0] + A.d[0] * x + A.n[0] * t / 2, A.c[1] + A.d[1] * x + A.n[1] * t / 2])); }); }); }); }
 
   /* ---- balconies ---- */
-  B.forEach((k, j) => { const ui = uP + t + .7, s = cut(C.ring(k.u + 3.6), [C.ring(ui)].concat(G.map(g => openAt(g.p, g.n, ui - 3, k.u))))[0]; flat("bal" + (j + 1), k.y, s.outer, s.holes, {seq:35 + j, stage:"bal", mat:"wood2", marks:[{k:"line", pts:range(145, i => C.P(i / 144, k.u + 1.8)), lw:.5}]}); });
+  B.forEach((k, j) => { const ui = uP + t + .7, s = cut(C.ring(k.u + 3.6), [C.ring(ui)].concat(G.map((g, i) => openAt(g.p, g.n, ui - 3, k.u + .5, i, k.y))))[0]; flat("bal" + (j + 1), k.y, s.outer, s.holes, {seq:35 + j, ease:EASY(k.y), grip:"rib1", stage:"bal", mat:"wood2", marks:[{k:"line", pts:range(145, i => C.P(i / 144, k.u + 1.8)), lw:.5}]}); });
 
   /* ---- second storey on a part of the crown ---- */
   if(Up) Up.at.forEach(([f0, f1], z) => { const I = ST.map((f, i) => i).filter(i => ST[i] > f0 && ST[i] < f1), y0 = yC + t, y1 = y0 + hU, fa = ST[I[0]] - .3 / N, fb = ST[I[I.length - 1]] + .3 / N, aIn = Up.walls && !Up.canopy ? uR : uR - Math.min(16, uR * .4), sl = I.map(i => slotAt(G[i].p, G[i].n, tab[0] + 1.5, tab[1] - 1.5));
@@ -144,7 +147,7 @@ function stadium(o){
       const q = [[x0, y0]]; T.forEach(([a, b]) => q.push([a, y0], [a, yC], [b, yC], [b, y0])); q.push([x1, y0], [x1, yr]); if(!first && !last) q.push([xm + 3.5, y1], [xm + 3.5, y1 + t], [xm - 3.5, y1 + t], [xm - 3.5, y1]); else if(ty === "rome") range(3, k => { const g = (k + 1) / 4, x = x1 + (x0 - x1) * g, y = yr + (yl - yr) * g; q.push([x + 1.2, y], [x - 1.2, y]); }); q.push([x0, yl]);
       const H = first || last ? (sn ? holesOf(wall, x0, x1, y0, Math.min(yl, yr), i + 40, 0) : []) : holesOf(wall, x0, x1, y0, y1, i + 40, 0); up("up" + z + "_" + n, p.c, p.d, q, {holes:H, marks:first || last ? [] : slatM(x0, x1, y0, y1), seq:45, stage:"up"}); T.forEach(([a, b]) => crown.push(slotAt(p.c, p.d, a, b))); if(!first && !last) sl.push(slotAt(p.c, p.d, xm - 3.5, xm + 3.5)); });
     const ring = C.band(fa, fb, aIn, uO + (web ? 4 : 1)), mk = Up.walls && !Up.canopy ? [] : range(I.length * 3, i => { const f = fa + (fb - fa) * (i + .5) / (I.length * 3); return {k:"line", pts:[C.P(f, aIn + 2), C.P(f, uR - 1)], lw:.5}; });
-    flat("arc" + z, y1, ring, sl, {seq:46, stage:Up.walls && !Up.canopy ? "arc" : "canopy", mat:"wood2", marks:mk}); });
+    flat("arc" + z, y1, ring, sl, {seq:46, ease:EASY(y1), stage:Up.walls && !Up.canopy ? "arc" : "canopy", mat:"wood2", marks:mk}); });
 
   /* ---- the arch: two bows with rungs between them, feet in the crown ---- */
   if(K.arch){ const gap = 8, bw = 9, yA = b * .42, hA = K.arch * S * Math.sqrt(hk) - Hc * .55, spots = [yA, yA + t + gap].map(y => { let lo = null, hi = null; for(let x = 0; x < L / 2; x += .25){ const u = C.U([x, y]); if(u > cIn + 3 && u < uR - .5){ if(lo === null) lo = x; hi = x; } } return [lo, hi]; }), xf = (Math.max(spots[0][0], spots[1][0]) + Math.min(spots[0][1], spots[1][1])) / 2, y0 = yC + t;
@@ -174,8 +177,8 @@ function stadium(o){
         else win.push(...cut(bx, [stick(C.P(f, w0 - 2), C.P(f, w1 + 2), 2.8)], 9).map(p => p.outer)); }
       else if(wide >= 6 && !K.arch) [-.25, .25].forEach(d => mk.push({k:"line", pts:[C.P(f + d / N, w0), C.P(f + d / N, w1)], lw:.5})); });
     if(cIn < uR - 8) mk.push({k:"line", pts:range(145, i => C.P(i / 144, cIn + 1.7)), lw:.6});
-    flat("crown", yC, s.outer, s.holes.concat(crown, win), {seq:40, stage:"crown", mat:"wood2", marks:mk});
-    if(cap){ const q = cut(C.ring(tab[1] + 2.6), [C.ring(uR - 1.4)])[0]; flat("cap", yC + t, q.outer, q.holes.concat(G.map(g => slotAt(g.p, g.n, tab[0], tab[1]))), {seq:41, stage:"cap", marks:MID.map(f => { const w0 = uR + .6, w1 = tab[1] + .8, m = (w0 + w1) / 2; return {k:"line", pts:[C.P(f, w0), C.P(f + .22 / N, m), C.P(f, w1), C.P(f - .22 / N, m), C.P(f, w0)], lw:.5}; })}); } }
+    flat("crown", yC, s.outer, s.holes.concat(crown, win), {seq:40, ease:Math.min(.6, EASY(yC)), stage:"crown", mat:"wood2", marks:mk});
+    if(cap){ const q = cut(C.ring(tab[1] + 2.6), [C.ring(uR - 1.4)])[0]; flat("cap", yC + t, q.outer, q.holes.concat(G.map(g => slotAt(g.p, g.n, tab[0], tab[1]))), {seq:41, ease:Math.min(.6, EASY(yC)), stage:"cap", marks:MID.map(f => { const w0 = uR + .6, w1 = tab[1] + .8, m = (w0 + w1) / 2; return {k:"line", pts:[C.P(f, w0), C.P(f + .22 / N, m), C.P(f, w1), C.P(f - .22 / N, m), C.P(f, w0)], lw:.5}; })}); } }
 
   /* ---- base: pitch, tongue with the name, room for towers ---- */
   const uB = Math.max(uO + nb * slim + marg - (K.belly ? 4 : 0) + (K.apron || 0), webU + 4.5), dy = mech ? 3 * t + .8 : 0, X0 = a + uB, Y0 = b + uB; let plan = C.ring(uB), TX = 0, TY = 0;
@@ -219,7 +222,7 @@ function stadium(o){
   const label = String(o.text || K.text).slice(0, 14), tl = clamp(label.length * 6.4 + 12, 46, 110), lip = mech ? 10 : 11; if(mech) plan = join(plan, [[-84, -Y0 - lip + 3], [-81, -Y0 - lip], [81, -Y0 - lip], [84, -Y0 - lip + 3], [84, -Y0 * .6], [-84, -Y0 * .6]]); else plan = join(plan, [[-tl / 2, -Y0 - lip + 3], [-tl / 2 + 3, -Y0 - lip], [tl / 2 - 3, -Y0 - lip], [tl / 2, -Y0 - lip + 3], [tl / 2, -Y0 + 12], [-tl / 2, -Y0 + 12]]);
   const moves = {}; let ear = null; if(mech) ear = drive();
   if(ear) plan = join(plan, ear);
-  const bp = flat("base", 0, plan, base, {seq:3, stage:mech ? "base2" : "base", marks:[...lines, mech ? {k:"text", text:label, x:-52, y:-Y0 - lip / 2 + 1, size:Math.min(7.5, 56 / label.length / .68)} : {k:"text", text:label, x:0, y:-Y0 - lip / 2 + .6, size:Math.min(8, 94 / label.length)}, ...(mech ? [{k:"text", text:"karlo_design", x:52, y:-Y0 - lip / 2 + 1, size:5, brand:true}] : [])]}); parts.unshift(parts.pop());
+  const bp = flat("base", 0, plan, base, {seq:3, ease:.1, stage:mech ? "base2" : "base", marks:[...lines, mech ? {k:"text", text:label, x:-52, y:-Y0 - lip / 2 + 1, size:Math.min(7.5, 56 / label.length / .68)} : {k:"text", text:label, x:0, y:-Y0 - lip / 2 + .6, size:Math.min(8, 94 / label.length)}, ...(mech ? [{k:"text", text:"karlo_design", x:52, y:-Y0 - lip / 2 + 1, size:5, brand:true}] : [])]}); parts.unshift(parts.pop());
   if(mech) parts.forEach(p => { p.pos = [p.pos[0], p.pos[1] + dy, p.pos[2]]; });
 
   /* ---- the drive (owner, Dec 24: «добавим механических приводов, шестерёнок… приколяшки»): a wheel in front, three gears under the pitch, on the pitch a planetary gear.
@@ -248,11 +251,11 @@ function stadium(o){
     flat("sun", yS, KG.gear(m2, zs, Object.assign({x:0, y:0, rot:0}, SB)), [circle(0, 0, 6, 40), ...dots], {mat:"wheel", sharp:true, seq:4.5, stage:"sun", sticks:pin.map(q => ({x:q[0], y:q[1], z0:-t, z1:t}))}); base.push(...dots);
     const pl = range(3, i => { const g = PI / 2 + i * 2 * PI / 3; return [orb * Math.cos(g), orb * Math.sin(g), g]; }), sect = range(3, i => { const g = PI / 2 + PI / 3 + i * 2 * PI / 3, h = PI / 3; return [...range(17, k => [(rc - 4) * Math.cos(g - h + 2 * h * k / 16), (rc - 4) * Math.sin(g - h + 2 * h * k / 16)]), ...range(9, k => [12 * Math.cos(g + h - 2 * h * k / 8), 12 * Math.sin(g + h - 2 * h * k / 8)])]; });
     const lace = sect.flatMap(q => cut(q, [...pl.map(c => circle(c[0], c[1], 10, 40)), ...pl.map(c => stick([0, 0], c, 7))], 20).map(x => x.outer)), cupS = [[5, 9], [-9, -5]].map(([u, v]) => slotAt([0, 0], [0, 1], u, v));
-    flat("carrier", yA, circle(0, 0, rc, 90), [rect(-WM / 2 + FW, -t + FP, WM - 2 * FW, 2 * t - 2 * FP), ...cupS, ...pl.map(c => circle(c[0], c[1], 6.5 + FT, 40)), ...lace], {move:"mid", mat:"wood2", seq:5, stage:"ride", unit:"ride", marks:[{k:"circle", x:0, y:0, r:rc - 1.6, lw:.5}]});
+    flat("carrier", yA, circle(0, 0, rc, 90), [rect(-WM / 2 + FW, -t + FP, WM - 2 * FW, 2 * t - 2 * FP), ...cupS, ...pl.map(c => circle(c[0], c[1], 6.5 + FT, 40)), ...lace], {move:"mid", ease:0, mat:"wood2", seq:5, stage:"ride", unit:"ride", marks:[{k:"circle", x:0, y:0, r:rc - 1.6, lw:.5}]});
     const scaled = (A, k, cx) => ({o:A.o.map(q => [(q[0] - cx) * k, q[1] * k]), h:(A.h || []).map(h => h.map(q => [(q[0] - cx) * k, q[1] * k])), m:(A.m || []).map(w => Object.assign({}, w, {rings:w.rings.map(r => r.map(q => [(q[0] - cx) * k, q[1] * k]))}))}), mid = A => { const X = A.o.map(q => q[0]); return (Math.min(...X) + Math.max(...X)) / 2; };
     const FA = art.get(fig), fx = mid(FA), F = scaled(FA, sc, fx), foot = FA.f.map(v => (v - fx) * sc), y2 = yT + t + .1;
-    pl.forEach((c, i) => { const k = "pl" + i, unit = "ride", H = rect(c[0] - 2 + FW, c[1] - t / 2 + FP, 4 - 2 * FW, t - 2 * FP), HL = rect(c[0] - WL / 2 + FW, c[1] - t / 2 + FP, WL - 2 * FW, t - 2 * FP), rot = mate([0, 0], zs, 0, c, zp); moves[k] = {origin:[c[0], 0, -c[1]], axis:"y", spin:sp.mid * zs / zp, parent:"mid"};
-      flat("pg" + i, yP, KG.gear(m2, zp, Object.assign({x:c[0], y:c[1], rot}, SB)), [H], {move:k, mat:"wheel", sharp:true, seq:5.3, stage:"planet", unit}); flat("ph" + i, yA, circle(c[0], c[1], 6.5, 36), [HL.slice()], {move:k, mat:"wood2", sharp:true, seq:5.1, stage:"ride", unit}); flat("ps" + i, yT + .1, circle(c[0], c[1], 9, 40), [HL.slice()], {move:k, mat:"wood2", sharp:true, seq:5.2, stage:"player", unit});
+    pl.forEach((c, i) => { const k = "pl" + i, unit = "ride", H = rect(c[0] - 2 + .06, c[1] - t / 2 + FP, 4 - .12, t - 2 * FP), HL = rect(c[0] - WL / 2 + FW, c[1] - t / 2 + FP, WL - 2 * FW, t - 2 * FP), rot = mate([0, 0], zs, 0, c, zp); moves[k] = {origin:[c[0], 0, -c[1]], axis:"y", spin:sp.mid * zs / zp, parent:"mid"};
+      flat("pg" + i, yP, KG.gear(m2, zp, Object.assign({x:c[0], y:c[1], rot}, SB)), [H], {move:k, mat:"wheel", sharp:true, seq:5.3, stage:"planet", unit}); flat("ph" + i, yA, circle(c[0], c[1], 6.5, 36), [HL.slice()], {move:k, ease:0, mat:"wood2", sharp:true, seq:5.1, stage:"ride", unit}); flat("ps" + i, yT + .1, circle(c[0], c[1], 9, 40), [HL.slice()], {move:k, ease:0, mat:"wood2", sharp:true, seq:5.2, stage:"player", unit});
       const lo = Math.min(foot[0], -4), hi = Math.max(foot[1], 4), bar = [[lo, -.02], [-WL / 2, -.02], [-WL / 2, yP + t - y2], [-2, yP + t - y2], [-2, yP - y2], [2, yP - y2], [2, yP + t - y2], [WL / 2, yP + t - y2], [WL / 2, -.02], [hi, -.02], [hi, 2.6], [lo, 2.6]], O = join(F.o, bar);
       put({name:"fig" + i, outer:O.map(q => [q[0], q[1] + y2]), holes:F.h.map(h => h.map(q => [q[0], q[1] + y2])), marks:F.m.map(w => Object.assign({}, w, {rings:w.rings.map(r => r.map(q => [q[0], q[1] + y2]))})), pos:[c[0], 0, -c[1] - t / 2], move:k, seq:5.25, stage:"player", unit}); });
     const CA = art.get("cup"), cx = mid(CA), cu = scaled(CA, sc * .95, cx), W2 = 9.6, O = join(cu.o, [[-W2, 0], [-9, 0], [-9, -t], [-5, -t], [-5, 0], [5, 0], [5, -t], [9, -t], [9, 0], [W2, 0], [W2, 2.4], [-W2, 2.4]]);
@@ -261,7 +264,7 @@ function stadium(o){
     const gs = [[[0, 0], zf], [ci, zi], [cc, zc]].map(([p, z]) => [p, m * z / 2 + m]), us = uO / 2 + 1.5, low = [circle(0, 0, 7.5 + FT, 48), circle(ci[0], ci[1], 6.5 + FT, 40), circle(cc[0], cc[1], 10 + FT, 48)];
     MID.forEach((f, i) => { const q = C.at(f), p = C.P(f, us); if((i % 2 && N === 20) || gs.some(([c, r]) => hyp(p[0] - c[0], p[1] - c[1]) < r + 8.5)) return; const g = dy - t; up("post" + i, p, q.n, [[-7, -g], [-4, -g], [-4, -dy], [4, -dy], [4, -g], [7, -g], [7, 0], [4, 0], [4, t], [-4, t], [-4, 0], [-7, 0]], {seq:2, stage:"post", mat:"wood2"}); const s = slotAt(p, q.n, -4, 4); base.push(s); low.push(s.map(v => v.slice())); });
     const earP = [[-19, -Yc - 13], [-13, -Yc - 19], [13, -Yc - 19], [19, -Yc - 13], [19, -Y0 + 16], [-19, -Y0 + 16]], uw = us - 10, inner = uw > -b * .4 ? cut(C.ring(uw), [rect(-17, -300, 34, 300), circle(0, 0, 17, 40), stick([-200, 0], [200, 0], 13), stick([0, 0], [0, 200], 13)], 300).map(x => x.outer) : [];
-    flat("bottom", y1, join(plan, earP), [...low, ...inner], {seq:1, stage:"bottom", noBrand:true}); Object.values(moves).forEach(v => { v.origin[1] = 0; });
+    flat("bottom", y1, join(plan, earP), [...low, ...inner], {seq:1, stage:"bottom", noBrand:true, ease:.1}); Object.values(moves).forEach(v => { v.origin[1] = 0; });
     return earP; }
 
   let lo = [1e9, 1e9], hi = [-1e9, -1e9]; [bp, ...parts.filter(p => /^(crown|bal)/.test(p.name))].forEach(p => p.outer.forEach(q => [0, 1].forEach(i => { lo[i] = Math.min(lo[i], q[i]); hi[i] = Math.max(hi[i], q[i]); })));
