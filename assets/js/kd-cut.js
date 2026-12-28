@@ -106,7 +106,7 @@ inz.addEventListener("change", () => { if(sheet) inz.value = KDSheet.txt(sheet);
 window.KDCut.lab = {size:() => sheet || [300, 300], model:() => { if(boxOn() || !okPly(ply)) return null; const m = model(); if(!m) return null; const g = some(m, ino.value); return g.bad ? m : one(g.m); }};
 let om = null, ok1 = ""; const one = m => { const k = mk + "|" + ino.value; if(k !== ok1 || !om){ ok1 = k; om = m; } return om; };   /* the same object while nothing has changed */
 const nest = window.KDNest ? KDNest.bar({model:KDCut.lab.model, size:KDCut.lab.size, change:() => { draw(); document.dispatchEvent(new Event("kd:cut")); }}) : null; if(nest) c.children[2].after(nest);
-const peg = window.KDPick ? KDPick.bar({ply:() => okPly(ply) ? ply : 3}) : null; if(peg) hintP.before(peg);
+const peg = window.KDPick ? KDPick.bar({ply:() => okPly(ply) ? ply : 3, change:() => { draw(); document.dispatchEvent(new Event("kd:cut")); }}) : null; if(peg) hintP.before(peg);
 ino.addEventListener("change", () => { draw(); });
 c.addEventListener("click", async e => { const b = e.target.closest("[data-f]"); if(!b) return; if(!(ply > 0)){ await warn({v:NaN}); inp.focus(); return; } if(!sheet){ msg.textContent = tx("zb"); inz.focus(); return; } if(!okKerf(kerf)){ msg.textContent = tx("eb"); ine.focus(); return; } const f = b.dataset.f, fr = boxOn(); msg.textContent = tx("w"); await new Promise(r => setTimeout(r, 30));
   { const g = await suits(fr); if(g){ msg.textContent = ""; const v = await warn({v:ply, list:[g]}); if(typeof v === "number"){ ply = v; inp.value = String(v); try{ localStorage.setItem(KEY, String(v)); }catch(e){} draw(); } inp.focus(); return; } }

@@ -181,7 +181,7 @@ function svgFile(m, look){
     const ox = pv ? 0 : i * (SHEET_W + 20), angOf = q => (q.rot ? 90 : 0) + (q.flip ? 180 : 0);
     return `<g><rect x="${ox}" width="${SHEET_W}" height="${SHEET_H}" ${pv ? `fill="#f6efe2" stroke="#b49a76" stroke-width="1"` : `fill="none" stroke="#999" stroke-width=".2" stroke-dasharray="2 2"`}/>` + s.place.map(q => {
       const tr = sheetTf(q, ox);
-      let g = pv ? `<path d="${path(tr(q.p.outer))}${(q.p.holes || []).map(h => path(tr(h))).join("")}" fill="#e7cfa1" fill-rule="evenodd" stroke="#6b3f17" stroke-width=".6"/>`
+      let g = pv ? `<path d="${path(tr(q.p.outer))}${(q.p.holes || []).map(h => path(tr(q.p.raw ? h : pegTo(h, q.p)))).join("")}" fill="#e7cfa1" fill-rule="evenodd" stroke="#6b3f17" stroke-width=".6"/>`
         : "";
       if(!pv){ const K = inks(q, s), z = q.p.name ? ` data-part="${esc(q.p.name)}"` : ""; if(K.inner.length + K.lines.length) lay.CUT_INNER.push(`<path${z} d="${K.inner.map(h => path(tr(h))).concat(K.lines.map(h => open(tr(h)))).join("")}"/>`);
         K.held.concat([K.outer]).forEach(h => lay.CUT_OUTER.push(`<path${z} d="${path(tr(h))}"/>`)); }

@@ -139,7 +139,7 @@ export function cleanWork(b){
 }
 /* the master's workshop orders (master.html «Заказы мастерской»): the plywood thickness measured for all works ("_all") or for one
    work ("uid/id"), notes on the cutting sheet, own part names, the assembly guide re-ordered / re-worded. Last writer wins, field by field. */
-export const ORDER_FIELDS = ["ply", "kerf", "sheet", "note", "names", "steps", "state"];
+export const ORDER_FIELDS = ["ply", "kerf", "peg", "sheet", "note", "names", "steps", "state"];
 const ORDER_STATE = ["new", "ready", "sent"];
 export const orderKey = k => { k = String(k || ""); return k === "_all" || /^[\w-]{1,40}\/[\w-]{1,80}$/.test(k) ? k : ""; };
 export function cleanOrder(b){
@@ -147,6 +147,7 @@ export function cleanOrder(b){
   if(!b || typeof b !== "object" || Array.isArray(b) || JSON.stringify(b).length > 40960) throw bad("size");
   if("ply" in b){ const v = b.ply; if(v == null || v === "") f.ply = null; else { const n = Math.round(+v * 100) / 100; if(!(n >= 1 && n <= 8)) throw bad("ply"); f.ply = n; } }
   if("kerf" in b){ const v = b.kerf; if(v == null || v === "") f.kerf = null; else { const n = Math.round(+v * 100) / 100; if(!(n >= .05 && n <= .4)) throw bad("kerf"); f.kerf = n; } }   /* what the laser beam takes, mm (for "_all") */
+  if("peg" in b){ const v = b.peg; if(v == null || v === "") f.peg = null; else { const d = Math.round(+v.d * 100) / 100, z = Math.round(+(v.z || 2.2) * 100) / 100; if(!["star", "round"].includes(v.f) || !(d >= 1 && d <= 2.2) || !(z >= 1.8 && z <= 2.3)) throw bad("peg"); f.peg = {f:v.f, d, z}; } }   /* the hole for a toothpick: shape, width, the thickest toothpick, mm */
   if("sheet" in b){ const v = b.sheet; if(v == null || v === "") f.sheet = null; else { if(!Array.isArray(v) || v.length !== 2 || !v.every(n => +n >= 100 && +n <= 3000)) throw bad("sheet"); f.sheet = v.map(n => Math.round(+n)); } }   /* the plywood sheet, mm: [across, up] */
   if("note" in b) f.note = str(b.note, 2000);
   if("names" in b){

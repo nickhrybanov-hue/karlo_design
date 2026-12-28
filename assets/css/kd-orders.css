@@ -97,3 +97,9 @@
 .mo-kw em{font:500 12px/1.2 var(--fb);font-style:normal;letter-spacing:0;text-transform:none;color:var(--mut);text-align:center}
 @media (min-width:621px){.mo-one input{width:172px}.mo-one [data-sheet]{width:214px}.mo-one .mo-kf input{width:172px}.mo-row:has(.mo-kw){align-items:flex-start}.mo-row:has(.mo-kw)>.mo-re{margin-top:18px}.mo-row:has(.mo-kw)>.mo-n{flex:1 0 100%;line-height:1.4}}
 @media (max-width:620px){.mo-kw{flex:1 0 100%}.mo-kf input{flex:1}}
+
+/* the hole for a toothpick on the card of an order */
+.mo-pg>div{display:flex;flex-wrap:wrap;gap:6px}.mo-pg select{min-height:46px;padding:0 32px 0 12px;border-radius:12px;border:1px solid rgba(217,164,65,.45);background-color:#1b130d;color:var(--ww);font:600 15px/1 var(--fb)}.mo-pg em{font:500 12px/1.2 var(--fb);font-style:normal;letter-spacing:0;text-transform:none;color:var(--mut)}
+.mo-pegs{margin:10px 0;padding:12px 14px;border:1px solid rgba(217,164,65,.35);border-radius:16px}
+@media (max-width:620px){.mo-pg{flex:1 0 100%}.mo-pg select{flex:1 0 100%}.mo-pg .mo-kf{flex:1}.mo-pg .mo-kf input{flex:1}}
+@media (max-width:620px){.mo-act .btn{padding-left:12px;padding-right:12px;letter-spacing:.08em}}
