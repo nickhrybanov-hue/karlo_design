@@ -223,6 +223,8 @@ Owner: «Его нужно полностью все танки передела
   - **Keys («чека»)**: a flat bar ≥ 4 mm wide pressed across through every shaft, behind the stop and in front of the wheel inside its nut, ≥ 1.6 mm of wood beside the hole and 2.5 beyond it. Use this wherever a press-fit stop must not come off under load.
   - Bending strength of the shafts is about twice the earlier one by calculation (same wood), not tested.
 - `moves` of a link = a table over the whole round. `model.chain` = the guide makes the links on the table and lays the closed chain in one step (`chained()` in kd-plan.js). `part.sticks` = toothpicks drawn in 3D, never cut.
+- **Toothpicks are steps of the guide (owner, Dec 28, building the track: «как зубочисткой собирать между собой, их нет. Сплошная зубочистка, ее нужно обрезать»).** Never hide joining and cutting in one sentence: how many, how long, where in, from which side, where to cut, each with its picture. `pegged()` in kd-plan.js: page «Prepare the toothpicks», then pair → push → trim → band → wrap → close → lock, and the pins of the side and of the big wheels. `part.peg` + `part.sticks`, texts `PEG` in kd-track.js. These steps have no parts, so the engraved numbers never change. Test: `node tests/kits/pegs.cjs [track|tank]`.
+- **Tabs that are pressed in by the dozen get round corners (owner, Dec 28, photo of the cheeks: «делай скругление для того, чтобы легче в паз было вставлять»)**: `lead()` in kd-track.js. Round only the end that comes out of the slot; inside the slot the tab keeps its full width.
 - Check after every change: `node tests/kits/track.cjs` (chain, teeth, wheels touch the shoes, clashes; ≈ 20 s; also in the nightly robot). Not verified by a real cut: play of the pins, how light it runs.
 
 ## Tanks (Dec 24 2026, second version; `kd-tank.js`, needs `kd-track.js` loaded BEFORE it)
@@ -388,3 +390,6 @@ Owner, with photos of a wooden engine: «Мы делаем 10 моделей… 
 - A place has `rot` and `flip` (half a turn more): whoever draws a place itself must know both (`KDSheet.tf`, kd-assemble.js).
 - «Раскрой» of the laboratory shows what the card «Файлы для резки» will write (its thickness, sheet and numbers of parts).
 - Tests: `node tests/kits/nest.cjs [kinds] [--part 1/4]`, `node tests/nest-ui.cjs [shots dir] [lab|orders]`.
+
+## Cutting log (owner, Dec 28 2026: «запиши себе где-то… вырезалась она 1:20»)
+- `docs/cutting-log.md`: real cutting times named by the owner. Add every new one the same day, with kit, time, length of the cuts and what went wrong. Use it for estimates of time; say that it is an estimate.
