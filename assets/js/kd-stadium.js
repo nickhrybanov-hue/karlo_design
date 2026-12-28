@@ -73,13 +73,17 @@ function stadium(o){
   /* a rib that leans a little in the base is a millimetre away at the top («98 вообще не попадает на прорези»): the higher the plate, the more play */
   const EASY = y => clamp(.35 + .015 * y, .4, 1), openAt = (p, d, u0, u1, i, y) => { const e = [-d[1], d[0]], q = (u, v) => [p[0] + d[0] * u + e[0] * v, p[1] + d[1] * u + e[1] * v], h = t / 2 + (i ? EASY(y) / 2 : 0) - M.KERF / 2; return [q(u0, -h), q(u1, -h), q(u1, h), q(u0, h)]; };
   const base = [], crown = [], busy = new Set(), tangent = n => [-n[1], n[0]];
+  /* few slots, not all of them (owner, Dec 28, № 97: «слишком много пазов, оставь три-четыре ключевых, также убери их на этих стойках»): the upper arc stands on 4 ribs,
+     the crown takes every second wall and every second low rib; the other tops are plain and only carry */
+  const keys = I => I.length <= 4 ? I : [0, 1, 2, 3].map(k => I[Math.round(k * (I.length - 1) / 3)]);
   const inU = (f, l) => (l || []).some(([p, q]) => f > p && f < q), Up = K.upper, hU = Up ? Up.h * Math.sqrt(S) * hk : 0;
 
   /* ---- balconies: height and the outside of the rib above each one ---- */
   const B = range(nb, j => { const g = j / Math.max(1, nb - 1); return {y:t + Hc * (K.belly ? .34 + .53 * (.45 * g + .55 * Math.sqrt(1 - (1 - g) ** 2)) : (j + 1) / (nb + 1)), u:uO + (nb - 1 - j) * slim}; });
   if(K.belly) for(let j = nb - 1, y = yC; j >= 0; j--){ B[j].y = Math.min(B[j].y, y - t - .9); y = B[j].y; }   /* the rings come closer towards the top, but never touch */
   /* ---- ribs ---- */
-  const Ro = ST.map(f => {
+  const arcKey = new Set((Up ? Up.at : []).flatMap(([p, r]) => keys(range(N, i => i).filter(i => ST[i] > p && ST[i] < r)))), lowKey = i => !(i % 2) || cap || K.needles || inU(ST[i], Up && Up.at);
+  const Ro = ST.map((f, i) => {
     const uB = K.belly ? uO + 1 : nb ? B[0].u + 2.6 : uO, tall = inU(f, Up && Up.at), foot = [[5, 14], [uO - 14, uO - 4]], q = [[0, t]];
     foot.forEach(([p, s]) => q.push([p, t], [p, 0], [s, 0], [s, t])); q.push([uB, t]);
     if(nb){ if(K.belly) range(7, i => q.push([uB + (B[0].u + 2.6 - uB) * Math.sin(PI / 2 * (i + 1) / 7), t + (B[0].y - t) * (i + 1) / 7])); else q.push([B[0].u + 2.6, B[0].y]);
@@ -87,13 +91,14 @@ function stadium(o){
     else if(K.flare) range(9, i => { const v = (i + 1) / 9; q.push([uO + K.flare * v * v, t + Hc * v]); }); else q.push([uO, yC]);
     const end = tab[1], T0 = tab[0];
     q.push([end, yC]);
-    if(tall) q.push([end, yC + t + hU], [end - 1.5, yC + t + hU], [end - 1.5, yC + 2 * t + hU], [T0 + 1.5, yC + 2 * t + hU], [T0 + 1.5, yC + t + hU], [T0, yC + t + hU]);
+    if(tall && !arcKey.has(i)) q.push([end, yC + t + hU], [T0, yC + t + hU]);
+    else if(tall) q.push([end, yC + t + hU], [end - 1.5, yC + t + hU], [end - 1.5, yC + 2 * t + hU], [T0 + 1.5, yC + 2 * t + hU], [T0 + 1.5, yC + t + hU], [T0, yC + t + hU]);
     else if(K.needles){ const m = (T0 + end) / 2, y1 = yC + t, y2 = yC + t + K.needles * S * hk; q.push([end, y1 + .5], [m + 2.4, y1 + 5], [m + 1.5, y2 - 1.5], [m + .8, y2], [m - .8, y2], [m - 1.5, y2 - 1.5], [m - 2.4, y1 + 5], [T0, y1 + .5]); }
-    else q.push([end, yC + (cap ? 2 : 1) * t], [T0, yC + (cap ? 2 : 1) * t]);
+    else if(lowKey(i)) q.push([end, yC + (cap ? 2 : 1) * t], [T0, yC + (cap ? 2 : 1) * t]);
     q.push([T0, yC], [uR, yC]);
     for(let k = R - 1; k >= 0; k--){ const y = t + h0 + k * rise; q.push([(k + 1) * run, y], [k * run, y]); }
     return {q, tall}; });
-  ST.forEach((f, i) => { const g = G[i], r = Ro[i]; up("rib" + (i + 1), g.p, g.n, r.q, {seq:10, stage:"rib", mat:"wood2"}); base.push(slotAt(g.p, g.n, 5, 14), slotAt(g.p, g.n, uO - 14, uO - 4)); crown.push(slotAt(g.p, g.n, tab[0], tab[1])); });
+  ST.forEach((f, i) => { const g = G[i], r = Ro[i]; up("rib" + (i + 1), g.p, g.n, r.q, {seq:10, stage:"rib", mat:"wood2"}); base.push(slotAt(g.p, g.n, 5, 14), slotAt(g.p, g.n, uO - 14, uO - 4)); if(lowKey(i)) crown.push(slotAt(g.p, g.n, tab[0], tab[1])); });
 
   /* ---- the stands ---- */
   const seatMarks = (u0, u1) => { if(seats === "plain") return [];
@@ -123,9 +128,9 @@ function stadium(o){
     return H; };
   const slatM = (x0, x1, y0, y1) => wall === "slats" ? range(Math.floor((y1 - y0 - 12) / 3.2), i => ({k:"line", pts:[[x0 + 2.5, y0 + 3 + i * 3.2], [x1 - 2.5, y0 + 3 + i * 3.2]], lw:.5})).filter(m => m.pts[0][1] < y1 - 11) : wall === "plain" ? [{k:"line", pts:[[x0 + 3, y1 - 5], [x1 - 3, y1 - 5]], lw:.6}] : [];
   PL.forEach((p, i) => { const {x0, x1} = p, xm = (x0 + x1) / 2, w = x1 - x0, bt = Math.min(6, w / 2 - 5), door = gate(i), T = door ? [[x0 + 1.5, x0 + 6.5], [x1 - 6.5, x1 - 1.5]] : [[xm - bt, xm + bt]], tt = 3.5;
-    const q = [[x0, t]]; T.forEach(([a, b]) => q.push([a, t], [a, 0], [b, 0], [b, t])); q.push([x1, t], [x1, yC], [xm + tt, yC], [xm + tt, yC + t], [xm - tt, yC + t], [xm - tt, yC], [x0, yC]);
+    const q = [[x0, t]]; T.forEach(([a, b]) => q.push([a, t], [a, 0], [b, 0], [b, t])); q.push([x1, t], [x1, yC]); if(!(i % 2)) q.push([xm + tt, yC], [xm + tt, yC + t], [xm - tt, yC + t], [xm - tt, yC]); q.push([x0, yC]);
     let mk = slatM(x0, x1, t, yC); const H = holesOf(wall, x0, x1, t, yC, i, door ? 1 : 0); if(door) mk = mk.filter(m => m.pts[0][1] > t + 22);
-    up("wall" + (i + 1), p.c, p.d, q, {holes:H, marks:mk, seq:30, stage:"wall", door}); T.forEach(([a, b]) => base.push(slotAt(p.c, p.d, a, b))); crown.push(slotAt(p.c, p.d, xm - tt, xm + tt)); });
+    up("wall" + (i + 1), p.c, p.d, q, {holes:H, marks:mk, seq:30, stage:"wall", door}); T.forEach(([a, b]) => base.push(slotAt(p.c, p.d, a, b))); if(!(i % 2)) crown.push(slotAt(p.c, p.d, xm - tt, xm + tt)); });
 
   /* ---- the nest: big plates of crossed twigs in front of the ribs, each over two bays ---- */
   let webU = 0;
@@ -141,11 +146,11 @@ function stadium(o){
   B.forEach((k, j) => { const ui = uP + t + .7, s = cut(C.ring(k.u + 3.6), [C.ring(ui)].concat(G.map((g, i) => openAt(g.p, g.n, ui - 3, k.u + .5, i, k.y))))[0]; flat("bal" + (j + 1), k.y, s.outer, s.holes, {seq:35 + j, ease:EASY(k.y), grip:"rib1", stage:"bal", mat:"wood2", marks:[{k:"line", pts:range(145, i => C.P(i / 144, k.u + 1.8)), lw:.5}]}); });
 
   /* ---- second storey on a part of the crown ---- */
-  if(Up) Up.at.forEach(([f0, f1], z) => { const I = ST.map((f, i) => i).filter(i => ST[i] > f0 && ST[i] < f1), y0 = yC + t, y1 = y0 + hU, fa = ST[I[0]] - .3 / N, fb = ST[I[I.length - 1]] + .3 / N, aIn = Up.walls && !Up.canopy ? uR : uR - Math.min(16, uR * .4), sl = I.map(i => slotAt(G[i].p, G[i].n, tab[0] + 1.5, tab[1] - 1.5));
+  if(Up) Up.at.forEach(([f0, f1], z) => { const I = ST.map((f, i) => i).filter(i => ST[i] > f0 && ST[i] < f1), y0 = yC + t, y1 = y0 + hU, fa = ST[I[0]] - .3 / N, fb = ST[I[I.length - 1]] + .3 / N, aIn = Up.walls && !Up.canopy ? uR : uR - Math.min(16, uR * .4), sl = keys(I).map(i => slotAt(G[i].p, G[i].n, tab[0] + 1.5, tab[1] - 1.5));
     const sn = Up.slope || 0, wave = k => sn ? 4 + (hU - 4) * (.5 + .5 * Math.cos(PI * k / sn)) : k ? 5 : hU, side = Math.max(1, sn), i0 = I[0], i1 = I[I.length - 1];
     if(Up.walls) range(i1 - i0 + 2 * side, n => i0 - side + 1 + n).forEach((i, n) => { const p = PL[(i + N) % N], {x0, x1} = p, first = i <= i0, last = i > i1, k = first ? i0 - i : i - i1 - 1, s0 = x0 + 2.2, s1 = x1 - 2.2, xm = (x0 + x1) / 2, st = Math.min(5, xm - 3.5 - s0 - 2), T = [[s0, s0 + st], [s1 - st, s1]], yl = y0 + (first ? wave(k + 1) : last ? wave(k) : hU), yr = y0 + (first ? wave(k) : last ? wave(k + 1) : hU);
-      const q = [[x0, y0]]; T.forEach(([a, b]) => q.push([a, y0], [a, yC], [b, yC], [b, y0])); q.push([x1, y0], [x1, yr]); if(!first && !last) q.push([xm + 3.5, y1], [xm + 3.5, y1 + t], [xm - 3.5, y1 + t], [xm - 3.5, y1]); else if(ty === "rome") range(3, k => { const g = (k + 1) / 4, x = x1 + (x0 - x1) * g, y = yr + (yl - yr) * g; q.push([x + 1.2, y], [x - 1.2, y]); }); q.push([x0, yl]);
-      const H = first || last ? (sn ? holesOf(wall, x0, x1, y0, Math.min(yl, yr), i + 40, 0) : []) : holesOf(wall, x0, x1, y0, y1, i + 40, 0); up("up" + z + "_" + n, p.c, p.d, q, {holes:H, marks:first || last ? [] : slatM(x0, x1, y0, y1), seq:45, stage:"up"}); T.forEach(([a, b]) => crown.push(slotAt(p.c, p.d, a, b))); if(!first && !last) sl.push(slotAt(p.c, p.d, xm - 3.5, xm + 3.5)); });
+      const q = [[x0, y0]]; T.forEach(([a, b]) => q.push([a, y0], [a, yC], [b, yC], [b, y0])); q.push([x1, y0], [x1, yr]); if((first || last) && ty === "rome") range(3, k => { const g = (k + 1) / 4, x = x1 + (x0 - x1) * g, y = yr + (yl - yr) * g; q.push([x + 1.2, y], [x - 1.2, y]); }); q.push([x0, yl]);
+      const H = first || last ? (sn ? holesOf(wall, x0, x1, y0, Math.min(yl, yr), i + 40, 0) : []) : holesOf(wall, x0, x1, y0, y1, i + 40, 0); up("up" + z + "_" + n, p.c, p.d, q, {holes:H, marks:first || last ? [] : slatM(x0, x1, y0, y1), seq:45, stage:"up"}); T.forEach(([a, b]) => crown.push(slotAt(p.c, p.d, a, b))); });
     const ring = C.band(fa, fb, aIn, uO + (web ? 4 : 1)), mk = Up.walls && !Up.canopy ? [] : range(I.length * 3, i => { const f = fa + (fb - fa) * (i + .5) / (I.length * 3); return {k:"line", pts:[C.P(f, aIn + 2), C.P(f, uR - 1)], lw:.5}; });
     flat("arc" + z, y1, ring, sl, {seq:46, ease:EASY(y1), stage:Up.walls && !Up.canopy ? "arc" : "canopy", mat:"wood2", marks:mk}); });
 
