@@ -12,7 +12,7 @@ const arg = process.argv.slice(2), opt = (k, d) => { const a = arg.find(x => x.s
 function load(){
   const vm = require("vm"); global.window = global.self = globalThis; global.document = {addEventListener(){}, querySelector:() => null, querySelectorAll:() => []}; global.KD = {t:k => k, lang:"en", onLang(){}, page(){}};
   const F = [...fs.readFileSync(R + "kd-work.js", "utf8").match(/const FILES = \[(.*?)\]/)[1].matchAll(/"([^"]+)"/g)].map(m => m[1]);
-  F.concat("kd-shapes.js", "kd-more.js", "kd-form.js", "kd-sheet.js", "kd-fit.js", "kd-tight.js", "kd-click.js").forEach(f => { try{ vm.runInThisContext(fs.readFileSync(R + f, "utf8"), f); }catch(e){ if(F.includes(f)) throw e; } });
+  F.concat("kd-shapes.js", "kd-more.js", "kd-form.js", "kd-glyphs.js", "kd-sheet.js", "kd-fit.js", "kd-tight.js", "kd-click.js").forEach(f => { try{ vm.runInThisContext(fs.readFileSync(R + f, "utf8"), f); }catch(e){ if(F.includes(f)) throw e; } });
 }
 function models(kinds){ const out = []; for(const k of kinds.length ? kinds : Object.keys(STM.KINDS)){ const K = STM.KINDS[k] || {}, f = ["type", "style", "shape", "model"].find(f => Array.isArray(K[f]) && typeof K[f][0] !== "number"); (f ? K[f] : [""]).forEach(v => out.push([k, f, v])); } return out; }
 

@@ -3,7 +3,7 @@
      node tests/kits/loco.cjs [share, e.g. 2/4] [types…]  [quick]     prints «!» for a fault */
 const fs = require("fs"), vm = require("vm"), path = require("path"), R = path.join(__dirname, "../../assets/js/"), arg = process.argv.slice(2), quick = arg.includes("quick"), [part, of] = (arg.find(a => /^\d+\/\d+$/.test(a)) || "1/1").split("/").map(Number), only = arg.filter(a => !/^\d+\/\d+$/.test(a) && a !== "quick");
 global.window = global.self = globalThis; global.document = {addEventListener(){}, querySelector:() => null, querySelectorAll:() => []};
-[...fs.readFileSync(R + "kd-work.js", "utf8").match(/const FILES = \[(.*?)\]/)[1].matchAll(/"([^"]+)"/g)].map(m => m[1]).concat("kd-sheet.js", "kd-fit.js", "kd-tight.js", "kd-asm.js", "kd-plan-wheels.js", "kd-plan-kits.js", "kd-plan.js", "kd-inspect.js").forEach(f => vm.runInThisContext(fs.readFileSync(R + f, "utf8"), {filename:f}));
+[...fs.readFileSync(R + "kd-work.js", "utf8").match(/const FILES = \[(.*?)\]/)[1].matchAll(/"([^"]+)"/g)].map(m => m[1]).concat("kd-glyphs.js", "kd-sheet.js", "kd-fit.js", "kd-tight.js", "kd-asm.js", "kd-plan-wheels.js", "kd-plan-kits.js", "kd-plan.js", "kd-inspect.js").forEach(f => vm.runInThisContext(fs.readFileSync(R + f, "utf8"), {filename:f}));
 const T = STM.KINDS.loco.type, pick = (a, i) => a[i % a.length];
 const sets = [...T.flatMap(type => (quick ? [270] : [250, 260, 270, 290]).map(L => ({type, L}))),
   ...(quick ? [] : [...T.flatMap(type => ["flex", "slats", "open"].map((lskin, j) => ({type, lskin, lchim:["tall", "funnel", "straight"][j], ltend:j === 1 ? "on" : "off", L:[250, 270, 290][j]}))),

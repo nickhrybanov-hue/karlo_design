@@ -109,7 +109,8 @@ function drawMarks(g, marks, X, Y, k){
       g.lineWidth = r * .22; g.beginPath(); g.moveTo(x, y - r * .65); g.lineTo(x, y + r * .55); g.moveTo(x - r * .5, y - r * .1); g.lineTo(x + r * .5, y - r * .1); g.stroke();
     }else if(m.k === "text"){
       const fs = m.size * k; g.font = `700 ${fs}px Manrope, Arial, sans-serif`; g.textAlign = "center"; g.textBaseline = "middle";
-      g.fillText(m.text, X(m.x), Y(m.y) + fs * .04);
+      const b = g.measureText(m.text), one = [...String(m.text)].length === 1;   /* a single letter stands by its own middle, as in the cutting files */
+      g.fillText(m.text, X(m.x) + (one ? (b.actualBoundingBoxLeft - b.actualBoundingBoxRight) / 2 : 0), Y(m.y) + (one ? (b.actualBoundingBoxAscent - b.actualBoundingBoxDescent) / 2 : fs * .04));
     }
   });
 }

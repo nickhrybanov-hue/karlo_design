@@ -4,7 +4,7 @@
    A «!» line is a fault. Works in Node, no browser. */
 const fs = require("fs"), vm = require("vm"), path = require("path"), R = path.join(process.env.ROOT || path.join(__dirname, "../.."), "assets/js/");
 global.window = global.self = globalThis; global.document = {addEventListener(){}, querySelector:() => null, querySelectorAll:() => []};
-[...fs.readFileSync(R + "kd-work.js", "utf8").match(/const FILES = \[(.*?)\]/)[1].matchAll(/"([^"]+)"/g)].map(m => m[1]).concat("kd-sheet.js", "kd-fit.js", "kd-asm.js", "kd-plan-wheels.js", "kd-plan-kits.js", "kd-plan.js", "kd-inspect.js").filter(f => fs.existsSync(R + f)).forEach(f => vm.runInThisContext(fs.readFileSync(R + f, "utf8"), f));
+[...fs.readFileSync(R + "kd-work.js", "utf8").match(/const FILES = \[(.*?)\]/)[1].matchAll(/"([^"]+)"/g)].map(m => m[1]).concat("kd-glyphs.js", "kd-sheet.js", "kd-fit.js", "kd-asm.js", "kd-plan-wheels.js", "kd-plan-kits.js", "kd-plan.js", "kd-inspect.js").filter(f => fs.existsSync(R + f)).forEach(f => vm.runInThisContext(fs.readFileSync(R + f, "utf8"), f));
 const arg = process.argv.slice(2), only = (arg.find(x => x.startsWith("v=")) || "").slice(2), lang = (arg.find(x => x.startsWith("l=")) || "l=ru").slice(2), kinds = arg.filter(x => !x.includes("="));
 function* models(){ for(const k of kinds.length ? kinds : Object.keys(STM.KINDS)){ const K = STM.KINDS[k] || {}, vf = ["type", "style", "shape", "model"].find(f => Array.isArray(K[f])); if(!vf){ yield [k, "", STM.defaults(k)]; continue; } for(const v of K[vf]) if(!only || v === only) yield [k, v, Object.assign({}, STM.defaults(k), {[vf]:v})]; } }
 let bad = 0, n = 0;

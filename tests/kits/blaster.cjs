@@ -9,7 +9,7 @@
    Run: node tests/kits/blaster.cjs [rich | simple] [type] */
 const fs = require("fs"), vm = require("vm"), path = require("path"), R = path.resolve(__dirname, "../..") + "/";
 global.window = global.self = globalThis; global.document = {addEventListener(){}, querySelector:() => null, querySelectorAll:() => []};
-[...fs.readFileSync(R + "assets/js/kd-work.js", "utf8").match(/const FILES = \[(.*?)\]/)[1].matchAll(/"([^"]+)"/g)].map(m => m[1]).concat("kd-sheet.js", "kd-fit.js", "kd-inspect.js").forEach(f => vm.runInThisContext(fs.readFileSync(R + "assets/js/" + f, "utf8"), {filename:f}));
+[...fs.readFileSync(R + "assets/js/kd-work.js", "utf8").match(/const FILES = \[(.*?)\]/)[1].matchAll(/"([^"]+)"/g)].map(m => m[1]).concat("kd-glyphs.js", "kd-sheet.js", "kd-fit.js", "kd-inspect.js").forEach(f => vm.runInThisContext(fs.readFileSync(R + "assets/js/" + f, "utf8"), {filename:f}));
 const what = process.argv[2], one = process.argv[3]; let bad = 0, n = 0; const say = (ok, t) => { n++; if(!ok){ bad++; console.log("BAD  " + t); } };
 /* pallets longer or shorter: their tips lie inside the tip circle of the wheel */
 const longer = (T, d) => T.map(([x, y]) => { const r = Math.hypot(x, y); return r < 21.7 ? [x * (r - d) / r, y * (r - d) / r] : [x, y]; });

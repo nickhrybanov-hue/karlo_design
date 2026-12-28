@@ -19,8 +19,8 @@ const STATUS = {parent:"ждёт родителя", task:"задание", done:
 const STATE = {new:"новый", ready:"в работе", sent:"выполнен"};   /* the core knows these three words */
 /* the studio's building scripts, in the order lab.html loads them (bump with lab.html) */
 const LIBS = ["vendor/polygon-clipping.umd.min.js", "studio-models.js?v=gd1", "studio-kits.js?v=gd4", "studio-kits2.js?v=gd2", "studio-house.js?v=gd3",
-  "design-geo.js?v=dg4", "kd-shapes.js?v=sh2", "design-gen.js?v=gd2", "kd-gears.js?v=gr4b", "kd-more.js?v=mo2c", "kd-form.js?v=fo3b", "kd-ship-fig.js?v=sf2", "kd-ship.js?v=gd1", "kd-art.js?v=ar2", "kd-room-fig.js?v=rf2", "kd-room.js?v=ro4", "kd-park-art.js?v=pk1", "kd-park.js?v=gd1", "kd-blaster.js?v=xb1", "kd-blaster-rich.js?v=bgr5", "kd-blaster-rich2.js?v=xb1", "kd-track.js?v=tn3", "kd-tank.js?v=tn3", "kd-stadium-art.js?v=sd1", "kd-stadium.js?v=sd3", "kd-loco.js?v=lc2", "kd-loco-text.js?v=lc1", "kd-cryptex.js?v=wg1", "kd-cryptex-text.js?v=cx2",
-  "kd-asm.js?v=cx1", "kd-plan-wheels.js?v=gd4", "kd-plan-kits.js?v=tn1", "kd-plan.js?v=nm1", "kd-num.js?v=nm1", "kd-sheet.js?v=nm1", "kd-fit.js?v=lc1", "kd-tight.js?v=nm1", "kd-click.js?v=nm1", "box-model.js?v=rd1"];
+  "design-geo.js?v=dg4", "kd-shapes.js?v=sh2", "design-gen.js?v=gd2", "kd-gears.js?v=gr4b", "kd-more.js?v=mo2c", "kd-form.js?v=fo3b", "kd-ship-fig.js?v=sf2", "kd-ship.js?v=gd1", "kd-art.js?v=ar2", "kd-room-fig.js?v=rf2", "kd-room.js?v=ro4", "kd-park-art.js?v=pk1", "kd-park.js?v=gd1", "kd-blaster.js?v=xb1", "kd-blaster-rich.js?v=bgr5", "kd-blaster-rich2.js?v=xb1", "kd-track.js?v=tn3", "kd-tank.js?v=tn3", "kd-stadium-art.js?v=sd1", "kd-stadium.js?v=sd3", "kd-loco.js?v=lc2", "kd-loco-text.js?v=lc1", "kd-cryptex.js?v=gl1", "kd-cryptex-text.js?v=cx2",
+  "kd-asm.js?v=cx1", "kd-plan-wheels.js?v=gd4", "kd-plan-kits.js?v=tn1", "kd-plan.js?v=nm1", "kd-num.js?v=nm1", "kd-glyphs.js?v=gl1", "kd-sheet.js?v=or1", "kd-fit.js?v=lc1", "kd-tight.js?v=nm1", "kd-click.js?v=nm1", "box-model.js?v=rd1"];
 let data = null, filt = "new", libs = null, busy = false, cur = null, off = new Set(), last = null, work = "";   /* off = unticked orders, last = {keys, n} just downloaded */
 
 /* ---------- helpers ---------- */
@@ -35,7 +35,7 @@ const own = w => w.order && w.order.ply != null;
 const DEF_KERF = .15, kerfOf = () => { const k = data && data.all && data.all.kerf; return k != null && KDCut.okKerf(+k) ? +k : DEF_KERF; }, setKerf = () => { if(window.KDSheet) KDSheet.kerf(kerfOf()); return kerfOf(); }, kTxt = () => fmt(kerfOf()).replace(".", ",");
 /* the sheet of plywood (owner, Dec 23: «там, где я ввожу толщину, хочу менять и размер листа… чтобы автоматически раскрой менялся»): one for all new orders, or one of its own on the card */
 const sheetOf = w => (w.order || {}).sheet || (stOf(w) === "new" && data.all.sheet) || DEF_SHEET, ownS = w => !!(w.order && w.order.sheet), shTxt = w => zt(sheetOf(w)) + " мм";
-const tooBig = (w, z) => { const m = modelOf(w); return !!m && KDSheet.layout(m, z || sheetOf(w)).big; };
+const tooBig = (w, z) => { const m = modelOf(w); return !!m && KDSheet.big(m, z || sheetOf(w)); };
 const sheetsWord = n => n % 10 === 1 && n % 100 !== 11 ? "лист" : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? "листа" : "листов";
 function toast(t, bad){
   const o = $("#moToast"); if(!o) return; const d = $("#moDlg"), host = d && d.open ? d : $("#orders .wrap"); if(host && o.parentNode !== host) host.appendChild(o);   /* above the open dialog too */
@@ -56,7 +56,7 @@ function need(){
     /* pictures of the guide: optional, a phone without WebGL still gets the texts. The studio 3D (meshes of the parts) wants its stage:
        a hidden one here, it never draws on screen */
     if(!document.getElementById("stStage")){ const st = document.createElement("div"); st.id = "stStage"; st.hidden = true; st.setAttribute("aria-hidden", "true"); document.body.appendChild(st); }
-    import("./studio3d.js?v=xb1").then(() => import("./design-render.js?v=un1")).catch(() => null);
+    import("./studio3d.js?v=gl1").then(() => import("./design-render.js?v=un1")).catch(() => null);
   })().catch(e => { libs = null; throw e; });
   return libs;
 }
@@ -280,9 +280,11 @@ function drawDlg(){
 function layPane(){
   const {m, pl, names} = cur;
   const sv = KDSheet.svg(m, {sheet:sheetOf(cur.w), preview:true, no:pl.no, names});
+  /* the numbers of a sheet as ranges: 1–41, 44 */
+  const onSheet = KDSheet.nos(m, sheetOf(cur.w)).map(l => { const R = []; l.forEach(n => { const q = R[R.length - 1]; if(q && n <= q[1] + 1) q[1] = n; else R.push([n, n]); }); return R.map(([a, b]) => a === b ? a : a + "–" + b).join(", "); });
   const rows = m.parts.map((p, i) => ({i, no:pl.no[i], p})).sort((a, b) => a.no - b.no);
   return `<p class="mo-hint">Синие номера — их не режут. Построено под фанеру ${fmt(plyOf(cur.w))} мм, посадка тугая: ${press(plyOf(cur.w))}.${m.click && m.click.n ? ` Со щелчком: ${m.click.n} — шип с зубчиком вставляйте до щелчка.` : ""}</p>
-    <div class="kp-sheets">${(Array.isArray(sv) ? sv : [sv]).map((s, i) => `<figure class="kp-sheet"><figcaption>Лист ${i + 1}</figcaption>${s}</figure>`).join("")}</div>
+    <div class="kp-sheets">${(Array.isArray(sv) ? sv : [sv]).map((s, i) => `<figure class="kp-sheet"><figcaption>Лист ${i + 1}${onSheet[i] ? `: детали ${onSheet[i]}` : ""}</figcaption>${s}</figure>`).join("")}</div>
     <label class="mo-note"><span>Текст к макету (для резки и для письма)</span><textarea data-note rows="3" maxlength="2000" placeholder="например: шлифовать кромки колёс, гравировку сделать светлее">${esc(cur.note)}</textarea></label>
     <div class="mo-dl"><button type="button" class="btn" data-dl="svg"><span>Скачать SVG</span></button><button type="button" class="btn" data-dl="dxf"><span>Скачать DXF</span></button></div>
     <details class="mo-names"><summary>Названия деталей на макете (${rows.length})</summary>
@@ -346,7 +348,7 @@ async function zipAll(){
     try{
       if(await unfit(w, ply)) throw 0;
       const m = modelOf(w);
-      if(m){ const z = sheetOf(w); if(KDSheet.layout(m, z).big) throw 0; n = KDSheet.count(m, z); for(let k = 0; k < n; k++) files.push({name:dir + nm + (n > 1 ? ` — лист ${k + 1} из ${n}` : "") + ".dxf", text:KDSheet.dxf(m, k, z)}); }
+      if(m){ const z = sheetOf(w); if(KDSheet.big(m, z)) throw 0; n = KDSheet.count(m, z); for(let k = 0; k < n; k++) files.push({name:dir + nm + (n > 1 ? ` — лист ${k + 1} из ${n}` : "") + ".dxf", text:KDSheet.dxf(m, k, z)}); }
       else if((w.design || {}).go === "box"){ const r = await KDCut.box(w.design, ply, sheetOf(w), kerfOf()); if(r.big) throw 0; n = r.sheets; size = r.size.replace(/x/g, " × ") + " мм"; files.push({name:dir + nm + ".dxf", text:r.dxf}); }
       else throw 0;
       rows.push(`${who} — ${nm}\r\n   фанера ${fmt(ply).replace(".", ",")} мм · листов ${shTxt(w)}: ${n}${size ? " · размер " + size : ""}${note ? "\r\n   заметка: " + String(note).replace(/\s*\n\s*/g, " / ") : ""}`);
@@ -409,7 +411,7 @@ document.addEventListener("input", e => {
 document.addEventListener("change", e => {
   if(e.target.matches && e.target.matches("[data-click]")){ KDClick.mode(e.target.value); built.clear(); toast(e.target.value === "off" ? "Щелчок выключен" : "Макеты пересобраны: щелчок " + (CLICK.find(c => c[0] === e.target.value) || [])[1]); draw(); return; }
   const t = e.target;
-  if(cur && t.matches("#moDlg [data-name]")){ const sv = KDSheet.svg(cur.m, {sheet:sheetOf(cur.w), preview:true, no:cur.pl.no, names:cur.names}); $$("#moDlg .kp-sheet").forEach((fg, i) => { const s = (Array.isArray(sv) ? sv : [sv])[i]; if(s) fg.innerHTML = `<figcaption>Лист ${i + 1}</figcaption>${s}`; }); return; }
+  if(cur && t.matches("#moDlg [data-name]")){ const sv = KDSheet.svg(cur.m, {sheet:sheetOf(cur.w), preview:true, no:cur.pl.no, names:cur.names}); $$("#moDlg .kp-sheet").forEach((fg, i) => { const s = (Array.isArray(sv) ? sv : [sv])[i]; if(s) fg.innerHTML = fg.querySelector("figcaption").outerHTML + s; }); return; }
   if(t.matches("[data-allpick]") && data){ list().forEach(w => t.checked ? off.delete(keyOf(w)) : off.add(keyOf(w))); draw(); return; }
   const li = t.closest(".mo-w"); if(!li || !data) return;
   if(t.matches("[data-ply], [data-sheet]")){

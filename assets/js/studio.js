@@ -382,7 +382,7 @@ const SHEET_TXT = SHEET_W + "×" + SHEET_H;
 const ENDPOINT = "https://script.google.com/macros/s/AKfycbxRxy6rg3FuSNiE-lkOuybJczjOaHNdUdxenjx7NTnuYr3cEXYwpQUIsiIVgT-pBc8/exec";
 function bbox(p){ let a = 1e9, b = 1e9, c = -1e9, d = -1e9; p.outer.forEach(([x, y]) => { a = Math.min(a, x); b = Math.min(b, y); c = Math.max(c, x); d = Math.max(d, y); }); return {x:a, y:b, w:c - a, h:d - b}; }
 /* the layout is the workshop's own one (kd-sheet.js, loaded before this file) */
-const layout = m => KDSheet.layout(m);
+const layout = m => KDSheet.tight(m);   /* how many sheets, does it fit: the quick one */
 /* the sheets as pictures and the files for the laser: the workshop's own (kd-sheet.js) */
 const svgFile = (m, look) => KDSheet.svg(m, Object.assign({kind:kindNow, ply:P.ply || 3}, look)), dxfFile = m => KDSheet.dxf(m);
 

@@ -5,7 +5,7 @@ const R = path.resolve(__dirname, "../..") + "/", OUT = R + "assets/data/studio-
 const FILES = [...fs.readFileSync(R + "assets/js/kd-work.js", "utf8").match(/const FILES = \[(.*?)\]/)[1].matchAll(/"([^"]+)"/g)].map(m => m[1]);
 const sig = page => { const h = fs.readFileSync(R + page, "utf8"); return FILES.map(f => (h.match(new RegExp('src="assets/js/(' + f.replace(/[.]/g, "\\.") + '[^"]*)"')) || [])[1]).filter(Boolean).map(u => u.split("/").pop()).join(" "); };
 const load = () => { global.window = global.self = globalThis; global.document = {addEventListener(){}, querySelector:() => null, querySelectorAll:() => []};
-  FILES.concat("kd-sheet.js", "kd-limits.js").forEach(f => vm.runInThisContext(fs.readFileSync(R + "assets/js/" + f, "utf8"), {filename:f})); };
+  FILES.concat("kd-glyphs.js", "kd-sheet.js", "kd-limits.js").forEach(f => vm.runInThisContext(fs.readFileSync(R + "assets/js/" + f, "utf8"), {filename:f})); };
 if(isMainThread){
   const v = sig("studio.html"), v2 = sig("lab.html"); if(v !== v2) console.log("WARNING: studio.html and lab.html load different versions\n", v, "\n", v2);
   if(process.argv[2] === "check"){ const j = JSON.parse(fs.readFileSync(OUT, "utf8")); console.log(j.v === v ? "table is current" : "table is OLD: run node tests/kits/limits.cjs"); process.exit(j.v === v ? 0 : 1); }

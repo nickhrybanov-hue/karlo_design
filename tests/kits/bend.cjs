@@ -29,7 +29,7 @@ function made(o){
 const CASES = [{r:20, a:2.1, w:6}, {r:30, a:Math.PI / 2, tail:12}, {r:42, a:Math.PI / 2}, {r:60, a:1, tail:15}, {r:150, a:.45, tail:8, w:12}];
 if(require.main === module) (async () => {
   global.window = global.self = globalThis; global.document = {addEventListener(){}, querySelector:() => null, querySelectorAll:() => []};
-  ["vendor/polygon-clipping.umd.min.js", "kd-sheet.js", "kd-fit.js", "kd-asm.js", "kd-plan.js", "kd-inspect.js", "kd-tight.js", "kd-click.js", "kd-finder-core.js"].forEach(f => vm.runInThisContext(fs.readFileSync(R + f, "utf8"), {filename:f}));
+  ["vendor/polygon-clipping.umd.min.js", "kd-glyphs.js", "kd-sheet.js", "kd-fit.js", "kd-asm.js", "kd-plan.js", "kd-inspect.js", "kd-tight.js", "kd-click.js", "kd-finder-core.js"].forEach(f => vm.runInThisContext(fs.readFileSync(R + f, "utf8"), {filename:f}));
   const t0 = Date.now(); let bad = 0, n = 0; const ok = (c, t) => { n++; if(!c){ bad++; console.log("!", t); } }, names = m => KDFit.check(m, {step:1}).clashes.map(c => c.a + "+" + c.b), jk = m => m.parts.findIndex(p => p.bend);
   const area = P => P.reduce((s, p, i) => { const q = P[(i + 1) % P.length]; return s + p[0] * q[1] - q[0] * p[1]; }, 0) / 2, bb = P => [0, 1].map(k => Math.max(...P.map(q => q[k])) - Math.min(...P.map(q => q[k])));
   for(const c of CASES){ const nm = "r " + c.r + " a " + c.a.toFixed(2) + ": ", m = made(Object.assign({roof:1}, c)), J = m.parts[jk(m)], real = KDFit.real(J);
@@ -60,7 +60,7 @@ if(require.main === module) (async () => {
   if(process.argv[2]) await pictures(process.argv[2]);
 })().catch(e => { console.error(e); process.exit(1); });
 async function pictures(dir){
-  const {chromium} = require("playwright"), http = require("http"), libs = ["vendor/polygon-clipping.umd.min.js", "studio-models.js", "kd-sheet.js", "kd-fit.js", "kd-asm.js", "kd-plan.js"], TY = {".js":"application/javascript", ".webp":"image/webp"};
+  const {chromium} = require("playwright"), http = require("http"), libs = ["vendor/polygon-clipping.umd.min.js", "studio-models.js", "kd-glyphs.js", "kd-sheet.js", "kd-fit.js", "kd-asm.js", "kd-plan.js"], TY = {".js":"application/javascript", ".webp":"image/webp"};
   const srv = http.createServer((q, r) => { const u = q.url.split("?")[0], f = path.join(ROOT, u); if(u === "/b.html"){ r.writeHead(200, {"content-type":"text/html"}); return r.end(`<meta charset=utf-8><div id=stStage style="width:900px;height:675px"></div>` + libs.map(f => `<script src="/assets/js/${f}"></script>`).join("") + `<script type=module src="/assets/js/studio3d.js"></script><script type=module src="/assets/js/design-render.js"></script>`); } if(!f.startsWith(ROOT) || !fs.existsSync(f)){ r.writeHead(404); return r.end(); } r.writeHead(200, {"content-type":TY[path.extname(f)] || "text/plain"}); fs.createReadStream(f).pipe(r); });
   await new Promise(r => srv.listen(0, r)); const b = await chromium.launch({args:["--use-gl=swiftshader"]}), p = await b.newPage({viewport:{width:920, height:700}}); p.on("pageerror", e => console.log("ERR", e.message)); fs.mkdirSync(dir, {recursive:true});
   await p.goto(`http://localhost:${srv.address().port}/b.html`); await p.waitForFunction(() => window.KDR && window.ST3D); await p.addScriptTag({content:made.toString()});

@@ -2,7 +2,7 @@
    holes at an edge, sheets.   node tests/kits/tank.cjs [part 1|2|3] [share, e.g. 2/4]   (they can run at the same time; the left track is the mirror image of the right one, so only the right one is turned) */
 const fs = require("fs"), vm = require("vm"), path = require("path"), R = path.join(__dirname, "../../assets/js/"), only = +process.argv[2] || 0, [part, of] = (process.argv[3] || "1/1").split("/").map(Number);
 global.window = global.self = globalThis; global.document = {addEventListener(){}, querySelector:() => null, querySelectorAll:() => []};
-["vendor/polygon-clipping.umd.min.js", "studio-models.js", "studio-kits.js", "design-geo.js", "kd-track.js", "kd-tank.js", "kd-sheet.js", "kd-fit.js", "kd-tight.js", "kd-asm.js", "kd-plan.js", "kd-inspect.js"].forEach(f => vm.runInThisContext(fs.readFileSync(R + f, "utf8"), {filename:f}));
+["vendor/polygon-clipping.umd.min.js", "studio-models.js", "studio-kits.js", "design-geo.js", "kd-track.js", "kd-tank.js", "kd-glyphs.js", "kd-sheet.js", "kd-fit.js", "kd-tight.js", "kd-asm.js", "kd-plan.js", "kd-inspect.js"].forEach(f => vm.runInThisContext(fs.readFileSync(R + f, "utf8"), {filename:f}));
 const T = STM.KINDS.tank.type, all = [220, 240, 260, 280], sets = [
   ...T.flatMap(type => all.map(L => [1, {type, L}])),
   ...T.flatMap(type => [220, 280].map(L => [2, {type, L, guns:"2", skirt:"on", brake:"on", boxes:"on", cup:"on", gun:130}])), ...T.map(type => [2, {type, L:220, guns:"1", skirt:"off", brake:"off", boxes:"on", cup:"off", gun:60, rw:"3"}]),

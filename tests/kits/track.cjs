@@ -10,7 +10,7 @@
      cut     no hole at an edge, all on sheets, the four spacers found a place */
 const fs = require("fs"), vm = require("vm"), path = require("path"), R = path.join(__dirname, "../../assets/js/"), quick = process.argv.includes("quick");
 global.window = global.self = globalThis; global.document = {addEventListener(){}, querySelector:() => null, querySelectorAll:() => []};
-["vendor/polygon-clipping.umd.min.js", "studio-models.js", "studio-kits.js", "design-geo.js", "kd-track.js", "kd-sheet.js", "kd-fit.js", "kd-tight.js", "kd-asm.js", "kd-plan.js", "kd-inspect.js"].forEach(f => vm.runInThisContext(fs.readFileSync(R + f, "utf8"), {filename:f}));
+["vendor/polygon-clipping.umd.min.js", "studio-models.js", "studio-kits.js", "design-geo.js", "kd-track.js", "kd-glyphs.js", "kd-sheet.js", "kd-fit.js", "kd-tight.js", "kd-asm.js", "kd-plan.js", "kd-inspect.js"].forEach(f => vm.runInThisContext(fs.readFileSync(R + f, "utf8"), {filename:f}));
 const seg = (p, a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], l = dx * dx + dy * dy || 1, k = Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / l)); return Math.hypot(p[0] - a[0] - k * dx, p[1] - a[1] - k * dy); };
 const isIn = (Q, [x, y]) => { let c = false; for(let i = 0, j = Q.length - 1; i < Q.length; j = i++){ const [a, b] = Q[i], [d, f] = Q[j]; if((b > y) !== (f > y) && x < (d - a) * (y - b) / (f - b) + a) c = !c; } return c; };
 const gap = (Q, p) => { let d = 1e9; Q.forEach((a, i) => { d = Math.min(d, seg(p, a, Q[(i + 1) % Q.length])); }); return isIn(Q, p) ? -d : d; };

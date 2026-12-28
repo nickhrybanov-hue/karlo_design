@@ -178,7 +178,7 @@ let SHEET = 300, SHEET_V = 300;                      /* the plywood sheet, mm: a
 const SHEET_M = 5, SHEET_GAP = 5, SHEET_SP = 20, SHEET_EUR = 2;
 const STD_MAX = 280, SPEC_MAX = [290, 400];
 const isSpecial = (W = S.W, D = S.D) => Math.max(W, D) > STD_MAX;
-function packSheets(list){
+function packSheets(list, rank){
   const U = SHEET - 2 * SHEET_M + SHEET_GAP, V = SHEET_V - 2 * SHEET_M + SHEET_GAP;           /* usable area, each part padded by the gap */
   const dims = it => [it.pt.w + SHEET_GAP, it.pt.h + SHEET_GAP];
   if(list.some(it => Math.max(...dims(it)) > Math.max(U, V) + 1e-6 || Math.min(...dims(it)) > Math.min(U, V) + 1e-6)) return null;   /* a part bigger than a sheet */
@@ -218,8 +218,8 @@ function packSheets(list){
     return out.filter((r, i) => r.w > .5 && r.h > .5 && !out.some((q, j) => j !== i &&
       q.x <= r.x + 1e-6 && q.y <= r.y + 1e-6 && q.x + q.w >= r.x + r.w - 1e-6 && q.y + q.h >= r.y + r.h - 1e-6 && (j < i || q.w * q.h > r.w * r.h + 1e-6)));
   };
-  const run = (order, rule, bestFit) => {
-    const sheets = [], items = [];
+  const run = (order, rule, bestFit, k0, left) => {      /* left = fill one sheet, number k0, and give back what does not fit */
+    const sheets = [], items = []; k0 = k0 || 0;
     for(const it of order){
       const [w, h] = dims(it);
       let b = null, k = -1;
@@ -227,15 +227,24 @@ function packSheets(list){
         const c = place(sheets[s], w, h, rule);
         if(c && (!b || (bestFit && (c.sc[0] < b.sc[0] - 1e-9 || (Math.abs(c.sc[0] - b.sc[0]) < 1e-9 && c.sc[1] < b.sc[1]))))){ b = c; k = s; if(!bestFit) break; }
       }
+      if(!b && left && sheets.length){ left.push(it); continue; }
       if(!b){ sheets.push([{x:0, y:0, w:U, h:V}]); k = sheets.length - 1; b = place(sheets[k], w, h, rule); }
       sheets[k] = split(sheets[k], b);
-      items.push(Object.assign({}, it, {sheet:k, rot:b.rot, x:k * (SHEET + SHEET_SP) + SHEET_M + b.x, y:SHEET_M + b.y}));
+      items.push(Object.assign({}, it, {sheet:k + k0, rot:b.rot, x:(k + k0) * (SHEET + SHEET_SP) + SHEET_M + b.x, y:SHEET_M + b.y}));
     }
     return {items, n:sheets.length};
   };
   let best = null;
   ORDERS.forEach(o => { const order = list.slice().sort(o);
     RULES.forEach(rule => [false, true].forEach(bf => { const r = run(order, rule, bf); if(!best || r.n < best.n) best = r; })); });
+  /* the sheets follow the building (owner, Dec 28): sheet 1 = the first numbers of the guide, sheet 2 the next ones; never one sheet more for it (the same rule as kd-sheet.js) */
+  if(rank && best.n > 1){
+    const apart = R => { let n = 0; for(let k = 0; k < R.n; k++){ const q = R.items.filter(i => i.sheet === k).map(i => rank.get(i.pt)).sort((a, b) => a - b), mid = q[q.length >> 1]; n += q.reduce((a, v) => a + Math.abs(v - mid), 0); } return n; };
+    const row = list.slice().sort((a, b) => rank.get(a.pt) - rank.get(b.pt)), n0 = best.n; let cost = apart(best);
+    [.7, .8, .9, 1, 1.15, 1.35, 1.7, 2.2, 3].forEach(f => ORDERS.slice(0, 2).forEach(o => RULES.forEach(rule => { let rest = row, k = 0; const items = [];
+      while(rest.length && k < n0){ let a = 0, n = 0; while(n < rest.length && (a < f || !n)) a += area(rest[n++]) / (U * V); const left = [], r = run(rest.slice(0, n).sort(o), rule, false, k++, left); items.push(...r.items); rest = rest.filter((it, i) => i >= n || left.includes(it)); }
+      if(rest.length) return; const R = {items, n:k}, c = apart(R); if(R.n <= n0 && c < cost){ cost = c; best = R; } })));
+  }
   return {items:best.items, n:best.n, w:best.n * (SHEET + SHEET_SP) - SHEET_SP, h:SHEET_V, sheets:true};
 }
 function freeLayout(M){
@@ -250,8 +259,9 @@ function freeLayout(M){
   return {items, n:0, w:f2(w), h:f2(y + rh + g), sheets:false};
 }
 const layoutCache = new WeakMap();
+function rankOf(M){ const G = groupsOf(M), by = new Map(); M.list.forEach(it => { const k = partKey(it.name), z = /^d[vh]$/.test(k) ? polyD(it.pt.pts) : ""; by.set(it.pt, G.findIndex(g => g.k === k && g.z === z)); }); return by; }
 function layout(M){
-  if(!layoutCache.has(M)) layoutCache.set(M, ((!isSpecial(M.p.W, M.p.D) || SHEET > 300 || SHEET_V > 300) && packSheets(M.list)) || freeLayout(M));
+  if(!layoutCache.has(M)) layoutCache.set(M, ((!isSpecial(M.p.W, M.p.D) || SHEET > 300 || SHEET_V > 300) && packSheets(M.list, rankOf(M))) || freeLayout(M));
   return layoutCache.get(M);
 }
 /* move a closed outline by d (out of the shape for d > 0) */
