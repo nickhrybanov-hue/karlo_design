@@ -442,7 +442,7 @@ function kitPlane(o){
   /* landing gear */
   const g = sp.gear;
   if(g && g.type === "legs"){
-    const m = g.mount === "stub" ? stub : wings[g.mount || 0], x = g.x * s, r = Math.max(9, g.r * s), zg = g.zg * s;
+    const m = g.mount === "stub" ? stub : wings[g.mount || 0], x = g.x * s, r = legR(g.r * s, m.y), zg = g.zg * s;
     [[zg, "r"], [-zg - t, "l"]].forEach(([zp, sd]) => {
       const sh = U(circle(x, r, RO, 28), tap([x, r], 4.5, [x - 3, m.y], 4.5));
       const p = hang(m, "GL" + sd, sh, [[x - 7, x - 1]], zp, t, {holes:[circle(x, r, holeS(t), 20)], mat:"wood2"});
@@ -483,11 +483,13 @@ function kitPlane(o){
   /* the nose propeller: nose plate, strip, washer in a notch of the fuselage, propeller and spinner */
   if(sp.prop){
     const xn = sp.prop.x * s, cy = sp.prop.y * s, nh = RQ + .6, nd = t + 2.4, R = Math.max(14, sp.prop.R * s);   /* the notch is taller than the washer that turns in it */
-    fus = U(fus, rect(xn - 18, cy - nh - 4.5, 18, 2 * nh + 16));
+    /* the nose plate carries the whole propeller (owner, Dec 29: «на девятой детальке хитрые отверстия… эта деталька должна держаться»): two tongues, a springy finger at each */
+    const n0 = nh + 2.2, n1 = n0 + 5; fus = U(fus, rect(xn - 18, cy - n1 - 2.5, 18, 2 * n1 + 5));
     fus = I(fus, rect(-1e3, -1e3, xn + 1e3, 2e3));
-    fus = U(fus, rect(xn - 1, cy + nh + 1.5, t + 1, 4));
+    fus = U(fus, rect(xn - 1, cy + n0, t + 1, 5), rect(xn - 1, cy - n1, t + 1, 5));
     fus = D(fus, rect(xn - nd, cy - nh, nd + 2, 2 * nh));
-    parts.push({name:"NP", outer:circle(0, cy + 2.5, nh + 9, 36), holes:[rect(-t / 2 - .1, cy + nh + 1.4, t + .2, 4.2), circle(0, cy, holeS(t), 20)], t, pos:[xn, 0, 0], rot:V, mat:"wood2", marks:[{k:"circle", x:0, y:cy + 2.5, r:nh + 7, lw:.5}]});
+    const nz = [1, -1].map(g => { const c = [0, cy + g * (n0 + n1) / 2], th = t / 2 - .1, f = 2.55, F = springy(c, [0, -g], [g, 0], f, th, 2.3); return outerOf(D(U(rect(-th, c[1] - f, 2 * th, 2 * f), ...F.cut), F.bump)); });
+    parts.push({name:"NP", outer:circle(0, cy, n1 + 4, 40), holes:[...nz, circle(0, cy, holeS(t), 20)], t, pos:[xn, 0, 0], rot:V, mat:"wood2", hard:true, keep:true, marks:[{k:"circle", x:0, y:cy, r:n1 + 2, lw:.5}]});
     propUnit(parts, moves, "prop", xn + t + .6, xn - t - .6, cy, 0, R, sp.prop.n, t);
   }
   /* propellers on the wing (freighter): an engine plate on a tab of the wing's leading edge */
@@ -525,13 +527,18 @@ function kitPlane(o){
   }
   /* the elevator: one piece on a 5 mm neck in a round hole, slid in through a slot from the tail */
   if(sp.stab){
-    const st = sp.stab, px = st.px * s, py = st.py * s, x0 = st.x0 * s, x1 = st.x1 * s, span = st.span * s, zn = t / 2 + 1;
+    const st = sp.stab, px = st.px * s, py = st.py * s, x0 = st.x0 * s, x1 = st.x1 * s, span = st.span * s, zn = t / 2 + .35;
     const hp = [[px - 2.5, 0], [px - 2.5, zn], [x0, zn], [x0 + (x1 - x0) * .25, span], [x1 - (x1 - x0) * .25, span], [x1, zn], [px + 2.5, zn], [px + 2.5, 0]];
     const full = [...hp, ...hp.slice(1, -1).reverse().map(([x, q]) => [x, -q])];
     parts.push({name:"EL", outer:full, holes:[], t, pos:[0, py - t / 2, 0], rot:H, mat:"wood", marks:[{k:"line", pts:[[x1 - (x1 - x0) * .3, zn + 2], [x1 - (x1 - x0) * .3, span - 2]], lw:.5}, {k:"line", pts:[[x1 - (x1 - x0) * .3, -zn - 2], [x1 - (x1 - x0) * .3, -span + 2]], lw:.5}], move:"elev"});
     fus = U(fus, circle(px, py, holeT(t) + 3.6, 28));
-    fus = D(fus, U(circle(px, py, holeT(t), 20), rect(-50, py - (t + .3) / 2, px + 50, t + .3)));
-    moves.elev = {origin:[px, py, 0], axis:"z", open:.3};
+    /* it tilts, but does not flap or slip out (owner, Dec 29: «деталька 26… очень сильно болтается»): a springy finger of the keel lies on its flat neck and has a low tooth behind it;
+       the slit over the finger is .8 mm: it cannot be bent further than it bears */
+    const eR = Math.hypot(5, t) / 2 + .05, e0 = py + t / 2 - .25, eH = 1.4, ex = px + 14.5, eU = e0 + eH;
+    fus = U(fus, rect(px, py - 5.5, 17, 5.5 + eU - py + 3.2));
+    fus = D(fus, U(D(circle(px, py, eR, 24), rect(px - 9, e0, 18, 9)), rect(-50, py - (t + .3) / 2, px + 48, t + .3), rect(px, e0 - .5, ex - px, .5), rect(px - 4.1, eU, ex - px + 4.1, .8), rect(px - 4.1, py, .6, eU - py + .8), rect(px - 4, py + t / 2 - .4, 1.4, 1)));
+    fus = U(fus, [[px - 3.5, eU], [px - 3.5, e0 + .5], [px - 3.1, e0 - .1], [px - 2.75, e0 - .1], [px - 2.5, e0 + .12], [px - 2.5, eU]], rect(px - 2.55, e0, 5, eH));
+    moves.elev = {origin:[px, py, 0], axis:"z", open:.15, hold:["FU", "FUa", "FUb"]};
   }
   /* VOLUME (owner: «самолёт плоский — сделай объёмный», then «слои раздвинуть и добавить корпус»): a SLICEFORM body —
      the keel in the middle (every slot and mechanism), 1–2 slices each side standing apart (a gap of ≥ 5 mm), each an inward
@@ -553,7 +560,7 @@ function kitPlane(o){
     if(sp.nose){ wheelKeep(sp.nose.x * s, Math.max(7.5, sp.nose.r * s)); keep.push(noseLeg); }   /* only the keel has the leg */
     if(g && g.type === "center") wheelKeep(g.x * s, Math.max(8, g.r * s));
     wings.forEach(w => busy.push([w.x0 - 6, w.x1 + 6]));
-    if(g && g.type === "legs"){ const m = g.mount === "stub" ? stub : wings[g.mount || 0], x = g.x * s, r = Math.max(9, g.r * s);   /* legs and wheels under the wing */
+    if(g && g.type === "legs"){ const m = g.mount === "stub" ? stub : wings[g.mount || 0], x = g.x * s, r = legR(g.r * s, m.y);   /* legs and wheels under the wing */
       keep.push(rect(x - r - 5, -1e3, 2 * r + 10, m.y + 1e3)); busy.push([x - r - 6, x + r + 6]); }
     if(sp.stub) busy.push([sp.stub.x0 * s - 10, sp.stub.x1 * s + 10]);
     fholes.forEach(h => { const b = bb(h); busy.push([b.x0 - 4, b.x1 + 4]);
@@ -657,7 +664,32 @@ function kitPlane(o){
   let spanW = 0; parts.forEach(p => { if(p.rot === H) spanW = Math.max(spanW, ...p.outer.map(q => Math.abs(q[1]))); });
   /* a keel or a wing longer than the sheet: two pieces joined by a dovetail key */
   STM.mech.seat({parts}, parts.filter(p => /^(SXprop.*|AXwheelsN?|MS|TS)$/.test(p.name) && p.outer.length === 4).map(p => p.name));
+  Object.keys(moves).filter(k => /^prop/.test(k)).forEach(k => { const p = parts.find(p => p.name === "SN" + k); lock(parts, "SX" + k, 0, 1, p.pos[0] + t, "SN" + k, ["PR" + k, "WS" + k, "HUSX" + k + "*"]); });
+  if(sp.heli){ lock(parts, "MS", 1, 1, parts.find(p => p.name === "HB").pos[1] + t, "HB", ["RT", "WS", "HUMS*"]); lock(parts, "TS", 1, 1, -parts.find(p => p.name === "TW").pos[2], "TW", ["TR", "HUTS*"]); }
   return {parts:STM.sheetSplit(parts), extras:[], moves, light:null, size:{w:box.x1 - box.x0, h:box.y1 + (sp.heli ? 20 : 0), d:2 * spanW}, cam:{}};
+}
+/* a wheel under a wing keeps 3 mm of air (owner, Dec 29, the biplane: «колёса упираются в крыло нижнее»): r = its radius, y = the underside it hangs from */
+const legR = (r, y) => Math.min(Math.max(9, r), Math.max(8.4, (y - 3) / 2));
+/* THE LAST PART OF A UNIT HOLDS IT ALL (owner, Dec 29, building the propeller: «последняя деталька 11… фиксирует между собой всю конструкцию… хитрый прорез, пружинистый, чтобы когда засунул, оно зажалось», then
+   «крайнюю детальку тугую посадку, а остальные делаем мягкие» — for every kit). Two springy fingers of the washer itself lie at the narrow ends of its slot and press on the edges of the shaft;
+   the end of the shaft has two low teeth: going on they push the fingers apart, behind the washer the fingers close again. A firm pull takes it off.
+   lock(parts, shaft, axis, dir, face, last, soft): axis 0|1 = along the shaft in its own drawing, dir = to which end, face = the outer face of the last part there; soft = the names of the others on the shaft */
+const SPR = {R:12.6, H:1.6, slit:.5, root:9, bump:2.8, tooth:.25};
+/* one springy finger at the end u of a slot (c = its middle, half = half its length, th = half its width); v = the way its root lies; bump = how far from c it stands and presses */
+function springy(c, u, v, half, th, bump){
+  const S = SPR.slit, top = th + .4, box = (u0, v0, u1, v1) => [[u0, v0], [u1, v0], [u1, v1], [u0, v1]].map(([a, b]) => [c[0] + u[0] * a - v[0] * b, c[1] + u[1] * a - v[1] * b]);
+  return {cut:[box(half - S, -SPR.root, half, top), box(half + SPR.H, -SPR.root, half + SPR.H + S, top + S), box(half - S, top, half + SPR.H + S, top + S)], bump:box(bump, th - 1.3, half + .3, th - .1)};
+}
+function lock(parts, shaft, axis, dir, face, last, soft){
+  const A = parts.find(p => p.name === shaft), B = parts.find(p => p.name === last); if(!A || !B) return; const q = 1 - axis, h = SW / 2, E = Math.max(...A.outer.map(v => v[axis] * dir)), mid = (Math.max(...A.outer.map(v => v[q])) + Math.min(...A.outer.map(v => v[q]))) / 2;
+  const tip = [[.1, h], [.3, h + SPR.tooth], [.8, h + SPR.tooth], [2.6, h - 1]], at = ([a, b], s) => { const v = [0, 0]; v[axis] = dir * (dir * face + a); v[q] = mid + s * b; return v; }, i = A.outer.findIndex((v, k) => { const w = A.outer[(k + 1) % A.outer.length]; return Math.abs(v[axis] * dir - E) < 1e-6 && Math.abs(w[axis] * dir - E) < 1e-6; });
+  const s = Math.sign(A.outer[i][q] - mid), n = A.outer.length, rest = Array.from({length:n - 2}, (_, k) => A.outer[(i + 2 + k) % n]); A.outer = rest.concat(tip.map(v => at(v, s)), tip.slice().reverse().map(v => at(v, -s)));
+  const H = B.holes[0], X = H.map(v => v[0]), Y = H.map(v => v[1]), c = [(Math.min(...X) + Math.max(...X)) / 2, (Math.min(...Y) + Math.max(...Y)) / 2], along = Math.max(...X) - Math.min(...X) > Math.max(...Y) - Math.min(...Y), th = Math.min(Math.max(...X) - Math.min(...X), Math.max(...Y) - Math.min(...Y)) / 2;
+  const f = h - .05, u = along ? [1, 0] : [0, 1], v = along ? [0, 1] : [-1, 0], neg = a => a.map(x => -x), F = [springy(c, u, neg(v), f, th, SPR.bump), springy(c, neg(u), v, f, th, SPR.bump)];
+  const slot = along ? rect(c[0] - f, c[1] - th, 2 * f, 2 * th) : rect(c[0] - th, c[1] - f, 2 * th, 2 * f);
+  B.holes = [outerOf(D(U(slot, ...F.flatMap(q => q.cut)), ...F.map(q => q.bump)))]; B.outer = circle(c[0], c[1], SPR.R, 40); B.hard = true; B.spring = true; A.bare = true;
+  parts.filter(p => p.name !== last && soft.some(n => p.name === n || n.endsWith("*") && p.name.startsWith(n.slice(0, -1)))).forEach(p => { p.ease = .1; p.holes = p.holes.map(g => { const x = g.map(v => v[0]), y = g.map(v => v[1]), w = Math.max(...x) - Math.min(...x), k = Math.max(...y) - Math.min(...y); if(g.length !== 4 || Math.abs(Math.max(w, k) - SW) > .05) return g; const e = w > k ? 0 : 1, m = (Math.min(...(e ? y : x)) + Math.max(...(e ? y : x))) / 2;
+    return g.map(v => { const o = v.slice(); o[e] += Math.sign(v[e] - m) * .25; return o; }); }); });   /* they pass over the teeth */
 }
 /* a propeller on an x strip: the strip turns in the plate in front of xw (its washer is at xw), the propeller and the spinner sit at xp */
 function propUnit(parts, moves, key, xp, xw, cy, ze, R, n, t){

@@ -45,7 +45,7 @@ function check(model, o){
     return {p:Object.assign({}, p, {pos:p.pos || [0, 0, 0], src:vw.src}), on:vw.on, curve:vw.on && !vw.end, R, Ri:tr(R), n:[R[0][2], R[1][2], R[2][2]], t, lo, hi}; });
   const J = [];
   for(const A of Q) for(const B of Q){
-    if(A === B || A.p.src === B.p.src || (B.p.src.slip || []).some(n => A.p.src.name.startsWith(n)) /* threaded on, glides through: no press fit (the discs on the rails of the cryptex) */ || A.curve || (A.p.move || "") !== (B.p.move || "")) continue;
+    if(A === B || A.p.src === B.p.src || B.p.src.bare /* a shaft with teeth: nothing has its slot in it */ || (B.p.src.slip || []).some(n => A.p.src.name.startsWith(n)) /* threaded on, glides through: no press fit (the discs on the rails of the cryptex) */ || A.curve || (A.p.move || "") !== (B.p.move || "")) continue;
     if(![0, 1, 2].every(k => A.lo[k] < B.hi[k] - .2 && B.lo[k] < A.hi[k] - .2)) continue;
     if(Math.abs(A.n[0] * B.n[0] + A.n[1] * B.n[1] + A.n[2] * B.n[2]) > .02) continue;          /* square joints only */
     /* the middle plane of A meets the middle plane of B in a line; walk it in both parts' own mm */
@@ -98,7 +98,7 @@ function plays(m, joints){
   over.forEach((S, B) => { if(!(B.play > .1) || B.grip) return; let b = null; joints.forEach(j => { if(j.B === B && (!b || j.len > b.len + .01)) b = j; }); B.grip = b.a; });
 }
 /* One tight slot, the others free (owner, Dec 29, a wing that goes through three plates: «если деталь держится в двух, трёх, четырёх прорезах, то один прорез делается с тугой посадкой, а остальные
-   со свободной, иначе его не просунешь… всегда так делай»): a part that passes right through several plates which stand together already. The longest slot grips (of equal ones the middle one);
+   со свободной, иначе его не просунешь… всегда так делай»): a part that passes right through several plates which stand together already. The inner slot grips (of two the longer one);
    the others are size to size («делай в ноль их») with .1 mm for uneven plywood; the ends of a closed slot stand off by SPAN, so a long wing slides in. Not for what moves (shafts: every wheel is pushed on by itself) and not for a plate that only hangs on the part (an engine on a wing). */
 /* would this notch, v mm wider, run over a corner of the outline? */
 function crossed(B, j, v){
@@ -107,16 +107,19 @@ function crossed(B, j, v){
   return false;
 }
 function thru(m, joints){
-  const J = joints.filter(j => j.sq > -WIDE && !j.A.move && !j.B.move && !j.A.bend && !j.B.bend && !j.B.keep && !j.B.hard && !(j.B.slip || j.A.slip)), near = new Map(), by = new Map(); let n = 0;
+  const J = joints.filter(j => j.sq > -WIDE && !j.A.move && !j.B.move && !j.A.bend && !j.B.bend && !j.B.keep && !j.B.hard && !(j.B.slip || j.A.slip)), near = new Map(), by = new Map(), grip = [], soft = []; let n = 0;
   const link = (a, b) => { if(!near.has(a)) near.set(a, new Set()); near.get(a).add(b); }; J.forEach(j => { link(j.A, j.B); link(j.B, j.A); });
   J.forEach(j => { const [dx, dy] = j.along, l = Math.hypot(dx, dy), N = [-dy / l, dx / l], f = (j.B.t || 3) / 2 + 1.2; if(!wood(j.A, j.at[0] + N[0] * f, j.at[1] + N[1] * f) || !wood(j.A, j.at[0] - N[0] * f, j.at[1] - N[1] * f)) return;
     if(!by.has(j.A)) by.set(j.A, []); by.get(j.A).push({j, N}); });
   by.forEach((L, A) => { const left = L.slice(); while(left.length){ const G = [left.shift()];
       for(let k = 0; k < G.length; k++) for(let i = left.length - 1; i >= 0; i--){ const a = G[k], b = left[i], par = Math.abs(a.N[0] * b.N[1] - a.N[1] * b.N[0]) < .02, gap = Math.abs((a.j.at[0] - b.j.at[0]) * a.N[0] + (a.j.at[1] - b.j.at[1]) * a.N[1]);
         const P = near.get(a.j.B), Q = near.get(b.j.B); if(par && (a.j.B === b.j.B || gap < 14 || P.has(b.j.B) || [...P].some(x => x !== A && Q.has(x)))){ G.push(b); left.splice(i, 1); } }
-      if(new Set(G.map(g => g.j.B)).size < 2) continue; const N = G[0].N, pos = g => g.j.at[0] * N[0] + g.j.at[1] * N[1], mid = G.reduce((v, g) => v + pos(g), 0) / G.length, top = Math.max(...G.map(g => g.j.len));
-      const keep = G.filter(g => g.j.len > top - .5).reduce((a, b) => Math.abs(pos(b) - mid) < Math.abs(pos(a) - mid) - .01 ? b : a);
-      G.forEach(g => { const B = g.j.B; if(g === keep || B === keep.j.B || B.play !== undefined) return; const hole = (B.holes || []).some(q => inPoly(q, g.j.spot[0], g.j.spot[1])); const v = hole ? THRU : crossed(B, g.j, LAP) ? 0 : LAP; if(!v) return; (B.slack = B.slack || {})[g.j.a] = v; if(hole) free(B, g.j, SPAN); n++; }); } });
+  if(new Set(G.map(g => g.j.B)).size < 2) continue; const N = G[0].N, pos = g => g.j.at[0] * N[0] + g.j.at[1] * N[1], P = G.map(pos), mid = (Math.min(...P) + Math.max(...P)) / 2;
+      const keep = G.reduce((a, b) => { const d = Math.abs(pos(a) - mid) - Math.abs(pos(b) - mid); return d > .5 || d > -.5 && b.j.len > a.j.len + .01 ? b : a; }); grip.push(keep.j); G.forEach(g => { if(g !== keep && g.j.B !== keep.j.B) soft.push(g.j); }); } });
+  /* a slot that grips one part (or one half of a long wing) stays tight for whatever else goes through it */
+  const slot = j => (j.B.holes || []).findIndex(q => inPoly(q, j.spot[0], j.spot[1])), same = (a, b) => a.B === b.B && (a === b || slot(a) >= 0 && slot(a) === slot(b));
+  soft.forEach(j => { const B = j.B; if(B.play !== undefined || grip.some(k => same(k, j)) || (B.slack || {})[j.a] !== undefined) return; const hole = slot(j) >= 0, v = hole ? THRU : crossed(B, j, LAP) ? 0 : LAP; if(!v) return;
+    joints.filter(k => same(k, j)).forEach(k => { (B.slack = B.slack || {})[k.a] = v; if(hole) free(B, k, SPAN); n++; }); });
   return n;
 }
 /* Fewer slots (owner, Dec 28: «перерассмотри полностью все конструкции… лишние пазы, отверстия, все лишнее поубирай»):
