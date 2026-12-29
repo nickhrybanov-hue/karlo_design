@@ -154,7 +154,7 @@ function cryptex(o){
   dn(1, "capD2", disc(Rg + 1), [...win.map(h => h.slice()), ...tong], [], "capD2", "wood2");
   const kr = R / PHI, pr = (RA + kr) / 2 + .2, ph = Math.min(6.4, RA - kr - 2.4);
   dn(2, "capD3", disc(RA), tong, [ringM(RA - 1.8), ...(T.pic === "motto" ? motto(pr, ph * .8) : [...range(6, i => { const c = pt(i * PI / 3, pr); return pic(T.pic, c[0], c[1], ph); }).flat(), ...range(6, i => { const c = pt(i * PI / 3 + PI / 6, pr); return {k:"circle", x:c[0], y:c[1], r:.8, fill:true}; })])], "capD3", "wood");
-  dn(3, "neck", disc(kr / PHI), tong, [], "neck", "wood2");
+  dn(3, "neck", disc(Math.max(kr / PHI, hyp(hw, tg) + 2.1)), tong, [], "neck", "wood2");
   const kn = grip === "cross" ? uni(disc(kr * .74), ...range(8, i => quad(i * PI / 4, 4, kr - 2.6, 2.5)), ...range(8, i => { const c = pt(i * PI / 4, kr - 2.8); return circle(c[0], c[1], 3.2, 20); })) : grip === "star" ? range(20, i => pt(i * PI / 10, i % 2 ? kr * .8 : kr + 1)) : rim("scallop", kr, 14);
   dn(4, "knob", kn, tong, art === "owl" ? [ringM(kr * .76), ...pic("owl", 0, kr * .4, kr * .5), ...pic("owl", 0, -kr * .4, kr * .5)] : motif(art, kr * (grip === "rings" ? .88 : .74)), "knob", "wood");
   across("keyD", xt, key(hw), [], Object.assign({seq:60, stage:"keyD", mat:"wood2"}, dm));

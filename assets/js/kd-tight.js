@@ -122,6 +122,51 @@ function thru(m, joints){
     joints.filter(k => same(k, j)).forEach(k => { (B.slack = B.slack || {})[k.a] = v; if(hole) free(B, k, SPAN); n++; }); });
   return n;
 }
+/* THE LAST PART OF A UNIT HOLDS IT ALL (owner, Dec 29, the biplane in wood: «крайнюю детальку тугую посадку, а остальные делаем мягкие… по этому же принципу все остальные конструкторы»).
+   On every shaft with three parts and more (they turn together: the same move) the parts between the two ends get THRU mm of play; the ends stay tight.
+   An end that is a small round nut or cap becomes springy: two fingers of its own wood at the narrow ends of the slot, a low neck in the shaft under it, so nothing that is pushed on before needs a longer slot and wheels keep their fit (the fingers as in the drawing: springy(), lock() in studio-kits2.js).
+   Only where there is wood for it, the shaft looks out far enough and nothing is hit; else the end just stays tight (a wheel on its shaft was good in wood). The wheel of a shooter keeps its grip: its teeth are a clockwork. */
+const SPR = {H:1.6, S:.5, tooth:.25, wood:2.2}, box2 = P => [Math.min(...P.map(q => q[0])), Math.min(...P.map(q => q[1])), Math.max(...P.map(q => q[0])), Math.max(...P.map(q => q[1]))];
+function shafts(m){
+  const J = check(m, {deep:true}).joints.filter(j => j.A.move && j.A.move === j.B.move && !j.A.bend && !j.B.bend && !(j.B.slip || j.A.slip) && j.len <= 14 && (j.B.holes || []).some(h => inPoly(h, j.spot[0], j.spot[1]))), by = new Map(), out = [];
+  J.forEach(j => { if(!by.has(j.A)) by.set(j.A, []); by.get(j.A).push(j); });
+  by.forEach((L, A) => { const left = L.slice(); while(left.length){ const a = left[0], l = Math.hypot(...a.along), U = [a.along[0] / l, a.along[1] / l], N = [-U[1], U[0]], u = j => j.at[0] * U[0] + j.at[1] * U[1], pos = j => j.at[0] * N[0] + j.at[1] * N[1];
+      const G = left.filter(j => Math.abs(j.along[0] * N[0] + j.along[1] * N[1]) < .02 && Math.abs(u(j) - u(a)) < .3); G.forEach(j => left.splice(left.indexOf(j), 1));
+      if(new Set(G.map(j => j.B)).size >= 3) out.push({A, U, N, mid:u(a), pos, G:G.sort((x, y) => pos(x) - pos(y))}); } });
+  return out;
+}
+function last(m, plain){
+  const L = shafts(m), room = j => { const h = j.B.holes[at(j)]; return Math.min(...h.map(z => Math.min(...j.B.outer.map((a, i) => segD(z, a, j.B.outer[(i + 1) % j.B.outer.length]))))) >= 1.7; }, at = j => j.B.holes.findIndex(h => inPoly(h, j.spot[0], j.spot[1])), id = j => m.parts.indexOf(j.B) + ":" + at(j), ends = new Set(), clock = A => m.blaster && /^(hammer|trig)/.test(A.move); let soft = 0, spring = 0;
+  L.forEach(s => { ends.add(id(s.G[0])); ends.add(id(s.G[s.G.length - 1])); });
+  const did = new Set(); L.forEach(s => { if(clock(s.A)) return; s.G.forEach(j => { const B = j.B, k = id(j); if(ends.has(k) || B.play !== undefined || B.ease !== undefined || B.keep || B.hard || !room(j) /* no wood to spare beside the slot */) return;
+    if(j.slot < (j.A.t || 3) + 1.5) (B.slack = B.slack || {})[j.a] = THRU; else if(!did.has(k)) squeeze(B, j, j.sq - .15);   /* a shaft of two strips and more: the whole slot .15 wider */ if(!did.has(k)) soft++; did.add(k); }); });
+  if(!plain && root.polygonClipping && root.KDFit && !m.chain) [0, 1].forEach(e => { const seen = new Set(); L.forEach(s => { const j = s.G[e ? s.G.length - 1 : 0], k = id(j); if(seen.has(k) || clock(s.A)) return; seen.add(k); const all = L.filter(q => q.G.some(x => id(x) === k)); if(nut(m, j, all, e)) spring++; }); });
+  return {soft, spring};
+}
+/* the end part B of the shaft strips `all` (e = 0 | 1: at which end) becomes a springy nut; false = no room, nothing is changed */
+function nut(m, j, all, e){
+  const B = j.B, hi = B.holes.findIndex(h => inPoly(h, j.spot[0], j.spot[1])), H = B.holes[hi], t = B.t || 3; if(B.mat === "wheel" || /^WH/.test(B.name) /* a wheel stays as it is */ || B.holes.length > 1 || B.hard || B.keep || B.play !== undefined || H.length !== 4 || j.len < 5) return false;
+  const b = box2(H), c = [(b[0] + b[2]) / 2, (b[1] + b[3]) / 2], T = [-j.nA[1], j.nA[0]], w = [0, 1].reduce((v, k) => v + Math.abs(T[k]) * (b[2 + k] - b[k]), 0) / 2, th = [0, 1].reduce((v, k) => v + Math.abs(j.nA[k]) * (b[2 + k] - b[k]), 0) / 2, rad = B.outer.map(q => Math.hypot(q[0] - c[0], q[1] - c[1])), R0 = Math.max(...rad);
+  if(Math.min(...rad) < R0 * .95 || R0 > 14.6 || Math.abs(2 * w - j.len) > .6 || Math.max(Math.abs(T[0]), Math.abs(T[1])) < .999) return false;
+  const dir = e ? 1 : -1, tips = all.map(s => { const q = s.G.find(x => x.B === B), P = s.A.outer, y = v => (v[0] * s.N[0] + v[1] * s.N[1]) * dir, x = v => v[0] * s.U[0] + v[1] * s.U[1] - s.mid, E = Math.max(...P.map(y)), f = s.pos(q) * dir + t / 2, n = P.length, off = P.map(v => y(v) > f - t + .05), i = off.findIndex((v, k) => v && !off[(k + n - 1) % n]); let c = 0; while(i >= 0 && c < n && off[(i + c) % n]) c++; return {s, q, P, E, f, i, c, n, x, y, h:q.len / 2, all:off.filter(Boolean).length}; });
+  /* all that looks out behind the nut is drawn anew; it must be one piece as wide as the slot */
+  if(tips.some(q => q.i < 0 || q.c !== q.all || q.c > 40 || q.E - q.f < 1.35 || q.E - q.f > 3 || Math.abs(Math.abs(q.x(q.P[(q.i + q.n - 1) % q.n])) - q.h) > .02 || Math.abs(Math.abs(q.x(q.P[(q.i + q.c) % q.n])) - q.h) > .02)) return false;
+  const full = tips[0].h, h = full - SPR.tooth /* the neck */, o = E => [[-t - .1, full], [-t - .1, h], [.1, h], [.25, full], [Math.max(.55, E - 1), full], [E, full - .7]], keep = m.parts.map(p => [p, p.outer, p.holes]), ring = P => [P.concat([P[0]])], back = () => { keep.forEach(([p, a, h]) => { p.outer = a; p.holes = h; }); delete B.hard; delete B.spring; tips.forEach(q => delete q.s.A.bare); return false; };
+  for(const root9 of [9, 7.6]){
+    const f = h - .05, top = th + .4, out = f + SPR.H + SPR.S, R = Math.max(R0, Math.hypot(out, Math.max(root9, top + SPR.S)) + SPR.wood), bx = (g, u0, v0, u1, v1) => [[u0, v0], [u1, v0], [u1, v1], [u0, v1]].map(([u, v]) => [c[0] + g * (T[0] * u - T[1] * v), c[1] + g * (T[1] * u + T[0] * v)]);
+    const cut = [1, -1].flatMap(g => [bx(g, f - SPR.S, -root9, f, top), bx(g, f + SPR.H, -root9, out, top + SPR.S), bx(g, f - SPR.S, top, out, top + SPR.S)]), bump = [1, -1].map(g => bx(g, h - .2, th - 1.3, f + .3, th - .1)), pc = root.polygonClipping;
+    const g = pc.difference(pc.union(ring(bx(1, -f, -th, f, th)), ...cut.map(ring)), ...bump.map(ring)); if(g.length !== 1 || g[0].length !== 1) return back();
+    B.holes = [g[0][0].slice(0, -1)]; if(R > R0 + .01) B.outer = Array.from({length:40}, (_, i) => [c[0] + R * Math.cos(i * Math.PI / 20), c[1] + R * Math.sin(i * Math.PI / 20)]); B.hard = true; B.spring = true;
+    tips.forEach(q => { const {s, P, i, c, n, x} = q, sg = Math.sign(x(P[(i + n - 1) % n])), put = ([a, v], k) => { const X = s.mid + k * v, Y = dir * (q.f + a); return [s.U[0] * X + s.N[0] * Y, s.U[1] * X + s.N[1] * Y]; }, O = o(q.E - q.f), rest = Array.from({length:n - c}, (_, k) => P[(i + c + k) % n]); s.A.outer = rest.concat(O.map(v => put(v, sg)), O.slice().reverse().map(v => put(v, -sg))); s.A.bare = true; });
+    { const me = new Set([B, ...tips.map(q => q.s.A)]), old = m._rest; if(root.KDFit.phases(m, 4).every(ps => !root.KDFit.check(m, {poses:ps, step:.6, only:me}).clashes.some(x => !(me.has(m.parts.find(p => p.name === x.a)) && me.has(m.parts.find(p => p.name === x.b)))))){
+        /* no engraving on the thin fingers */
+        const zone = [1, -1].map(g => bx(g, f - SPR.S - .4, -root9 - .4, out + .4, top + SPR.S + .4)), hit = q => zone.some(z => inPoly(z, q[0], q[1]));
+        if(B.marks) B.marks = B.marks.filter(k => { const P = k.pts || (k.rings || []).flat(); return k.k === "circle" ? !(k.fill ? Math.hypot(k.x - c[0], k.y - c[1]) - k.r < root9 + 2 : Array.from({length:72}, (_, i) => [k.x + k.r * Math.cos(i * Math.PI / 36), k.y + k.r * Math.sin(i * Math.PI / 36)]).some(hit)) : P.length ? !P.some((a, i) => { const b = P[(i + 1) % P.length]; return [0, .25, .5, .75].some(t => hit([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t])); }) : false; });
+        return true; } }
+    back();
+  }
+  return false;
+}
 /* Fewer slots (owner, Dec 28: «перерассмотри полностью все конструкции… лишние пазы, отверстия, все лишнее поубирай»):
    · two plates are joined by two tabs, the outer ones; the tabs between them go;
    · a plate that comes down over 5 tabs and more is keyed by 4 of them, spread out; another part loses its tab there if two other parts hold it anyway.
@@ -151,9 +196,9 @@ function less(m, joints){
     L.forEach(j => { if(!K.includes(j) && held(j.A, B) >= 2 && untab(j, joints)) n++; }); });
   return n;
 }
-function tighten(model){
+function tighten(model, plain){
   const cp = R => R.map(q => q.slice()), m = Object.assign({}, model, {raw:model.raw || model, parts:model.parts.map(p => Object.assign({}, p, {slack:undefined, outer:cp(p.outer), holes:(p.holes || []).map(cp)}))});
-  let r = check(m); const gone = less(m, r.joints); if(gone) r = check(m); plays(m, r.joints); m.thru = thru(m, r.joints); const slk = j => j.B.slack && j.B.slack[j.a], goal = j => slk(j) !== undefined ? -slk(j) : j.B.play === undefined ? SQUEEZE : j.B.grip === j.a ? 0 : -j.B.play, off = j => j.sq > -WIDE && (j.B.play !== undefined || slk(j) !== undefined ? Math.abs(j.sq - goal(j)) > .004 : j.sq < SQUEEZE - .004);
+  let r = check(m); const gone = less(m, r.joints); if(gone) r = check(m); plays(m, r.joints); m.thru = thru(m, r.joints); m.last = last(m, plain); if(m.last.soft || m.last.spring) r = check(m); const slk = j => j.B.slack && j.B.slack[j.a], goal = j => slk(j) !== undefined ? -slk(j) : j.B.play === undefined ? SQUEEZE : j.B.grip === j.a ? 0 : -j.B.play, off = j => j.sq > -WIDE && (j.B.play !== undefined || slk(j) !== undefined ? Math.abs(j.sq - goal(j)) > .004 : j.sq < SQUEEZE - .004);
   r.joints.forEach(j => { if((!j.B.move || j.B.ease !== undefined) && !j.B.bend && !j.A.bend && j.sq > -WIDE) free(j.B, j); });
   for(let n = 0; n < 3 && r.joints.some(j => j.sq > -WIDE && (j.sq <= 0 || j.B.play !== undefined || slk(j) !== undefined) && off(j)); n++){
     let did = 0; const seen = new Set();
@@ -161,6 +206,8 @@ function tighten(model){
     if(!did) break; r = check(m);
   }
   m.less = gone; r.loose = r.loose.filter(j => j.sq > -WIDE); r.tight = r.n - r.loose.length; m.fit = {n:r.n, tight:r.tight, loose:r.loose.map(j => ({a:j.a, b:j.b, slot:j.slot, sq:j.sq}))};
+  /* springy nuts are a little bigger: never for the price of one more sheet */
+  if(m.last.spring && root.KDSheet && KDSheet.tight){ const q = tighten(model, true), n = x => KDSheet.tight(x).sheets.length; if(n(m) > n(q)) return q; }
   return m;
 }
 
@@ -220,5 +267,5 @@ function boxFaults(m){
   return F;
 }
 const boxLimits = (d, o) => limits(boxMake(d), Object.assign({faults:boxFaults}, o));
-root.KDTight = {check, tighten, limits, faults, boxLimits, KERF, SQUEEZE};
+root.KDTight = {check, tighten, shafts, limits, faults, boxLimits, KERF, SQUEEZE};
 })(typeof window !== "undefined" ? window : globalThis);
