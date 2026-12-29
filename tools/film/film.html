@@ -1,0 +1,8 @@
+<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><title>Karlo film</title><style>body{margin:0;background:#000}canvas{display:block}</style>
+<script>window.FILMLIBS = null;</script>
+<script type="module">
+/* the kit's scripts in the order of the orders page, then the film */
+const src = await (await fetch("../../assets/js/kd-orders.js")).text(), L = [...src.match(/const LIBS = \[([\s\S]*?)\];/)[1].matchAll(/"([^"]+)"/g)].map(m => m[1]);
+for(const f of L) await new Promise((ok, no) => { const s = document.createElement("script"); s.src = "../../assets/js/" + f; s.onload = ok; s.onerror = no; document.head.append(s); });
+await import("./film.js"); 
+</script>

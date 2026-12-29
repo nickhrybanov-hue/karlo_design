@@ -488,7 +488,7 @@ function kitPlane(o){
     fus = I(fus, rect(-1e3, -1e3, xn + 1e3, 2e3));
     fus = U(fus, rect(xn - 1, cy + n0, t + 1, 5), rect(xn - 1, cy - n1, t + 1, 5));
     fus = D(fus, rect(xn - nd, cy - nh, nd + 2, 2 * nh));
-    const nz = [1, -1].map(g => { const c = [0, cy + g * (n0 + n1) / 2], th = t / 2 - .1, f = 2.55, F = springy(c, [0, -g], [g, 0], f, th, 2.3); return outerOf(D(U(rect(-th, c[1] - f, 2 * th, 2 * f), ...F.cut), F.bump)); });
+    const nz = [1, -1].map(g => { const c = [0, cy + g * (n0 + n1) / 2], th = t / 2 - .1, f = 2.55, F = springy(c, [0, -g], [1, 0], f, th, 2.3); return outerOf(D(U(rect(-th, c[1] - f, 2 * th, 2 * f), ...F.cut), F.bump)); });
     parts.push({name:"NP", outer:circle(0, cy, n1 + 4, 40), holes:[...nz, circle(0, cy, holeS(t), 20)], t, pos:[xn, 0, 0], rot:V, mat:"wood2", hard:true, keep:true, marks:[{k:"circle", x:0, y:cy, r:n1 + 2, lw:.5}]});
     propUnit(parts, moves, "prop", xn + t + .6, xn - t - .6, cy, 0, R, sp.prop.n, t);
   }
@@ -689,7 +689,7 @@ function lock(parts, shaft, axis, dir, face, last, soft){
   const tip = [[.1, h], [.3, h + SPR.tooth], [.8, h + SPR.tooth], [2.6, h - 1]], at = ([a, b], s) => { const v = [0, 0]; v[axis] = dir * (dir * face + a); v[q] = mid + s * b; return v; }, i = A.outer.findIndex((v, k) => { const w = A.outer[(k + 1) % A.outer.length]; return Math.abs(v[axis] * dir - E) < 1e-6 && Math.abs(w[axis] * dir - E) < 1e-6; });
   const s = Math.sign(A.outer[i][q] - mid), n = A.outer.length, rest = Array.from({length:n - 2}, (_, k) => A.outer[(i + 2 + k) % n]); A.outer = rest.concat(tip.map(v => at(v, s)), tip.slice().reverse().map(v => at(v, -s)));
   const H = B.holes[0], X = H.map(v => v[0]), Y = H.map(v => v[1]), c = [(Math.min(...X) + Math.max(...X)) / 2, (Math.min(...Y) + Math.max(...Y)) / 2], along = Math.max(...X) - Math.min(...X) > Math.max(...Y) - Math.min(...Y), th = Math.min(Math.max(...X) - Math.min(...X), Math.max(...Y) - Math.min(...Y)) / 2;
-  const f = h - .05, u = along ? [1, 0] : [0, 1], v = along ? [0, 1] : [-1, 0], neg = a => a.map(x => -x), F = [springy(c, u, neg(v), f, th, SPR.bump), springy(c, neg(u), v, f, th, SPR.bump)];
+  const f = h - .05, u = along ? [1, 0] : [0, 1], v = along ? [0, 1] : [-1, 0], neg = a => a.map(x => -x), F = [springy(c, u, neg(v), f, th, SPR.bump), springy(c, neg(u), neg(v), f, th, SPR.bump)] /* both fingers have their roots on the same side: turned round a point they drew a sign like a rune on the nose of a children's plane */;
   const slot = along ? rect(c[0] - f, c[1] - th, 2 * f, 2 * th) : rect(c[0] - th, c[1] - f, 2 * th, 2 * f);
   B.holes = [outerOf(D(U(slot, ...F.flatMap(q => q.cut)), ...F.map(q => q.bump)))]; B.outer = circle(c[0], c[1], SPR.R, 40); B.hard = true; B.spring = true; A.bare = true;
   parts.filter(p => p.name !== last && soft.some(n => p.name === n || n.endsWith("*") && p.name.startsWith(n.slice(0, -1)))).forEach(p => { p.ease = .1; p.holes = p.holes.map(g => { const x = g.map(v => v[0]), y = g.map(v => v[1]), w = Math.max(...x) - Math.min(...x), k = Math.max(...y) - Math.min(...y); if(g.length !== 4 || Math.abs(Math.max(w, k) - SW) > .05) return g; const e = w > k ? 0 : 1, m = (Math.min(...(e ? y : x)) + Math.max(...(e ? y : x))) / 2;

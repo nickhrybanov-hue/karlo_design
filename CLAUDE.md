@@ -408,6 +408,10 @@ Owner, with photos of a wooden engine: «Мы делаем 10 моделей… 
 ## Engraving stays on the wood (owner, Dec 29 2026: «в истребителе деталь номер 8… гравировочка выходит за контуры»)
 - `onWood()` in studio-models.js (`STM.build`) cuts off, for EVERY kit, whatever engraving crosses the outline; words get smaller. Still draw it right: a roundel stands where the wing has room. Test: `node tests/kits/marks.cjs` (every kit, three sizes).
 
+## Films of the kits (owner, Dec 30 2026, a reel of a cut-out tower: «вот такие, но с лучшей визуализацией», «только с моими изделиями»)
+- `tools/film/`: the laser cuts the sheet, the parts fly out and build the piece, evening light, name. Everything is the real kit (`KDSheet.layout`, `KDPlan`). Look first: `node tools/film/still.cjs <dir> "kind=plane&type=bi&L=200&w=540&h=960&n=12" 1.8,8,20`, a draft with `w=360&h=640&n=3`, then `render.cjs <out.mp4> "<query>&n=14"` (1080×1920, about 45 min on 2 cores), `sound.py`, join with `-c:v copy`. All sounds are made there, no foreign music. Films are not kept in the repository.
+- **Two springy fingers of a round washer are MIRRORED, never turned round a point:** turned, the cut-out looked like a rune on the nose of a children's plane (seen in the film, fixed the same night in `lock()`, NP and `nut()`). Look at every sign-like cut-out with other people's eyes.
+
 ## Several orders on one sheet (owner, Dec 29 2026: «все заказы с галочками шли в один лист фанеры, если они помещаются… загрузить в один макет выбранные файлы, ввести размер листа»; `kd-join.js`)
 - «Заказы», tray bar: «Загрузить макеты» = the ZIP as before; «Все выбранные — в один макет» = own sheet size (kept in this browser, `kd_join_sheet`), «Показать общий макет», «Загрузить в один макет · DXF». Kits and boxes together, close packing by `KDNest`.
 - Every part goes in as its own order has it (`KDSheet.bake`: cut allowance and toothpick holes of that order). A model with `place` is laid exactly so (`kept()`), nothing is stored. A box is read back from its own DXF.
