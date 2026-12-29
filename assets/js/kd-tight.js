@@ -181,7 +181,7 @@ function faults(m){
   return F;
 }
 async function limits(make, o){
-  o = o || {}; const base = o.base || 3, lo = o.lo || 2, hi = o.hi || 6, bad = o.faults || faults, size = m => { const z = m.size || {}; return [z.w, z.d, z.h].filter(v => v > 0); };
+  o = o || {}; const base = o.base || 3, lo = o.lo || 2, hi = o.hi || 6, bad = o.faults || faults, size = m => { const z = m.size || {}, g = m.grows || []; return ["w", "d", "h"].filter(k => !g.includes(k)).map(k => z[k]).filter(v => v > 0); };   /* model.grows = ["w"]: a stack of plates is naturally shorter in thin plywood, that is no fault */
   const m0 = make(base), F0 = bad(m0), z0 = size(m0), memo = new Map();
   const why = async t => {
     t = Math.round(t * 100) / 100; if(memo.has(t)) return memo.get(t);

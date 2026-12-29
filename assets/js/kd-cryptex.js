@@ -171,7 +171,7 @@ function cryptex(o){
     lie("shelf", yl - 1, [[xa, -10], [xa + t, -10], [xa + t, -14], [xe, -14], [xe, -10], [xe + t, -10], [xe + t, 10], [xe, 10], [xe, 14], [xa + t, 14], [xa + t, 10], [xa, 10]], [], Object.assign({seq:72, stage:"shelf", mat:"wood2"}, un));
   }
   const x0 = xw, x1 = xt + t + 3.2;
-  return {parts, moves, extras:[], light:null, cam:{k:1.2, up:.75, x:Len * .16}, order:true, demo:"box", solo:true, heaps:HEAPS, names:unitNames(W, stand), say:said({W, N, lure, v0:Math.round((fr - PI) / dl * 2) / 2, order:range(n, j => letters(W[j], N, j + 1)), stand}), size:{w:x1 - x0, d:2 * R, h:hiY}, cryptex:{word:W.join(""), n, N, dl, R, rb, rh, tip, gate, TH, b, nk, zi, zo, xK, LK, Len, yc, ent}};
+  return {parts, moves, extras:[], light:null, cam:{k:1.2, up:.75, x:Len * .16}, order:true, demo:"box", solo:true, grows:["w"], heaps:HEAPS, names:unitNames(W, stand), say:said({W, N, lure, v0:Math.round((fr - PI) / dl * 2) / 2, order:range(n, j => letters(W[j], N, j + 1)), stand}), size:{w:x1 - x0, d:2 * R, h:hiY}, cryptex:{word:W.join(""), n, N, dl, R, rb, rh, tip, gate, TH, b, nk, zi, zo, xK, LK, Len, yc, ent}};
 }
 
 const N4 = (ru, uk, en, fi) => ({ru, uk, en, fi});
