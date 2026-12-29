@@ -8,7 +8,7 @@
    Saved on the core: KDC.student.order(key, fields) — key "_all" or "uid/id" (core/app.mjs cleanOrder). Kits are built by the same scripts as the
    studio, loaded on the first visit of the tab. Boxes (box.html) keep their own layout: thickness and sheets here, the sheet opens in the box builder.
    Confirmation of orders (owner, Dec 22 2026: «ввёл толщину, сгрузил, поставил галочку, они добавились в работы… чтобы я не путался»): three trays —
-   new → in work → done. Tick the orders, «Сгрузить макеты» = one ZIP: Фанера N мм / ученик / изделие — лист i.dxf + Список.txt (kd-cut.js), then move the
+   new → in work → done. Tick the orders, «Загрузить макеты» = one ZIP: Фанера N мм / ученик / изделие — лист i.dxf + Список.txt (kd-cut.js), then move the
    ticked ones on; the thickness they were cut with is frozen on the order (f.ply), a later change for all touches only the new ones. */
 (() => {
 "use strict";
@@ -20,7 +20,7 @@ const STATE = {new:"новый", ready:"в работе", sent:"выполнен
 /* the studio's building scripts, in the order lab.html loads them (bump with lab.html) */
 const LIBS = ["vendor/polygon-clipping.umd.min.js", "studio-models.js?v=st3", "studio-kits.js?v=st3", "studio-kits2.js?v=sp2", "studio-house.js?v=gd3",
   "design-geo.js?v=dg4", "kd-shapes.js?v=sh2", "design-gen.js?v=gd2", "kd-gears.js?v=gr2", "kd-more.js?v=mo2c", "kd-form.js?v=fo3b", "kd-ship-fig.js?v=sf2", "kd-ship.js?v=st3", "kd-art.js?v=ar2", "kd-room-fig.js?v=rf2", "kd-room.js?v=ro4", "kd-park-art.js?v=pk1", "kd-park.js?v=hg2", "kd-blaster.js?v=st3", "kd-blaster-rich.js?v=bgr5", "kd-blaster-rich2.js?v=st3", "kd-track.js?v=hg1", "kd-tank.js?v=hg1", "kd-stadium-art.js?v=sd1", "kd-stadium.js?v=sd5", "kd-loco.js?v=lc2", "kd-loco-text.js?v=lc1", "kd-cryptex.js?v=cr3", "kd-cryptex-text.js?v=cx2", "kd-vinci.js?v=hg2", "kd-vinci-text.js?v=hg2", "kd-beat-art.js?v=bt1", "kd-beat.js?v=hg1", "kd-beat-text.js?v=hg1", "kd-flyer.js?v=hg1", "kd-flyer-text.js?v=hg1",
-  "kd-asm.js?v=st3", "kd-plan-wheels.js?v=st3", "kd-plan-kits.js?v=st3", "kd-plan.js?v=st3", "kd-num.js?v=nm1", "kd-glyphs.js?v=gl1", "kd-sheet.js?v=so1", "kd-fit.js?v=cr3", "kd-tight.js?v=sp1", "kd-click.js?v=ez1", "kd-soft.js?v=hg1", "box-model.js?v=rd1"];
+  "kd-asm.js?v=st3", "kd-plan-wheels.js?v=st3", "kd-plan-kits.js?v=st3", "kd-plan.js?v=st3", "kd-num.js?v=jn1", "kd-glyphs.js?v=gl1", "kd-sheet.js?v=jn1", "kd-fit.js?v=cr3", "kd-tight.js?v=ls1", "kd-click.js?v=ez1", "kd-soft.js?v=hg1", "box-model.js?v=rd1"];
 let data = null, filt = "new", libs = null, busy = false, cur = null, off = new Set(), last = null, work = "";   /* off = unticked orders, last = {keys, n} just downloaded */
 
 /* ---------- helpers ---------- */
@@ -201,10 +201,14 @@ function draw(){
     </div>
     ${filt === "new" || filt === "ready" ? `<div class="mo-act">
       <label class="mo-all"><input type="checkbox" data-allpick${L.length && P.length === L.length ? " checked" : ""}${L.length ? "" : " disabled"}><span>${filt === "new" ? "2. Выбрано" : "Выбрано"}: <b>${P.length}</b> из ${L.length}</span></label>
-      <button type="button" class="btn pri mo-zip"${P.length && !work ? "" : " disabled"}><span>${filt === "new" ? "3. " : ""}Сгрузить макеты · DXF</span></button>
+      <button type="button" class="btn pri mo-zip"${P.length && !work ? "" : " disabled"}><span>${filt === "new" ? "3. " : ""}Загрузить макеты · DXF</span></button>
       ${filt === "new" ? `<button type="button" class="btn" data-to="ready"${P.length && !work ? "" : " disabled"}><span>✓ В работу</span></button>` : `<button type="button" class="btn" data-to="new"${P.length && !work ? "" : " disabled"}><span>↩ Вернуть в новые</span></button>`}
       <button type="button" class="btn" data-to="sent"${P.length && !work ? "" : " disabled"}><span>✓ Выполнены</span></button>
       <p class="mo-hint" role="status" aria-live="polite">${work ? esc(work) : last ? `Скачано: ${esc(last.name)}. Там папки «Фанера … мм» → имя ученика → файлы DXF по листам и «Список.txt». Теперь отметьте: <b>в работу</b> или <b>выполнены</b> — и они уйдут из новых.` : "Один архив: папка по толщине фанеры, в ней папка каждого ученика с его макетами, плюс список."}</p>
+      <div class="mo-join"><b>Все выбранные — в один макет</b>
+        <label class="mo-ply"><span>Размер листа, мм</span><input type="text" data-joinsize autocomplete="off" value="${esc(joinSize())}"></label>
+        <button type="button" class="btn" data-join="show"${P.length && !work ? "" : " disabled"}><span>Показать общий макет</span></button>
+        <button type="button" class="btn pri" data-join="load"${P.length && !work ? "" : " disabled"}><span>Загрузить в один макет · DXF</span></button></div>
     </div>` : ""}
     <ol class="mo-list">${L.map(card).join("") || `<li class="mo-none">${data.works.length ? {new:"Новых заказов нет.", ready:"В работе ничего нет.", sent:"Выполненных пока нет."}[filt] || "" : "Пока ни один ученик не выбрал работу. Когда ребёнок нажмёт «Добавить в мои работы» в «Моей мастерской», она появится здесь."}</li>`}</ol>`;
   { const h = $("[data-pegbar]", box); if(h && window.KDPick){ if(!pegBar) pegBar = KDPick.bar({lang:"ru", need, ply:() => data.all.ply != null ? +data.all.ply : DEF_PLY, val:() => pegOf(null), put:v => savePeg("_all", v)}); pegBar.kdDraw(); h.replaceWith(pegBar); } }   /* one element, it stays through the redraws */
@@ -389,6 +393,17 @@ async function zipAll(){
   if(bad.length) toast("Не вошли (проверьте толщину): " + bad.join("; "), true); else toast(`Скачано: ${L.length} ${worksWord(L.length)}`);
   draw();
 }
+/* several orders on one sheet (owner, Dec 29: «показать общий DXF файл всех заказов, которые я выбрал, чтобы все заказы с галочками шли в один лист фанеры, если они помещаются… ввести размер листа»): kd-join.js */
+let joinTyped = ""; const joinSize = () => { if(joinTyped) return joinTyped; try{ const v = localStorage.getItem("kd_join_sheet"); if(v && KDSheet.size(v)) return KDSheet.txt(v); }catch(e){} return zt((data && data.all.sheet) || DEF_SHEET); };
+async function join(then){
+  if(work || busy) return; const L = picked(); if(!L.length) return; const inp = $("#moBody [data-joinsize]"), z = KDSheet.size(inp ? inp.value : joinSize()); if(!z){ badSize(inp); return; }
+  try{ localStorage.setItem("kd_join_sheet", zt(z)); }catch(e){} joinTyped = ""; const items = [], bad = []; work = "Готовлю общий макет…"; draw();
+  try{ for(let i = 0; i < L.length; i++){ const w = L[i], ply = plyOf(w), it = {name:wname(w), who:w.who || "Ученик", ply}; work = `Готовлю общий макет: ${i + 1} из ${L.length} — ${it.name}…`; const h = $("#moBody .mo-act .mo-hint"); if(h) h.textContent = work; await new Promise(r => setTimeout(r, 20));
+      try{ if(await unfit(w, ply)) throw 0; const m = modelOf(w); setKerf(w); if(m) it.parts = KDJoin.kit(m); else if((w.design || {}).go === "box") it.parts = KDJoin.box((await KDCut.box(w.design, ply, [3000, 3000], kerfOf(w))).dxf); else throw 0; if(!it.parts.length) throw 0; items.push(it); }catch(e){ bad.push(`${it.who} — ${it.name}`); } }
+  }finally{ setKerf(); work = ""; draw(); }
+  if(!items.length){ toast("Не получилось построить ни одного макета.", true); return; }
+  KDJoin.open({items, bad, size:z, load:then === "load", say:toast, resize:v => { try{ localStorage.setItem("kd_join_sheet", zt(v)); }catch(e){} draw(); }});
+}
 /* into another tray; the plywood it is cut from stays written on the order */
 async function move(L, to, text){
   if(!L.length || work || busy) return; busy = true; let n = 0;
@@ -414,6 +429,7 @@ document.addEventListener("click", e => {
   const ps = t.closest("[data-pstep]"); if(ps){ const i = $("input", ps.parentNode), li = ps.closest(".mo-w"); if(i.disabled) return; const v0 = KDCut.num(i.value), f = $("[data-pegf]", li).value, all = pegOf(null), v = Math.min(KDPick.MAX, Math.max(KDPick.MIN, (KDPick.ok(v0) ? v0 : f === all.f ? +all.d : KDPick.DEFS[f]) + .05 * +ps.dataset.pstep)); i.value = fmt(v).replace(".", ","); i.dispatchEvent(new Event("change", {bubbles:true})); return; }
   const re = t.closest("[data-remake]"); if(re){ remake(re.closest(".mo-w").dataset.k); return; }
   if(t.closest(".mo-zip")){ zipAll(); return; }
+  const jn = t.closest("[data-join]"); if(jn){ join(jn.dataset.join); return; }
   const to = t.closest("[data-to]"); if(to){ move(picked(), to.dataset.to); return; }
   if(t.closest(".mo-unown")){ unown(); return; }
   { const b = t.closest("#moAll [data-size]"); if(b){ $("#moAll [name=sheet]").value = b.dataset.size; return; } }
@@ -431,7 +447,7 @@ document.addEventListener("click", e => {
   if(t.closest(".mo-reset")){ cur.order = cur.pl.steps.map((s, i) => ({i})); dirty(); cur.gen++; drawDlg(); dirty(); }
 });
 document.addEventListener("input", e => {
-  const t = e.target; if(!cur || !t.closest("#moDlg")) return;
+  const t = e.target; if(t.matches && t.matches("[data-joinsize]")){ joinTyped = t.value; return; } if(!cur || !t.closest("#moDlg")) return;
   if(t.matches("[data-note]")){ cur.note = t.value; dirty(); }
   else if(t.matches("[data-name]")){ const i = t.dataset.name; if(t.value.trim()) cur.names[i] = t.value.trim(); else delete cur.names[i]; dirty(); }
   else if(t.matches("[data-tx]")){ const s = cur.order[+t.dataset.tx], st = cur.pl.steps[s.i]; if(t.value.trim() && t.value.trim() !== st.text) s.tx = t.value.trim(); else delete s.tx; dirty(); }
@@ -450,7 +466,7 @@ document.addEventListener("change", e => {
   if(t.matches("[data-state]")) move([data.works.find(x => keyOf(x) === li.dataset.k)], t.value, "Заказ: " + STATE[t.value]);
   if(t.matches("[data-pick]")){ if(t.checked) off.delete(li.dataset.k); else off.add(li.dataset.k); draw(); }
 });
-document.addEventListener("keydown", e => { if(e.key === "Enter" && e.target.matches && e.target.matches(".mo-w [data-ply], .mo-w [data-sheet], .mo-w [data-kerf], .mo-w [data-pegd]")){ e.preventDefault(); remake(e.target.closest(".mo-w").dataset.k); } });
+document.addEventListener("keydown", e => { if(e.key === "Enter" && e.target.matches && e.target.matches("#moBody [data-joinsize]")){ e.preventDefault(); join("show"); return; } if(e.key === "Enter" && e.target.matches && e.target.matches(".mo-w [data-ply], .mo-w [data-sheet], .mo-w [data-kerf], .mo-w [data-pegd]")){ e.preventDefault(); remake(e.target.closest(".mo-w").dataset.k); } });
 document.addEventListener("submit", e => {
   if(e.target.id !== "moAll") return;
   e.preventDefault();

@@ -402,6 +402,11 @@ Owner, with photos of a wooden engine: «Мы делаем 10 моделей… 
 - «Раскрой» of the laboratory shows what the card «Файлы для резки» will write (its thickness, sheet and numbers of parts).
 - Tests: `node tests/kits/nest.cjs [kinds] [--part 1/4]`, `node tests/nest-ui.cjs [shots dir] [lab|orders]`.
 
+## Several orders on one sheet (owner, Dec 29 2026: «все заказы с галочками шли в один лист фанеры, если они помещаются… загрузить в один макет выбранные файлы, ввести размер листа»; `kd-join.js`)
+- «Заказы», tray bar: «Загрузить макеты» = the ZIP as before; «Все выбранные — в один макет» = own sheet size (kept in this browser, `kd_join_sheet`), «Показать общий макет», «Загрузить в один макет · DXF». Kits and boxes together, close packing by `KDNest`.
+- Every part goes in as its own order has it (`KDSheet.bake`: cut allowance and toothpick holes of that order). A model with `place` is laid exactly so (`kept()`), nothing is stored. A box is read back from its own DXF.
+- Different plywood never shares a sheet. One sheet = one DXF, more = a ZIP with one DXF for each. The engraved number is «order-part» (2-14), colours tell the orders apart. Test: `node tests/orders-join.cjs`.
+
 ## Cutting log (owner, Dec 28 2026: «запиши себе где-то… вырезалась она 1:20»)
 - `docs/cutting-log.md`: real cutting times named by the owner. Add every new one the same day, with kit, time, length of the cuts and what went wrong. Use it for estimates of time; say that it is an estimate. ALWAYS write the material and its thickness (owner, Dec 28: «стадион мы режем с двойки… материал тоже смотри») and whether engraving is in the time; never estimate 2 mm from a 3 mm cut or the other way round. Length of the lines per sheet: `KDSheet.metres(model, size)`, also shown in the order window; estimate = (cut + engraving) × minutes per metre from the log.
 - Metres of a sheet depend on the packing: with «Уложить плотнее» take them from the caption in the order window, never from the usual layout.

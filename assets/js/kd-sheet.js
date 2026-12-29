@@ -38,7 +38,9 @@ const pegRing = (x, y, d, f) => { if(f !== "star") return Array.from({length:24}
 const pegAt = h => { if(h.length < 8 || h.length > 40) return null; const n = h.length, x = h.reduce((s, q) => s + q[0], 0) / n, y = h.reduce((s, q) => s + q[1], 0) / n; return h.every(q => Math.abs(Math.hypot(q[0] - x, q[1] - y) - PEG / 2) < .012) ? [x, y] : null; };
 /* less than 1.2 mm of wood would stay beside a star: that hole is round */
 const pegTo = (h, p) => { const c = pegAt(h); if(!c) return h; const room = Math.min(near(p.outer, ...c), ...p.holes.map(q => q === h ? 1e9 : near(q, ...c))); return pickForm() === "star" && room - starD(pick()) / 2 < 1.2 ? pegRing(...c, Math.max(pick(), PICK.round), "round") : pegRing(...c, pick(), pickForm()); };
-const cutOf = p0 => { const p = p0.raw || !(p0.holes || []).some(pegAt) ? p0 : Object.assign({}, p0, {holes:p0.holes.map(h => pegTo(h, p0))}), d = (beam - BEAM) / 2; return Math.abs(d) < 1e-9 ? p : Object.assign({}, p, {outer:grow(p.outer, d), holes:(p.holes || []).map(h => grow(h, -d))}); };
+const cutOf = p0 => { if(p0.baked) return p0; const p = p0.raw || !(p0.holes || []).some(pegAt) ? p0 : Object.assign({}, p0, {holes:p0.holes.map(h => pegTo(h, p0))}), d = (beam - BEAM) / 2; return Math.abs(d) < 1e-9 ? p : Object.assign({}, p, {outer:grow(p.outer, d), holes:(p.holes || []).map(h => grow(h, -d))}); };
+/* a part just as it goes into the file, with the beam and the toothpick holes of its own order: for a sheet with several orders (kd-join.js) */
+const bake = p => { const q = Object.assign({}, cutOf(p), {baked:true, raw:true}); delete q.firm; return q; };
 const DEF = [300, 300], GAP = 3;
 const size = v => { const n = Array.isArray(v) ? v.map(Number) : (String(v == null ? "" : v).replace(/,/g, ".").match(/\d+(\.\d+)?/g) || []).map(Number); if(n.length === 1) n.push(n[0]); return n.length === 2 && n.every(x => x >= 100 && x <= 3000) ? n.map(Math.round) : null; };
 const of = v => size(v) || DEF, txt = v => of(v).join("×");
@@ -70,7 +72,7 @@ const signOf = (m, sz) => { let h = 5381, g = 7; const add = v => { v = Math.rou
 const saveN = () => { const N = nests(), K = Object.keys(N).sort((a, b) => N[b].t - N[a].t); K.slice(NMAX).forEach(k => { delete N[k]; }); try{ localStorage.setItem(NK, JSON.stringify(N)); }catch(e){} };
 function keep(m, sz, place){ nests()[signOf(m, sz)] = {t:Date.now(), p:place.map(q => [q.i, q.s, q.x, q.y, (q.rot ? 1 : 0) + (q.flip ? 2 : 0)])}; saveN(); }
 function drop(m, sz){ delete nests()[signOf(m, sz)]; saveN(); }
-function kept(m, sz){ const N = nests(); for(const k in N){ const q = N[signOf(m, sz)]; return q && Array.isArray(q.p) && q.p.length === m.parts.length && new Set(q.p.map(v => v[0])).size === m.parts.length && q.p.every(v => m.parts[v[0]]) ? q.p.map(([i, s, x, y, r]) => ({i, s, x, y, rot:!!(r & 1), flip:!!(r & 2)})) : null; } return null; }
+function kept(m, sz){ if(m.place) return m.place; const N = nests(); for(const k in N){ const q = N[signOf(m, sz)]; return q && Array.isArray(q.p) && q.p.length === m.parts.length && new Set(q.p.map(v => v[0])).size === m.parts.length && q.p.every(v => m.parts[v[0]]) ? q.p.map(([i, s, x, y, r]) => ({i, s, x, y, rot:!!(r & 1), flip:!!(r & 2)})) : null; } return null; }
 function layout(m, sz){
   const P = kept(m, sz); if(P){ const sheets = []; P.forEach(q => { const p = m.parts[q.i]; (sheets[q.s] = sheets[q.s] || {place:[]}).place.push({p, b:bbox(p), x:q.x, y:q.y, rot:q.rot, flip:q.flip, close:true}); }); return {sheets:sheets.filter(Boolean), big:false, close:true}; }
   const L = tight(m, sz), S = L.sheets.length; if(S < 2 || L.big) return L; const no = nosOf(m); if(!no) return L;
@@ -180,7 +182,7 @@ function marksSvg(marks, tr, rot, ink){
 }
 /* the number of the guide, engraved on every part of a file for cutting (kd-num.js) */
 const nosOf = m => window.KDNum ? KDNum.nos(m) : null, NUMS = new WeakMap();
-const numOf = (p, no) => { if(!no || !window.KDNum) return []; const k = NUMS.get(p); if(k && k.no === no) return k.l; const r = KDNum.put(p, no), l = r ? r.lines : []; NUMS.set(p, {no, l}); return l; };
+const numOf = (p, no) => { if(!no || !window.KDNum) return []; const k = NUMS.get(p); if(k && k.no === no) return k.l; const r = KDNum.put(p, no) || /-/.test(no) && KDNum.put(p, String(no).split("-")[1]) /* no room for «order-part»: the part alone */, l = r ? r.lines : []; NUMS.set(p, {no, l}); return l; };
 function svgFile(m, look){
   look = look || {};
   const [SHEET_W, SHEET_H] = of(look.sheet), L = layout(m, look.sheet), W = L.sheets.length * (SHEET_W + 20), pv = look.preview;
@@ -191,7 +193,7 @@ function svgFile(m, look){
     const ox = pv ? 0 : i * (SHEET_W + 20), BD = pv && badges(s, ox), angOf = q => (q.rot ? 90 : 0) + (q.flip ? 180 : 0);
     return `<g><rect x="${ox}" width="${SHEET_W}" height="${SHEET_H}" ${pv ? `fill="#f6efe2" stroke="#b49a76" stroke-width="1"` : `fill="none" stroke="#999" stroke-width=".2" stroke-dasharray="2 2"`}/>` + s.place.map(q => {
       const tr = sheetTf(q, ox);
-      let g = pv ? `<path d="${path(tr(q.p.outer))}${(q.p.holes || []).map(h => path(tr(q.p.raw ? h : pegTo(h, q.p)))).join("")}" fill="#e7cfa1" fill-rule="evenodd" stroke="#6b3f17" stroke-width=".6"/>`
+      let g = pv ? `<path d="${path(tr(q.p.outer))}${(q.p.holes || []).map(h => path(tr(q.p.raw ? h : pegTo(h, q.p)))).join("")}" fill="${q.p.tint || "#e7cfa1"}" fill-rule="evenodd" stroke="#6b3f17" stroke-width=".6"/>`
         : "";
       if(!pv){ const K = inks(q, s), z = q.p.name ? ` data-part="${esc(q.p.name)}"` : ""; if(K.inner.length + K.lines.length) lay.CUT_INNER.push(`<path${z} d="${K.inner.map(h => path(tr(h))).concat(K.lines.map(h => open(tr(h)))).join("")}"/>`);
         K.held.concat([K.outer]).forEach(h => lay.CUT_OUTER.push(`<path${z} d="${path(tr(h))}"/>`)); }
@@ -200,7 +202,7 @@ function svgFile(m, look){
       const no = NO ? NO[idx.get(q.p)] : 0, bw = q.rot ? q.b.h : q.b.w, bh = q.rot ? q.b.w : q.b.h;
       if(pv){ const [cx, cy, r] = BD.get(q);
         const lab = NM[idx.get(q.p)] ? `<text x="${cx.toFixed(1)}" y="${(cy + r + 4).toFixed(1)}" font-family="Arial" font-weight="700" font-size="4" text-anchor="middle" fill="#1f5fd1" stroke="#f6efe2" stroke-width="1.2" paint-order="stroke">${esc(NM[idx.get(q.p)])}</text>` : "";
-        return `<g${no ? ` data-no="${no}"` : ""}>` + g + lab + (no ? `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r.toFixed(1)}" fill="#1f5fd1" stroke="#fff" stroke-width=".6"/><text x="${cx.toFixed(1)}" y="${(cy + r * .36).toFixed(1)}" font-family="Arial" font-weight="700" font-size="${(r * 1.05).toFixed(1)}" text-anchor="middle" fill="#fff">${no}</text>` : "") + "</g>"; }
+        return `<g${no ? ` data-no="${no}"` : ""}>` + g + lab + (no ? `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r.toFixed(1)}" fill="#1f5fd1" stroke="#fff" stroke-width=".6"/><text x="${cx.toFixed(1)}" y="${(cy + r * .36).toFixed(1)}" font-family="Arial" font-weight="700" font-size="${(r * 1.05 * Math.min(1, 2.6 / String(no).length)).toFixed(1)}" text-anchor="middle" fill="#fff">${no}</text>` : "") + "</g>"; }
       const nm = q.close ? tr([spot(q.p, q.b).slice(0, 2)])[0] : [ox + q.x + 2, q.y + 5];   /* in the close layout a corner of the box may lie on a neighbour */
       return g + `<text x="${nm[0].toFixed(1)}" y="${nm[1].toFixed(1)}" font-family="Arial" font-size="3" fill="#0000ff">${no ? "№" + no + " · " : ""}${esc(NM[idx.get(q.p)] || q.p.name)}</text>`;
     }).join("") + `</g>`;
@@ -251,5 +253,5 @@ function dxfFile(m, only, sz){
 const metres = (m, sz) => { const P = kept(m, sz), n = P ? new Set(P.map(q => q.s)).size : layout(m, sz).sheets.length; return Array.from({length:n}, (_, i) => { const L = KDSheet.dxf(m, i, sz).split(/\r?\n/).map(s => s.trim()), r = {cut:0, engrave:0}; let e = null; const end = () => { if(!e) return; const k = /CUT/.test(e.l) ? "cut" : "engrave"; if(e.t === "CIRCLE") r[k] += 2 * Math.PI * e.r; else { const p = e.t === "LINE" ? [[e.x, e.y], [e.x2, e.y2]] : e.p; p.forEach((q, j) => { if(j || e.c){ const b = p[(j || p.length) - 1]; r[k] += Math.hypot(q[0] - b[0], q[1] - b[1]); } }); } e = null; };
   for(let j = 0; j + 1 < L.length; j += 2){ const c = L[j], v = L[j + 1]; if(c === "0"){ if(v === "VERTEX" && e){ e.v = 1; e.p.push([0, 0]); } else { end(); if(v === "POLYLINE" || v === "CIRCLE" || v === "LINE") e = {t:v, l:"", p:[], v:0, c:0}; } } else if(e){ if(e.v){ if(c === "10") e.p[e.p.length - 1][0] = +v; if(c === "20") e.p[e.p.length - 1][1] = +v; } else { if(c === "8") e.l = v; if(c === "70") e.c = +v & 1; if(c === "40") e.r = +v; if(c === "10") e.x = +v; if(c === "20") e.y = +v; if(c === "11") e.x2 = +v; if(c === "21") e.y2 = +v; } } }
   end(); return {cut:r.cut / 1000, engrave:r.engrave / 1000}; }); };
-window.KDSheet = {INK, metres, inks, pick, pickMax, pickFor, starD, pickForm, pickKey, pegRing, pegAt, kerf, okKerf, BEAM, KMIN, KMAX, grow, spot, tf:sheetTf, W:DEF[0], H:DEF[1], size, txt, layout, tight, keep, drop, kept, used:(m, sz) => { const P = kept(m, sz); return P ? new Set(P.map(q => q.s)).size : tight(m, sz).sheets.length; }, nos:(m, sz) => { const no = nosOf(m); return no ? layout(m, sz).sheets.map(s => [...new Set(s.place.map(q => no[m.parts.indexOf(q.p)]))].sort((a, b) => a - b)) : []; }, svg:svgFile, dxf:dxfFile, big:(m, sz) => tight(m, sz).big, count:(m, sz) => tight(m, sz).sheets.length};
+window.KDSheet = {bake, INK, metres, inks, pick, pickMax, pickFor, starD, pickForm, pickKey, pegRing, pegAt, kerf, okKerf, BEAM, KMIN, KMAX, grow, spot, tf:sheetTf, W:DEF[0], H:DEF[1], size, txt, layout, tight, keep, drop, kept, used:(m, sz) => { const P = kept(m, sz); return P ? new Set(P.map(q => q.s)).size : tight(m, sz).sheets.length; }, nos:(m, sz) => { const no = nosOf(m); return no ? layout(m, sz).sheets.map(s => [...new Set(s.place.map(q => no[m.parts.indexOf(q.p)]))].sort((a, b) => a - b)) : []; }, svg:svgFile, dxf:dxfFile, big:(m, sz) => tight(m, sz).big, count:(m, sz) => tight(m, sz).sheets.length};
 })();
