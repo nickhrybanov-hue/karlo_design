@@ -81,10 +81,13 @@ const held = k => !!window.KDLevel && !KDLevel.ok(k);   /* the piece opens at a 
 function save(work){
   if(!window.KDStudent) return false;
   const rp = ss.get(REP);
-  const ok = KDStudent.update(S => { if(rp) S.works = S.works.filter(x => !(x && x.id === rp && x.status === "parent")); S.works.push(work); });
+  /* the changed version keeps its id and day: for the core it is the same work, not a second one */
+  const ok = KDStudent.update(S => { const o = rp && S.works.find(x => x && x.id === rp && x.status === "parent"); if(o){ const id = o.id, at = o.created; Object.keys(o).forEach(k => delete o[k]); Object.assign(o, work, {id, created:at}); work.id = id; } else if(!S.works.some(x => x && x.id === work.id)) S.works.push(work); });
   if(ok) ss.rm(REP);
   return ok;
 }
+/* one piece at a time, one a week: the window says why (kd-week.js). In the frame of «My workshop» the page around it knows better */
+const wait = () => { let W = window.KDWeek; try{ if(parent !== window && parent.KDWeek) W = parent.KDWeek; }catch(e){} return !!(W && W.stop(null, ss.get(REP))); };
 const fired = id => document.dispatchEvent(new CustomEvent("kd:student-work", {detail:{id}}));
 
 /* ================= box.html ================= */
@@ -107,6 +110,7 @@ if(document.getElementById("bxStage")){
       const X = window.BX, M = X && X.model && X.model();
       if(!M){ $(".skm-msg", w).textContent = tx("none"); return; }
       if(held("box")){ $(".skm-msg", w).textContent = KDLevel.why("box", tx("box")); return; }
+      if(wait()) return;
       b.disabled = true; $("span", b).textContent = tx("adding");
       const S = X.state, p = M.p, chest = S.type === "chest", bt = S.type === "lid" ? "box" : S.type, Ly = X.layout(M);
       const nm = {}; LANGS.forEach(l => { nm[l] = tx(bt, l) + (S.text && S.text.trim() ? " «" + S.text.trim() + "»" : ""); });
@@ -271,6 +275,7 @@ async function addKit(){
   const ST = window.STUDIO; if(ST && !ST.model && ST.ready) await ST.ready(); if(!ST || !ST.model){ if(msg) msg.textContent = tx("none"); return; }
   if(held(ST.kind)){ if(msg) msg.textContent = KDLevel.why(ST.kind, kname(ST.kind, L())); addBtn(); return; }
   if(msg) msg.textContent = "";
+  if(wait()) return;
   b.disabled = true; $("span", b).textContent = tx("adding");
   await (ST.ready ? ST.ready() : new Promise(r => setTimeout(r, 140)));   /* the editor rebuilds after the last change: take the piece as it is now */
   if(window.KD3D && !window.ST3D) try{ await KD3D.load(); await new Promise(r => setTimeout(r, 300)); }catch(e){}   /* for the picture of the work */

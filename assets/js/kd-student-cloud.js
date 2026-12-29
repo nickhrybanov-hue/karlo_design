@@ -165,8 +165,8 @@ async function flush(){
     }catch(e){
       if(NET(e.code)){ stopped = true; break; }
       if(e.code === "kd/auth") { stopped = true; break; }
-      if(e.code === "kd/level" && op.op === "put" && !srv[op.id] && window.KDStudent){   /* a higher level is needed: the core did not save the work, so do not show it */
-        const S = KDStudent.state(); S.works = S.works.filter(x => !(x && x.id === op.id)); delete base[op.id]; KDStudent.render(); }
+      if(/^kd\/(level|unfinished|week)$/.test(e.code) && op.op === "put" && !srv[op.id] && window.KDStudent){   /* a higher level is needed: the core did not save the work, so do not show it */
+        const S = KDStudent.state(); S.works = S.works.filter(x => !(x && x.id === op.id)); delete base[op.id]; KDStudent.render(); if(window.KDWeek && e.code !== "kd/level") KDWeek.stop(e.code.slice(3)); }
       console.warn("Karlo Core: a change was not accepted", op.id, e.code);   /* a refused change is dropped, the rest go on */
     }
     queue = queue.filter(o => o !== op);
@@ -313,7 +313,9 @@ function moveCard(){
 function movable(){
   if(!window.KDStudent) return [];
   const have = new Set(KDStudent.state().works.map(w => w && w.id));
-  return KDStudent.local().works.filter(w => w && w.id && !have.has(w.id));
+  /* finished ones all; an unfinished one only if the week rule lets it in (kd-week.js) */
+  const L = KDStudent.local().works.filter(w => w && w.id && !have.has(w.id)), D = L.filter(w => w.status === "done"), U = L.filter(w => w.status !== "done").slice(-1);
+  return D.concat(window.KDWeek && !KDC.admin && KDWeek.of(KDStudent.state().works.concat(D)) ? [] : U);
 }
 function move(){
   const loc = KDStudent.local(), list = movable();

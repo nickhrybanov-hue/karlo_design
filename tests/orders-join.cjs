@@ -2,7 +2,7 @@
 const {chromium} = require("playwright"), {spawn} = require("child_process"), path = require("path"), port = 8899, out = process.argv[2];
 const sv = spawn("python3", ["-m", "http.server", String(port), "-d", path.join(__dirname, "..")], {stdio:"ignore"}); let bad = 0; const ok = (c, t) => { console.log(c ? "ok" : "✗", t); if(!c) bad++; };
 const plane = (type, L) => ({go:"kit", kind:"plane", params:{type, L}});
-const works = () => [["a", "Гидроплан", plane("sea", 150)], ["b", "Биплан", plane("bi", 150), {kerf:.21}], ["c", "Коробка", {go:"box", s:{W:80, D:60, H:40}}], ["d", "Готово", {go:"kit", kind:"lamp"}, {state:"sent"}]].map(([id, n, design, order]) => ({uid:"u1", id, who:"Тест", name:{ru:n}, status:"parent", created:Date.now(), design, order:order || {}}));
+const works = () => [["a", "Гидроплан", plane("sea", 150)], ["b", "Биплан", plane("bi", 150), {kerf:.21}], ["c", "Коробка", {go:"box", s:{W:80, D:60, H:40}}], ["d", "Готово", {go:"kit", kind:"lamp"}, {state:"sent"}]].map(([id, n, design, order]) => ({uid:"u1", id, who:"Тест", name:{ru:n}, status:"task", created:Date.now(), design, order:order || {}}));
 (async () => { await new Promise(r => setTimeout(r, 900)); const b = await chromium.launch();
   for(const w of [1280, 390]){ const p = await b.newPage({viewport:{width:w, height:900}}), er = []; p.on("pageerror", e => er.push(e.message)); await p.route(u => u.hostname !== "localhost" && !/^(data|blob):/.test(u.href), r => r.abort());
     await p.goto(`http://localhost:${port}/master.html`, {waitUntil:"domcontentloaded"}); await p.waitForFunction(() => window.KDOrders && window.KDCut && window.KDJoin);

@@ -43,7 +43,8 @@ function drawOverview(){
   const stars = list.reduce((a, s) => a + (Array.isArray(s.stars) ? s.stars.length : 0), 0);
   const week = Date.now() - 7 * 864e5, fresh = list.filter(s => ms(s.created || s.createdAt) > week).length;
   const done = W.filter(w => w.status === "done").length;
-  const OW = ord && !ord.err ? (ord.works || []) : null, stOf = w => (w.order || {}).state || "new";
+  const OW = ord && !ord.err ? (ord.works || []).filter(w => w.status !== "parent" || (w.order && w.order.at) || (window.KDC && KDC.user && KDC.user.uid === w.uid)) : null,   /* paid ones only, as in kd-orders.js */
+    stOf = w => (w.order || {}).state || "new";
   const cnt = k => OW ? OW.filter(w => w.status !== "done" && stOf(w) === k).length : "—";
   const tiles = [
     tile(list.length, plural(list.length, "ученик", "ученика", "учеников"), fresh ? `новых за неделю: ${fresh}` : "новых за неделю нет", "#students"),

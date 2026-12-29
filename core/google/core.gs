@@ -129,6 +129,12 @@ function held_(S, uid, old, f){
   for(var i in S.stars){ if(S.stars[i].uid === uid && !S.stars[i].gone) n++; }
   return levelOf_(n) < top;
 }
+/* one piece at a time, one a week (the same rule as app.mjs tooSoon) */
+function tooSoon_(S, uid, id){
+  var now = Date.now(), week = "", L = worksOf_(S, uid);
+  for(var i = 0; i < L.length; i++){ if(L[i].id === id) continue; if((L[i].f.status || "parent") !== "done") return "unfinished"; if(now - (+L[i].f.created || 0) < 6 * 864e5) week = "week"; }
+  return week;
+}
 /* ---------- cabinet works (the same rules as app.mjs) ---------- */
 var WORK_FIELDS = ["name", "kind", "design", "specs", "sheets", "status", "created", "notified", "paid", "cost", "done", "thumb", "photo", "payRef", "payDemo", "hidden"];
 var WORK_DEF = {name:"", kind:"", design:{}, specs:[], sheets:0, status:"parent", created:0, notified:0, paid:0, cost:null, done:0, thumb:"", photo:"", payRef:"", payDemo:false, hidden:false};
@@ -392,6 +398,7 @@ function route_(m, e, b){
         if(cur && cur.gone) return out_({error:"gone"});
         if(!cur || !Object.keys(cur.f).length){ if(worksOf_(S, me.uid).length >= 500) return out_({error:"too-many-works"}); }
         if(!me.admin && held_(S, me.uid, old, wf)) return out_({error:"level"});
+        if(!me.admin && prop_("WORK_RULE") !== "off" && (wf.status || old.status || "parent") !== "done" && (!old.status || old.status === "done")){ var soon = tooSoon_(S, me.uid, wm[1]); if(soon) return out_({error:soon}); }
         var pics = [["thumb", 60000], ["photo", 700000]];
         for(var pi = 0; pi < pics.length; pi++){ var pk = pics[pi][0]; if(!(pk in b)) continue;
           var pv = b[pk];

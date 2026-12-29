@@ -108,6 +108,11 @@ export const levelOf = n => { let l = 1; for(const s of LEVEL_STARS.slice(0, -1)
 /* what a work is: its own word and the word inside its design, so that one cannot hide the other */
 export const kindsOf = w => { const d = (w && w.design) || {}; return [...new Set([w && w.kind, d.go === "box" ? "box" : d.kind].filter(Boolean).map(k => k === "chest" ? "box" : String(k)))]; };
 export const needOf = (k, set) => { const n = Math.round(+(set == null ? (Object.hasOwn(NEED, k) ? NEED[k] : 1) : set)) || 1; return Math.max(1, Math.min(LEVEL_STARS.length, n)); };
+/* one piece at a time, one a week (owner, Dec 30 2026: «если в его работах висит изделие и оно не законченное, нет фотографии, то он не может следующее добавить»,
+   «один раз в неделю, не чаще»). works = the student's other works; → "unfinished" | "week" | "". A deleted work does not count, one taken off the cabinet (hidden) does.
+   The site counts whole days (kd-week.js: 7), the core lets a few hours pass, so that nobody is refused at the same class a week later. The same in core.gs */
+const WEEK = 6 * 864e5;
+export const tooSoon = (works, now) => works.some(w => (w.status || "parent") !== "done") ? "unfinished" : works.some(w => now - (+w.created || 0) < WEEK) ? "week" : "";
 /* checks and clamps the fields of a work sent by the site (pictures are handled by the caller) */
 export function cleanWork(b){
   const f = {}, bad = k => Object.assign(new Error("work"), {code:"work-" + k});
@@ -573,6 +578,10 @@ export function makeCore({store, blobs, copy, env, log = console.log}){
           let top = 1;
           for(const k of fresh){ const s = await store.first("SELECT v FROM site WHERE k=?", "level:" + k); top = Math.max(top, needOf(k, s ? JSON.parse(s.v) : null)); }
           if(top > 1 && levelOf((await store.first("SELECT COUNT(*) AS c FROM stars WHERE uid=? AND gone=0", me.uid)).c) < top) return fail(req, "level", 403);
+        }
+        if(!me.admin && env.WORK_RULE !== "off" && (f.status || old.status || "parent") !== "done" && (!old.status || old.status === "done")){   /* a work is begun */
+          const no = tooSoon((await store.all("SELECT id, f FROM works WHERE uid=? AND gone=0", me.uid)).filter(w => w.id !== id && w.f && w.f !== "{}").map(w => JSON.parse(w.f)), Date.now());
+          if(no) return fail(req, no, 403);
         }
         for(const [k, max] of [["thumb", 60000], ["photo", 700000]]) if(k in b){
           const v = b[k];

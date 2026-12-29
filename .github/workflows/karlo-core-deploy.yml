@@ -39,6 +39,7 @@ jobs:
         run: |
           node test/works.mjs
           node test/kdc.mjs
+          node test/week.mjs
           node test/cluster.mjs
           node test/launch.mjs
           node test/backup.mjs

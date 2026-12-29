@@ -162,18 +162,21 @@ const clickBox = g => `<div class="mo-set mo-click"><h3>Щелчок при сб
     <p class="mo-hint">Проба — пластинка 90 × 62 мм с пазами и три кусочка стены: 1, 2, 3. Она под фанеру ${fmt(g).replace(".", ",")} мм и погрешность ${kTxt()}. Вырежьте, вставьте каждый кусочек в паз с его номером и выберите здесь тот, что щёлкает лучше. Щелчок уже включён во всех макетах из «Заказов». Он ставится там, где для пружинки хватает дерева; остальные шипы держатся тугой посадкой. Коробочки и детали крест-накрест собираются как раньше.</p></div>`;
 
 /* ---------- the list ---------- */
-const stOf = w => { const s = (w.order || {}).state || "new"; return s === "sent" || (w.status === "done" && s === "new") ? "sent" : s; };
-const list = () => (data ? data.works : []).filter(w => filt === "all" || stOf(w) === filt);
-const picked = () => list().filter(w => filt !== "all" && filt !== "sent" && !off.has(keyOf(w)));
+/* an order begins when the parent has paid (owner, Dec 30: «ко мне в заказы оно добавляется только тогда, когда родитель оплатил… до тех пор не надо, они могут так надобавлять»).
+   Before that a work stands apart, in «Ждут оплаты». The master's own works and those he has already worked on stay orders */
+const unpaid = w => w.status === "parent" && !(w.order && w.order.at) && !(window.KDC && KDC.user && KDC.user.uid === w.uid);
+const stOf = w => { if(unpaid(w)) return "wait"; const s = (w.order || {}).state || "new"; return s === "sent" || (w.status === "done" && s === "new") ? "sent" : s; };
+const list = () => (data ? data.works : []).filter(w => filt === "all" ? !unpaid(w) : stOf(w) === filt);
+const picked = () => list().filter(w => filt !== "all" && filt !== "sent" && filt !== "wait" && !off.has(keyOf(w)));
 const worksWord = n => n % 10 === 1 && n % 100 !== 11 ? "заказ" : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? "заказа" : "заказов";
 const sizeOf = w => { const m = modelOf(w), z = m && m.size, d = (w.design || {}).s; return z ? [z.w, z.d, z.h].map(v => Math.round(v)).join(" × ") + " мм" : d && d.W ? [d.W, d.D, d.H].join(" × ") + " мм" : ""; };
 let pegBar = null;
 function draw(){
   const box = $("#moBody"); if(!box || !data) return;
-  const L = list(), by = {}, P = picked(), cnt = {new:0, ready:0, sent:0}; data.works.forEach(w => cnt[stOf(w)]++);
+  const L = list(), by = {}, P = picked(), cnt = {new:0, ready:0, sent:0, wait:0}; data.works.forEach(w => cnt[stOf(w)]++);
   const newOwn = data.works.filter(w => stOf(w) === "new" && (own(w) || ownS(w) || ownK(w) || ownP(w))).length;
   let total = 0;
-  (filt === "all" || filt === "sent" ? L : P).forEach(w => { const n = sheetsOf(w), t = fmt(plyOf(w)) + " мм, лист " + zt(sheetOf(w)); total += n; by[t] = (by[t] || 0) + n; });
+  (filt === "all" || filt === "sent" || filt === "wait" ? L : P).forEach(w => { const n = sheetsOf(w), t = fmt(plyOf(w)) + " мм, лист " + zt(sheetOf(w)); total += n; by[t] = (by[t] || 0) + n; });
   const g = data.all.ply != null ? +data.all.ply : DEF_PLY;
   box.innerHTML = `
     <div class="mo-top">
@@ -196,7 +199,7 @@ function draw(){
       ${clickBox(g)}
     </div>
     <div class="mo-bar" role="group" aria-label="Какие работы показать">
-      ${[["new", "Новые"], ["ready", "В работе"], ["sent", "Выполненные"], ["all", "Все"]].map(([k, t]) => `<button type="button" class="mo-f${filt === k ? " on" : ""}" data-f="${k}" aria-pressed="${filt === k}">${t} · ${k === "all" ? data.works.length : cnt[k]}</button>`).join("")}
+      ${[["new", "Новые"], ["ready", "В работе"], ["sent", "Выполненные"], ["all", "Все"], ["wait", "Ждут оплаты"]].map(([k, t]) => `<button type="button" class="mo-f${filt === k ? " on" : ""}" data-f="${k}" aria-pressed="${filt === k}">${t} · ${k === "all" ? data.works.length - cnt.wait : cnt[k]}</button>`).join("")}
       <button type="button" class="ms-ib mo-reload" title="Обновить" aria-label="Обновить"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button>
     </div>
     ${filt === "new" || filt === "ready" ? `<div class="mo-act">
@@ -210,7 +213,7 @@ function draw(){
         <button type="button" class="btn" data-join="show"${P.length && !work ? "" : " disabled"}><span>Показать общий макет</span></button>
         <button type="button" class="btn pri" data-join="load"${P.length && !work ? "" : " disabled"}><span>Загрузить в один макет · DXF</span></button></div>
     </div>` : ""}
-    <ol class="mo-list">${L.map(card).join("") || `<li class="mo-none">${data.works.length ? {new:"Новых заказов нет.", ready:"В работе ничего нет.", sent:"Выполненных пока нет."}[filt] || "" : "Пока ни один ученик не выбрал работу. Когда ребёнок нажмёт «Добавить в мои работы» в «Моей мастерской», она появится здесь."}</li>`}</ol>`;
+    ${filt === "wait" ? `<p class="mo-hint mo-waitn">Ученики выбрали эти изделия, родители ещё не оплатили. Резать не нужно: после оплаты изделие само перейдёт в «Новые». Нужно раньше, например, заплатили наличными? Выберите в карточке «Заказ» → «новый».</p>` : ""}<ol class="mo-list">${L.map(card).join("") || `<li class="mo-none">${data.works.length ? {new:"Новых заказов нет.", ready:"В работе ничего нет.", sent:"Выполненных пока нет.", wait:"Неоплаченных нет.", all:"Заказов пока нет."}[filt] || "" : "Пока ни один ученик не выбрал работу. Когда ребёнок нажмёт «Добавить в мои работы» в «Моей мастерской», а родитель оплатит, она появится здесь."}</li>`}</ol>`;
   { const h = $("[data-pegbar]", box); if(h && window.KDPick){ if(!pegBar) pegBar = KDPick.bar({lang:"ru", need, ply:() => data.all.ply != null ? +data.all.ply : DEF_PLY, val:() => pegOf(null), put:v => savePeg("_all", v)}); pegBar.kdDraw(); h.replaceWith(pegBar); } }   /* one element, it stays through the redraws */
   loadPics(box);
 }
@@ -220,14 +223,14 @@ function card(w){
     <div class="mo-wi">${w.photo || w.thumb ? `<img data-h="${esc(w.photo || w.thumb)}" alt="" loading="lazy">` : `<span aria-hidden="true">✦</span>`}${tick ? `<label class="mo-ck"><input type="checkbox" data-pick${off.has(k) ? "" : " checked"} aria-label="Выбрать: ${esc(wname(w))}, ${esc(w.who || "ученик")}"></label>` : ""}</div>
     <div class="mo-wt">
       <b>${esc(wname(w))}</b>
-      <small><strong>${esc(w.who || "ученик")}</strong> · ${esc(day(w.created))} · <span class="ms-tag ${esc({parent:"wait"}[w.status] || w.status || "")}">${esc(STATUS[w.status] || w.status || "—")}</span>${w.hidden && w.status !== "done" ? ` · <span class="ms-tag wait">ученик убрал из кабинета</span>` : ""}</small>
+      <small><strong>${esc(w.who || "ученик")}</strong> · ${esc(day(w.created))} · <span class="ms-tag ${esc({parent:"wait"}[w.status] || w.status || "")}">${esc(STATUS[w.status] || w.status || "—")}</span>${w.paid ? ` · <span class="ms-tag${w.payDemo ? " wait" : ""}">${w.payDemo ? "оплата пробная, без денег" : "оплачено " + esc(day(w.paid))}</span>` : ""}${w.hidden && w.status !== "done" ? ` · <span class="ms-tag wait">ученик убрал из кабинета</span>` : ""}</small>
       <div class="mo-row">
         <label class="mo-ply mo-one"><span>Фанера, мм</span><input type="text" inputmode="decimal" autocomplete="off" data-ply${done ? " disabled" : ""} value="${own(w) ? fmt(w.order.ply) : ""}" placeholder="${fmt(plyOf(w))} — как у всех"></label>
         <label class="mo-ply mo-one"><span>Лист, мм</span><input type="text" autocomplete="off" data-sheet${done ? " disabled" : ""} value="${ownS(w) ? zt(w.order.sheet) : ""}" placeholder="${zt(sheetOf(w))} — как у всех"></label>
         ${kit || boxy ? `<div class="mo-ply mo-one mo-kw"><span>Погрешность реза, мм</span>${stepper(`<input type="text" aria-label="Погрешность реза, мм" inputmode="decimal" autocomplete="off" data-kerf${done ? " disabled" : ""} value="${ownK(w) ? kTxt(w) : ""}" placeholder="${kTxt()} — как у всех">`)}<em>− свободнее · туже +</em></div>` : ""}
         ${pegsOf(w) ? `<div class="mo-ply mo-one mo-pg"><span>Отверстия под зубочистку, мм</span><div><select data-pegf aria-label="Форма отверстия под зубочистку"${done ? " disabled" : ""}><option value="star"${pegOf(w).f === "star" ? " selected" : ""}>Звёздочка</option><option value="round"${pegOf(w).f === "round" ? " selected" : ""}>Круглое</option></select><span class="mo-kf"><button type="button" data-pstep="-1"${done ? " disabled" : ""} aria-label="Туже: меньше на 0,05" title="Туже">−</button><input type="text" aria-label="Отверстие под зубочистку, мм" inputmode="decimal" autocomplete="off" data-pegd${done ? " disabled" : ""} value="${ownP(w) ? fmt(w.order.peg.d).replace(".", ",") : ""}" placeholder="${fmt(pegOf(null).d).replace(".", ",")} — как у всех"><button type="button" data-pstep="1"${done ? " disabled" : ""} aria-label="Свободнее: больше на 0,05" title="Свободнее">+</button></span></div><em>− туже · свободнее + · отверстий ${pegsOf(w)}</em></div>` : ""}
         ${done || !(kit || boxy) ? "" : `<button type="button" class="btn mo-re" data-remake><span>Перестроить макет</span></button>`}
-        <label class="mo-st"><span>Заказ</span><select data-state>${Object.entries(STATE).map(([v, t]) => `<option value="${v}"${v === st ? " selected" : ""}>${t}</option>`).join("")}</select></label>
+        <label class="mo-st"><span>Заказ</span><select data-state>${st === "wait" ? `<option value="" selected disabled>ждёт оплаты</option>` : ""}${Object.entries(STATE).map(([v, t]) => `<option value="${v}"${v === st ? " selected" : ""}>${t}</option>`).join("")}</select></label>
         <span class="mo-n"><b>${n}</b> ${sheetsWord(n)}${m ? ` · деталей ${m.parts.length}` : ""}${sizeOf(w) ? ` · <span class="mo-sz">${sizeOf(w)}</span>` : ""}</span>
       </div>
       <div class="mo-row">

@@ -8,7 +8,7 @@ import os from "node:os";
 import path from "node:path";
 
 const here = path.dirname(new URL(import.meta.url).pathname), tmp = fs.mkdtempSync(path.join(os.tmpdir(), "karlo-works-"));
-const KEYS = {CORE_KEY:"test-core-key-" + Math.random(), TOKEN_KEY:"test-token-key-" + Math.random()};
+const KEYS = {WORK_RULE:"off", CORE_KEY:"test-core-key-" + Math.random(), TOKEN_KEY:"test-token-key-" + Math.random()};
 const url = n => `http://127.0.0.1:${8810 + n}`, GURL = "http://127.0.0.1:8821/macros/s/sim/exec", procs = {};
 let fails = 0;
 const ok = (c, msg) => { console.log((c ? "  ✓ " : "  ✗ ") + msg); if(!c) fails++; };

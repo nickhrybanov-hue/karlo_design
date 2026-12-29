@@ -14,7 +14,7 @@ let tok = ""; try{ tok = localStorage.getItem(TK) || ""; }catch(e){}
 
 const err = code => Object.assign(new Error(code), {code});
 const MAP = {exists:"auth/email-already-in-use", "bad-login":"auth/invalid-credential", "too-many":"auth/too-many-requests",
-  "weak-password":"auth/weak-password", contact:"kd/contact", auth:"kd/auth", "not-started":"kd/not-started"};
+  "weak-password":"auth/weak-password", contact:"kd/contact", auth:"kd/auth", "not-started":"kd/not-started", unfinished:"kd/unfinished", week:"kd/week"};
 /* Google cores (Apps Script web apps, address …/macros/s/<id>/exec) cannot read headers or answer with a status code:
    the token goes in the address or the body, a DELETE becomes POST …/delete, errors come as {"error":…} */
 const isGas = u => /\/macros\/s\/[^/]+\/exec$/.test(u);

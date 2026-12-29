@@ -4,7 +4,7 @@ import {spawn} from "node:child_process";
 import fs from "node:fs"; import os from "node:os"; import path from "node:path";
 import {levelOf, needOf} from "../app.mjs";
 const here = path.dirname(new URL(import.meta.url).pathname), tmp = fs.mkdtempSync(path.join(os.tmpdir(), "karlo-levels-"));
-const KEYS = {CORE_KEY:"k" + Math.random(), TOKEN_KEY:"t" + Math.random()}, U = "http://127.0.0.1:8813", G = "http://127.0.0.1:8822/macros/s/sim/exec", procs = [];
+const KEYS = {WORK_RULE:"off", CORE_KEY:"k" + Math.random(), TOKEN_KEY:"t" + Math.random()}, U = "http://127.0.0.1:8813", G = "http://127.0.0.1:8822/macros/s/sim/exec", procs = [];
 let fails = 0; const ok = (c, m) => { console.log((c ? "  ✓ " : "  ✗ ") + m); if(!c) fails++; }, sleep = ms => new Promise(r => setTimeout(r, ms));
 /* the numbers of the site and of both cores are the same */
 const cfg = fs.readFileSync(path.join(here, "../../assets/js/kd-student-config.js"), "utf8"), W = {}; new Function("window", cfg)(W); const C = W.KD_STUDENT_CFG;
