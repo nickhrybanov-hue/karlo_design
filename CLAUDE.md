@@ -404,9 +404,13 @@ Owner, with photos of a wooden engine: «Мы делаем 10 моделей… 
 - «Раскрой» of the laboratory shows what the card «Файлы для резки» will write (its thickness, sheet and numbers of parts).
 - Tests: `node tests/kits/nest.cjs [kinds] [--part 1/4]`, `node tests/nest-ui.cjs [shots dir] [lab|orders]`.
 
+## Engraving stays on the wood (owner, Dec 29 2026: «в истребителе деталь номер 8… гравировочка выходит за контуры»)
+- `onWood()` in studio-models.js (`STM.build`) cuts off, for EVERY kit, whatever engraving crosses the outline; words get smaller. Still draw it right: a roundel stands where the wing has room. Test: `node tests/kits/marks.cjs` (every kit, three sizes).
+
 ## Several orders on one sheet (owner, Dec 29 2026: «все заказы с галочками шли в один лист фанеры, если они помещаются… загрузить в один макет выбранные файлы, ввести размер листа»; `kd-join.js`)
 - «Заказы», tray bar: «Загрузить макеты» = the ZIP as before; «Все выбранные — в один макет» = own sheet size (kept in this browser, `kd_join_sheet`), «Показать общий макет», «Загрузить в один макет · DXF». Kits and boxes together, close packing by `KDNest`.
 - Every part goes in as its own order has it (`KDSheet.bake`: cut allowance and toothpick holes of that order). A model with `place` is laid exactly so (`kept()`), nothing is stored. A box is read back from its own DXF.
+- **In groups with names (owner, Dec 29: «пусть разбивает его по группам… он должен подписывать. Прямо на макете гравировочка… Самолет грузовой первый идет, потом самолет моноплан»):** every order is its own block in the order of the list, «1 · Самолёт · Грузовой» is engraved on the free wood beside it (`m.notes`, drawn by kd-sheet.js in preview, SVG and DXF). Tick «Вперемешку, без подписей» = the closest layout as before.
 - Different plywood never shares a sheet. One sheet = one DXF, more = a ZIP with one DXF for each. The engraved number is «order-part» (2-14), colours tell the orders apart. Test: `node tests/orders-join.cjs`.
 
 ## Cutting log (owner, Dec 28 2026: «запиши себе где-то… вырезалась она 1:20»)

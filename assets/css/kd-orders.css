@@ -110,3 +110,5 @@
 .mo-join input{font-size:16px;min-height:46px}.mo-join .btn{min-height:46px}.mo-join .btn:disabled{opacity:.4;cursor:default}.mo-jsay{font:600 16px/1.4 var(--fb);color:var(--gold);margin:0 0 12px}
 .mo-jl{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:6px;font:500 14px/1.35 var(--fb);color:var(--ww)}.mo-jl li{display:flex;gap:10px;align-items:center}.mo-jl i{flex:none;width:26px;height:26px;border-radius:8px;display:grid;place-items:center;font:700 14px/1 var(--fb);font-style:normal;color:#2a1c10}
 #kdJoin .kp-sheets{grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr))}#kdJoin .kp-sheet{max-width:640px}#kdJoin .mo-hint{margin-bottom:12px}
+
+.mo-jmix{display:flex;gap:10px;align-items:center;min-height:44px;margin:0 0 10px;font:500 15px/1.35 var(--fb);color:var(--ww);cursor:pointer}.mo-jmix input{width:22px;height:22px;flex:none;accent-color:var(--gold)}

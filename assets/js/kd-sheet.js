@@ -182,6 +182,8 @@ function marksSvg(marks, tr, rot, ink){
 }
 /* the number of the guide, engraved on every part of a file for cutting (kd-num.js) */
 const nosOf = m => window.KDNum ? KDNum.nos(m) : null, NUMS = new WeakMap();
+/* words engraved on the sheet itself, beside the parts (kd-join.js: the name over the parts of each order): m.notes = [{s, text, x, y, size, rot}], x, y = middle, mm of the sheet, y down; rot = read from below upwards */
+const notesOf = (m, s) => (m.notes || []).filter(k => k.s === s).flatMap(k => ((window.KDGlyphs && KDGlyphs.rings(k.text, 0, 0, k.size)) || []).map(r => r.map(([u, v]) => k.rot ? [k.x - v, k.y - u] : [k.x + u, k.y - v])));
 const numOf = (p, no) => { if(!no || !window.KDNum) return []; const k = NUMS.get(p); if(k && k.no === no) return k.l; const r = KDNum.put(p, no) || /-/.test(no) && KDNum.put(p, String(no).split("-")[1]) /* no room for «order-part»: the part alone */, l = r ? r.lines : []; NUMS.set(p, {no, l}); return l; };
 function svgFile(m, look){
   look = look || {};
@@ -205,7 +207,7 @@ function svgFile(m, look){
         return `<g${no ? ` data-no="${no}"` : ""}>` + g + lab + (no ? `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r.toFixed(1)}" fill="#1f5fd1" stroke="#fff" stroke-width=".6"/><text x="${cx.toFixed(1)}" y="${(cy + r * .36).toFixed(1)}" font-family="Arial" font-weight="700" font-size="${(r * 1.05 * Math.min(1, 2.6 / String(no).length)).toFixed(1)}" text-anchor="middle" fill="#fff">${no}</text>` : "") + "</g>"; }
       const nm = q.close ? tr([spot(q.p, q.b).slice(0, 2)])[0] : [ox + q.x + 2, q.y + 5];   /* in the close layout a corner of the box may lie on a neighbour */
       return g + `<text x="${nm[0].toFixed(1)}" y="${nm[1].toFixed(1)}" font-family="Arial" font-size="3" fill="#0000ff">${no ? "№" + no + " · " : ""}${esc(NM[idx.get(q.p)] || q.p.name)}</text>`;
-    }).join("") + `</g>`;
+    }).join("") + (N => { if(!N.length) return ""; const g = `<path class="ks-note" d="${N.map(r => path(r.map(([x, y]) => [x + ox, y]))).join("")}" fill="${ink}" fill-rule="evenodd" stroke="none"/>`; if(pv) return g; lay.ENGRAVE.push(g); return ""; })(notesOf(m, i)) + `</g>`;
   }), body = bodies.join("");
   const cuts = LAYERS.map(k => k === "ENGRAVE" ? `<g id="ENGRAVE">${lay[k].join("")}</g>` : `<g id="${k}" fill="none" stroke="${INK[k][0]}" stroke-width=".1">${lay[k].join("")}</g>`).join("\n");
   if(pv) return bodies.map(b => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 ${SHEET_W + 4} ${SHEET_H + 4}" role="img">${b}</svg>`);
@@ -245,6 +247,7 @@ function dxfFile(m, only, sz){
       else if(q.p.engrave){ const e = q.p.engrave, [[x, y]] = tr([[e.x, e.y]]); out.push("0", "TEXT", "8", "ENGRAVE", "62", "3", "10", n(x), "20", n(y), "30", "0", "40", n(e.size * .7), "1", String(e.text), "50", ang, "72", "1", "73", "2", "11", n(x), "21", n(y), "31", "0"); }
     });
   });
+  L.sheets.forEach((sh, i) => { if(only !== undefined && i !== only) return; const ox = only !== undefined ? 0 : i * (SHEET_W + 20); notesOf(m, i).forEach(r => poly(r.map(([x, y]) => [x + ox, SHEET_H - y]), "ENGRAVE", true)); });
   late.sort((a, b) => a[0] - b[0]).forEach(([, pts, k, z]) => poly(pts, k, z));
   out.push("0", "ENDSEC", "0", "EOF");
   return out.join("\n") + "\n";

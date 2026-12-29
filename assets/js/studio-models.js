@@ -454,6 +454,32 @@ function round(poly, r, holes){
 /* BRAND: every kit carries a small engraved «karlo_design» (owner, Dec 2026) — on the biggest part that has a free spot: the text box
    stays inside the outline, ≥ 1.5 mm from the edge, from every hole and from the other engraving; 3.2 mm letters (2.6 mm if tight). */
 const BRAND = "karlo_design";
+/* ENGRAVING NEVER RUNS OUT OF ITS PART (owner, Dec 29 2026, the fighter: «гравировочка выходит за контуры»), every kit: what crosses the outline is cut off EDGE mm inside it.
+   Lines and rings are cut into the pieces that lie on wood, filled shapes are cut along the outline, words get smaller. A mark that fits is not touched. Test: node tests/kits/marks.cjs */
+function onWood(m){
+  const EDGE = .5, inP = (P, x, y) => { let c = false; for(let i = 0, j = P.length - 1; i < P.length; j = i++){ const a = P[i], b = P[j]; if((a[1] > y) !== (b[1] > y) && x < (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]) + a[0]) c = !c; } return c; };
+  const far = (P, x, y) => { let d = 1e9; for(let i = 0, j = P.length - 1; i < P.length; j = i++){ const a = P[j], dx = P[i][0] - a[0], dy = P[i][1] - a[1], k = Math.max(0, Math.min(1, ((x - a[0]) * dx + (y - a[1]) * dy) / (dx * dx + dy * dy || 1))); d = Math.min(d, Math.hypot(x - a[0] - k * dx, y - a[1] - k * dy)); } return d; };
+  const box = P => { let a = 1e9, b = 1e9, c = -1e9, d = -1e9; P.forEach(([x, y]) => { a = Math.min(a, x); b = Math.min(b, y); c = Math.max(c, x); d = Math.max(d, y); }); return [[a, b], [c, b], [c, d], [a, d]]; };
+  const ringsOf = k => k.k === "circle" || k.k === "shield" ? [Array.from({length:48}, (_, i) => [k.x + k.r * Math.cos(i * Math.PI / 24), k.y + k.r * Math.sin(i * Math.PI / 24)])] : k.k === "rect" ? [[[k.x, k.y], [k.x + k.w, k.y], [k.x + k.w, k.y + k.h], [k.x, k.y + k.h]]] : k.k === "rings" ? k.rings : k.pts ? [k.pts] : [];
+  const word = (k, size) => { const G = window.KDGlyphs && KDGlyphs.rings(k.text, k.x, k.y, size), w = size * .31 * String(k.text).length, h = size * .36; return G && G.length ? box([].concat(...G)) : [[k.x - w, k.y - h], [k.x + w, k.y - h], [k.x + w, k.y + h], [k.x - w, k.y + h]]; };
+  /* the points of a path, at most 1 mm apart */
+  const walk = (R, open) => { const o = []; R.forEach((a, i) => { if(open && i === R.length - 1){ o.push(a); return; } const b = R[(i + 1) % R.length], n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]))); for(let q = 0; q < n; q++) o.push([a[0] + (b[0] - a[0]) * q / n, a[1] + (b[1] - a[1]) * q / n]); }); return o; };
+  const fits = (P, R, open) => walk(R, open).every(([x, y]) => inP(P, x, y) || far(P, x, y) < .02);
+  const pieces = (P, R, open) => { const N = open ? R : R.concat([R[0]]), out = []; let cur = null; const ok = q => inP(P, q[0], q[1]) && far(P, q[0], q[1]) >= EDGE;
+    for(let i = 0; i + 1 < N.length; i++){ const a = N[i], b = N[i + 1], n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) * 4)), at = q => [a[0] + (b[0] - a[0]) * q / n, a[1] + (b[1] - a[1]) * q / n]; for(let q = i ? 1 : 0; q <= n; q++){ const v = at(q); if(ok(v)){ if(!cur) out.push(cur = [v]); else if(q === n || !ok(at(q + 1))) cur.push(v); } else cur = null; } }
+    if(!open && out.length > 1 && ok(N[0])) out[0] = out.pop().concat(out[0].slice(1));   /* a ring starts in the middle of a piece */
+    return out.filter(L => L.length > 1 && L.reduce((s, q, i) => s + (i ? Math.hypot(q[0] - L[i - 1][0], q[1] - L[i - 1][1]) : 0), 0) >= 1.2); };
+  (m && m.parts || []).forEach(p => { const P = p.outer; if(!P || P.length < 3) return;
+    const small = k => { for(let v = k.size; v >= k.size * .45; v *= .92) if(fits(P, word(k, v))) return v === k.size ? k : Object.assign({}, k, {size:v}); return null; };
+    if(p.engrave && !fits(P, word(p.engrave, p.engrave.size))) p.engrave = small(p.engrave) || p.engrave;
+    if(!p.marks || !p.marks.length) return; let hit = false;
+    const out = p.marks.flatMap(k => { if(k.k === "text"){ const q = small(k); if(q === k) return [k]; hit = true; return q ? [q] : []; }
+      const R = ringsOf(k), open = k.k === "line"; if(!R.length || R.every(r => fits(P, r, open))) return [k]; hit = true; const add = Object.assign({}, k.lw ? {lw:k.lw} : {}, k.ink ? {ink:k.ink} : {});
+      if(k.fill && !open){ const PC = PCL(); if(!PC) return []; const cl = r => r.concat([r[0]]); let g = []; try{ g = PC.intersection([cl(P)], k.k === "rings" ? PC.xor(...R.map(r => [cl(r)])) : [cl(R[0])]); }catch(e){} return g.map(q => ({k:"rings", rings:q.map(r => r.slice(0, -1)), fill:k.fill, ...add})); }
+      return R.flatMap(r => pieces(P, r, open)).map(pts => ({k:"line", lw:.6, ...add, pts})); });
+    if(hit) p.marks = out; });
+  return m;
+}
 function brand(m){
   if(!m || !m.parts || m.brand === false || m.parts.some(p => (p.marks || []).some(k => k.brand))) return m;
   const inside = (pt, poly) => { let c = false; for(let i = 0, j = poly.length - 1; i < poly.length; j = i++){ const [xi, yi] = poly[i], [xj, yj] = poly[j];
@@ -471,7 +497,7 @@ function brand(m){
       const L = x - w / 2, R = x + w / 2, B = y - h / 2, T = y + h / 2;
       if(busy.some(([a, b, c, d]) => a < R + M && c > L - M && b < T + M && d > B - M)) continue;
       const ring = [[L - M, B - M], [R + M, B - M], [R + M, T + M], [L - M, T + M], [x, B - M], [x, T + M], [L - M, y], [R + M, y]];
-      if(!ring.every(q => inside(q, p.outer))) continue;
+      if(!ring.every(q => inside(q, p.outer)) || [B, y, T].some(v => { for(let u = L; u <= R; u += 1) if(!inside([u, v], p.outer)) return true; return false; }) /* an open slot between the corners */) continue;
       if((p.holes || []).some(hh => hh.some(q => q[0] > L - M && q[0] < R + M && q[1] > B - M && q[1] < T + M))) continue;
       const sc = Math.abs(x - cx) + .6 * (y - y0); if(!best || sc < best.sc) best = {x, y, sc};
     }
@@ -1040,7 +1066,7 @@ window.STM = {
   defaults(kind){ const K = this.KINDS[kind], o = {}; for(const k in K){ const v = K[k]; o[k] = typeof v[0] === "number" ? v[2] : v[0]; } o.text = ""; return o; },
   /* raw: the kit as drawn; build: + the studio finish (rounded outer corners, see mech.round) — layout, SVG/DXF and 3D all use it */
   raw(kind, o){ const K = window.STK || {}; return (K[kind] ? K[kind] : ({lamp, car, moto, dino, plane, tree}[kind] || lamp))(o); },
-  build(kind, o){ const m = brand(finish(this.raw(kind, o))); if(m && !m.kind) m.kind = kind; return m; },
+  build(kind, o){ const m = brand(onWood(finish(this.raw(kind, o)))); if(m && !m.kind) m.kind = kind; return m; },
   T, fire, mech,
   geo:{arc, circle, rect, rrect, smooth, scale, capsule, star}
 };

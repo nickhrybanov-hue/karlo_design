@@ -630,7 +630,7 @@ function kitPlane(o){
   if(lk === "liner") fmarks.push({k:"line", pts:[[6 * s, 28 * s], [96 * s, 28 * s]], lw:.9});
   if(lk === "freighter"){ winRow(84 * s, 92 * s, 34 * s, Math.max(1.5, 1.1 * s), Math.max(5, 3 * s)); fmarks.push({k:"poly", pts:[[22 * s, 34 * s], [38 * s, 20 * s], [44 * s, 20 * s], [30 * s, 38 * s]], lw:.7}); }
   if(lk === "heli"){ fmarks.push({k:"poly", pts:arc(66 * s, 28 * s, 15 * s, -.4, 1.3, 10).concat([[66 * s, 28 * s]]), lw:.8}); }
-  if(lk === "glider" || lk === "fighter") fmarks.push({k:"line", pts:arc((lk === "glider" ? 78 : 72) * s, (lk === "glider" ? 26 : 34) * s, (lk === "glider" ? 10 : 8) * s, .2, PI - .2, 10), lw:.7});
+  if(lk === "glider" || lk === "fighter") { const [cx, cy, cr] = lk === "glider" ? [78 * s, 26 * s, 9 * s] : [72 * s, 34 * s, 8 * s]; fmarks.push({k:"line", pts:[[cx - cr, cy], [cx + cr, cy]], lw:.7}, {k:"line", pts:[[cx + cr * .45, cy], [cx + cr * .2, cy + cr]], lw:.6}); }   /* the canopy: its lower edge and one frame, on the wood */
   if(lk === "bi" || lk === "mono" || lk === "stunt" || lk === "sea"){
     const cx = (lk === "sea" ? 70 : 58) * s, cy = (lk === "sea" ? 50 : 43) * s;
     fmarks.push({k:"line", pts:[[cx - 6 * s, cy - 2 * s], [cx + 6 * s, cy - 2 * s]], lw:.6});
@@ -639,7 +639,11 @@ function kitPlane(o){
   if(lk === "stunt"){ const y0 = 26 * s, y1 = 30 * s; for(let x = 24 * s; x < 84 * s; x += 2 * Math.max(3, 2.5 * s)) if(okp(x, y0) && okp(x, y1)) fmarks.push({k:"rect", x, y:y0, w:Math.max(3, 2.5 * s), h:y1 - y0, fill:true}); }
   /* a star or a roundel on the wings, ribs on fabric wings */
   wings.forEach((w, i) => {
-    const xc = (w.x0 + w.x1) / 2, zc = w.hp.reduce((m, p) => Math.max(m, p[1]), 0) * .62, rr = Math.min((w.x1 - w.x0) * .3, 10 * s);
+    const zt = w.hp.reduce((m, p) => Math.max(m, p[1]), 0), want = Math.min((w.x1 - w.x0) * .3, 10 * s), O = w.part.outer;
+    /* the roundel stands where the wing has room for it (a delta wing: nearer to the body and to the tail), smaller if need be */
+    const E = [O, ...w.part.holes].flatMap(R => R.map((a, k) => [a, R[(k + 1) % R.length]])), dist = (x, q) => Math.min(...E.map(([a, b]) => { const dx = b[0] - a[0], dy = b[1] - a[1], v = Math.max(0, Math.min(1, ((x - a[0]) * dx + (q - a[1]) * dy) / (dx * dx + dy * dy || 1))); return Math.hypot(x - a[0] - v * dx, q - a[1] - v * dy); }));
+    let best = null; for(let f = .62; f > .3; f -= .04) for(let j = 0; j <= 20; j++){ const x = w.x0 + (w.x1 - w.x0) * (.5 + (j % 2 ? -1 : 1) * Math.ceil(j / 2) / 24), q = zt * f; if(!inside([x, q], w.part, 1)) continue; const r = Math.min(want, dist(x, q) - 1.6); if(!best || r > best.r + .3) best = {x, q, r}; }
+    const xc = best ? best.x : (w.x0 + w.x1) / 2, zc = best ? best.q : zt * .62, rr = best ? best.r : want;
     [1, -1].forEach(sg => { w.part.marks.push({k:"circle", x:xc, y:sg * zc, r:rr, lw:.6}, {k:"circle", x:xc, y:sg * zc, r:rr * .45, fill:lk !== "stunt"}); });
     if(lk === "bi" || lk === "mono" || lk === "sea" || lk === "glider") for(let q = 8 * s; q < zc * 1.5; q += 7 * s) [1, -1].forEach(sg => w.part.marks.push({k:"line", pts:[[w.x0 + 2, sg * q], [w.x1 - 2, sg * q]], lw:.4}));
     if(lk === "stunt") for(let q = 6 * s; q < zc * 1.5; q += 6 * s) [1, -1].forEach(sg => w.part.marks.push({k:"line", pts:[[w.x0 + 2, sg * q], [w.x1 - 2, sg * q]], lw:1.2}));
