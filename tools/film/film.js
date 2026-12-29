@@ -43,12 +43,12 @@ const [ec, eg] = canvas(512, 96); { const G = eg.createLinearGradient(0, 0, 0, 9
 const edgeT = tex(ec); edgeT.wrapS = edgeT.wrapT = THREE.RepeatWrapping; edgeT.repeat.set(1 / 60, 1 / T3);
 const GLOW = {sweep:{value:-50}, hot:{value:0}};
 /* faces take their colour from the place on the sheet (attribute su = place on the sheet 0…1), behind the beam the lines still glow */
-function faceMat(tx, uncut){ const m = new THREE.MeshStandardMaterial({map:uncut ? tx.plain : tx.done, roughness:.74, metalness:0}); m.onBeforeCompile = s => { s.uniforms.uSweep = GLOW.sweep; s.uniforms.uHot = GLOW.hot; s.uniforms.uMask = {value:tx.mask}; s.fragmentShader = "uniform float uSweep, uHot; uniform sampler2D uMask;\n" + s.fragmentShader.replace("#include <emissivemap_fragment>", `
+function faceMat(tx, uncut, cold){ const m = new THREE.MeshStandardMaterial({map:uncut ? tx.plain : tx.done, roughness:.74, metalness:0}); m.onBeforeCompile = s => { s.uniforms.uSweep = GLOW.sweep; s.uniforms.uHot = cold ? {value:0} : GLOW.hot; s.uniforms.uMask = {value:tx.mask}; s.fragmentShader = "uniform float uSweep, uHot; uniform sampler2D uMask;\n" + s.fragmentShader.replace("#include <emissivemap_fragment>", `
     float yy = (1. - vMapUv.y) * 300.; ${uncut ? "if(yy < uSweep) discard;" : ""}
     float dd = uSweep - yy, ln = texture2D(uMask, vMapUv).r;
     float hot = dd > 0. ? exp(-dd / 9.) * 9. + exp(-dd / 45.) * .9 : exp(dd / 2.5) * 1.;
-    totalEmissiveRadiance += uHot * (ln * hot * 2.6 * vec3(1., .27, .035) + vec3(1., .3, .05) * exp(-abs(dd) / .9) * 5. + vec3(1., .3, .06) * exp(-abs(dd) / 14.) * .22);`); }; m.customProgramCacheKey = () => uncut ? "uncut" : "cut"; return m; }
-const FM = sheetTex.map(t => faceMat(t)), BM = sheetTex.map(t => new THREE.MeshStandardMaterial({map:t.plain, roughness:.78})), EM = new THREE.MeshStandardMaterial({map:edgeT, roughness:.86});
+    totalEmissiveRadiance += uHot * (ln * hot * 2.6 * vec3(1., .27, .035) + vec3(1., .3, .05) * exp(-abs(dd) / .9) * 5. + vec3(1., .3, .06) * exp(-abs(dd) / 14.) * .22);`); }; m.customProgramCacheKey = () => (uncut ? "uncut" : "cut") + !!cold; return m; }
+const FM = sheetTex.map((t, i) => faceMat(t, false, i > 0)), BM = sheetTex.map(t => new THREE.MeshStandardMaterial({map:t.plain, roughness:.78})), EM = new THREE.MeshStandardMaterial({map:edgeT, roughness:.86});
 
 /* a plate: face, back and burnt edge; uv of the faces = place on the sheet */
 function plate(outer, holes, t, si, uvOf){
@@ -63,33 +63,40 @@ function plate(outer, holes, t, si, uvOf){
 
 /* ---------- the sheets on the table ---------- */
 const SX = -150, SZ = -30, SY = .3, placeOf = [], sheetG = [];
-sheets.forEach((sh, si) => { const G = new THREE.Group(), y = SY + (sheets.length - 1 - si) * (T3 + .2); G.position.set(SX, y, SZ); scene.add(G); sheetG.push({G, y});
+sheets.forEach((sh, si) => { const G = new THREE.Group(), y = SY, X0 = SX + (si ? (si % 2 ? 1 : -1) * Math.ceil(si / 2) * 318 : 0); G.position.set(X0, y, SZ); scene.add(G); sheetG.push({G, y});
   const holes = sh.place.map(q => KDSheet.tf(q, 0)(q.p.outer).map(([x, y]) => [x, -y])), board = plate([[0, 0], [SH, 0], [SH, -SH], [0, -SH]], holes, T3, si, ([x, y]) => [x, -y]); board.rotation.x = -PI / 2; G.add(board);
   const top = new THREE.Mesh(new THREE.PlaneGeometry(SH, SH), faceMat(sheetTex[si], true)); top.rotation.x = -PI / 2; top.position.set(SH / 2, T3 + .06, SH / 2); top.receiveShadow = true; if(si === 0) G.add(top); G.userData.top = top;
-  sh.place.forEach(q => { const tf = KDSheet.tf(q, 0), [o, ex, ey] = tf([[0, 0], [1, 0], [0, 1]]), X = V(ex[0] - o[0], 0, ex[1] - o[1]), Y = V(ey[0] - o[0], 0, ey[1] - o[1]), Z = X.clone().cross(Y); placeOf[model.parts.indexOf(q.p)] = {si, tf, pos:V(SX + o[0], y, SZ + o[1]), q:new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(X, Y, Z))}; }); });
+  sh.place.forEach(q => { const tf = KDSheet.tf(q, 0), [o, ex, ey] = tf([[0, 0], [1, 0], [0, 1]]), X = V(ex[0] - o[0], 0, ex[1] - o[1]), Y = V(ey[0] - o[0], 0, ey[1] - o[1]), Z = X.clone().cross(Y); placeOf[model.parts.indexOf(q.p)] = {si, tf, pos:V(X0 + o[0], y, SZ + o[1]), q:new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(X, Y, Z))}; }); });
 
 /* ---------- where the piece is built ---------- */
 const mir = new THREE.Group(); scene.add(mir);   /* only for the arithmetic of places */
 const box = new THREE.Box3(), end = model.parts.map((p, i) => { const o = new THREE.Object3D(); o.position.set(...p.pos); if(p.rot) o.rotation.set(p.rot[0], p.rot[1], p.rot[2], p.rotOrder || "XYZ"); o.updateMatrix(); p.outer.forEach(q => [0, p.t || 3].forEach(z => box.expandByPoint(V(q[0], q[1], z).applyMatrix4(o.matrix)))); return {pos:o.position.clone(), q:o.quaternion.clone()}; });
-const mid = box.getCenter(V(0, 0, 0)), size = box.getSize(V(0, 0, 0)), YAW = num("yaw", -.62), SPOT = V(0, 0, -175), HOVER = num("hover", 34);
+const mid = box.getCenter(V(0, 0, 0)), size = box.getSize(V(0, 0, 0)), house = kind === "house", YAW = num("yaw", house ? .16 : kind === "cryptex" ? -.42 : -.62), SPOT = V(0, 0, -(52 + Math.abs(size.x / 2 * Math.sin(YAW)) + Math.abs(size.z / 2 * Math.cos(YAW)))), HOVER = num("hover", kind === "plane" ? 34 : 50) /* what comes from below needs air */, ZZ = SPOT.z + 175;
 const parts = model.parts.map((p, i) => { const g = plate(p.outer, p.holes, p.t || 3, placeOf[i].si, q => placeOf[i].tf([q])[0]); scene.add(g); return g; });
 const baseM = (lift, tilt, out) => { const q = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, YAW, tilt || 0, "YXZ")); return out.compose(SPOT.clone().add(V(0, lift, 0)), q, V(1, 1, 1)).multiply(new THREE.Matrix4().makeTranslation(-mid.x, -box.min.y, -mid.z)); };
 
 /* ---------- the timetable ---------- */
-const CUT0 = .35, CUT1 = 3.15, START = 3.35, BEAT = num("beat", .46), FLY = 1.25, IN = .3, fly = [], units = [], hits = []; let t = START;
+const beats = plan.steps.filter(s => s.kind !== "sort" && s.kind !== "scheme" && s.kind !== "done").length;
+const CUT0 = .35, CUT1 = 3.15, START = 3.35, BEAT = num("beat", clamp(11 / beats, .11, .5)), PACE = BEAT / .46, FLY = 1.25, IN = .3, fly = [], units = [], hits = []; let t = START;
 const steps = plan.steps, main = steps.filter(s => !s.node && (s.parts.length || (s.put || []).length) && s.kind !== "scheme" && s.kind !== "done" && s.kind !== "sort"), wayOf = (s, i) => { const w = s.way && s.way[i]; return w ? V(...w) : null; };
-const launch = (s, unit) => { const L = s.parts; L.forEach((i, k) => { const at = t + k * Math.min(.13, .5 / L.length); fly[i] = {t0:at, way:wayOf(s, i), unit}; hits.push({t:at + FLY, k:"click", s:Math.sqrt(Math.abs(THREE.ShapeUtils.area(model.parts[i].outer.map(q => new THREE.Vector2(...q)))))}); }); t += BEAT + (L.length - 1) * .1; };
+const launch = (s, unit) => { const L = s.parts; L.forEach((i, k) => { const at = t + k * Math.min(.13, .5 / L.length) * Math.min(1, PACE + .25); fly[i] = {t0:at, way:wayOf(s, i), unit}; hits.push({t:at + FLY, k:"click", s:Math.sqrt(Math.abs(THREE.ShapeUtils.area(model.parts[i].outer.map(q => new THREE.Vector2(...q)))))}); }); t += BEAT + (L.length - 1) * .1 * Math.min(1, PACE); };
 main.forEach(s => { if(s.kind !== "unit"){ launch(s, null); return; }
   const own = steps.filter(q => q.node && q.parts.length && q.parts.every(i => s.put.includes(i))), w = wayOf(s, s.put[0]) || V(0, 1, 0), u = {ids:s.put, way:w, t:0}; own.forEach(q => launch(q, u)); u.t = t - BEAT + FLY + .12; units.push(u); hits.push({t:u.t + .5, k:"clack", s:60}); t = Math.max(t, u.t + .62 - FLY * .55); });
-const built = Math.max(...fly.map(f => f.t0 + FLY), ...units.map(u => u.t + .5)), LAND = built + .15, DOWN = LAND + .7, DUR = DOWN + num("hero", 5.4); hits.push({t:DOWN, k:"land", s:90});
+const built = Math.max(...fly.map(f => f.t0 + FLY), ...units.map(u => u.t + .5)), LAND = built + .15, DOWN = LAND + (HOVER ? .7 : .25), DUR = DOWN + num("hero", kind === "cryptex" ? 8.6 : 5.4); if(HOVER) hits.push({t:DOWN, k:"land", s:90});
+/* what the finished piece shows: a propeller turns; doors open; the cryptex: the rings turn away and back to the word, the drawer comes out, its lid opens. show(t) → {move: angle} as in the 3D view */
+const MV = model.moves || {}, rings = Object.keys(MV).filter(k => MV[k].step), doors = Object.keys(MV).filter(k => /^door/.test(k) && typeof MV[k].open === "number");
+const RT = rings.map((k, i) => { const n = [3, -4, 2, -3, 4, -2, 3][i % 7], a = DOWN + .25 + i * .13, b = a + .75, c = DOWN + 1.75 + i * .33, d = c + .5; for(let q = 0; q < Math.abs(n); q++) hits.push({t:c + .5 * (q + .7) / Math.abs(n), k:"tick", s:30}); return {k, n, a, b, c, d}; }), OUT = rings.length ? RT[RT.length - 1].d + .25 : 0; if(OUT && MV.box) hits.push({t:OUT + .02, k:"clack", s:50}, {t:OUT + 2.05, k:"click", s:36}); doors.forEach((k, i) => hits.push({t:DOWN + .75 + i * .15, k:"tick", s:70}));
+function show(t){ const o = {}; RT.forEach(q => { o[q.k] = q.n * MV[q.k].step * (io(clamp((t - q.a) / (q.b - q.a))) - io(clamp((t - q.c) / (q.d - q.c)))); }); if(OUT && MV.box){ o.box = MV.box.far * io(clamp((t - OUT) / 1.25)) * .999; if(MV.lid) o.lid = MV.lid.open * io(clamp((t - OUT - 1.3) / .75)); } doors.forEach((k, i) => { o[k] = MV[k].open * .92 * io(clamp((t - DOWN - .75 - i * .15) / 1.5)); }); return o; }
+const NAME = OUT ? OUT + 1.1 : DOWN + 1.5, ax3 = a => Array.isArray(a) ? V(...a).normalize() : a === "x" ? V(1, 0, 0) : a === "z" ? V(0, 0, 1) : V(0, 1, 0);
+function moved(k, o, L, q){ for(let g = 0; k && MV[k] && g < 4; k = MV[k].parent, g++){ const v = o[k]; if(!v) continue; const m = MV[k], c = V(...m.origin); if(m.tab && !m.spin){ const T = m.tab.x, u = clamp(v / (2 * PI)) * (T.length - 1), i = Math.min(T.length - 2, Math.floor(u)); L.x += T[i] + (T[i + 1] - T[i]) * (u - i); continue; } const r = new THREE.Quaternion().setFromAxisAngle(ax3(m.axis), v); L.sub(c).applyQuaternion(r).add(c); q.premultiply(r); } }
 const spins = Object.entries(model.moves || {}).filter(([k, m]) => m.spin && !/wheel/i.test(k)).map(([k]) => k), rolls = Object.entries(model.moves || {}).filter(([k, m]) => m.spin && /wheel/i.test(k)).map(([k]) => k);
 
 /* ---------- the table and what lies on it ---------- */
 const std = (c, r = .6, m = 0, o) => new THREE.MeshStandardMaterial(Object.assign({color:c, roughness:r, metalness:m}, o)), add = (s, g, m, p, r) => { const q = new THREE.Mesh(g, m); q.position.set(...p); if(r) q.rotation.set(...r); q.castShadow = q.receiveShadow = true; s.add(q); return q; };
 const wt = tex(walnut()); wt.wrapS = wt.wrapT = THREE.RepeatWrapping; wt.repeat.set(3, 3); wt.offset.set(.1, .27); add(scene, new THREE.PlaneGeometry(2400, 2000), new THREE.MeshStandardMaterial({map:wt, roughness:.66}), [0, 0, 0], [-PI / 2, 0, 0]).castShadow = false;
-{ const [c, g] = canvas(2048, 128); g.fillStyle = "#c9ccd0"; g.fillRect(0, 0, 2048, 128); g.fillStyle = "#26282b"; for(let i = 0; i <= 300; i++) g.fillRect(24 + i * 6.66, 0, 1.6, i % 10 ? i % 5 ? 26 : 38 : 54); g.font = "600 34px sans-serif"; for(let i = 0; i <= 30; i++) g.fillText(i, 28 + i * 66.6, 92); add(scene, new THREE.BoxGeometry(310, 1.2, 28), [std(0xaaaaaa, .35, .8), std(0xaaaaaa, .35, .8), new THREE.MeshStandardMaterial({map:tex(c), roughness:.34, metalness:.55}), std(0x888888), std(0xaaaaaa, .35, .8), std(0xaaaaaa, .35, .8)], [-236, .7, 170], [0, 1.66, 0]); }
+if(sheets.length < 2){ const [c, g] = canvas(2048, 128); g.fillStyle = "#c9ccd0"; g.fillRect(0, 0, 2048, 128); g.fillStyle = "#26282b"; for(let i = 0; i <= 300; i++) g.fillRect(24 + i * 6.66, 0, 1.6, i % 10 ? i % 5 ? 26 : 38 : 54); g.font = "600 34px sans-serif"; for(let i = 0; i <= 30; i++) g.fillText(i, 28 + i * 66.6, 92); add(scene, new THREE.BoxGeometry(310, 1.2, 28), [std(0xaaaaaa, .35, .8), std(0xaaaaaa, .35, .8), new THREE.MeshStandardMaterial({map:tex(c), roughness:.34, metalness:.55}), std(0x888888), std(0xaaaaaa, .35, .8), std(0xaaaaaa, .35, .8)], [-236, .7, 170], [0, 1.66, 0]); }
 const pencil = (s, p, ry, col) => { const g = new THREE.Group(); add(g, new THREE.CylinderGeometry(3.6, 3.6, 150, 6), std(col, .45), [0, 0, 0]); add(g, new THREE.ConeGeometry(3.6, 16, 12), std(0xe3c08c, .8), [0, 83, 0]); add(g, new THREE.ConeGeometry(1.1, 5, 8), std(0x222222), [0, 89.4, 0]); g.position.set(...p); g.rotation.set(0, ry, PI / 2, "YXZ"); s.add(g); return g; };
-pencil(scene, [214, 3.7, 150], 1.3, 0xc8862a); pencil(scene, [232, 3.7, 120], 1.52, 0x23303a);
+if(sheets.length < 2) pencil(scene, [214, 3.7, 150], 1.3, 0xc8862a); if(sheets.length < 2) pencil(scene, [232, 3.7, 120], 1.52, 0x23303a);
 { /* a mug */ const pr = [[0, 0], [30, 0], [36, 4], [38, 40], [38, 84], [35, 84], [34, 12], [0, 10]].map(q => new THREE.Vector2(...q)), g = new THREE.Group(); add(g, new THREE.LatheGeometry(pr, 40), std(0x33474a, .3), [0, 0, 0]); add(g, new THREE.CircleGeometry(34.6, 32), std(0x2a1409, .15), [0, 70, 0], [-PI / 2, 0, 0]); add(g, new THREE.TorusGeometry(22, 5, 10, 24, PI), std(0x33474a, .3), [37, 44, 0], [0, 0, -PI / 2]); g.position.set(-250, 0, -330); scene.add(g); }
 { /* books on the table */ const r = rnd(9); let y = 0; [[200, 26, 140, 0x6d2222], [190, 20, 132, 0x1e3a48], [176, 24, 126, 0xb98a3a]].forEach(([w, h, d, c], i) => { const g = new THREE.Group(), a = (r() - .5) * .3; add(g, new THREE.BoxGeometry(w, h, d), std(c, .7), [0, h / 2, 0]); add(g, new THREE.BoxGeometry(w - 5, h - 6, d + .6), std(0xe8dcc0, .9), [3, h / 2, 1.2]); g.position.set(270, y, -430); g.rotation.y = -.35 + a; scene.add(g); y += h; }); }
 
@@ -106,12 +113,16 @@ scene.add(beam); scene.add(new THREE.AmbientLight(0xffe6cc, .22));
 { const e = new THREE.Scene(); e.background = new THREE.Color(.05, .055, .07); [[[-6, 7, 4], [5, 5], [14, 11, 8]], [[7, 4, -3], [3, 6], [9, 5, 2]], [[0, 9, -4], [8, 2], [3, 3.6, 5]]].forEach(([p, s, c]) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(...s), new THREE.MeshBasicMaterial({color:new THREE.Color(...c), side:THREE.DoubleSide})); m.position.set(...p); m.lookAt(0, 0, 0); e.add(m); }); const pm = new THREE.PMREMGenerator(R); scene.environment = pm.fromScene(e, .03).texture; scene.environmentIntensity = .3; }
 const bk = new THREE.DirectionalLight(0xffd2a0, .8), bl = new THREE.PointLight(0xffa24a, 1, 1500, .8), bh = new THREE.HemisphereLight(0xa8bfe0, 0x3a2414, .8); bk.position.set(-400, 900, 600); bl.position.set(-640, 200, -800); back.add(bk, bl, bh);
 
+/* a light in the windows of a house */
+const home = new THREE.PointLight(0xffb45e, 0, 420, 1.1); if(house){ home.castShadow = true; home.shadow.mapSize.set(512, 512); home.shadow.camera.near = 1.5; home.shadow.camera.far = 600; home.shadow.bias = -.004; scene.add(home); }
 /* sparks of the beam */
 const spark = new THREE.Mesh(new THREE.SphereGeometry(.55, 6, 5), new THREE.MeshBasicMaterial({color:new THREE.Color(30, 13, 3)})), SP = new THREE.InstancedMesh(spark.geometry, spark.material, 90); SP.frustumCulled = false; scene.add(SP); const spD = (() => { const r = rnd(8); return Array.from({length:90}, (_, i) => ({o:r(), x:r() * 280 + 10, vx:(r() - .5) * 90, vy:40 + r() * 130, vz:(r() - .5) * 90 - 25, l:.25 + r() * .35})); })();
 
 /* ---------- the camera ---------- */
-const big = Math.max(size.x, size.z), k0 = clamp(Math.hypot(size.x, size.z) / 258, .8, 1.7), hy = size.y;
+const big = Math.max(size.x, size.z), k0 = clamp(Math.max(Math.hypot(size.x, size.z) / (house ? 206 : 258), size.y / 135), .68, 1.7), hy = size.y;
 const CAM = [[0, [60, 890, 660], [-16, 0, 92]], [CUT1, [-50, 800, 690], [0, 0, 84]], [START + 1.7, [-230, 420, 640], [0, 34, -40]], [lerp(START, built, .36), [-310 * k0, 235, 490 * k0], [0, HOVER + hy * .42, -140]], [lerp(START, built, .68), [130 * k0, 150, 470 * k0], [6, HOVER + hy * .4, -160]], [built, [225 * k0, 165, 520 * k0 - 50], [4, HOVER + hy * .45, -168]], [DOWN + .6, [270 * k0, 146, 530 * k0 - 80], [0, hy * .7, -175]], [DUR, [345 * k0, 112, 480 * k0 - 100], [0, hy * .8 + 6, -175]]];
+if(rings.length) CAM.splice(5, CAM.length - 5, [DOWN + .3, [-70, 175, 400], [2, 48, -168]], [OUT - .5, [-30, 168, 385], [4, 48, -168]], [OUT + 1.3, [395, 190, 400], [34, 50, -150]], [DUR, [440, 172, 420], [36, 60, -150]]);
+CAM.forEach((c, i) => { if(i > 2){ c[1][2] += ZZ; c[2][2] += ZZ; } });
 function view(t, eye, at){ let i = 0; while(i < CAM.length - 2 && t > CAM[i + 1][0]) i++; const g = j => CAM[clamp(j, 0, CAM.length - 1)], a = g(i), b = g(i + 1), h = b[0] - a[0], u = clamp((t - a[0]) / h), slope = (j, w, k) => { if(j <= 0 || j >= CAM.length - 1) return 0; const p = g(j - 1), q = g(j + 1); return (q[w][k] - p[w][k]) / (q[0] - p[0]); };
   const f = w => [0, 1, 2].map(k => { const p0 = a[w][k], p1 = b[w][k], m0 = slope(i, w, k) * h, m1 = slope(i + 1, w, k) * h, u2 = u * u, u3 = u2 * u; return (2 * u3 - 3 * u2 + 1) * p0 + (u3 - 2 * u2 + u) * m0 + (3 * u2 - 2 * u3) * p1 + (u3 - u2) * m1; }); eye.set(...f(1)); at.set(...f(2)); }
 
@@ -124,10 +135,10 @@ function pose(t){
   const down = clamp((t - LAND) / (DOWN - LAND)), b = t > DOWN ? Math.exp(-(t - DOWN) * 9) * Math.abs(Math.sin((t - DOWN) * 15)) * 5 : 0, lift = HOVER * (1 - down * down) + b + (t < LAND ? Math.sin(t * 1.7) * 1.6 : 0);
   baseM(lift, 0, M); M.decompose(E1.p, MQ, E1.s);
   units.forEach(u => { const k = clamp((t - u.t) / .5); u.off = 62 * (1 - io(k)); });
-  const turn = {}; spins.forEach(k => { const s = Math.max(0, t - DOWN - .1), v = ss(0, 1.6, s); turn[k] = 15 * (s < 1.6 ? s * v * .5 : s - .8); });
+  const turn = t > DOWN ? show(t) : {}; spins.forEach(k => { const s = Math.max(0, t - DOWN - .1), v = ss(0, 1.6, s); turn[k] = 15 * (s < 1.6 ? s * v * .5 : s - .8); });
   parts.forEach((g, i) => { const f = fly[i], A = placeOf[i], p = model.parts[i]; if(!f || t <= f.t0){ g.position.copy(A.pos); g.quaternion.copy(A.q); return; }
     const u = (t - f.t0) / FLY, a = clamp(u / (1 - IN)), c = clamp((u - (1 - IN)) / IN), w = f.way ? f.way.clone() : V(0, 1, 0), L = V(0, 0, 0).copy(end[i].pos), q = end[i].q.clone();
-    const mv = p.move && turn[p.move] && model.moves[p.move]; if(mv){ const o = V(...mv.origin), ax = Array.isArray(mv.axis) ? V(...mv.axis).normalize() : mv.axis === "x" ? V(1, 0, 0) : mv.axis === "y" ? V(0, 1, 0) : V(0, 0, 1), r = new THREE.Quaternion().setFromAxisAngle(ax, turn[p.move]); L.sub(o).applyQuaternion(r).add(o); q.premultiply(r); }
+    if(p.move) moved(p.move, turn, L, q);
     if(f.unit) L.addScaledVector(f.unit.way, f.unit.off); L.addScaledVector(w, 46 * (1 - c * c)); L.applyMatrix4(M); q.premultiply(MQ);
     if(a < 1){ const k = io(a), up = Math.sin(PI * a) * 70 + ss(0, .16, a) * 14 * (1 - a); g.position.lerpVectors(A.pos, L, k); g.position.y += up; g.quaternion.slerpQuaternions(A.q, q, ss(.08, .95, a)); } else { g.position.copy(L); g.quaternion.copy(q); } });
 }
@@ -156,6 +167,7 @@ function draw(f){ const t0 = f / FPS, eve = ss(built - 1.5, DOWN + 1.2, t0), r =
   view(t0, eye, at); cam.position.copy(eye); cam.lookAt(at); cam.clearViewOffset(); cam.updateMatrixWorld(true); bk.intensity = lerp(3.4, .5, eve); bh.intensity = lerp(2.6, .7, eve); bl.intensity = lerp(60, 420, eve); shade.emissiveIntensity = lerp(.6, 2., eve); bulbs.forEach((b, i) => { b.visible = true; }); const bv = lerp(.6, 7, ss(i0(eve), 1, eve)); bulbM.color.setRGB(bv, bv * .5, bv * .16);
   R.setRenderTarget(far1); R.setClearColor(0x0b0f15, 1); R.clear(); R.render(back, cam); discM.uniforms.r.value = lerp(.02, .034, eve); pass(discM, far2);
   key.intensity = lerp(3.5, 3.6, eve); key.color.setRGB(1, lerp(.91, .82, eve), lerp(.8, .6, eve)); rim.intensity = lerp(.7, 2., eve); const skyI = lerp(2.4, 1.35, eve);
+  if(house){ home.intensity = 900 * ss(built, DOWN + 1.4, t0); home.position.set(SPOT.x, size.y * .3, SPOT.z); }
   const lens = lerp(4, 5.2, eve), foc = eye.distanceTo(at) - 8;
   for(let n = 0; n < N; n++){ const a = hal(n + 1, 2), b = hal(n + 1, 3), c = hal(n + 1, 5), d = hal(n + 1, 7), e = (a + j0) % 1, g = (b + j1) % 1; const t = t0 + ((n + .5) / N - .5) * .5 / FPS; pose(t); view(t, eye, at);
     dir.subVectors(at, eye).normalize(); side.crossVectors(dir, V(0, 1, 0)).normalize(); upv.crossVectors(side, dir); const lr = Math.sqrt((n + .5) / N) * lens, la = n * 2.39996 + j0 * 6.28; cam.position.copy(eye).addScaledVector(side, lr * Math.cos(la)).addScaledVector(upv, lr * Math.sin(la)); cam.lookAt(V(0, 0, 0).copy(eye).addScaledVector(dir, foc)); cam.setViewOffset(W, H, a - .5, b - .5, W, H); cam.updateMatrixWorld(true);
@@ -164,7 +176,7 @@ function draw(f){ const t0 = f / FPS, eve = ss(built - 1.5, DOWN + 1.2, t0), r =
     const st = Math.sqrt(e) * .97, sa = g * 6.283; sky.position.set(Math.cos(sa) * st * 900, Math.sqrt(1 - st * st) * 900 + 40, Math.sin(sa) * st * 900 - 20); sky.intensity = skyI;
     R.setRenderTarget(one); R.setClearColor(0, 1); R.clear(); pass(copyM, one); R.setRenderTarget(one); R.clearDepth(); R.render(scene, cam); pass(addM, sum); }
   pass(brightM, blA); [[1, 0], [0, 1], [2.6, 0], [0, 2.6]].forEach(([x, y], i) => { gaussM.uniforms.a.value = (i % 2 ? blB : blA).texture; gaussM.uniforms.d.value.set(x / bw, y / bhh); pass(gaussM, i % 2 ? blA : blB); });
-  outM.uniforms.oa.value = ss(DOWN + 1.5, DOWN + 2.4, t0); outM.uniforms.ex.value = lerp(1.25, 1.3, eve); outM.uniforms.sd.value = f % 97; outM.uniforms.fade.value = ss(0, .25, t0 + .12) * (1 - ss(DUR - .35, DUR, t0)); pass(outM, null); R.getContext().finish(); }
+  outM.uniforms.oa.value = ss(NAME, NAME + .9, t0); outM.uniforms.ex.value = lerp(1.25, 1.3, eve); outM.uniforms.sd.value = f % 97; outM.uniforms.fade.value = ss(0, .25, t0 + .12) * (1 - ss(DUR - .35, DUR, t0)); pass(outM, null); R.getContext().finish(); }
 const i0 = () => .15;
 /* fonts, if they are given beside this file */
 await Promise.all([["FilmTitle", "../../assets/fonts/playfair.ttf"]].map(([n, f]) => new FontFace(n, `url(${f})`).load().then(q => document.fonts.add(q)).catch(() => {}))); title();

@@ -17,7 +17,7 @@ for h in m["hits"]:
     s = h["s"]; k = int(.22 * SR); q = np.arange(k) / SR; f = np.clip(2600 - s * 17, 700, 2500) * rng.uniform(.96, 1.04); c = sum(g * np.sin(2 * np.pi * f * r * q + p) * np.exp(-q * d) for r, g, d, p in [(1, 1, 55, 0), (1.83, .55, 80, 1), (2.71, .35, 120, 2), (.42, .7, 38, .5)]); c += band(rng.normal(size=k), 900, 7000) * np.exp(-q * 320) * 2.2
     if h["k"] == "land": c = np.sin(2 * np.pi * 96 * q) * np.exp(-q * 22) * 1.6 + c * .6
     if h["k"] == "clack": c = c + np.roll(c, int(.035 * SR)) * .7
-    put(h["t"], c, rng.uniform(-.3, .3), {"click": .42, "clack": .5, "land": .2}[h["k"]])
+    put(h["t"], c, rng.uniform(-.3, .3), {"click": .42, "clack": .5, "land": .2, "tick": .2}[h["k"]])
 # propeller
 if m["spin"]:
     q = t[: n - int(m["spin"] * SR)]; w = 15 * np.clip(q / 1.6, 0, 1) ** 1.5; ph = np.cumsum(w) / SR; s = band(rng.normal(size=len(q)), 120, 900) * (.35 + .65 * (.5 + .5 * np.cos(2 * ph)) ** 3) * np.clip(q / 1.4, 0, 1); put(m["spin"], s, .15, .16)
@@ -33,5 +33,5 @@ while x < D - .8:
 mix = np.stack([L[:n], R[:n]]) + mus[:, :n] * .13
 # a small room
 k = int(.9 * SR); ir = rng.normal(size=(2, k)) * np.exp(-np.arange(k) / SR * 7); N = 1 << int(np.ceil(np.log2(n + k))); wet = np.stack([np.fft.irfft(np.fft.rfft(mix[c], N) * np.fft.rfft(ir[c], N), N)[:n] for c in (0, 1)]); wet *= .16 * np.sqrt((mix ** 2).mean()) / np.sqrt((wet ** 2).mean()) * 2
-y = mix + wet; q = np.arange(n) / SR; y *= np.clip(q / .15, 0, 1) * np.clip((D - q) / 1.1, 0, 1); y = np.tanh(y / np.abs(y).max() * 1.9) * .86
+y = mix + wet; q = np.arange(n) / SR; y *= np.clip(q / .15, 0, 1) * np.clip((D - q) / 1.1, 0, 1); y = np.tanh(y / np.abs(y).max() * 3.2) * .86
 w = wave.open(sys.argv[2], "wb"); w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes((y.T * 32767).astype("<i2").tobytes()); w.close(); print("ok", D)
