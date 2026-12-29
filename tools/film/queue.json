@@ -1,0 +1,82 @@
+[
+ {
+  "id": "02-monoplan",
+  "q": "kind=plane&type=mono&L=200"
+ },
+ {
+  "id": "03-reaktivnyy",
+  "q": "kind=plane&type=jet&L=200"
+ },
+ {
+  "id": "04-layner",
+  "q": "kind=plane&type=liner&L=200"
+ },
+ {
+  "id": "05-gidroplan",
+  "q": "kind=plane&type=sea&L=200"
+ },
+ {
+  "id": "06-planer",
+  "q": "kind=plane&type=glider&L=200"
+ },
+ {
+  "id": "07-vertolet",
+  "q": "kind=plane&type=heli&L=200"
+ },
+ {
+  "id": "08-gruzovoy",
+  "q": "kind=plane&type=freighter&L=200"
+ },
+ {
+  "id": "09-istrebitel",
+  "q": "kind=plane&type=fighter&L=200"
+ },
+ {
+  "id": "10-pilotazhnyy",
+  "q": "kind=plane&type=stunt&L=200"
+ },
+ {
+  "id": "11-kriptex",
+  "q": "kind=cryptex"
+ },
+ {
+  "id": "12-dom-skandinavskiy",
+  "q": "kind=house&style=scandi"
+ },
+ {
+  "id": "13-dom-finskiy",
+  "q": "kind=house&style=finnish"
+ },
+ {
+  "id": "14-dom-shale",
+  "q": "kind=house&style=chalet"
+ },
+ {
+  "id": "15-dom-tyudor",
+  "q": "kind=house&style=tudor"
+ },
+ {
+  "id": "16-dom-amsterdam",
+  "q": "kind=house&style=canal"
+ },
+ {
+  "id": "17-dom-sredizemnomorskiy",
+  "q": "kind=house&style=mediterranean"
+ },
+ {
+  "id": "18-dom-yaponskiy",
+  "q": "kind=house&style=japanese"
+ },
+ {
+  "id": "19-dom-ambar",
+  "q": "kind=house&style=barn"
+ },
+ {
+  "id": "20-dom-sovremennyy",
+  "q": "kind=house&style=modern"
+ },
+ {
+  "id": "21-dom-izba",
+  "q": "kind=house&style=izba"
+ }
+]
