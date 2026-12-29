@@ -257,8 +257,9 @@ function animate(dt){
     if(p.after){ busy = true; if(p.after.cur > 0) continue; p.after = null; }
     if(p.wait > 0){ p.wait -= dt * 1000; busy = true; continue; }
     if(p.show){ p.show -= dt * 1000; busy = true; if(p.show <= 0){ if(!p.on){ p.on = true; p.show = 3200; } else { p.on = false; p.show = 0; } } }
-    if(p.jam && p.on && p.open * p.jam / p.tab.x[1] - p.cur < .004){ p.on = false; busy = true; }   /* locked: it moves as far as the tooth lets it and springs back */
-    const to = p.step ? p.step * (p.at || 0) : p.on ? p.jam ? p.open * p.jam / p.tab.x[1] : p.open : 0, d = to - p.cur;
+    if(p.inside && p.on && pivots[p.inside].cur < pivots[p.inside].far * .97){ busy = true; continue; }   /* the lid waits until the drawer is right out */
+    if(p.jam && p.on && (p.far || p.open) * p.jam / p.tab.x[1] - p.cur < .004){ p.on = false; busy = true; }   /* locked: it moves as far as the tooth lets it and springs back */
+    const to = p.step ? p.step * (p.at || 0) : p.on ? p.jam ? (p.far || p.open) * p.jam / p.tab.x[1] : p.far && Object.values(pivots).some(q => q.inside === k && (q.on || q.cur > 0)) ? p.far : p.open : 0, d = to - p.cur;
     if(Math.abs(d) > .002){ p.cur += d * Math.min(1, dt * 6); pose(p); busy = true; }
     else if(p.cur !== to){ p.cur = to; pose(p); }
     if(p.step && p.at >= p.n && p.cur === to){ p.at -= p.n; p.cur = p.step * p.at; pose(p); }   /* once round = home */
@@ -268,15 +269,18 @@ function animate(dt){
   return busy;
 }
 const JAM = 1, LURE = 2.3;   /* mm a locked drawer gives; with every wrong ring on a false gate (p.lure) a little more */
+/* a lid inside a drawer (move.inside = the key of the drawer): it closes first, then the drawer goes home */
+function shut(key){ for(const k in pivots) if(pivots[k].inside === key){ pivots[k].on = false; if(pivots[k].cur > 0) pivots[key].after = pivots[k]; } }
 function toggle(key){
   const p = pivots[key]; if(!p) return;
   if(p.step || p.locks){   /* the cryptex: a tap turns a ring by one letter; the drawer comes only when every ring is home */
     const D = p.locks ? p : Object.values(pivots).find(q => q.locks && q.locks.includes(key)); for(const k of D ? D.locks : []) pivots[k].wait = 0; if(D) D.show = 0;
-    if(p.locks){ if(p.on){ p.on = false; } else { const bad = p.locks.map(k => [k, ((pivots[k].at || 0) % pivots[k].n + pivots[k].n) % pivots[k].n]).filter(q => q[1]); p.jam = !bad.length ? 0 : p.lure && bad.every(q => (p.lure[q[0]] || []).includes(q[1])) ? LURE : JAM; p.on = true; } }
-    else { p.at = (p.at || 0) + 1; if(D && (D.on || D.cur > 0)){ D.on = false; p.after = D; } }   /* the teeth stand in the gates: first the drawer goes home, then the ring turns */
+    if(p.locks){ if(p.on){ p.on = false; shut(key); } else { const bad = p.locks.map(k => [k, ((pivots[k].at || 0) % pivots[k].n + pivots[k].n) % pivots[k].n]).filter(q => q[1]); p.jam = !bad.length ? 0 : p.lure && bad.every(q => (p.lure[q[0]] || []).includes(q[1])) ? LURE : JAM; p.on = true; } }
+    else { p.at = (p.at || 0) + 1; if(D && (D.on || D.cur > 0)){ D.on = false; shut(Object.keys(pivots).find(k => pivots[k] === D)); p.after = D; } }   /* the teeth stand in the gates: first the drawer goes home, then the ring turns */
     if(hint) hint.classList.add("gone"); controls.autoRotate = false; wake(); return;
   }
   if(p.follow) return toggle(p.follow);
+  if(p.inside && pivots[p.inside] && !(pivots[p.inside].on && !pivots[p.inside].jam)) return toggle(p.inside);   /* a tap on the lid of a closed drawer: first the drawer */
   if(p.needs && pivots[p.needs]) pivots[p.needs].on = false;   /* the bolt moves only when the lever is down */
   autoOff = 0;
   if(p.spin){ const on = !p.on; for(const k in pivots) if(pivots[k].spin) pivots[k].on = on; }
@@ -362,7 +366,7 @@ window.ST3D = {
   },
   show, setLight, get lightOn(){ return lightOn; },
   /* open or close every moving part at once (doors, hatch, ladder); wheels keep their own state */
-  openAll(on){ for(const k in pivots) if(!pivots[k].spin && !pivots[k].step){ if(pivots[k].locks){ if(pivots[k].on !== !!on) toggle(k); } else pivots[k].on = on; } wake(); },
+  openAll(on){ for(const k in pivots) if(!pivots[k].spin && !pivots[k].step){ if(pivots[k].locks){ if(pivots[k].on !== !!on) toggle(k); } else if(!(on && pivots[k].inside)) pivots[k].on = on; } wake(); },
   toggle,
   state(key){ const p = pivots[key]; return p && {cur:p.cur, on:p.on, at:p.at || 0}; },   /* for the tests */
   /* turn a moving part to an angle (a «live» slider, e.g. the tank turret); 0 = home position */

@@ -9,7 +9,7 @@
      turned), a part off the 300×300 sheet or thinner than 4 mm, a slot at the edge or into another slot, loose joints, other proportions = the limit. */
 (function(root){
 "use strict";
-const KERF = .15, SQUEEZE = .05, WIDE = .65, EPS = 1e-6, LID = .2, MANY = 6, ENDS = .03;   /* WIDE = more play than this is wanted (a passage, not a joint) */
+const KERF = .15, SQUEEZE = .05, WIDE = .65, EPS = 1e-6, LID = .2, MANY = 6, ENDS = .03, THRU = .1, LAP = .1, SPAN = .5;   /* WIDE = more play than this is wanted (a passage, not a joint) */
 /* Easy to put together (owner, Dec 28, building the Colosseum: «просто невозможно его вставить… слои стадиона тоже давай сделай, чтобы они легко садились… тугая посадка слишком»):
    a plate that goes down over MANY parts at once (a row of seats, a crown, a roof: part.seq comes after theirs) gets LID mm of play in every slot, it is held by their number;
    In ONE place it grips (size to size): part.grip = the name of the part there, else the longest tab («в одном каком-то месте сделай, чтобы оно там зажималось, и все»).
@@ -66,7 +66,7 @@ function check(model, o){
         a:A.p.name, b:B.p.name, slot:+slot.toFixed(3), ply:A.t, sq:+(A.t - slot - kerf).toFixed(3), len:+L.toFixed(3)});
     }
   }
-  const loose = J.filter(j => { const e = j.B.play !== undefined ? j.B.play : j.B.ease; return j.sq <= 0 && !(j.B.win && Math.abs(j.sq + j.B.win) < .1) /* part.win = v: its windows are v mm wider than the wood on purpose */ && !(e !== undefined && j.sq >= -e - .03); }), v = J.map(j => j.sq);
+  const loose = J.filter(j => { const e = j.B.slack && j.B.slack[j.a] !== undefined ? j.B.slack[j.a] : j.B.play !== undefined ? j.B.play : j.B.ease; return j.sq <= 0 && !(j.B.win && Math.abs(j.sq + j.B.win) < .1) /* part.win = v: its windows are v mm wider than the wood on purpose */ && !(e !== undefined && j.sq >= -e - .03); }), v = J.map(j => j.sq);
   return {n:J.length, tight:J.length - loose.length, loose, min:v.length ? Math.min(...v) : 0, max:v.length ? Math.max(...v) : 0, joints:J};
 }
 
@@ -84,10 +84,10 @@ function squeeze(part, j, goal){
   return mark.size;
 }
 /* the ends of a closed slot stand off the tab by ENDS (after the beam) */
-function free(part, j){
+function free(part, j, more){
   const [nx, ny] = j.nA, dir = [-ny, nx], c = j.spot, h = j.len / 2, x = cuts(part, c, dir); let l = -1e9, r = 1e9; x.forEach(v => { if(v <= 0) l = Math.max(l, v); else r = Math.min(r, v); });
   if(r - l > j.len + .6 || r - l < j.len - .6) return 0; const w = j.hit[0][2] - j.hit[0][1], mid = (j.hit[0][2] + j.hit[0][1]) / 2; let n = 0;
-  for(const [e, sg] of [[l, -1], [r, 1]]){ const d = h + Math.max(ENDS, Math.min(.15, (part.play || 0) / 2)) - KERF / 2 - sg * e; if(d < .004) continue;
+  for(const [e, sg] of [[l, -1], [r, 1]]){ const d = h + Math.max(more || 0, ENDS, Math.min(.15, (part.play || 0) / 2)) - KERF / 2 - sg * e; if(d < .004) continue;
     for(const R of rings(part)) for(const q of R){ const u = (q[0] - c[0]) * dir[0] + (q[1] - c[1]) * dir[1], v = (q[0] - c[0]) * nx + (q[1] - c[1]) * ny; if(Math.abs(u - e) < .015 && Math.abs(v - mid) < w / 2 + .03){ q[0] += sg * d * dir[0]; q[1] += sg * d * dir[1]; n++; } } }
   return n;
 }
@@ -96,6 +96,28 @@ function plays(m, joints){
   const over = new Map(); joints.forEach(j => { if(!over.has(j.B)) over.set(j.B, new Set()); over.get(j.B).add(j.A); });
   over.forEach((S, B) => { if(B.play !== undefined) return; if(B.ease !== undefined){ B.play = B.ease; return; } if(B.move || B.bend || B.seq === undefined) return; const n = [...S].filter(a => a.seq !== undefined && a.seq < B.seq).length; B.play = n >= MANY && n >= S.size * .6 ? LID : 0; });
   over.forEach((S, B) => { if(!(B.play > .1) || B.grip) return; let b = null; joints.forEach(j => { if(j.B === B && (!b || j.len > b.len + .01)) b = j; }); B.grip = b.a; });
+}
+/* One tight slot, the others free (owner, Dec 29, a wing that goes through three plates: «если деталь держится в двух, трёх, четырёх прорезах, то один прорез делается с тугой посадкой, а остальные
+   со свободной, иначе его не просунешь… всегда так делай»): a part that passes right through several plates which stand together already. The longest slot grips (of equal ones the middle one);
+   the others are size to size («делай в ноль их») with .1 mm for uneven plywood; the ends of a closed slot stand off by SPAN, so a long wing slides in. Not for what moves (shafts: every wheel is pushed on by itself) and not for a plate that only hangs on the part (an engine on a wing). */
+/* would this notch, v mm wider, run over a corner of the outline? */
+function crossed(B, j, v){
+  const c = {outer:B.outer.map(q => q.slice()), holes:(B.holes || []).map(h => h.map(q => q.slice())), t:B.t}, side = (a, b, q) => (b[0] - a[0]) * (q[1] - a[1]) - (b[1] - a[1]) * (q[0] - a[0]); squeeze(c, j, -v); const P = c.outer, n = P.length;
+  for(let i = 0; i < n; i++) for(let k = i + 2; k < n; k++){ if(i === 0 && k === n - 1) continue; const a = P[i], b = P[i + 1], e = P[k], f = P[(k + 1) % n]; if(side(a, b, e) * side(a, b, f) < -1e-9 && side(e, f, a) * side(e, f, b) < -1e-9) return true; }
+  return false;
+}
+function thru(m, joints){
+  const J = joints.filter(j => j.sq > -WIDE && !j.A.move && !j.B.move && !j.A.bend && !j.B.bend && !j.B.keep && !j.B.hard && !(j.B.slip || j.A.slip)), near = new Map(), by = new Map(); let n = 0;
+  const link = (a, b) => { if(!near.has(a)) near.set(a, new Set()); near.get(a).add(b); }; J.forEach(j => { link(j.A, j.B); link(j.B, j.A); });
+  J.forEach(j => { const [dx, dy] = j.along, l = Math.hypot(dx, dy), N = [-dy / l, dx / l], f = (j.B.t || 3) / 2 + 1.2; if(!wood(j.A, j.at[0] + N[0] * f, j.at[1] + N[1] * f) || !wood(j.A, j.at[0] - N[0] * f, j.at[1] - N[1] * f)) return;
+    if(!by.has(j.A)) by.set(j.A, []); by.get(j.A).push({j, N}); });
+  by.forEach((L, A) => { const left = L.slice(); while(left.length){ const G = [left.shift()];
+      for(let k = 0; k < G.length; k++) for(let i = left.length - 1; i >= 0; i--){ const a = G[k], b = left[i], par = Math.abs(a.N[0] * b.N[1] - a.N[1] * b.N[0]) < .02, gap = Math.abs((a.j.at[0] - b.j.at[0]) * a.N[0] + (a.j.at[1] - b.j.at[1]) * a.N[1]);
+        const P = near.get(a.j.B), Q = near.get(b.j.B); if(par && (a.j.B === b.j.B || gap < 14 || P.has(b.j.B) || [...P].some(x => x !== A && Q.has(x)))){ G.push(b); left.splice(i, 1); } }
+      if(new Set(G.map(g => g.j.B)).size < 2) continue; const N = G[0].N, pos = g => g.j.at[0] * N[0] + g.j.at[1] * N[1], mid = G.reduce((v, g) => v + pos(g), 0) / G.length, top = Math.max(...G.map(g => g.j.len));
+      const keep = G.filter(g => g.j.len > top - .5).reduce((a, b) => Math.abs(pos(b) - mid) < Math.abs(pos(a) - mid) - .01 ? b : a);
+      G.forEach(g => { const B = g.j.B; if(g === keep || B === keep.j.B || B.play !== undefined) return; const hole = (B.holes || []).some(q => inPoly(q, g.j.spot[0], g.j.spot[1])); const v = hole ? THRU : crossed(B, g.j, LAP) ? 0 : LAP; if(!v) return; (B.slack = B.slack || {})[g.j.a] = v; if(hole) free(B, g.j, SPAN); n++; }); } });
+  return n;
 }
 /* Fewer slots (owner, Dec 28: «перерассмотри полностью все конструкции… лишние пазы, отверстия, все лишнее поубирай»):
    · two plates are joined by two tabs, the outer ones; the tabs between them go;
@@ -127,10 +149,10 @@ function less(m, joints){
   return n;
 }
 function tighten(model){
-  const cp = R => R.map(q => q.slice()), m = Object.assign({}, model, {raw:model.raw || model, parts:model.parts.map(p => Object.assign({}, p, {outer:cp(p.outer), holes:(p.holes || []).map(cp)}))});
-  let r = check(m); const gone = less(m, r.joints); if(gone) r = check(m); plays(m, r.joints); const goal = j => j.B.play === undefined ? SQUEEZE : j.B.grip === j.a ? 0 : -j.B.play, off = j => j.sq > -WIDE && (j.B.play !== undefined ? Math.abs(j.sq - goal(j)) > .004 : j.sq < SQUEEZE - .004);
+  const cp = R => R.map(q => q.slice()), m = Object.assign({}, model, {raw:model.raw || model, parts:model.parts.map(p => Object.assign({}, p, {slack:undefined, outer:cp(p.outer), holes:(p.holes || []).map(cp)}))});
+  let r = check(m); const gone = less(m, r.joints); if(gone) r = check(m); plays(m, r.joints); m.thru = thru(m, r.joints); const slk = j => j.B.slack && j.B.slack[j.a], goal = j => slk(j) !== undefined ? -slk(j) : j.B.play === undefined ? SQUEEZE : j.B.grip === j.a ? 0 : -j.B.play, off = j => j.sq > -WIDE && (j.B.play !== undefined || slk(j) !== undefined ? Math.abs(j.sq - goal(j)) > .004 : j.sq < SQUEEZE - .004);
   r.joints.forEach(j => { if((!j.B.move || j.B.ease !== undefined) && !j.B.bend && !j.A.bend && j.sq > -WIDE) free(j.B, j); });
-  for(let n = 0; n < 3 && r.joints.some(j => j.sq > -WIDE && (j.sq <= 0 || j.B.play !== undefined) && off(j)); n++){
+  for(let n = 0; n < 3 && r.joints.some(j => j.sq > -WIDE && (j.sq <= 0 || j.B.play !== undefined || slk(j) !== undefined) && off(j)); n++){
     let did = 0; const seen = new Set();
     r.joints.filter(off).forEach(j => { const [c, l, rr] = j.hit[0], k = m.parts.indexOf(j.B) + "|" + [c[0] + j.nA[0] * (l + rr) / 2, c[1] + j.nA[1] * (l + rr) / 2].map(v => Math.round(v * 4)).join(); if(seen.has(k)) return; seen.add(k); did += squeeze(j.B, j, goal(j)); });
     if(!did) break; r = check(m);

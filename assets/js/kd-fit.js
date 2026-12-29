@@ -66,8 +66,8 @@ function phases(model, n){
   const mv = model.moves || {}, ks = Object.keys(mv), one = {}; if(!ks.length) return [{}];
   /* parts that slide out along a path (magazine, bolt: a table and `open`, no spin): looked at on the way too; `follow` = goes together with another one */
   const slides = ks.filter(k => mv[k].tab && !mv[k].spin && !mv[k].follow), way = slides.flatMap(k => [.04, .1, .18, .28, .4, .55, .75, .999].map(f => { const o = {[k]:mv[k].open * f}; ks.forEach(j => { if(mv[j].follow === k) o[j] = o[k]; }); return o; }))
-    .concat(slides.length ? ks.filter(k => typeof mv[k].open === "number" && !mv[k].tab && !mv[k].spin).map(k => ({[k]:mv[k].open})) : []);
-  const tab = ks.find(k => mv[k].tab && mv[k].spin); if(!tab){ ks.forEach(k => { const q = mv[k]; if(q.tab) return; if(q.spin) one[k] = Math.PI / 3 * (typeof q.spin === "number" ? q.spin : 1); else if(typeof q.open === "number") one[k] = q.open; }); return (Object.keys(one).length ? [{}, one] : [{}]).concat(way); }
+    .concat(slides.length ? ks.filter(k => typeof mv[k].open === "number" && !mv[k].tab && !mv[k].spin).map(k => mv[k].inside ? {[k]:mv[k].open, [mv[k].inside]:mv[mv[k].inside].far || mv[mv[k].inside].open} : {[k]:mv[k].open}) : []);   /* inside = a lid that opens only when its drawer is out */
+  const tab = ks.find(k => mv[k].tab && mv[k].spin); if(!tab){ ks.forEach(k => { const q = mv[k]; if(q.tab) return; if(q.spin) one[k] = Math.PI / 3 * (typeof q.spin === "number" ? q.spin : 1); else if(typeof q.open === "number" && !q.inside) one[k] = q.open; }); return (Object.keys(one).length ? [{}, one] : [{}]).concat(way); }
   n = n || 8; return Array.from({length:n}, (_, i) => { const u = 2 * Math.PI * i / n / Math.abs(mv[tab].spin), o = {}; if(i) ks.forEach(k => { if(mv[k].spin) o[k] = u * mv[k].spin; }); return o; }).concat(way);
 }
 
