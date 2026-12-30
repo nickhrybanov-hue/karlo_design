@@ -55,6 +55,7 @@ export function season(d){ const y = +d.slice(0, 4), out = []; for(const yy of [
 export function plan(d){
   const P = []; for(const [dir, q] of Object.entries(ASK)) for(const [m, L] of Object.entries(q)) L.forEach(x => P.push({k:"google", m, dir, q:x}));
   season(d).forEach(s => Object.entries(s.q).forEach(([m, x]) => P.push({k:"google", m, dir:"season", q:x})));
+  P.push(...P.splice(0, Math.floor(Date.parse(d) / 864e5) * 41 % P.length));   /* another beginning every day: what was refused today is asked tomorrow */
   TUBE.forEach(([m, q]) => P.push({k:"youtube", m, dir:"laser", q})); P.unshift(...FEED.map(g => ({k:"trends", g})), ...SHELF.map(q => ({k:"shop", q})));
   /* Wikipedia asks for few requests: 8 themes a day, one in a step, all of them in three days */
   const turn = Math.floor(Date.parse(d) / 864e5) % 3; THEME.forEach((t, i) => { if(i % 3 === turn) P.splice(Math.floor(i / 3) * BATCH, 0, {k:"wiki", q:t[0], i}); }); return P;
@@ -121,7 +122,7 @@ const MODELS = ["@cf/meta/llama-3.3-70b-instruct-fp8-fast", "@cf/meta/llama-4-sc
 const parse = t => { if(t && typeof t === "object") return t; const s = String(t || ""), a = s.indexOf("{"), b = s.lastIndexOf("}"); try{ return JSON.parse(s.slice(a, b + 1)); }catch(e){ return null; } };
 const S = (v, n) => String(v == null ? "" : v).replace(/[<>]/g, "").replace(/\s+/g, " ").trim().slice(0, n);
 
-const SHELF = ["bestsellers", "new-arrivals", "gifts-for-her", "gifts-for-him", "gifts-for-kids"], PV = 2;   /* PV: the order of the plan, a new number starts the day again */
+const SHELF = ["bestsellers", "new-arrivals", "gifts-for-her", "gifts-for-him", "gifts-for-kids"], PV = 3;   /* PV: the order of the plan, a new number starts the day again */
 
 export function makeScout({store, env, emit, stats, net = fetch}){
   const get = async k => { const r = await store.first("SELECT v FROM scout_state WHERE k=?", k); return r ? JSON.parse(r.v) : null; }, put = (k, v) => store.run("INSERT OR REPLACE INTO scout_state(k,v) VALUES(?,?)", k, JSON.stringify(v));
@@ -145,6 +146,8 @@ export function makeScout({store, env, emit, stats, net = fetch}){
       const got = await Promise.all(part.map(p => one(p, d).then(r => { st.ok[p.k] = (st.ok[p.k] || 0) + 1; return r; }, e => { st.bad[p.k] = (st.bad[p.k] || 0) + 1; st.why = Object.assign(st.why || {}, {[p.k]:S(e.message, 40)}); return {}; })));
       const rows = got.flatMap(g => g.rows || []), uniq = new Map(); rows.forEach(r => { const k = r[0] + "|" + r[2], o = uniq.get(k); if(!o || o[3] < r[3]) uniq.set(k, r); });
       if(uniq.size) await store.run("INSERT INTO scout_week(w,m,dir,t,s,n) SELECT ?, json_extract(value,'$[0]'), json_extract(value,'$[1]'), json_extract(value,'$[2]'), json_extract(value,'$[3]'), 1 FROM json_each(?) WHERE true ON CONFLICT(w,m,t) DO UPDATE SET s=s+excluded.s, n=n+1", w, JSON.stringify([...uniq.values()]));
+      /* which questions were answered this week: only they may be compared with another week */
+      const said = part.filter((p, i) => got[i].rows && p.k === "google"); if(said.length){ const a = await get("a:" + w) || {}; said.forEach(p => { const k = p.m + "|" + tidy(p.q); a[k] = (a[k] || 0) + 1; }); await put("a:" + w, a); }
       const more = {}; for(const g of got){ if(g.theme) (more.theme = more.theme || []).push(g.theme); if(g.shop) (more.shop = more.shop || {})[g.shop.k] = g.shop.l; if(g.day) (more.day = more.day || []).push(...g.day); }
       if(Object.keys(more).length){ const o = await get("more"), m = o && o.d === d ? o : {d}; if(more.theme){ const h = await get("theme") || {}; more.theme.forEach(t => h[t.t] = Object.assign(t, {d})); await put("theme", h); } if(more.shop) m.shop = Object.assign(m.shop || {}, more.shop); if(more.day) m.day = (m.day || []).concat(more.day); await put("more", m); }
       if(st.i >= P.length){ st.at = now; const n = await get("n:" + w) || 0; await put("n:" + w, n + 1); await store.run("DELETE FROM scout_week WHERE w<?", plus(w, -70)); }
@@ -157,10 +160,12 @@ export function makeScout({store, env, emit, stats, net = fetch}){
   }
   const word = (T, re) => T.filter(x => !x.b && re.test(x.t));
   async function report(w, now, again){
-    const n = Math.max(1, await get("n:" + w) || 1), n0 = await get("n:" + plus(w, -7)), d = day(now), oldRows = n0 ? (await store.all("SELECT m, t, s FROM scout_week WHERE w=?", plus(w, -7))) : [], old = oldRows.length ? new Map(oldRows.map(r => [r.m + "|" + r.t, r.s / n0])) : null;
-    const sea = season(d), late = !sea.some(z => z.id === "xmas"); let T = (await store.all("SELECT m, dir, t, s FROM scout_week WHERE w=? ORDER BY (m='fi') DESC, s DESC LIMIT 900", w)).map(r => { const s = r.s / n, o = old ? old.get(r.m + "|" + r.t) || 0 : null; return {m:r.m, dir:r.dir, t:r.t, s:Math.round(s * 10) / 10, g:o === null ? null : o === 0 ? "new" : Math.round((s - o) * 10) / 10, b:BRAND.test(r.t) ? 1 : 0}; }).filter(x => !(late && XMAS.test(x.t)));
+    const n = Math.max(1, await get("n:" + w) || 1), n0 = await get("n:" + plus(w, -7)), d = day(now), oldRows = n0 ? (await store.all("SELECT m, t, s, n FROM scout_week WHERE w=?", plus(w, -7))) : [], A = await get("a:" + w) || {}, A0 = await get("a:" + plus(w, -7)) || {};
+    const seed = (a, m, t) => { let k = ""; for(const x of Object.keys(a)) if(x.startsWith(m + "|") && t.startsWith(x.slice(m.length + 1)) && x.length > k.length) k = x; return k ? a[k] : 0; }, mean = (a, x) => x.s / Math.max(x.n, seed(a, x.m, x.t) || x.n);
+    const old = oldRows.length ? new Map(oldRows.map(r => [r.m + "|" + r.t, mean(A0, r)])) : null;
+    const sea = season(d), late = !sea.some(z => z.id === "xmas"); let T = (await store.all("SELECT m, dir, t, s, n FROM scout_week WHERE w=? ORDER BY (m='fi') DESC, s DESC LIMIT 900", w)).map(r => { const s = mean(A, r), was = old && old.get(r.m + "|" + r.t), o = !old ? null : was !== undefined ? was : seed(A0, r.m, r.t) ? 0 : null; return {m:r.m, dir:r.dir, t:r.t, s:Math.round(s * 10) / 10, g:o === null ? null : o === 0 ? "new" : Math.round((s - o) * 10) / 10, b:BRAND.test(r.t) ? 1 : 0}; }).filter(x => !(late && XMAS.test(x.t)));
     /* no phrases this week (the search refuses our server): the last phrases we have, with their date, no growth */
-    const base = T.length ? null : BASE.at; if(base) T = BASE.rows.map(([m, dir, t, s]) => ({m, dir, t, s, g:null, b:BRAND.test(t) ? 1 : 0})).filter(x => !(late && XMAS.test(x.t)));
+    const base = T.length >= 60 ? null : BASE.at; if(base) T = BASE.rows.map(([m, dir, t, s]) => ({m, dir, t, s, g:null, b:BRAND.test(t) ? 1 : 0})).filter(x => !(late && XMAS.test(x.t)));
     const more = await get("more") || {}; more.theme = Object.values(await get("theme") || {}).filter(t => t.d >= plus(d, -7)); const st = await get("sweep") || {}, site = {seen:{}, find:{}};
     if(stats){ const v = await stats.read(7, now); Object.values(v.days).forEach(x => ["seen", "find"].forEach(k => Object.entries(x[k] || {}).forEach(([a, c]) => site[k][a] = (site[k][a] || 0) + c))); }
     const heat = x => x.s * (x.m === "fi" ? 1.6 : x.m === "ru" ? 1.2 : 1) * (x.g === "new" ? 1.5 : x.g > 1 ? 1.3 : 1), finds = Object.entries(site.find), hist = await store.all("SELECT r FROM scout_rep WHERE w<>? ORDER BY w DESC LIMIT 5", w), used = new Set(hist.flatMap(r => JSON.parse(r.r).ideas.map(i => i.id)));
