@@ -312,6 +312,9 @@ function build(model){
     }
   };
   walk(list, 0, P.map((p, i) => i), 1, null);
+  /* units are counted as they are built: a unit inside a unit comes first */
+  { const seen = [...new Set(steps.map(s => s.node).filter(Boolean).concat(nodes.map(n => n.q)))], own = new Map(); steps.forEach((s, k) => { if(s.node) own.set(s.node, k); }); seen.sort((a, b) => own.get(a) - own.get(b));   /* by the last step of each */
+    const to = new Map(seen.map((q, k) => [q, k + 1])); steps.forEach(s => { if(s.node) s.node = to.get(s.node); if(s.of) s.of = to.get(s.of); }); nodes.forEach(n => { n.q = to.get(n.q); }); nodes.sort((a, b) => a.q - b.q); }
   if(!model.part) first(model, steps, nodes, W.box);
   /* «does it turn?» after the last part of every moving unit */
   Object.keys(mv).forEach(k => { let s = null; steps.forEach(x => { if((x.put || x.parts).some(i => P[i].move === k)) s = x; }); if(s && (mv[k].spin || mv[k].step)) s.test = "turns"; else if(s && !s.test && typeof mv[k].open === "number") s.test = k === "steer" ? "steers" : mv[k].tab ? "slides" : "opens"; });

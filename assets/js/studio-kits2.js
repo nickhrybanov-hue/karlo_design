@@ -414,6 +414,14 @@ function kitPlane(o){
   const t = +o.ply || 3, L = +o.L || 200, s = L / 100, z = Z(s), sp = PLANE[o.type] || PLANE.bi;
   const parts = [], moves = {}, fholes = [], fmarks = [];
   let fus = U(...sp.fus(z));
+  /* THE LANDING GEAR (owner, Dec 30, seaplane and others in wood: «минимум с 2 слоев и добавить ограничители. Иначе рычаг, который держит ось, проходит через отверстие насквозь выше, самолётик стоит криво»):
+     a leg is a stack of 2–3 plates on toothpicks; one plate has the tab, and both its own shoulders (≥ 4 mm each side) and the plates beside it end square under the mount plate: it cannot go through.
+     Everything hangs outside the slices of the body (they end at zB) */
+  const zB = 2 * (t + Math.max(5, 2.4 * s)) + t / 2 + 1, zGr = sp.gear && sp.gear.zg ? Math.max(sp.gear.zg * s, zB) : 0, zSk = sp.skids ? Math.max(sp.skids.z * s, zB) : 0, zFl = sp.floats ? Math.max(sp.floats.z * s, zB + 10 + t) : 0;
+  const pins = (pts, z0, n, ...ps) => { ps.forEach(p => pts.forEach(([x, y]) => p.holes.push(circle(x, y, STM.mech.TOOTHPICK_HOLE / 2, 12)))); ps[0].sticks = pts.map(([x, y]) => ({x, y, z0, z1:z0 + n * t})); };
+  /* a post cx, half a width wide, up to the mount plate at y1, with a foot of half a width F there */
+  const post = (cx, y0, y1, half, F) => U(rect(cx - half, y0, 2 * half, y1 - y0 + .5), hull([[cx - F, y1 + .5], [cx - F, y1 - 6.5], [cx - half, y1 - 6.5 - (F - half) * 1.6], [cx + half, y1 - 6.5 - (F - half) * 1.6], [cx + F, y1 - 6.5], [cx + F, y1 + .5]]));
+  const TB = 4;   /* half a tab */
   /* wings: a horizontal plate (local b = −z); one that goes through the fuselage needs a slot as long as its root chord */
   const wings = (sp.wings || []).map((w, i) => {
     const h0 = w.half(z), hz = Math.max(...h0.map(p => p[1])), hk = Math.round(hz * 2) / 2 / hz, hp = h0.map(([x, q]) => [x, q * hk]), full = [...hp, ...hp.slice(1, -1).reverse().map(([x, q]) => [x, -q])];
@@ -423,7 +431,7 @@ function kitPlane(o){
     parts.push(part); return {part, y:wy, x0, x1, hp};
   });
   const stubOf = st => {
-    const zr = Math.max(...[sp.floats, sp.skids].filter(Boolean).map(f => f.z * s), sp.gear && sp.gear.mount === "stub" ? sp.gear.zg * s : 0);   /* tabs hung from it */
+    const zr = sp.floats ? zFl : sp.skids ? zSk : zGr;   /* tabs hung from it */
     const y = st.y * s, x0 = st.x0 * s - 4, x1 = st.x1 * s + 4, hw = Math.max(st.w * s / 2, zr) + t + 4.6;
     const part = {name:"ST", outer:rrect(x0, -hw, x1 - x0, 2 * hw, 3), holes:[], t, pos:[0, y, 0], rot:H, mat:"wood2", marks:[]};
     fholes.push(rect(x0 - .2, y - .1, x1 - x0 + .4, t + .2)); fus = U(fus, rect(x0 - 4.5, y - 4.5, x1 - x0 + 9, t + 9));
@@ -442,39 +450,63 @@ function kitPlane(o){
   /* landing gear */
   const g = sp.gear;
   if(g && g.type === "legs"){
-    const m = g.mount === "stub" ? stub : wings[g.mount || 0], x = g.x * s, r = legR(g.r * s, m.y), zg = g.zg * s;
-    [[zg, "r"], [-zg - t, "l"]].forEach(([zp, sd]) => {
-      const sh = U(circle(x, r, RO, 28), tap([x, r], 4.5, [x - 3, m.y], 4.5));
-      const p = hang(m, "GL" + sd, sh, [[x - 7, x - 1]], zp, t, {holes:[circle(x, r, holeS(t), 20)], mat:"wood2"});
-      parts.push(p);
+    const m = g.mount === "stub" ? stub : wings[g.mount || 0], x = g.x * s, r = legR(g.r * s, m.y), zg = zGr;
+    const dx = g.mount === "stub" ? 0 : Math.min(0, m.x1 - 4.6 - x - TB);   /* the slot keeps its wood at the front edge of a small wing */
+    /* the leg with the tab inside, its cheek outside: both carry the axle, the toothpicks stand beside the tab */
+    const sh = U(circle(x, r, RO + 1, 32), hull([...circle(x, r, 6.5, 24), [x - 6.5, m.y - 7], [x + 6.5, m.y - 7]]), post(x, r, m.y, 6.5, 12)), pt = [[x - 7.6, m.y - 4.6], [x + 7.6, m.y - 4.6]];
+    [["r", 1], ["l", -1]].forEach(([sd, sg]) => {
+      const zp = sg > 0 ? zg : -zg - t, a = hang(m, "GL" + sd, sh, [[x - TB + dx, x + TB + dx]], zp, t, {holes:[circle(x, r, holeS(t), 20)], mat:"wood2"});
+      const c = {name:"GC" + sd, outer:outerOf(I(sh, rect(-1e4, -1e4, 2e4, m.y + 1e4))), holes:[circle(x, r, holeS(t), 20)], t, pos:[0, 0, zp + sg * t], mat:"wood"};
+      pins(pt, sg > 0 ? 0 : -t, 2, a, c); parts.push(a, c);
     });
-    wheelPair(parts, moves, "wheels", x, r, zg, t);
+    wheelPair(parts, moves, "wheels", x, r, zg + t, t);
   }
-  if(g && g.type === "center"){ const x = g.x * s, r = Math.max(8, g.r * s); fus = U(fus, circle(x, r, RO, 28), rect(x - 6, r, 12, 20 * s)); fholes.push(circle(x, r, holeS(t), 20)); wheelPair(parts, moves, "wheels", x, r, t / 2, t); }
+  /* a leg that is one with the keel (nose wheel, the wheel of the glider): a cheek on each side of it, on toothpicks */
+  const cheeks = (nm, x, r, y0, top, half) => { const sh = outerOf(U(circle(x, r, RO + 1, 32), hull([...circle(x, r, 6, 24), ...rrect(x - half, y0, 2 * half, top - y0, 3)]))), pt = [[x - half + 4.4, (y0 + top) / 2], [x + half - 4.4, (y0 + top) / 2]];
+    const C = [[t / 2, "r"], [-t / 2 - t, "l"]].map(([zp, sd]) => ({name:nm + sd, outer:sh, holes:[circle(x, r, holeS(t), 20)], t, pos:[0, 0, zp], mat:"wood2"})), k = {holes:fholes}; pins(pt, 0, 1, C[1], C[0], k); C[1].sticks.forEach(q => { q.z1 = 3 * t; }); parts.push(...C); };
+  if(g && g.type === "center"){ const x = g.x * s, r = Math.max(8, g.r * s), w = wings[0], top = w.y - 1.2, y0 = Math.max(top - 9.5, r + RO + .5); fus = U(fus, circle(x, r, RO, 28), rect(x - 6, r, 12, 20 * s), rrect(x - 11, y0 - 1, 22, 11, 3)); fholes.push(circle(x, r, holeS(t), 20)); cheeks("CC", x, r, y0, top, 10); wheelPair(parts, moves, "wheels", x, r, t / 2 + t, t); }
   let noseLeg = null;
   if(sp.nose){ const x = sp.nose.x * s, r = Math.max(7.5, sp.nose.r * s), fr = bb(I(fus, rect(x + 2.5 * s + 1, -1e3, 1, 2e3)));   /* the fuselage just in front of the leg: the leg ends inside it */
     noseLeg = rect(x - 2.5 * s - 6, -1e3, 5 * s + 7.5, fr.y0 + 1e3);
-    fus = U(fus, circle(x, r, RO, 28), rect(x - 5, r, 10, (fr.y0 + fr.y1) / 2 - r));   /* a nose leg joins the wheel boss to the body */ fholes.push(circle(x, r, holeS(t), 20)); wheelPair(parts, moves, "wheelsN", x, r, t / 2, t); }
+    fus = U(fus, circle(x, r, RO, 28), rect(x - 5, r, 10, (fr.y0 + fr.y1) / 2 - r));   /* a nose leg joins the wheel boss to the body */ fholes.push(circle(x, r, holeS(t), 20));
+    cheeks("NC", x, r, Math.max((fr.y0 + fr.y1) / 2 - 5, r + RO + .5), Math.max((fr.y0 + fr.y1) / 2 - 5, r + RO + .5) + 9.5, 9.5); wheelPair(parts, moves, "wheelsN", x, r, t / 2 + t, t); }
   /* floats and skids hang from a stub through the fuselage */
   if(sp.floats){
-    const f = sp.floats, x0 = f.x0 * s, x1 = f.x1 * s, y = f.y * s, r = Math.max(6, f.r * s);
-    [[f.z * s, "r"], [-f.z * s - t, "l"]].forEach(([zp, sd]) => {
-      const sh = U(tap([x0, y + r * .2], r * .6, [x1 - r, y], r), z.P([[f.x1 - 3, f.y], [f.x1 + 2, f.y + 5], [f.x1 - 2, f.y + 4]]), ...f.tabs.map(([a, b]) => rect(a * s, y, (b - a) * s, stub.y - y + .5)));
-      parts.push(hang(stub, "FL" + sd, sh, f.tabs.map(([a, b]) => [a * s, b * s]), zp, t, {mat:"wood2", marks:[{k:"line", pts:[[x0 + r, y + r * .3], [x1 - r * 2, y + r * .3]], lw:.6}]}));
+    /* a float = the middle plate with the posts between two cheeks; on every post a piece on each side stands on the cheek and ends under the plate ST: the stop (owner: «добавить 2 слоя… кусками сверху, на опоры… и ограничители снизу»);
+       a partition PW between the floats goes up to ST too: the floats stay parallel and nothing leans sideways («поставить перегородку») */
+    const f = sp.floats, x0 = f.x0 * s, x1 = f.x1 * s, ln = x1 - x0, h = Math.max(14, 8.5 * s), my = stub.y, C = f.tabs.map(([a, b]) => (a + b) / 2 * s), xp = (C[0] + C[1]) / 2;
+    const bow = Array.from({length:9}, (_, i) => { const a = i / 8 * PI / 2; return [x1 - ln * .27 + ln * .27 * Math.sin(a), h * .78 * (1 - Math.cos(a))]; });
+    const boat = [[x0, h * .55], [x0 + ln * .13, 0], ...bow, [x1 - ln * .015, h * .93], [x1 - ln * .06, h], [x0 + ln * .03, h], [x0, h * .9]];
+    const thin = outerOf(I(D([boat], band(boat, 1.4)), rect(-1e3, -1e3, 2e4, 1e3 + h - 1.4))), hc = h - 1.4;
+    const slot = rect(xp - t / 2 - .1, h / 2 - 3.1, t + .2, 6.2), low = [[x0 + ln * .14, h * .53], [C[0], h / 2], [C[1], h / 2], [x1 - ln * .13, h * .6]], up = [hc + 6.5, my - 5];
+    [["r", 1], ["l", -1]].forEach(([sd, sg]) => {
+      const zp = sg > 0 ? zFl : -zFl - t, mid = hang(stub, "FL" + sd, U([boat], ...C.map(c => post(c, h * .5, my, 5.6, 9))), C.map(c => [c - TB, c + TB]), zp, t, {holes:[slot.slice()], mat:"wood2"});
+      const side = (o, nm) => ({name:nm, outer:thin, holes:o > 0 ? [] : [slot.slice()], t, pos:[0, 0, zp + sg * o * t], mat:"wood", marks:o > 0 ? [{k:"line", pts:[[x0 + ln * .1, h * .3], [x1 - ln * .16, h * .3]], lw:.6}] : []});
+      const O = side(1, "FO" + sd), N = side(-1, "FI" + sd), all = [mid, O, N];
+      const ds = C.flatMap((c, i) => [1, -1].map(o => { const p = {name:"FP" + i + (o > 0 ? "o" : "i") + sd, outer:outerOf(I(post(c, hc, my, 5.6, 9), rect(-1e3, hc, 2e4, my - hc))), holes:[], t, pos:[0, 0, zp + sg * o * t], mat:"wood", sharp:true, dowel:"FL" + sd}; up.forEach(y => p.holes.push(circle(c, y, STM.mech.TOOTHPICK_HOLE / 2, 12))); return p; }));
+      pins(low, -t, 3, mid, O, N); const st = mid.sticks; pins(C.flatMap(c => up.map(y => [c, y])), -t, 3, mid); mid.sticks = st.concat(mid.sticks);
+      [...all, ...ds].forEach(p => { p.axle = "float" + sd; });   /* a whole float is built on the table (kd-plan.js: a unit inside the unit) */ parts.push(...all, ...ds);
     });
+    /* the partition: tabs through the inner cheek into the middle plate, two tabs up into ST beside the slices of the body; its middle stays under the body */
+    const zi = zFl - t, zt = (zB + zi) / 2, y0 = 2, wb = Math.min(6, (zi - zB) / 2 - .6), body = rect(-zB - .6, my - 7.5, 2 * zB + 1.2, 1e3), rim = 7, win = rrect(-zi + rim + 1.5, h + 1, 2 * (zi - rim - 1.5), my - 7.5 - rim - h - 1, 6);
+    const pw = outerOf(U(D(rect(-zi, y0, 2 * zi, my - y0), body), rect(-zi - 2 * t, h / 2 - 3, 2 * (zi + 2 * t), 6), ...[1, -1].map(g => rect(g * zt - wb / 2 * 1.0, my - 1, wb, t + 1))));
+    [1, -1].forEach(g => stub.part.holes.push(rect(xp - t / 2 - .1, g * zt - wb / 2 - .1, t + .2, wb + .2)));
+    parts.push({name:"PW", outer:pw, holes:my - 7.5 - rim - h - 1 > 12 ? [win] : [], t, pos:[xp - t / 2, 0, 0], rot:V, mat:"wood2"});
   }
   if(sp.skids){
-    const f = sp.skids, x0 = f.x0 * s, x1 = f.x1 * s, r = 3;
-    [[f.z * s, "r"], [-f.z * s - t, "l"]].forEach(([zp, sd]) => {
-      const sh = U(tap([x0, r + 2], r, [x1, r], r), tap([x1, r], r, [x1 + 6, r + 7], 2), ...f.tabs.map(([a, b]) => rect(a * s - 1, r, (b - a) * s + 2, stub.y - r + .5)));
-      parts.push(hang(stub, "SK" + sd, sh, f.tabs.map(([a, b]) => [a * s, b * s]), zp, t, {mat:"wood2"}));
+    /* two layers: the runner with the tabs and its cheek, which ends under the plate ST */
+    const f = sp.skids, x0 = f.x0 * s, x1 = f.x1 * s, r = 4.9, my = stub.y, C = f.tabs.map(([a, b]) => (a + b) / 2 * s), sh = U(tap([x0, r + 1.5], r - .6, [x1, r], r), tap([x1, r], r, [x1 + 7, r + 7], 2.6), ...C.map(c => post(c, r, my, 5.6, 8.5)));
+    const pt = [[x0 + 2, r + 1.4], [x1 - 2, r], ...C.map(c => [c, my - r > 14 ? my - 5 : r + 1])];
+    [["r", 1], ["l", -1]].forEach(([sd, sg]) => {
+      const zp = sg > 0 ? zSk : -zSk - t, a = hang(stub, "SK" + sd, sh, C.map(c => [c - TB, c + TB]), zp, t, {mat:"wood2"}), c = {name:"SC" + sd, outer:outerOf(I(sh, rect(-1e4, -1e4, 2e4, my + 1e4))), holes:[], t, pos:[0, 0, zp + sg * t], mat:"wood"};
+      pins(pt, sg > 0 ? 0 : -t, 2, a, c); parts.push(a, c);
     });
   }
   /* engines under the wings (airliner) and missiles (fighter): plates hung on tabs */
   const hangUnder = (e, nm, mat, marksF) => {
-    const w = wings[0], x0 = e.x0 * s, x1 = e.x1 * s, y = e.y * s, r = Math.max(6, e.r * s), ta = [e.tab[0] * s, e.tab[1] * s];
-    [[e.z * s, "r"], [-e.z * s - t, "l"]].forEach(([zp, sd]) => {
-      const sh = U(tap([x0, y], r * .8, [x1, y], r), rect(ta[0] - 2, y, ta[1] - ta[0] + 4, w.y - y + .5));
+    const w = wings[0], x0 = e.x0 * s, x1 = e.x1 * s, y = e.y * s, r = Math.max(6, e.r * s), ta = [e.tab[0] * s, e.tab[1] * s], ez = Math.max(e.z * s, zGr + 3 * t + 5);   /* outside the wheels */
+    [[ez, "r"], [-ez - t, "l"]].forEach(([zp, sd]) => {
+      const sh = U(tap([x0, y], r * .8, [x1, y], r), rect(ta[0] - 3, y, ta[1] - ta[0] + 6, w.y - y + .5));
       parts.push(hang(w, nm + sd, sh, [ta], zp, t, {mat, marks:marksF(x0, x1, y, r)}));
     });
   };
@@ -563,7 +595,7 @@ function kitPlane(o){
     if(g && g.type === "legs"){ const m = g.mount === "stub" ? stub : wings[g.mount || 0], x = g.x * s, r = legR(g.r * s, m.y);   /* legs and wheels under the wing */
       keep.push(rect(x - r - 5, -1e3, 2 * r + 10, m.y + 1e3)); busy.push([x - r - 6, x + r + 6]); }
     if(sp.stub) busy.push([sp.stub.x0 * s - 10, sp.stub.x1 * s + 10]);
-    fholes.forEach(h => { const b = bb(h); busy.push([b.x0 - 4, b.x1 + 4]);
+    fholes.forEach(h => { const b = bb(h); busy.push([b.x0 - 4, b.x1 + 4]); if(b.x1 - b.x0 < 2.5) return;   /* a toothpick of the cheeks: the slices stand further out */
       if(!slots.some(q => Math.abs(b.x0 + .2 - q.x0) < 1 && Math.abs(b.y0 + .1 - q.y) < 1)) keep.push(rect(b.x0 - 5, b.y0 - 5, b.x1 - b.x0 + 10, b.y1 - b.y0 + 10)); });
     /* the inside of an outline on a vertical line: the longest stretch */
     const spanOf = (poly, x) => { const ys = []; for(let i = 0; i < poly.length; i++){ const [x0, y0] = poly[i], [x1, y1] = poly[(i + 1) % poly.length];
