@@ -11,6 +11,7 @@ let bad = 0, all = sets.filter((_, i) => i % of === part - 1);
 all.forEach(q => { const e = []; let m; try{ m = STM.build("cryptex", Object.assign(STM.defaults("cryptex"), q)); }catch(x){ bad++; return console.log("!", JSON.stringify(q), x.stack.split("\n").slice(0, 3).join(" ")); }
   const C = m.cryptex, keys = m.moves.box.locks, out = f => ({box:m.moves.box.far * f}), hit = ps => KDFit.check(m, {poses:ps, only:KDFit.movers(m, ps), step:1}).clashes;
   const free = [["rest", KDFit.check(m).clashes], ["between", hit(Object.fromEntries(keys.map(k => [k, C.dl * .5])))], ["quarter", hit(Object.fromEntries(keys.map(k => [k, C.dl * 1.27])))], ...[.03, .1, .2, .35, .5, .7, 1].map(f => ["out " + f, hit(out(f))])];
+  { const L = m.parts.find(p => p.name === "lid"), x = (L.holes[0] || []).map(q => q[0]), z = (L.holes[0] || []).map(q => q[1]), wz = Math.max(...L.outer.filter(q => q[0] > Math.min(...x)).map(q => q[1])); if(!x.length || Math.max(...x) - Math.min(...x) < 17.5 || Math.max(...z) - Math.min(...z) < 8 || wz - Math.max(...z) < 3) e.push("the lid has no good hole for a finger"); }   /* owner, Dec 30 */
   /* the lid: turns freely with the drawer out, and lies shut */
   [.15, .5, 1, 1.4, m.moves.lid.open].forEach(a => { const c = hit(Object.assign(out(1), {lid:a})); if(c.length) free.push(["lid " + a, c]); });
   free.forEach(([n, c]) => c.length && e.push(n + ": " + [...new Set(c.map(x => x.a + "/" + x.b + " " + x.at))].slice(0, 4)));
