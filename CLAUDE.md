@@ -350,7 +350,8 @@ Owner, with photos of a wooden engine: «Мы делаем 10 моделей… 
   Every day from 03:00 Helsinki it asks ~130 open addresses (Google and YouTube suggestions in 5 languages, Google Trends feeds, Wikipedia views,
   titles of best sellers of a big wooden-model shop), at most 12 a step. On Mondays it writes a report: 10 ideas with English picture prompts
   (up to 5 by our free AI, the rest from `LIB`), reasons, holidays. Screen: «Карло админ» → «Разведчик трендов» (`kd-scout.js`). Rules:
-  only free sources whose robots.txt allows us (NOT Amazon), honest user agent, no paid service without the owner's yes; places in suggestions are
+  only free sources whose robots.txt allows us (NOT Amazon), honest user agent, a source that refuses (Google answers 403 to our Cloudflare
+  server) is left alone till the next day and never gone round; then phrases come from `core/scout-base.mjs` and the screen says their date; no paid service without the owner's yes; places in suggestions are
   interest, never call them «sales»; other people's brands (`BRAND`) never get into ideas; every prompt keeps the house rules (flat birch plywood,
   no people, no brands). When the owner sends the finished pictures, add them to the catalogue with `"added":"YYYY-MM-DD"`: the first row of
   «Продукция», «Новое и популярное» (`first()` in kd-catalog.js), shows the newest pieces for 45 days and then what is in demand (`hot` in

@@ -10,6 +10,7 @@
    · Ideas: half from LIB (our own tested kinds of pieces, scored by the signals), half from Workers AI by the same signals; every prompt gets the house rules (TAIL).
    · `hot` = catalogue pieces people look for now → GET /api/site → the first row of the catalogue.
    Numbers are never invented: places in lists are places, not sales; a source that did not answer is shown as such. */
+import {BASE} from "./scout-base.mjs";
 const ZONE = "Europe/Helsinki", BATCH = 12, UA = "KarloTrendScout/1.0 (+https://karloworld.com)";
 const day = t => new Date(t).toLocaleDateString("sv-SE", {timeZone:ZONE}), hour = t => +new Date(t).toLocaleTimeString("sv-SE", {timeZone:ZONE, hour:"2-digit"}).slice(0, 2);
 const plus = (d, n) => { const t = new Date(d + "T12:00:00Z"); t.setUTCDate(t.getUTCDate() + n); return t.toISOString().slice(0, 10); };
@@ -54,7 +55,7 @@ export function season(d){ const y = +d.slice(0, 4), out = []; for(const yy of [
 export function plan(d){
   const P = []; for(const [dir, q] of Object.entries(ASK)) for(const [m, L] of Object.entries(q)) L.forEach(x => P.push({k:"google", m, dir, q:x}));
   season(d).forEach(s => Object.entries(s.q).forEach(([m, x]) => P.push({k:"google", m, dir:"season", q:x})));
-  TUBE.forEach(([m, q]) => P.push({k:"youtube", m, dir:"laser", q})); FEED.forEach(g => P.push({k:"trends", g})); P.push({k:"shop", q:"bestsellers"}, {k:"shop", q:"new-arrivals"});
+  TUBE.forEach(([m, q]) => P.push({k:"youtube", m, dir:"laser", q})); P.unshift(...FEED.map(g => ({k:"trends", g})), ...SHELF.map(q => ({k:"shop", q})));
   /* Wikipedia asks for few requests: 8 themes a day, one in a step, all of them in three days */
   const turn = Math.floor(Date.parse(d) / 864e5) % 3; THEME.forEach((t, i) => { if(i % 3 === turn) P.splice(Math.floor(i / 3) * BATCH, 0, {k:"wiki", q:t[0], i}); }); return P;
 }
@@ -120,6 +121,8 @@ const MODELS = ["@cf/meta/llama-3.3-70b-instruct-fp8-fast", "@cf/meta/llama-4-sc
 const parse = t => { if(t && typeof t === "object") return t; const s = String(t || ""), a = s.indexOf("{"), b = s.lastIndexOf("}"); try{ return JSON.parse(s.slice(a, b + 1)); }catch(e){ return null; } };
 const S = (v, n) => String(v == null ? "" : v).replace(/[<>]/g, "").replace(/\s+/g, " ").trim().slice(0, n);
 
+const SHELF = ["bestsellers", "new-arrivals", "gifts-for-her", "gifts-for-him", "gifts-for-kids"], PV = 2;   /* PV: the order of the plan, a new number starts the day again */
+
 export function makeScout({store, env, emit, stats, net = fetch}){
   const get = async k => { const r = await store.first("SELECT v FROM scout_state WHERE k=?", k); return r ? JSON.parse(r.v) : null; }, put = (k, v) => store.run("INSERT OR REPLACE INTO scout_state(k,v) VALUES(?,?)", k, JSON.stringify(v));
   async function one(p, d){
@@ -132,16 +135,19 @@ export function makeScout({store, env, emit, stats, net = fetch}){
   /* one step of the day; returns what it did (for the log) */
   async function tick(now = Date.now()){
     if(env.SCOUT === "0") return "off"; const d = day(now), w = monday(d); let st = await get("sweep");
-    if(!st || st.d !== d){ if(st && hour(now) < 3) return "sleep"; st = {d, i:0, ok:{}, bad:{}}; }
+    if(!st || st.d !== d || st.v !== PV){ if(st && st.v === PV && hour(now) < 3) return "sleep"; st = {d, v:PV, i:0, ok:{}, bad:{}}; }
     const P = plan(d);
     if(st.i < P.length){
-      const part = P.slice(st.i, st.i + BATCH); st.i += part.length; st.of = P.length; await put("sweep", st);
+      /* a source that refuses (Google answers 403 to Cloudflare, Dec 30 2026) is left alone till tomorrow: never disguise ourselves or go round the refusal */
+      const shut = k => !st.ok[k] && (st.bad[k] || 0) >= (k === "google" ? 8 : k === "youtube" ? 3 : 99), part = [];
+      while(st.i < P.length && part.length < BATCH){ const p = P[st.i]; if(shut(p.k)){ st.skip = (st.skip || 0) + 1; st.i++; continue; } if(p.k === "wiki" && part.some(x => x.k === "wiki")) break; part.push(p); st.i++; }
+      st.of = P.length; await put("sweep", st);
       const got = await Promise.all(part.map(p => one(p, d).then(r => { st.ok[p.k] = (st.ok[p.k] || 0) + 1; return r; }, e => { st.bad[p.k] = (st.bad[p.k] || 0) + 1; st.why = Object.assign(st.why || {}, {[p.k]:S(e.message, 40)}); return {}; })));
       const rows = got.flatMap(g => g.rows || []), uniq = new Map(); rows.forEach(r => { const k = r[0] + "|" + r[2], o = uniq.get(k); if(!o || o[3] < r[3]) uniq.set(k, r); });
       if(uniq.size) await store.run("INSERT INTO scout_week(w,m,dir,t,s,n) SELECT ?, json_extract(value,'$[0]'), json_extract(value,'$[1]'), json_extract(value,'$[2]'), json_extract(value,'$[3]'), 1 FROM json_each(?) WHERE true ON CONFLICT(w,m,t) DO UPDATE SET s=s+excluded.s, n=n+1", w, JSON.stringify([...uniq.values()]));
       const more = {}; for(const g of got){ if(g.theme) (more.theme = more.theme || []).push(g.theme); if(g.shop) (more.shop = more.shop || {})[g.shop.k] = g.shop.l; if(g.day) (more.day = more.day || []).push(...g.day); }
       if(Object.keys(more).length){ const o = await get("more"), m = o && o.d === d ? o : {d}; if(more.theme){ const h = await get("theme") || {}; more.theme.forEach(t => h[t.t] = Object.assign(t, {d})); await put("theme", h); } if(more.shop) m.shop = Object.assign(m.shop || {}, more.shop); if(more.day) m.day = (m.day || []).concat(more.day); await put("more", m); }
-      if(st.i >= P.length){ st.at = now; const n = await get("n:" + w) || 0; if(!st.again) await put("n:" + w, n + 1); await store.run("DELETE FROM scout_week WHERE w<?", plus(w, -70)); }
+      if(st.i >= P.length){ st.at = now; const n = await get("n:" + w) || 0; await put("n:" + w, n + 1); await store.run("DELETE FROM scout_week WHERE w<?", plus(w, -70)); }
       await put("sweep", st); return `sweep ${st.i}/${P.length}`;
     }
     /* the day is done: is a report due? the week that has ended; the very first one covers the days we have */
@@ -151,21 +157,23 @@ export function makeScout({store, env, emit, stats, net = fetch}){
   }
   const word = (T, re) => T.filter(x => !x.b && re.test(x.t));
   async function report(w, now, again){
-    const n = Math.max(1, await get("n:" + w) || 1), n0 = await get("n:" + plus(w, -7)), d = day(now), old = n0 ? new Map((await store.all("SELECT m, t, s FROM scout_week WHERE w=?", plus(w, -7))).map(r => [r.m + "|" + r.t, r.s / n0])) : null;
-    const sea = season(d), late = !sea.some(z => z.id === "xmas"); const T = (await store.all("SELECT m, dir, t, s FROM scout_week WHERE w=? ORDER BY (m='fi') DESC, s DESC LIMIT 900", w)).map(r => { const s = r.s / n, o = old ? old.get(r.m + "|" + r.t) || 0 : null; return {m:r.m, dir:r.dir, t:r.t, s:Math.round(s * 10) / 10, g:o === null ? null : o === 0 ? "new" : Math.round((s - o) * 10) / 10, b:BRAND.test(r.t) ? 1 : 0}; }).filter(x => !(late && XMAS.test(x.t)));
+    const n = Math.max(1, await get("n:" + w) || 1), n0 = await get("n:" + plus(w, -7)), d = day(now), oldRows = n0 ? (await store.all("SELECT m, t, s FROM scout_week WHERE w=?", plus(w, -7))) : [], old = oldRows.length ? new Map(oldRows.map(r => [r.m + "|" + r.t, r.s / n0])) : null;
+    const sea = season(d), late = !sea.some(z => z.id === "xmas"); let T = (await store.all("SELECT m, dir, t, s FROM scout_week WHERE w=? ORDER BY (m='fi') DESC, s DESC LIMIT 900", w)).map(r => { const s = r.s / n, o = old ? old.get(r.m + "|" + r.t) || 0 : null; return {m:r.m, dir:r.dir, t:r.t, s:Math.round(s * 10) / 10, g:o === null ? null : o === 0 ? "new" : Math.round((s - o) * 10) / 10, b:BRAND.test(r.t) ? 1 : 0}; }).filter(x => !(late && XMAS.test(x.t)));
+    /* no phrases this week (the search refuses our server): the last phrases we have, with their date, no growth */
+    const base = T.length ? null : BASE.at; if(base) T = BASE.rows.map(([m, dir, t, s]) => ({m, dir, t, s, g:null, b:BRAND.test(t) ? 1 : 0})).filter(x => !(late && XMAS.test(x.t)));
     const more = await get("more") || {}; more.theme = Object.values(await get("theme") || {}).filter(t => t.d >= plus(d, -7)); const st = await get("sweep") || {}, site = {seen:{}, find:{}};
     if(stats){ const v = await stats.read(7, now); Object.values(v.days).forEach(x => ["seen", "find"].forEach(k => Object.entries(x[k] || {}).forEach(([a, c]) => site[k][a] = (site[k][a] || 0) + c))); }
     const heat = x => x.s * (x.m === "fi" ? 1.6 : x.m === "ru" ? 1.2 : 1) * (x.g === "new" ? 1.5 : x.g > 1 ? 1.3 : 1), finds = Object.entries(site.find), hist = await store.all("SELECT r FROM scout_rep WHERE w<>? ORDER BY w DESC LIMIT 5", w), used = new Set(hist.flatMap(r => JSON.parse(r.r).ideas.map(i => i.id)));
     const cur = again ? await store.first("SELECT r FROM scout_rep WHERE w=?", w) : null; if(cur) JSON.parse(cur.r).ideas.forEach(i => used.add(i.id));
-    const lib = LIB.map(l => { const hit = word(T, l.re).sort((a, b) => heat(b) - heat(a)), sn = sea.find(z => Object.values(z.q).some(q => l.re.test(q))); let p = hit.slice(0, 12).reduce((a, x) => a + heat(x), 0); if(l.dirs.includes("season") && !sn && l.id !== "grad") p = 0; else if(sn) p *= 1.35; const ours = finds.filter(([q]) => l.re.test(q)); ours.forEach(([q, c]) => { p += 20 * Math.min(6, c); }); l.cat.forEach(c => p += 4 * Math.min(12, site.seen[c] || 0)); (more.theme || []).forEach(t => { if(t.g > 15 && l.re.test(t.t)) p *= 1.15; }); const eyes = l.cat.reduce((a, c) => a + (site.seen[c] || 0), 0); return {l, p, hit, sn, ours, eyes}; }).filter(x => x.p > 0).sort((a, b) => b.p - a.p);
-    const why = x => [x.sn ? `скоро ${x.sn.ru}, ${ruDate(x.sn.at)}` : "", ...x.ours.slice(0, 1).map(([q]) => `у нас на сайте искали «${q}»`), x.eyes ? `у нас на сайте открывали похожее: ${x.eyes}` : "", ...x.hit.slice(0, 3).map(h => `${h.m.toUpperCase()}: «${h.t}»`)].filter(Boolean);
+    const lib = LIB.map(l => { const hit = word(T, l.re).sort((a, b) => heat(b) - heat(a)), sn = sea.find(z => Object.values(z.q).some(q => l.re.test(q))); let p = hit.slice(0, 12).reduce((a, x) => a + heat(x), 0); if(l.dirs.includes("season") && !sn && l.id !== "grad") p = 0; else if(sn) p *= 1.35; const ours = finds.filter(([q]) => l.re.test(q)); ours.forEach(([q, c]) => { p += 20 * Math.min(6, c); }); l.cat.forEach(c => p += 4 * Math.min(12, site.seen[c] || 0)); (more.theme || []).forEach(t => { if(t.g > 15 && l.re.test(t.t)) p *= 1.15; }); const buy = [...new Set(Object.values(more.shop || {}).flat())].filter(t => l.re.test(t.toLowerCase())); p += 9 * Math.min(4, buy.length); const eyes = l.cat.reduce((a, c) => a + (site.seen[c] || 0), 0); return {l, p, hit, sn, ours, eyes, buy}; }).filter(x => x.p > 0).sort((a, b) => b.p - a.p);
+    const why = x => [x.sn ? `скоро ${x.sn.ru}, ${ruDate(x.sn.at)}` : "", ...x.ours.slice(0, 1).map(([q]) => `у нас на сайте искали «${q}»`), x.eyes ? `у нас на сайте открывали похожее: ${x.eyes}` : "", x.buy[0] ? `хорошо продаётся у крупного магазина: «${x.buy[0]}»` : "", ...x.hit.slice(0, 3).map(h => `${h.m.toUpperCase()}: «${h.t}»`)].filter(Boolean);
     const mk = x => ({id:x.l.id, by:"lib", title:x.l.ru, text:x.l.text, why:why(x), who:x.l.dirs.map(k => DIR[k]).slice(0, 2).join(", "), prompt:prompt(x.l.en, x.l.eng, x.l.scene)});
     const fresh = lib.filter(x => !used.has(x.l.id)), pick = (fresh.length >= 10 ? fresh : fresh.concat(lib.filter(x => used.has(x.l.id)))).slice(0, 10);
     const ai = await think(T, sea, more, site, lib.map(x => x.l.ru), again ? used : null).catch(() => []), ideas = pick.slice(0, 10 - Math.min(5, ai.length)).map(mk).concat(ai.slice(0, 5));
     const hot = []; for(const x of lib) for(const c of x.l.cat.slice(0, 2)) if(hot.length < 12 && !hot.includes(c)) hot.push(c);
     const top = {}; for(const m of Object.keys(MARKET)) top[m] = T.filter(x => x.m === m && !x.b && x.dir !== "laser").sort((a, b) => heat(b) - heat(a)).filter((c => x => (c[x.dir] = (c[x.dir] || 0) + 1) <= 2)({})).slice(0, 14).map(({t, dir, s, g}) => ({t, dir, s, g}));
     const dirs = {}; T.forEach(x => { if(!x.b) dirs[x.dir] = (dirs[x.dir] || 0) + Math.max(0, x.g === "new" ? x.s : x.g || 0); });
-    const r = {at:now, w, to:plus(w, 6), first:!old, days:n, ideas, hot, top, laser:T.filter(x => x.dir === "laser" && !x.b).slice(0, 14).map(x => ({t:x.t, g:x.g})), rise:old ? T.filter(x => !x.b && (x.g === "new" || x.g > 1.5)).sort((a, b) => heat(b) - heat(a)).slice(0, 12).map(({t, m, g, dir}) => ({t, m, g, dir})) : [], brands:[...new Set(T.filter(x => x.b).map(x => x.t))].slice(0, 8),
+    const r = {at:now, w, base, to:plus(w, 6), first:!hist.length && !cur || !!(cur && JSON.parse(cur.r).first && !old), days:n, ideas, hot, top, laser:T.filter(x => x.dir === "laser" && !x.b).slice(0, 14).map(x => ({t:x.t, g:x.g})), rise:old ? T.filter(x => !x.b && (x.g === "new" || x.g > 1.5)).sort((a, b) => heat(b) - heat(a)).slice(0, 12).map(({t, m, g, dir}) => ({t, m, g, dir})) : [], brands:[...new Set(T.filter(x => x.b).map(x => x.t))].slice(0, 8),
       themes:(more.theme || []).sort((a, b) => b.g - a.g).slice(0, 8), shop:more.shop || {}, day:(more.day || []).filter(x => LIB.some(l => l.re.test(x.t))).slice(0, 6), season:sea.map(({ru, at, days}) => ({ru, at, days})), site:{seen:Object.entries(site.seen).sort((a, b) => b[1] - a[1]).slice(0, 8), find:finds.sort((a, b) => b[1] - a[1]).slice(0, 10)}, src:{ok:st.ok || {}, bad:st.bad || {}}, ai:ai.length};
     await emit("scout.report", {w, at:now, r}); return r;
   }
