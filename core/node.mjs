@@ -48,5 +48,5 @@ http.createServer(async (req, res) => {
 
 /* keep in step with the other cores */
 const every = Math.max(5, +env.SYNC_SECONDS || 60) * 1000;
-const tick = async () => { const r = await core.syncOnce().catch(e => [{err:String(e)}]); if(r.some(x => x.got || x.err)) console.log(new Date().toISOString(), "sync", JSON.stringify(r)); await core.keepCopy().catch(e => console.error("copy", e)); };
+const tick = async () => { const r = await core.syncOnce().catch(e => [{err:String(e)}]); if(r.some(x => x.got || x.err)) console.log(new Date().toISOString(), "sync", JSON.stringify(r)); await core.closeDay().catch(() => 0); await core.keepCopy().catch(e => console.error("copy", e)); };
 setTimeout(tick, 1500); setInterval(tick, every);

@@ -1,0 +1,47 @@
+/* Karlo_design — «Карло админ» → «Посещения» (kd-visits.js) */
+.mt-on:not(.mt-visits) #kaVisits{display:none!important}
+.kv-v{font:500 clamp(19px,2.4vw,24px)/1.4 var(--fb);color:var(--ww);margin:6px 0 18px;max-width:44em;text-wrap:pretty}
+.kv-h{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:22px 0 12px}
+.kv-h .ka-seg button{min-height:44px;padding:0 16px;border:0;background:none;color:var(--ww);font:600 14px/1 var(--fb);cursor:pointer}
+.kv-h .ka-seg button[aria-pressed=true]{background:var(--gold);color:#1b120a}
+.kv-h .ka-ib svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.kv-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:12px;margin:12px 0}
+.kv-g>*,.ka-card>*{min-width:0}
+.kv-ch{position:relative;padding:26px 0 26px 34px}
+.kv-y{position:absolute;left:0;top:26px;bottom:26px;width:28px}
+.kv-y span{position:absolute;right:0;transform:translateY(50%);font:400 12px/1 var(--fb);color:var(--mut);font-variant-numeric:tabular-nums}
+.kv-p{position:relative;height:190px}
+.kv-c .kv-p{height:120px}
+.kv-p hr{position:absolute;left:0;right:0;margin:0;border:0;border-top:1px solid rgba(255,255,255,.09)}
+.kv-b{position:absolute;inset:0;display:flex}
+.kv-b button{position:relative;flex:1 1 0;min-width:0;padding:0 1px;border:0;background:none;display:flex;align-items:flex-end;justify-content:center;cursor:default}
+.kv-b i{display:block;width:100%;max-width:24px;border-radius:4px 4px 0 0;background:#c98f2e;transition:background .15s}
+.kv-b i.live{background:#f0c667}
+.kv-b button:hover i,.kv-b button:focus-visible i{background:#ffe0a0}
+.kv-b button:hover{background:rgba(255,255,255,.04)}
+.kv-b b{position:absolute;left:50%;transform:translate(-50%,-5px);font:600 13px/1 var(--fb);color:var(--ww)}
+.kv-x{position:absolute;left:34px;right:0;bottom:0;height:18px}
+.kv-x span{position:absolute;transform:translateX(-50%);font:400 12px/1.4 var(--fb);color:var(--mut);white-space:nowrap}
+.kv-x span:last-child{transform:translateX(-78%)}
+.kv-l{list-style:none;margin:4px 0;padding:0;display:grid;gap:12px}
+.kv-l li{display:grid;grid-template-columns:minmax(0,1fr) auto 44px;gap:5px 10px;align-items:baseline;font-size:15px;line-height:1.35}
+.kv-l span{overflow-wrap:anywhere;color:var(--ww)}
+.kv-l b{font-weight:600;font-variant-numeric:tabular-nums}
+.kv-l small{color:var(--mut);text-align:right;font-size:13px;font-variant-numeric:tabular-nums}
+.kv-l i{grid-column:1/-1;height:6px;border-radius:0 4px 4px 0;background:rgba(255,255,255,.06)}
+.kv-l u{display:block;height:100%;border-radius:0 4px 4px 0;background:#c98f2e}
+.kv-c>.ka-note:last-of-type{margin-top:auto}
+.kv-n b{color:var(--ww)}
+.kv-t summary{cursor:pointer;color:var(--gold);font:600 14px/44px var(--fb)}
+.kv-t table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+.kv-t th,.kv-t td{padding:8px 6px;border-top:1px solid var(--line2);text-align:right;font-weight:400}
+.kv-t th:first-child{text-align:left}
+.kv-t thead th{color:var(--mut);border:0}
+.kv-tip{position:fixed;z-index:90;pointer-events:none;padding:8px 12px;border-radius:10px;background:#231c12;border:1px solid rgba(217,164,65,.45);box-shadow:0 8px 24px rgba(0,0,0,.5);white-space:nowrap}
+.kv-tip[hidden]{display:none}
+.kv-tip b,.kv-tip span{display:block;font:600 15px/1.35 var(--fb);color:var(--ww)}
+.kv-tip span{font-weight:400;font-size:13px;color:var(--mut)}
+@media (max-width:480px){.kv-h .ka-seg button{padding:0 12px}.kv-b button{padding:0 .5px}}
+@media (prefers-reduced-motion:reduce){.kv-b i{transition:none}}
+#kaVis .ka-tiles{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+@media (max-width:480px){#kaVis .ka-tiles{grid-template-columns:1fr 1fr}#kaVis .ka-tile{padding:14px}}

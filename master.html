@@ -27,6 +27,7 @@ var u=new URL(location.href);u.searchParams.set("r",String(now));location.replac
 <link rel="stylesheet" href="assets/css/kd-plan.css?v=nm1">
 <link rel="stylesheet" href="assets/css/kd-orders.css?v=gr3">
 <link rel="stylesheet" href="assets/css/kd-admin.css?v=ka10">
+<link rel="stylesheet" href="assets/css/kd-visits.css?v=vs1">
 <script>document.documentElement.classList.add("js")</script>
 </head>
 <body>
@@ -89,6 +90,7 @@ var u=new URL(location.href);u.searchParams.set("r",String(now));location.replac
 <nav class="mt-tabs ka-side" id="mtTabs" hidden aria-label="Разделы управления">
   <p class="ka-g">Главное</p>
   <a href="#overview" class="mt-tab" data-t="overview"><i aria-hidden="true">📊</i>Обзор</a>
+  <a href="#visits" class="mt-tab" data-t="visits"><i aria-hidden="true">📈</i>Посещения</a>
   <p class="ka-g">Мастерская</p>
   <a href="#orders" class="mt-tab" data-t="orders"><i aria-hidden="true">📦</i>Заказы</a>
   <a href="#students" class="mt-tab" data-t="students"><i aria-hidden="true">👧</i>Ученики</a>
@@ -134,6 +136,12 @@ var u=new URL(location.href);u.searchParams.set("r",String(now));location.replac
     <p class="ms-ai-d"><a class="lnk" href="lab.html">открыть на отдельной странице →</a></p>
     <p class="ms-ai-d">Напишите, что сделать из фанеры, — ИИ предложит 10 вариантов. «Выбрать этот» открывает редактор прямо здесь. Это видите только вы.</p>
     <div class="ms-ai-f" id="msAiF"></div>
+  </div>
+</section>
+<section class="sec ka-sec" id="kaVisits" hidden aria-labelledby="kaVsT">
+  <div class="wrap">
+    <h2 class="ms-h" id="kaVsT">📈 Посещения сайта</h2>
+    <div id="kaVis"></div>
   </div>
 </section>
 <section class="sec ka-sec" id="kaPages" hidden aria-labelledby="kaPgT">
@@ -223,23 +231,24 @@ var u=new URL(location.href);u.searchParams.set("r",String(now));location.replac
   </div>
 </footer>
 
-<script src="assets/js/site.js?v=wk1" defer></script>
+<script src="assets/js/site.js?v=vs1" defer></script>
 <script src="assets/js/games.js?v=g3" defer></script>
 <script src="assets/js/menu-btn.js?v=mb2" defer></script>
 <script src="assets/js/joymenu.js?v=jm2" defer></script>
 <script src="assets/js/core-config.js?v=kc3" defer></script>
-<script src="assets/js/kd-core.js?v=wk1" defer></script>
+<script src="assets/js/kd-core.js?v=vs1" defer></script>
 <script src="assets/js/kd-student-config.js?v=lv1" defer></script>
 <script src="assets/js/kd-student.js?v=as1" defer></script>
 <script src="assets/js/kd-levels.js?v=lv1" defer></script>
 <script src="assets/js/kd-admin-levels.js?v=fl1" defer></script>
 <script src="assets/js/master.js?v=ms3" defer></script>
-<script src="assets/js/kd-admin.js?v=wk1" defer></script>
+<script src="assets/js/kd-admin.js?v=vs1" defer></script>
 <script src="assets/js/kd-admin-backup.js?v=kb1" defer></script>
 <script src="assets/js/kd-admin-check.js?v=bt1" defer></script>
 <script src="assets/js/kd-admin-helpers.js?v=kh4" defer></script>
+<script src="assets/js/kd-visits.js?v=vs1" defer></script>
 <script src="assets/js/kd-admin-pages.js?v=kp1" defer></script>
-<script src="assets/js/kd-master-tabs.js?v=mt5" defer></script>
+<script src="assets/js/kd-master-tabs.js?v=vs1" defer></script>
 <script src="assets/js/kd-nest.js?v=ns1" defer></script>
 <script src="assets/js/kd-join.js?v=gr3" defer></script>
 <script src="assets/js/kd-pick.js?v=pk3" defer></script>

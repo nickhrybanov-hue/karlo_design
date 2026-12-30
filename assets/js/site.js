@@ -94,6 +94,16 @@ function layout(){
   });
 }
 function siteSet(next){ SITE = next || {}; if(BASE) dicts(); if(BASE) setLang(L); layout(); document.dispatchEvent(new CustomEvent("kd:site")); }
+/* one opened page → the workshop's own counter (core/stats.mjs): page, language, where from. No cookies, nothing is stored on this device.
+   Not counted: frames, robots, the master's devices (kd_no_count is set by «Карло админ», kd-visits.js) */
+function hit(){
+  try{
+    if(self !== top || navigator.webdriver && !window.KD_HIT_TEST || /^(localhost|127\.)/.test(location.hostname) && !window.KD_HIT_TEST || localStorage.getItem("kd_no_count")) return;
+    let r = ""; try{ r = document.referrer ? new URL(document.referrer).hostname : ""; }catch(e){} if(r === location.hostname) r = "";
+    const tok = localStorage.getItem("kd_core_tok") || "", p = (location.pathname.split("/").pop() || "index").replace(/\.html$/, "").toLowerCase();
+    fetch(CORE() + "/api/hit", {method:"POST", keepalive:true, headers:Object.assign({"content-type":"text/plain"}, tok ? {authorization:"Bearer " + tok} : {}), body:JSON.stringify({p, l:L, r, a:matchMedia("(display-mode: standalone)").matches ? 1 : 0})}).catch(() => {});
+  }catch(e){}
+}
 async function siteFetch(){
   if(/^(localhost|127\.)/.test(location.hostname)){ try{ if(!sessionStorage.getItem("kd_site_dev")) return; }catch(e){ return; } }
   try{
@@ -147,7 +157,7 @@ const KD = window.KD = {
   }
 };
 document.addEventListener("DOMContentLoaded", () => {
-  layout(); setTimeout(siteFetch, 50);
+  layout(); setTimeout(siteFetch, 50); setTimeout(hit, 60);
   if(new URLSearchParams(location.search).get("kaedit") === "1" && window.parent !== window){
     const sc = document.createElement("script"); sc.src = "assets/js/kd-site-edit.js?v=se1"; document.body.appendChild(sc);
   }

@@ -40,6 +40,7 @@ jobs:
           node test/works.mjs
           node test/kdc.mjs
           node test/week.mjs
+          node --no-warnings test/stats.mjs
           node test/cluster.mjs
           node test/launch.mjs
           node test/backup.mjs

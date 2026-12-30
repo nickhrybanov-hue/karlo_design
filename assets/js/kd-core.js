@@ -185,6 +185,8 @@ KDC.backup = {
   done:f => call("/api/backup/done", {body:f}),
   restore:b => call("/api/admin/backup/restore", {body:b, slow:true})
 };
+/* visits of the site (core/stats.mjs), for the master only */
+KDC.visits = days => call("/api/admin/visits?days=" + days, {slow:true});
 /* the site's own settings («Карло админ»): everyone reads, only the master writes (the core checks); photos become public once used */
 KDC.site = {
   async all(){ return (await call("/api/site")).site || {}; },

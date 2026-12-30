@@ -1,5 +1,6 @@
 import {makeHelper} from "./helper.mjs";
 import {makeBackup} from "./backup.mjs";
+import {makeStats, STAT_SCHEMA} from "./stats.mjs";
 /* Karlo Core — one copy of the workshop's own server. Many copies (cores) run in different places and keep the
    same data: when one dies, the site goes to the next, and a new empty core is born by downloading everything
    from any living one.
@@ -39,7 +40,7 @@ CREATE TABLE IF NOT EXISTS orders(k TEXT PRIMARY KEY, f TEXT DEFAULT '{}', ts TE
 CREATE TABLE IF NOT EXISTS site(k TEXT PRIMARY KEY, v TEXT DEFAULT 'null', at INTEGER DEFAULT 0);
 CREATE TABLE IF NOT EXISTS site_img(h TEXT PRIMARY KEY);
 CREATE TABLE IF NOT EXISTS peers(url TEXT PRIMARY KEY, cursor INTEGER DEFAULT 0, seen INTEGER DEFAULT 0, err TEXT DEFAULT '');
-`;
+${STAT_SCHEMA}`;
 
 /* ---------- small tools ---------- */
 const te = new TextEncoder();
@@ -224,8 +225,10 @@ export function makeCore({store, blobs, copy, env, log = console.log}){
     await append(e);
     return e;
   }
+  const stats = makeStats({store, env, sha, rnd, emit, NODE});   /* visits of the site (core/stats.mjs) */
   async function apply(type, d, at){
     switch(type){
+      case "stat.day": await stats.apply(d); break;
       case "acc.new":
         await store.run(`INSERT OR IGNORE INTO accounts(uid,ts) VALUES(?,'{}')`, d.uid);   /* a later edit may have come first */
         await store.run(`UPDATE accounts SET login=?, contact=?, kind=?, created=?,
@@ -507,6 +510,12 @@ export function makeCore({store, blobs, copy, env, log = console.log}){
         const b = await blobs.get(fi[1]);
         return b ? new Response(b, {headers:Object.assign({"content-type":imgType(b), "cache-control":"public, max-age=86400"}, cors(req))}) : fail(req, "no-blob", 404);
       }
+      /* a page was opened (site.js): counted without cookies or names; only from our own pages, never the master himself */
+      if(path === "/api/hit" && m === "POST"){
+        const none = () => new Response(null, {status:204, headers:cors(req)}); if(!cors(req)["access-control-allow-origin"]) return none();
+        const b = await body(req), w = req.headers.get("authorization") ? await who(req, url) : null; if(!(w && w.admin)) await stats.hit({ip, ua:req.headers.get("user-agent") || "", country:(req.cf && req.cf.country) || req.headers.get("cf-ipcountry") || "", b});
+        return none();
+      }
       /* the site's own settings («Карло админ»): public, every page reads them; photos only when a setting uses them */
       if(path === "/api/site" && m === "GET"){
         const site = {}; let last = 0;
@@ -612,6 +621,7 @@ export function makeCore({store, blobs, copy, env, log = console.log}){
       }
       if(path.startsWith("/api/admin/")){
         if(!me.admin) return fail(req, "forbidden", 403);
+        if(path === "/api/admin/visits" && m === "GET") return json(req, await stats.read(+url.searchParams.get("days") || 30));
         if(path === "/api/admin/backup" && m === "GET") return json(req, await backup.state());
         if(path === "/api/admin/backup/key" && m === "POST") return json(req, await backup.newKey());
         if(path === "/api/admin/backup/restore" && m === "POST"){ const r = await backup.restore(await body(req)); return r.error ? fail(req, r.error) : json(req, r); }
@@ -697,5 +707,5 @@ export function makeCore({store, blobs, copy, env, log = console.log}){
     }
   }
 
-  return {handle, syncOnce, init, node:NODE, keepCopy:async () => { await init(); return backup.keepCopy(); }};
+  return {handle, syncOnce, init, closeDay:async () => { await init(); return stats.close(); }, node:NODE, keepCopy:async () => { await init(); return backup.keepCopy(); }};
 }
