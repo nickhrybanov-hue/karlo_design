@@ -1,0 +1,1 @@
+const{chromium}=require("/opt/node22/lib/node_modules/playwright");(async()=>{const b=await chromium.launch();for(const n of[1,2,3]){const p=await b.newPage({viewport:{width:1500,height:900},deviceScaleFactor:2});await p.goto("file://"+__dirname+`/p${n}.html`);await p.screenshot({path:`p${n}.png`,fullPage:true});}await b.close()})()

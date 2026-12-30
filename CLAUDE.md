@@ -507,3 +507,8 @@ Owner, with photos of a wooden engine: «Мы делаем 10 моделей… 
 - Folder «Karlo_design · Документы» in the owner's Drive, private, six folders: 1 being found, 2 safety and copies, 3 workshop and cutting, 4 site and server, 5 ideas and briefs, 6 archive; «Что где лежит» = the index.
 - A document made for the owner goes there too: right folder, plain Russian name, a description on the file, a line in the index. The original stays in `docs/`; the Drive ones are copies and do not renew themselves.
 - Never there: keys, passwords, spare codes, pupils' data. Never touch the owner's other folders. Pictures are uploaded without conversion (else Drive makes a text document of them).
+
+## The slot standard (owner, Dec 30 2026: «некоторые туго, некоторые болтаются… местами шпон тоньше… универсальная технология», «в разных узлах может быть что-то лучше, что-то хуже», «выведи стандарты, определи назначение и несущие функции», «не должно ломаться и при этом держать плотно»)
+- The form of a slot follows the JOB of the joint, not the product: 1 three nubs (carries), 2 light nubs (many tabs at once, the key tab gets 1), 3 nubs on one side (edge nearer than 3 mm, short tab), 4 open slot, 5 five nubs (tab from 14 mm), 6 hammock (taken off and put back, carries nothing), 7 smooth with play (moves), 8 star (axles, toothpicks). Table, numbers, limits: `docs/slot-standard.md`; sizes: `tools/slots/std.py`.
+- DRAFT until the owner has cut the trial (`tools/slots/trial.py`) and named the numbers. Then it goes into the files of ALL kits at once, never into one. The numbers are a calculation with textbook birch: always say so.
+- Every corner round; never a spring where the joint carries weight; short springs (under about 20 mm) break.
