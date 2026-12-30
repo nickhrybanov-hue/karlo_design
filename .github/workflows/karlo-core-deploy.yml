@@ -41,6 +41,7 @@ jobs:
           node test/kdc.mjs
           node test/week.mjs
           node --no-warnings test/stats.mjs
+          node --no-warnings test/scout.mjs
           node test/cluster.mjs
           node test/launch.mjs
           node test/backup.mjs

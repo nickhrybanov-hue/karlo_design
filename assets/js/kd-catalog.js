@@ -13,28 +13,28 @@ const root = document.getElementById("catalog"); if(!root) return;
 const $ = (s, r) => (r || document).querySelector(s);
 const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({"&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;"})[c]);
 const UI = {
-  ru:{k:"Каталог изделий", t:"Сделаем для <i>дома</i> и для <i>компании</i>", d:n => `${n} ${pl(n, "изделие", "изделия", "изделий")} из берёзовой фанеры: листайте ленту и выбирайте. Каждое режем и гравируем под вас — имя, дата, логотип или узор.`,
+  ru:{hot:"Новое и популярное", hotd:"Новинки и то, что сейчас чаще ищут", fresh:"новинка", now:"ищут сейчас", k:"Каталог изделий", t:"Сделаем для <i>дома</i> и для <i>компании</i>", d:n => `${n} ${pl(n, "изделие", "изделия", "изделий")} из берёзовой фанеры: листайте ленту и выбирайте. Каждое режем и гравируем под вас — имя, дата, логотип или узор.`,
     all:"Все", n:n => n + " " + pl(n, "изделие", "изделия", "изделий"), q:"Найти изделие: ночник, ключница, пазл…", found:n => "Найдено: " + n, nofind:"Ничего не нашлось. Попробуйте другое слово — или напишите нам, сделаем по вашей идее.",
     ill:"Фото — иллюстрации изделий: каждое мы делаем под заказ. Названия компаний на изделиях — примеры.",
     more:"Подробнее", seeall:n => "Смотреть все " + n, use:"Где пригодится", pers:"Персонализация", order:"Заказать такое", ask:"Спросить о нём",
     price:"Цена — по запросу: напишите нам, и мы посчитаем.", sim:"Похожие изделия", close:"Закрыть", studio:"Открыть «Мою мастерскую»", ws:"Записаться в мастерскую",
     none:"В этой группе пока нет изделий.", badge:"иллюстрация", soonh:"Скоро в каталоге", soon:"визуализация готовится", soonl:"Картинка этого изделия готовится. Сделать его можно уже сейчас — напишите нам.",
     size:"Размер", mm:"мм", each:"каждая деталь", parts:"Деталей", cls:"Можно собрать на занятии в мастерской (2 ч)", photo:"Фото", of:"из", home:"Для дома", biz:"Для компаний"},
-  uk:{k:"Каталог виробів", t:"Зробимо для <i>дому</i> і для <i>компанії</i>", d:n => `${n} ${pl(n, "виріб", "вироби", "виробів")} із березової фанери: гортайте стрічку й обирайте. Кожен ріжемо й гравіюємо під вас — ім'я, дата, логотип чи візерунок.`,
+  uk:{hot:"Нове й популярне", hotd:"Новинки й те, що зараз частіше шукають", fresh:"новинка", now:"шукають зараз", k:"Каталог виробів", t:"Зробимо для <i>дому</i> і для <i>компанії</i>", d:n => `${n} ${pl(n, "виріб", "вироби", "виробів")} із березової фанери: гортайте стрічку й обирайте. Кожен ріжемо й гравіюємо під вас — ім'я, дата, логотип чи візерунок.`,
     all:"Усі", n:n => n + " " + pl(n, "виріб", "вироби", "виробів"), q:"Знайти виріб: нічник, ключниця, пазл…", found:n => "Знайдено: " + n, nofind:"Нічого не знайшлося. Спробуйте інше слово — або напишіть нам, зробимо за вашою ідеєю.",
     ill:"Фото — ілюстрації виробів: кожен ми робимо на замовлення. Назви компаній на виробах — приклади.",
     more:"Докладніше", seeall:n => "Дивитися всі " + n, use:"Де стане в пригоді", pers:"Персоналізація", order:"Замовити такий", ask:"Запитати про нього",
     price:"Ціна — за запитом: напишіть нам, і ми порахуємо.", sim:"Схожі вироби", close:"Закрити", studio:"Відкрити «Мою майстерню»", ws:"Записатися в майстерню",
     none:"У цій групі поки немає виробів.", badge:"ілюстрація", soonh:"Незабаром у каталозі", soon:"візуалізація готується", soonl:"Картинка цього виробу готується. Зробити його можна вже зараз — напишіть нам.",
     size:"Розмір", mm:"мм", each:"кожна деталь", parts:"Деталей", cls:"Можна зібрати на занятті в майстерні (2 год)", photo:"Фото", of:"з", home:"Для дому", biz:"Для компаній"},
-  en:{k:"Product catalog", t:"Made for your <i>home</i> and your <i>company</i>", d:n => `${n} pieces in birch plywood: scroll and pick. We cut and engrave every one for you — a name, a date, a logo or a pattern.`,
+  en:{hot:"New and popular", hotd:"New pieces and what people search for now", fresh:"new", now:"searched now", k:"Product catalog", t:"Made for your <i>home</i> and your <i>company</i>", d:n => `${n} pieces in birch plywood: scroll and pick. We cut and engrave every one for you — a name, a date, a logo or a pattern.`,
     all:"All", n:n => n + (n === 1 ? " piece" : " pieces"), q:"Find a piece: night light, key holder, puzzle…", found:n => "Found: " + n, nofind:"Nothing found. Try another word — or write to us and we will make your idea.",
     ill:"Photos are illustrations of the pieces: each one is made to order. Company names on them are examples.",
     more:"Details", seeall:n => "See all " + n, use:"Where it fits", pers:"Personalisation", order:"Order this", ask:"Ask about it",
     price:"Price on request: write to us and we will count it.", sim:"Similar pieces", close:"Close", studio:"Open «My workshop»", ws:"Book a workshop class",
     none:"No pieces in this group yet.", badge:"illustration", soonh:"Coming to the catalog", soon:"picture in progress", soonl:"The picture of this piece is being made. You can order it already — write to us.",
     size:"Size", mm:"mm", each:"each piece", parts:"Parts", cls:"Can be built in a workshop class (2 h)", photo:"Photo", of:"of", home:"For home", biz:"For companies"},
-  fi:{k:"Tuoteluettelo", t:"Teemme <i>kotiin</i> ja <i>yritykselle</i>", d:n => `${n} tuotetta koivuvanerista: selaa ja valitse. Leikkaamme ja kaiverramme jokaisen sinulle — nimi, päivämäärä, logo tai kuvio.`,
+  fi:{hot:"Uutta ja suosittua", hotd:"Uutuudet ja se, mitä nyt haetaan", fresh:"uutuus", now:"haetaan nyt", k:"Tuoteluettelo", t:"Teemme <i>kotiin</i> ja <i>yritykselle</i>", d:n => `${n} tuotetta koivuvanerista: selaa ja valitse. Leikkaamme ja kaiverramme jokaisen sinulle — nimi, päivämäärä, logo tai kuvio.`,
     all:"Kaikki", n:n => n + (n === 1 ? " tuote" : " tuotetta"), q:"Etsi tuote: yövalo, avainteline, palapeli…", found:n => "Löytyi: " + n, nofind:"Mitään ei löytynyt. Kokeile toista sanaa — tai kirjoita meille, teemme ideasi.",
     ill:"Kuvat ovat kuvituksia tuotteista: teemme jokaisen tilauksesta. Yritysten nimet tuotteissa ovat esimerkkejä.",
     more:"Lisää", seeall:n => "Näytä kaikki " + n, use:"Mihin sopii", pers:"Personointi", order:"Tilaa tämä", ask:"Kysy tästä",
@@ -76,11 +76,19 @@ function card(it, i){
 }
 const cards = its => { const a = its.filter(x => !x.soon), b = its.filter(x => x.soon);
   return (a.length ? `<div class="cg-grid">${a.map(card).join("")}</div>` : "") + (b.length ? `<div class="cg-soon"><h5>${esc(u("soonh"))}</h5><div class="cg-sg">${b.map(card).join("")}</div></div>` : ""); };
+/* the first row (owner, Dec 30: «чтобы они в первую очередь показывались людям»): the newest pieces, then what the trend scout sees in demand (KD.hot, core/scout.mjs) */
+function first(){
+  const has = id => { const it = byId(id); return it && it.kind === "product" && !it.soon ? it : null; }, D = id => (/^(\d{4}-\d\d-\d\d)-/.exec(id) || [])[1] || "";
+  const lim = new Date(Date.now() - 45 * 864e5).toISOString().slice(0, 10), seen = {}, nu = data.items.filter(it => has(it.id) && (it.added || D(it.id)) >= lim).sort((a, b) => (b.added || D(b.id)).localeCompare(a.added || D(a.id))).filter(it => { const k = it.group + (it.sub || ""); return seen[k] ? false : (seen[k] = 1); }).slice(0, 4);
+  const hot = ((window.KD && KD.hot) || []).map(has).filter(it => it && !nu.includes(it)).slice(0, 8 - nu.length), all = nu.map(x => [x, "fresh"]).concat(hot.map(x => [x, "now"]));
+  return all.length < 4 ? "" : `<section class="cg-grp cg-hot" aria-labelledby="cgg-hot"><header class="cg-gh"><h3 id="cgg-hot">${esc(u("hot"))}</h3><span>${esc(u("hotd"))}</span></header><div class="cg-grid">${all.map(([it, k], i) => card(it, i).replace('<span class="cg-ph">', `<span class="cg-ph"><em class="cg-bd${k === "now" ? " cg-bn" : ""}">${esc(u(k))}</em>`)).join("")}</div></section>`;
+}
 function feed(){
   const list = shown(), box = $(".cg-feed", root);
   let html = "";
   if(q) html += `<p class="cg-found">${esc(u("found")(list.length))}</p>`;
   const groups = data.groups.filter(g => list.some(it => it.group === g.id));
+  if(grp === "all" && !q) html += first();
   html += groups.map(g => {
     const its = list.filter(it => it.group === g.id), subs = (g.subs || []).filter(s => its.some(it => it.sub === s.id));
     const pv = its.some(x => !x.soon) ? its.filter(x => !x.soon) : its, many = grp === "all" && !q && its.length > Math.min(PREVIEW, pv.length);
@@ -149,7 +157,7 @@ function open(id, quiet){
       const c = e.target.closest("[data-p]"); if(c){ open(c.dataset.p); dlg.querySelector(".cg-in").scrollTo({top:0, behavior:"smooth"}); }
     });
     dlg.addEventListener("cancel", e => { e.preventDefault(); close(); }); }
-  if(cur !== id) shot = 0;
+  if(cur !== id){ shot = 0; if(window.KD && KD.track) KD.track({seen:id}); }
   cur = id;
   if(window.KDItem && it.no && it.kind === "product") KDItem.set({no:it.no, id:it.id, name:it.name, pic:it.soon ? "" : pic(it.id)});
   const p = parts(tx(it.text)), g = grpOf(it.group), s = g && g.subs && g.subs.find(x => x.id === it.sub), name = tx(it.name);
@@ -186,9 +194,10 @@ root.addEventListener("click", e => {
   const g = e.target.closest("[data-g]"); if(g){ pick(g.dataset.g); return; }
   const s = e.target.closest("[data-s]"); if(s){ pick(grp, s.dataset.s); }
 });
-let qt = 0;
+let qt = 0, qs = 0;
+document.addEventListener("kd:hot", () => { if(data.items.length && grp === "all" && !q && scrollY < root.offsetTop - innerHeight) feed(); });
 root.addEventListener("input", e => { if(!e.target.closest(".cg-q")) return; clearTimeout(qt);
-  qt = setTimeout(() => { q = e.target.value.trim(); if(q){ grp = "all"; sub = ""; } chips(); feed(); }, 180); });
+  qt = setTimeout(() => { q = e.target.value.trim(); if(q){ grp = "all"; sub = ""; } chips(); feed(); clearTimeout(qs); if(q.length > 2) qs = setTimeout(() => { if(window.KD && KD.track) KD.track({find:q}); }, 2500); }, 180); });
 root.addEventListener("keydown", e => { if(e.target.closest(".cg-q") && e.key === "Enter") e.target.blur(); });
 fetch("assets/data/catalog.json?v=c3").then(r => r.json()).then(j => {
   data = j; draw();

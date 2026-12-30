@@ -26,6 +26,11 @@ export function makeStats({store, env, sha, rnd, emit, NODE}){
     if(!salt){ await store.run("INSERT OR IGNORE INTO stat_salt(d,s) VALUES(?,?)", d, rnd(24)); await store.run("DELETE FROM stat_salt WHERE d<?", d); await store.run("DELETE FROM stat_seen WHERE d<?", d); salt = await store.first("SELECT s FROM stat_salt WHERE d=?", d); }
     const h = (await sha(salt.s + "|" + ip + "|" + ua)).slice(0, 24), first = (await store.run("INSERT OR IGNORE INTO stat_seen(d,h,at) VALUES(?,?,?)", d, h, now)).changes > 0;
     if(!first && !(await store.run("UPDATE stat_seen SET n=n+1, at=? WHERE d=? AND h=? AND n<?", now, d, h, MOST)).changes) return false;
+    /* the catalogue: which piece was opened, which word was searched (short plain words only, never numbers or addresses) */
+    if(b.seen || b.find){
+      const k = b.seen ? "seen" : "find", v = String(b.seen || b.find).toLowerCase().replace(/\s+/g, " ").trim(); if(!(k === "seen" ? /^[a-z0-9-]{3,40}$/ : /^[\p{L}][\p{L} -]{2,29}$/u).test(v) || (await store.first("SELECT COUNT(*) AS c FROM stat WHERE d=? AND k=?", d, k)).c > 250) return false;
+      await store.run("INSERT INTO stat(d,k,v,n) VALUES(?,?,?,1) ON CONFLICT(d,k,v) DO UPDATE SET n=n+1", d, k, v); return true;
+    }
     const up = [["views", ""], ["page", page], ["hour", hour(now)]];
     if(first) up.push(["people", ""], ["country", /^[A-Z]{2}$/.test(country || "") && country !== "XX" ? country : "?"], ["lang", /^(ru|fi|uk|en)$/.test(b.l) ? b.l : "?"], ["device", device(ua)], ["from", source(b.r, ua)], ["start", page]);
     if(first && b.a) up.push(["app", ""]);

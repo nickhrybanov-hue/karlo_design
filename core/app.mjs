@@ -1,6 +1,7 @@
 import {makeHelper} from "./helper.mjs";
 import {makeBackup} from "./backup.mjs";
 import {makeStats, STAT_SCHEMA} from "./stats.mjs";
+import {makeScout, SCOUT_SCHEMA} from "./scout.mjs";
 /* Karlo Core — one copy of the workshop's own server. Many copies (cores) run in different places and keep the
    same data: when one dies, the site goes to the next, and a new empty core is born by downloading everything
    from any living one.
@@ -40,7 +41,7 @@ CREATE TABLE IF NOT EXISTS orders(k TEXT PRIMARY KEY, f TEXT DEFAULT '{}', ts TE
 CREATE TABLE IF NOT EXISTS site(k TEXT PRIMARY KEY, v TEXT DEFAULT 'null', at INTEGER DEFAULT 0);
 CREATE TABLE IF NOT EXISTS site_img(h TEXT PRIMARY KEY);
 CREATE TABLE IF NOT EXISTS peers(url TEXT PRIMARY KEY, cursor INTEGER DEFAULT 0, seen INTEGER DEFAULT 0, err TEXT DEFAULT '');
-${STAT_SCHEMA}`;
+${STAT_SCHEMA}${SCOUT_SCHEMA}`;
 
 /* ---------- small tools ---------- */
 const te = new TextEncoder();
@@ -226,9 +227,11 @@ export function makeCore({store, blobs, copy, env, log = console.log}){
     return e;
   }
   const stats = makeStats({store, env, sha, rnd, emit, NODE});   /* visits of the site (core/stats.mjs) */
+  const scout = makeScout({store, env, emit, stats});   /* the trend scout (core/scout.mjs) */
   async function apply(type, d, at){
     switch(type){
       case "stat.day": await stats.apply(d); break;
+      case "scout.report": case "scout.used": await scout.apply(e.type, d); break;
       case "acc.new":
         await store.run(`INSERT OR IGNORE INTO accounts(uid,ts) VALUES(?,'{}')`, d.uid);   /* a later edit may have come first */
         await store.run(`UPDATE accounts SET login=?, contact=?, kind=?, created=?,
@@ -424,7 +427,7 @@ export function makeCore({store, blobs, copy, env, log = console.log}){
         if(path === "/core/health"){
           const head = await store.first("SELECT seq, hash FROM events ORDER BY seq DESC LIMIT 1") || {seq:0, hash:"genesis"};
           const n = await store.first("SELECT COUNT(*) AS c FROM accounts WHERE login IS NOT NULL");
-          return json(req, {karlo:"core", version:VERSION, node:NODE, seq:head.seq, head:head.hash, accounts:n.c, copy:await backup.health().catch(e => ({err:"copy database: " + str(e.message, 80)})), time:Date.now()});
+          return json(req, {karlo:"core", version:VERSION, node:NODE, seq:head.seq, head:head.hash, accounts:n.c, copy:await backup.health().catch(e => ({err:"copy database: " + str(e.message, 80)})), scout:await scout.health().catch(() => null), time:Date.now()});
         }
         if(!CORE_KEY || !same(req.headers.get("x-core-key") || "", CORE_KEY)) return fail(req, "core-key", 403);
         if(path === "/core/pull"){
@@ -520,7 +523,7 @@ export function makeCore({store, blobs, copy, env, log = console.log}){
       if(path === "/api/site" && m === "GET"){
         const site = {}; let last = 0;
         for(const r of await store.all("SELECT k, v, at FROM site")){ const v = JSON.parse(r.v); if(v !== null) site[r.k] = v; last = Math.max(last, r.at); }
-        return json(req, {site, at:last});
+        return json(req, {site, at:last, hot:await scout.hot().catch(() => [])});
       }
       const sim = /^\/api\/site\/img\/([0-9a-f]{64})$/.exec(path);
       if(sim && m === "GET"){
@@ -622,6 +625,7 @@ export function makeCore({store, blobs, copy, env, log = console.log}){
       if(path.startsWith("/api/admin/")){
         if(!me.admin) return fail(req, "forbidden", 403);
         if(path === "/api/admin/visits" && m === "GET") return json(req, await stats.read(+url.searchParams.get("days") || 30));
+        if(path === "/api/admin/scout") { if(m === "GET") return json(req, await scout.read(url.searchParams.get("w") || "")); const r = await scout.act(await body(req)); return r.error ? fail(req, r.error, r.status || 400) : json(req, r); }
         if(path === "/api/admin/backup" && m === "GET") return json(req, await backup.state());
         if(path === "/api/admin/backup/key" && m === "POST") return json(req, await backup.newKey());
         if(path === "/api/admin/backup/restore" && m === "POST"){ const r = await backup.restore(await body(req)); return r.error ? fail(req, r.error) : json(req, r); }
@@ -707,5 +711,5 @@ export function makeCore({store, blobs, copy, env, log = console.log}){
     }
   }
 
-  return {handle, syncOnce, init, closeDay:async () => { await init(); return stats.close(); }, node:NODE, keepCopy:async () => { await init(); return backup.keepCopy(); }};
+  return {handle, syncOnce, init, closeDay:async () => { await init(); return stats.close(); }, scoutTick:async () => { await init(); return scout.tick(); }, node:NODE, keepCopy:async () => { await init(); return backup.keepCopy(); }};
 }

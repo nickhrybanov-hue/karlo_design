@@ -96,12 +96,12 @@ function layout(){
 function siteSet(next){ SITE = next || {}; if(BASE) dicts(); if(BASE) setLang(L); layout(); document.dispatchEvent(new CustomEvent("kd:site")); }
 /* one opened page → the workshop's own counter (core/stats.mjs): page, language, where from. No cookies, nothing is stored on this device.
    Not counted: frames, robots, the master's devices (kd_no_count is set by «Карло админ», kd-visits.js) */
-function hit(){
+function hit(x){
   try{
     if(self !== top || navigator.webdriver && !window.KD_HIT_TEST || /^(localhost|127\.)/.test(location.hostname) && !window.KD_HIT_TEST || localStorage.getItem("kd_no_count")) return;
     let r = ""; try{ r = document.referrer ? new URL(document.referrer).hostname : ""; }catch(e){} if(r === location.hostname) r = "";
     const tok = localStorage.getItem("kd_core_tok") || "", p = (location.pathname.split("/").pop() || "index").replace(/\.html$/, "").toLowerCase();
-    fetch(CORE() + "/api/hit", {method:"POST", keepalive:true, headers:Object.assign({"content-type":"text/plain"}, tok ? {authorization:"Bearer " + tok} : {}), body:JSON.stringify({p, l:L, r, a:matchMedia("(display-mode: standalone)").matches ? 1 : 0})}).catch(() => {});
+    fetch(CORE() + "/api/hit", {method:"POST", keepalive:true, headers:Object.assign({"content-type":"text/plain"}, tok ? {authorization:"Bearer " + tok} : {}), body:JSON.stringify(x && (x.seen || x.find) ? Object.assign({p, l:L}, x) : {p, l:L, r, a:matchMedia("(display-mode: standalone)").matches ? 1 : 0})}).catch(() => {});
   }catch(e){}
 }
 async function siteFetch(){
@@ -109,6 +109,7 @@ async function siteFetch(){
   try{
     const j = await (await fetch(CORE() + "/api/site", {signal:AbortSignal.timeout(8000)})).json();
     if(!j || typeof j.site !== "object") return;
+    if(Array.isArray(j.hot)){ KD.hot = j.hot; document.dispatchEvent(new CustomEvent("kd:hot")); }
     if(JSON.stringify(j.site) === JSON.stringify(SITE)) return;
     try{ localStorage.setItem("kd_site_v1", JSON.stringify({at:j.at, site:j.site})); }catch(e){}
     siteSet(j.site);
@@ -118,7 +119,7 @@ const st = document.createElement("style"); st.textContent = ".ka-off{display:no
 const KD = window.KD = {
   get lang(){ return L; },
   t: k => (T[L] && T[L][k] !== undefined ? T[L][k] : T.en[k]),
-  esc, reduce, onLang: f => hooks.push(f),
+  hot:null, track:hit, esc, reduce, onLang: f => hooks.push(f),
   /* engraving fonts carry Latin and Cyrillic only: drop emoji and other scripts, say so once */
   engraveText(el, note){
     const v = el.value, c = v.replace(/[^\p{Script=Latin}\p{Script=Cyrillic}\p{Script=Common}\p{M}]|\p{Extended_Pictographic}|\p{Emoji_Modifier}|\p{Regional_Indicator}|[\u200d\ufe0f\u20e3]/gu, "");
@@ -157,7 +158,7 @@ const KD = window.KD = {
   }
 };
 document.addEventListener("DOMContentLoaded", () => {
-  layout(); setTimeout(siteFetch, 50); setTimeout(hit, 60);
+  layout(); setTimeout(siteFetch, 50); setTimeout(() => hit(), 60);
   if(new URLSearchParams(location.search).get("kaedit") === "1" && window.parent !== window){
     const sc = document.createElement("script"); sc.src = "assets/js/kd-site-edit.js?v=se1"; document.body.appendChild(sc);
   }
@@ -739,7 +740,7 @@ document.addEventListener("DOMContentLoaded", lift);
     if(e.ctrlKey || e.metaKey || e.shiftKey) return;
     e.preventDefault(); e.stopImmediatePropagation();
     if(window.KDHead){ KDHead.toggle(a); return; }
-    if(!hp) hp = new Promise(res => { const s = document.createElement("script"); s.src = "assets/js/kd-head.js?v=wk1"; s.onload = res; s.onerror = res; document.head.appendChild(s); });
+    if(!hp) hp = new Promise(res => { const s = document.createElement("script"); s.src = "assets/js/kd-head.js?v=sc1"; s.onload = res; s.onerror = res; document.head.appendChild(s); });
     hp.then(() => { if(window.KDHead) KDHead.toggle(a); else location.href = a.href; });
   }, true);
   const name = () => a.setAttribute("aria-label", lbl[L] || lbl.en); name(); hooks.push(name);

@@ -19,8 +19,14 @@ const WHO = {
 Ты исправляешь ошибки, которые нашёл Робот-проверщик, и ведёшь дневник. Ты отвечаешь мастеру по-русски, коротко и просто, без кода.
 Говори только то, что есть в фактах ниже (отчёт робота и твой дневник). Никогда не выдумывай, что что-то исправлено, если этого нет в дневнике.
 Если мастер даёт поручение (что исправить, проверить, переделать, в каком порядке) — прими его как задание: кратко перескажи его в поле task
-и скажи, что задание записано и будет взято в работу. Если поручения нет — task пустой.`
+и скажи, что задание записано и будет взято в работу. Если поручения нет — task пустой.`,
+  scout: `Ты — «Разведчик трендов» мастерской KARLO DESIGN в Тампере (изделия и конструкторы из берёзовой фанеры: подарки, игрушки, декор, вывески).
+Каждый день ты сам собираешь, что люди вводят в поиск Google и YouTube в Финляндии, США, Германии и Швеции, и раз в неделю даёшь мастеру 10 идей с промтами.
+Ты отвечаешь мастеру по-русски, коротко, живо и просто. Отвечай ТОЛЬКО по фактам ниже: что ищут, что растёт, какие праздники скоро, что смотрят на нашем сайте.
+Место в подсказках поиска — это не число продаж, не называй его продажами. Если в фактах нет ответа, честно скажи. Не выдумывай числа.
+Если просят промт для изделия — дай его по-английски: только плоские детали из фанеры 3 мм, шипы и пазы, гравировка, без брендов и людей.`
 };
+const key = w => Object.hasOwn(WHO, w) ? w : "robot";
 const parse = t => { if(t && typeof t === "object") return t; const s = String(t || ""), a = s.indexOf("{"), b = s.lastIndexOf("}");
   if(a < 0 || b <= a) return null; try{ return JSON.parse(s.slice(a, b + 1)); }catch(e){ return null; } };
 const clip = (v, n) => String(v == null ? "" : v).trim().slice(0, n);
@@ -55,10 +61,10 @@ export function makeHelper({store, env}){
   const rows = async who => (await store.all("SELECT me, t, at FROM helper_chat WHERE who=? ORDER BY id DESC LIMIT 40", who)).reverse().map(r => ({me:!!r.me, t:r.t, at:r.at}));
   const tasks = async () => store.all("SELECT id, t, state, at FROM helper_task ORDER BY id DESC LIMIT 50");
   return {
-    async list(who){ await init(); return {chat:await rows(who === "fixer" ? "fixer" : "robot"), tasks:await tasks()}; },
+    async list(who){ await init(); return {chat:await rows(key(who)), tasks:await tasks()}; },
     async chat(b){
       await init();
-      const who = b.who === "fixer" ? "fixer" : "robot", text = clip(b.text, 1500), facts = clip(b.facts, 12000);
+      const who = key(b.who), text = clip(b.text, 1500), facts = clip(b.facts, 12000);
       if(!text) return {error:"text"};
       if(!env.AI) return {error:"no-ai", status:503};
       if(!(await spend())) return {error:"busy", status:429};
@@ -81,6 +87,6 @@ export function makeHelper({store, env}){
       else await store.run("UPDATE helper_task SET state=? WHERE id=?", st, id);
       return {tasks:await tasks()};
     },
-    async forget(who){ await init(); await store.run("DELETE FROM helper_chat WHERE who=?", who === "fixer" ? "fixer" : "robot"); return {ok:true}; }
+    async forget(who){ await init(); await store.run("DELETE FROM helper_chat WHERE who=?", key(who)); return {ok:true}; }
   };
 }

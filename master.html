@@ -28,6 +28,7 @@ var u=new URL(location.href);u.searchParams.set("r",String(now));location.replac
 <link rel="stylesheet" href="assets/css/kd-orders.css?v=gr3">
 <link rel="stylesheet" href="assets/css/kd-admin.css?v=ka10">
 <link rel="stylesheet" href="assets/css/kd-visits.css?v=vs1">
+<link rel="stylesheet" href="assets/css/kd-scout.css?v=sc1">
 <script>document.documentElement.classList.add("js")</script>
 </head>
 <body>
@@ -91,6 +92,7 @@ var u=new URL(location.href);u.searchParams.set("r",String(now));location.replac
   <p class="ka-g">Главное</p>
   <a href="#overview" class="mt-tab" data-t="overview"><i aria-hidden="true">📊</i>Обзор</a>
   <a href="#visits" class="mt-tab" data-t="visits"><i aria-hidden="true">📈</i>Посещения</a>
+  <a href="#scout" class="mt-tab" data-t="scout"><i aria-hidden="true">🛰️</i>Разведчик трендов</a>
   <p class="ka-g">Мастерская</p>
   <a href="#orders" class="mt-tab" data-t="orders"><i aria-hidden="true">📦</i>Заказы</a>
   <a href="#students" class="mt-tab" data-t="students"><i aria-hidden="true">👧</i>Ученики</a>
@@ -142,6 +144,12 @@ var u=new URL(location.href);u.searchParams.set("r",String(now));location.replac
   <div class="wrap">
     <h2 class="ms-h" id="kaVsT">📈 Посещения сайта</h2>
     <div id="kaVis"></div>
+  </div>
+</section>
+<section class="sec ka-sec" id="kaScout" hidden aria-labelledby="kaScT">
+  <div class="wrap">
+    <h2 class="ms-h" id="kaScT">🛰️ Разведчик трендов</h2>
+    <div id="kaSc"></div>
   </div>
 </section>
 <section class="sec ka-sec" id="kaPages" hidden aria-labelledby="kaPgT">
@@ -231,24 +239,25 @@ var u=new URL(location.href);u.searchParams.set("r",String(now));location.replac
   </div>
 </footer>
 
-<script src="assets/js/site.js?v=vs1" defer></script>
+<script src="assets/js/site.js?v=sc1" defer></script>
 <script src="assets/js/games.js?v=g3" defer></script>
 <script src="assets/js/menu-btn.js?v=mb2" defer></script>
 <script src="assets/js/joymenu.js?v=jm2" defer></script>
 <script src="assets/js/core-config.js?v=kc3" defer></script>
-<script src="assets/js/kd-core.js?v=vs1" defer></script>
+<script src="assets/js/kd-core.js?v=sc1" defer></script>
 <script src="assets/js/kd-student-config.js?v=lv1" defer></script>
 <script src="assets/js/kd-student.js?v=as1" defer></script>
 <script src="assets/js/kd-levels.js?v=lv1" defer></script>
 <script src="assets/js/kd-admin-levels.js?v=fl1" defer></script>
 <script src="assets/js/master.js?v=ms3" defer></script>
-<script src="assets/js/kd-admin.js?v=vs1" defer></script>
+<script src="assets/js/kd-admin.js?v=sc1" defer></script>
 <script src="assets/js/kd-admin-backup.js?v=kb1" defer></script>
 <script src="assets/js/kd-admin-check.js?v=bt1" defer></script>
 <script src="assets/js/kd-admin-helpers.js?v=kh4" defer></script>
 <script src="assets/js/kd-visits.js?v=vs2" defer></script>
+<script src="assets/js/kd-scout.js?v=sc1" defer></script>
 <script src="assets/js/kd-admin-pages.js?v=kp1" defer></script>
-<script src="assets/js/kd-master-tabs.js?v=vs1" defer></script>
+<script src="assets/js/kd-master-tabs.js?v=sc1" defer></script>
 <script src="assets/js/kd-nest.js?v=ns1" defer></script>
 <script src="assets/js/kd-join.js?v=gr3" defer></script>
 <script src="assets/js/kd-pick.js?v=pk3" defer></script>

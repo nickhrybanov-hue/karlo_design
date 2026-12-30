@@ -43,5 +43,5 @@ async function route(req, env){
 export default {
   /* waitUntil: when the phone drops the request half-way, the work is still finished (a record is never written by half) */
   fetch: (req, env, ctx) => { const p = route(req, env); ctx.waitUntil(p.then(() => {}, () => {})); return p; },
-  scheduled: (ev, env, ctx) => ctx.waitUntil((async () => { const c = get(env); await c.syncOnce().catch(e => console.log("sync", e)); await c.closeDay().catch(e => console.log("stats", e)); await c.keepCopy(); })())
+  scheduled: (ev, env, ctx) => ctx.waitUntil((async () => { const c = get(env); await c.syncOnce().catch(e => console.log("sync", e)); await c.closeDay().catch(e => console.log("stats", e)); await c.keepCopy().catch(e => console.log("copy", e)); await c.scoutTick().then(x => console.log("scout", x), e => console.log("scout", e && e.stack || e)); })())
 };
