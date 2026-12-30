@@ -3,6 +3,7 @@ import {makeBackup} from "./backup.mjs";
 import {makeStats, STAT_SCHEMA} from "./stats.mjs";
 import {makeScout, SCOUT_SCHEMA} from "./scout.mjs";
 import {makePublisher} from "./publisher.mjs";
+import {makeGuard, GUARD_SCHEMA} from "./guard.mjs";
 /* Karlo Core — one copy of the workshop's own server. Many copies (cores) run in different places and keep the
    same data: when one dies, the site goes to the next, and a new empty core is born by downloading everything
    from any living one.
@@ -42,7 +43,7 @@ CREATE TABLE IF NOT EXISTS orders(k TEXT PRIMARY KEY, f TEXT DEFAULT '{}', ts TE
 CREATE TABLE IF NOT EXISTS site(k TEXT PRIMARY KEY, v TEXT DEFAULT 'null', at INTEGER DEFAULT 0);
 CREATE TABLE IF NOT EXISTS site_img(h TEXT PRIMARY KEY);
 CREATE TABLE IF NOT EXISTS peers(url TEXT PRIMARY KEY, cursor INTEGER DEFAULT 0, seen INTEGER DEFAULT 0, err TEXT DEFAULT '');
-${STAT_SCHEMA}${SCOUT_SCHEMA}`;
+${STAT_SCHEMA}${SCOUT_SCHEMA}${GUARD_SCHEMA}`;
 
 /* ---------- small tools ---------- */
 const te = new TextEncoder();
@@ -268,6 +269,10 @@ export function makeCore({store, blobs, copy, env, log = console.log}){
         if(d.k !== "nopay" && d.k !== "nopc") break; await store.run("INSERT OR IGNORE INTO accounts(uid,ts) VALUES(?,'{}')", d.uid);
         const t = JSON.parse((await store.first("SELECT ts FROM accounts WHERE uid=?", d.uid)).ts || "{}"); if(at >= (t[d.k + "At"] || 0)){ t[d.k] = d.on ? 1 : 0; t[d.k + "At"] = at; await store.run("UPDATE accounts SET ts=? WHERE uid=?", JSON.stringify(t), d.uid); } break;
       }
+      case "acc.tfa":{   /* the second check of the master's sign-in (core/guard.mjs) */
+        await store.run("INSERT OR IGNORE INTO accounts(uid,ts) VALUES(?,'{}')", d.uid);
+        const t = JSON.parse((await store.first("SELECT ts FROM accounts WHERE uid=?", d.uid)).ts || "{}"); if(at >= (t.tfaAt || 0)){ t.tfa = d.tfa || {}; t.tfaAt = at; await store.run("UPDATE accounts SET ts=? WHERE uid=?", JSON.stringify(t), d.uid); } break;
+      }
       case "acc.pw":
         await store.run("UPDATE accounts SET salt=?, pw=?, pw_at=? WHERE uid=? AND pw_at<=?", d.salt, d.pw, at, d.uid, at); break;
       case "post.new":
@@ -320,7 +325,9 @@ export function makeCore({store, blobs, copy, env, log = console.log}){
   const byLogin = login => store.first("SELECT * FROM accounts WHERE login=? ORDER BY created ASC, uid ASC LIMIT 1", login);
 
   /* ----- tokens ----- */
-  async function token(uid){ const p = b64u(JSON.stringify({uid, exp:Date.now() + 30 * DAY})); return p + "." + await hmac(TOKEN_KEY, p); }
+  const guard = makeGuard({store, env, hmac, same, rnd, emit:(type, data) => emit(type, data), log});
+  /* a: the master's account → «e» (the number of the second check) and «f» (just proved who he is); with the check on it lasts 7 days */
+  async function token(uid, a){ const on = a && guard.isOn(a), p = b64u(JSON.stringify(Object.assign({uid, exp:Date.now() + (on ? 7 : 30) * DAY}, a && a.admin ? {f:Date.now()} : {}, on ? {e:guard.epoch(a)} : {}))); return p + "." + await hmac(TOKEN_KEY, p); }
   async function who(req, url){
     const h = req.headers.get("authorization") || "", t = h.startsWith("Bearer ") ? h.slice(7) : (url.searchParams.get("t") || "");
     const [p, s] = t.split("."); if(!p || !s || !TOKEN_KEY) return null;
@@ -329,7 +336,8 @@ export function makeCore({store, blobs, copy, env, log = console.log}){
     if(!o || o.exp < Date.now()) return null;
     const a = await store.first("SELECT * FROM accounts WHERE uid=?", o.uid);
     if(!a || !a.login) return {notYet:true};      /* a real token, but this core has not received the account yet */
-    return Object.assign(a, {admin:ADMINS.has(a.login)});
+    Object.assign(a, {admin:ADMINS.has(a.login), fresh:Date.now() - (o.f || 0) < 15 * 60000});
+    return guard.isOn(a) && o.e !== guard.epoch(a) ? null : a;      /* the master's old token, from before the second check */
   }
 
   /* ----- best-effort brake for password guessing (per copy of the core) ----- */
@@ -339,6 +347,11 @@ export function makeCore({store, blobs, copy, env, log = console.log}){
     r.push(now); tries.set(ip, r); if(tries.size > 5000) tries.clear();
     return r.length > 20;
   }
+
+  const slowHere = uid => slow("prove:" + uid);
+  /* for the list «who came in»: the country and the kind of device, never the address */
+  const from = req => { const u = req.headers.get("user-agent") || ""; return {country:str((req.cf && req.cf.country) || req.headers.get("cf-ipcountry") || "", 4),
+    device:(/iPhone/.test(u) ? "iPhone" : /iPad/.test(u) ? "iPad" : /Android/.test(u) ? "Android" : /Windows/.test(u) ? "Windows" : /Mac OS/.test(u) ? "Mac" : /Linux/.test(u) ? "Linux" : "?") + " · " + (/Edg\//.test(u) ? "Edge" : /OPR\//.test(u) ? "Opera" : /Firefox\//.test(u) ? "Firefox" : /Chrome\/|CriOS/.test(u) ? "Chrome" : /Safari\//.test(u) ? "Safari" : "?")}; };
 
   /* ----- replication: pull what peers have and we do not ----- */
   /* the Google guardian (Apps Script) cannot read headers: it gets the key in the address (HTTPS only) */
@@ -527,8 +540,21 @@ export function makeCore({store, blobs, copy, env, log = console.log}){
         const h = await pwHash(String(b.password || ""), (a && a.salt) || "nobody");
         if(!a || !a.pw || !same(a.pw, h)) return fail(req, "bad-login", 401);
         a.admin = ADMINS.has(a.login);
-        return json(req, {token:await token(a.uid), me:card(a)});
+        if(guard.isOn(a)) return json(req, await guard.ticket(a));      /* the password is right: now the code */
+        if(a.admin) await guard.note(a, "pw", from(req));
+        return json(req, {token:await token(a.uid, a), me:card(a)});
       }
+      if((path === "/api/login/code" || path === "/api/login/mail") && m === "POST"){
+        if(slow(ip)) return fail(req, "too-many", 429);
+        const b = await body(req), a = await guard.account(b.ticket); if(!a) return fail(req, "ticket", 401);
+        a.admin = ADMINS.has(a.login); if(!guard.isOn(a)) return fail(req, "ticket", 401);
+        const e = path === "/api/login/mail" ? await guard.mail(a, str(b.lang, 5)) : await guard.check(a, str(b.way, 8), str(b.code, 40), from(req));
+        if(e) return fail(req, e, e === "too-many" ? 429 : 400);
+        return json(req, path === "/api/login/mail" ? {ok:true} : {token:await token(a.uid, a), me:card(a)});
+      }
+      /* the mail script fetches the letter with a code: a random number, once, two minutes (core/guard.mjs) */
+      const mb = /^\/api\/mailbox\/([0-9a-f]{48})$/.exec(path);
+      if(mb && m === "GET"){ const l = await guard.letter(mb[1]); return l ? json(req, l) : fail(req, "not-found", 404); }
       /* public feed of students' works on «My workshop»: random works with a drawn thumbnail (made by the site from the
          design) — never photos (they may show children), never names or accounts */
       if(path === "/api/feed" && m === "GET"){
@@ -654,6 +680,23 @@ export function makeCore({store, blobs, copy, env, log = console.log}){
       }
       if(path.startsWith("/api/admin/")){
         if(!me.admin) return fail(req, "forbidden", 403);
+        if(path === "/api/admin/guard"){
+          if(m === "GET") return json(req, await guard.state(me, me.fresh));
+          const b = await body(req);
+          if(b.a === "prove"){      /* «it is me»: the password while there is no second check, a code when there is */
+            if(await slowHere(me.uid)) return fail(req, "too-many", 429);
+            if(guard.isOn(me)){ const e = await guard.check(me, str(b.way, 8), str(b.code, 40), from(req)); if(e) return fail(req, e, e === "too-many" ? 429 : 400); }
+            else if(!same(me.pw, await pwHash(String(b.password || ""), me.salt))) return fail(req, "password");
+            return json(req, {token:await token(me.uid, me)});
+          }
+          if(b.a === "send"){ const e = await guard.mail(me, "ru"); return e ? fail(req, e, e === "too-many" ? 429 : 400) : json(req, {ok:true}); }
+          if(!me.fresh) return fail(req, "prove", 403);
+          if(b.a === "fresh") return json(req, {ok:true});
+          if(b.a === "pw"){ const pw = String(b.password || ""); if(pw.length < 10 || pw.length > 200) return fail(req, "weak-password");
+            const salt = rnd(16); await emit("acc.pw", {uid:me.uid, salt, pw:await pwHash(pw, salt)}); await guard.note(me, "set-pw", from(req)); return json(req, {ok:true}); }
+          const r = await guard.act(me, b, from(req)); if(r.error) return fail(req, r.error, r.status || 400);
+          if(r.renew){ r.token = await token(me.uid, me); delete r.renew; } return json(req, r);
+        }
         if(path === "/api/admin/visits" && m === "GET") return json(req, await stats.read(+url.searchParams.get("days") || 30));
         if(path === "/api/admin/photo") { if(m === "GET") return json(req, await publisher.read()); const r = await publisher.act(await body(req)); return r.error ? fail(req, r.error, r.status || 400) : json(req, r); }
         if(path === "/api/admin/scout") { if(m === "GET") return json(req, await scout.read(url.searchParams.get("w") || "")); const r = await scout.act(await body(req)); return r.error ? fail(req, r.error, r.status || 400) : json(req, r); }
@@ -708,6 +751,7 @@ export function makeCore({store, blobs, copy, env, log = console.log}){
         if(path === "/api/admin/password" && m === "POST"){   /* the master sets a new password for a student who forgot it */
           const b = await body(req), pw = String(b.password || "");
           if(pw.length < 6) return fail(req, "weak-password");
+          if(str(b.uid, 40) === me.uid) return fail(req, "own-password", 403);      /* his own: only in «Безопасность», after a proof */
           if(!(await store.first("SELECT 1 AS x FROM accounts WHERE uid=?", str(b.uid, 40)))) return fail(req, "not-found", 404);
           const salt = rnd(16); await emit("acc.pw", {uid:str(b.uid, 40), salt, pw:await pwHash(pw, salt)}); return json(req, {ok:true});
         }

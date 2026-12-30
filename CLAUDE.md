@@ -482,3 +482,11 @@ Owner, with photos of a wooden engine: «Мы делаем 10 моделей… 
 - The core sends HSTS / nosniff and has a plain front page at its bare address; `.well-known/security.txt` (renew `Expires` each December).
 - http:// must be redirected by the host («Enforce HTTPS» in the Pages settings: only the owner can switch it), otherwise the browser shows a warning sign for a moment before site.js moves the visitor.
 - Test: `node tests/office.cjs`.
+
+## The master's sign-in: two checks (owner, Dec 30 2026: «как минимум должно быть две проверки… пароль и потом проверочный код»)
+- `core/guard.mjs`: password → ticket → code (app TOTP / e-mail / spare codes) → token (7 days). Only accounts of ADMINS that switched it on in «Карло админ» → «Безопасность» (`kd-guard.js`); pupils sign in as before.
+- Every sign-in form goes through `KDC.pw.login`; the code window `kd-code.js` opens by itself. A new sign-in form must use it too, never `/api/login` directly.
+- Nothing is on before a code was typed in. Changes need a proof not older than 15 minutes. Secrets lie encrypted in the journal, never in logs, answers or the repo; never ask the owner for a code, key or spare code in the chat.
+- Letters: the core gives the script only a number, the script (Code.gs, kind «code») fetches the letter from `/api/mailbox/`. An old copy of the script → the site says so.
+- Locked out: repository variable KARLO_TFA_OFF=yes + a new deploy; afterwards remove it. SMS is paid: only after the owner's yes.
+- Tests: `core/test/guard.mjs`, `tests/guard.cjs`.

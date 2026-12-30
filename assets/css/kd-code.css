@@ -1,0 +1,14 @@
+/* the second step of the master's sign-in (kd-code.js) */
+.kcd{width:min(420px,calc(100vw - 28px));max-height:calc(100dvh - 28px);margin:auto;padding:0;border:1px solid rgba(217,164,65,.45);border-radius:24px;background:#17110b;color:#f5f1e9;font:400 16px/1.5 Manrope,Arial,sans-serif;overflow:auto}
+.kcd::backdrop{background:rgba(5,4,3,.78)}
+.kcd form{display:grid;gap:14px;padding:26px 24px 20px}
+.kcd h2{margin:0;font:500 32px/1.1 "Cormorant Garamond",Georgia,serif}
+.kcd p{margin:0}
+.kcd label{display:grid;gap:6px;font-size:14px;color:#d9c9ae}
+.kcd input{width:100%;min-height:58px;padding:0 16px;border-radius:14px;border:1px solid rgba(245,241,233,.28);background:#0d0a07;color:#fff;font:600 26px/1 Manrope,Arial,sans-serif;letter-spacing:.18em}
+.kcd input:focus-visible,.kcd button:focus-visible{outline:2px solid #f0c667;outline-offset:2px}
+.kcd-e{color:#ffc3b3;font-size:15px}.kcd-e:empty{display:none}
+.kcd .btn{width:100%}.kcd .btn:disabled{opacity:.5}
+.kcd-o{font-size:15px;color:#d9c9ae}
+.kcd-l{min-height:44px;padding:0 6px;border:0;background:none;color:#f0c667;font:600 15px/1 Manrope,Arial,sans-serif;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.kcd-x{color:#d9c9ae;justify-self:center}

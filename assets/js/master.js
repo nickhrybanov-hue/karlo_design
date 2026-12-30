@@ -43,6 +43,8 @@ function errText(e){
   if(c === "auth/too-many-requests") return "Слишком много попыток. Подождите минуту.";
   if(c === "auth/weak-password") return "Пароль — не меньше 6 символов.";
   if(c === "unavailable" || c === "auth/network-request-failed") return "Нет связи с сервером. Попробуйте ещё раз.";
+  if(c === "kd/cancel") return "";
+  if(c === "kd/own-password") return "Свой пароль меняйте в разделе «Безопасность».";
   if(c === "kd/forbidden" || c === "kd/403") return "Нет доступа.";
   return "Не получилось (" + (c || "ошибка") + "). Попробуйте ещё раз.";
 }

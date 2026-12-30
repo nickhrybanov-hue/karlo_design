@@ -5,6 +5,7 @@
 #   variable CLOUDFLARE_ACCOUNT_ID
 #   secret   CORE_KEY, TOKEN_KEY    (optional: two long random keys, the same on every core; when absent the job
 #                                    makes them itself on the first deploy and keeps them on Cloudflare, never printed)
+#   variable KARLO_TFA_OFF          («yes» only when the master is locked out of the second check; then remove it)
 #   variable KARLO_ADMINS           (the master's phone or e-mail; may be empty)
 # Without them the job only runs the core's tests and says what is missing. Keys are never printed; no id is committed.
 name: Karlo Core deploy
@@ -28,6 +29,7 @@ jobs:
       CORE_KEY: ${{ secrets.CORE_KEY }}
       TOKEN_KEY: ${{ secrets.TOKEN_KEY }}
       KARLO_ADMINS: ${{ vars.KARLO_ADMINS }}
+      KARLO_TFA_OFF: ${{ vars.KARLO_TFA_OFF }}
       WRANGLER: npx --yes wrangler@4
       WRANGLER_SEND_METRICS: "false"
     steps:
@@ -45,6 +47,7 @@ jobs:
           node --no-warnings test/publisher.mjs
           node test/cluster.mjs
           node test/launch.mjs
+          node --no-warnings test/guard.mjs
           node test/backup.mjs
           node --no-warnings test/drop.mjs
           node --no-warnings test/design.mjs
@@ -87,6 +90,7 @@ jobs:
             set("NODE_NAME", "cloudflare");
             set("ALLOWED_ORIGINS", "https://karloworld.com,https://www.karloworld.com,https://nickhrybanov-hue.github.io");
             set("ADMINS", String(process.env.KARLO_ADMINS || "").trim());
+            set("TFA_OFF", /^yes$/i.test(String(process.env.KARLO_TFA_OFF || "").trim()) ? "yes" : "");
             fs.writeFileSync("wrangler.toml", t);'
       - name: Deploy
         if: steps.ready.outputs.ok == '1'

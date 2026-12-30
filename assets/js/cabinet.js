@@ -141,6 +141,7 @@ function tab(which){
 function msg(s, ok){ const m = $("#cbMsg"); m.innerHTML = s; m.classList.toggle("ok", !!ok); }
 function errText(e){
   const c = (e && e.code) || "";
+  if(c === "kd/cancel") return "";
   if(c === "kd/contact") return t("e_contact");
   if(c === "auth/email-already-in-use") return t("e_exists");
   if(/invalid-credential|wrong-password|user-not-found|invalid-email|invalid-login/.test(c)) return t("e_bad");

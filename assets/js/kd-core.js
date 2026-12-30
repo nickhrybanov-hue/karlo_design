@@ -106,6 +106,9 @@ function login(contact){
 const rule = m => { KDC.nopay = !!m.nopay; KDC.nopc = !!m.nopc; KDC.adult = !!m.adult; };
 async function signedIn(j){ setTok(j.token); cache = null; KDC.user = {uid:j.me.uid, name:[j.me.first, j.me.last].filter(Boolean).join(" ")}; KDC.admin = !!j.me.admin; KDC.wait = +j.me.wait || 0; rule(j.me); fire(); }
 
+let codeP = null;
+const codeWindow = () => codeP || (codeP = new Promise((res, rej) => { const s = document.createElement("script"); s.src = "assets/js/kd-code.js?v=gd1"; s.onload = () => res(window.KDCode); s.onerror = () => { codeP = null; rej(err("auth/network-request-failed")); }; document.head.append(s); }));
+
 const KDC = window.KDC = {
   configured:CORES.length > 0, core:true, cores:CORES, user:null, admin:false, ready:null, login,
   /* the launch time when this account may only look (a new student before the start of «My workshop»), else 0 */
@@ -128,7 +131,11 @@ const KDC = window.KDC = {
       const src = extra && extra.src === "banner" ? "banner" : undefined;
       await signedIn(await call("/api/join", {body:{contact, password, first, last, who:extra && extra.who, age:extra && extra.age, consent:true, lang:(window.KD && KD.lang) || "", src}}));
     },
-    async login(contact, password){ await signedIn(await call("/api/login", {body:{contact, password}, again:6})); },
+    async login(contact, password){
+      let j = await call("/api/login", {body:{contact, password}, again:6});
+      if(j.need === "code") j = await (await codeWindow()).ask(j, (path, body) => call(path, {body, slow:true}));   /* the master: a second check (kd-code.js) */
+      await signedIn(j);
+    },
     async reset(){ throw err("kd/reset-phone"); }        /* the master sets a new password in the admin */
   },
   student:{
@@ -193,6 +200,8 @@ KDC.backup = {
 /* visits of the site (core/stats.mjs), for the master only */
 /* the photo agent (core/publisher.mjs) */
 KDC.photo = {read:() => call("/api/admin/photo", {slow:true}), act:b => call("/api/admin/photo", {body:b, slow:true})};
+/* the second check of the master's sign-in (core/guard.mjs); a new token comes when the check changes */
+KDC.guard = {read:() => call("/api/admin/guard", {slow:true}), async act(b){ const j = await call("/api/admin/guard", {body:b, slow:true}); if(j.token) setTok(j.token); return j; }};
 /* the trend scout (core/scout.mjs) */
 KDC.scout = {read:w => call("/api/admin/scout" + (w ? "?w=" + encodeURIComponent(w) : ""), {slow:true}), act:b => call("/api/admin/scout", {body:b, slow:true})};
 KDC.visits = days => call("/api/admin/visits?days=" + days, {slow:true});

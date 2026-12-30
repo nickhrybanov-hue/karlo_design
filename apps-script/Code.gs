@@ -97,6 +97,7 @@ function doPost(e) {
     if (d.kind === 'face') return json_(face_(d));
     if (d.kind === 'studio') return json_(studio_(d));
     if (d.kind === 'welcome') return json_(welcome_(d));
+    if (d.kind === 'code') return json_(signCode_(d));
     // из Firebase (Cloud Functions): только с общим секретом FN_SECRET (Свойства скрипта)
     if (d.kind === 'cert' || d.kind === 'order2') {
       var sec = PropertiesService.getScriptProperties().getProperty('FN_SECRET');
@@ -823,6 +824,25 @@ function welcome_(d) {
     MailApp.sendEmail({to: ownerEmail_(), subject: '🪵 Новый ученик «Моей мастерской»: ' + name, body: lines.filter(Boolean).join('\n')});
     return {ok: true};
   } finally { lock.releaseLock(); }
+}
+
+/** Код для входа мастера. Сюда приходит только случайный номер; сам код и адрес скрипт забирает у нашего сервера (один раз),
+    поэтому никто посторонний не может заставить его отправить письмо. Код нигде не записывается. */
+var CODE_TX = {
+  ru: ['Код для входа', 'Код действует 10 минут. Никому его не говорите. Если вы сейчас не входите на сайт, смените пароль: кто-то его знает.'],
+  uk: ['Код для входу', 'Код діє 10 хвилин. Нікому його не кажіть. Якщо ви зараз не входите на сайт, змініть пароль: хтось його знає.'],
+  fi: ['Kirjautumiskoodi', 'Koodi on voimassa 10 minuuttia. Älä kerro sitä kenellekään. Jos et ole juuri nyt kirjautumassa, vaihda salasana: joku tietää sen.'],
+  en: ['Sign-in code', 'The code works for 10 minutes. Do not tell it to anyone. If you are not signing in right now, change your password: somebody knows it.']
+};
+function signCode_(d) {
+  if (!/^[0-9a-f]{48}$/.test(String(d.id || ''))) return {ok: false, error: 'id'};
+  var r = UrlFetchApp.fetch(KD_CORE + '/api/mailbox/' + d.id, {muteHttpExceptions: true});
+  if (r.getResponseCode() !== 200) return {ok: false, error: 'core'};
+  var l = JSON.parse(r.getContentText()), t = CODE_TX[l.lang] || CODE_TX.ru;
+  if (!/^\d{6}$/.test(l.code) || MailApp.getRemainingDailyQuota() < 1) return {ok: false, error: 'quota'};
+  MailApp.sendEmail({to: l.to, subject: t[0] + ': ' + l.code + ' — ' + SHOP_NAME, name: SHOP_NAME,
+    htmlBody: '<div style="font:16px/1.55 Arial,sans-serif;color:#1d150d;max-width:520px"><p>' + esc_(t[0]) + ':</p><p style="font:bold 34px/1.2 Arial;letter-spacing:6px">' + l.code + '</p><p>' + esc_(t[1]) + '</p><p style="color:#6b5a45;font-size:13px">Karlo_design · karloworld.com</p></div>'});
+  return {ok: true, mailed: true};
 }
 
 /** Письма, которые не ушли из-за дневного лимита почты, — раз в день. Ставится в setupLaunch(). */

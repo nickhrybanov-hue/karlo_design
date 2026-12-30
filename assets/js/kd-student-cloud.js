@@ -341,6 +341,7 @@ function move(){
 const wayOn = () => !!msg && (msg === t("scc_down") || msg === t("scc_e_net"));
 function errText(e){
   const c = (e && e.code) || "";
+  if(c === "kd/cancel") return "";
   if(c === "kd/contact") return t("scc_e_contact");
   if(c === "auth/email-already-in-use") return t("scc_e_exists");
   if(/invalid-credential|wrong-password|user-not-found|invalid-email/.test(c)) return t("scc_e_bad");
