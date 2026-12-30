@@ -1,0 +1,22 @@
+# Films of the kits (tools/film), only on the branch film-render: every push renders the films of tools/film/queue.json at the same time, free GitHub runners, no keys.
+# Each film goes to its own branch film-out-<id> (one file, no history); the branches are deleted after the films are fetched.
+name: Karlo film probe
+on:
+  push:
+    branches: [film-probe]
+permissions:
+  contents: write
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: sudo apt-get update -q && sudo apt-get install -yq ffmpeg fonts-inter
+      - run: npm i --no-save --no-package-lock playwright@1 && npx playwright install --with-deps chromium
+      - run: lscpu | grep Model; free -g | head -2; timeout 150 node tools/film/still.cjs /tmp/a "kind=plane&type=jet&L=200&n=14" 1,5,6,7 || true
+      - run: timeout 200 node tools/film/render.cjs "$PWD/x.mp4" "kind=plane&type=jet&L=200&n=14" 2 || true
+      - run: timeout 150 node tools/film/render.cjs "$PWD/y.mp4" "kind=plane&type=jet&L=200&n=14" 4 || true
