@@ -125,3 +125,9 @@ body.ms-busy .ms-panel button{pointer-events:none;opacity:.6}
 /* the AI search in the master's cabinet (kd-master-ai.js): lab.html?embed=1 in a frame that grows with its content */
 .ms-ai{padding-bottom:10px}.ms-ai-d{color:var(--mut);max-width:640px;margin:6px 0 14px;line-height:1.5}
 .ms-ai-f iframe{display:block;width:100%;height:640px;border:0;background:transparent;border-radius:18px}
+
+.ms-wait{margin:0 0 20px;border-color:rgba(217,164,65,.5)}
+.ms-wait[hidden]{display:none}
+.ms-wait ul{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:10px}
+.ms-wait li{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between}
+.ms-wait .btn{min-height:44px}

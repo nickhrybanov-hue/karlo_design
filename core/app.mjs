@@ -185,7 +185,9 @@ export function makeCore({store, blobs, copy, env, log = console.log}){
      but change nothing until LAUNCH (the master and the older accounts are not held). Gift: a star for every account made
      through the QR code of the printed banner (src «banner») before the launch day ends. */
   const LAUNCH = Date.parse(env.LAUNCH || "2027-02-15T00:00:00+02:00"), WAIT_FROM = Date.parse(env.WAIT_FROM || "2026-12-15T00:00:00+02:00");
-  const waiting = a => !!a && !a.admin && (+a.created || 0) >= WAIT_FROM && Date.now() < LAUNCH;
+  /* the master may let one student in before the launch (event acc.open, kept in the account's ts as «early») */
+  const early = a => { try{ return !!JSON.parse(a.ts || "{}").early; }catch(e){ return false; } };
+  const held = a => !!a && !a.admin && (+a.created || 0) >= WAIT_FROM && Date.now() < LAUNCH, waiting = a => held(a) && !early(a);
   let ready = false;
 
   /* NEVER keep a promise of one request for the others (Cloudflare Workers): when the phone drops that request, its promise never
@@ -231,7 +233,7 @@ export function makeCore({store, blobs, copy, env, log = console.log}){
   async function apply(type, d, at){
     switch(type){
       case "stat.day": await stats.apply(d); break;
-      case "scout.report": case "scout.used": await scout.apply(e.type, d); break;
+      case "scout.report": case "scout.used": await scout.apply(type, d); break;
       case "acc.new":
         await store.run(`INSERT OR IGNORE INTO accounts(uid,ts) VALUES(?,'{}')`, d.uid);   /* a later edit may have come first */
         await store.run(`UPDATE accounts SET login=?, contact=?, kind=?, created=?,
@@ -247,6 +249,10 @@ export function makeCore({store, blobs, copy, env, log = console.log}){
           ts[f] = at; await store.run(`UPDATE accounts SET ${f}=? WHERE uid=?`, String(d[f]), d.uid);
         }
         await store.run("UPDATE accounts SET ts=? WHERE uid=?", JSON.stringify(ts), d.uid); break;
+      }
+      case "acc.open":{                         /* let in before the launch: last writer wins */
+        await store.run("INSERT OR IGNORE INTO accounts(uid,ts) VALUES(?,'{}')", d.uid);
+        const t = JSON.parse((await store.first("SELECT ts FROM accounts WHERE uid=?", d.uid)).ts || "{}"); if(at >= (t.earlyAt || 0)){ t.early = d.on ? 1 : 0; t.earlyAt = at; await store.run("UPDATE accounts SET ts=? WHERE uid=?", JSON.stringify(t), d.uid); } break;
       }
       case "acc.pw":
         await store.run("UPDATE accounts SET salt=?, pw=?, pw_at=? WHERE uid=? AND pw_at<=?", d.salt, d.pw, at, d.uid, at); break;
@@ -640,7 +646,7 @@ export function makeCore({store, blobs, copy, env, log = console.log}){
             (SELECT COUNT(*) FROM posts p WHERE p.uid=a.uid AND p.gone=0) AS nposts FROM accounts a WHERE a.login IS NOT NULL ORDER BY a.created DESC`);
           const stars = await store.all("SELECT id, uid, note, at FROM stars WHERE gone=0 ORDER BY at");
           const works = await store.all("SELECT * FROM works WHERE gone=0 ORDER BY created DESC, at DESC, id");
-          return json(req, {students:rows.map(a => Object.assign(card(a), {posts:a.nposts,
+          return json(req, {students:rows.map(a => Object.assign(card(a), held(a) && early(a) ? {early:1} : {}, {posts:a.nposts,
             stars:stars.filter(s => s.uid === a.uid).map(s => ({id:s.id, note:s.note, at:s.at})),
             works:works.filter(w => w.uid === a.uid).map(workSum)}))});
         }
@@ -663,6 +669,10 @@ export function makeCore({store, blobs, copy, env, log = console.log}){
         }
         const sd = /^\/api\/admin\/star\/([0-9a-f]{20})$/.exec(path);
         if(sd && m === "DELETE"){ await emit("star.del", {id:sd[1]}); return json(req, {ok:true}); }
+        if(path === "/api/admin/open" && m === "POST"){   /* {uid, on}: let a student in before the launch, or close again */
+          const b = await body(req); if(!(await store.first("SELECT 1 AS x FROM accounts WHERE uid=? AND login IS NOT NULL", str(b.uid, 40)))) return fail(req, "not-found", 404);
+          await emit("acc.open", {uid:str(b.uid, 40), on:b.on ? 1 : 0}); return json(req, {ok:true});
+        }
         if(path === "/api/admin/password" && m === "POST"){   /* the master sets a new password for a student who forgot it */
           const b = await body(req), pw = String(b.password || "");
           if(pw.length < 6) return fail(req, "weak-password");

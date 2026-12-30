@@ -99,10 +99,14 @@ function sorted(){
     new:(x, y) => ms(since(y)) - ms(since(x)), act:(x, y) => last(y) - last(x)}[by] || (() => 0);
   return a.sort(cmp);
 }
+const start = t => new Date(t).toLocaleDateString("ru-RU", {day:"numeric", month:"long", timeZone:"Europe/Helsinki"});
 function showList(){
   cur = ""; view("list");
   const a = sorted();
   $("#msSum").textContent = list.length ? `Учеников: ${list.length}${a.length !== list.length ? ` · найдено: ${a.length}` : ""} · звёзд всего: ${list.reduce((n, s) => n + stars(s).length, 0)}` : "";
+  /* before the launch: who waits, one tap lets in (owner, Dec 30 2026) */
+  const W = list.filter(s => s.wait), box = $("#msWait"); box.hidden = !W.length;
+  box.innerHTML = W.length ? `<h3>Ждут старта ${esc(start(W[0].wait))}</h3><p class="ms-hint">Сейчас они могут только смотреть. Нажмите «Открыть доступ», и ученик сможет создавать и сохранять работы уже сегодня.</p><ul>${W.map(s => `<li><b>${esc(nameOf(s))}</b><button type="button" class="btn pri" data-letin="1" data-u="${esc(uidOf(s))}"><span>Открыть доступ</span></button></li>`).join("")}</ul>` : "";
   $("#msGrid").innerHTML = a.map(s => {
     const n = stars(s).length, L = curLevel(n), u = uidOf(s);
     return `<li><button type="button" class="ms-card" data-uid="${esc(u)}">
@@ -110,7 +114,7 @@ function showList(){
       <span class="ms-cm" aria-hidden="true">${L && SK() ? SK().medal(L, "mc" + safe(u)) : ""}</span>
       <span class="ms-ct"><b>${esc(nameOf(s))}</b>
         <small class="ms-lv">${L ? `${esc(L.id)} · ${L.lit} из ${L.stars}` : ""} · <span class="ms-st">★ ${n}</span></small>
-        <small>Работ: ${works(s).length}${works(s).filter(w => w.status === "done").length ? ` (готово ${works(s).filter(w => w.status === "done").length})` : ""} · ${esc(day(last(s)))}</small></span>
+        <small>Работ: ${works(s).length}${works(s).filter(w => w.status === "done").length ? ` (готово ${works(s).filter(w => w.status === "done").length})` : ""} · ${esc(day(last(s)))}</small>${s.wait ? `<small>🔒 ждёт старта</small>` : s.early ? `<small>🔓 доступ открыт раньше</small>` : ""}</span>
     </button></li>`;
   }).join("") || `<li class="ms-none">${list.length ? "Никого не найдено." : "Пока нет ни одного ученика. Когда ребёнок зарегистрируется в «Моей мастерской», он появится здесь."}</li>`;
   loadPics($("#msGrid"));
@@ -139,6 +143,7 @@ function draw(){
       <p class="ms-big"><b>★ ${n}</b> <span>${C ? `${esc(C.id)}: ${C.lit} из ${C.stars}` : ""}${n >= MAX ? " · все медальоны собраны" : ""}</span></p></div></header>
     <ol class="ms-meds">${L.map(x => `<li class="${x.open ? "" : "lock"}${x.full ? " full" : ""}">${SK().medal(x, "mo" + safe(u))}<small>${esc(x.id)} · ${x.lit}/${x.stars}</small></li>`).join("")}</ol>
 
+    ${s.wait || s.early ? `<section class="ms-panel" aria-labelledby="msOp"><h3 id="msOp">Доступ до старта</h3><div class="ms-row"><p class="ms-hint">${s.wait ? `Ученик пока только смотрит, до ${esc(start(s.wait))}.` : "Доступ открыт: ученик уже может создавать и сохранять работы."}</p><button type="button" class="btn${s.wait ? " pri" : ""}" data-letin="${s.wait ? 1 : 0}" data-u="${esc(u)}"><span>${s.wait ? "Открыть доступ" : "Закрыть до старта"}</span></button></div></section>` : ""}
     <section class="ms-panel" aria-labelledby="msSt">
       <h3 id="msSt">Звёзды</h3>
       <div class="ms-row">
@@ -212,6 +217,7 @@ document.addEventListener("click", e => {
   if(e.target.closest(".ms-reload")){ act(async () => {}, "Обновлено"); return; }
   if(e.target.closest(".ms-retry")){ route(); return; }
   if(e.target.closest(".ms-out")){ KDC.signOut(); return; }
+  const op = e.target.closest("[data-letin]"); if(op){ const s = list.find(x => uidOf(x) === op.dataset.u), on = op.dataset.letin === "1"; act(() => KDC.student.letIn(op.dataset.u, on), `${nameOf(s)}: ${on ? "доступ открыт" : "доступ закрыт до старта"}`); return; }
   const g = e.target.closest("[data-act]");
   if(g && cur){
     const s = list.find(x => uidOf(x) === cur);

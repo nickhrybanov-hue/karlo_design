@@ -44,6 +44,12 @@ try{
   const bs = (await api("/api/me", {}, ban.token)).j.stars;
   ok(bs.length === 1 && bs[0].note === "gift:banner", "the banner account has its gift star");
   ok((await api("/api/me", {}, kid.token)).j.stars.length === 0, "an account not from the banner has no gift star");
+  /* the master lets one student in early */
+  ok((await api("/api/admin/open", {body:{uid:kid.me.uid, on:1}}, ban.token)).status === 403, "a student cannot open the door"); ok((await api("/api/admin/open", {body:{uid:kid.me.uid, on:1}}, master.token)).status === 200, "the master opens it for one");
+  ok(!(await api("/api/me", {}, kid.token)).j.me.wait && (await api("/api/works/abcd1234", {method:"PUT", body:{name:"Box", kind:"box"}}, kid.token)).status === 200 && !!(await api("/api/me", {}, ban.token)).j.me.wait, "this student works now, the others still wait");
+  await api("/api/me", {body:{motto:"x"}}, kid.token); const L = (await api("/api/admin/students", {}, master.token)).j.students; ok(L.find(s => s.uid === kid.me.uid).early === 1 && L.find(s => s.uid === ban.me.uid).wait, "the master sees who is let in and who waits");
+  await api("/api/admin/open", {body:{uid:kid.me.uid, on:0}}, master.token); ok(!!(await api("/api/me", {}, kid.token)).j.me.wait, "and can close it again");
+  ok((await api("/api/admin/scout", {body:{act:"used", k:"lamp", on:true}}, master.token)).status === 200 && (await api("/api/admin/scout", {}, master.token)).j.used.includes("lamp"), "the scout's events reach its tables");
   console.log("2. After the launch");
   await start({WAIT_FROM:iso(cut), LAUNCH:iso(now - 1000)});
   const k2 = (await api("/api/me", {}, kid.token)).j;

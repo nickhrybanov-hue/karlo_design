@@ -140,6 +140,7 @@ const KDC = window.KDC = {
     async all(){ return (await call("/api/admin/students", {slow:true})).students.map(s => Object.assign({}, s, {id:s.uid, works:s.works || [], stars:s.stars || []})); },
     async give(uid, note){ await call("/api/admin/star", {body:{uid, note}}); cache = null; },
     async take(uid, id){ await call("/api/admin/star/" + id, {method:"DELETE"}); cache = null; },
+    async letIn(uid, on){ await call("/api/admin/open", {body:{uid, on:!!on}}); cache = null; },
     async password(uid, password){ await call("/api/admin/password", {body:{uid, password}}); },
     /* sets the student's total: adds «мастер» stars or takes the newest master stars away (work stars only below their number) */
     async setStars(uid, count){ const j = await call("/api/admin/stars", {body:{uid, count}}); cache = null; return j.stars; },
