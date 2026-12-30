@@ -2,19 +2,20 @@
 """Finnish search pages + sitemap.xml. Run: python3 tools/seo/pages.py   (after a change of the catalogue, or of the shared header/footer in laserleikkaus-tampere.html)
 The shell (head, header, menu, contacts, footer, scripts) is taken from laserleikkaus-tampere.html; the texts are here, straight in the HTML for Google.
 Only facts the site already states: no prices, no delivery terms, no promises. A page's facts change here, not in the generated file."""
-import json, re, html, subprocess, datetime, os
+import json, re, html, subprocess, datetime, os, sys
 os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../.."))
 B, SRC = "https://karloworld.com/", "laserleikkaus-tampere.html"
 T = open(SRC, encoding="utf8").read(); CAT = json.load(open("assets/data/catalog.json", encoding="utf8"))
 IT = {i["id"]: i for i in CAT["items"] if not i.get("soon")}; e = html.escape
 WA = "https://wa.me/358415778406"; FI = lambda o: o["fi"]
+CUT = {"fi": "laserleikattu", "ru": "лазерная резка", "en": "laser-cut wood", "uk": "лазерне різання"}
 def rows(l): return "".join(f'<div class="rv"><dt>{a}</dt><dd>{b}</dd></div>\n      ' for a, b in l)
 def faq(k, h, l, cls="", id=""): return f'<section class="sec {cls}"{id}>\n  <div class="wrap">\n    <div class="kick rv">{k}</div>\n    <h2 class="h2" data-split>{h}</h2>\n    <dl class="lf-faq">\n      {rows(l)}</dl>\n  </div>\n</section>\n'
 def steps(k, h, l): return f'<section class="sec wb">\n  <div class="wrap">\n    <div class="kick rv">{k}</div>\n    <h2 class="h2" data-split>{h}</h2>\n    <ol class="steps steps4">\n' + "".join(f'      <li class="rv"><span class="num">0{n+1}</span><h3>{a}</h3><p>{b}</p></li>\n' for n, (a, b) in enumerate(l)) + '    </ol>\n  </div>\n</section>\n'
-def tile(i, big=False):
-    p = IT[i]; w, h = p.get("w", 640), p.get("h", 480)
-    return f'<a class="lf-it" href="production.html?lang=fi#p={i}"><img src="assets/img/catalog/{i}{"" if big else "-s"}.webp" width="400" height="{round(400*h/w)}" loading="lazy" decoding="async" alt="{e(FI(p["name"]))} – laserleikattu, Karlo_design"><b>{e(FI(p["name"]))}</b><span>{e(FI(p["text"]))}</span></a>\n'
-def grid(k, h, ids, lead="", cls="", id=""): return f'<section class="sec {cls}"{id}>\n  <div class="wrap">\n    <div class="kick rv">{k}</div>\n    <h2 class="h2" data-split>{h}</h2>\n    {f"<p class=lead>{lead}</p>" if lead else ""}\n    <div class="lf-grid">\n' + "".join(tile(i) for i in ids) + '    </div>\n  </div>\n</section>\n'
+def tile(i, big=False, L="fi"):
+    p = IT[i]; FI = lambda o: o[L]; w, h = p.get("w", 640), p.get("h", 480)
+    return f'<a class="lf-it" href="production.html?lang={L}#p={i}"><img src="assets/img/catalog/{i}{"" if big else "-s"}.webp" width="400" height="{round(400*h/w)}" loading="lazy" decoding="async" alt="{e(FI(p["name"]))} – {CUT[L]}, Karlo_design"><b>{e(FI(p["name"]))}</b><span>{e(FI(p["text"]))}</span></a>\n'
+def grid(k, h, ids, lead="", cls="", id="", lang="fi"): return f'<section class="sec {cls}"{id}>\n  <div class="wrap">\n    <div class="kick rv">{k}</div>\n    <h2 class="h2" data-split>{h}</h2>\n    {f"<p class=lead>{lead}</p>" if lead else ""}\n    <div class="lf-grid">\n' + "".join(tile(i, L=lang) for i in ids) + '    </div>\n  </div>\n</section>\n'
 def hero(k, h1, lead, img, alt, w, h, b1, b2=("Kysy WhatsAppissa", WA)):
     out = lambda u: ' target="_blank" rel="noopener"' if u.startswith("http") else ""
     return f'''<section class="sec wb pg-top">
@@ -88,15 +89,28 @@ P = [
      "assets/img/catalog/k-6-01.webp", "Puinen rasia, jonka kanteen on kaiverrettu lumihiutale", IT["k-6-01"].get("w", 640), IT["k-6-01"].get("h", 480), ("Selaa kuvastoa", "#home"))
    + f'<section class="sec"><div class="wrap"><p class="lead lf-nav">{NAV}</p></div></section>\n' + cat() + faq("Usein kysyttyä", "Puutuotteista <em>lyhyesti</em>", [("Saako tuotteen omalla nimellä?", 'Moneen malliin voi kaivertaa nimen, päivämäärän tai logon. Ideoita on sivulla <a href="personoidut-lahjat.html">personoidut lahjat</a>.'), ("Saako tuotteen omilla mitoilla?", 'Rasian mitat voit valita itse <a href="box.html?lang=fi">suunnittelussa</a>. Muista malleista voi kysyä WhatsAppissa.'), TEST], id=' id="kysymykset"')),
 ]
+sys.dont_write_bytecode = True; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import gifts
+P += gifts.pages(hero, grid, faq, steps, pick, IT, TEST)
+LN = {p["f"]: p.get("lang", "fi") for p in P}
 OLD = [("laserleikkaus-tampere.html", "Laserleikkaus Tampere"), ("laserkaiverrus-tampere.html", "Laserkaiverrus Tampere"), ("personoidut-lahjat.html", "Personoidut lahjat")]
 ALL = OLD + [(p["f"], p["s"]) for p in P]
-links = lambda me: '<!--fi-links-->' + "".join(f'<a href="{f}" lang="fi" hreflang="fi">{s}</a>' for f, s in ALL if f != me) + '<!--/fi-links-->'
+links = lambda me: '<!--fi-links-->' + "".join(f'<a href="{f}" lang="{LN.get(f, "fi")}" hreflang="{LN.get(f, "fi")}">{s}</a>' for f, s in ALL if f != me) + '<!--/fi-links-->'
 def put(s, me):
     """the block of Finnish links in a footer (replaces the old single links)"""
     s = re.sub(r'<!--fi-links-->.*?<!--/fi-links-->', '', s, flags=re.S); i = s.index('<nav aria-label="Footer">'); j = s.index("</nav>", i); nav = s[i:j]
     for f, _ in ALL: nav = re.sub(rf'<a href="{re.escape(f)}"[^>]*>.*?</a>', "", nav)
     return s[:i] + nav.rstrip() + links(me) + "\n      " + s[j:]
 strip = lambda x: re.sub(r"<[^>]+>", "", x)
+def tongue(s, p):
+    """the language of a gift guide: <html lang>, og:locale, hreflang, and the language buttons lead to the same guide in another language"""
+    L = p.get("lang", "fi"); G = gifts.GUIDE
+    s = s.replace('<html lang="fi"', f'<html lang="{L}"', 1).replace('content="fi_FI"', 'content="%s"' % {"fi": "fi_FI", "ru": "ru_RU", "en": "en_GB", "uk": "uk_UA"}[L])
+    if p.get("group"): s = s.replace('<meta name="theme-color"', "".join(f'<link rel="alternate" hreflang="{l}" href="{B}{f}">\n' for l, f in list(G.items()) + [("x-default", G["en"])]) + '<meta name="theme-color"', 1)
+    if p.get("group") or p["f"] in GF:
+        b = "".join(f'<a class="on" href="{p["f"]}" lang="{l}" aria-current="page">{n}</a>' if l == L else f'<a href="{G[l]}" lang="{l}" hreflang="{l}">{n}</a>' for l, n in [("en", "EN"), ("fi", "FI"), ("ru", "RU"), ("uk", "UA")])
+        s = re.sub(r'(<div class="langs"[^>]*>\s*).*?(\s*</div>)', lambda m: m[1] + b + m[2], s, flags=re.S)
+    return s
+GF = ["lahja-miehelle.html", "lahja-naiselle.html", "lahja-lapselle.html", "yrityslahjat-logolla.html"]
 for p in P:
     s = T; body = p["body"](); od = re.search(r'name="description" content="([^"]*)"', T)[1]; ot = re.search(r"<title>(.*?)</title>", T)[1]
     qs = re.findall(r"<dt>(.*?)</dt><dd>(.*?)</dd>", body[body.index('id="kysymykset"'):], re.S)
@@ -107,10 +121,10 @@ for p in P:
       {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Karlo_design", "item": B}, {"@type": "ListItem", "position": 2, "name": p["s"], "item": B + p["f"]}]},
       {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": strip(a), "acceptedAnswer": {"@type": "Answer", "text": strip(b)}} for a, b in qs]}]}
     s = re.sub(r'(<script type="application/ld\+json">\n).*?(\n</script>)', lambda m: m[1] + json.dumps(ld, ensure_ascii=False) + m[2], s, flags=re.S)
-    a, b = s.index('<main id="main">') + len('<main id="main">\n'), s.index('<section class="sec" id="contact">'); s = s[:a] + body + s[b:]
+    a, b = s.index('<main id="main">') + len('<main id="main">\n'), s.index('<section class="sec" id="contact">'); note = f'<section class="sec"><div class="wrap"><p class="lead">{gifts.NOTE[p.get("lang", "fi")]}</p></div></section>\n' if p["f"] in GF or p.get("group") else ""; s = s[:a] + body + note + s[b:]
     s = s.replace(ot, p["t"]).replace(od, p["d"])
-    h, f = s.split("<main", 1); h = h.replace(SRC, p["f"]); s = h + "<main" + f
-    s = re.sub(r"laser-fi\.css\?v=\w+", "laser-fi.css?v=3", s)
+    h, f = s.split("<main", 1); h = h.replace(SRC, p["f"]); s = tongue(h + "<main" + f, p)
+    s = re.sub(r"laser-fi\.css\?v=\w+", "laser-fi.css?v=3", s); s = re.sub(r"laser-fi\.js\?v=\w+", "laser-fi.js?v=2", s)
     open(p["f"], "w", encoding="utf8").write(put(s, p["f"]))
 for f in ["index.html", "production.html", "constructor.html", "workshop.html", "box.html", "creator.html"] + [x for x, _ in OLD]:
     s = open(f, encoding="utf8").read()

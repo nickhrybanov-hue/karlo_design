@@ -1,0 +1,27 @@
+# New and changed pages are announced to Bing, Yandex and the others of IndexNow (tools/seo/indexnow.py). No keys, free. By hand: every page.
+name: Tell the search engines
+on:
+  push:
+    branches: [main]
+    paths: ["*.html"]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency: indexnow
+jobs:
+  tell:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Wait until the site shows the new pages
+        run: sleep 150
+      - name: Tell
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          files=""
+          if [ -n "$BEFORE" ] && git cat-file -e "$BEFORE" 2>/dev/null; then files=$(git diff --name-only --diff-filter=AM "$BEFORE" HEAD -- '*.html' | grep -v / || true); [ -n "$files" ] || exit 0; fi
+          python3 tools/seo/indexnow.py $files
