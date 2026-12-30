@@ -190,6 +190,8 @@ KDC.backup = {
   restore:b => call("/api/admin/backup/restore", {body:b, slow:true})
 };
 /* visits of the site (core/stats.mjs), for the master only */
+/* the photo agent (core/publisher.mjs) */
+KDC.photo = {read:() => call("/api/admin/photo", {slow:true}), act:b => call("/api/admin/photo", {body:b, slow:true})};
 /* the trend scout (core/scout.mjs) */
 KDC.scout = {read:w => call("/api/admin/scout" + (w ? "?w=" + encodeURIComponent(w) : ""), {slow:true}), act:b => call("/api/admin/scout", {body:b, slow:true})};
 KDC.visits = days => call("/api/admin/visits?days=" + days, {slow:true});

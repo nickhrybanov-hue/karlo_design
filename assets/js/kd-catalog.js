@@ -18,28 +18,28 @@ const UI = {
     ill:"Фото — иллюстрации изделий: каждое мы делаем под заказ. Названия компаний на изделиях — примеры.",
     more:"Подробнее", seeall:n => "Смотреть все " + n, use:"Где пригодится", pers:"Персонализация", order:"Заказать такое", ask:"Спросить о нём",
     price:"Цена — по запросу: напишите нам, и мы посчитаем.", sim:"Похожие изделия", close:"Закрыть", studio:"Открыть «Мою мастерскую»", ws:"Записаться в мастерскую",
-    none:"В этой группе пока нет изделий.", badge:"иллюстрация", soonh:"Скоро в каталоге", soon:"визуализация готовится", soonl:"Картинка этого изделия готовится. Сделать его можно уже сейчас — напишите нам.",
+    none:"В этой группе пока нет изделий.", badge:"иллюстрация", ai:"Иллюстрация создана нейросетью. Такое изделие мы можем сделать для вас на заказ.", realb:"фото нашей работы", real:"Настоящее фото нашей работы. Сделаем такое же или изменим под вас.", soonh:"Скоро в каталоге", soon:"визуализация готовится", soonl:"Картинка этого изделия готовится. Сделать его можно уже сейчас — напишите нам.",
     size:"Размер", mm:"мм", each:"каждая деталь", parts:"Деталей", cls:"Можно собрать на занятии в мастерской (2 ч)", photo:"Фото", of:"из", home:"Для дома", biz:"Для компаний"},
   uk:{hot:"Нове й популярне", hotd:"Новинки й те, що зараз частіше шукають", fresh:"новинка", now:"шукають зараз", k:"Каталог виробів", t:"Зробимо для <i>дому</i> і для <i>компанії</i>", d:n => `${n} ${pl(n, "виріб", "вироби", "виробів")} із березової фанери: гортайте стрічку й обирайте. Кожен ріжемо й гравіюємо під вас — ім'я, дата, логотип чи візерунок.`,
     all:"Усі", n:n => n + " " + pl(n, "виріб", "вироби", "виробів"), q:"Знайти виріб: нічник, ключниця, пазл…", found:n => "Знайдено: " + n, nofind:"Нічого не знайшлося. Спробуйте інше слово — або напишіть нам, зробимо за вашою ідеєю.",
     ill:"Фото — ілюстрації виробів: кожен ми робимо на замовлення. Назви компаній на виробах — приклади.",
     more:"Докладніше", seeall:n => "Дивитися всі " + n, use:"Де стане в пригоді", pers:"Персоналізація", order:"Замовити такий", ask:"Запитати про нього",
     price:"Ціна — за запитом: напишіть нам, і ми порахуємо.", sim:"Схожі вироби", close:"Закрити", studio:"Відкрити «Мою майстерню»", ws:"Записатися в майстерню",
-    none:"У цій групі поки немає виробів.", badge:"ілюстрація", soonh:"Незабаром у каталозі", soon:"візуалізація готується", soonl:"Картинка цього виробу готується. Зробити його можна вже зараз — напишіть нам.",
+    none:"У цій групі поки немає виробів.", badge:"ілюстрація", ai:"Ілюстрація створена нейромережею. Такий виріб ми можемо зробити для вас на замовлення.", realb:"фото нашої роботи", real:"Справжнє фото нашої роботи. Зробимо такий самий або змінимо під вас.", soonh:"Незабаром у каталозі", soon:"візуалізація готується", soonl:"Картинка цього виробу готується. Зробити його можна вже зараз — напишіть нам.",
     size:"Розмір", mm:"мм", each:"кожна деталь", parts:"Деталей", cls:"Можна зібрати на занятті в майстерні (2 год)", photo:"Фото", of:"з", home:"Для дому", biz:"Для компаній"},
   en:{hot:"New and popular", hotd:"New pieces and what people search for now", fresh:"new", now:"searched now", k:"Product catalog", t:"Made for your <i>home</i> and your <i>company</i>", d:n => `${n} pieces in birch plywood: scroll and pick. We cut and engrave every one for you — a name, a date, a logo or a pattern.`,
     all:"All", n:n => n + (n === 1 ? " piece" : " pieces"), q:"Find a piece: night light, key holder, puzzle…", found:n => "Found: " + n, nofind:"Nothing found. Try another word — or write to us and we will make your idea.",
     ill:"Photos are illustrations of the pieces: each one is made to order. Company names on them are examples.",
     more:"Details", seeall:n => "See all " + n, use:"Where it fits", pers:"Personalisation", order:"Order this", ask:"Ask about it",
     price:"Price on request: write to us and we will count it.", sim:"Similar pieces", close:"Close", studio:"Open «My workshop»", ws:"Book a workshop class",
-    none:"No pieces in this group yet.", badge:"illustration", soonh:"Coming to the catalog", soon:"picture in progress", soonl:"The picture of this piece is being made. You can order it already — write to us.",
+    none:"No pieces in this group yet.", badge:"illustration", ai:"The illustration was made by a neural network. We can make this piece for you to order.", realb:"photo of our work", real:"A real photo of our work. We will make the same or change it for you.", soonh:"Coming to the catalog", soon:"picture in progress", soonl:"The picture of this piece is being made. You can order it already — write to us.",
     size:"Size", mm:"mm", each:"each piece", parts:"Parts", cls:"Can be built in a workshop class (2 h)", photo:"Photo", of:"of", home:"For home", biz:"For companies"},
   fi:{hot:"Uutta ja suosittua", hotd:"Uutuudet ja se, mitä nyt haetaan", fresh:"uutuus", now:"haetaan nyt", k:"Tuoteluettelo", t:"Teemme <i>kotiin</i> ja <i>yritykselle</i>", d:n => `${n} tuotetta koivuvanerista: selaa ja valitse. Leikkaamme ja kaiverramme jokaisen sinulle — nimi, päivämäärä, logo tai kuvio.`,
     all:"Kaikki", n:n => n + (n === 1 ? " tuote" : " tuotetta"), q:"Etsi tuote: yövalo, avainteline, palapeli…", found:n => "Löytyi: " + n, nofind:"Mitään ei löytynyt. Kokeile toista sanaa — tai kirjoita meille, teemme ideasi.",
     ill:"Kuvat ovat kuvituksia tuotteista: teemme jokaisen tilauksesta. Yritysten nimet tuotteissa ovat esimerkkejä.",
     more:"Lisää", seeall:n => "Näytä kaikki " + n, use:"Mihin sopii", pers:"Personointi", order:"Tilaa tämä", ask:"Kysy tästä",
     price:"Hinta pyynnöstä: kirjoita meille, niin laskemme sen.", sim:"Samankaltaiset", close:"Sulje", studio:"Avaa «Oma verstaani»", ws:"Ilmoittaudu verstaalle",
-    none:"Tässä ryhmässä ei ole vielä tuotteita.", badge:"kuvitus", soonh:"Tulossa luetteloon", soon:"kuva tekeillä", soonl:"Tämän tuotteen kuva on tekeillä. Voit tilata sen jo nyt — kirjoita meille.",
+    none:"Tässä ryhmässä ei ole vielä tuotteita.", badge:"kuvitus", ai:"Kuvitus on tehty tekoälyllä. Voimme valmistaa tällaisen tuotteen sinulle tilauksesta.", realb:"kuva työstämme", real:"Aito kuva työstämme. Teemme samanlaisen tai muutamme sen toiveesi mukaan.", soonh:"Tulossa luetteloon", soon:"kuva tekeillä", soonl:"Tämän tuotteen kuva on tekeillä. Voit tilata sen jo nyt — kirjoita meille.",
     size:"Koko", mm:"mm", each:"jokainen osa", parts:"Osia", cls:"Voidaan koota verstaan tunnilla (2 h)", photo:"Kuva", of:"/", home:"Kotiin", biz:"Yrityksille"}
 };
 function pl(n, a, b, c){ const m = n % 10, h = n % 100; return m === 1 && h !== 11 ? a : m >= 2 && m <= 4 && (h < 12 || h > 14) ? b : c; }
@@ -56,7 +56,9 @@ function parts(t){
 }
 const short = t => { const m = parts(t).main; const s = m.match(/^.{20,170}?[.!?](?=\s|$)/); return s ? s[0] : m.length > 170 ? m.slice(0, 165).replace(/\s+\S*$/, "") + "…" : m; };
 const num = it => it.no ? "№ " + String(it.no).padStart(3, "0") : "";   /* the piece's own number (tools/catalog/numbers.py), never changes */
-const pic = (id, big) => `assets/img/catalog/${id}${big ? "" : "-s"}.webp`;
+/* pieces of the photo agent (GET /api/catalog of the core) keep their pictures in the core */
+const CORE = ((window.KD_CORES || [])[0] || "https://api.karloworld.com").replace(/\/+$/, "");
+const pic = (id, big) => { const it = byId(id); return it && it.img ? `${CORE}/api/site/img/${big ? it.img.b : it.img.s}` : `assets/img/catalog/${id}${big ? "" : "-s"}.webp`; };
 const PREVIEW = 6;       // cards of each group in the «All» feed
 
 let data = {groups:[], items:[]}, grp = "all", sub = "", q = "", cur = null, shot = 0, dlg = null, pushed = false;
@@ -145,7 +147,7 @@ function facts(it){
 function gallery(it, name){
   if(it.soon) return `<figure class="cg-big cg-sb"><span class="cg-sw" aria-hidden="true">${esc(name.replace(/^[«"]/, "").charAt(0))}</span><figcaption>${esc(u("soon"))}</figcaption></figure>`;
   const ids = [it.id].concat(it.pics || []), i = Math.min(shot, ids.length - 1);
-  return `<div class="cg-gal"><figure class="cg-big"><img src="${pic(ids[i], true)}" width="${it.w || 620}" height="${it.h || 775}" alt="${esc(name)}"><figcaption>${esc(u("badge"))}</figcaption></figure>
+  return `<div class="cg-gal"><figure class="cg-big"><img src="${pic(ids[i], true)}" width="${it.w || 620}" height="${it.h || 775}" alt="${esc(name)}"><figcaption>${esc(u(it.real ? "realb" : "badge"))}</figcaption></figure><p class="cg-ai">${esc(u(it.real ? "real" : "ai"))}</p>
     ${ids.length > 1 ? `<div class="cg-th" role="group">${ids.map((id, k) => `<button type="button" data-shot="${k}" class="${k === i ? "on" : ""}" aria-label="${esc(u("photo"))} ${k + 1} ${esc(u("of"))} ${ids.length}" aria-pressed="${k === i}"><img src="${pic(id)}" alt="" loading="lazy"></button>`).join("")}</div>` : ""}</div>`;
 }
 function open(id, quiet){
@@ -159,7 +161,7 @@ function open(id, quiet){
     dlg.addEventListener("cancel", e => { e.preventDefault(); close(); }); }
   if(cur !== id){ shot = 0; if(window.KD && KD.track) KD.track({seen:id}); }
   cur = id;
-  if(window.KDItem && it.no && it.kind === "product") KDItem.set({no:it.no, id:it.id, name:it.name, pic:it.soon ? "" : pic(it.id)});
+  if(window.KDItem && it.no && it.kind === "product") KDItem.set({no:it.no, id:it.id, name:it.name, pic:it.soon ? "" : new URL(pic(it.id), location.href).href.replace(location.origin + "/", "")});
   const p = parts(tx(it.text)), g = grpOf(it.group), s = g && g.subs && g.subs.find(x => x.id === it.sub), name = tx(it.name);
   const act = it.kind === "studio" ? `<a class="btn pri" href="studio.html"><span>${esc(u("studio"))}</span><span class="ar"></span></a>`
     : it.kind === "scene" ? `<a class="btn pri" href="workshop.html"><span>${esc(u("ws"))}</span><span class="ar"></span></a>`
@@ -202,6 +204,12 @@ root.addEventListener("keydown", e => { if(e.target.closest(".cg-q") && e.key ==
 fetch("assets/data/catalog.json?v=c3").then(r => r.json()).then(j => {
   data = j; draw();
   const m = /^#p=(.+)$/.exec(location.hash); if(m) open(decodeURIComponent(m[1]), true);
+  fetch(CORE + "/api/catalog", {signal:AbortSignal.timeout(12000)}).then(r => r.json()).then(a => {
+    if(!a.items || !a.items.length) return; data.items = a.items.concat(data.items);
+    if(a.items.some(x => x.group === "works")) data.groups.unshift({id:"works", name:{ru:"Наши работы", uk:"Наші роботи", en:"Our work", fi:"Töitämme"}});
+    if(!cur && scrollY < root.offsetTop + 200 || /^#p=f-/.test(location.hash)) draw(); else { head(); chips(); }
+    const m = /^#p=(f-\d+)$/.exec(location.hash); if(m && !cur) open(m[1], true);
+  }).catch(() => {});
 }).catch(() => { $(".cg-feed", root).innerHTML = ""; });
 if(window.KD && KD.onLang) KD.onLang(draw);
 })();

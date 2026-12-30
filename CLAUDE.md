@@ -362,6 +362,12 @@ Owner, with photos of a wooden engine: «Мы делаем 10 моделей… 
 - **Switches for one student** (owner, Dec 30 2026: «чтоб я это регулировал по каждому ученику»): «Ученики» → the pupil → «Правила для этого ученика»:
   payment (`nopay`) and parental control (`nopc`), event `acc.rule`, POST `/api/admin/rule`. Both off = a chosen work is a task at once and goes to
   «Заказы» marked «бесплатно». Tests: `tests/rules.cjs`, `tests/let-in.cjs`, `core/test/launch.mjs`.
+- **Photo agent** (owner, Dec 30 2026: «я выбираю фото… он сам определяет раздел, сам делает описание… я нажимаю публиковать… без нейросети»): «Карло админ» → «Фото-агент».
+  `core/publisher.mjs` (decides, publishes), `core/publisher-words.mjs` (106 kinds + motifs in 4 languages; new kind = one line), `core/publisher-base.mjs` (our catalogue as numbers, made by
+  `tools/catalog/eyes.cjs`; rerun after adding pictures to catalog.json), `assets/js/kd-eye.js`, `kd-publisher.js`. NO neural network. Words in the file name / prompt inside the file / one-word hint decide;
+  by the look alone the section is right in ~60%, so such a draft (`sure<3`) is never published before the master confirms. Kept as `catd.*` (draft) and `cat.f-<no>` (published) settings in the journal;
+  public `GET /api/catalog`; numbers from 1001; real photos → section «Наши работы». Under EVERY catalogue picture stands the honest note (AI illustration, can be made to order / real photo).
+  Tests: `node --no-warnings core/test/publisher.mjs`, `node tests/publisher.cjs`.
 - **Registration** (owner, Dec 30 2026: «сначала нужно понять, ребёнка регистрируют или взрослого»): the first question is child or adult. Child: age 3-17,
   parental control explained and on. Adult (18+): no age kept, `nopc` on at once, the wording is «confirm», never «parent». Event `acc.who`. Test: `tests/join.cjs`.
 - Core tests kdc, lizard and site share ports 8831-8832: never run them at the same time.

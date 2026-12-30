@@ -34,7 +34,7 @@ function draw(){
   const L = r.top[mk] || [], src = Object.keys(SRC).map(k => { const a = r.src.ok[k] || 0, b = r.src.bad[k] || 0; return `<li class="${a ? "ok" : "no"}"><b>${SRC[k]}</b><span>${a ? `ответил ${a} из ${a + b}` : b ? "отказал, попробую завтра" : "не спрашивали"}</span></li>`; }).join("");
   box.innerHTML = `${hero}
     <div class="sc-h"><h3>10 идей ${r.first ? "для старта" : "недели"}</h3>${R.weeks.length > 1 ? `<label class="sc-w">Неделя <select data-sc="week">${R.weeks.map(w => `<option value="${esc(w)}"${w === r.w ? " selected" : ""}>${dt(w)}</option>`).join("")}</select></label>` : ""}<button type="button" class="kh-q" data-sc="all">Скопировать все промты</button><button type="button" class="kh-q" data-sc="ideas"${busy ? " disabled" : ""}>${busy === "ideas" ? "Придумываю…" : "Другие 10 идей"}</button></div>
-    <ol class="sc-how"><li>Скопируйте промт</li><li>Сделайте картинку в своей программе</li><li>Пришлите картинки в чат</li><li>Новое встанет первым в «Продукции»</li></ol>
+    <ol class="sc-how"><li>Скопируйте промт</li><li>Сделайте картинку в своей программе</li><li>Загрузите её в «Фото-агент»</li><li>Новое встанет первым в «Продукции»</li></ol>
     <p class="ka-note sc-msg" role="status" id="scMsg"></p>
     <div class="sc-ids">${r.ideas.map(idea).join("")}</div>
     <div class="sc-g">

@@ -528,7 +528,8 @@ const KDItem = window.KDItem = {
   set(it){ try{ sessionStorage.setItem("kd_item", JSON.stringify(it)); }catch(e){} },
   get(){ try{ const it = JSON.parse(sessionStorage.getItem("kd_item") || "null"); return it && it.no && it.name ? it : null; }catch(e){ return null; } },
   no:it => "№ " + String(it.no).padStart(3, "0"), name:it => it.name[KD.lang] || it.name.en || it.name.ru,
-  link:it => "https://karloworld.com/p/" + String(it.no).padStart(3, "0") + ".html", photo:it => "p/" + String(it.no).padStart(3, "0") + ".jpg",
+  /* pieces from 1001 are published by the photo agent (core/publisher.mjs): no page p/<no>.html, the picture comes from the core */
+  link:it => "https://karloworld.com/" + (it.no > 1000 ? "production.html#p=f-" + it.no : "p/" + String(it.no).padStart(3, "0") + ".html"), photo:it => it.no > 1000 ? it.pic : "p/" + String(it.no).padStart(3, "0") + ".jpg",
   wa:it => "https://wa.me/" + PHONE + "?text=" + encodeURIComponent(itT("wa") + " " + KDItem.no(it) + " «" + KDItem.name(it).replace(/[«»]/g, "") + "»\n" + KDItem.link(it))
 };
 /* a plain WhatsApp link (header, contacts) after looking at a piece: the message already names it, the visitor can change the text */
@@ -647,7 +648,7 @@ function rqBuild(){
     }
     /* the script puts the description and the file into the master's letter only for a detailed request: a quick one about a piece goes the same way */
     if(rqItem || rqSvc){
-      const it = rqItem, about = it ? ["Изделие: " + KDItem.no(it) + " · " + it.name.ru, "Открыть на сайте: " + KDItem.link(it)].concat(it.pic ? ["Фото: https://karloworld.com/" + KDItem.photo(it)] : []) : ["Изделие: " + rqSvc];
+      const it = rqItem, about = it ? ["Изделие: " + KDItem.no(it) + " · " + it.name.ru, "Открыть на сайте: " + KDItem.link(it)].concat(it.pic ? ["Фото: " + new URL(KDItem.photo(it), "https://karloworld.com/")] : []) : ["Изделие: " + rqSvc];
       if(!det) about.push("Быстрая связь: просит перезвонить.");
       payload.mode = "detail"; payload.desc = about.join("\n") + (det && v("desc") ? "\n\n" + v("desc") : "");
       if(it){ payload.source = KDItem.no(it) + " · " + it.name.ru; payload.item = it.no;
@@ -740,7 +741,7 @@ document.addEventListener("DOMContentLoaded", lift);
     if(e.ctrlKey || e.metaKey || e.shiftKey) return;
     e.preventDefault(); e.stopImmediatePropagation();
     if(window.KDHead){ KDHead.toggle(a); return; }
-    if(!hp) hp = new Promise(res => { const s = document.createElement("script"); s.src = "assets/js/kd-head.js?v=wh1"; s.onload = res; s.onerror = res; document.head.appendChild(s); });
+    if(!hp) hp = new Promise(res => { const s = document.createElement("script"); s.src = "assets/js/kd-head.js?v=pb1"; s.onload = res; s.onerror = res; document.head.appendChild(s); });
     hp.then(() => { if(window.KDHead) KDHead.toggle(a); else location.href = a.href; });
   }, true);
   const name = () => a.setAttribute("aria-label", lbl[L] || lbl.en); name(); hooks.push(name);

@@ -21,9 +21,9 @@ let data = null, loading = null;
 async function load(force){
   if(loading && !force) return loading;
   loading = (async () => {
-    const S = KDC.student, [st, ord, cores, vis, sco] = await Promise.all([
-      S.all().catch(e => ({err:e})), S.orders ? S.orders().catch(e => ({err:e})) : null, S.cores ? S.cores().catch(() => []) : [], KDC.visits ? KDC.visits(7).catch(() => null) : null, KDC.scout ? KDC.scout.read().catch(() => null) : null]);
-    data = {st, ord, cores, vis, sco, at:Date.now()}; return data;
+    const S = KDC.student, [st, ord, cores, vis, sco, pho] = await Promise.all([
+      S.all().catch(e => ({err:e})), S.orders ? S.orders().catch(e => ({err:e})) : null, S.cores ? S.cores().catch(() => []) : [], KDC.visits ? KDC.visits(7).catch(() => null) : null, KDC.scout ? KDC.scout.read().catch(() => null) : null, KDC.photo ? KDC.photo.read().catch(() => null) : null]);
+    data = {st, ord, cores, vis, sco, pho, at:Date.now()}; return data;
   })();
   return loading;
 }
@@ -38,7 +38,7 @@ function drawOverview(){
   const head = `<div class="ka-hello"><p>Здравствуйте, <b>${esc(who)}</b>. Сегодня ${esc(day(Date.now()))}</p>
     <button type="button" class="ka-ib" data-ka="reload" title="Обновить" aria-label="Обновить"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button></div>`;
   if(!data){ box.innerHTML = head + `<p class="ka-note">Загружаю данные мастерской…</p>`; return; }
-  const {st, ord, cores, vis, sco} = data, SI = sco && sco.rep ? sco.rep.ideas.filter(x => !sco.used.includes(x.id)).length : null, V = vis && vis.days && vis.days[vis.today];
+  const {st, ord, cores, vis, sco, pho} = data, SI = sco && sco.rep ? sco.rep.ideas.filter(x => !sco.used.includes(x.id)).length : null, V = vis && vis.days && vis.days[vis.today];
   const list = Array.isArray(st) ? st : [], W = list.flatMap(s => Array.isArray(s.works) ? s.works : []);
   const stars = list.reduce((a, s) => a + (Array.isArray(s.stars) ? s.stars.length : 0), 0);
   const week = Date.now() - 7 * 864e5, fresh = list.filter(s => ms(s.created || s.createdAt) > week).length;
@@ -49,6 +49,7 @@ function drawOverview(){
   const tiles = [
     tile(V ? V.people : "—", V ? plural(V.people, "человек сегодня на сайте", "человека сегодня на сайте", "человек сегодня на сайте") : "посещения не загрузились", V ? `сейчас: ${vis.now} · открыть статистику` : "откройте «Посещения»", "#visits"),
     tile(SI === null ? "…" : SI, SI === null ? "разведчик трендов работает" : plural(SI, "идея недели ждёт", "идеи недели ждут", "идей недели ждут"), SI === null ? "первые идеи скоро будут здесь" : "открыть разведчика трендов", "#scout"),
+    ...(pho && pho.drafts.length ? [tile(pho.drafts.length, "фото ждут проверки", "открыть фото-агента", "#photos")] : []),
     tile(list.length, plural(list.length, "ученик", "ученика", "учеников"), fresh ? `новых за неделю: ${fresh}` : "новых за неделю нет", "#students"),
     tile(W.length, plural(W.length, "работа", "работы", "работ"), `готово: ${done}`, "#students"),
     tile(stars, plural(stars, "звезда", "звезды", "звёзд"), "выдано ученикам", "#students"),
@@ -175,7 +176,7 @@ document.addEventListener("submit", async e => {
 /* ---------- tabs ---------- */
 function onTab(t){
   const ok = admin();
-  ["kaOverview", "kaVisits", "kaScout", "kaSettings", "kaToolsSec", "kaCheck", "kaHelpers"].forEach(id => { const el = document.getElementById(id); if(el) el.hidden = !ok; });
+  ["kaOverview", "kaVisits", "kaScout", "kaPhotos", "kaSettings", "kaToolsSec", "kaCheck", "kaHelpers"].forEach(id => { const el = document.getElementById(id); if(el) el.hidden = !ok; });
   if(!ok) return;
   if(t === "overview") openOverview();
   if(t === "settings") drawSettings();

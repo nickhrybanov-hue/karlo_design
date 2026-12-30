@@ -2,6 +2,7 @@ import {makeHelper} from "./helper.mjs";
 import {makeBackup} from "./backup.mjs";
 import {makeStats, STAT_SCHEMA} from "./stats.mjs";
 import {makeScout, SCOUT_SCHEMA} from "./scout.mjs";
+import {makePublisher} from "./publisher.mjs";
 /* Karlo Core — one copy of the workshop's own server. Many copies (cores) run in different places and keep the
    same data: when one dies, the site goes to the next, and a new empty core is born by downloading everything
    from any living one.
@@ -232,6 +233,7 @@ export function makeCore({store, blobs, copy, env, log = console.log}){
   }
   const stats = makeStats({store, env, sha, rnd, emit, NODE});   /* visits of the site (core/stats.mjs) */
   const scout = makeScout({store, env, emit, stats});   /* the trend scout (core/scout.mjs) */
+  const publisher = makePublisher({store, emit, storeImg, rnd});   /* the photo agent (core/publisher.mjs) */
   async function apply(type, d, at){
     switch(type){
       case "stat.day": await stats.apply(d); break;
@@ -542,9 +544,10 @@ export function makeCore({store, blobs, copy, env, log = console.log}){
       /* the site's own settings («Карло админ»): public, every page reads them; photos only when a setting uses them */
       if(path === "/api/site" && m === "GET"){
         const site = {}; let last = 0;
-        for(const r of await store.all("SELECT k, v, at FROM site")){ const v = JSON.parse(r.v); if(v !== null) site[r.k] = v; last = Math.max(last, r.at); }
+        for(const r of await store.all("SELECT k, v, at FROM site WHERE k NOT LIKE 'cat.%' AND k NOT LIKE 'catd.%'")){ const v = JSON.parse(r.v); if(v !== null) site[r.k] = v; last = Math.max(last, r.at); }
         return json(req, {site, at:last, hot:await scout.hot().catch(() => [])});
       }
+      if(path === "/api/catalog" && m === "GET") return json(req, await publisher.catalog());   /* pieces published by the photo agent */
       const sim = /^\/api\/site\/img\/([0-9a-f]{64})$/.exec(path);
       if(sim && m === "GET"){
         if(!(await store.first("SELECT 1 AS x FROM site_img WHERE h=?", sim[1]))) return fail(req, "not-found", 404);
@@ -646,6 +649,7 @@ export function makeCore({store, blobs, copy, env, log = console.log}){
       if(path.startsWith("/api/admin/")){
         if(!me.admin) return fail(req, "forbidden", 403);
         if(path === "/api/admin/visits" && m === "GET") return json(req, await stats.read(+url.searchParams.get("days") || 30));
+        if(path === "/api/admin/photo") { if(m === "GET") return json(req, await publisher.read()); const r = await publisher.act(await body(req)); return r.error ? fail(req, r.error, r.status || 400) : json(req, r); }
         if(path === "/api/admin/scout") { if(m === "GET") return json(req, await scout.read(url.searchParams.get("w") || "")); const r = await scout.act(await body(req)); return r.error ? fail(req, r.error, r.status || 400) : json(req, r); }
         if(path === "/api/admin/backup" && m === "GET") return json(req, await backup.state());
         if(path === "/api/admin/backup/key" && m === "POST") return json(req, await backup.newKey());

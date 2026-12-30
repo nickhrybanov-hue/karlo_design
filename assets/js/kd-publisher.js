@@ -1,0 +1,114 @@
+/* Karlo_design — «Карло админ» → «Фото-агент» (#photos). The thinking is in core/publisher.mjs (no neural network), the eye in kd-eye.js.
+   Owner, Dec 30 2026: «я выбираю фотографии, добавляю их, он сам определяет раздел, сам делает описание… после того, как я проверю, нажимаю публиковать».
+   Here: open a picture, check it (size, sharpness, light), read what is written inside the file, send it. Drafts live in the core, so the page may be closed.
+   A draft made only by the look has to be confirmed (d.sure < 3): it cannot be ticked. */
+(() => {
+"use strict";
+const $ = (s, r = document) => r.querySelector(s), esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"})[c]);
+const pl = (n, a, b, c) => { const m = n % 10, h = n % 100; return m === 1 && h !== 11 ? a : m >= 2 && m <= 4 && (h < 10 || h >= 20) ? b : c; };
+const admin = () => !!(window.KDC && KDC.user && KDC.admin && KDC.photo), CORE = () => (window.KD_CORES || [])[0].replace(/\/+$/, ""), url = h => CORE() + "/api/site/img/" + h;
+const LN = {ru:"Русский", fi:"Suomi", uk:"Українська", en:"English"};
+const AI = "Иллюстрация создана нейросетью. Такое изделие мы можем сделать для вас на заказ.", REAL = "Настоящее фото нашей работы. Сделаем такое же или изменим под вас.";
+const BAD = {small:"Маленькая картинка: на большом экране будет нечётко", blur:"Похоже, снимок размыт", dark:"Слишком тёмная", light:"Слишком светлая", brand:"В подсказке есть чужой бренд: такое публиковать нельзя без разрешения", batch:"Такая же картинка уже есть среди загруженных"};
+const BY = {you:"Вид подтвердили вы", hint:"Понял по вашей подсказке", words:"Понял по словам в файле"};
+let D = null, err = "", note = "", off = new Set(), edit = "", tab = "ru", up = null, wait = "", more = false;
+const nameOf = t => (D.types.find(x => x.id === t) || {}).name || t;
+const where = d => d.real ? "Наши работы (портфолио)" : D.groups[d.group] + (d.sub ? " · " + D.subs[d.sub] : "");
+const ready = () => D ? D.drafts.filter(d => d.sure === 3 && !off.has(d.id) && !d.bad.includes("brand")) : [];
+
+/* ---------- the file ---------- */
+function inside(buf){   /* camera? made by an AI? words of the author inside (PNG text, EXIF, XMP) */
+  const b = new Uint8Array(buf), v = new DataView(buf), u8 = new TextDecoder("utf-8"), l1 = new TextDecoder("latin1"), o = {cam:false, ai:false, words:[]}, head = l1.decode(b.subarray(0, 300000)) + l1.decode(b.subarray(Math.max(300000, b.length - 60000)));
+  o.ai = /trainedAlgorithmicMedia|c2pa|midjourney|dall.?e|stable.?diffusion|made with google ai|imagen|firefly|comfyui|openai|flux\.?1/i.test(head);
+  try{
+    if(b[0] === 0x89 && b[1] === 0x50) for(let p = 8; p + 12 < b.length;){ const n = v.getUint32(p), t = l1.decode(b.subarray(p + 4, p + 8)); if(t === "IDAT" || t === "IEND") break;
+      if(t === "tEXt" || t === "iTXt"){ const s = u8.decode(b.subarray(p + 8, p + 8 + Math.min(n, 6000))), z = s.indexOf("\0"), k = s.slice(0, z), x = s.slice(z + 1).replace(/\0/g, " "); if(/^(parameters|prompt|description|title|comment)$/i.test(k)){ o.words.push(x.split(/Negative prompt:|Steps:/)[0]); if(/param|prompt/i.test(k)) o.ai = true; } } p += n + 12; }
+    const e = head.indexOf("Exif\0\0"); if(e > 0 && e < 200000){ const t = e + 6, le = b[t] === 0x49, g2 = q => v.getUint16(q, le), g4 = q => v.getUint32(q, le), i = t + g4(t + 4), n = g2(i);
+      for(let k = 0; k < n; k++){ const q = i + 2 + k * 12, tag = g2(q), c = g4(q + 4), s = () => u8.decode(b.subarray(c > 4 ? t + g4(q + 8) : q + 8, (c > 4 ? t + g4(q + 8) : q + 8) + Math.min(c, 800))).replace(/\0/g, "").trim(); if(tag === 0x010F && s()) o.cam = true; if(tag === 0x010E) o.words.push(s()); } }
+    const x = /<dc:(?:title|description)>[\s\S]{0,200}?<rdf:li[^>]*>([\s\S]{3,1500}?)<\/rdf:li>/g; let m; while((m = x.exec(head)) && o.words.length < 6) o.words.push(u8.decode(Uint8Array.from(m[1], c => c.charCodeAt(0) & 255)));
+  }catch(ex){}
+  return {cam:o.cam && !o.ai, ai:o.ai, words:o.words.join(" ").slice(0, 1500)};
+}
+const cv = (w, h) => { const c = document.createElement("canvas"); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c; };
+const put = (c, i) => { const x = c.getContext("2d", {willReadFrequently:true}); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.imageSmoothingQuality = "high"; x.drawImage(i, 0, 0, c.width, c.height); return x; };
+async function pack(f){
+  const buf = await f.arrayBuffer(), I = inside(buf); let im, u = "";
+  try{ im = await createImageBitmap(f); }catch(e){ im = new Image(); u = URL.createObjectURL(f); im.src = u; await im.decode(); }
+  const W = im.width, H = im.height, k = Math.min(1, 1200 / Math.max(W, H)), big = cv(W * k, H * k); put(big, im); if(u) URL.revokeObjectURL(u); if(im.close) im.close();
+  const s = Math.min(1, 400 / big.width), small = cv(big.width * s, big.height * s), sx = put(small, big), N = KDEye.N, e = cv(N, N), px = put(e, small).getImageData(0, 0, N, N).data;
+  const g = sx.getImageData(0, 0, small.width, small.height), L = new Float32Array(small.width * small.height); let sum = 0; for(let i = 0; i < L.length; i++){ L[i] = .3 * g.data[i * 4] + .59 * g.data[i * 4 + 1] + .11 * g.data[i * 4 + 2]; sum += L[i]; }
+  let q = 0, n = 0; for(let y = 1; y < small.height - 1; y++) for(let x = 1; x < small.width - 1; x++){ const i = y * small.width + x; q += (4 * L[i] - L[i - 1] - L[i + 1] - L[i - small.width] - L[i + small.width]) ** 2; n++; }
+  let a = .88, img = big.toDataURL("image/jpeg", a); while(img.length > 900000 && a > .4) img = big.toDataURL("image/jpeg", a -= .12);
+  return {act:"add", file:f.name, words:I.words, cam:I.cam, ai:I.ai, ow:W, oh:H, w:big.width, h:big.height, img, small:small.toDataURL("image/jpeg", .82), eye:KDEye(px), q:{sharp:Math.sqrt(q / Math.max(1, n)), light:sum / L.length / 255}};
+}
+window.KDPhotoPack = pack;   /* for tests */
+async function take(files){
+  const F = Array.from(files).filter(f => /^image\//.test(f.type) || /\.(jpe?g|png|webp|heic|avif)$/i.test(f.name)); if(!F.length || up || !D) return; const lost = []; up = {i:0, n:F.length}; note = ""; draw();
+  for(const f of F){ up.i++; bar(); try{ const r = await KDC.photo.act(await pack(f)); D.drafts.push(r.draft); list(); }
+    catch(e){ const c = String(e && (e.code || e.message)); if(/photo-many/.test(c)){ lost.push("Больше 60 черновиков сразу нельзя: опубликуйте или удалите часть."); break; } lost.push(f.name + (/kd\/|fetch|network/i.test(c) ? ": сервер не принял" : ": браузер не открыл этот файл")); } }
+  up = null; note = lost.length ? "Не получилось: " + lost.join("; ") : ""; draw();
+}
+/* ---------- the view ---------- */
+function bar(){ const b = $("#pbUp"); if(b && up) b.innerHTML = `<i style="width:${Math.round((up.i - .5) / up.n * 100)}%"></i><span>Смотрю фото ${up.i} из ${up.n}</span>`; }
+const opts = d => Object.keys(D.groups).map(g => `<optgroup label="${esc(D.groups[g])}">${D.types.filter(t => t.group === g).map(t => `<option value="${t.id}"${t.id === d.type ? " selected" : ""}>${esc(t.name)}</option>`).join("")}</optgroup>`).join("");
+function card(d){
+  const s3 = d.sure === 3, on = s3 && !off.has(d.id) && !d.bad.includes("brand"), bad = d.bad.map(b => b === "twin" ? `Похоже, это уже есть на сайте: № ${String(d.twin).padStart(3, "0")}` : BAD[b]).filter(Boolean), w = wait === d.id;
+  return `<article class="pb-c${on ? " on" : ""}${s3 ? "" : " ask"}" data-id="${esc(d.id)}" aria-busy="${w}">
+    <div class="pb-ph"><img src="${url(d.img.s)}" alt="" width="${d.w}" height="${d.h}" loading="lazy"><label class="pb-ck"><input type="checkbox" data-pb="tick"${on ? " checked" : ""}${s3 && !d.bad.includes("brand") ? "" : " disabled"}><span>${s3 ? "Публиковать" : "Сначала ответьте"}</span></label></div>
+    <div class="pb-t">
+      ${s3 ? `<p class="pb-w"><b>${esc(where(d))}</b><small>${esc(BY[d.by] || "")}</small></p><h4>${esc(d.name.ru)}</h4><p class="pb-x">${esc(d.text.ru)}</p><p class="pb-ai">${d.real ? REAL : AI}</p>`
+        : `<p class="pb-w"><b>${d.sure === 2 ? "Скорее всего: " : "Может быть: "}${esc(D.groups[d.group])}</b></p><h4>Что это за изделие?</h4><p class="ka-note">По одной картинке точно не скажу. Напишите слово или нажмите вариант.</p>${hint(d, s3)}<p class="pb-may">${[d.type].concat(d.may).map(t => `<button type="button" class="kh-q" data-pb="type" data-t="${t}">${esc(nameOf(t))}</button>`).join("")}</p>`}
+      ${bad.length ? `<ul class="pb-bad">${bad.map(b => `<li>${esc(b)}</li>`).join("")}</ul>` : ""}
+      ${s3 ? hint(d, s3) : ""}
+      <div class="pb-r"><label class="pb-s">Вид <select data-pb="kind">${s3 ? "" : `<option value="" selected>выбрать из списка</option>`}${s3 ? opts(d) : opts({})}</select></label>
+        <label class="pb-s">Это <select data-pb="real"><option value="0"${d.real ? "" : " selected"}>иллюстрация нейросети</option><option value="1"${d.real ? " selected" : ""}>настоящее фото нашей работы</option></select></label></div>
+      ${edit === d.id ? editor(d) : ""}
+      <div class="pb-r">${s3 ? `<button type="button" class="kh-q" data-pb="edit" aria-expanded="${edit === d.id}">${edit === d.id ? "Закрыть текст" : "Изменить текст"}</button>` : ""}<button type="button" class="kh-q pb-del" data-pb="del">Удалить</button></div>
+    </div></article>`;
+}
+const hint = (d, s3) => `<form class="pb-h" data-pb-h><input name="h" maxlength="80" list="pbKinds" autocomplete="off" value="${esc(d.hint || "")}" placeholder="${s3 ? "Поправить: ключница лиса" : "Например: ночник кот"}" aria-label="Подсказка агенту"><button class="kh-q" type="submit">Готово</button></form>`;
+const editor = d => `<form class="pb-e" data-pb-e><div class="pb-tb" role="group" aria-label="Язык">${Object.keys(LN).map(l => `<button type="button" class="kh-q${l === tab ? " on" : ""}" data-pb="lang" data-l="${l}" aria-pressed="${l === tab}">${LN[l]}</button>`).join("")}</div>
+  <label>Название<input name="name" maxlength="90" lang="${tab}" value="${esc(d.name[tab])}"></label><label>Описание<textarea name="text" rows="7" maxlength="1200" lang="${tab}">${esc(d.text[tab])}</textarea></label><p class="ka-note">Меняется только выбранный язык.</p><button class="btn pri" type="submit">Сохранить</button></form>`;
+function list(){
+  const b = $("#pbList"); if(b) b.innerHTML = D.drafts.map(card).join(""); const g = $("#pbGo"), n = ready().length, q = D.drafts.filter(d => d.sure < 3).length; if(!g) return; g.hidden = !D.drafts.length;
+  g.innerHTML = `<p><b>${n ? `Готово к публикации: ${n}` : "Пока нечего публиковать"}</b>${q ? `<span>Ждут вашего ответа: ${q}</span>` : ""}</p><button type="button" class="btn pri" data-pb="pub"${n && !up && wait !== "pub" ? "" : " disabled"}>${wait === "pub" ? "Публикую…" : "Опубликовать" + (n ? " " + n : "")}</button>`;
+}
+function draw(){
+  const box = $("#pbBox"); if(!box) return; if(!D){ box.innerHTML = `<p class="ka-note" role="status">${esc(err || "Бужу агента…")}</p>`; return; }
+  const L = more ? D.live : D.live.slice(0, 12);
+  box.innerHTML = `<label class="pb-drop${up ? " busy" : ""}" id="pbDrop"><input type="file" accept="image/*" multiple${up ? " disabled" : ""}><span class="pb-ic" aria-hidden="true">＋</span><b>${up ? "Агент смотрит фото" : "Выбрать фото"}</b><small>${up ? "Не закрывайте страницу, пока идёт загрузка" : "Можно сразу много, до 60. На компьютере можно перетащить сюда."}</small><div class="pb-up" id="pbUp"${up ? "" : " hidden"} role="status"></div></label>
+    <p class="pb-msg" role="status" id="pbMsg">${note}</p>
+    ${D.drafts.length ? `<div class="pb-hd"><h3>Проверьте</h3><p class="ka-note">Людей на фото агент не видит: проверьте сами, что нет детских лиц и чужих имён.</p></div>` : ""}
+    <datalist id="pbKinds">${D.types.map(t => `<option value="${esc(t.name)}">`).join("")}</datalist><div class="pb-l" id="pbList"></div><div class="pb-go" id="pbGo"></div>
+    ${D.live.length ? `<div class="pb-hd"><h3>На сайте: ${D.live.length}</h3><p class="ka-note">Каждое опубликованное фото агент запоминает и сравнивает с новыми.</p></div><div class="pb-on">${L.map(x => `<article><img src="${url(x.img.s)}" alt="" loading="lazy"><div><b>${esc(x.name.ru)}</b><small>№ ${x.no} · ${esc(where(x))}</small><p><a class="kh-q" href="production.html#p=${esc(x.id)}" target="_blank">Открыть</a><button type="button" class="kh-q" data-pb="off" data-no="${x.no}">Снять</button></p></div></article>`).join("")}</div>${D.live.length > L.length ? `<button type="button" class="kh-q" data-pb="more">Показать все</button>` : ""}` : ""}`;
+  bar(); list();
+}
+const say = t => { note = t; const m = $("#pbMsg"); if(m) m.innerHTML = t; };
+async function load(){ if(!admin()) return; draw(); try{ D = await KDC.photo.read(); err = ""; }catch(e){ err = "Агент не ответил. Подождите минуту и откройте раздел ещё раз."; } draw(); }
+async function send(id, b){
+  wait = id; const c = $(`.pb-c[data-id="${id}"]`); if(c) c.setAttribute("aria-busy", "true"); let r = null;
+  try{ r = await KDC.photo.act(Object.assign({act:"set", id}, b)); D.drafts = D.drafts.map(d => d.id === id ? r.draft : d); say(r.unread ? "Такого слова агент не знает. Попробуйте другое или выберите вид из списка." : ""); }catch(e){ say("Не сохранилось. Попробуйте ещё раз."); } wait = ""; list(); return r;
+}
+document.addEventListener("click", async e => {
+  const b = e.target.closest("button[data-pb]"); if(!b || !D) return; const k = b.dataset.pb, c = b.closest(".pb-c"), id = c && c.dataset.id;
+  if(k === "type"){ await send(id, {type:b.dataset.t}); const f = $(`.pb-c[data-id="${id}"] [data-pb="tick"]`); if(f) f.focus({preventScroll:true}); return; }
+  if(k === "edit"){ edit = edit === id ? "" : id; tab = "ru"; list(); const f = $(`.pb-c[data-id="${id}"] [name="name"]`); if(f) f.focus(); return; }
+  if(k === "lang"){ tab = b.dataset.l; list(); const f = $(`.pb-c[data-id="${id}"] [data-l="${tab}"]`); if(f) f.focus(); return; }
+  if(k === "more"){ more = true; draw(); return; }
+  if(k === "del"){ if(!b.dataset.sure){ b.dataset.sure = 1; b.textContent = "Точно удалить?"; return; } try{ await KDC.photo.act({act:"del", id}); D.drafts = D.drafts.filter(d => d.id !== id); say("Удалено."); }catch(x){ say("Не удалилось. Попробуйте ещё раз."); } list(); return; }
+  if(k === "off"){ b.disabled = true; try{ await KDC.photo.act({act:"off", no:+b.dataset.no}); D = await KDC.photo.read(); note = `№ ${b.dataset.no} снято с сайта и снова лежит в черновиках.`; draw(); }catch(x){ say("Не получилось. Попробуйте ещё раз."); b.disabled = false; } return; }
+  if(k === "pub"){ const ids = ready().map(d => d.id); wait = "pub"; list(); try{ const r = await KDC.photo.act({act:"pub", ids}); D = await KDC.photo.read(); wait = ""; off = new Set(); note = `Опубликовано: ${r.done.length}. <a href="production.html#p=f-${r.done[0]}" target="_blank">Посмотреть на сайте</a>`; draw(); $("#pbMsg").scrollIntoView({block:"center"}); }catch(x){ wait = ""; say("Не опубликовалось. Попробуйте ещё раз."); list(); } }
+});
+document.addEventListener("change", e => {
+  const t = e.target; if(t.closest("#pbDrop")){ take(t.files); return; } const c = t.closest && t.closest(".pb-c"); if(!c || !t.dataset.pb) return; const id = c.dataset.id;
+  if(t.dataset.pb === "tick"){ t.checked ? off.delete(id) : off.add(id); list(); const f = $(`.pb-c[data-id="${id}"] [data-pb="tick"]`); if(f) f.focus({preventScroll:true}); } if(t.dataset.pb === "kind" && t.value) send(id, {type:t.value}); if(t.dataset.pb === "real") send(id, {real:t.value === "1"});
+});
+document.addEventListener("submit", e => {
+  const f = e.target; if(f.matches("[data-pb-h]")){ e.preventDefault(); const v = f.elements.h.value.trim(); if(v) send(f.closest(".pb-c").dataset.id, {hint:v}); }
+  if(f.matches("[data-pb-e]")){ e.preventDefault(); send(f.closest(".pb-c").dataset.id, {name:{[tab]:f.elements.name.value}, text:{[tab]:f.elements.text.value}}).then(r => { if(r) say("Текст сохранён."); }); }
+});
+for(const t of ["dragover", "dragleave", "drop"]) document.addEventListener(t, e => { const d = e.target.closest && e.target.closest("#pbDrop"); if(!d) return; e.preventDefault(); d.classList.toggle("over", t === "dragover"); if(t === "drop") take(e.dataTransfer.files); });
+const on = () => document.documentElement.classList.contains("mt-photos");
+document.addEventListener("mt:tab", e => { if(e.detail === "photos" && !up) load(); });
+document.addEventListener("kdc:change", () => { if(on() && !D) load(); });
+})();
