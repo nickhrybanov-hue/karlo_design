@@ -131,3 +131,10 @@ body.ms-busy .ms-panel button{pointer-events:none;opacity:.6}
 .ms-wait ul{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:10px}
 .ms-wait li{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between}
 .ms-wait .btn{min-height:44px}
+
+.ms-rule{display:flex;gap:14px;align-items:center;justify-content:space-between;padding:12px 0;border-top:1px solid var(--line)}
+.ms-rule p{margin:0}.ms-rule b{display:block;font-weight:600}.ms-rule small{display:block;margin-top:3px;font-size:14px;color:var(--mut)}
+.ms-sw{display:flex;gap:10px;align-items:center;min-height:44px;min-width:104px;padding:0;border:0;background:none;color:inherit;font:600 14px/1 var(--fb);cursor:pointer}
+.ms-sw i{position:relative;flex:none;width:52px;height:30px;border-radius:999px;background:rgba(255,255,255,.14);transition:background .2s}
+.ms-sw i::after{content:"";position:absolute;left:4px;top:4px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .2s}
+.ms-sw[aria-checked=true] i{background:#d9a441}.ms-sw[aria-checked=true] i::after{transform:translateX(22px)}

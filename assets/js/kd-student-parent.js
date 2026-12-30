@@ -10,7 +10,7 @@
 (() => {
 "use strict";
 const D = {
-en:{sp_rm:"Remove from my cabinet",sp_rm_t:"Remove this work?",sp_rm_new:"The work will be deleted for good. You can always make a new one.",sp_rm_task:"It will disappear from your cabinet. The workshop keeps the order: if you no longer want the model, tell the master.",sp_rm_done:"It will disappear from your cabinet. Your star stays with you.",sp_rm_yes:"Remove",sp_rm_no:"Keep it",sp_rm_ok:"Removed from the cabinet.",sp_rev:"Under review",sp_rev_d:"For the parent: tap the model to check it.",sp_pw_open:"Enter the parent password to see the model, the details and the price.",sp_edit:"Change",sp_confirm:"Confirm",sp_conf_t:"Confirmed — now the payment",sp_conf_d:"Check the total and pay. After the payment the model becomes {name}'s task for the class.",sp_ok:"Continue",sp_msg_t:"Message to the parent",sp_msg_hi:"Hello! {name} has designed a model in the workshop and asks for your OK to cut it.",sp_child:"Your child",
+en:{sp_f_ok:"Approve",sp_f_t:"Approved",sp_f_d:"{name} can now make the model in class.",sp_f_n:"A model from {name}: look at it and approve. No payment is needed.",sp_rm:"Remove from my cabinet",sp_rm_t:"Remove this work?",sp_rm_new:"The work will be deleted for good. You can always make a new one.",sp_rm_task:"It will disappear from your cabinet. The workshop keeps the order: if you no longer want the model, tell the master.",sp_rm_done:"It will disappear from your cabinet. Your star stays with you.",sp_rm_yes:"Remove",sp_rm_no:"Keep it",sp_rm_ok:"Removed from the cabinet.",sp_rev:"Under review",sp_rev_d:"For the parent: tap the model to check it.",sp_pw_open:"Enter the parent password to see the model, the details and the price.",sp_edit:"Change",sp_confirm:"Confirm",sp_conf_t:"Confirmed — now the payment",sp_conf_d:"Check the total and pay. After the payment the model becomes {name}'s task for the class.",sp_ok:"Continue",sp_msg_t:"Message to the parent",sp_msg_hi:"Hello! {name} has designed a model in the workshop and asks for your OK to cut it.",sp_child:"Your child",
   sp_model:"Model",sp_params:"Sizes and settings",sp_ply:"Plywood",sp_ply_n:"{n} sheet(s) 300×300 mm, 3 mm",sp_cost:"Cost",
   sp_demo_send:"Demo: the message is shown here only. Sending it by SMS, e-mail or WhatsApp will come later.",sp_open:"Parental control",sp_demo:"Demo",
   sp_wait:"Waiting for the parent",sp_pc_t:"Parental control",sp_pc_note:"A demonstration on this device: no real payment, no money is charged.",
@@ -27,7 +27,7 @@ en:{sp_rm:"Remove from my cabinet",sp_rm_t:"Remove this work?",sp_rm_new:"The wo
   sp_del_done:"The work was declined and deleted.",sp_task_t:"My task",sp_task_d:"Your parent said yes! Make the model in class, then add a photo of it to light up a star.",
   sp_paid_on:"Approved",sp_photo:"Add a photo",sp_saving:"Saving the photo…",sp_cele:"+1 star! Well done!",sp_cele_lv:"A new medallion is open!",
   sp_e_full:"The browser memory is full: the photo was not saved. Delete old photos or works and try again.",sp_e_img:"This photo could not be read. Try another one."},
-fi:{sp_rm:"Poista omasta tilastani",sp_rm_t:"Poistetaanko tämä työ?",sp_rm_new:"Työ poistetaan kokonaan. Voit aina tehdä uuden.",sp_rm_task:"Työ katoaa omasta tilastasi. Tilaus jää verstaalle: jos et enää halua mallia, kerro siitä ohjaajalle.",sp_rm_done:"Työ katoaa omasta tilastasi. Tähtesi säilyy.",sp_rm_yes:"Poista",sp_rm_no:"Säilytä",sp_rm_ok:"Poistettu omasta tilasta.",sp_rev:"Tarkastettavana",sp_rev_d:"Vanhemmalle: napauta mallia tarkistaaksesi sen.",sp_pw_open:"Kirjoita vanhemman salasana nähdäksesi mallin, tiedot ja hinnan.",sp_edit:"Muuta",sp_confirm:"Vahvista",sp_conf_t:"Vahvistettu — nyt maksu",sp_conf_d:"Tarkista summa ja maksa. Maksun jälkeen mallista tulee lapsen {name} tehtävä tunnille.",sp_ok:"Jatka",sp_msg_t:"Viesti vanhemmalle",sp_msg_hi:"Hei! {name} on suunnitellut pajassa mallin ja pyytää lupaasi sen leikkaamiseen.",sp_child:"Lapsesi",
+fi:{sp_f_ok:"Hyväksy",sp_f_t:"Hyväksytty",sp_f_d:"{name} voi nyt tehdä mallin tunnilla.",sp_f_n:"{name} valitsi mallin: katso ja hyväksy. Maksua ei tarvita.",sp_rm:"Poista omasta tilastani",sp_rm_t:"Poistetaanko tämä työ?",sp_rm_new:"Työ poistetaan kokonaan. Voit aina tehdä uuden.",sp_rm_task:"Työ katoaa omasta tilastasi. Tilaus jää verstaalle: jos et enää halua mallia, kerro siitä ohjaajalle.",sp_rm_done:"Työ katoaa omasta tilastasi. Tähtesi säilyy.",sp_rm_yes:"Poista",sp_rm_no:"Säilytä",sp_rm_ok:"Poistettu omasta tilasta.",sp_rev:"Tarkastettavana",sp_rev_d:"Vanhemmalle: napauta mallia tarkistaaksesi sen.",sp_pw_open:"Kirjoita vanhemman salasana nähdäksesi mallin, tiedot ja hinnan.",sp_edit:"Muuta",sp_confirm:"Vahvista",sp_conf_t:"Vahvistettu — nyt maksu",sp_conf_d:"Tarkista summa ja maksa. Maksun jälkeen mallista tulee lapsen {name} tehtävä tunnille.",sp_ok:"Jatka",sp_msg_t:"Viesti vanhemmalle",sp_msg_hi:"Hei! {name} on suunnitellut pajassa mallin ja pyytää lupaasi sen leikkaamiseen.",sp_child:"Lapsesi",
   sp_model:"Malli",sp_params:"Mitat ja asetukset",sp_ply:"Vaneri",sp_ply_n:"{n} levy(ä) 300×300 mm, 3 mm",sp_cost:"Hinta",
   sp_demo_send:"Demo: viesti näkyy vain tässä. Lähetys tekstiviestillä, sähköpostilla tai WhatsAppilla tulee myöhemmin.",sp_open:"Vanhemman hallinta",sp_demo:"Demo",
   sp_wait:"Odottaa vanhempaa",sp_pc_t:"Vanhemman hallinta",sp_pc_note:"Esittely tällä laitteella: ei oikeaa maksua, rahaa ei veloiteta.",
@@ -44,7 +44,7 @@ fi:{sp_rm:"Poista omasta tilastani",sp_rm_t:"Poistetaanko tämä työ?",sp_rm_ne
   sp_del_done:"Työ hylättiin ja poistettiin.",sp_task_t:"Oma tehtävä",sp_task_d:"Vanhempasi sanoi kyllä! Tee malli tunnilla ja lisää siitä kuva, niin tähti syttyy.",
   sp_paid_on:"Hyväksytty",sp_photo:"Lisää kuva",sp_saving:"Tallennetaan kuvaa…",sp_cele:"+1 tähti! Hienoa!",sp_cele_lv:"Uusi mitali on auki!",
   sp_e_full:"Selaimen muisti on täynnä: kuvaa ei tallennettu. Poista vanhoja kuvia tai töitä ja yritä uudelleen.",sp_e_img:"Kuvaa ei voitu lukea. Kokeile toista."},
-ru:{sp_rm:"Удалить из моего кабинета",sp_rm_t:"Удалить эту работу?",sp_rm_new:"Работа удалится насовсем. Новую можно сделать в любой момент.",sp_rm_task:"Работа исчезнет из твоего кабинета. Заказ в мастерской останется: если модель больше не нужна, скажи мастеру.",sp_rm_done:"Работа исчезнет из твоего кабинета. Звезда останется с тобой.",sp_rm_yes:"Удалить",sp_rm_no:"Оставить",sp_rm_ok:"Работа убрана из кабинета.",sp_rev:"На рассмотрении",sp_rev_d:"Для родителя: нажмите на изделие, чтобы проверить его.",sp_pw_open:"Введите пароль родителя, чтобы увидеть изделие, детали и стоимость.",sp_edit:"Изменить",sp_confirm:"Подтвердить",sp_conf_t:"Подтверждено — теперь оплата",sp_conf_d:"Проверьте сумму и оплатите. После оплаты изделие станет заданием на занятие ({name}).",sp_ok:"Продолжить",sp_msg_t:"Сообщение родителю",sp_msg_hi:"Здравствуйте! {name} придумал(а) в мастерской модель и просит вашего согласия, чтобы её вырезать.",sp_child:"Ваш ребёнок",
+ru:{sp_f_ok:"Одобрить",sp_f_t:"Одобрено",sp_f_d:"{name} теперь может сделать модель на занятии.",sp_f_n:"{name} хочет сделать эту модель: посмотрите и одобрите. Платить не нужно.",sp_rm:"Удалить из моего кабинета",sp_rm_t:"Удалить эту работу?",sp_rm_new:"Работа удалится насовсем. Новую можно сделать в любой момент.",sp_rm_task:"Работа исчезнет из твоего кабинета. Заказ в мастерской останется: если модель больше не нужна, скажи мастеру.",sp_rm_done:"Работа исчезнет из твоего кабинета. Звезда останется с тобой.",sp_rm_yes:"Удалить",sp_rm_no:"Оставить",sp_rm_ok:"Работа убрана из кабинета.",sp_rev:"На рассмотрении",sp_rev_d:"Для родителя: нажмите на изделие, чтобы проверить его.",sp_pw_open:"Введите пароль родителя, чтобы увидеть изделие, детали и стоимость.",sp_edit:"Изменить",sp_confirm:"Подтвердить",sp_conf_t:"Подтверждено — теперь оплата",sp_conf_d:"Проверьте сумму и оплатите. После оплаты изделие станет заданием на занятие ({name}).",sp_ok:"Продолжить",sp_msg_t:"Сообщение родителю",sp_msg_hi:"Здравствуйте! {name} придумал(а) в мастерской модель и просит вашего согласия, чтобы её вырезать.",sp_child:"Ваш ребёнок",
   sp_model:"Модель",sp_params:"Размеры и параметры",sp_ply:"Фанера",sp_ply_n:"листов 300×300 мм, 3 мм: {n}",sp_cost:"Стоимость",
   sp_demo_send:"Демо: сообщение показано только здесь. Отправка по SMS, e-mail или WhatsApp появится позже.",sp_open:"Родительский контроль",sp_demo:"Демо",
   sp_wait:"Ждём родителя",sp_pc_t:"Родительский контроль",sp_pc_note:"Демонстрация на этом устройстве: настоящей оплаты нет, деньги не списываются.",
@@ -61,7 +61,7 @@ ru:{sp_rm:"Удалить из моего кабинета",sp_rm_t:"Удали�
   sp_del_done:"Работа отклонена и удалена.",sp_task_t:"Моё задание",sp_task_d:"Родитель согласился! Сделай модель на занятии и добавь её фото — загорится звезда.",
   sp_paid_on:"Одобрено",sp_photo:"Добавить фото",sp_saving:"Сохраняю фото…",sp_cele:"+1 звезда! Молодец!",sp_cele_lv:"Открыт новый медальон!",
   sp_e_full:"Память браузера заполнена: фото не сохранилось. Удали старые фото или работы и попробуй снова.",sp_e_img:"Не получилось прочитать это фото. Попробуй другое."},
-uk:{sp_rm:"Видалити з мого кабінету",sp_rm_t:"Видалити цю роботу?",sp_rm_new:"Роботу буде видалено назавжди. Нову можна зробити будь-коли.",sp_rm_task:"Робота зникне з твого кабінету. Замовлення в майстерні залишиться: якщо модель більше не потрібна, скажи майстру.",sp_rm_done:"Робота зникне з твого кабінету. Зірка залишиться з тобою.",sp_rm_yes:"Видалити",sp_rm_no:"Залишити",sp_rm_ok:"Роботу прибрано з кабінету.",sp_rev:"На розгляді",sp_rev_d:"Для батьків: натисніть на виріб, щоб перевірити його.",sp_pw_open:"Введіть пароль батьків, щоб побачити виріб, деталі й вартість.",sp_edit:"Змінити",sp_confirm:"Підтвердити",sp_conf_t:"Підтверджено — тепер оплата",sp_conf_d:"Перевірте суму й оплатіть. Після оплати виріб стане завданням на заняття ({name}).",sp_ok:"Продовжити",sp_msg_t:"Повідомлення батькам",sp_msg_hi:"Вітаємо! {name} придумав(ла) в майстерні модель і просить вашої згоди, щоб її вирізати.",sp_child:"Ваша дитина",
+uk:{sp_f_ok:"Схвалити",sp_f_t:"Схвалено",sp_f_d:"{name} тепер може зробити модель на занятті.",sp_f_n:"{name} хоче зробити цю модель: перегляньте й схваліть. Платити не потрібно.",sp_rm:"Видалити з мого кабінету",sp_rm_t:"Видалити цю роботу?",sp_rm_new:"Роботу буде видалено назавжди. Нову можна зробити будь-коли.",sp_rm_task:"Робота зникне з твого кабінету. Замовлення в майстерні залишиться: якщо модель більше не потрібна, скажи майстру.",sp_rm_done:"Робота зникне з твого кабінету. Зірка залишиться з тобою.",sp_rm_yes:"Видалити",sp_rm_no:"Залишити",sp_rm_ok:"Роботу прибрано з кабінету.",sp_rev:"На розгляді",sp_rev_d:"Для батьків: натисніть на виріб, щоб перевірити його.",sp_pw_open:"Введіть пароль батьків, щоб побачити виріб, деталі й вартість.",sp_edit:"Змінити",sp_confirm:"Підтвердити",sp_conf_t:"Підтверджено — тепер оплата",sp_conf_d:"Перевірте суму й оплатіть. Після оплати виріб стане завданням на заняття ({name}).",sp_ok:"Продовжити",sp_msg_t:"Повідомлення батькам",sp_msg_hi:"Вітаємо! {name} придумав(ла) в майстерні модель і просить вашої згоди, щоб її вирізати.",sp_child:"Ваша дитина",
   sp_model:"Модель",sp_params:"Розміри й параметри",sp_ply:"Фанера",sp_ply_n:"аркушів 300×300 мм, 3 мм: {n}",sp_cost:"Вартість",
   sp_demo_send:"Демо: повідомлення показано лише тут. Надсилання через SMS, e-mail або WhatsApp з'явиться пізніше.",sp_open:"Батьківський контроль",sp_demo:"Демо",
   sp_wait:"Чекаємо на батьків",sp_pc_t:"Батьківський контроль",sp_pc_note:"Демонстрація на цьому пристрої: справжньої оплати немає, гроші не списуються.",
@@ -146,7 +146,8 @@ function askRemove(id){
       if(e.target.closest("[data-ry]")) remove(rdlg.dataset.id); });
   }
   rdlg.dataset.id = id;
-  const why = w.status === "done" ? "sp_rm_done" : w.status === "task" ? "sp_rm_task" : "sp_rm_new", pic = w.photo && w.status === "done" ? Object.assign({}, w, {thumb:w.photo}) : w;
+  const slip = w.payRef === "free" && w.status === "task" && Date.now() - w.paid < 36e5;   /* chosen by mistake: within an hour it goes away for good */
+  const why = slip ? "sp_rm_new" : w.status === "done" ? "sp_rm_done" : w.status === "task" ? "sp_rm_task" : "sp_rm_new", pic = w.photo && w.status === "done" ? Object.assign({}, w, {thumb:w.photo}) : w;
   rdlg.innerHTML = `<div class="sp-db"><h2 id="spRT">${esc(t("sp_rm_t"))}</h2><div class="sp-item"><div class="sp-th">${thumb(pic)}</div><div class="sp-it"><b>${esc(nameOf(w))}</b></div></div>
     <p>${esc(t(why))}</p><p class="err sp-err" role="alert"></p>
     <div class="sp-acts"><button type="button" class="btn sp-ry" data-ry>${ICON.bin}<span>${esc(t("sp_rm_yes"))}</span></button><button type="button" class="btn" data-rn autofocus>${esc(t("sp_rm_no"))}</button></div></div>`;
@@ -154,15 +155,23 @@ function askRemove(id){
 }
 function remove(id){
   const w = byId(id); if(!w || busy === id) return rdlg.close();
-  const ok = SK().update(S => { if(w.status === "parent") S.works = S.works.filter(x => x !== w); else w.hidden = true; });
+  const ok = SK().update(S => { if(w.status === "parent" || w.payRef === "free" && w.status === "task" && Date.now() - w.paid < 36e5) S.works = S.works.filter(x => x !== w); else w.hidden = true; });
   if(!ok){ $(".sp-err", rdlg).textContent = t("sp_e_save"); return; }
   rdlg.close(); SK().render();
   const o = document.createElement("div"); o.className = "sp-toast"; o.setAttribute("role", "status"); o.textContent = t("sp_rm_ok"); document.body.appendChild(o); setTimeout(() => o.remove(), 2600);
 }
 document.addEventListener("click", e => { const b = e.target.closest("[data-rm-work]"); if(b){ e.preventDefault(); e.stopPropagation(); askRemove(b.dataset.rmWork); } });
 let busy = "";
+/* the master's switches for this student («Карло админ» → «Ученики»): no payment, no parental control */
+const nopay = () => !!(window.KDC && KDC.user && KDC.nopay), nopc = () => !!(window.KDC && KDC.user && KDC.nopc);
+/* both off: nobody to ask, a chosen work is a task at once (the core does the same) */
+function free(){
+  if(!nopay() || !nopc() || !works().some(w => w.status === "parent" && w.id)) return;
+  SK().update(S => S.works.forEach(w => { if(w && w.id && w.status === "parent") Object.assign(w, {status:"task", paid:Date.now(), payRef:"free", payDemo:false, cost:0}); }));
+}
 function draw(){
   const box = $("#scTasks"); if(!box || !SK()) return;
+  free();
   const ask = works().filter(w => w.status === "parent" && w.id), tasks = works().filter(w => w.status === "task" && w.id && !w.hidden);
   notify(ask);
   box.innerHTML = ask.map(w => `<div class="sp-rw"><button type="button" class="sp-card sp-rev sp-open" data-id="${esc(w.id)}" aria-haspopup="dialog">
@@ -264,7 +273,7 @@ function open(id){
     dlg.addEventListener("submit", e => { e.preventDefault(); submit(e.target); });
   }
   V = {id, view:"main", act:"open", err:"", name:""};
-  if(!pw.ok()) V.err = "sp_e_crypto"; else V.view = pw.get() ? "pw" : "setpw";
+  if(nopc()) V.open = true; else if(!pw.ok()) V.err = "sp_e_crypto"; else V.view = pw.get() ? "pw" : "setpw";
   paint();
   if(!dlg.open){ if(dlg.showModal) dlg.showModal(); else dlg.setAttribute("open", ""); }
   focus();
@@ -274,19 +283,19 @@ function focus(){ const f = dlg.querySelector("input, .sp-dfoc"); if(f) setTimeo
 function paint(){
   if(!dlg) return;
   const w = byId(V.id), live = w && w.status === "parent";
-  const head = `<header class="sp-dh"><span class="sp-ic">${ICON.shield}</span><h2 id="spDT" class="sp-dfoc" tabindex="-1">${esc(t("sp_pc_t"))}</h2><span class="sp-tag">${esc(t("sp_demo"))}</span>
+  const head = `<header class="sp-dh"><span class="sp-ic">${ICON.shield}</span><h2 id="spDT" class="sp-dfoc" tabindex="-1">${esc(t("sp_pc_t"))}</h2>${nopay() ? "" : `<span class="sp-tag">${esc(t("sp_demo"))}</span>`}
     <button type="button" class="sp-x" data-a="close" aria-label="${esc(t("sp_close"))}">×</button></header>
-    <p class="sp-dn">${esc(t("sp_pc_note"))}</p>`;
+    <p class="sp-dn">${esc(nopay() ? fill(t("sp_f_n"), {name:child()}) : t("sp_pc_note"))}</p>`;
   const er = `<p class="err sp-err" role="alert">${esc(V.err ? t(V.err) : "")}</p>`;
   const sum = w ? money(price(w).total) : "";
   let body = "";
-  if(V.view === "paid") body = `<div class="sp-res"><span class="sp-ic sp-ic-st">${ICON.star}</span><h3>${esc(t("sp_paid_t"))}</h3><p>${esc(fill(t("sp_paid_d"), {name:child()}))}</p>
+  if(V.view === "paid") body = `<div class="sp-res"><span class="sp-ic sp-ic-st">${ICON.star}</span><h3>${esc(t(nopay() ? "sp_f_t" : "sp_paid_t"))}</h3><p>${esc(fill(t(nopay() ? "sp_f_d" : "sp_paid_d"), {name:child()}))}</p>
       <div class="sp-acts"><button type="button" class="btn pri" data-a="close">${esc(t("sp_done"))}</button></div></div>`;
   else if(V.view === "deleted") body = `<div class="sp-res"><h3>${esc(t("sp_del_done"))}</h3><div class="sp-acts"><button type="button" class="btn pri" data-a="close">${esc(t("sp_close"))}</button></div></div>`;
   else if(!live) body = `<div class="sp-acts"><button type="button" class="btn" data-a="close">${esc(t("sp_close"))}</button></div>`;
   else if(V.view === "main" && !V.open) body = `${er}<div class="sp-acts"><button type="button" class="btn" data-a="close">${esc(t("sp_close"))}</button></div>`;
-  else if(V.view === "main") body = `${about(w)}<h4 class="sp-h4">${esc(t("sp_calc"))}</h4>${calc(w)}${er}
-      <div class="sp-acts"><button type="button" class="btn pri" data-a="confirm">${esc(t("sp_confirm"))}</button>
+  else if(V.view === "main") body = `${about(w)}${nopay() ? "" : `<h4 class="sp-h4">${esc(t("sp_calc"))}</h4>${calc(w)}`}${er}
+      <div class="sp-acts"><button type="button" class="btn pri" data-a="${nopay() ? "pay" : "confirm"}">${esc(t(nopay() ? "sp_f_ok" : "sp_confirm"))}</button>
       <button type="button" class="btn" data-a="edit">${esc(t("sp_edit"))}</button>
       <button type="button" class="btn" data-a="decline">${esc(t("sp_decline"))}</button></div>`;
   else if(V.view === "confirm") body = `<div class="sp-form"><h3>${esc(t("sp_conf_t"))}</h3><p>${esc(fill(t("sp_conf_d"), {name:child()}))}</p>${calc(w)}${er}
@@ -349,9 +358,9 @@ async function done(){
     return go("deleted");
   }
   const c = price(w);
-  let r = null; try{ r = await H.pay(w, c); }catch(x){ r = null; }
+  let r = null; if(nopay()) r = {ok:true, ref:"free"}; else try{ r = await H.pay(w, c); }catch(x){ r = null; }
   if(!r || !r.ok) return go("main", {err:"sp_e_save"});
-  const ok = SK().update(() => { Object.assign(w, {status:"task", paid:Date.now(), payRef:r.ref || "", payDemo:!!r.demo, cost:c.total}); });
+  const ok = SK().update(() => { Object.assign(w, {status:"task", paid:Date.now(), payRef:r.ref || "", payDemo:!!r.demo, cost:nopay() ? 0 : c.total}); });
   if(!ok) return go("main", {err:"sp_e_save"});
   go("paid");
 }

@@ -50,6 +50,11 @@ try{
   await api("/api/me", {body:{motto:"x"}}, kid.token); const L = (await api("/api/admin/students", {}, master.token)).j.students; ok(L.find(s => s.uid === kid.me.uid).early === 1 && L.find(s => s.uid === ban.me.uid).wait, "the master sees who is let in and who waits");
   await api("/api/admin/open", {body:{uid:kid.me.uid, on:0}}, master.token); ok(!!(await api("/api/me", {}, kid.token)).j.me.wait, "and can close it again");
   ok((await api("/api/admin/scout", {body:{act:"used", k:"lamp", on:true}}, master.token)).status === 200 && (await api("/api/admin/scout", {}, master.token)).j.used.includes("lamp"), "the scout's events reach its tables");
+  /* payment and parental control, for one student */
+  const rule = (k, on, tok) => api("/api/admin/rule", {body:{uid:old.me.uid, k, on}}, tok || master.token), mine = async () => (await api("/api/me", {}, old.token)).j, st = async () => (await mine()).works.map(w => w.status).join();
+  ok(await st() === "parent" && (await rule("nopay", 1, kid.token)).status === 403 && (await rule("admin", 1)).status === 400, "only the master, only the two switches"); await rule("nopay", 1); let m1 = await mine(); ok(m1.me.nopay === 1 && !m1.me.nopc && m1.works[0].status === "parent", "no payment, but the parent still decides");
+  await rule("nopc", 1); m1 = await mine(); ok(m1.me.nopc === 1 && m1.works[0].status === "task" && m1.works[0].payRef === "free", "both off: what waited is a task now"); const oid = m1.works[0].id; await api("/api/works/" + oid, {method:"PUT", body:{status:"done"}}, old.token); await api("/api/me", {body:{motto:"y"}}, old.token);
+  ok(!(await api("/api/me", {}, ban.token)).j.me.nopay, "others are not touched"); await rule("nopc", 0); await rule("nopay", 0); m1 = await mine(); ok(!m1.me.nopay && !m1.me.nopc, "switched on again");
   console.log("2. After the launch");
   await start({WAIT_FROM:iso(cut), LAUNCH:iso(now - 1000)});
   const k2 = (await api("/api/me", {}, kid.token)).j;

@@ -101,14 +101,16 @@ function login(contact){
   d = d.replace(/^\+/, "").replace(/^00/, ""); if(/^0/.test(d)) d = "358" + d.slice(1);
   return d.length >= 8 && d.length <= 15 ? {kind:"phone", contact:"+" + d} : null;
 }
-async function signedIn(j){ setTok(j.token); cache = null; KDC.user = {uid:j.me.uid, name:[j.me.first, j.me.last].filter(Boolean).join(" ")}; KDC.admin = !!j.me.admin; KDC.wait = +j.me.wait || 0; fire(); }
+/* what the master switched off for this student: payment (nopay), parental control (nopc) */
+const rule = m => { KDC.nopay = !!m.nopay; KDC.nopc = !!m.nopc; };
+async function signedIn(j){ setTok(j.token); cache = null; KDC.user = {uid:j.me.uid, name:[j.me.first, j.me.last].filter(Boolean).join(" ")}; KDC.admin = !!j.me.admin; KDC.wait = +j.me.wait || 0; rule(j.me); fire(); }
 
 const KDC = window.KDC = {
   configured:CORES.length > 0, core:true, cores:CORES, user:null, admin:false, ready:null, login,
   /* the launch time when this account may only look (a new student before the start of «My workshop»), else 0 */
   wait:0,
   now:() => CORES[cur],
-  signOut(){ setTok(""); cache = null; KDC.user = null; KDC.admin = false; KDC.wait = 0; fire(); return Promise.resolve(); },
+  signOut(){ setTok(""); cache = null; KDC.user = null; KDC.admin = false; KDC.wait = 0; rule({}); fire(); return Promise.resolve(); },
   /* after a registration: the workshop's mail script (KD_MAIL_ENDPOINT, Google Apps Script) checks the token with the core and
      writes to the new student (welcome letter; the start letter later). The address for the banner's medallion goes there only,
      never into the core. Best effort: a failure here never stops the cabinet. */
@@ -141,6 +143,7 @@ const KDC = window.KDC = {
     async give(uid, note){ await call("/api/admin/star", {body:{uid, note}}); cache = null; },
     async take(uid, id){ await call("/api/admin/star/" + id, {method:"DELETE"}); cache = null; },
     async letIn(uid, on){ await call("/api/admin/open", {body:{uid, on:!!on}}); cache = null; },
+    async rule(uid, k, on){ await call("/api/admin/rule", {body:{uid, k, on:!!on}}); cache = null; },
     async password(uid, password){ await call("/api/admin/password", {body:{uid, password}}); },
     /* sets the student's total: adds «мастер» stars or takes the newest master stars away (work stars only below their number) */
     async setStars(uid, count){ const j = await call("/api/admin/stars", {body:{uid, count}}); cache = null; return j.stars; },
@@ -198,7 +201,7 @@ KDC.site = {
 };
 KDC.ready = (async () => {
   if(!KDC.configured || !tok){ setTimeout(fire); return; }
-  try{ const j = await mine(true); KDC.user = {uid:j.me.uid, name:[j.me.first, j.me.last].filter(Boolean).join(" ")}; KDC.admin = !!j.me.admin; KDC.wait = +j.me.wait || 0; }
+  try{ const j = await mine(true); KDC.user = {uid:j.me.uid, name:[j.me.first, j.me.last].filter(Boolean).join(" ")}; KDC.admin = !!j.me.admin; KDC.wait = +j.me.wait || 0; rule(j.me); }
   catch(e){ if(e.code === "kd/auth") setTok(""); }
   fire();
 })();

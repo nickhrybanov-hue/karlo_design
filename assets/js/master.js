@@ -114,7 +114,7 @@ function showList(){
       <span class="ms-cm" aria-hidden="true">${L && SK() ? SK().medal(L, "mc" + safe(u)) : ""}</span>
       <span class="ms-ct"><b>${esc(nameOf(s))}</b>
         <small class="ms-lv">${L ? `${esc(L.id)} · ${L.lit} из ${L.stars}` : ""} · <span class="ms-st">★ ${n}</span></small>
-        <small>Работ: ${works(s).length}${works(s).filter(w => w.status === "done").length ? ` (готово ${works(s).filter(w => w.status === "done").length})` : ""} · ${esc(day(last(s)))}</small>${s.wait ? `<small>🔒 ждёт старта</small>` : s.early ? `<small>🔓 доступ открыт раньше</small>` : ""}</span>
+        <small>Работ: ${works(s).length}${works(s).filter(w => w.status === "done").length ? ` (готово ${works(s).filter(w => w.status === "done").length})` : ""} · ${esc(day(last(s)))}</small>${s.wait ? `<small>🔒 ждёт старта</small>` : s.early ? `<small>🔓 доступ открыт раньше</small>` : ""}${s.nopay ? `<small>🎁 бесплатно</small>` : ""}${s.nopc ? `<small>без родительского контроля</small>` : ""}</span>
     </button></li>`;
   }).join("") || `<li class="ms-none">${list.length ? "Никого не найдено." : "Пока нет ни одного ученика. Когда ребёнок зарегистрируется в «Моей мастерской», он появится здесь."}</li>`;
   loadPics($("#msGrid"));
@@ -144,6 +144,10 @@ function draw(){
     <ol class="ms-meds">${L.map(x => `<li class="${x.open ? "" : "lock"}${x.full ? " full" : ""}">${SK().medal(x, "mo" + safe(u))}<small>${esc(x.id)} · ${x.lit}/${x.stars}</small></li>`).join("")}</ol>
 
     ${s.wait || s.early ? `<section class="ms-panel" aria-labelledby="msOp"><h3 id="msOp">Доступ до старта</h3><div class="ms-row"><p class="ms-hint">${s.wait ? `Ученик пока только смотрит, до ${esc(start(s.wait))}.` : "Доступ открыт: ученик уже может создавать и сохранять работы."}</p><button type="button" class="btn${s.wait ? " pri" : ""}" data-letin="${s.wait ? 1 : 0}" data-u="${esc(u)}"><span>${s.wait ? "Открыть доступ" : "Закрыть до старта"}</span></button></div></section>` : ""}
+    <section class="ms-panel" aria-labelledby="msRu"><h3 id="msRu">Правила для этого ученика</h3>
+      ${[["nopay", "Оплата", "Работу оплачивает родитель.", "Бесплатно: платить не нужно."], ["nopc", "Родительский контроль", "Родитель подтверждает работу своим паролем.", "Выключен: пароль не спрашивается."]].map(([k, h, a, b]) => `<div class="ms-rule"><p><b id="msR${k}">${h}</b><small>${s[k] ? b : a}</small></p><button type="button" class="ms-sw" role="switch" aria-checked="${!s[k]}" aria-labelledby="msR${k}" data-rule="${k}"><i aria-hidden="true"></i><span>${s[k] ? "Выкл" : "Вкл"}</span></button></div>`).join("")}
+      <p class="ms-hint">${s.nopay && s.nopc ? "Работа этого ученика сразу приходит к вам в «Заказы», в «Новые»." : "Если выключить оба, работа сразу приходит к вам в «Заказы» без подтверждения."}</p>
+    </section>
     <section class="ms-panel" aria-labelledby="msSt">
       <h3 id="msSt">Звёзды</h3>
       <div class="ms-row">
@@ -218,6 +222,7 @@ document.addEventListener("click", e => {
   if(e.target.closest(".ms-retry")){ route(); return; }
   if(e.target.closest(".ms-out")){ KDC.signOut(); return; }
   const op = e.target.closest("[data-letin]"); if(op){ const s = list.find(x => uidOf(x) === op.dataset.u), on = op.dataset.letin === "1"; act(() => KDC.student.letIn(op.dataset.u, on), `${nameOf(s)}: ${on ? "доступ открыт" : "доступ закрыт до старта"}`); return; }
+  const ru = e.target.closest("[data-rule]"); if(ru && cur){ const s = list.find(x => uidOf(x) === cur), k = ru.dataset.rule, off = !s[k]; act(() => KDC.student.rule(cur, k, off), `${nameOf(s)}: ${k === "nopay" ? "оплата" : "родительский контроль"} ${off ? (k === "nopay" ? "выключена" : "выключен") : (k === "nopay" ? "включена" : "включён")}`); return; }
   const g = e.target.closest("[data-act]");
   if(g && cur){
     const s = list.find(x => uidOf(x) === cur);

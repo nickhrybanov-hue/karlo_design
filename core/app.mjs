@@ -187,6 +187,8 @@ export function makeCore({store, blobs, copy, env, log = console.log}){
   const LAUNCH = Date.parse(env.LAUNCH || "2027-02-15T00:00:00+02:00"), WAIT_FROM = Date.parse(env.WAIT_FROM || "2026-12-15T00:00:00+02:00");
   /* the master may let one student in before the launch (event acc.open, kept in the account's ts as «early») */
   const early = a => { try{ return !!JSON.parse(a.ts || "{}").early; }catch(e){ return false; } };
+  /* what the master switched off for one student (event acc.rule, kept in ts): nopay = no payment, nopc = no parental control */
+  const rules = a => { try{ const t = JSON.parse(a.ts || "{}"); return Object.assign({}, t.nopay ? {nopay:1} : {}, t.nopc ? {nopc:1} : {}); }catch(e){ return {}; } };
   const held = a => !!a && !a.admin && (+a.created || 0) >= WAIT_FROM && Date.now() < LAUNCH, waiting = a => held(a) && !early(a);
   let ready = false;
 
@@ -253,6 +255,10 @@ export function makeCore({store, blobs, copy, env, log = console.log}){
       case "acc.open":{                         /* let in before the launch: last writer wins */
         await store.run("INSERT OR IGNORE INTO accounts(uid,ts) VALUES(?,'{}')", d.uid);
         const t = JSON.parse((await store.first("SELECT ts FROM accounts WHERE uid=?", d.uid)).ts || "{}"); if(at >= (t.earlyAt || 0)){ t.early = d.on ? 1 : 0; t.earlyAt = at; await store.run("UPDATE accounts SET ts=? WHERE uid=?", JSON.stringify(t), d.uid); } break;
+      }
+      case "acc.rule":{
+        if(d.k !== "nopay" && d.k !== "nopc") break; await store.run("INSERT OR IGNORE INTO accounts(uid,ts) VALUES(?,'{}')", d.uid);
+        const t = JSON.parse((await store.first("SELECT ts FROM accounts WHERE uid=?", d.uid)).ts || "{}"); if(at >= (t[d.k + "At"] || 0)){ t[d.k] = d.on ? 1 : 0; t[d.k + "At"] = at; await store.run("UPDATE accounts SET ts=? WHERE uid=?", JSON.stringify(t), d.uid); } break;
       }
       case "acc.pw":
         await store.run("UPDATE accounts SET salt=?, pw=?, pw_at=? WHERE uid=? AND pw_at<=?", d.salt, d.pw, at, d.uid, at); break;
@@ -408,7 +414,7 @@ export function makeCore({store, blobs, copy, env, log = console.log}){
     try{ return JSON.parse(t || "{}"); }catch(e){ throw Object.assign(new Error("json"), {code:"bad-json"}); }
   }
   const card = a => Object.assign({uid:a.uid, first:a.first, last:a.last, contact:a.contact, kind:a.kind, photo:a.photo, motto:a.motto, lang:a.lang, createdAt:a.created, admin:!!a.admin},
-    waiting(a) ? {wait:LAUNCH} : {});
+    waiting(a) ? {wait:LAUNCH} : {}, rules(a));
   const postOut = p => ({id:p.id, img:p.img, title:p.title, text:p.text, day:p.day, at:p.at});
   const owns = (uid, h) => store.first(`SELECT 1 AS x FROM posts WHERE img=? AND uid=? UNION SELECT 1 FROM accounts WHERE photo=? AND uid=?
     UNION SELECT 1 FROM works WHERE thumb=? AND uid=? UNION SELECT 1 FROM works WHERE photo=? AND uid=?`, h, uid, h, uid, h, uid, h, uid);
@@ -611,6 +617,7 @@ export function makeCore({store, blobs, copy, env, log = console.log}){
         }
         if(!cur && !("created" in f)) f.created = Date.now();
         if(f.status === "done" && !f.done && !old.done) f.done = Date.now();
+        const R = rules(me); if(R.nopay && R.nopc && (f.status || old.status || "parent") === "parent") Object.assign(f, {status:"task", paid:Date.now(), payRef:"free", cost:0, payDemo:false});   /* nobody to ask: a task at once */
         for(const k of Object.keys(f)) if(cmp(f[k]) === cmp(old[k])) delete f[k];   /* the journal keeps only what changed */
         if(Object.keys(f).length) await emit("work.set", {uid:me.uid, id, f});
         await workStar(me.uid, id);
@@ -672,6 +679,13 @@ export function makeCore({store, blobs, copy, env, log = console.log}){
         if(path === "/api/admin/open" && m === "POST"){   /* {uid, on}: let a student in before the launch, or close again */
           const b = await body(req); if(!(await store.first("SELECT 1 AS x FROM accounts WHERE uid=? AND login IS NOT NULL", str(b.uid, 40)))) return fail(req, "not-found", 404);
           await emit("acc.open", {uid:str(b.uid, 40), on:b.on ? 1 : 0}); return json(req, {ok:true});
+        }
+        if(path === "/api/admin/rule" && m === "POST"){   /* {uid, k:"nopay"|"nopc", on}: payment / parental control off (or on again) for one student */
+          const b = await body(req), uid = str(b.uid, 40), k = str(b.k, 10); if(k !== "nopay" && k !== "nopc") return fail(req, "k");
+          if(!(await store.first("SELECT 1 AS x FROM accounts WHERE uid=? AND login IS NOT NULL", uid))) return fail(req, "not-found", 404);
+          await emit("acc.rule", {uid, k, on:b.on ? 1 : 0}); const r = rules(await store.first("SELECT * FROM accounts WHERE uid=?", uid));
+          if(r.nopay && r.nopc) for(const w of await store.all("SELECT id, f FROM works WHERE uid=? AND gone=0", uid)){ const f = JSON.parse(w.f || "{}"); if((f.status || "parent") === "parent") await emit("work.set", {uid, id:w.id, f:{status:"task", paid:Date.now(), payRef:"free", cost:0}}); }   /* what already waits becomes a task */
+          return json(req, r);
         }
         if(path === "/api/admin/password" && m === "POST"){   /* the master sets a new password for a student who forgot it */
           const b = await body(req), pw = String(b.password || "");
