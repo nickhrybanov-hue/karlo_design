@@ -11,7 +11,8 @@
 (() => {
 "use strict";
 const D = {
-en:{scc_t:"My workshop account",scc_lead:"Sign in and your works and stars are kept in the workshop: the master sees them and lights your stars.",
+en:{scw_q:"Who are we registering?",scw_c:"A child",scw_cs:"up to 17",scw_a:"An adult",scw_cn:"Parental control is on. A parent fills in this form. The child chooses a model, you look at it, approve it with your own password and pay. Nothing goes to the workshop without you. You set the parent password at the first approval.",scw_an:"No parental control. You choose your works and confirm them yourself.",scw_age:"Child's age",scw_cc:"E-mail or parent's phone",scw_f:"First name",scw_cf:"Child's first name",scw_cl:"Child's surname",scw_ac:"E-mail or phone",scw_e:"Enter the child's age, 3 to 17.",scw_ew:"Choose first: a child or an adult.",scw_k1:"I am the child's parent or guardian and I agree that Karlo_design keeps the child's name and age, my contact, the works and photos for the Workshop cabinet (<a class=\"lnk\" href=\"privacy.html\">privacy</a>).",scw_k2:"I am 18 or older and I agree that Karlo_design keeps my name, contact, works and photos for the Workshop cabinet (<a class=\"lnk\" href=\"privacy.html\">privacy</a>).",scw_ch:"Change",scw_as:"18 or older",
+  scc_t:"My workshop account",scc_lead:"Sign in and your works and stars are kept in the workshop: the master sees them and lights your stars.",
   scc_in:"Sign in",scc_join:"Register",scc_first:"Child's first name",scc_last:"Surname",scc_contact:"E-mail or parent's phone",scc_contact_ph:"name@mail.com or +358 40 …",
   scc_pw:"Password",scc_pw2:"Repeat the password",scc_pw_hint:"At least 6 characters.",
   scc_consent:"I am the parent (or the student is 15+) and I agree that Karlo_design keeps the name, contact, works and photos for the Workshop cabinet (<a class=\"lnk\" href=\"privacy.html\">privacy</a>).",
@@ -23,7 +24,8 @@ en:{scc_t:"My workshop account",scc_lead:"Sign in and your works and stars are k
   scc_signin:"Sign in",scc_only:"Kept on this device only.",scc_down:"The workshop server is slow to answer right now — try signing in, or wait a minute.",
   scc_load:"Loading your cabinet…",scc_lerr:"Could not load your cabinet.",scc_retry:"Try again",
   scc_mv_t:"Move this device's works into your account?",scc_mv_d:"Works on this device: {n}. The profile comes too if the account has none.",scc_mv_yes:"Move",scc_mv_no:"No, thanks",scc_mv_ok:"Moved to your account!"},
-fi:{scc_t:"Oma verstastili",scc_lead:"Kirjaudu, niin työsi ja tähtesi tallentuvat verstaalle: mestari näkee ne ja sytyttää tähtesi.",
+fi:{scw_q:"Kenet rekisteröidään?",scw_c:"Lapsi",scw_cs:"enintään 17 v",scw_a:"Aikuinen",scw_cn:"Vanhemman hallinta on päällä. Lomakkeen täyttää vanhempi. Lapsi valitsee mallin, sinä katsot sen, hyväksyt omalla salasanallasi ja maksat. Ilman sinua verstaalle ei lähde mitään. Vanhemman salasana asetetaan ensimmäisellä hyväksynnällä.",scw_an:"Ei vanhemman hallintaa. Valitset ja vahvistat työsi itse.",scw_age:"Lapsen ikä",scw_cc:"Sähköposti tai huoltajan puhelin",scw_f:"Etunimi",scw_cf:"Lapsen etunimi",scw_cl:"Lapsen sukunimi",scw_ac:"Sähköposti tai puhelin",scw_e:"Anna lapsen ikä, 3–17.",scw_ew:"Valitse ensin: lapsi vai aikuinen.",scw_k1:"Olen lapsen huoltaja ja hyväksyn, että Karlo_design säilyttää lapsen nimen ja iän, yhteystietoni, työt ja kuvat Workshop-kabinettia varten (<a class=\"lnk\" href=\"privacy.html\">tietosuoja</a>).",scw_k2:"Olen vähintään 18-vuotias ja hyväksyn, että Karlo_design säilyttää nimeni, yhteystietoni, työni ja kuvani Workshop-kabinettia varten (<a class=\"lnk\" href=\"privacy.html\">tietosuoja</a>).",scw_ch:"Vaihda",scw_as:"18 v tai yli",
+  scc_t:"Oma verstastili",scc_lead:"Kirjaudu, niin työsi ja tähtesi tallentuvat verstaalle: mestari näkee ne ja sytyttää tähtesi.",
   scc_in:"Kirjaudu",scc_join:"Rekisteröidy",scc_first:"Lapsen etunimi",scc_last:"Sukunimi",scc_contact:"Sähköposti tai huoltajan puhelin",scc_contact_ph:"nimi@mail.com tai +358 40 …",
   scc_pw:"Salasana",scc_pw2:"Toista salasana",scc_pw_hint:"Vähintään 6 merkkiä.",
   scc_consent:"Olen huoltaja (tai oppilas on 15+) ja hyväksyn, että Karlo_design säilyttää nimen, yhteystiedon, työt ja kuvat Workshop-kabinettia varten (<a class=\"lnk\" href=\"privacy.html\">tietosuoja</a>).",
@@ -35,7 +37,8 @@ fi:{scc_t:"Oma verstastili",scc_lead:"Kirjaudu, niin työsi ja tähtesi tallentu
   scc_signin:"Kirjaudu",scc_only:"Tallennetaan vain tälle laitteelle.",scc_down:"Verstaan palvelin vastaa nyt hitaasti — yritä kirjautua tai odota hetki.",
   scc_load:"Ladataan kabinettia…",scc_lerr:"Kabinettia ei voitu ladata.",scc_retry:"Yritä uudelleen",
   scc_mv_t:"Siirretäänkö tämän laitteen työt tilillesi?",scc_mv_d:"Töitä tällä laitteella: {n}. Myös profiili siirtyy, jos tilillä ei ole sitä.",scc_mv_yes:"Siirrä",scc_mv_no:"Ei kiitos",scc_mv_ok:"Siirretty tilillesi!"},
-ru:{scc_t:"Мой аккаунт мастерской",scc_lead:"Войди — и твои работы и звёзды сохранятся в мастерской: мастер их видит и зажигает тебе звёзды.",
+ru:{scw_q:"Кого регистрируем?",scw_c:"Ребёнка",scw_cs:"до 17 лет",scw_a:"Взрослого",scw_cn:"Родительский контроль включён. Анкету заполняет родитель. Ребёнок выбирает модель, а вы смотрите её, подтверждаете своим паролем и оплачиваете. Без вас в мастерскую ничего не уйдёт. Пароль родителя вы зададите при первом подтверждении.",scw_an:"Родительского контроля нет. Вы сами выбираете и подтверждаете свои работы.",scw_age:"Возраст ребёнка",scw_cc:"Почта или телефон родителя",scw_f:"Имя",scw_cf:"Имя ребёнка",scw_cl:"Фамилия ребёнка",scw_ac:"Почта или телефон",scw_e:"Укажите возраст ребёнка: от 3 до 17.",scw_ew:"Сначала выберите: ребёнок или взрослый.",scw_k1:"Я родитель или опекун и согласен(на), что Karlo_design хранит имя и возраст ребёнка, мой контакт, работы и фото для кабинета Workshop (<a class=\"lnk\" href=\"privacy.html\">конфиденциальность</a>).",scw_k2:"Мне 18 или больше, и я согласен(на), что Karlo_design хранит моё имя, контакт, работы и фото для кабинета Workshop (<a class=\"lnk\" href=\"privacy.html\">конфиденциальность</a>).",scw_ch:"Изменить",scw_as:"18 лет и старше",
+  scc_t:"Мой аккаунт мастерской",scc_lead:"Войди — и твои работы и звёзды сохранятся в мастерской: мастер их видит и зажигает тебе звёзды.",
   scc_in:"Войти",scc_join:"Регистрация",scc_first:"Имя ребёнка",scc_last:"Фамилия",scc_contact:"Почта или телефон родителя",scc_contact_ph:"name@mail.com или +358 40 …",
   scc_pw:"Пароль",scc_pw2:"Повторите пароль",scc_pw_hint:"Не меньше 6 символов.",
   scc_consent:"Я родитель (или ученику 15+) и согласен(на), что Karlo_design хранит имя, контакт, работы и фото для кабинета Workshop (<a class=\"lnk\" href=\"privacy.html\">конфиденциальность</a>).",
@@ -47,7 +50,8 @@ ru:{scc_t:"Мой аккаунт мастерской",scc_lead:"Войди — 
   scc_signin:"Войти",scc_only:"Хранится только на этом устройстве.",scc_down:"Сервер мастерской сейчас отвечает медленно — попробуйте войти или подождите минуту.",
   scc_load:"Загружаю кабинет…",scc_lerr:"Не получилось загрузить кабинет.",scc_retry:"Ещё раз",
   scc_mv_t:"Перенести работы с этого устройства в аккаунт?",scc_mv_d:"Работ на этом устройстве: {n}. Профиль тоже перенесётся, если в аккаунте его нет.",scc_mv_yes:"Перенести",scc_mv_no:"Нет, спасибо",scc_mv_ok:"Перенесено в аккаунт!"},
-uk:{scc_t:"Мій акаунт майстерні",scc_lead:"Увійди — і твої роботи та зірки збережуться в майстерні: майстер їх бачить і запалює тобі зірки.",
+uk:{scw_q:"Кого реєструємо?",scw_c:"Дитину",scw_cs:"до 17 років",scw_a:"Дорослого",scw_cn:"Батьківський контроль увімкнено. Анкету заповнює хтось із батьків. Дитина обирає модель, а ви переглядаєте її, підтверджуєте своїм паролем і оплачуєте. Без вас до майстерні нічого не піде. Пароль батьків ви задасте під час першого підтвердження.",scw_an:"Батьківського контролю немає. Ви самі обираєте й підтверджуєте свої роботи.",scw_age:"Вік дитини",scw_cc:"Пошта або телефон батьків",scw_f:"Ім'я",scw_cf:"Ім'я дитини",scw_cl:"Прізвище дитини",scw_ac:"Пошта або телефон",scw_e:"Вкажіть вік дитини: від 3 до 17.",scw_ew:"Спочатку оберіть: дитина чи дорослий.",scw_k1:"Я один із батьків або опікун і погоджуюсь, що Karlo_design зберігає ім'я та вік дитини, мій контакт, роботи й фото для кабінету Workshop (<a class=\"lnk\" href=\"privacy.html\">конфіденційність</a>).",scw_k2:"Мені 18 або більше, і я погоджуюсь, що Karlo_design зберігає моє ім'я, контакт, роботи й фото для кабінету Workshop (<a class=\"lnk\" href=\"privacy.html\">конфіденційність</a>).",scw_ch:"Змінити",scw_as:"18 років і старше",
+  scc_t:"Мій акаунт майстерні",scc_lead:"Увійди — і твої роботи та зірки збережуться в майстерні: майстер їх бачить і запалює тобі зірки.",
   scc_in:"Увійти",scc_join:"Реєстрація",scc_first:"Ім'я дитини",scc_last:"Прізвище",scc_contact:"Пошта або телефон батьків",scc_contact_ph:"name@mail.com або +358 40 …",
   scc_pw:"Пароль",scc_pw2:"Повторіть пароль",scc_pw_hint:"Не менше 6 символів.",
   scc_consent:"Я батько/мати (або учню 15+) і погоджуюсь, що Karlo_design зберігає ім'я, контакт, роботи й фото для кабінету Workshop (<a class=\"lnk\" href=\"privacy.html\">конфіденційність</a>).",
@@ -103,7 +107,7 @@ let joinScrolled = false;
 const SRC = (() => { let v = new URLSearchParams(location.search).get("src") || ""; try{ if(v) sessionStorage.setItem("kd_src", v); else v = sessionStorage.getItem("kd_src") || ""; }catch(e){} return v === "banner" ? "banner" : ""; })();
 const LAUNCH = Date.parse((window.KD_STUDENT_CFG || {}).launch || "2027-02-15T00:00:00+02:00");
 const gift = () => SRC === "banner" && Date.now() < LAUNCH + 864e5;
-let tabNow = JOIN ? "join" : "in", msg = "", busy = false, sync = "", loadErr = false, moveMsg = "";
+let who = "", tabNow = JOIN ? "join" : "in", msg = "", busy = false, sync = "", loadErr = false, moveMsg = "";
 let uid = "", base = {}, srv = {}, prof = {}, starList = [], fresh = new Set(), queue = [], flushing = false, retryT = 0, profT = 0;
 
 /* ---------- the cloud backend handed to kd-student.js ---------- */
@@ -268,8 +272,8 @@ function draw(){
     return;
   }
   /* the gate: sign in / register (typed values survive a redraw, e.g. a language switch or an error) */
-  const j = tabNow === "join", keep = {}, old = $("#sccForm");
-  if(old) Array.from(old.elements).forEach(i => { if(i.name) keep[i.name] = i.type === "checkbox" ? i.checked : i.value; });
+  const j = tabNow === "join", kid = who !== "adult", keep = {}, old = $("#sccForm");
+  if(old) Array.from(old.elements).forEach(i => { if(i.name && i.type !== "radio") keep[i.name] = i.type === "checkbox" ? i.checked : i.value; });
   b.innerHTML = `<section class="scc-gate" aria-labelledby="sccT">
     <h2 class="scc-t" id="sccT">${esc(t("scc_t"))}</h2>
     <p class="scc-lead">${esc(t("scc_lead"))}</p>
@@ -277,13 +281,17 @@ function draw(){
       <button type="button" role="tab" data-scc-tab="in" aria-selected="${!j}">${esc(t("scc_in"))}</button>
       <button type="button" role="tab" data-scc-tab="join" aria-selected="${j}">${esc(t("scc_join"))}</button></div>
     <form class="scc-form" id="sccForm" novalidate>
-      ${j ? `<div class="scc-two"><label><span>${esc(t("scc_first"))}</span><input name="first" autocomplete="given-name" maxlength="40" required></label>
-        <label><span>${esc(t("scc_last"))}</span><input name="last" autocomplete="family-name" maxlength="40"></label></div>` : ""}
-      <label><span>${esc(t("scc_contact"))}</span><input name="contact" autocomplete="username" inputmode="email" required placeholder="${esc(t("scc_contact_ph"))}"></label>
+      ${j ? `<fieldset class="scc-whob"><legend>${esc(t("scw_q"))}</legend>${[["child", "🧒", "c", "cs"], ["adult", "🧑", "a", "as"]].map(([v, i, a, b]) => `<label><input type="radio" name="who" value="${v}"${who === v ? " checked" : ""}><span><i aria-hidden="true">${i}</i><b>${esc(t("scw_" + a))}</b><small>${esc(t("scw_" + b))}</small></span></label>`).join("")}</fieldset>
+        ${who ? `<p class="scc-pc${kid ? "" : " off"}"><i aria-hidden="true">${kid ? "🛡️" : "✓"}</i><span>${esc(t(kid ? "scw_cn" : "scw_an"))}</span></p>` : ""}` : ""}
+      <div class="scc-rest"${j && !who ? " hidden" : ""}>
+      ${j ? `<div class="scc-two"><label><span>${esc(t(kid ? "scw_cf" : "scw_f"))}</span><input name="first" autocomplete="given-name" maxlength="40" required></label>
+        <label><span>${esc(t(kid ? "scw_cl" : "scc_last"))}</span><input name="last" autocomplete="family-name" maxlength="40"></label></div>
+        ${kid ? `<label class="scc-age"><span>${esc(t("scw_age"))}</span><input name="age" type="number" inputmode="numeric" min="3" max="17" step="1" required></label>` : ""}` : ""}
+      <label><span>${esc(t(!j ? "scc_contact" : kid ? "scw_cc" : "scw_ac"))}</span><input name="contact" autocomplete="username" inputmode="email" required placeholder="${esc(t("scc_contact_ph"))}"></label>
       ${j ? `<div class="scc-two"><label><span>${esc(t("scc_pw"))}</span><input name="pw" type="password" autocomplete="new-password" minlength="6" required></label>
         <label><span>${esc(t("scc_pw2"))}</span><input name="pw2" type="password" autocomplete="new-password" minlength="6" required></label></div>
         <small class="scc-hint">${esc(t("scc_pw_hint"))}</small>
-        <label class="scc-chk"><input type="checkbox" name="consent"><span>${t("scc_consent")}</span></label>
+        <label class="scc-chk"><input type="checkbox" name="consent"><span>${t(kid ? "scw_k1" : "scw_k2")}</span></label>
         ${gift() ? `<fieldset class="scc-gift"><legend>🎁 ${esc(t("scg_t"))}</legend><p>${esc(t("scg_d"))}</p>
           <b class="scc-gh">${esc(t("scg_addr"))}</b>
           <label><span>${esc(t("scg_name"))}</span><input name="g_name" autocomplete="name" maxlength="80"></label>
@@ -293,7 +301,7 @@ function draw(){
           <label class="scc-chk"><input type="checkbox" name="g_ok"><span>${esc(t("scg_ok"))}</span></label>
           <small class="scc-hint">${esc(t("scg_later"))}</small></fieldset>` : ""}`
       : `<label><span>${esc(t("scc_pw"))}</span><input name="pw" type="password" autocomplete="current-password" required></label>`}
-      <button class="btn pri scc-go" type="submit"${busy ? " disabled" : ""}><span>${esc(busy ? t("scc_busy") : t(j ? "scc_b_join" : "scc_b_in"))}</span><span class="ar"></span></button>
+      <button class="btn pri scc-go" type="submit"${busy ? " disabled" : ""}><span>${esc(busy ? t("scc_busy") : t(j ? "scc_b_join" : "scc_b_in"))}</span><span class="ar"></span></button></div>
       <p class="err scc-msg" role="alert">${esc(msg)}</p>
       ${j ? "" : `<p class="scc-small">${esc(t("scc_forgot"))}</p>`}
     </form>
@@ -334,15 +342,21 @@ function errText(e){
   if(c === "auth/email-already-in-use") return t("scc_e_exists");
   if(/invalid-credential|wrong-password|user-not-found|invalid-email/.test(c)) return t("scc_e_bad");
   if(c === "auth/weak-password") return t("scc_e_pw");
+  if(c === "kd/age") return t("scw_e");
   if(c === "kd/consent") return t("scc_e_consent");
   if(c === "auth/too-many-requests") return t("scc_e_many");
   if(NET(c)) return t("scc_e_net");
   return t("scc_e_any");
 }
+/* child or adult: the first question of the registration (owner, Dec 30 2026) */
+document.addEventListener("change", e => { if(e.target.name === "who" && e.target.closest("#sccForm")){ who = e.target.value; msg = ""; const k = document.querySelector("#sccForm [name=consent]"); if(k) k.checked = false; draw(); const r = document.querySelector(`#sccForm [name=who][value=${who}]`); if(r) r.focus(); } });
 async function submit(f){
   const v = n => (f.elements[n] && f.elements[n].value || "").trim(), j = tabNow === "join";
-  const bad = (k, n) => { msg = t(k); draw(); const i = $("#sccForm") && $("#sccForm").elements[n]; if(i){ i.setAttribute("aria-invalid", "true"); i.focus(); } };
+  const bad = (k, n) => { msg = t(k); draw(); const i = $("#sccForm") && $("#sccForm").elements[n]; if(i && i.setAttribute){ i.setAttribute("aria-invalid", "true"); i.focus(); } };
+  if(j && !who) return bad("scw_ew", "who");
+  const age = Math.round(+v("age")) || 0;
   if(j && !v("first")) return bad("scc_e_first", "first");
+  if(j && who === "child" && !(age >= 3 && age <= 17)) return bad("scw_e", "age");
   if(!KDC.login(v("contact"))) return bad("scc_e_contact", "contact");
   const pw = f.elements.pw.value;
   if(pw.length < 6) return bad("scc_e_pw", "pw");
@@ -361,7 +375,7 @@ async function submit(f){
   busy = true; msg = ""; draw();
   try{
     if(j){
-      await KDC.pw.join(v("contact"), pw, v("first"), v("last"), {src:SRC});
+      await KDC.pw.join(v("contact"), pw, v("first"), v("last"), {src:SRC, who, age});
       if(KDC.welcome) KDC.welcome({src:SRC, addr});          /* the letter (and the medallion address) — never blocks the cabinet */
     }
     else await KDC.pw.login(v("contact"), pw);

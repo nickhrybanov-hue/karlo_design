@@ -55,6 +55,9 @@ try{
   ok(await st() === "parent" && (await rule("nopay", 1, kid.token)).status === 403 && (await rule("admin", 1)).status === 400, "only the master, only the two switches"); await rule("nopay", 1); let m1 = await mine(); ok(m1.me.nopay === 1 && !m1.me.nopc && m1.works[0].status === "parent", "no payment, but the parent still decides");
   await rule("nopc", 1); m1 = await mine(); ok(m1.me.nopc === 1 && m1.works[0].status === "task" && m1.works[0].payRef === "free", "both off: what waited is a task now"); const oid = m1.works[0].id; await api("/api/works/" + oid, {method:"PUT", body:{status:"done"}}, old.token); await api("/api/me", {body:{motto:"y"}}, old.token);
   ok(!(await api("/api/me", {}, ban.token)).j.me.nopay, "others are not touched"); await rule("nopc", 0); await rule("nopay", 0); m1 = await mine(); ok(!m1.me.nopay && !m1.me.nopc, "switched on again");
+  /* a child or an adult */
+  const ch = await join("child@karlo.fi", {who:"child", age:9}), ad = await join("adult@karlo.fi", {who:"adult", age:40});
+  ok(ch.j.me.age === 9 && !ch.j.me.nopc && !ch.j.me.adult, "a child: the age is kept, the parental control is on"); ok(ad.j.me.adult === 1 && ad.j.me.nopc === 1 && !ad.j.me.nopay && !ad.j.me.age, "an adult: no parental control, no age kept"); ok((await join("c2@karlo.fi", {who:"child"})).j.error === "age" && (await join("c3@karlo.fi", {who:"child", age:30})).j.error === "age", "a child without a right age is asked again");
   console.log("2. After the launch");
   await start({WAIT_FROM:iso(cut), LAUNCH:iso(now - 1000)});
   const k2 = (await api("/api/me", {}, kid.token)).j;

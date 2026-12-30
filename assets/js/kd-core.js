@@ -14,7 +14,7 @@ let tok = ""; try{ tok = localStorage.getItem(TK) || ""; }catch(e){}
 
 const err = code => Object.assign(new Error(code), {code});
 const MAP = {exists:"auth/email-already-in-use", "bad-login":"auth/invalid-credential", "too-many":"auth/too-many-requests",
-  "weak-password":"auth/weak-password", contact:"kd/contact", auth:"kd/auth", "not-started":"kd/not-started", unfinished:"kd/unfinished", week:"kd/week"};
+  "weak-password":"auth/weak-password", contact:"kd/contact", auth:"kd/auth", "not-started":"kd/not-started", age:"kd/age", unfinished:"kd/unfinished", week:"kd/week"};
 /* Google cores (Apps Script web apps, address …/macros/s/<id>/exec) cannot read headers or answer with a status code:
    the token goes in the address or the body, a DELETE becomes POST …/delete, errors come as {"error":…} */
 const isGas = u => /\/macros\/s\/[^/]+\/exec$/.test(u);
@@ -102,7 +102,7 @@ function login(contact){
   return d.length >= 8 && d.length <= 15 ? {kind:"phone", contact:"+" + d} : null;
 }
 /* what the master switched off for this student: payment (nopay), parental control (nopc) */
-const rule = m => { KDC.nopay = !!m.nopay; KDC.nopc = !!m.nopc; };
+const rule = m => { KDC.nopay = !!m.nopay; KDC.nopc = !!m.nopc; KDC.adult = !!m.adult; };
 async function signedIn(j){ setTok(j.token); cache = null; KDC.user = {uid:j.me.uid, name:[j.me.first, j.me.last].filter(Boolean).join(" ")}; KDC.admin = !!j.me.admin; KDC.wait = +j.me.wait || 0; rule(j.me); fire(); }
 
 const KDC = window.KDC = {
@@ -125,7 +125,7 @@ const KDC = window.KDC = {
   pw:{
     async join(contact, password, first, last, extra){
       const src = extra && extra.src === "banner" ? "banner" : undefined;
-      await signedIn(await call("/api/join", {body:{contact, password, first, last, consent:true, lang:(window.KD && KD.lang) || "", src}}));
+      await signedIn(await call("/api/join", {body:{contact, password, first, last, who:extra && extra.who, age:extra && extra.age, consent:true, lang:(window.KD && KD.lang) || "", src}}));
     },
     async login(contact, password){ await signedIn(await call("/api/login", {body:{contact, password}, again:6})); },
     async reset(){ throw err("kd/reset-phone"); }        /* the master sets a new password in the admin */

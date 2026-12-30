@@ -82,3 +82,17 @@
 .scc-gift legend{padding:0 6px;font:600 14px/1.3 var(--fb);color:#f5e2b0}
 .scc-gift p{margin:0;font-size:14px;line-height:1.5;color:var(--ww)}
 .scc-gh{font:600 12px/1.3 var(--fb);color:var(--mut)}
+
+/* child or adult: the first question */
+.scc-rest{display:flex;flex-direction:column;gap:10px}.scc-rest[hidden]{display:none}
+.scc-whob{border:0;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.scc-whob legend{padding:0;margin-bottom:10px;font:500 22px/1.25 var(--fd);color:var(--ww)}
+.scc-form .scc-whob label{position:relative;cursor:pointer}
+.scc-form .scc-whob input{position:absolute;inset:0;width:100%;height:100%;min-height:0;margin:0;opacity:0;cursor:pointer}
+.scc-form .scc-whob label>span{display:grid;justify-items:center;gap:5px;padding:16px 10px;border-radius:16px;border:1px solid var(--line2);background:rgba(0,0,0,.24);text-align:center;letter-spacing:0;text-transform:none;color:var(--ww);transition:border-color .2s,background .2s}
+.scc-whob i{font:normal 30px/1 var(--fb)}.scc-whob b{font:600 17px/1.2 var(--fb)}.scc-whob small{font:500 13px/1.3 var(--fb);color:var(--mut)}
+.scc-form .scc-whob input:checked+span{border-color:var(--gold);background:rgba(217,164,65,.14);box-shadow:inset 0 0 0 1px var(--gold)}
+.scc-form .scc-whob input:focus-visible+span{outline:2px solid var(--gold);outline-offset:3px}
+.scc-pc{display:grid;grid-template-columns:auto 1fr;gap:10px;margin:2px 0 4px;padding:13px 14px;border-radius:14px;border:1px solid rgba(217,164,65,.45);background:rgba(217,164,65,.08);font:500 14px/1.5 var(--fb);color:var(--ww)}
+.scc-pc i{font-style:normal}.scc-pc.off{border-color:rgba(92,196,122,.4);background:rgba(92,196,122,.07)}
+.scc-age input{max-width:130px}

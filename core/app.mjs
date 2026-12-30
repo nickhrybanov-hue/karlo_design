@@ -187,8 +187,8 @@ export function makeCore({store, blobs, copy, env, log = console.log}){
   const LAUNCH = Date.parse(env.LAUNCH || "2027-02-15T00:00:00+02:00"), WAIT_FROM = Date.parse(env.WAIT_FROM || "2026-12-15T00:00:00+02:00");
   /* the master may let one student in before the launch (event acc.open, kept in the account's ts as «early») */
   const early = a => { try{ return !!JSON.parse(a.ts || "{}").early; }catch(e){ return false; } };
-  /* what the master switched off for one student (event acc.rule, kept in ts): nopay = no payment, nopc = no parental control */
-  const rules = a => { try{ const t = JSON.parse(a.ts || "{}"); return Object.assign({}, t.nopay ? {nopay:1} : {}, t.nopc ? {nopc:1} : {}); }catch(e){ return {}; } };
+  /* child or adult and the child's age (event acc.who, asked at the registration); what the master switched off for one student (event acc.rule, kept in ts): nopay = no payment, nopc = no parental control */
+  const rules = a => { try{ const t = JSON.parse(a.ts || "{}"); return Object.assign({}, t.nopay ? {nopay:1} : {}, t.nopc ? {nopc:1} : {}, t.who === "adult" ? {adult:1} : {}, t.age ? {age:t.age} : {}); }catch(e){ return {}; } };
   const held = a => !!a && !a.admin && (+a.created || 0) >= WAIT_FROM && Date.now() < LAUNCH, waiting = a => held(a) && !early(a);
   let ready = false;
 
@@ -255,6 +255,10 @@ export function makeCore({store, blobs, copy, env, log = console.log}){
       case "acc.open":{                         /* let in before the launch: last writer wins */
         await store.run("INSERT OR IGNORE INTO accounts(uid,ts) VALUES(?,'{}')", d.uid);
         const t = JSON.parse((await store.first("SELECT ts FROM accounts WHERE uid=?", d.uid)).ts || "{}"); if(at >= (t.earlyAt || 0)){ t.early = d.on ? 1 : 0; t.earlyAt = at; await store.run("UPDATE accounts SET ts=? WHERE uid=?", JSON.stringify(t), d.uid); } break;
+      }
+      case "acc.who":{
+        await store.run("INSERT OR IGNORE INTO accounts(uid,ts) VALUES(?,'{}')", d.uid);
+        const t = JSON.parse((await store.first("SELECT ts FROM accounts WHERE uid=?", d.uid)).ts || "{}"); if(at >= (t.whoAt || 0)){ t.who = d.who === "adult" ? "adult" : "child"; t.age = +d.age || 0; t.whoAt = at; await store.run("UPDATE accounts SET ts=? WHERE uid=?", JSON.stringify(t), d.uid); } break;
       }
       case "acc.rule":{
         if(d.k !== "nopay" && d.k !== "nopc") break; await store.run("INSERT OR IGNORE INTO accounts(uid,ts) VALUES(?,'{}')", d.uid);
@@ -495,9 +499,13 @@ export function makeCore({store, blobs, copy, env, log = console.log}){
         if(!first) return fail(req, "first");
         if(pw.length < 6 || pw.length > 200) return fail(req, "weak-password");
         if(b.consent !== true) return fail(req, "consent");
+        const who = b.who === "adult" || b.who === "child" ? b.who : "", age = Math.round(+b.age) || 0;
+        if(who === "child" && !(age >= 3 && age <= 17)) return fail(req, "age");
         if(await byLogin(l.login)) return fail(req, "exists", 409);
         const uid = rnd(12), salt = rnd(16);
         await emit("acc.new", {uid, login:l.login, first, last, contact:l.contact, kind:l.kind, lang:str(b.lang, 5), salt, pw:await pwHash(pw, salt)});
+        if(who) await emit("acc.who", {uid, who, age:who === "child" ? age : 0});
+        if(who === "adult") await emit("acc.rule", {uid, k:"nopc", on:1});   /* an adult answers for themselves */
         if(b.src === "banner" && Date.now() < LAUNCH + DAY)                  /* the banner's gift: one star, given once */
           await emit("star.new", {id:(await sha("gift:banner:" + uid)).slice(0, 20), uid, note:"gift:banner"});
         const a = await store.first("SELECT * FROM accounts WHERE uid=?", uid); a.admin = ADMINS.has(a.login);

@@ -135,6 +135,7 @@ function medal(L, pre){
 let root = null;
 function build(){
   const host = $("#me .wrap"); if(!host) return false;
+  const gate = document.getElementById("scc");   /* the core may answer before this runs: the sign-in card must not be wiped */
   host.innerHTML = `<div class="sc-head"><h2 class="st-h" id="scT" data-i18n="sc_t"></h2>${DEMO ? `<span class="sc-demo" data-i18n="sc_demo"></span>` : ""}</div>
   <article class="sc-prof">
     <div class="sc-ava"><div class="sc-pic" id="scPic"></div>
@@ -157,6 +158,7 @@ function build(){
   <section class="sc-tasks" id="scTasks" aria-live="polite"></section>
   <h3 class="st-h3 sc-h sc-wh" data-i18n="sc_feed_t"></h3>
   <ol class="sc-feed" id="scFeed"></ol>`;
+  if(gate) host.prepend(gate);
   /* «Add a work» (the last card of «My works») opens the wish window of kd-student-make.js */
   $("#scFeed").addEventListener("click", e => { if(!e.target.closest(".sc-add")) return;
     if(window.KDStudentMake) KDStudentMake.wish(); else { const b = document.getElementById("skmGo"); if(b) b.click(); } });

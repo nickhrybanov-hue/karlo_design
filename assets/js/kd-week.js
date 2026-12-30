@@ -6,13 +6,13 @@
 (() => {
 "use strict";
 const DAYS = 7, D = {
-  en:{t:"You have an unfinished piece", p:"It is waiting for a parent: the parent has to look at it and pay. If you changed your mind, remove it with the basket on its card and choose another one.", d:"Make it in class, take a photo and add it to the card. Then you can choose the next one.",
+  en:{pa:"It is waiting for you: tap its card, check it and confirm. If you changed your mind, remove it with the basket on its card and choose another one.", t:"You have an unfinished piece", p:"It is waiting for a parent: the parent has to look at it and pay. If you changed your mind, remove it with the basket on its card and choose another one.", d:"Make it in class, take a photo and add it to the card. Then you can choose the next one.",
     wt:"One piece a week", w:"You have already chosen a piece this week. The next one can be added from {d}.", look:"You can look at everything and set it up at any time.", show:"Show my piece", ok:"OK"},
-  fi:{t:"Sinulla on keskeneräinen työ", p:"Se odottaa vanhempaa: vanhempi katsoo työn ja maksaa sen. Jos muutit mielesi, poista työ kortin roskakorista ja valitse toinen.", d:"Tee se tunnilla, ota kuva ja lisää se korttiin. Sitten voit valita seuraavan.",
+  fi:{pa:"Se odottaa sinua: napauta korttia, tarkista ja vahvista. Jos muutit mielesi, poista työ kortin roskakorista ja valitse toinen.", t:"Sinulla on keskeneräinen työ", p:"Se odottaa vanhempaa: vanhempi katsoo työn ja maksaa sen. Jos muutit mielesi, poista työ kortin roskakorista ja valitse toinen.", d:"Tee se tunnilla, ota kuva ja lisää se korttiin. Sitten voit valita seuraavan.",
     wt:"Yksi työ viikossa", w:"Olet jo valinnut työn tällä viikolla. Seuraavan voi lisätä {d} alkaen.", look:"Katsella ja muokata voit milloin vain.", show:"Näytä työni", ok:"Selvä"},
-  ru:{t:"У тебя есть незаконченное изделие", p:"Оно ждёт родителя: родитель должен посмотреть его и оплатить. Если передумал(а), убери его корзинкой на карточке и выбери другое.", d:"Сделай его на занятии, сфотографируй и добавь фото на карточку. Потом можно выбрать следующее.",
+  ru:{pa:"Оно ждёт вас: нажмите на карточку, проверьте и подтвердите. Если передумали, уберите его корзинкой на карточке и выберите другое.", t:"У тебя есть незаконченное изделие", p:"Оно ждёт родителя: родитель должен посмотреть его и оплатить. Если передумал(а), убери его корзинкой на карточке и выбери другое.", d:"Сделай его на занятии, сфотографируй и добавь фото на карточку. Потом можно выбрать следующее.",
     wt:"Одно изделие в неделю", w:"На этой неделе ты уже выбрал(а) изделие. Следующее можно добавить с {d}.", look:"Смотреть и настраивать можно всё и всегда.", show:"Показать изделие", ok:"Понятно"},
-  uk:{t:"У тебе є незакінчений виріб", p:"Він чекає на батьків: вони мають подивитися його й оплатити. Якщо передумав(ла), прибери його кошиком на картці та обери інший.", d:"Зроби його на занятті, сфотографуй і додай фото на картку. Потім можна обрати наступний.",
+  uk:{pa:"Він чекає на вас: натисніть на картку, перевірте й підтвердьте. Якщо передумали, приберіть його кошиком на картці й оберіть інший.", t:"У тебе є незакінчений виріб", p:"Він чекає на батьків: вони мають подивитися його й оплатити. Якщо передумав(ла), прибери його кошиком на картці та обери інший.", d:"Зроби його на занятті, сфотографуй і додай фото на картку. Потім можна обрати наступний.",
     wt:"Один виріб на тиждень", w:"Цього тижня ти вже обрав(ла) виріб. Наступний можна додати з {d}.", look:"Дивитися й налаштовувати можна все й завжди.", show:"Показати виріб", ok:"Зрозуміло"}
 };
 const lang = () => (window.KD && KD.lang) || "en", tx = k => (D[lang()] || D.en)[k];
@@ -30,7 +30,7 @@ function paint(){
   const w = now.w, open = now.why === "unfinished", name = w ? (typeof w.name === "object" && w.name ? w.name[lang()] || w.name.en || "" : w.name || "") : "";
   const pic = w && typeof w.thumb === "string" && /^(data:image\/|https?:\/\/|blob:|img\/|assets\/)/.test(w.thumb) ? `<img src="${esc(w.thumb)}" alt="">` : `<span aria-hidden="true">✦</span>`;
   dlg.innerHTML = `<div class="sp-db"><h2 id="kdWkT">${esc(tx(open ? "t" : "wt"))}</h2>${w ? `<div class="sp-item"><div class="sp-th">${pic}</div><div class="sp-it"><b>${esc(name)}</b></div></div>` : ""}
-    <p>${esc(!open ? tx("w").replace("{d}", now.until ? date(now.until) : "—") : w && w.status === "task" ? tx("d") : w ? tx("p") : tx("d"))}</p><p class="sp-dn">${esc(tx("look"))}</p>
+    <p>${esc(!open ? tx("w").replace("{d}", now.until ? date(now.until) : "—") : w && w.status === "task" ? tx("d") : w ? tx(window.KDC && KDC.user && KDC.nopc ? "pa" : "p") : tx("d"))}</p><p class="sp-dn">${esc(tx("look"))}</p>
     <div class="sp-acts">${w ? `<button type="button" class="btn pri" data-wk="show">${esc(tx("show"))}</button>` : ""}<button type="button" class="btn${w ? "" : " pri"}" data-wk="ok">${esc(tx("ok"))}</button></div></div>`;
 }
 function show(){

@@ -16,25 +16,25 @@ const TX = {
   en:{tap:"Tap the picture you like", s1:"Choose", s2:"Make it yours", s3:"Save", lv1:"Easy", lv2:"Medium", lv3:"Tricky", other:"Another one", free:"Change it any way you like", fin:"Done! Save it",
     lead2:"Choose what you will make: a car, a little house or a box. Then set it up in the builder.", go:"Get ready for the class", go2:"Make your own model", t:"What would you like to make?",
     lead:"Write it in your own words — a little house, a car, a box, anything. Karlo draws 10 versions, you choose one.",
-    or:"Or tap one:", x:"Close", add:"Add to my works", adding:"Saving…", addedf:"Added. It is your task now: make it in class and add a photo.", added:"Added to «My works». Now a parent has to confirm it — then it becomes your task for the class.",
+    or:"Or tap one:", x:"Close", add:"Add to my works", adding:"Saving…", addeda:"Added to «My works». Now check it and confirm it: tap the card.", addedf:"Added. It is your task now: make it in class and add a photo.", added:"Added to «My works». Now a parent has to confirm it — then it becomes your task for the class.",
     full:"The browser memory is full: the work was not saved.", none:"Open a model in the editor first.",
     box:"Keepsake box", combo:"Combo box", chest:"Chest of drawers", caddy:"Desk organiser", type:"Type", pat:"Pattern", text:"Engraving", drawers:"Drawers", div:"Compartments", parts:"Parts", special:"Special order"},
   fi:{tap:"Napauta kuvaa, josta pidät", s1:"Valitse", s2:"Muokkaa", s3:"Tallenna", lv1:"Helppo", lv2:"Keskitaso", lv3:"Haastava", other:"Valitse toinen", free:"Muokkaa mallia niin kuin haluat", fin:"Valmis! Tallenna",
     lead2:"Valitse, mitä teet: auto, pieni talo tai rasia. Sitten muokkaat sen rakentajassa.", go:"Valmistaudu tunnille", go2:"Tee oma malli", t:"Mitä haluaisit tehdä?",
     lead:"Kirjoita omin sanoin — pieni talo, auto, rasia, mitä vain. Karlo piirtää 10 versiota, sinä valitset yhden.",
-    or:"Tai napauta:", x:"Sulje", add:"Lisää omiin töihin", adding:"Tallennetaan…", addedf:"Lisätty. Tämä on nyt tehtäväsi: tee se tunnilla ja lisää kuva.", added:"Lisätty «Omiin töihin». Nyt vanhemman pitää vahvistaa se — sitten siitä tulee tehtäväsi tunnille.",
+    or:"Tai napauta:", x:"Sulje", add:"Lisää omiin töihin", adding:"Tallennetaan…", addeda:"Lisätty omiin töihin. Tarkista ja vahvista se nyt: napauta korttia.", addedf:"Lisätty. Tämä on nyt tehtäväsi: tee se tunnilla ja lisää kuva.", added:"Lisätty «Omiin töihin». Nyt vanhemman pitää vahvistaa se — sitten siitä tulee tehtäväsi tunnille.",
     full:"Selaimen muisti on täynnä: työtä ei tallennettu.", none:"Avaa ensin malli editoriin.",
     box:"Lipas", combo:"Yhdistelmälipas", chest:"Laatikosto", caddy:"Järjestelijä", type:"Tyyppi", pat:"Kuvio", text:"Kaiverrus", drawers:"Laatikot", div:"Lokerot", parts:"Osia", special:"Erikoistilaus"},
   ru:{tap:"Нажми на картинку, которая нравится", s1:"Выбери", s2:"Настрой", s3:"Сохрани", lv1:"Легко", lv2:"Средне", lv3:"Сложно", other:"Выбрать другое", free:"Меняй всё, что хочешь", fin:"Готово! Сохранить",
     lead2:"Выбери, что будешь делать: машинку, домик или шкатулку. Потом настроишь её в конструкторе.", go:"Подготовиться к мастер-классу", go2:"Создать свою модель", t:"Что ты хочешь сделать?",
     lead:"Напиши своими словами — домик, машинку, шкатулку, что угодно. Карло нарисует 10 вариантов, а ты выберешь один.",
-    or:"Или выбери сразу:", x:"Закрыть", add:"Добавить в мои работы", adding:"Сохраняю…", addedf:"Добавлено. Это теперь твоё задание: сделай на занятии и добавь фото.", added:"Добавлено в «Мои работы». Теперь родитель должен подтвердить — и это станет твоим заданием на мастер-класс.",
+    or:"Или выбери сразу:", x:"Закрыть", add:"Добавить в мои работы", adding:"Сохраняю…", addeda:"Добавлено в «Мои работы». Теперь проверьте и подтвердите: нажмите на карточку.", addedf:"Добавлено. Это теперь твоё задание: сделай на занятии и добавь фото.", added:"Добавлено в «Мои работы». Теперь родитель должен подтвердить — и это станет твоим заданием на мастер-класс.",
     full:"Память браузера заполнена: работа не сохранилась.", none:"Сначала открой модель в редакторе.",
     box:"Шкатулка", combo:"Комбо-шкатулка", chest:"Комод", caddy:"Органайзер", type:"Тип", pat:"Узор", text:"Надпись", drawers:"Ящики", div:"Отсеки", parts:"Деталей", special:"Особый заказ"},
   uk:{tap:"Натисни на картинку, яка подобається", s1:"Обери", s2:"Налаштуй", s3:"Збережи", lv1:"Легко", lv2:"Середньо", lv3:"Складно", other:"Обрати інше", free:"Змінюй усе, що хочеш", fin:"Готово! Зберегти",
     lead2:"Обери, що робитимеш: машинку, будиночок або скриньку. Потім налаштуєш її в конструкторі.", go:"Підготуватися до майстер-класу", go2:"Створити свою модель", t:"Що ти хочеш зробити?",
     lead:"Напиши своїми словами — будиночок, машинку, скриньку, що завгодно. Карло намалює 10 варіантів, а ти обереш один.",
-    or:"Або обери одразу:", x:"Закрити", add:"Додати до моїх робіт", adding:"Зберігаю…", addedf:"Додано. Це тепер твоє завдання: зроби на занятті й додай фото.", added:"Додано до «Моїх робіт». Тепер батьки мають підтвердити — і це стане твоїм завданням на майстер-клас.",
+    or:"Або обери одразу:", x:"Закрити", add:"Додати до моїх робіт", adding:"Зберігаю…", addeda:"Додано до «Моїх робіт». Тепер перевірте й підтвердьте: натисніть на картку.", addedf:"Додано. Це тепер твоє завдання: зроби на занятті й додай фото.", added:"Додано до «Моїх робіт». Тепер батьки мають підтвердити — і це стане твоїм завданням на майстер-клас.",
     full:"Пам'ять браузера заповнена: роботу не збережено.", none:"Спершу відкрий модель у редакторі.",
     box:"Скринька", combo:"Комбо-скринька", chest:"Комод", caddy:"Органайзер", type:"Тип", pat:"Візерунок", text:"Напис", drawers:"Шухляди", div:"Відділення", parts:"Деталей", special:"Особливе замовлення"}
 };
@@ -157,7 +157,7 @@ function actions(){
     $("#skmGo", a).addEventListener("click", open);
   }
   $("#skmGo b", a).textContent = tx("go2"); $("#skmGo small", a).textContent = tx("go");
-  $("#skmDone", a).textContent = lastMsg ? tx(window.KDC && KDC.user && KDC.nopay && KDC.nopc ? "addedf" : "added") : "";
+  $("#skmDone", a).textContent = lastMsg ? tx(window.KDC && KDC.user && KDC.nopc ? KDC.nopay ? "addedf" : "addeda" : "added") : "";
 }
 document.addEventListener("kd:student", actions);
 

@@ -99,6 +99,7 @@ function sorted(){
     new:(x, y) => ms(since(y)) - ms(since(x)), act:(x, y) => last(y) - last(x)}[by] || (() => 0);
   return a.sort(cmp);
 }
+const yrs = n => n + " " + (n % 10 === 1 && n % 100 !== 11 ? "год" : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? "года" : "лет");
 const start = t => new Date(t).toLocaleDateString("ru-RU", {day:"numeric", month:"long", timeZone:"Europe/Helsinki"});
 function showList(){
   cur = ""; view("list");
@@ -114,7 +115,7 @@ function showList(){
       <span class="ms-cm" aria-hidden="true">${L && SK() ? SK().medal(L, "mc" + safe(u)) : ""}</span>
       <span class="ms-ct"><b>${esc(nameOf(s))}</b>
         <small class="ms-lv">${L ? `${esc(L.id)} · ${L.lit} из ${L.stars}` : ""} · <span class="ms-st">★ ${n}</span></small>
-        <small>Работ: ${works(s).length}${works(s).filter(w => w.status === "done").length ? ` (готово ${works(s).filter(w => w.status === "done").length})` : ""} · ${esc(day(last(s)))}</small>${s.wait ? `<small>🔒 ждёт старта</small>` : s.early ? `<small>🔓 доступ открыт раньше</small>` : ""}${s.nopay ? `<small>🎁 бесплатно</small>` : ""}${s.nopc ? `<small>без родительского контроля</small>` : ""}</span>
+        <small>Работ: ${works(s).length}${works(s).filter(w => w.status === "done").length ? ` (готово ${works(s).filter(w => w.status === "done").length})` : ""} · ${esc(day(last(s)))}</small>${s.wait ? `<small>🔒 ждёт старта</small>` : s.early ? `<small>🔓 доступ открыт раньше</small>` : ""}${s.adult ? `<small>взрослый</small>` : s.age ? `<small>${esc(yrs(s.age))}</small>` : ""}${s.nopay ? `<small>🎁 бесплатно</small>` : ""}${s.nopc ? s.adult ? "" : `<small>без родительского контроля</small>` : ""}</span>
     </button></li>`;
   }).join("") || `<li class="ms-none">${list.length ? "Никого не найдено." : "Пока нет ни одного ученика. Когда ребёнок зарегистрируется в «Моей мастерской», он появится здесь."}</li>`;
   loadPics($("#msGrid"));
@@ -139,7 +140,7 @@ function draw(){
   const S = stars(s).slice().sort((a, b) => ms(b.at) - ms(a.at));
   $("#msOne").innerHTML = `
     <header class="ms-oh">${ava(s)}<div><h2>${esc(nameOf(s))}</h2>
-      <p>${s.contact ? esc(s.contact) + " · " : ""}с нами с ${esc(day(since(s)))}</p>
+      <p>${s.contact ? esc(s.contact) + " · " : ""}${s.adult ? "взрослый · " : s.age ? esc(yrs(s.age)) + " при регистрации · " : ""}с нами с ${esc(day(since(s)))}</p>
       <p class="ms-big"><b>★ ${n}</b> <span>${C ? `${esc(C.id)}: ${C.lit} из ${C.stars}` : ""}${n >= MAX ? " · все медальоны собраны" : ""}</span></p></div></header>
     <ol class="ms-meds">${L.map(x => `<li class="${x.open ? "" : "lock"}${x.full ? " full" : ""}">${SK().medal(x, "mo" + safe(u))}<small>${esc(x.id)} · ${x.lit}/${x.stars}</small></li>`).join("")}</ol>
 
