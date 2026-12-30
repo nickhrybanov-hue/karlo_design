@@ -490,3 +490,9 @@ Owner, with photos of a wooden engine: «Мы делаем 10 моделей… 
 - Letters: the core gives the script only a number, the script (Code.gs, kind «code») fetches the letter from `/api/mailbox/`. An old copy of the script → the site says so.
 - Locked out: repository variable KARLO_TFA_OFF=yes + a new deploy; afterwards remove it. SMS is paid: only after the owner's yes.
 - Tests: `core/test/guard.mjs`, `tests/guard.cjs`.
+
+## Being found and shared (owner, Dec 30 2026: «сайт везде светился… узнаваемый»)
+- Every public page: its own title, description, canonical, 1200×630 picture `assets/img/share/`, honest structured data (no ratings, prices or dates we do not have); every product: `p/og/`. Main pages carry their English text in the HTML (readable without scripts).
+- Tools, in this order: `tools/seo/share.cjs` → `bake.cjs` → `heads.py` → `tools/catalog/numbers.py` → `tools/seo/pages.py` (`more.py`, `gifts.py` hold landing texts); `heads.py` again after `tools/app_page.py`. A text changed in the i18n of a main page → `bake.cjs` again.
+- After 15 February 2027 change the opening-day answers in `pages.py`, `gifts.py`, `more.py`, `llms.txt`.
+- Test: `node tests/seo.cjs`. The owner's steps outside the site: `docs/visibility.md`.
