@@ -2,6 +2,12 @@
    i18n core (EN/FI/RU/UA, remembered across pages), header & full-screen menu, page transitions,
    loader, text / image reveals, manifesto scrub, parallax, magnetic buttons, hero dust,
    marquee, booking form (WhatsApp / SMS). No frameworks. */
+/* offices and schools: browsers with the memory switched off (reading localStorage throws) or older ones without
+   AbortSignal.timeout — the site must still open and sign in there. First script of every page. */
+["localStorage", "sessionStorage"].forEach(n => { try{ window[n].getItem("kd"); }catch(e){
+  const m = new Map(), box = {getItem:k => m.has(String(k)) ? m.get(String(k)) : null, setItem:(k, v) => { m.set(String(k), String(v)); }, removeItem:k => { m.delete(String(k)); }, clear:() => m.clear(), key:i => [...m.keys()][i] || null, get length(){ return m.size; }};
+  try{ Object.defineProperty(window, n, {configurable:true, value:box}); }catch(x){} } });
+if(window.AbortSignal && !AbortSignal.timeout) AbortSignal.timeout = ms => { const c = new AbortController(); setTimeout(() => c.abort(new DOMException("timeout", "TimeoutError")), ms); return c.signal; };
 /* the site opened as http:// cannot talk to the workshop server (it answers https only): move to the safe address */
 if(location.protocol === "http:" && /(^|\.)karloworld\.com$/.test(location.hostname)) location.replace("https://" + location.host + location.pathname + location.search + location.hash);
 (() => {
@@ -741,7 +747,7 @@ document.addEventListener("DOMContentLoaded", lift);
     if(e.ctrlKey || e.metaKey || e.shiftKey) return;
     e.preventDefault(); e.stopImmediatePropagation();
     if(window.KDHead){ KDHead.toggle(a); return; }
-    if(!hp) hp = new Promise(res => { const s = document.createElement("script"); s.src = "assets/js/kd-head.js?v=pb1"; s.onload = res; s.onerror = res; document.head.appendChild(s); });
+    if(!hp) hp = new Promise(res => { const s = document.createElement("script"); s.src = "assets/js/kd-head.js?v=cl1"; s.onload = res; s.onerror = res; document.head.appendChild(s); });
     hp.then(() => { if(window.KDHead) KDHead.toggle(a); else location.href = a.href; });
   }, true);
   const name = () => a.setAttribute("aria-label", lbl[L] || lbl.en); name(); hooks.push(name);
@@ -778,16 +784,16 @@ KD.promo = () => {
 })();
 
 /* ---------- test mode: the site is not selling yet ----------
-   A ribbon on every page and a warning inside every order / payment block, in four languages.
+   A calm ribbon on every page (the opening day) and a note inside every order / payment block, in four languages.
    To switch it off when the shop opens: set TEST_MODE to false. */
 (() => {
 const TEST_MODE = true;
 if(!TEST_MODE || !window.KD) return;
 const TM = {
-  en:{bar:"Test mode · please don’t order or pay", warn:"<b>Test mode.</b> Orders are not accepted yet and nothing will be made or sent. Please do not pay or transfer money."},
-  fi:{bar:"Testitila · älä tilaa tai maksa", warn:"<b>Testitila.</b> Tilauksia ei vielä oteta vastaan, eikä mitään valmisteta tai lähetetä. Älä maksa tai siirrä rahaa."},
-  ru:{bar:"Тестовый режим · не заказывайте и не оплачивайте", warn:"<b>Тестовый режим.</b> Заказы пока не принимаются, ничего не будет изготовлено и отправлено. Пожалуйста, не оплачивайте и не переводите деньги."},
-  uk:{bar:"Тестовий режим · не замовляйте й не оплачуйте", warn:"<b>Тестовий режим.</b> Замовлення поки не приймаються, нічого не буде виготовлено чи надіслано. Будь ласка, не оплачуйте й не переказуйте гроші."}
+  en:{bar:"Opening 15 February 2027 · look around and try", warn:"<b>Opening on 15 February 2027.</b> We start taking orders then. Nothing is made or sent before that, so please don’t pay for anything yet."},
+  fi:{bar:"Avaamme 15.2.2027 · tutustu ja kokeile", warn:"<b>Avaamme 15.2.2027.</b> Silloin alamme ottaa tilauksia vastaan. Sitä ennen mitään ei valmisteta eikä lähetetä, joten älä vielä maksa mitään."},
+  ru:{bar:"Открытие 15 февраля 2027 · смотрите и пробуйте", warn:"<b>Открываемся 15 февраля 2027.</b> С этого дня начнём принимать заказы. До открытия ничего не изготавливаем и не отправляем, поэтому пока ничего не оплачивайте."},
+  uk:{bar:"Відкриття 15 лютого 2027 · дивіться й пробуйте", warn:"<b>Відкриваємося 15 лютого 2027.</b> З цього дня почнемо приймати замовлення. До відкриття нічого не виготовляємо й не надсилаємо, тож поки нічого не оплачуйте."}
 };
 const tt = k => (TM[KD.lang] || TM.en)[k];
 document.documentElement.classList.add("tm");

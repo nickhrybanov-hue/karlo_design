@@ -173,6 +173,8 @@ const DEF = {name:"", kind:"", design:{}, specs:[], sheets:0, status:"parent", c
 const workOut = w => Object.assign({id:w.id}, DEF, JSON.parse(w.f || "{}"), {updated:w.at || 0});
 const workSum = w => { const o = workOut(w); return {id:o.id, name:o.name, kind:o.kind, status:o.status, sheets:o.sheets, created:o.created, done:o.done, thumb:o.thumb, photo:o.photo}; };
 
+const FRONT = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Karlo_design — server of karloworld.com</title><meta name="description" content="Sign-in and student cabinets of karloworld.com, a woodworking studio in Tampere, Finland."><style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0c0b0a;color:#f5f1e9;font:17px/1.6 system-ui,sans-serif}main{max-width:460px;padding:24px}a{color:#d9a441}</style></head><body><main><h1>Karlo_design</h1><p>This is the server of <a href="https://karloworld.com/">karloworld.com</a>: sign-in and student cabinets of our woodworking studio in Tampere, Finland. There is nothing to open or download here.</p><p>Keskustori 4, 33100 Tampere · <a href="tel:+358415778406">+358 41 577 8406</a></p></main></body></html>`;
+
 /* ---------- the core ---------- */
 export function makeCore({store, blobs, copy, env, log = console.log}){
   const NODE = str(env.NODE_NAME || "core", 40);
@@ -412,7 +414,9 @@ export function makeCore({store, blobs, copy, env, log = console.log}){
     const ok = ORIGINS.includes("*") || ORIGINS.includes(o) || /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(o);
     return ok ? {"access-control-allow-origin":o, "access-control-allow-headers":"authorization,content-type", "access-control-allow-methods":"GET,POST,PUT,DELETE,OPTIONS", "vary":"origin"} : {};
   }
-  const json = (req, o, status = 200) => new Response(JSON.stringify(o), {status, headers:Object.assign({"content-type":"application/json; charset=utf-8", "cache-control":"no-store"}, cors(req))});
+  /* what office filters and browsers look for: only https, no guessing of types */
+  const SAFE = {"strict-transport-security":"max-age=31536000", "x-content-type-options":"nosniff", "referrer-policy":"no-referrer"};
+  const json = (req, o, status = 200) => new Response(JSON.stringify(o), {status, headers:Object.assign({"content-type":"application/json; charset=utf-8", "cache-control":"no-store"}, SAFE, cors(req))});
   const fail = (req, code, status = 400) => json(req, {error:code}, status);
   async function body(req){
     const len = +(req.headers.get("content-length") || 0); if(len > 1500000) throw Object.assign(new Error("big"), {code:"too-big"});
@@ -438,6 +442,8 @@ export function makeCore({store, blobs, copy, env, log = console.log}){
   async function handle(req){
     await init();
     const url = new URL(req.url), path = url.pathname.replace(/\/+$/, "") || "/", m = req.method;
+    /* a person or an office filter opens the bare address: say whose server it is */
+    if(path === "/" && (m === "GET" || m === "HEAD")) return new Response(FRONT, {headers:Object.assign({"content-type":"text/html; charset=utf-8", "cache-control":"public, max-age=3600", "content-security-policy":"default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'"}, SAFE)});
     if(m === "OPTIONS") return new Response(null, {status:204, headers:cors(req)});
     try{
       /* ---- for the other cores ---- */

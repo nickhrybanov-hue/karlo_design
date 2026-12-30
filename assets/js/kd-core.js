@@ -41,6 +41,7 @@ async function call(path, opt = {}){
       }else r = await fetch(base + path, {method, headers:Object.assign({"content-type":"application/json"}, tok ? {authorization:"Bearer " + tok} : {}),
           body:opt.body ? JSON.stringify(opt.body) : undefined, signal:AbortSignal.timeout(opt.slow ? 30000 : slowOnes ? 20000 : 8000)});
       if(r.status >= 500) throw err("unavailable");          /* 503 «not-yet» too: this core has not caught up, try the next */
+      if(/text\/html/.test(r.headers.get("content-type") || "")) throw err("blocked");   /* not our answer but a page of an office filter in between */
       const j = await r.json().catch(() => ({}));
       if(j.error && RETRY[j.error]) throw err("unavailable");
       if(n !== cur){ cur = n; try{ sessionStorage.setItem(CK, String(n)); }catch(e){} }
@@ -49,7 +50,7 @@ async function call(path, opt = {}){
         throw Object.assign(err(MAP[j.error] || "kd/" + (j.error || r.status)), {final:true});
       }
       return j;
-    }catch(e){ if(e.final) throw e; last = e; if(e.name === "TimeoutError" && ++slowOnes > CORES.length) break; }
+    }catch(e){ if(e.final) throw e; last = e; if(e.code === "blocked" && method !== "GET") break; if(e.name === "TimeoutError" && ++slowOnes > CORES.length) break; }
   }
   throw err(last && last.code === "unavailable" ? "unavailable" : "auth/network-request-failed");
 }

@@ -10,6 +10,7 @@ window.addEventListener("load",function(){fetch(location.pathname+"?fresh="+now,
 if(!t)return;var cur=document.documentElement.outerHTML;if(mine(t).split(",").some(function(v){return v&&cur.indexOf(v)<0})){sessionStorage.setItem(k,String(now));
 var u=new URL(location.href);u.searchParams.set("r",String(now));location.replace(u.toString());}}).catch(function(){});});}catch(e){}})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <title>Карло админ · Karlo_design</title>
 <meta name="description" content="Карло админ: управление мастерской и сайтом — заказы, ученики, лаборатория, настройки.">
 <meta name="robots" content="noindex, nofollow">
@@ -17,10 +18,8 @@ var u=new URL(location.href);u.searchParams.set("r",String(now));location.replac
 <meta name="color-scheme" content="dark">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/site.css?v=it1">
+<link rel="stylesheet" href="assets/css/fonts.css?v=cl1">
+<link rel="stylesheet" href="assets/css/site.css?v=cl1">
 <link rel="stylesheet" href="assets/css/menu-btn.css?v=mb2">
 <link rel="stylesheet" href="assets/css/joymenu.css?v=jm4">
 <link rel="stylesheet" href="assets/css/master.css?v=ru1">
@@ -248,12 +247,12 @@ var u=new URL(location.href);u.searchParams.set("r",String(now));location.replac
   </div>
 </footer>
 
-<script src="assets/js/site.js?v=pb1" defer></script>
+<script src="assets/js/site.js?v=cl1" defer></script>
 <script src="assets/js/games.js?v=g3" defer></script>
 <script src="assets/js/menu-btn.js?v=mb2" defer></script>
 <script src="assets/js/joymenu.js?v=jm2" defer></script>
 <script src="assets/js/core-config.js?v=kc3" defer></script>
-<script src="assets/js/kd-core.js?v=pb1" defer></script>
+<script src="assets/js/kd-core.js?v=cl1" defer></script>
 <script src="assets/js/kd-student-config.js?v=lv1" defer></script>
 <script src="assets/js/kd-student.js?v=wh1" defer></script>
 <script src="assets/js/kd-levels.js?v=lv1" defer></script>

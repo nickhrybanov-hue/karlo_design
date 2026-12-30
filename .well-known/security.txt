@@ -1,0 +1,5 @@
+Contact: tel:+358415778406
+Contact: https://wa.me/358415778406
+Expires: 2027-12-30T00:00:00.000Z
+Preferred-Languages: en, fi, ru, uk
+Canonical: https://karloworld.com/.well-known/security.txt

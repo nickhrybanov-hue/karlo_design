@@ -21,7 +21,7 @@ en:{scw_q:"Who are we registering?",scw_c:"A child",scw_cs:"up to 17",scw_a:"An 
   scc_e_consent:"Please tick the consent.",scc_e_exists:"This student already has a cabinet — sign in.",scc_e_bad:"Wrong login or password. Not registered in the workshop yet? Open «Register» — an account from elsewhere on the site does not work here.",scc_e_net:"No connection. Please try again.",
   scc_e_many:"Too many attempts. Please wait a minute.",scc_e_any:"Something went wrong. Please try again.",scc_busy:"One moment…",
   scc_as:"Workshop account",scc_out:"Sign out",scc_master:"Karlo admin",scc_sync:"Saving…",scc_synced:"Saved in the workshop",scc_wait:"No connection — will be saved later",
-  scc_signin:"Sign in",scc_only:"Kept on this device only.",scc_down:"The workshop server is slow to answer right now — try signing in, or wait a minute.",
+  scc_signin:"Sign in",scc_only:"Kept on this device only.",scc_down:"The workshop server did not answer. Try again in a minute.",scc_way:"A school or office network may be blocking the sign-in. Open the site over mobile internet, or write to us and we will help you register:",
   scc_load:"Loading your cabinet…",scc_lerr:"Could not load your cabinet.",scc_retry:"Try again",
   scc_mv_t:"Move this device's works into your account?",scc_mv_d:"Works on this device: {n}. The profile comes too if the account has none.",scc_mv_yes:"Move",scc_mv_no:"No, thanks",scc_mv_ok:"Moved to your account!"},
 fi:{scw_q:"Kenet rekisteröidään?",scw_c:"Lapsi",scw_cs:"enintään 17 v",scw_a:"Aikuinen",scw_cn:"Vanhemman hallinta on päällä. Lomakkeen täyttää vanhempi. Lapsi valitsee mallin, sinä katsot sen, hyväksyt omalla salasanallasi ja maksat. Ilman sinua verstaalle ei lähde mitään. Vanhemman salasana asetetaan ensimmäisellä hyväksynnällä.",scw_an:"Ei vanhemman hallintaa. Valitset ja vahvistat työsi itse.",scw_age:"Lapsen ikä",scw_cc:"Sähköposti tai huoltajan puhelin",scw_f:"Etunimi",scw_cf:"Lapsen etunimi",scw_cl:"Lapsen sukunimi",scw_ac:"Sähköposti tai puhelin",scw_e:"Anna lapsen ikä, 3–17.",scw_ew:"Valitse ensin: lapsi vai aikuinen.",scw_k1:"Olen lapsen huoltaja ja hyväksyn, että Karlo_design säilyttää lapsen nimen ja iän, yhteystietoni, työt ja kuvat Workshop-kabinettia varten (<a class=\"lnk\" href=\"privacy.html\">tietosuoja</a>).",scw_k2:"Olen vähintään 18-vuotias ja hyväksyn, että Karlo_design säilyttää nimeni, yhteystietoni, työni ja kuvani Workshop-kabinettia varten (<a class=\"lnk\" href=\"privacy.html\">tietosuoja</a>).",scw_ch:"Vaihda",scw_as:"18 v tai yli",
@@ -34,7 +34,7 @@ fi:{scw_q:"Kenet rekisteröidään?",scw_c:"Lapsi",scw_cs:"enintään 17 v",scw_
   scc_e_consent:"Hyväksy suostumus.",scc_e_exists:"Oppilaalla on jo kabinetti — kirjaudu sisään.",scc_e_bad:"Väärä tunnus tai salasana. Etkö ole vielä rekisteröitynyt verstaalle? Avaa «Rekisteröidy» — sivuston muu tili ei toimi täällä.",scc_e_net:"Ei yhteyttä. Yritä uudelleen.",
   scc_e_many:"Liian monta yritystä. Odota hetki.",scc_e_any:"Jokin meni pieleen. Yritä uudelleen.",scc_busy:"Hetki…",
   scc_as:"Verstastili",scc_out:"Kirjaudu ulos",scc_master:"Karlo admin",scc_sync:"Tallennetaan…",scc_synced:"Tallennettu verstaalle",scc_wait:"Ei yhteyttä — tallennetaan myöhemmin",
-  scc_signin:"Kirjaudu",scc_only:"Tallennetaan vain tälle laitteelle.",scc_down:"Verstaan palvelin vastaa nyt hitaasti — yritä kirjautua tai odota hetki.",
+  scc_signin:"Kirjaudu",scc_only:"Tallennetaan vain tälle laitteelle.",scc_down:"Verstaan palvelin ei vastannut. Yritä hetken päästä uudelleen.",scc_way:"Koulun tai työpaikan verkko voi estää kirjautumisen. Avaa sivusto mobiiliverkossa tai kirjoita meille, niin autamme rekisteröitymisessä:",
   scc_load:"Ladataan kabinettia…",scc_lerr:"Kabinettia ei voitu ladata.",scc_retry:"Yritä uudelleen",
   scc_mv_t:"Siirretäänkö tämän laitteen työt tilillesi?",scc_mv_d:"Töitä tällä laitteella: {n}. Myös profiili siirtyy, jos tilillä ei ole sitä.",scc_mv_yes:"Siirrä",scc_mv_no:"Ei kiitos",scc_mv_ok:"Siirretty tilillesi!"},
 ru:{scw_q:"Кого регистрируем?",scw_c:"Ребёнка",scw_cs:"до 17 лет",scw_a:"Взрослого",scw_cn:"Родительский контроль включён. Анкету заполняет родитель. Ребёнок выбирает модель, а вы смотрите её, подтверждаете своим паролем и оплачиваете. Без вас в мастерскую ничего не уйдёт. Пароль родителя вы зададите при первом подтверждении.",scw_an:"Родительского контроля нет. Вы сами выбираете и подтверждаете свои работы.",scw_age:"Возраст ребёнка",scw_cc:"Почта или телефон родителя",scw_f:"Имя",scw_cf:"Имя ребёнка",scw_cl:"Фамилия ребёнка",scw_ac:"Почта или телефон",scw_e:"Укажите возраст ребёнка: от 3 до 17.",scw_ew:"Сначала выберите: ребёнок или взрослый.",scw_k1:"Я родитель или опекун и согласен(на), что Karlo_design хранит имя и возраст ребёнка, мой контакт, работы и фото для кабинета Workshop (<a class=\"lnk\" href=\"privacy.html\">конфиденциальность</a>).",scw_k2:"Мне 18 или больше, и я согласен(на), что Karlo_design хранит моё имя, контакт, работы и фото для кабинета Workshop (<a class=\"lnk\" href=\"privacy.html\">конфиденциальность</a>).",scw_ch:"Изменить",scw_as:"18 лет и старше",
@@ -47,7 +47,7 @@ ru:{scw_q:"Кого регистрируем?",scw_c:"Ребёнка",scw_cs:"д
   scc_e_consent:"Поставьте галочку согласия.",scc_e_exists:"У этого ученика уже есть кабинет — войдите.",scc_e_bad:"Неверный логин или пароль. Ещё не регистрировались в мастерской? Откройте «Регистрация» — аккаунт из другого раздела сайта здесь не подходит.",scc_e_net:"Нет связи. Попробуйте ещё раз.",
   scc_e_many:"Слишком много попыток. Подождите минуту.",scc_e_any:"Что-то пошло не так. Попробуйте ещё раз.",scc_busy:"Секунду…",
   scc_as:"Аккаунт мастерской",scc_out:"Выйти",scc_master:"Карло админ",scc_sync:"Сохраняю…",scc_synced:"Сохранено в мастерской",scc_wait:"Нет связи — сохраню позже",
-  scc_signin:"Войти",scc_only:"Хранится только на этом устройстве.",scc_down:"Сервер мастерской сейчас отвечает медленно — попробуйте войти или подождите минуту.",
+  scc_signin:"Войти",scc_only:"Хранится только на этом устройстве.",scc_down:"Сервер мастерской не ответил. Попробуйте ещё раз через минуту.",scc_way:"Вход может блокировать сеть школы или офиса. Откройте сайт через мобильный интернет или напишите нам, и мы поможем с регистрацией:",
   scc_load:"Загружаю кабинет…",scc_lerr:"Не получилось загрузить кабинет.",scc_retry:"Ещё раз",
   scc_mv_t:"Перенести работы с этого устройства в аккаунт?",scc_mv_d:"Работ на этом устройстве: {n}. Профиль тоже перенесётся, если в аккаунте его нет.",scc_mv_yes:"Перенести",scc_mv_no:"Нет, спасибо",scc_mv_ok:"Перенесено в аккаунт!"},
 uk:{scw_q:"Кого реєструємо?",scw_c:"Дитину",scw_cs:"до 17 років",scw_a:"Дорослого",scw_cn:"Батьківський контроль увімкнено. Анкету заповнює хтось із батьків. Дитина обирає модель, а ви переглядаєте її, підтверджуєте своїм паролем і оплачуєте. Без вас до майстерні нічого не піде. Пароль батьків ви задасте під час першого підтвердження.",scw_an:"Батьківського контролю немає. Ви самі обираєте й підтверджуєте свої роботи.",scw_age:"Вік дитини",scw_cc:"Пошта або телефон батьків",scw_f:"Ім'я",scw_cf:"Ім'я дитини",scw_cl:"Прізвище дитини",scw_ac:"Пошта або телефон",scw_e:"Вкажіть вік дитини: від 3 до 17.",scw_ew:"Спочатку оберіть: дитина чи дорослий.",scw_k1:"Я один із батьків або опікун і погоджуюсь, що Karlo_design зберігає ім'я та вік дитини, мій контакт, роботи й фото для кабінету Workshop (<a class=\"lnk\" href=\"privacy.html\">конфіденційність</a>).",scw_k2:"Мені 18 або більше, і я погоджуюсь, що Karlo_design зберігає моє ім'я, контакт, роботи й фото для кабінету Workshop (<a class=\"lnk\" href=\"privacy.html\">конфіденційність</a>).",scw_ch:"Змінити",scw_as:"18 років і старше",
@@ -60,7 +60,7 @@ uk:{scw_q:"Кого реєструємо?",scw_c:"Дитину",scw_cs:"до 17 
   scc_e_consent:"Поставте позначку згоди.",scc_e_exists:"У цього учня вже є кабінет — увійдіть.",scc_e_bad:"Невірний логін або пароль. Ще не реєструвалися в майстерні? Відкрийте «Реєстрація» — акаунт з іншого розділу сайту тут не підходить.",scc_e_net:"Немає зв'язку. Спробуйте ще раз.",
   scc_e_many:"Забагато спроб. Зачекайте хвилину.",scc_e_any:"Щось пішло не так. Спробуйте ще раз.",scc_busy:"Секунду…",
   scc_as:"Акаунт майстерні",scc_out:"Вийти",scc_master:"Карло адмін",scc_sync:"Зберігаю…",scc_synced:"Збережено в майстерні",scc_wait:"Немає зв'язку — збережу пізніше",
-  scc_signin:"Увійти",scc_only:"Зберігається лише на цьому пристрої.",scc_down:"Сервер майстерні зараз відповідає повільно — спробуйте увійти або зачекайте хвилину.",
+  scc_signin:"Увійти",scc_only:"Зберігається лише на цьому пристрої.",scc_down:"Сервер майстерні не відповів. Спробуйте ще раз за хвилину.",scc_way:"Вхід може блокувати мережа школи чи офісу. Відкрийте сайт через мобільний інтернет або напишіть нам, і ми допоможемо з реєстрацією:",
   scc_load:"Завантажую кабінет…",scc_lerr:"Не вдалося завантажити кабінет.",scc_retry:"Ще раз",
   scc_mv_t:"Перенести роботи з цього пристрою в акаунт?",scc_mv_d:"Робіт на цьому пристрої: {n}. Профіль теж перенесеться, якщо в акаунті його немає.",scc_mv_yes:"Перенести",scc_mv_no:"Ні, дякую",scc_mv_ok:"Перенесено в акаунт!"}
 };
@@ -303,6 +303,7 @@ function draw(){
       : `<label><span>${esc(t("scc_pw"))}</span><input name="pw" type="password" autocomplete="current-password" required></label>`}
       <button class="btn pri scc-go" type="submit"${busy ? " disabled" : ""}><span>${esc(busy ? t("scc_busy") : t(j ? "scc_b_join" : "scc_b_in"))}</span><span class="ar"></span></button></div>
       <p class="err scc-msg" role="alert">${esc(msg)}</p>
+      <p class="scc-small scc-way"${wayOn() ? "" : " hidden"}>${esc(t("scc_way"))} <a href="https://wa.me/358415778406" target="_blank" rel="noopener">WhatsApp</a> · <a href="tel:+358415778406">+358 41 577 8406</a></p>
       ${j ? "" : `<p class="scc-small">${esc(t("scc_forgot"))}</p>`}
     </form>
   </section>`;
@@ -336,6 +337,8 @@ function move(){
   moveMsg = t("scc_mv_ok"); draw(); setTimeout(() => { moveMsg = ""; draw(); }, 4000);
 }
 
+/* the server did not answer: a school or office network may stand in between — say what to do instead */
+const wayOn = () => !!msg && (msg === t("scc_down") || msg === t("scc_e_net"));
 function errText(e){
   const c = (e && e.code) || "";
   if(c === "kd/contact") return t("scc_e_contact");
@@ -447,7 +450,7 @@ function start(){
     if(e.target.closest(".scc-mv-no")){ ls.set(ASKED(uid), {at:Date.now(), n:0, no:true}); draw(); return; }
   });
   document.addEventListener("submit", e => { if(e.target.id === "sccForm"){ e.preventDefault(); if(!busy) submit(e.target); } });
-  const clear = e => { if(!(e.target.closest && e.target.closest("#sccForm"))) return; e.target.removeAttribute("aria-invalid"); if(msg){ msg = ""; const m = $(".scc-msg"); if(m) m.textContent = ""; } };
+  const clear = e => { if(!(e.target.closest && e.target.closest("#sccForm"))) return; e.target.removeAttribute("aria-invalid"); if(msg){ msg = ""; const m = $(".scc-msg"); if(m) m.textContent = ""; const w = $(".scc-way"); if(w) w.hidden = true; } };
   document.addEventListener("input", clear); document.addEventListener("change", clear);
   document.addEventListener("kdc:change", () => { if(routedFor !== null && (KDC.user ? KDC.user.uid : "") !== routedFor) route(); });
   /* back to the page: the master may have changed the stars */

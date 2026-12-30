@@ -96,3 +96,4 @@
 .scc-pc{display:grid;grid-template-columns:auto 1fr;gap:10px;margin:2px 0 4px;padding:13px 14px;border-radius:14px;border:1px solid rgba(217,164,65,.45);background:rgba(217,164,65,.08);font:500 14px/1.5 var(--fb);color:var(--ww)}
 .scc-pc i{font-style:normal}.scc-pc.off{border-color:rgba(92,196,122,.4);background:rgba(92,196,122,.07)}
 .scc-age input{max-width:130px}
+.scc-way[hidden]{display:none}.scc-way a{color:var(--gold);white-space:nowrap}

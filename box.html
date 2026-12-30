@@ -10,6 +10,7 @@ window.addEventListener("load",function(){fetch(location.pathname+"?fresh="+now,
 if(!t)return;var cur=document.documentElement.outerHTML;if(mine(t).split(",").some(function(v){return v&&cur.indexOf(v)<0})){sessionStorage.setItem(k,String(now));
 var u=new URL(location.href);u.searchParams.set("r",String(now));location.replace(u.toString());}}).catch(function(){});});}catch(e){}})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <title>Box builder — design your own wooden box with a hinged lid · Karlo_design, Tampere</title>
 <meta name="description" content="Design your own plywood box: any size, 2 or 3 mm plywood, a hinged lid with patterns and your text. Karlo_design laser-cuts it in Tampere, Finland.">
 <link rel="canonical" href="https://karloworld.com/box.html">
@@ -26,11 +27,9 @@ var u=new URL(location.href);u.searchParams.set("r",String(now));location.replac
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/fonts.css?v=cl1">
 <link rel="preload" href="assets/fonts/geologica.ttf" as="fetch" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="assets/css/site.css?v=it1">
+<link rel="stylesheet" href="assets/css/site.css?v=cl1">
 <link rel="stylesheet" href="assets/css/menu-btn.css?v=mb2">
 <link rel="stylesheet" href="assets/css/joymenu.css?v=jm4">
 <link rel="stylesheet" href="assets/css/fx-make.css?v=fx1">
@@ -339,7 +338,7 @@ html.embed body>*:not(main):not(dialog):not(script){display:none!important}html.
   </div>
 </footer>
 
-<script src="assets/js/site.js?v=pb1" defer></script>
+<script src="assets/js/site.js?v=cl1" defer></script>
 <script src="assets/js/kd-app.js?v=ap3" defer></script>
 <script src="assets/js/games.js?v=g3" defer></script>
 <script src="assets/js/menu-btn.js?v=mb2" defer></script>
@@ -355,9 +354,9 @@ html.embed body>*:not(main):not(dialog):not(script){display:none!important}html.
 <script defer src="assets/js/box-stick.js?v=ks1"></script>
 <script src="assets/js/kd-student-config.js?v=lv1" defer></script>
 <script src="assets/js/core-config.js?v=kc3" defer></script>
-<script src="assets/js/kd-core.js?v=pb1" defer></script>
+<script src="assets/js/kd-core.js?v=cl1" defer></script>
 <script src="assets/js/kd-student.js?v=wh1" defer></script>
-<script src="assets/js/kd-student-cloud.js?v=wh1" defer></script>
+<script src="assets/js/kd-student-cloud.js?v=cl1" defer></script>
 <script src="assets/js/kd-levels.js?v=lv1" defer></script>
 <script src="assets/js/kd-launch.js?v=ln1" defer></script>
 <script src="assets/js/kd-week.js?v=wh1" defer></script>

@@ -473,3 +473,12 @@ Owner, with photos of a wooden engine: «Мы делаем 10 моделей… 
   6. sheets in building order, the button «Уложить плотнее» (`nest.cjs`), engraving outside, no glue, no flat animal figures;
   7. thickness limits (`limits.cjs`), 4 languages, phone and desktop, group in kd-picker.js, picture, the laboratory first;
   8. after a real cut: time, material and thickness in docs/cutting-log.md, and what the building showed goes back into this list.
+
+## A clean site that offices and schools let in (owner, Dec 30 2026: a manager could not open the site at work; «сделать его чистым, прозрачным», «вызывать только доверие»)
+- A page asks nothing from other companies while it opens. Fonts are our own: `assets/css/fonts.css` + `assets/fonts/` (never a link to Google Fonts again). Instagram and other players load only on a tap.
+- `site.js` (first script of every page) gives a stand-in for a switched-off localStorage / sessionStorage and for `AbortSignal.timeout`.
+- The server did not answer → the sign-in card says what to do instead (mobile internet, WhatsApp, phone): `scc_way`. An HTML page instead of our answer = an office filter (`kd-core.js`, «blocked»).
+- The ribbon on top names the opening day calmly, no «test mode» and no alarm; it still says honestly that nothing is made or paid before it. Off: `TEST_MODE` in site.js.
+- The core sends HSTS / nosniff and has a plain front page at its bare address; `.well-known/security.txt` (renew `Expires` each December).
+- http:// must be redirected by the host («Enforce HTTPS» in the Pages settings: only the owner can switch it), otherwise the browser shows a warning sign for a moment before site.js moves the visitor.
+- Test: `node tests/office.cjs`.

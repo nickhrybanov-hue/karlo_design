@@ -209,7 +209,10 @@ function videos(){
     const has = v.type === "youtube" || v.type === "instagram" ? !!v.id : !!v.src;
     if(v.type === "instagram" && has){
       box.classList.add("ig-embed");
-      box.innerHTML = '<iframe src="https://www.instagram.com/reel/' + encodeURIComponent(v.id) + '/embed/" loading="lazy" allowtransparency="true" allow="autoplay; encrypted-media; picture-in-picture" title="Karlo Media Lab — Instagram"></iframe>';
+      /* the player of Instagram loads only on a tap: nothing is asked from Instagram before (offices often block it) */
+      box.innerHTML = '<button type="button" class="ig-tap" aria-label="Karlo Media Lab — Instagram"><img src="assets/img/medialab-800.webp" alt="" loading="lazy" decoding="async"><span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg></span></button>';
+      box.firstChild.addEventListener("click", () => {
+        box.innerHTML = '<iframe src="https://www.instagram.com/reel/' + encodeURIComponent(v.id) + '/embed/" allowtransparency="true" allow="autoplay; encrypted-media; picture-in-picture" title="Karlo Media Lab — Instagram"></iframe>'; });
     } else if(!has){
       box.classList.add("ph");
       box.innerHTML = '<div>'+VCAM+'<span data-i18n="vph">'+esc(KD.t("vph"))+'</span></div>';
