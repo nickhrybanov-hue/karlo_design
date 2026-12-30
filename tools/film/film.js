@@ -15,7 +15,7 @@ const model = STM.build(kind, P), plan = KDPlan.plan(model, "en"), sheets = KDSh
 
 /* ---------- renderer ---------- */
 const R = new THREE.WebGLRenderer({antialias:false, preserveDrawingBuffer:true}); R.setPixelRatio(1); R.setSize(W, H, false); document.body.appendChild(R.domElement);
-R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFShadowMap; R.autoClear = false; R.toneMapping = THREE.NoToneMapping;
+R.shadowMap.enabled = true; R.shadowMap.type = Q.has("pcf") ? THREE.PCFShadowMap : THREE.BasicShadowMap;   /* one look-up: the many places of the lamps make the shadow soft, and a processor without a graphics card is three times faster */ R.autoClear = false; R.toneMapping = THREE.NoToneMapping;
 const scene = new THREE.Scene(), back = new THREE.Scene(), cam = new THREE.PerspectiveCamera(34, W / H, 20, 6000);
 
 /* ---------- wood ---------- */
@@ -108,7 +108,7 @@ const bulbM = new THREE.MeshBasicMaterial({color:0xffffff}), bulbs = []; { const
 
 /* ---------- light ---------- */
 const key = new THREE.DirectionalLight(0xffe2bd, 2.6), sky = new THREE.DirectionalLight(0xe4e2ea, 1), rim = new THREE.DirectionalLight(0xffa860, .8), beam = new THREE.PointLight(0xff7a24, 0, 500, 1.4);
-[key, sky, rim].forEach((l, i) => { l.castShadow = true; l.shadow.mapSize.set(2560, 2560); Object.assign(l.shadow.camera, {left:-560, right:560, top:560, bottom:-560, near:50, far:2600}); l.shadow.bias = -.0006; l.shadow.normalBias = .35; scene.add(l, l.target); l.target.position.set(0, 30, -20); });
+[key, sky, rim].forEach((l, i) => { l.castShadow = true; l.shadow.mapSize.set(num("sm", 1408), num("sm", 1408)); Object.assign(l.shadow.camera, {left:-560, right:560, top:560, bottom:-560, near:50, far:2600}); l.shadow.bias = -.0006; l.shadow.normalBias = .35; scene.add(l, l.target); l.target.position.set(0, 30, -20); });
 scene.add(beam); scene.add(new THREE.AmbientLight(0xffe6cc, .22));
 { const e = new THREE.Scene(); e.background = new THREE.Color(.05, .055, .07); [[[-6, 7, 4], [5, 5], [14, 11, 8]], [[7, 4, -3], [3, 6], [9, 5, 2]], [[0, 9, -4], [8, 2], [3, 3.6, 5]]].forEach(([p, s, c]) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(...s), new THREE.MeshBasicMaterial({color:new THREE.Color(...c), side:THREE.DoubleSide})); m.position.set(...p); m.lookAt(0, 0, 0); e.add(m); }); const pm = new THREE.PMREMGenerator(R); scene.environment = pm.fromScene(e, .03).texture; scene.environmentIntensity = .3; }
 const bk = new THREE.DirectionalLight(0xffd2a0, .8), bl = new THREE.PointLight(0xffa24a, 1, 1500, .8), bh = new THREE.HemisphereLight(0xa8bfe0, 0x3a2414, .8); bk.position.set(-400, 900, 600); bl.position.set(-640, 200, -800); back.add(bk, bl, bh);

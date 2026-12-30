@@ -1,82 +1,92 @@
 [
  {
-  "id": "02-monoplan",
-  "q": "kind=plane&type=mono&L=200"
- },
- {
-  "id": "03-reaktivnyy",
-  "q": "kind=plane&type=jet&L=200"
- },
- {
   "id": "04-layner",
-  "q": "kind=plane&type=liner&L=200"
+  "q": "kind=plane&type=liner&L=200",
+  "n": 9
  },
  {
   "id": "05-gidroplan",
-  "q": "kind=plane&type=sea&L=200"
+  "q": "kind=plane&type=sea&L=200",
+  "n": 9
  },
  {
   "id": "06-planer",
-  "q": "kind=plane&type=glider&L=200"
+  "q": "kind=plane&type=glider&L=200",
+  "n": 9
  },
  {
   "id": "07-vertolet",
-  "q": "kind=plane&type=heli&L=200"
+  "q": "kind=plane&type=heli&L=200",
+  "n": 9
  },
  {
   "id": "08-gruzovoy",
-  "q": "kind=plane&type=freighter&L=200"
+  "q": "kind=plane&type=freighter&L=200",
+  "n": 11
  },
  {
   "id": "09-istrebitel",
-  "q": "kind=plane&type=fighter&L=200"
+  "q": "kind=plane&type=fighter&L=200",
+  "n": 9
  },
  {
   "id": "10-pilotazhnyy",
-  "q": "kind=plane&type=stunt&L=200"
+  "q": "kind=plane&type=stunt&L=200",
+  "n": 9
  },
  {
   "id": "11-kriptex",
-  "q": "kind=cryptex"
+  "q": "kind=cryptex",
+  "n": 16
  },
  {
   "id": "12-dom-skandinavskiy",
-  "q": "kind=house&style=scandi"
+  "q": "kind=house&style=scandi",
+  "n": 9
  },
  {
   "id": "13-dom-finskiy",
-  "q": "kind=house&style=finnish"
+  "q": "kind=house&style=finnish",
+  "n": 9
  },
  {
   "id": "14-dom-shale",
-  "q": "kind=house&style=chalet"
+  "q": "kind=house&style=chalet",
+  "n": 9
  },
  {
   "id": "15-dom-tyudor",
-  "q": "kind=house&style=tudor"
+  "q": "kind=house&style=tudor",
+  "n": 9
  },
  {
   "id": "16-dom-amsterdam",
-  "q": "kind=house&style=canal"
+  "q": "kind=house&style=canal",
+  "n": 9
  },
  {
   "id": "17-dom-sredizemnomorskiy",
-  "q": "kind=house&style=mediterranean"
+  "q": "kind=house&style=mediterranean",
+  "n": 9
  },
  {
   "id": "18-dom-yaponskiy",
-  "q": "kind=house&style=japanese"
+  "q": "kind=house&style=japanese",
+  "n": 9
  },
  {
   "id": "19-dom-ambar",
-  "q": "kind=house&style=barn"
+  "q": "kind=house&style=barn",
+  "n": 9
  },
  {
   "id": "20-dom-sovremennyy",
-  "q": "kind=house&style=modern"
+  "q": "kind=house&style=modern",
+  "n": 9
  },
  {
   "id": "21-dom-izba",
-  "q": "kind=house&style=izba"
+  "q": "kind=house&style=izba",
+  "n": 9
  }
 ]

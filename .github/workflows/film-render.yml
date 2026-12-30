@@ -1,5 +1,6 @@
 # Films of the kits (tools/film), only on the branch film-render: every push renders the films of tools/film/queue.json at the same time, free GitHub runners, no keys.
-# Each film goes to its own branch film-out-<id> (one file, no history); the branches are deleted after the films are fetched.
+# A film is cut into shares (n of them, about 60 frames each: a free runner draws a frame in 5 to 12 seconds), each share goes to its own branch film-out-<id>-<k> (no history);
+# tools/film/join.sh fetches the shares, joins them, adds the sound; then delete the branches.
 name: Karlo films
 on:
   push:
@@ -14,11 +15,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - id: q
-        run: echo "q=$(node -p 'JSON.stringify(JSON.parse(require("fs").readFileSync("tools/film/queue.json")))')" >> "$GITHUB_OUTPUT"
+        run: echo "q=$(node -p 'JSON.stringify(JSON.parse(require("fs").readFileSync("tools/film/queue.json")).flatMap(f => Array.from({length:f.n || 9}, (_, k) => ({id:f.id, q:f.q, k:k + 1, n:f.n || 9}))))')" >> "$GITHUB_OUTPUT"
   film:
     needs: list
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 50
     strategy:
       fail-fast: false
       max-parallel: 12   # of the 20 free runners: with all 20 taken the site itself could not be published for an hour (Dec 30)
@@ -27,15 +28,16 @@ jobs:
     env:
       ID: ${{ matrix.f.id }}
       Q: ${{ matrix.f.q }}
+      K: ${{ matrix.f.k }}
+      PART: ${{ matrix.f.k }}/${{ matrix.f.n }}
       CRF: "20"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: sudo apt-get update -q && sudo apt-get install -yq ffmpeg fonts-inter python3-numpy
+      - run: sudo apt-get update -q && sudo apt-get install -yq ffmpeg fonts-inter
       - run: npm i --no-save --no-package-lock playwright@1 && npx playwright install --with-deps chromium
-      - run: node tools/film/render.cjs "$PWD/raw.mp4" "$Q&n=14" 4
-      - run: python3 -I tools/film/sound.py raw.mp4.json s.wav && ffmpeg -v error -y -i raw.mp4 -i s.wav -map 0:v -map 1:a -c:v copy -c:a aac -b:a 192k -shortest -movflags +faststart "$ID.mp4" && ls -la "$ID.mp4"
+      - run: node tools/film/render.cjs "$PWD/raw.mp4" "$Q&n=12" && ls -la raw.mp4
       - run: |
-          mkdir /tmp/o && cp "$ID.mp4" /tmp/o/ && cd /tmp/o && git init -q && git config user.name "Karlo films" && git config user.email "actions@users.noreply.github.com" && git add . && git commit -qm "$ID" && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:refs/heads/film-out-$ID
+          mkdir /tmp/o && cp raw.mp4 raw.mp4.json /tmp/o/ && cd /tmp/o && git init -q && git config user.name "Karlo films" && git config user.email "actions@users.noreply.github.com" && git add . && git commit -qm "$ID $PART" && for i in 1 2 3; do git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" "HEAD:refs/heads/film-out-$ID-$K" && break; sleep 5; done
