@@ -9,7 +9,7 @@
      turned), a part off the 300×300 sheet or thinner than 4 mm, a slot at the edge or into another slot, loose joints, other proportions = the limit. */
 (function(root){
 "use strict";
-const KERF = .15, SQUEEZE = .05, WIDE = .65, EPS = 1e-6, LID = .2, MANY = 6, ENDS = .03, THRU = .1, LAP = .1, SPAN = .5;   /* WIDE = more play than this is wanted (a passage, not a joint) */
+const KERF = .15, SQUEEZE = .05, WIDE = .65, EPS = 1e-6, LID = .2, MANY = 6, ENDS = .03, THRU = .1, LAP = .1, SPAN = .5, SLIDE = .2, TEETH = .14, CLOCK = .05, HOLD = .1;   /* WIDE = more play than this is wanted (a passage, not a joint) */
 /* Easy to put together (owner, Dec 28, building the Colosseum: «просто невозможно его вставить… слои стадиона тоже давай сделай, чтобы они легко садились… тугая посадка слишком»):
    a plate that goes down over MANY parts at once (a row of seats, a crown, a roof: part.seq comes after theirs) gets LID mm of play in every slot, it is held by their number;
    In ONE place it grips (size to size): part.grip = the name of the part there, else the longest tab («в одном каком-то месте сделай, чтобы оно там зажималось, и все»).
@@ -87,7 +87,7 @@ function squeeze(part, j, goal){
 function free(part, j, more){
   const [nx, ny] = j.nA, dir = [-ny, nx], c = j.spot, h = j.len / 2, x = cuts(part, c, dir); let l = -1e9, r = 1e9; x.forEach(v => { if(v <= 0) l = Math.max(l, v); else r = Math.min(r, v); });
   if(r - l > j.len + .6 || r - l < j.len - .6) return 0; const w = j.hit[0][2] - j.hit[0][1], mid = (j.hit[0][2] + j.hit[0][1]) / 2; let n = 0;
-  for(const [e, sg] of [[l, -1], [r, 1]]){ const d = h + Math.max(more || 0, ENDS, Math.min(.15, (part.play || 0) / 2)) - KERF / 2 - sg * e; if(d < .004) continue;
+  for(const [e, sg] of [[l, -1], [r, 1]]){ const d = h + (more < 0 ? more : Math.max(more || 0, ENDS, Math.min(.15, (part.play || 0) / 2))) - KERF / 2 - sg * e; if(d < .004) continue;
     for(const R of rings(part)) for(const q of R){ const u = (q[0] - c[0]) * dir[0] + (q[1] - c[1]) * dir[1], v = (q[0] - c[0]) * nx + (q[1] - c[1]) * ny; if(Math.abs(u - e) < .015 && Math.abs(v - mid) < w / 2 + .03){ q[0] += sg * d * dir[0]; q[1] += sg * d * dir[1]; n++; } } }
   return n;
 }
@@ -123,12 +123,14 @@ function thru(m, joints){
   return n;
 }
 /* THE LAST PART OF A UNIT HOLDS IT ALL (owner, Dec 29, the biplane in wood: «крайнюю детальку тугую посадку, а остальные делаем мягкие… по этому же принципу все остальные конструкторы»).
-   On every shaft with three parts and more (they turn together: the same move) the parts between the two ends get THRU mm of play; the ends stay tight.
+   On every shaft with three parts and more (they turn together: the same move) the parts between the two ends just slide on, the ends hold hard (owner, Dec 30: «ключевые… конечная деталька жёстко прям держалась,
+   а эти просто чтобы насаживалось… ускорит сборку… по всем конструкторам»): between = SLIDE mm of play across AND along the slot, a part with teeth or a cam TEETH mm (it must not wobble); ends = HOLD mm of press.
+   Along the slot counts as much: the bearings of the tank had slots .2 mm SHORTER than the shaft is wide, so each of a dozen had to be forced on. In a shooter (a clockwork) the parts between slide with CLOCK mm.
    An end that is a small round nut or cap becomes springy: two fingers of its own wood at the narrow ends of the slot, a low neck in the shaft under it, so nothing that is pushed on before needs a longer slot and wheels keep their fit (the fingers as in the drawing: springy(), lock() in studio-kits2.js).
    Only where there is wood for it, the shaft looks out far enough and nothing is hit; else the end just stays tight (a wheel on its shaft was good in wood). The wheel of a shooter keeps its grip: its teeth are a clockwork. */
 const SPR = {H:1.6, S:.5, tooth:.25, wood:2.2}, box2 = P => [Math.min(...P.map(q => q[0])), Math.min(...P.map(q => q[1])), Math.max(...P.map(q => q[0])), Math.max(...P.map(q => q[1]))];
 function shafts(m){
-  const J = check(m, {deep:true}).joints.filter(j => j.A.move && j.A.move === j.B.move && !j.A.bend && !j.B.bend && !(j.B.slip || j.A.slip) && j.len <= 14 && (j.B.holes || []).some(h => inPoly(h, j.spot[0], j.spot[1]))), by = new Map(), out = [];
+  const J = check(m, {deep:true}).joints.filter(j => j.A.move && j.A.move === j.B.move && !j.A.bend && !j.B.bend && !(j.B.slip || j.A.slip) && j.len <= 14 && Math.max(1, Math.round(j.slot / (j.A.t || 3))) * (j.A.t || 3) - j.slot > -.7 /* a wide window holds nothing: the crank pin of a locomotive only passes the wheel there */ && (j.B.holes || []).some(h => inPoly(h, j.spot[0], j.spot[1]))), by = new Map(), out = [];
   J.forEach(j => { if(!by.has(j.A)) by.set(j.A, []); by.get(j.A).push(j); });
   by.forEach((L, A) => { const left = L.slice(); while(left.length){ const a = left[0], l = Math.hypot(...a.along), U = [a.along[0] / l, a.along[1] / l], N = [-U[1], U[0]], u = j => j.at[0] * U[0] + j.at[1] * U[1], pos = j => j.at[0] * N[0] + j.at[1] * N[1];
       const G = left.filter(j => Math.abs(j.along[0] * N[0] + j.along[1] * N[1]) < .02 && Math.abs(u(j) - u(a)) < .3); G.forEach(j => left.splice(left.indexOf(j), 1));
@@ -136,10 +138,15 @@ function shafts(m){
   return out;
 }
 function last(m, plain){
-  const L = shafts(m), room = j => { const h = j.B.holes[at(j)]; return Math.min(...h.map(z => Math.min(...j.B.outer.map((a, i) => segD(z, a, j.B.outer[(i + 1) % j.B.outer.length]))))) >= 1.7; }, at = j => j.B.holes.findIndex(h => inPoly(h, j.spot[0], j.spot[1])), id = j => m.parts.indexOf(j.B) + ":" + at(j), ends = new Set(), clock = A => m.blaster && /^(hammer|trig)/.test(A.move); let soft = 0, spring = 0;
+  const L = shafts(m), room = (j, w) => { const h = j.B.holes[at(j)]; return Math.min(...h.map(z => Math.min(...j.B.outer.map((a, i) => segD(z, a, j.B.outer[(i + 1) % j.B.outer.length]))))) >= (w || 1.7); }, at = j => j.B.holes.findIndex(h => inPoly(h, j.spot[0], j.spot[1])), id = j => m.parts.indexOf(j.B) + ":" + at(j), ends = new Set(), clock = A => m.blaster && /^(hammer|trig)/.test(A.move); let soft = 0, spring = 0;
   L.forEach(s => { ends.add(id(s.G[0])); ends.add(id(s.G[s.G.length - 1])); });
-  const did = new Set(); L.forEach(s => { if(clock(s.A)) return; s.G.forEach(j => { const B = j.B, k = id(j); if(ends.has(k) || B.play !== undefined || B.ease !== undefined || B.keep || B.hard || !room(j) /* no wood to spare beside the slot */) return;
-    if(j.slot < (j.A.t || 3) + 1.5) (B.slack = B.slack || {})[j.a] = THRU; else if(!did.has(k)) squeeze(B, j, j.sq - .15);   /* a shaft of two strips and more: the whole slot .15 wider */ if(!did.has(k)) soft++; did.add(k); }); });
+  const did = new Set(), press = j => Math.max(1, Math.round(j.slot / (j.A.t || 3))) * (j.A.t || 3) - j.slot - KERF, fit = (j, v) => { if(j.slot < (j.A.t || 3) + 1.5) (j.B.slack = j.B.slack || {})[j.a] = -v; else if(!did.has(id(j))) squeeze(j.B, j, j.sq + v - press(j)); /* a shaft of two strips and more: the whole slot */ };
+  const round = B => { const x = box2(B.outer), c = [(x[0] + x[2]) / 2, (x[1] + x[3]) / 2], q = B.outer.map(v => Math.hypot(v[0] - c[0], v[1] - c[1])); return Math.min(...q) > .97 * Math.max(...q); };
+  L.forEach(s => s.G.forEach(j => { const B = j.B, k = id(j), h = at(j); if(B.play !== undefined || B.ease !== undefined || B.keep || B.hard && !ends.has(k)) return;
+    if(ends.has(k)){ if(clock(s.A)) return; if(!B.hard && j.room + KERF < j.len - HOLD) free(B, j, -HOLD / 2); /* first along, then across: free() looks for the walls where check() saw them */ fit(j, HOLD); did.add(k); return; }
+    if(!room(j)) return; /* no wood to spare beside the slot */ let v = clock(s.A) ? CLOCK : round(B) ? SLIDE : TEETH; if(!room(j, 1.55 + (v + press(j)) / 2)) v = Math.min(v, THRU);   /* little wood beside the slot: it is widened less */
+    if(!did.has(k)) for(const [e, w] of [[v / 2, v], [ENDS, v], [ENDS, .03]]){ const old = B.holes[h].map(q => q.slice()); free(B, j, e); if(room(j, (w < v ? 1.51 : 1.55) + (w + press(j)) / 2)){ v = w; break; } B.holes[h] = old; }
+    fit(j, -v); if(!did.has(k)) soft++; did.add(k); }));
   if(!plain && root.polygonClipping && root.KDFit && !m.chain) [0, 1].forEach(e => { const seen = new Set(); L.forEach(s => { const j = s.G[e ? s.G.length - 1 : 0], k = id(j); if(seen.has(k) || clock(s.A)) return; seen.add(k); const all = L.filter(q => q.G.some(x => id(x) === k)); if(nut(m, j, all, e)) spring++; }); });
   return {soft, spring};
 }
