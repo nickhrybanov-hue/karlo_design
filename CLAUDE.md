@@ -367,6 +367,7 @@ Owner, with photos of a wooden engine: «Мы делаем 10 моделей… 
   `tools/catalog/eyes.cjs`; rerun after adding pictures to catalog.json), `assets/js/kd-eye.js`, `kd-publisher.js`. NO neural network. Words in the file name / prompt inside the file / one-word hint decide;
   by the look alone the section is right in ~60%, so such a draft (`sure<3`) is never published before the master confirms. Kept as `catd.*` (draft) and `cat.f-<no>` (published) settings in the journal;
   public `GET /api/catalog`; numbers from 1001; real photos → section «Наши работы». Under EVERY catalogue picture stands the honest note (AI illustration, can be made to order / real photo).
+  ZIP archives are opened in the browser (`unzip` in kd-publisher.js, no library; folder names are hints; cp866 names; one zip inside a zip); RAR/7z are refused with words. At most 150 drafts.
   Tests: `node --no-warnings core/test/publisher.mjs`, `node tests/publisher.cjs`.
 - **Registration** (owner, Dec 30 2026: «сначала нужно понять, ребёнка регистрируют или взрослого»): the first question is child or adult. Child: age 3-17,
   parental control explained and on. Adult (18+): no age kept, `nopc` on at once, the wording is «confirm», never «parent». Event `acc.who`. Test: `tests/join.cjs`.

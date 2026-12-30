@@ -10,7 +10,7 @@ const admin = () => !!(window.KDC && KDC.user && KDC.admin && KDC.photo), CORE =
 const LN = {ru:"Русский", fi:"Suomi", uk:"Українська", en:"English"};
 const AI = "Иллюстрация создана нейросетью. Такое изделие мы можем сделать для вас на заказ.", REAL = "Настоящее фото нашей работы. Сделаем такое же или изменим под вас.";
 const BAD = {small:"Маленькая картинка: на большом экране будет нечётко", blur:"Похоже, снимок размыт", dark:"Слишком тёмная", light:"Слишком светлая", brand:"В подсказке есть чужой бренд: такое публиковать нельзя без разрешения", batch:"Такая же картинка уже есть среди загруженных"};
-const BY = {you:"Вид подтвердили вы", hint:"Понял по вашей подсказке", words:"Понял по словам в файле"};
+const BY = {you:"Вид подтвердили вы", hint:"Понял по вашей подсказке", words:"Понял по словам в файле", dir:"Понял по названию папки"};
 let D = null, err = "", note = "", off = new Set(), edit = "", tab = "ru", up = null, wait = "", more = false;
 const nameOf = t => (D.types.find(x => x.id === t) || {}).name || t;
 const where = d => d.real ? "Наши работы (портфолио)" : D.groups[d.group] + (d.sub ? " · " + D.subs[d.sub] : "");
@@ -29,9 +29,23 @@ function inside(buf){   /* camera? made by an AI? words of the author inside (PN
   }catch(ex){}
   return {cam:o.cam && !o.ai, ai:o.ai, words:o.words.join(" ").slice(0, 1500)};
 }
+/* ---------- an archive (.zip): read piece by piece in the browser, without any library. Folders become hints ---------- */
+const PIC = /\.(jpe?g|png|webp|heic|avif)$/i, bad = m => Object.assign(new Error(m), {say:m});
+async function unzip(f, deep){
+  const at = async (a, n) => new DataView(await f.slice(a, a + n).arrayBuffer()), tail = Math.min(f.size, 66000), t = await at(f.size - tail, tail); let e = -1; for(let i = tail - 22; i >= 0; i--) if(t.getUint32(i, true) === 0x06054b50){ e = i; break; }
+  if(e < 0) throw bad("архив повреждён или это не ZIP"); const size = t.getUint32(e + 12, true), from = t.getUint32(e + 16, true); if(from === 0xffffffff) throw bad("архив больше 4 ГБ, разделите его"); const c = await at(from, size), out = []; let lock = 0;
+  for(let p = 0; p + 46 <= c.byteLength && c.getUint32(p, true) === 0x02014b50;){
+    const g = c.getUint16(p + 8, true), how = c.getUint16(p + 10, true), z = c.getUint32(p + 20, true), n = c.getUint32(p + 24, true), l = c.getUint16(p + 28, true), nb = new Uint8Array(c.buffer, p + 46, l), h = c.getUint32(p + 42, true); p += 46 + l + c.getUint16(p + 30, true) + c.getUint16(p + 32, true);
+    let name; try{ name = new TextDecoder("utf-8", {fatal:true}).decode(nb); }catch(x){ name = new TextDecoder("ibm866").decode(nb); }   /* old Windows archives keep Russian names in cp866 */
+    const zip = /\.zip$/i.test(name); if(/(^|\/)(__MACOSX|\.)/.test(name) || !(PIC.test(name) || zip && !deep) || !n || n > (zip ? 500e6 : 60e6)) continue; if(g & 1){ lock++; continue; }
+    const get = async () => { const q = await at(h, 30), s = h + 30 + q.getUint16(26, true) + q.getUint16(28, true), b = f.slice(s, s + z); if(how === 0) return b; if(how !== 8) throw bad("незнакомое сжатие"); return new Response(b.stream().pipeThrough(new DecompressionStream("deflate-raw"))).blob(); };
+    const parts = name.replace(/\\/g, "/").split("/"), base = parts.pop(); if(zip){ try{ out.push(...await unzip(await get(), 1)); }catch(x){} } else out.push({name:base, dir:parts.join(" "), get}); }
+  if(!out.length) throw bad(lock ? "архив под паролем, снимите пароль" : "в архиве нет картинок"); return out.sort((a, b) => (a.dir + a.name).localeCompare(b.dir + b.name, "ru", {numeric:true}));
+}
+window.KDUnzip = unzip;   /* for tests */
 const cv = (w, h) => { const c = document.createElement("canvas"); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c; };
 const put = (c, i) => { const x = c.getContext("2d", {willReadFrequently:true}); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.imageSmoothingQuality = "high"; x.drawImage(i, 0, 0, c.width, c.height); return x; };
-async function pack(f){
+async function pack(f, dir = ""){
   const buf = await f.arrayBuffer(), I = inside(buf); let im, u = "";
   try{ im = await createImageBitmap(f); }catch(e){ im = new Image(); u = URL.createObjectURL(f); im.src = u; await im.decode(); }
   const W = im.width, H = im.height, k = Math.min(1, 1200 / Math.max(W, H)), big = cv(W * k, H * k); put(big, im); if(u) URL.revokeObjectURL(u); if(im.close) im.close();
@@ -39,17 +53,22 @@ async function pack(f){
   const g = sx.getImageData(0, 0, small.width, small.height), L = new Float32Array(small.width * small.height); let sum = 0; for(let i = 0; i < L.length; i++){ L[i] = .3 * g.data[i * 4] + .59 * g.data[i * 4 + 1] + .11 * g.data[i * 4 + 2]; sum += L[i]; }
   let q = 0, n = 0; for(let y = 1; y < small.height - 1; y++) for(let x = 1; x < small.width - 1; x++){ const i = y * small.width + x; q += (4 * L[i] - L[i - 1] - L[i + 1] - L[i - small.width] - L[i + small.width]) ** 2; n++; }
   let a = .88, img = big.toDataURL("image/jpeg", a); while(img.length > 900000 && a > .4) img = big.toDataURL("image/jpeg", a -= .12);
-  return {act:"add", file:f.name, words:I.words, cam:I.cam, ai:I.ai, ow:W, oh:H, w:big.width, h:big.height, img, small:small.toDataURL("image/jpeg", .82), eye:KDEye(px), q:{sharp:Math.sqrt(q / Math.max(1, n)), light:sum / L.length / 255}};
+  return {act:"add", dir, file:f.name, words:I.words, cam:I.cam, ai:I.ai, ow:W, oh:H, w:big.width, h:big.height, img, small:small.toDataURL("image/jpeg", .82), eye:KDEye(px), q:{sharp:Math.sqrt(q / Math.max(1, n)), light:sum / L.length / 255}};
 }
 window.KDPhotoPack = pack;   /* for tests */
 async function take(files){
-  const F = Array.from(files).filter(f => /^image\//.test(f.type) || /\.(jpe?g|png|webp|heic|avif)$/i.test(f.name)); if(!F.length || up || !D) return; const lost = []; up = {i:0, n:F.length}; note = ""; draw();
-  for(const f of F){ up.i++; bar(); try{ const r = await KDC.photo.act(await pack(f)); D.drafts.push(r.draft); list(); }
-    catch(e){ const c = String(e && (e.code || e.message)); if(/photo-many/.test(c)){ lost.push("Больше 60 черновиков сразу нельзя: опубликуйте или удалите часть."); break; } lost.push(f.name + (/kd\/|fetch|network/i.test(c) ? ": сервер не принял" : ": браузер не открыл этот файл")); } }
-  up = null; note = lost.length ? "Не получилось: " + lost.join("; ") : ""; draw();
+  const A = Array.from(files); if(!A.length || up || !D) return; const lost = []; let F = []; up = {i:0, n:0}; note = ""; draw();
+  for(const f of A){
+    if(/\.zip$/i.test(f.name) || /zip/.test(f.type)) try{ F.push(...await unzip(f)); }catch(e){ lost.push(f.name + ": " + (e.say || "не получилось распаковать")); }
+    else if(/\.(rar|7z|tar|t?gz)$/i.test(f.name)) lost.push(f.name + ": такой архив не открываю, сохраните его как ZIP");
+    else if(/^image\//.test(f.type) || PIC.test(f.name)) F.push({name:f.name, dir:"", get:async () => f}); else lost.push(f.name + ": это не картинка и не архив"); }
+  const room = Math.max(0, (D.most || 60) - D.drafts.length); if(F.length > room){ lost.push(`взял ${room} из ${F.length}: больше ${D.most || 60} черновиков сразу не держу. Опубликуйте эти и загрузите остальные`); F = F.slice(0, room); } up.n = F.length;
+  for(const f of F){ up.i++; bar(); try{ const g = await f.get(), r = await KDC.photo.act(await pack(new File([g], f.name, {type:g.type}), f.dir)); D.drafts.push(r.draft); list(); }
+    catch(e){ const c = String(e && (e.code || e.message)); if(/photo-many/.test(c)){ lost.push("черновиков уже слишком много: опубликуйте или удалите часть"); break; } lost.push(f.name + (/kd\/|fetch|network/i.test(c) ? ": сервер не принял" : ": браузер не открыл этот файл")); } }
+  up = null; note = (F.length > 1 ? `Разобрал фото: ${F.length - lost.filter(x => /сервер|браузер/.test(x)).length}. ` : "") + (lost.length ? "Не всё получилось: " + esc(lost.join("; ")) + "." : ""); draw();
 }
 /* ---------- the view ---------- */
-function bar(){ const b = $("#pbUp"); if(b && up) b.innerHTML = `<i style="width:${Math.round((up.i - .5) / up.n * 100)}%"></i><span>Смотрю фото ${up.i} из ${up.n}</span>`; }
+function bar(){ const b = $("#pbUp"); if(b && up) b.innerHTML = up.n ? `<i style="width:${Math.round((up.i - .5) / up.n * 100)}%"></i><span>Смотрю фото ${up.i} из ${up.n}</span>` : `<span>Открываю…</span>`; }
 const opts = d => Object.keys(D.groups).map(g => `<optgroup label="${esc(D.groups[g])}">${D.types.filter(t => t.group === g).map(t => `<option value="${t.id}"${t.id === d.type ? " selected" : ""}>${esc(t.name)}</option>`).join("")}</optgroup>`).join("");
 function card(d){
   const s3 = d.sure === 3, on = s3 && !off.has(d.id) && !d.bad.includes("brand"), bad = d.bad.map(b => b === "twin" ? `Похоже, это уже есть на сайте: № ${String(d.twin).padStart(3, "0")}` : BAD[b]).filter(Boolean), w = wait === d.id;
@@ -76,7 +95,7 @@ function list(){
 function draw(){
   const box = $("#pbBox"); if(!box) return; if(!D){ box.innerHTML = `<p class="ka-note" role="status">${esc(err || "Бужу агента…")}</p>`; return; }
   const L = more ? D.live : D.live.slice(0, 12);
-  box.innerHTML = `<label class="pb-drop${up ? " busy" : ""}" id="pbDrop"><input type="file" accept="image/*" multiple${up ? " disabled" : ""}><span class="pb-ic" aria-hidden="true">＋</span><b>${up ? "Агент смотрит фото" : "Выбрать фото"}</b><small>${up ? "Не закрывайте страницу, пока идёт загрузка" : "Можно сразу много, до 60. На компьютере можно перетащить сюда."}</small><div class="pb-up" id="pbUp"${up ? "" : " hidden"} role="status"></div></label>
+  box.innerHTML = `<label class="pb-drop${up ? " busy" : ""}" id="pbDrop"><input type="file" accept="image/*,.zip,.rar,.7z,application/zip,application/x-zip-compressed" multiple${up ? " disabled" : ""}><span class="pb-ic" aria-hidden="true">＋</span><b>${up ? "Агент смотрит фото" : "Выбрать фото или архив"}</b><small>${up ? "Не закрывайте страницу, пока идёт загрузка" : `Фото по одному, сразу много или архивом ZIP, до ${D.most || 60}. Папки в архиве назовите по изделиям: «ночники», «ключницы».`}</small><div class="pb-up" id="pbUp"${up ? "" : " hidden"} role="status"></div></label>
     <p class="pb-msg" role="status" id="pbMsg">${note}</p>
     ${D.drafts.length ? `<div class="pb-hd"><h3>Проверьте</h3><p class="ka-note">Людей на фото агент не видит: проверьте сами, что нет детских лиц и чужих имён.</p></div>` : ""}
     <datalist id="pbKinds">${D.types.map(t => `<option value="${esc(t.name)}">`).join("")}</datalist><div class="pb-l" id="pbList"></div><div class="pb-go" id="pbGo"></div>

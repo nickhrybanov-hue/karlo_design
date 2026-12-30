@@ -12,7 +12,7 @@ import {TYPES, MOTIFS, USE, SAY, LANGS, GROUPS, SUBS} from "./publisher-words.mj
 import {BASE} from "./publisher-base.mjs";
 import {BRAND} from "./scout.mjs";
 
-export const FIRST = 1001;
+export const FIRST = 1001, MOST = 150;   /* first number; drafts at once */
 const NS = 288, byType = Object.fromEntries(TYPES.map(t => [t.id, t]));
 const norm = s => String(s || "").toLowerCase().replace(/ё/g, "е").replace(/[_+.\-/\\]+/g, " ").replace(/\s+/g, " ").trim();
 /* a stem matches the beginning of a word; short stems must be nearly the whole word («cat» is not «catalogue»); long Latin stems also inside a word
@@ -66,22 +66,22 @@ export function makePublisher({store, emit, storeImg, rnd}){
   const save = d => emit("site.set", {k:"catd." + d.id, v:d});
   /* the agent makes up its mind about one draft */
   function decide(d, mem){
-    const w = read(d.hint || ""), f = read(d.words), seen = d.eye ? look(bytes(d.eye.v), mem) : [], by = d.pick ? "you" : w.type ? "hint" : f.type ? "words" : "look";
-    d.type = d.pick || w.type || f.type || (seen[0] ? seen[0].t : "decor"); d.motif = w.motif >= 0 ? w.motif : d.hint && w.type ? -1 : f.motif ?? -1; d.by = by;
+    const w = read(d.hint || ""), f = read(d.words), dir = f.type ? {} : read(d.dir), seen = d.eye ? look(bytes(d.eye.v), mem) : [], by = d.pick ? "you" : w.type ? "hint" : f.type ? "words" : dir.type ? "dir" : "look";
+    d.type = d.pick || w.type || f.type || dir.type || (seen[0] ? seen[0].t : "decor"); d.motif = w.motif >= 0 ? w.motif : d.hint && w.type ? -1 : f.motif >= 0 ? f.motif : dir.motif ?? -1; d.by = by;
     d.sure = by !== "look" ? 3 : seen[0] && seen[0].p > .7 ? 2 : 1;
     d.may = [...new Set(seen.map(x => x.t))].filter(t => t !== d.type).slice(0, 5);
     const t = byType[d.type]; Object.assign(d, {group:t.group, sub:t.sub, aud:t.aud}, write(d.type, d.motif, d.id)); d.mine = 0; return d;
   }
   async function add(b){
-    if((await drafts()).length >= 60) return {error:"photo-many"};
+    const D = await drafts(); if(D.length >= MOST) return {error:"photo-many"};
     const v = b.eye && bytes(String(b.eye.v || "")), h = b.eye && /^[0-9a-f]{16}$/.test(b.eye.h || "") ? b.eye.h : ""; if(!v || !h) return {error:"photo"};
     const big = await storeImg(b.img, 700000), small = big && await storeImg(b.small, 120000); if(!small) return {error:"photo"};
-    const L = await live(), D = await drafts(), mem = L.filter(x => x.eye).map(x => ({v:bytes(x.eye.v), type:x.type, group:x.group, h:x.eye.h, no:x.no})), n = x => Math.max(1, Math.min(5000, Math.round(+x) || 1));
+    const L = await live(), mem = L.filter(x => x.eye).map(x => ({v:bytes(x.eye.v), type:x.type, group:x.group, h:x.eye.h, no:x.no})), n = x => Math.max(1, Math.min(5000, Math.round(+x) || 1));
     let twin = 0, tw = 7; for(const x of books().concat(mem)){ const a = apart(h, x.h); if(a < tw){ tw = a; twin = x.no; } }
     const bad = [], q = b.q || {}, file = clip(b.file, 160).replace(/\.\w{2,5}$/, ""), words = clip(file.replace(/chatgpt|gemini|generated|image|img|photo|whatsapp|screenshot|picture|изображение|фото|снимок/gi, " ") + " " + clip(b.words, 1500), 1600);
     if(Math.max(n(b.ow), n(b.oh)) < 900) bad.push("small"); if(+q.sharp < 4) bad.push("blur"); if(+q.light < .16) bad.push("dark"); if(+q.light > .93) bad.push("light"); if(BRAND.test(norm(words))) bad.push("brand");
     if(twin) bad.push("twin"); else if(D.some(x => x.eye && apart(x.eye.h, h) < 7)) bad.push("batch");
-    const d = decide({id:rnd(8).toLowerCase().replace(/[^a-z0-9]/g, "0"), at:Date.now(), file, words, w:n(b.w), h:n(b.h), img:{b:big, s:small}, eye:{v:b.eye.v, h}, real:!!b.cam && !b.ai, src:b.ai ? "ai" : b.cam ? "cam" : "", twin, bad}, mem);
+    const d = decide({id:rnd(8).toLowerCase().replace(/[^a-z0-9]/g, "0"), at:Date.now(), file, words, dir:clip(b.dir, 120), w:n(b.w), h:n(b.h), img:{b:big, s:small}, eye:{v:b.eye.v, h}, real:!!b.cam && !b.ai, src:b.ai ? "ai" : b.cam ? "cam" : "", twin, bad}, mem);
     await save(d); return {draft:out(d)};
   }
   async function set(b){
@@ -97,7 +97,7 @@ export function makePublisher({store, emit, storeImg, rnd}){
     await save(d); return {draft:out(d)};
   }
   async function pub(b){
-    const ids = Array.isArray(b.ids) ? b.ids.slice(0, 60).map(String) : [], D = (await drafts()).filter(d => ids.includes(d.id) && d.sure === 3), done = []; if(!D.length) return {error:"photo-none"};
+    const ids = Array.isArray(b.ids) ? b.ids.slice(0, MOST).map(String) : [], D = (await drafts()).filter(d => ids.includes(d.id) && d.sure === 3), done = []; if(!D.length) return {error:"photo-none"};
     let no = Math.max(FIRST - 1, ...(await rows("cat.")).map(r => +r.k.slice(2) || 0), ...(await drafts()).map(d => d.no || 0));
     for(const d of D){
       const n = d.no || ++no, id = "f-" + n;
@@ -113,7 +113,7 @@ export function makePublisher({store, emit, storeImg, rnd}){
     await save(d); await emit("site.set", {k:"cat." + x.id, v:null}); return {draft:out(d)};
   }
   return {
-    async read(){ return {drafts:(await drafts()).map(out), live:(await live()).map(out), learned:(await live()).length, base:BASE.length, types:TYPES.map(t => ({id:t.id, group:t.group, sub:t.sub, name:t.name.ru})), groups:GROUPS, subs:SUBS}; },
+    async read(){ return {most:MOST, drafts:(await drafts()).map(out), live:(await live()).map(out), learned:(await live()).length, base:BASE.length, types:TYPES.map(t => ({id:t.id, group:t.group, sub:t.sub, name:t.name.ru})), groups:GROUPS, subs:SUBS}; },
     async act(b){
       if(b.act === "add") return add(b); if(b.act === "set") return set(b); if(b.act === "pub") return pub(b); if(b.act === "off") return off(b);
       if(b.act === "del"){ const d = (await drafts()).find(x => x.id === b.id); if(!d) return {error:"not-found", status:404}; await emit("site.set", {k:"catd." + d.id, v:null}); return {ok:true}; }
