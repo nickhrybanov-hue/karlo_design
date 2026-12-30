@@ -1,0 +1,3 @@
+const fs=require("fs"),{Sim}=require("./core.js"),G=require("../geo.json"),w=+process.argv[2],n=+process.argv[3];
+const R=fs.readFileSync(__dirname+"/../main.jsonl","utf8").trim().split("\n").map(JSON.parse).filter(r=>r.R&&r.g===0).sort((a,b)=>a.k-b.k||a.T-b.T).filter((r,i)=>i%n===w);
+for(const r of R){const T=r.T,x=[2,3][(T*10+r.k)%2|0],mat=r.k%2?"linden":"birch",t0=Date.now(),s=new Sim({geo:G[r.k+"_"+T],T,t:T+(x/2-1)*(.1+.016*T),mat,g:0,P:0});while(!s.step());s.stress();const m=r.R[mat][x];console.log(r.k,T,mat[0],"x"+x,"N",s.N0.toFixed(1),m.N.toFixed(1),(100*(s.N0/m.N-1)).toFixed(0)+"%","use",s.use.toFixed(2),m.use.toFixed(2),"it",s.it,(Date.now()-t0)+"ms")}

@@ -117,3 +117,9 @@
 - **Две проверки при входе мастера (30 декабря):** раздел «Безопасность» в «Карло админ»: Google Authenticator, код на почту, запасные коды, смена пароля, список входов. Включает мастер сам. Ждём: включение приложения; для почты один раз обновить Apps Script (`apps-script/Code.gs`); решение по платным СМС.
 - **Узнаваемость (30 декабря):** 6 новых страниц для поиска, своя картинка для ссылки у каждой страницы и изделия, честная разметка, `llms.txt`, карта сайта (38 страниц). Шаги мастера: `docs/visibility.md` (первый: профиль Google Business). Ждём: проверка, не настоящие ли фирмы «Studio Valo», «Kahvila Aamu», «Toimisto Nord» на картинках; вычитка финского.
 - **Документы на Google Диске (30 декабря):** папка «Karlo_design · Документы», 6 папок по назначению, 21 документ, 2 картинки, указатель «Что где лежит». Это копии на 30.12.2026, оригиналы в `docs/`. Новая памятка о входе: `docs/signin.md`.
+
+## Slot calculation v2 (30 Dec 2026, in progress)
+- `tools/slots/eng.py` = the exact solver (tab as a real body, birch and linden, 1.8-16 mm), `main.py` = the full sweep (273 cases), `ver.py` + `beam.py` = checks (CalculiX, exact formula). `geo.py` writes the outlines for the live page.
+- `tools/slots/live/` = the owner's live page (private artifact «Живой расчёт паза», not on the site): `core.js` solves in the browser, `build.py` puts data in, `cmp.cjs` compares with the sweep. Checked on 51 cases: force usually within 15 %, worst 26 %. The spring slot needs a grid of at least half the slit, and the solver must stop only when the force stands still.
+- Finding: after a damp summer and a dry winter crushed nubs lose most of their hold. Loaded or permanent joints need a pin. The holding numbers of the first study (friction .4, no moisture) are superseded.
+- To do: PDF report, pin rule into CLAUDE.md, then the standard into the kits after the owner's trial cut.

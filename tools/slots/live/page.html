@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Живой расчёт паза</title>
+<meta name="claude:search" content="Живой расчёт соединения шип и паз в фанере методом конечных элементов. Выбираешь форму паза, дерево, толщину, вес и гравитацию, и видишь, как по дереву расходится напряжение, рядом формулы с живыми числами. Ниже таблица большого расчёта от 1,8 до 16 мм. Цвета берёзовой фанеры и лазера. Stress simulator, FEM solver, plywood joint calculator.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#efcf9b,#21150b);--ink:light-dark(#1d1209,#f8e6c8);--soft:light-dark(#5a3d20,#c9a679);--panel:light-dark(#fff8ea,#33220f);--line:light-dark(#c99d5f,#5b4020);--red:light-dark(#b81f14,#ff7a5c);--blue:light-dark(#1c5a9e,#7db7f2);--ok:light-dark(#1b6b3a,#7fd39b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Golos Text",system-ui,sans-serif;overflow-x:clip}
+main{max-width:1240px;margin:auto;padding:22px max(16px,3vw) 60px}
+h1{font-size:clamp(30px,5vw,46px);line-height:1.05;margin:0 0 6px;font-weight:800}h2{font-size:26px;line-height:1.15;margin:44px 0 8px;font-weight:800}p{margin:6px 0;max-width:68ch}
+.soft{color:var(--soft)}
+.lab{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:18px;margin-top:16px;align-items:start}
+canvas{display:block;width:100%;border-radius:12px;touch-action:pan-y}
+#stage{background:#e3bd82}
+.read{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:12px 0 4px}
+.read b{display:block;font-size:clamp(22px,3.4vw,34px);line-height:1.1;font-weight:800;font-variant-numeric:tabular-nums}.read span{font-size:14px;color:var(--soft)}
+#say{font-size:20px;font-weight:800;margin:10px 0}.ok{color:var(--ok)}.bad{color:var(--red)}
+.box{background:var(--panel);border-radius:14px;padding:16px}
+label,legend{font-weight:600;font-size:15px;display:block;margin:12px 0 4px;padding:0}.box>label:first-child,.box>fieldset:first-child legend{margin-top:0}
+fieldset{border:0;margin:0;padding:0}
+select,button{font:inherit;color:inherit;min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);padding:6px 12px}
+select{width:100%}button{cursor:pointer;font-weight:600}button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--red)}
+.row{display:flex;flex-wrap:wrap;gap:8px}.row button{flex:1 1 auto}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
+output{float:right;font-variant-numeric:tabular-nums}
+.f{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:12px;margin-top:14px}
+.f>div{background:var(--panel);border-radius:14px;padding:14px 16px}.f h3{margin:0;font-size:16px}.f .e{font-size:21px;font-weight:600;margin:6px 0 2px;font-variant-numeric:tabular-nums}.f .n{font-size:17px;color:var(--red);font-weight:600;font-variant-numeric:tabular-nums;min-height:1.5em}.f p{font-size:15px;color:var(--soft)}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{padding:9px 10px;text-align:right;border-bottom:1px solid var(--line)}th{font-size:14px;vertical-align:bottom}.name{text-align:left;font-weight:600;white-space:nowrap}
+.scroll{overflow-x:auto}
+.key{display:flex;align-items:center;gap:10px;font-size:14px;margin-top:8px}.key i{flex:1;height:12px;border-radius:6px;background:linear-gradient(90deg,#e3bd82,#f0a24a 33%,#e0482a 66%,#8d0f12)}
+@media(max-width:860px){.lab{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:14px}.scroll .name{position:sticky;inset-inline-start:0;background:var(--bg)}}
+</style></head><body><main>
+<h1>Живой расчёт паза</h1>
+<p>Фанера, вид на прорезь спереди. Синий прямоугольник: торец шипа. Меняй настройки, и расчёт пойдёт заново у тебя на глазах.</p>
+<div class="lab"><div>
+<canvas id="stage" role="img" aria-label="Карта нагрузки дерева вокруг прорези"></canvas>
+<div class="key"><span>дерево свободно</span><i></i><span>граница и выше</span></div>
+<p id="say" role="status">Считаю…</p>
+<div class="read"><div><b id="rF">0</b><span>держит на выдёргивание, кг</span></div><div><b id="rU">0 %</b><span>нагрузка на дерево, граница&nbsp;100&nbsp;%</span></div><div><b id="rD">0</b><span>вмятина в шипе, мм</span></div></div>
+<canvas id="plot" role="img" aria-label="График сходимости расчёта"></canvas>
+<p class="soft" id="st" style="font-size:14px"></p>
+</div>
+<div class="box">
+<label for="k">Форма паза</label><select id="k"><option value="1">1. Три бугорка</option><option value="0">Прямая, как сейчас</option><option value="2">2. Лёгкие бугорки</option><option value="3">3. Бугорки с одной стороны</option><option value="4">4. Открытая прорезь</option><option value="5">5. Пять бугорков</option><option value="6">6. Гамак</option></select>
+<div class="two"><div><label for="T">Фанера</label><select id="T"></select></div><div><label for="mat">Дерево</label><select id="mat"><option value="birch">Берёза</option><option value="linden">Липа</option></select></div></div>
+<label for="d">Шип на самом деле <output id="od" for="d"></output></label><input type="range" id="d" min="-1" max="1" step="0.1" value="0.4">
+<label for="w">Вес на детали <output id="ow" for="w"></output></label><input type="range" id="w" min="0" max="20" step="0.5" value="2">
+<div class="two"><div><label for="g">Гравитация</label><select id="g"><option value="9.81">Земля 9,81</option><option value="1.62">Луна 1,62</option><option value="3.71">Марс 3,71</option><option value="24.79">Юпитер 24,79</option><option value="0">Невесомость</option></select></div><div><label for="gr">Волокна</label><select id="gr"><option value="0">вдоль шипа</option><option value="1">поперёк</option><option value="2">под 45°</option></select></div></div>
+<label for="x">Увеличить изгиб <output id="ox" for="x"></output></label><input type="range" id="x" min="1" max="30" step="1" value="8">
+<fieldset><legend>Ход расчёта</legend><div class="row"><button id="again">Заново</button><button id="pause" aria-pressed="false">Пауза</button><button id="slow" aria-pressed="false">Медленно</button></div></fieldset>
+<p class="soft" style="font-size:14px">Нажми на дерево: покажу нагрузку в этой точке.</p>
+</div></div>
+
+<h2>Формулы, по которым идёт счёт</h2>
+<div class="f">
+<div><h3>Вес</h3><div class="e">P = m · g</div><div class="n" id="f1"></div><p>Масса, умноженная на гравитацию. Прижимает шип к нижней стенке.</p></div>
+<div><h3>Натяг</h3><div class="e">δ = t − зазор между бугорками</div><div class="n" id="f2"></div><p>Насколько шип толще свободного места. Минус значит щель.</p></div>
+<div><h3>Равновесие</h3><div class="e">K · u = P + p</div><div class="n" id="f3"></div><p>Дерево разбито на клетки. Программа двигает их узлы, пока все силы не уравновесятся.</p></div>
+<div><h3>Напряжение</h3><div class="e">σ = D · ε</div><div class="n" id="f4"></div><p>Насколько растянута каждая клетка и какая в ней сила. D: жёсткость фанеры вдоль и поперёк волокон.</p></div>
+<div><h3>Прочность (Цай–Хилл)</h3><div class="e">k = √((σ₁/f₁)² + (σ₂/f₂)² + (τ/f<sub>v</sub>)²)</div><div class="n" id="f5"></div><p>Растяжение вдоль, поперёк и сдвиг вместе. Граница снижена на долгую нагрузку: 0,7 / 1,2 = 0,58 прочности.</p></div>
+<div><h3>Удержание</h3><div class="e">F = μ · N</div><div class="n" id="f6"></div><p>Трение, умноженное на силу прижима. Трение взято осторожно: 0,2.</p></div>
+</div>
+
+<h2>Большой расчёт, 1,8–16 мм</h2>
+<p id="prog"></p><p>Форма и дерево берутся из настроек сверху. Каждое число худшее из трёх направлений волокон.</p>
+<div class="scroll"><table><thead><tr><th class="name">Фанера</th><th>Тонкое место, кг</th><th>Ровно, кг</th><th>Толстое место, кг</th><th>После сырости и сухой зимы, кг</th><th>Нагрузка на дерево</th><th>Толчок вбок, кг</th></tr></thead><tbody id="tb"></tbody></table></div>
+<p class="soft">«Тонкое» и «толстое место»: отклонение на 0,1 мм плюс 1,6 % толщины. «Толчок вбок»: допустимая короткая нагрузка на один паз в толстом месте.</p>
+<h2>Чему здесь верить</h2>
+<p>Счёт на этой странице быстрый, с крупной сеткой. Я сверила его с основным на 51 случае: сила обычно расходится до 15 %, в худшем случае на 26 %. Нагрузка на дерево здесь чаще немного занижена. Для решений бери таблицу большого расчёта.</p>
+<p>Основной расчёт сверен с независимой программой CalculiX на четырёх формах (прямая, 1, 3, 5): расхождение 2–15 %. Лёгкие бугорки, открытая прорезь и гамак с ней ещё не сверены.</p>
+<p>Свойства берёзы и липы взяты из справочников, часть цифр по липе оценена по плотности. Сучки, расслоение и нагар расчёт не видит. Пока пазы не проверены на дереве, это не допуск для мебели, качелей и всего, что держит человека.</p>
+</main>
+<script>/*CORE*/</script>
+<script>const GEO=/*GEO*/0,BIG=/*BIG*/0;</script>
+<script>{
+const $=i=>document.getElementById(i),TS=[1.8,2,2.5,3,4,5,6,8,9,10,12,15,16],ru=(v,n=1)=>v.toFixed(n).replace(".",","),dl=T=>.1+.016*T,LIM=.7/1.2;
+$("T").innerHTML=TS.map(t=>`<option value="${t}"${t===3?" selected":""}>${ru(t,t%1?1:0)} мм</option>`).join("");
+let s,paused=false,slow=false,pick=null,shown=0,gapMin=0;const still=matchMedia("(prefers-reduced-motion:reduce)").matches;
+const cs=$("stage"),cp=$("plot"),off=document.createElement("canvas");
+const ramp=[[227,189,130],[240,162,74],[224,72,42],[141,15,18]],col=v=>{v=Math.min(2.999,Math.max(0,v*3/1.15));const i=v|0,f=v-i,a=ramp[i],b=ramp[i+1];return[0,1,2].map(k=>a[k]+(b[k]-a[k])*f)};
+function start(){
+  const T=+$("T").value,k=$("k").value,geo=GEO[k+"_"+T],t=T+$("d").value*dl(T),m=+$("w").value,g=+$("g").value;
+  $("od").textContent=ru(t,2)+" мм";$("ow").textContent=ru(m,1)+" кг";
+  s=new Sim({geo,T,t,mat:$("mat").value,g:+$("gr").value,P:m*g});pick=null;s.stress();
+  let a=1e9,b=1e9;for(const c of s.C){if(c.sg>0)a=Math.min(a,c.y);else b=Math.min(b,c.y)}gapMin=a+b;
+  $("f1").textContent=`P = ${ru(m,1)} · ${ru(g,2)} = ${ru(m*g,1)} Н`;const de=t-gapMin;$("f2").textContent=`δ = ${ru(t,2)} − ${ru(gapMin,2)} = ${de<0?"−":""}${ru(Math.abs(de),2)} мм`;
+  table();size();
+}
+function table(){
+  const k=$("k").value,m=$("mat").value,R=BIG.rows[k+m]||{};$("prog").textContent=BIG.n<BIG.all?`Идёт счёт: готово ${BIG.n} из ${BIG.all} расчётных случаев. Пустые строки ещё считаются.`:`Готово: все ${BIG.all} расчётных случаев.`;
+  $("tb").innerHTML=TS.map(t=>{const r=R[t];return`<tr><td class="name">${ru(t,t%1?1:0)} мм</td>`+(r?r.slice(0,4).map(v=>`<td>${ru(v/9.81,v<98?1:0)}</td>`).join("")+`<td class="${r[4]>100?"bad":"ok"}">${r[4]} %</td><td>${ru(r[5]/9.81,r[5]<98?1:0)}</td>`:"<td></td>".repeat(6))+"</tr>"}).join("");
+}
+let vw=0,sc=1;
+function size(){const r=Math.min(2,devicePixelRatio||1),w=cs.clientWidth;if(!w)return;const W=s.nx*s.H,Hh=s.ny*s.H,h=Math.min(w*Hh/W,innerHeight*.62,520);cs.style.height=h+"px";cs.width=w*r;cs.height=h*r;sc=Math.max(w*r/W,h*r/Hh);cp.style.height="96px";cp.width=cp.clientWidth*r;cp.height=96*r;vw=r;off.width=s.nx;off.height=s.ny;draw()}
+function draw(){
+  const c=cs.getContext("2d"),{nx,ny,H,X0,Y0,u,R,f}=s,w=nx+1,z=+$("x").value,ox=cs.width/2,mid=(Y0+ny*H/2),px=x=>ox+x*sc,py=y=>cs.height/2-(y-mid)*sc;$("ox").textContent="×"+z;
+  c.fillStyle=getComputedStyle(document.body).backgroundColor;c.fillRect(0,0,cs.width,cs.height);
+  const st=Math.max(1,Math.floor(1.6/(sc*H)));
+  for(const e of s.el){if(f[e]<.2)continue;const i=e%nx,j=(e-i)/nx,a=e+j,[r,g,b]=col((R[e]||0)/LIM),q=(n,x,y)=>[px(X0+x*H+u[2*n]*z),py(Y0+y*H+u[2*n+1]*z)],A=q(a,i,j),B=q(a+1,i+1,j),C=q(a+w+1,i+1,j+1),D=q(a+w,i,j+1);c.fillStyle=`rgb(${r|0},${g|0},${b|0})`;c.beginPath();c.moveTo(A[0]-.6,A[1]+.6);c.lineTo(B[0]+.6,B[1]+.6);c.lineTo(C[0]+.6,C[1]-.6);c.lineTo(D[0]-.6,D[1]-.6);c.fill()}
+  const tn=(i,j)=>{const n=s.q(i,j);return[px(-s.geo.L/2+i*H+u[2*n]*z),py(-s.t/2*(1-(1-s.ramp)*.35)+j*s.hy*(1-(1-s.ramp)*.35)+u[2*n+1]*z)]},{tx,ty}=s;
+  c.beginPath();for(let i=0;i<=tx;i++)c.lineTo(...tn(i,0));for(let i=tx;i>=0;i--)c.lineTo(...tn(i,ty));c.closePath();c.fillStyle="rgba(28,90,158,.62)";c.fill();c.lineWidth=1.5*vw;c.strokeStyle="#0f3f73";c.stroke();
+  let mx=0;for(const k of s.C)mx=Math.max(mx,k.f);const len=cs.height*.09;c.strokeStyle="#fff";c.lineWidth=1.6*vw;for(const k of s.C)if(k.f>mx*.03&&mx>.05){const n=k.b,x=px(k.x),y=py(k.sg*s.t/2+u[2*n+1]*z),l=k.sg*len*k.f/mx;c.beginPath();c.moveTo(x,y);c.lineTo(x,y+l);c.stroke()}
+  if(s.P>.01){const x=px(0),y=py(0),l=cs.height*.13;c.strokeStyle=c.fillStyle="#fff";c.lineWidth=4*vw;c.beginPath();c.moveTo(x,y-l*.5);c.lineTo(x,y+l*.3);c.stroke();c.beginPath();c.moveTo(x-7*vw,y+l*.25);c.lineTo(x+7*vw,y+l*.25);c.lineTo(x,y+l*.25+11*vw);c.fill();c.font=`600 ${14*vw}px "Golos Text",sans-serif`;c.fillText("P = "+ru(s.P,1)+" Н",x+12*vw,y+4*vw)}
+  if(pick){const e=pick[1]*nx+pick[0],x=px(X0+(pick[0]+.5)*H),y=py(Y0+(pick[1]+.5)*H),t=Math.round((R[e]||0)/LIM*100)+" %";c.font=`800 ${15*vw}px "Golos Text",sans-serif`;const wd=c.measureText(t).width+16*vw,bx=Math.min(Math.max(x-wd/2,4),cs.width-wd-4),by=y>46*vw?y-38*vw:y+14*vw;c.fillStyle="#1d1209";c.fillRect(bx,by,wd,26*vw);c.fillStyle="#fff";c.fillText(t,bx+8*vw,by+18*vw);c.beginPath();c.arc(x,y,4*vw,0,7);c.fill()}
+}
+function plot(){
+  const c=cp.getContext("2d"),h=s.hist,W=cp.width,Hh=cp.height,cc=getComputedStyle(document.documentElement),ink=getComputedStyle($("st")).color;c.clearRect(0,0,W,Hh);if(h.length<2)return;
+  const n=h[h.length-1][0],Y=r=>10*vw+(Hh-34*vw)*(1-(Math.log10(Math.max(r,3e-4))+3.52)/3.52);
+  c.strokeStyle=getComputedStyle($("f1")).color;c.lineWidth=2.5*vw;c.beginPath();h.forEach(p=>c.lineTo(p[0]/n*W,Math.max(4,Y(Math.min(1,p[1])))));c.stroke();c.fillStyle=ink;c.font=`${13*vw}px "Golos Text",sans-serif`;c.fillText("ошибка равновесия, падает к нулю",4,Hh-6*vw);const t="шаг "+s.it;c.fillText(t,W-c.measureText(t).width-4,Hh-6*vw);
+}
+function show(){
+  const N=s.N0,F=.2*N,U=s.use/LIM*100;$("rF").textContent=ru(F/9.81);$("rU").textContent=Math.round(U)+" %";$("rD").textContent=ru(s.dent,2);
+  $("f3").textContent=`${(s.el.length+s.tx*s.ty).toLocaleString("ru")} клеток, ошибка ${ru(Math.min(100,s.res*100),s.res<.1?2:0)} %`;
+  let e=0;for(const q of s.el){const i=q%s.nx,a=2*(q+(q-i)/s.nx),d=Math.abs(s.u[a+2]-s.u[a])/s.H;if(d>e&&s.f[q]>.6)e=d}
+  $("f4").textContent=`наибольшее удлинение ${ru(e*100,2)} %`;$("f5").textContent=`k = ${ru(s.use,2)}, граница 0,58`;$("f6").textContent=`F = 0,2 · ${ru(N,0)} = ${ru(F,1)} Н`;
+  const el=$("say");let m="Считаю…",c="";if(s.done){if(N<1.5&&s.P<.1){m="Болтается: шип не касается обеих стенок";c="bad"}else if(U>100){m="Опасно: дерево нагружено выше границы";c="bad"}else if(s.P>.1&&s.C.every(q=>q.sg<0||q.f<.01)){m="Шип лежит на стенке, но сверху щель: качается";c="bad"}else{m="По расчёту сидит плотно, дерево цело";c="ok"}}el.textContent=m;el.className=c;
+  $("st").textContent=s.done?`Готово за ${s.it.toLocaleString("ru")} шагов.`:`Шаг ${s.it.toLocaleString("ru")}. Силы расходятся по дереву.`;
+}
+let last=false;
+function loop(){
+  if(!paused&&s&&!s.done){const t=performance.now(),lim=slow?0:still?400:22;do s.step();while(!s.done&&performance.now()-t<lim);if(shown++%2===0||s.done){s.stress();draw();plot();show()}}
+  requestAnimationFrame(loop);
+}
+let tm;const re=()=>{clearTimeout(tm);tm=setTimeout(()=>{start();show()},120)};
+for(const i of["k","T","mat","d","w","g","gr"])$(i).addEventListener("input",()=>{const T=+$("T").value;$("od").textContent=ru(T+$("d").value*dl(T),2)+" мм";$("ow").textContent=ru(+$("w").value,1)+" кг";re()});
+$("x").addEventListener("input",draw);$("again").onclick=()=>{start();show()};
+const tog=(i,f)=>$(i).onclick=()=>$(i).setAttribute("aria-pressed",f());tog("pause",()=>paused=!paused);tog("slow",()=>slow=!slow);
+cs.addEventListener("pointerdown",e=>{const b=cs.getBoundingClientRect(),x=((e.clientX-b.left)*vw-cs.width/2)/sc,y=-((e.clientY-b.top)*vw-cs.height/2)/sc+s.Y0+s.ny*s.H/2,i=Math.floor((x-s.X0)/s.H),j=Math.floor((y-s.Y0)/s.H);pick=i>=0&&j>=0&&i<s.nx&&j<s.ny&&s.f[j*s.nx+i]>.5?[i,j]:null;draw()});
+const ro=new ResizeObserver(()=>{size();plot()});start();show();ro.observe(cs.parentElement);loop();
+}</script>
+</body></html>
