@@ -45,6 +45,7 @@ jobs:
           node --no-warnings test/stats.mjs
           node --no-warnings test/scout.mjs
           node --no-warnings test/publisher.mjs
+          node test/words.mjs
           node test/cluster.mjs
           node test/launch.mjs
           node --no-warnings test/guard.mjs

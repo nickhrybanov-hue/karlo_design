@@ -31,6 +31,9 @@
 .pb-w small{font-size:13px;color:var(--mut)}
 .pb-t h4{margin:0;font:600 19px/1.3 var(--fb);color:var(--ww);text-wrap:balance}
 .pb-x{font-size:15px;line-height:1.5;overflow-wrap:anywhere}
+.pb-src{font-size:14px;font-weight:600;color:#9be3b0;overflow-wrap:anywhere}
+.pb-src small{display:block;font-weight:400;font-size:13px;color:var(--mut)}
+.pb-src.me{font-weight:400;color:var(--mut)}
 .pb-ai{padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.05);font-size:14px;line-height:1.45;color:var(--mut)}
 .pb-may,.pb-r,.pb-tb{display:flex;flex-wrap:wrap;gap:8px}
 .pb-c .kh-q,.pb-on .kh-q{min-height:44px}

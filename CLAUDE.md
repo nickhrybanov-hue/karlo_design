@@ -369,6 +369,10 @@ Owner, with photos of a wooden engine: «Мы делаем 10 моделей… 
   public `GET /api/catalog`; numbers from 1001; real photos → section «Наши работы». Under EVERY catalogue picture stands the honest note (AI illustration, can be made to order / real photo).
   ZIP archives are opened in the browser (`unzip` in kd-publisher.js, no library; folder names are hints; cp866 names; one zip inside a zip); RAR/7z are refused with words. At most 150 drafts.
   Tests: `node --no-warnings core/test/publisher.mjs`, `node tests/publisher.cjs`.
+- **Descriptions beside the pictures** (owner, Dec 30 2026: «картинка, к нему текстовый документ… по номеру картинки… привязывать его к конкретной картинке», «если описания нет, он сам думает»):
+  `assets/js/kd-words.js` (`KDWords.file` reads .txt .md .csv .rtf .docx .odt, also the numbers of Word's automatic lists; `KDWords.tie` finds number / file name / heading). Never guess: no common number or name = no description,
+  the agent writes himself and the card says whose words they are. The master's words are `d.own` in the draft: a new kind never wipes them; languages he did not write are the agent's template. Lines «Цена», «Статус», «Файл» and picture prompts
+  are left out; a price or a brand in the text blocks publishing (`faults` in core/publisher.mjs). A document sent alone goes to the drafts already there. PDF, .doc: refused with words. Tests: `core/test/words.mjs`, `core/test/publisher.mjs`, `tests/publisher.cjs`.
 - **Registration** (owner, Dec 30 2026: «сначала нужно понять, ребёнка регистрируют или взрослого»): the first question is child or adult. Child: age 3-17,
   parental control explained and on. Adult (18+): no age kept, `nopc` on at once, the wording is «confirm», never «parent». Event `acc.who`. Test: `tests/join.cjs`.
 - Core tests kdc, lizard and site share ports 8831-8832: never run them at the same time.

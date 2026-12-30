@@ -1,6 +1,7 @@
 /* Karlo Core: the PHOTO AGENT («Карло админ» → «Фото-агент»). Owner, Dec 30 2026: «я выбираю фотографии… он сам определяет раздел, сам делает описание…
    указывает, что это иллюстрация… после того, как я проверю, я нажимаю публиковать… без нейросети».
    NO neural network, no outside service, nobody else needed. How it decides (the strongest first):
+     0. a description beside the picture (a document in the archive, tied by its number): the master's own title and text, never rewritten;
      1. words: the name of the file, the prompt or the title kept inside the file, the master's one-word hint → a kind of piece (publisher-words.mjs);
      2. the picture itself: assets/js/kd-eye.js turns it into 320 numbers in the browser, here they are compared with our catalogue
         (publisher-base.mjs) and with every photo the master has already published (this is how it learns);
@@ -12,6 +13,7 @@ import {TYPES, MOTIFS, USE, SAY, LANGS, GROUPS, SUBS} from "./publisher-words.mj
 import {BASE} from "./publisher-base.mjs";
 import {BRAND} from "./scout.mjs";
 
+const LONG = 3000, PRICE = /€|₴|₽|\$\s?\d|\d\s*(?:eur|euro|евро|євро|руб|грн)(?![a-zа-яё])/i;
 export const FIRST = 1001, MOST = 150;   /* first number; drafts at once */
 const NS = 288, byType = Object.fromEntries(TYPES.map(t => [t.id, t]));
 const norm = s => String(s || "").toLowerCase().replace(/ё/g, "е").replace(/[_+.\-/\\]+/g, " ").replace(/\s+/g, " ").trim();
@@ -64,13 +66,19 @@ export function makePublisher({store, emit, storeImg, rnd}){
   const live = async () => (await rows("cat.")).filter(r => r.v).map(r => r.v).sort((a, b) => b.no - a.no);
   const out = d => { const {eye, ...o} = d; return o; };
   const save = d => emit("site.set", {k:"catd." + d.id, v:d});
+  /* the master's own words from a document beside the picture (assets/js/kd-words.js): title and text in the languages he wrote, the other languages stay the agent's */
+  const words4 = (o, n) => { const r = {}; for(const l of LANGS) if(o && typeof o[l] === "string"){ const x = clip(o[l], n); if(x) r[l] = x; } return r; };
+  const given = o => { if(!o || typeof o !== "object") return null; const r = {name:words4(o.name, 90), text:words4(o.text, LONG), cat:clip(o.cat, 200), prompt:clip(o.prompt, 1500), from:clip(o.from, 120)}; return Object.keys(r.name).length || Object.keys(r.text).length || r.prompt ? r : null; };
+  const said = o => { if(!o) return {}; for(const s of [Object.values(o.name).join(" "), o.cat, Object.values(o.text).map(x => x.slice(0, 160)).join(" "), o.prompt]){ const r = read(s); if(r.type) return Object.assign(r, r.motif < 0 ? {motif:read(Object.values(o.name).join(" ")).motif ?? -1} : {}); } return {}; };
+  /* what must not go out: other people's brands, prices (hidden on the site) */
+  const faults = d => { const t = Object.values(d.name || {}).concat(Object.values(d.text || {})).join(" "); d.bad = (d.bad || []).filter(b => b !== "price" && b !== "brand").concat(BRAND.test(norm((d.words || "") + " " + t)) ? ["brand"] : [], PRICE.test(t) ? ["price"] : []); return d; };
   /* the agent makes up its mind about one draft */
   function decide(d, mem){
-    const w = read(d.hint || ""), f = read(d.words), dir = f.type ? {} : read(d.dir), seen = d.eye ? look(bytes(d.eye.v), mem) : [], by = d.pick ? "you" : w.type ? "hint" : f.type ? "words" : dir.type ? "dir" : "look";
+    const w = read(d.hint || ""), o = said(d.own), f = o.type ? o : read(d.words), dir = f.type ? {} : read(d.dir), seen = d.eye ? look(bytes(d.eye.v), mem) : [], by = d.pick ? "you" : w.type ? "hint" : o.type ? "text" : f.type ? "words" : dir.type ? "dir" : "look";
     d.type = d.pick || w.type || f.type || dir.type || (seen[0] ? seen[0].t : "decor"); d.motif = w.motif >= 0 ? w.motif : d.hint && w.type ? -1 : f.motif >= 0 ? f.motif : dir.motif ?? -1; d.by = by;
     d.sure = by !== "look" ? 3 : seen[0] && seen[0].p > .7 ? 2 : 1;
     d.may = [...new Set(seen.map(x => x.t))].filter(t => t !== d.type).slice(0, 5);
-    const t = byType[d.type]; Object.assign(d, {group:t.group, sub:t.sub, aud:t.aud}, write(d.type, d.motif, d.id)); d.mine = 0; return d;
+    const t = byType[d.type]; Object.assign(d, {group:t.group, sub:t.sub, aud:t.aud}, write(d.type, d.motif, d.id)); d.mine = 0; if(d.own) for(const k of ["name", "text"]) d[k] = Object.assign({}, d[k], d.own[k]); return faults(d);
   }
   async function add(b){
     const D = await drafts(); if(D.length >= MOST) return {error:"photo-many"};
@@ -79,9 +87,9 @@ export function makePublisher({store, emit, storeImg, rnd}){
     const L = await live(), mem = L.filter(x => x.eye).map(x => ({v:bytes(x.eye.v), type:x.type, group:x.group, h:x.eye.h, no:x.no})), n = x => Math.max(1, Math.min(5000, Math.round(+x) || 1));
     let twin = 0, tw = 7; for(const x of books().concat(mem)){ const a = apart(h, x.h); if(a < tw){ tw = a; twin = x.no; } }
     const bad = [], q = b.q || {}, file = clip(b.file, 160).replace(/\.\w{2,5}$/, ""), words = clip(file.replace(/chatgpt|gemini|generated|image|img|photo|whatsapp|screenshot|picture|изображение|фото|снимок/gi, " ") + " " + clip(b.words, 1500), 1600);
-    if(Math.max(n(b.ow), n(b.oh)) < 900) bad.push("small"); if(+q.sharp < 4) bad.push("blur"); if(+q.light < .16) bad.push("dark"); if(+q.light > .93) bad.push("light"); if(BRAND.test(norm(words))) bad.push("brand");
+    if(Math.max(n(b.ow), n(b.oh)) < 900) bad.push("small"); if(+q.sharp < 4) bad.push("blur"); if(+q.light < .16) bad.push("dark"); if(+q.light > .93) bad.push("light");
     if(twin) bad.push("twin"); else if(D.some(x => x.eye && apart(x.eye.h, h) < 7)) bad.push("batch");
-    const d = decide({id:rnd(8).toLowerCase().replace(/[^a-z0-9]/g, "0"), at:Date.now(), file, words, dir:clip(b.dir, 120), w:n(b.w), h:n(b.h), img:{b:big, s:small}, eye:{v:b.eye.v, h}, real:!!b.cam && !b.ai, src:b.ai ? "ai" : b.cam ? "cam" : "", twin, bad}, mem);
+    const d = decide({id:rnd(8).toLowerCase().replace(/[^a-z0-9]/g, "0"), at:Date.now(), file, words, own:given(b.own), dir:clip(b.dir, 120), w:n(b.w), h:n(b.h), img:{b:big, s:small}, eye:{v:b.eye.v, h}, real:!!b.cam && !b.ai, src:b.ai ? "ai" : b.cam ? "cam" : "", twin, bad}, mem);
     await save(d); return {draft:out(d)};
   }
   async function set(b){
@@ -93,15 +101,16 @@ export function makePublisher({store, emit, storeImg, rnd}){
       const mem = (await live()).filter(x => x.eye).map(x => ({v:bytes(x.eye.v), type:x.type, group:x.group})), was = d.hint; decide(d, mem);
       if("hint" in b && was && d.by === "look") { await save(d); return {draft:out(d), unread:true}; }
     }
-    for(const k of ["name", "text"]) if(b[k] && typeof b[k] === "object"){ for(const l of LANGS) if(typeof b[k][l] === "string"){ const x = clip(b[k][l], k === "name" ? 90 : 1200); if(x) d[k] = Object.assign({}, d[k], {[l]:x}); } d.mine = 1; if(d.sure < 3){ d.sure = 3; d.pick = d.type; d.by = "you"; } }
-    await save(d); return {draft:out(d)};
+    if("own" in b){ const o = given(b.own); if(!o) return {error:"photo"}; d.own = o; decide(d, (await live()).filter(x => x.eye).map(x => ({v:bytes(x.eye.v), type:x.type, group:x.group}))); }
+    for(const k of ["name", "text"]) if(b[k] && typeof b[k] === "object"){ for(const l of LANGS) if(typeof b[k][l] === "string"){ const x = clip(b[k][l], k === "name" ? 90 : LONG); if(x){ d[k] = Object.assign({}, d[k], {[l]:x}); if(d.own) d.own[k] = Object.assign({}, d.own[k], {[l]:x}); } } d.mine = 1; if(d.sure < 3){ d.sure = 3; d.pick = d.type; d.by = "you"; } }
+    await save(faults(d)); return {draft:out(d)};
   }
   async function pub(b){
-    const ids = Array.isArray(b.ids) ? b.ids.slice(0, MOST).map(String) : [], D = (await drafts()).filter(d => ids.includes(d.id) && d.sure === 3), done = []; if(!D.length) return {error:"photo-none"};
+    const ids = Array.isArray(b.ids) ? b.ids.slice(0, MOST).map(String) : [], D = (await drafts()).filter(d => ids.includes(d.id) && d.sure === 3 && !d.bad.some(x => x === "brand" || x === "price")), done = []; if(!D.length) return {error:"photo-none"};
     let no = Math.max(FIRST - 1, ...(await rows("cat.")).map(r => +r.k.slice(2) || 0), ...(await drafts()).map(d => d.no || 0));
     for(const d of D){
       const n = d.no || ++no, id = "f-" + n;
-      await emit("site.set", {k:"cat." + id, v:{id, no:n, type:d.type, motif:d.motif, group:d.group, sub:d.sub, aud:d.aud, real:d.real, w:d.w, h:d.h, name:d.name, text:d.text, img:d.img, eye:d.eye, added:d.added || new Date().toISOString().slice(0, 10), mine:d.mine}});
+      await emit("site.set", {k:"cat." + id, v:{id, no:n, type:d.type, motif:d.motif, group:d.group, sub:d.sub, aud:d.aud, real:d.real, w:d.w, h:d.h, name:d.name, text:d.text, img:d.img, eye:d.eye, added:d.added || new Date().toISOString().slice(0, 10), mine:d.mine, own:d.own || undefined}});
       await emit("site.set", {k:"catd." + d.id, v:null}); done.push(n);
     }
     return {done};
