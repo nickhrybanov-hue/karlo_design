@@ -496,3 +496,8 @@ Owner, with photos of a wooden engine: «Мы делаем 10 моделей… 
 - Tools, in this order: `tools/seo/share.cjs` → `bake.cjs` → `heads.py` → `tools/catalog/numbers.py` → `tools/seo/pages.py` (`more.py`, `gifts.py` hold landing texts); `heads.py` again after `tools/app_page.py`. A text changed in the i18n of a main page → `bake.cjs` again.
 - After 15 February 2027 change the opening-day answers in `pages.py`, `gifts.py`, `more.py`, `llms.txt`.
 - Test: `node tests/seo.cjs`. The owner's steps outside the site: `docs/visibility.md`.
+
+## The owner's documents on Google Drive (owner, Dec 30 2026: «сохрани все эти документы в Google Диск, по папкам, по назначению, с описанием»)
+- Folder «Karlo_design · Документы» in the owner's Drive, private, six folders: 1 being found, 2 safety and copies, 3 workshop and cutting, 4 site and server, 5 ideas and briefs, 6 archive; «Что где лежит» = the index.
+- A document made for the owner goes there too: right folder, plain Russian name, a description on the file, a line in the index. The original stays in `docs/`; the Drive ones are copies and do not renew themselves.
+- Never there: keys, passwords, spare codes, pupils' data. Never touch the owner's other folders. Pictures are uploaded without conversion (else Drive makes a text document of them).
