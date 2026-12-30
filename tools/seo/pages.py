@@ -33,7 +33,7 @@ def hero(k, h1, lead, img, alt, w, h, b1, b2=("Kysy WhatsAppissa", WA)):
   </div>
 </section>
 '''
-TEST = ("Voinko jo tilata?", "Sivusto on vielä testitilassa, joten verkossa ei oteta tilauksia vastaan. Voit kokeilla suunnittelua ja kysyä lisää WhatsAppissa.")
+TEST = ("Voinko jo tilata?", "Avaamme 15.2.2027 ja alamme silloin ottaa tilauksia vastaan. Suunnittelua voit kokeilla jo nyt, ja lisää voi kysyä WhatsAppissa.")
 FILES = ("Missä muodossa tiedoston pitää olla?", "Vektoritiedosto, DXF tai SVG, on leikkaukseen paras. PDF-, PNG- ja JPG-tiedostoista voimme piirtää leikkausviivat.")
 def pick(*g): return [i for i, p in IT.items() if p.get("kind") == "product" and (p["group"] in g or f'{p["group"]}/{p.get("sub")}' in g)]
 def cat():
@@ -61,7 +61,7 @@ P = [
      ("Paljonko laserleikkaus maksaa?", "Hintaan vaikuttavat koko, määrä, leikkausviivan pituus ja kaiverrus. Lähetä kuva ja mitat, niin saat arvion juuri sinun työstäsi."), TEST], "wb", ' id="kysymykset"')),
  dict(f="puutyopaja-lapsille-tampere.html", s="Puutyöpaja lapsille", area="Tampere", svc="Lasten puutyöpaja",
   t="Puutyöpaja lapsille Tampereella – oma työ kotiin · Karlo Workshop",
-  d="Lasten puutyöpaja Tampereen keskustassa: 2 tunnin aikana lapsi kokoaa oman työn vanerista ja vie sen kotiin. Aiempaa kokemusta ei tarvita. Keskustori 4.",
+  home="workshop.html", alts={"fi": "puutyopaja-lapsille-tampere.html", "ru": "masterskaya-dlya-detey-tampere.html"}, course="Karlo Workshop – puutyöpaja lapsille", d="Lasten puutyöpaja Tampereen keskustassa: 2 tunnin aikana lapsi kokoaa oman työn vanerista ja vie sen kotiin. Aiempaa kokemusta ei tarvita. Keskustori 4.",
   body=lambda: hero("Karlo Workshop · Tampere", "Puutyöpaja <em>lapsille</em>", "Lapset tekevät puisia esineitä omin käsin ja lähtevät kotiin itse tekemänsä työn kanssa. Tunnit pidetään Tampereen keskustassa, Keskustori 4:ssä.",
      "assets/img/workshop-800.webp", "Lasten puutyöpajan osia ja työkaluja: linnunpönttö, vasara, viivain ja vanerilevyjä", 800, 800, ("Aikataulu ja ilmoittautuminen", "workshop.html?lang=fi"))
    + faq("Tunnin aikana", "Pienet kädet, <em>oikeaa puuta</em>", [("Uusi työ joka kerta", "Valaisin, laatikko, polkupyörä, pieni talo: ensimmäisen tason työt tehdään ohjelman mukaan yksi kerrallaan."), ("Kaksi tuntia", "Tunti kestää 2 tuntia. Työ valmistuu saman kerran aikana."), ("Ilman aiempaa kokemusta", "Aloitamme tutustumalla puutyöhön."), ("Medaljonki ja tähdet", "Jokainen lapsi saa puisen medaljongin, johon tulee jokaisesta tunnista kultainen tähti."),
@@ -91,10 +91,19 @@ P = [
 ]
 sys.dont_write_bytecode = True; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import gifts
 P += gifts.pages(hero, grid, faq, steps, pick, IT, TEST)
+import more; P += more.pages(hero, grid, faq, steps, pick, IT, TEST)
 LN = {p["f"]: p.get("lang", "fi") for p in P}
 OLD = [("laserleikkaus-tampere.html", "Laserleikkaus Tampere"), ("laserkaiverrus-tampere.html", "Laserkaiverrus Tampere"), ("personoidut-lahjat.html", "Personoidut lahjat")]
 ALL = OLD + [(p["f"], p["s"]) for p in P]
-links = lambda me: '<!--fi-links-->' + "".join(f'<a href="{f}" lang="{LN.get(f, "fi")}" hreflang="{LN.get(f, "fi")}">{s}</a>' for f, s in ALL if f != me) + '<!--/fi-links-->'
+# in the footer stand only pages about the same thing (at most ten): a wall of twenty links helps nobody
+LASER = "laserleikkaus-tampere laserkaiverrus-tampere laserleikkaus-suomi kyltit-ja-logot yrityslahjat-logolla puutuotteet"; MAKE = "avaimenpera-nimella puurasia-omilla-mitoilla puiset-rakennussarjat"
+GIFT = "lahjaideat personoidut-lahjat lahja-miehelle lahja-naiselle lahja-lapselle haalahja-puusta valmistujaislahja"; KIDS = "puutyopaja-lapsille-tampere elokuvakurssi-lapsille-tampere masterskaya-dlya-detey-tampere puiset-rakennussarjat lahja-lapselle"; TONGUES = "podarki gift-ideas podarunky"
+NEAR = {"index": "puutyopaja-lapsille-tampere elokuvakurssi-lapsille-tampere masterskaya-dlya-detey-tampere laserleikkaus-tampere laserkaiverrus-tampere puutuotteet lahjaideat " + TONGUES,
+  "production": LASER + " personoidut-lahjat " + TONGUES, "workshop": KIDS, "medialab": KIDS, "constructor": "avaimenpera-nimella yrityslahjat-logolla " + GIFT, "box": "puurasia-omilla-mitoilla haalahja-puusta lahja-naiselle personoidut-lahjat laserleikkaus-suomi puutuotteet",
+  "creator": MAKE + " laserleikkaus-suomi personoidut-lahjat lahjaideat", "keyholder": MAKE + " laserleikkaus-suomi personoidut-lahjat lahjaideat"}
+for g, more_ in [(LASER, MAKE + " personoidut-lahjat"), (GIFT, MAKE), (TONGUES, TONGUES + " masterskaya-dlya-detey-tampere puutyopaja-lapsille-tampere lahjaideat"), (KIDS, "lahjaideat"), (MAKE, "laserleikkaus-suomi personoidut-lahjat lahjaideat haalahja-puusta")]:
+    for x in g.split(): NEAR.setdefault(x, g + " " + more_)
+links = lambda me: '<!--fi-links-->' + "".join(f'<a href="{f}" lang="{LN.get(f, "fi")}" hreflang="{LN.get(f, "fi")}">{s}</a>' for f, s in ALL if f != me and f[:-5] in NEAR[me[:-5]].split()) + '<!--/fi-links-->'
 def put(s, me):
     """the block of Finnish links in a footer (replaces the old single links)"""
     s = re.sub(r'<!--fi-links-->.*?<!--/fi-links-->', '', s, flags=re.S); i = s.index('<nav aria-label="Footer">'); j = s.index("</nav>", i); nav = s[i:j]
@@ -106,27 +115,47 @@ def tongue(s, p):
     L = p.get("lang", "fi"); G = gifts.GUIDE
     s = s.replace('<html lang="fi"', f'<html lang="{L}"', 1).replace('content="fi_FI"', 'content="%s"' % {"fi": "fi_FI", "ru": "ru_RU", "en": "en_GB", "uk": "uk_UA"}[L])
     if p.get("group"): s = s.replace('<meta name="theme-color"', "".join(f'<link rel="alternate" hreflang="{l}" href="{B}{f}">\n' for l, f in list(G.items()) + [("x-default", G["en"])]) + '<meta name="theme-color"', 1)
+    if p.get("alts"): s = s.replace('<meta name="theme-color"', "".join(f'<link rel="alternate" hreflang="{l}" href="{B}{f}">\n' for l, f in p["alts"].items()) + '<meta name="theme-color"', 1)
+    if p.get("home"):   # the language buttons lead to the page of the same thing
+        to = lambda l: (p.get("alts") or {}).get(l) or f'{p["home"]}?lang={l}'
+        b = "".join(f'<a class="on" href="{p["f"]}" lang="{l}" aria-current="page">{n}</a>' if l == L else f'<a href="{to(l)}" lang="{l}" hreflang="{l}">{n}</a>' for l, n in [("en", "EN"), ("fi", "FI"), ("ru", "RU"), ("uk", "UA")])
+        s = re.sub(r'(<div class="langs"[^>]*>\s*).*?(\s*</div>)', lambda m: m[1] + b + m[2], s, flags=re.S)
     if p.get("group") or p["f"] in GF:
         b = "".join(f'<a class="on" href="{p["f"]}" lang="{l}" aria-current="page">{n}</a>' if l == L else f'<a href="{G[l]}" lang="{l}" hreflang="{l}">{n}</a>' for l, n in [("en", "EN"), ("fi", "FI"), ("ru", "RU"), ("uk", "UA")])
         s = re.sub(r'(<div class="langs"[^>]*>\s*).*?(\s*</div>)', lambda m: m[1] + b + m[2], s, flags=re.S)
     return s
 GF = ["lahja-miehelle.html", "lahja-naiselle.html", "lahja-lapselle.html", "yrityslahjat-logolla.html"]
+PROV = {"@type": "LocalBusiness", "@id": B + "#studio", "name": "Karlo_design", "url": B, "image": B + "og-image.jpg", "telephone": "+358415778406", "address": {"@type": "PostalAddress", "streetAddress": "Keskustori 4", "postalCode": "33100", "addressLocality": "Tampere", "addressCountry": "FI"}, "sameAs": ["https://www.instagram.com/karlo_design/"]}
+def ld_of(p, body, qs):
+    """what the page is, where it stands, and the questions that are really on it. No Product data: without a price or a review Google calls it an error"""
+    L = p.get("lang", "fi"); g = [
+      {"@type": "Service", "name": p["svc"], "serviceType": p["svc"], "url": B + p["f"], "image": B + re.search(r'<img src="([^"]+)"', body)[1], "description": p["d"], "areaServed": {"@type": "Country", "name": "Finland"} if p["area"] == "FI" else {"@type": "City", "name": p["area"]}, "provider": PROV},
+      {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Karlo_design", "item": B}, {"@type": "ListItem", "position": 2, "name": p["s"], "item": B + p["f"]}]},
+      {"@type": "FAQPage", "inLanguage": L, "mainEntity": [{"@type": "Question", "name": strip(a), "acceptedAnswer": {"@type": "Answer", "text": strip(b)}} for a, b in qs]}]
+    if p.get("course"): g.insert(1, {"@type": "Course", "name": p["course"], "description": p["d"], "url": B + p["f"], "provider": {"@id": B + "#studio"}})
+    return {"@context": "https://schema.org", "@graph": g}
+def ldput(s, ld): return re.sub(r'(<script type="application/ld\+json">\n?).*?(\n?</script>)', lambda m: m[1] + json.dumps(ld, ensure_ascii=False) + m[2], s, count=1, flags=re.S)
+def share(s, f):
+    """the page's own preview picture (tools/seo/share.cjs draws it)"""
+    i = "assets/img/share/" + f.replace(".html", ".jpg")
+    if not os.path.exists(i): print("no share picture yet, run node tools/seo/share.cjs:", f); return s
+    return re.sub(r'(property="og:image" content=")[^"]*', lambda m: m[1] + B + i, s)
+QS = lambda body: re.findall(r"<dt>(.*?)</dt><dd>(.*?)</dd>", body[body.index('id="kysymykset"'):], re.S)
 for p in P:
     s = T; body = p["body"](); od = re.search(r'name="description" content="([^"]*)"', T)[1]; ot = re.search(r"<title>(.*?)</title>", T)[1]
-    qs = re.findall(r"<dt>(.*?)</dt><dd>(.*?)</dd>", body[body.index('id="kysymykset"'):], re.S)
-    img = re.search(r'<img src="([^"]+)"', body)[1]
-    prov = {"@type": "LocalBusiness", "@id": B + "#studio", "name": "Karlo_design", "url": B, "image": B + "og-image.jpg", "telephone": "+358415778406", "address": {"@type": "PostalAddress", "streetAddress": "Keskustori 4", "postalCode": "33100", "addressLocality": "Tampere", "addressCountry": "FI"}, "sameAs": ["https://www.instagram.com/karlo_design/"]}
-    ld = {"@context": "https://schema.org", "@graph": [
-      {"@type": "Service", "name": p["svc"], "serviceType": p["svc"], "url": B + p["f"], "image": B + img, "description": p["d"], "areaServed": {"@type": "Country", "name": "Finland"} if p["area"] == "FI" else {"@type": "City", "name": p["area"]}, "provider": prov},
-      {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Karlo_design", "item": B}, {"@type": "ListItem", "position": 2, "name": p["s"], "item": B + p["f"]}]},
-      {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": strip(a), "acceptedAnswer": {"@type": "Answer", "text": strip(b)}} for a, b in qs]}]}
-    s = re.sub(r'(<script type="application/ld\+json">\n).*?(\n</script>)', lambda m: m[1] + json.dumps(ld, ensure_ascii=False) + m[2], s, flags=re.S)
-    a, b = s.index('<main id="main">') + len('<main id="main">\n'), s.index('<section class="sec" id="contact">'); note = f'<section class="sec"><div class="wrap"><p class="lead">{gifts.NOTE[p.get("lang", "fi")]}</p></div></section>\n' if p["f"] in GF or p.get("group") else ""; s = s[:a] + body + note + s[b:]
+    qs = QS(body)
+    s = ldput(s, ld_of(p, body, qs))
+    a, b = s.index('<main id="main">') + len('<main id="main">\n'), s.index('<section class="sec" id="contact">'); note = f'<section class="sec"><div class="wrap"><p class="lead">{gifts.NOTE[p.get("lang", "fi")]}</p></div></section>\n' if p["f"] in GF or p.get("group") or p.get("note") else ""; s = s[:a] + body + note + s[b:]
     s = s.replace(ot, p["t"]).replace(od, p["d"])
     h, f = s.split("<main", 1); h = h.replace(SRC, p["f"]); s = tongue(h + "<main" + f, p)
     s = re.sub(r"laser-fi\.css\?v=\w+", "laser-fi.css?v=3", s); s = re.sub(r"laser-fi\.js\?v=\w+", "laser-fi.js?v=2", s)
-    open(p["f"], "w", encoding="utf8").write(put(s, p["f"]))
-for f in ["index.html", "production.html", "constructor.html", "workshop.html", "box.html", "creator.html"] + [x for x, _ in OLD]:
+    open(p["f"], "w", encoding="utf8").write(share(put(s, p["f"]), p["f"]))
+SVC = {"laserleikkaus-tampere.html": "Laserleikkaus", "laserkaiverrus-tampere.html": "Laserkaiverrus", "personoidut-lahjat.html": "Personoidut lahjat puusta"}
+for f, n in OLD:   # the three pages written by hand: only their data, preview picture and the answer about the opening
+    s = open(f, encoding="utf8").read(); s = re.sub(r"<dt>Voinko jo tilata\?</dt><dd>.*?</dd>", lambda m: f"<dt>{TEST[0]}</dt><dd>{TEST[1]}</dd>", s); m = s[s.index("<main"):s.index("</main>")]
+    s = ldput(s, ld_of(dict(f=f, s=n, svc=SVC[f], area="Tampere", d=re.search(r'name="description" content="([^"]*)"', s)[1]), m, QS(m)))
+    open(f, "w", encoding="utf8").write(share(s, f))
+for f in ["index.html", "production.html", "constructor.html", "workshop.html", "box.html", "creator.html", "medialab.html", "keyholder.html"] + [x for x, _ in OLD]:
     s = open(f, encoding="utf8").read()
     if '<nav aria-label="Footer">' in s: open(f, "w", encoding="utf8").write(put(s, f))
     else: print("no footer nav:", f)
@@ -137,7 +166,7 @@ for f in main + [x for x, _ in ALL]:
     n = f or "index.html"; dirty = subprocess.run(["git", "status", "--porcelain", n], capture_output=True, text=True).stdout
     d = datetime.date.today().isoformat() if dirty else subprocess.run(["git", "log", "-1", "--format=%cs", "--", n], capture_output=True, text=True).stdout.strip()
     s = open(n, encoding="utf8").read(); im = []
-    if any(f == x for x, _ in ALL): im = list(dict.fromkeys(re.sub(r"(catalog/.*?)-s\.webp", r"\1.webp", x) for x in re.findall(r'<img src="(assets/[^"]+)"', s)))
+    if any(f == x for x, _ in ALL) or f == "production.html": im = list(dict.fromkeys(re.sub(r"-(600|640|800)\.webp", ".webp", x) if f == "production.html" else re.sub(r"(catalog/.*?)-s\.webp", r"\1.webp", x) for x in re.findall(r'<img src="(assets/[^"?]+)', s)))
     out.append(f"  <url><loc>{B}{f}</loc><lastmod>{d}</lastmod>" + "".join(f"<image:image><image:loc>{B}{x}</image:loc></image:image>" for x in im) + "</url>")
 open("sitemap.xml", "w", encoding="utf8").write("\n".join(out + ["</urlset>\n"]))
 for p in P: print(p["f"], "title", len(p["t"]), "desc", len(p["d"]))

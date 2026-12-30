@@ -26,7 +26,7 @@ let bad = 0; const ok = (n, c, x = "") => { if(!c) bad++; console.log(c ? "ok  "
     ok(T + ": no errors, no sideways scroll", !p.errs.length && await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), p.errs.join(" | "));
     if(process.env.SHOT) { await p.locator(".scc-go").scrollIntoViewIfNeeded(); await p.screenshot({path:process.env.SHOT + "/office-" + k + "-" + l + ".png"}); }
   })));
-  const PG = ["index", "production", "workshop", "medialab", "about", "studio", "box", "account", "app", "constructor", "game", "privacy", "creator", "podarki", "master"];
+  const PG = ["index", "production", "workshop", "medialab", "about", "studio", "box", "account", "app", "constructor", "game", "privacy", "creator", "podarki", "avaimenpera-nimella", "puurasia-omilla-mitoilla", "haalahja-puusta", "valmistujaislahja", "elokuvakurssi-lapsille-tampere", "masterskaya-dlya-detey-tampere", "master"];
   const opens = PG.map((f, i) => () => page({viewport:i % 2 ? {width:390, height:844} : {width:1280, height:900}}, async p => { const H = new Set();
     await p.route(u => u.hostname !== "localhost", r => { H.add(new URL(r.request().url()).hostname); r.abort(); });
     await p.goto(B + f + ".html?lang=" + ["ru", "fi", "uk", "en"][i % 4]); await p.waitForTimeout(1500); await p.mouse.wheel(0, 3000); await p.waitForTimeout(700);

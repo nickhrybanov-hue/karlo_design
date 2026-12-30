@@ -1,0 +1,38 @@
+# Karlo_design
+
+> Creative studio at Keskustori 4, 33100 Tampere, Finland: laser cutting and engraving in birch plywood, wooden gifts, woodworking workshops for children and film classes for children. The site is in Finnish, English, Russian and Ukrainian (add ?lang=fi, ?lang=en, ?lang=ru or ?lang=uk to a main page).
+
+The studio opens on 15 February 2027 and takes orders from that day. Until then visitors can look around and try the builders. Prices are not published on the site: ask by phone or WhatsApp, +358 41 577 8406. Instagram: https://www.instagram.com/karlo_design/
+
+Pictures in the product catalogue are illustrations of what can be made. The material is pale birch plywood.
+
+## Main pages
+
+- [Production](https://karloworld.com/production.html): laser cutting, engraving, signs, the product catalogue
+- [Workshop](https://karloworld.com/workshop.html): woodworking classes for children, 2 hours, schedule and sign-up
+- [Media Lab](https://karloworld.com/medialab.html): film classes for children, 1.5 hours, from the idea to the premiere
+- [About](https://karloworld.com/about.html): who Karlo is
+- [Builders](https://karloworld.com/creator.html): design a keychain, a box or a key holder in the browser
+
+## In Finnish
+
+- [Laserleikkaus Tampere](https://karloworld.com/laserleikkaus-tampere.html)
+- [Laserkaiverrus Tampere](https://karloworld.com/laserkaiverrus-tampere.html)
+- [Laserleikkaus netissä, koko Suomi](https://karloworld.com/laserleikkaus-suomi.html)
+- [Puutyöpaja lapsille](https://karloworld.com/puutyopaja-lapsille-tampere.html)
+- [Elokuvakurssi lapsille](https://karloworld.com/elokuvakurssi-lapsille-tampere.html)
+- [Puutuotteet, koko kuvasto](https://karloworld.com/puutuotteet.html)
+- [Avaimenperä nimellä](https://karloworld.com/avaimenpera-nimella.html)
+- [Puurasia omilla mitoilla](https://karloworld.com/puurasia-omilla-mitoilla.html)
+- [Lahjaideat](https://karloworld.com/lahjaideat.html)
+- [Häälahja puusta](https://karloworld.com/haalahja-puusta.html)
+- [Valmistujaislahja](https://karloworld.com/valmistujaislahja.html)
+- [Yrityslahjat logolla](https://karloworld.com/yrityslahjat-logolla.html)
+- [Kyltit ja logot yrityksille](https://karloworld.com/kyltit-ja-logot.html)
+
+## In other languages
+
+- [Gift ideas, English](https://karloworld.com/gift-ideas.html)
+- [Идеи подарков, русский](https://karloworld.com/podarki.html)
+- [Мастерская для детей, русский](https://karloworld.com/masterskaya-dlya-detey-tampere.html)
+- [Ідеї подарунків, українська](https://karloworld.com/podarunky.html)
