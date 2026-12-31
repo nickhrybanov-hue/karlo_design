@@ -70,10 +70,10 @@ function use(m, force){
 }
 function mode(v){ try{ if(v !== undefined) localStorage.setItem(KEY, v); return localStorage.getItem(KEY) === "off" ? "off" : "on"; }catch(e){ return "on"; } }
 const TX = {
-  ru:{t:"Пазы", on:"С бугорками, держат на перепаде 0,2 мм", off:"Прямые, как раньше", h:"Бугорки сминаются под толстым шипом и держат тонкий. Измерьте фанеру в 4–5 местах и впишите середину между самой тонкой и самой толстой."},
-  uk:{t:"Пази", on:"З горбиками, тримають на перепаді 0,2 мм", off:"Прямі, як раніше", h:"Горбики мнуться під товстим шипом і тримають тонкий. Виміряйте фанеру в 4–5 місцях і впишіть середину між найтоншою та найтовщою."},
-  fi:{t:"Kolot", on:"Nystyillä, pitävät 0,2 mm:n vaihtelussa", off:"Suorat, kuten ennen", h:"Nystyt painuvat paksun kielekkeen alla ja pitävät ohuen. Mittaa vaneri 4–5 kohdasta ja kirjoita ohuimman ja paksuimman puoliväli."},
-  en:{t:"Slots", on:"With nubs, hold with a 0.2 mm spread", off:"Straight, as before", h:"The nubs give way under a thick tab and still hold a thin one. Measure the plywood in 4 to 5 places and type the middle between the thinnest and the thickest."}};
+  ru:{t:"Пазы", on:"С бугорками, ±0,1 мм", off:"Прямые, как раньше", h:"Бугорки сминаются под толстым шипом и держат тонкий. Измерьте фанеру в 4–5 местах и впишите середину между самой тонкой и самой толстой."},
+  uk:{t:"Пази", on:"З горбиками, ±0,1 мм", off:"Прямі, як раніше", h:"Горбики мнуться під товстим шипом і тримають тонкий. Виміряйте фанеру в 4–5 місцях і впишіть середину між найтоншою та найтовщою."},
+  fi:{t:"Kolot", on:"Nystyillä, ±0,1 mm", off:"Suorat, kuten ennen", h:"Nystyt painuvat paksun kielekkeen alla ja pitävät ohuen. Mittaa vaneri 4–5 kohdasta ja kirjoita ohuimman ja paksuimman puoliväli."},
+  en:{t:"Slots", on:"With nubs, ±0.1 mm", off:"Straight, as before", h:"The nubs give way under a thick tab and still hold a thin one. Measure the plywood in 4 to 5 places and type the middle between the thinnest and the thickest."}};
 /* the choice as an element: the laboratory (kd-cut.js) */
 function bar(o){
   const e = document.createElement("div"); e.className = "kd-pick kd-nub"; e.innerHTML = '<div><label class="kd-pl"><b></b><select><option value="on"></option><option value="off"></option></select></label></div><p></p>';
