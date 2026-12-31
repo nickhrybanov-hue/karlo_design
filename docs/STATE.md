@@ -125,3 +125,4 @@
 - PDF report delivered 31 Dec. To do: correct the sizes after the owner's trial cut, nubs in the boxes.
 
 - 31 Dec: nubs are in the cutting files of all kits (`kd-nub.js`, setting «Пазы» in the laboratory and in the orders, on by default). Checked on 55 kit variants at 2, 2.5, 3 and 3.5 mm. Waiting for the owner's trial in wood; boxes still straight.
+- **Ideas list: `docs/ideas/IDEAS.md`** (1 Jan 2027: series of eight vehicles). Only noted; start when the owner says so.
