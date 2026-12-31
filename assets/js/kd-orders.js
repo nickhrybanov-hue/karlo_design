@@ -20,7 +20,7 @@ const STATE = {new:"новый", ready:"в работе", sent:"выполнен
 /* the studio's building scripts, in the order lab.html loads them (bump with lab.html) */
 const LIBS = ["vendor/polygon-clipping.umd.min.js", "studio-models.js?v=ow1", "studio-kits.js?v=st3", "studio-kits2.js?v=lg1", "studio-house.js?v=gd3",
   "design-geo.js?v=dg4", "kd-shapes.js?v=sh2", "design-gen.js?v=gd2", "kd-gears.js?v=gr2", "kd-more.js?v=mo2c", "kd-form.js?v=fo3b", "kd-ship-fig.js?v=sf2", "kd-ship.js?v=st3", "kd-art.js?v=ar2", "kd-room-fig.js?v=rf2", "kd-room.js?v=ro4", "kd-park-art.js?v=pk1", "kd-park.js?v=hg2", "kd-blaster.js?v=st3", "kd-blaster-rich.js?v=bgr5", "kd-blaster-rich2.js?v=st3", "kd-track.js?v=hg1", "kd-tank.js?v=hg1", "kd-stadium-art.js?v=sd1", "kd-stadium.js?v=sd5", "kd-loco.js?v=lc2", "kd-loco-text.js?v=lc1", "kd-cryptex.js?v=cr5", "kd-cryptex-text.js?v=cx2", "kd-vinci.js?v=hg2", "kd-vinci-text.js?v=hg2", "kd-beat-art.js?v=bt1", "kd-beat.js?v=hg1", "kd-beat-text.js?v=hg1", "kd-flyer.js?v=hg1", "kd-flyer-text.js?v=hg1",
-  "kd-asm.js?v=st3", "kd-plan-wheels.js?v=st3", "kd-plan-kits.js?v=lg1", "kd-plan.js?v=lg1", "kd-num.js?v=jn1", "kd-glyphs.js?v=gl1", "kd-sheet.js?v=gr3", "kd-fit.js?v=cr3", "kd-tight.js?v=ls4", "kd-click.js?v=ez1", "kd-soft.js?v=hg1", "box-model.js?v=rd1"];
+  "kd-asm.js?v=st3", "kd-plan-wheels.js?v=st3", "kd-plan-kits.js?v=lg1", "kd-plan.js?v=lg1", "kd-num.js?v=jn1", "kd-glyphs.js?v=gl1", "kd-sheet.js?v=gr3", "kd-fit.js?v=cr3", "kd-tight.js?v=ls4", "kd-click.js?v=ez1", "kd-soft.js?v=hg1", "kd-nub.js?v=nb1", "box-model.js?v=rd1"];
 let data = null, filt = "new", libs = null, busy = false, cur = null, off = new Set(), last = null, work = "";   /* off = unticked orders, last = {keys, n} just downloaded */
 
 /* ---------- helpers ---------- */
@@ -88,6 +88,7 @@ function modelOf(w){
     if(m && ply !== 3){ KDNum.like(m, STM.build(d.kind, Object.assign({}, p, {ply:3}))); }
     if(m && window.KDClick) m = KDClick.use(d.kind, m);   /* the click of the tabs, if the master switched it on */
     if(m && window.KDSoft) m = KDSoft.use(m);   /* round corners at every tab, shaft and slot */
+    if(m && window.KDNub) m = KDNub.use(m);   /* nubs in the slots: they hold in plywood ± .1 mm */
   }catch(e){ m = null; }
   built.set(k, m);
   return m;
@@ -158,7 +159,9 @@ async function remakeAll(v, z, k){
 const CLICK = [["off", "Выключен"], ["soft", "1 — мягкий"], ["mid", "2 — средний"], ["hard", "3 — сильный"]];
 const clickBox = g => `<div class="mo-set mo-click"><h3>Щелчок при сборке · все конструкции</h3>
     <div class="mo-crow"><button type="button" class="btn" data-clicktry><span>Скачать пробу · DXF</span></button>
-    <label class="mo-st"><span>Сила щелчка</span><select data-click>${CLICK.map(([v, t]) => `<option value="${v}"${window.KDClick && KDClick.mode() === v ? " selected" : ""}>${t}</option>`).join("")}</select></label></div>
+    <label class="mo-st"><span>Сила щелчка</span><select data-click>${CLICK.map(([v, t]) => `<option value="${v}"${window.KDClick && KDClick.mode() === v ? " selected" : ""}>${t}</option>`).join("")}</select></label>
+    <label class="mo-st"><span>Пазы</span><select data-nub><option value="on">С бугорками, перепад 0,2 мм</option><option value="off"${window.KDNub && KDNub.mode() === "off" ? " selected" : ""}>Прямые, как раньше</option></select></label></div>
+    <p class="mo-hint">Пазы с бугорками держат и тонкую, и толстую фанеру: до 0,1 мм в каждую сторону от вписанного числа. Измерьте лист в 4–5 местах и впишите середину.</p>
     <p class="mo-hint">Проба — пластинка 90 × 62 мм с пазами и три кусочка стены: 1, 2, 3. Она под фанеру ${fmt(g).replace(".", ",")} мм и погрешность ${kTxt()}. Вырежьте, вставьте каждый кусочек в паз с его номером и выберите здесь тот, что щёлкает лучше. Щелчок уже включён во всех макетах из «Заказов». Он ставится там, где для пружинки хватает дерева; остальные шипы держатся тугой посадкой. Коробочки и детали крест-накрест собираются как раньше.</p></div>`;
 
 /* ---------- the list ---------- */
@@ -459,6 +462,7 @@ document.addEventListener("input", e => {
 /* the layout redraws its names when a name field is left (not on every key) */
 document.addEventListener("change", e => {
   if(e.target.matches && e.target.matches("[data-click]")){ KDClick.mode(e.target.value); built.clear(); toast(e.target.value === "off" ? "Щелчок выключен" : "Макеты пересобраны: щелчок " + (CLICK.find(c => c[0] === e.target.value) || [])[1]); draw(); return; }
+  if(e.target.matches && e.target.matches("[data-nub]")){ KDNub.mode(e.target.value); built.clear(); toast(e.target.value === "off" ? "Макеты пересобраны: пазы прямые" : "Макеты пересобраны: пазы с бугорками"); draw(); return; }
   const t = e.target;
   if(cur && t.matches("#moDlg [data-name]")){ const sv = KDSheet.svg(cur.m, {sheet:sheetOf(cur.w), preview:true, no:cur.pl.no, names:cur.names}); $$("#moDlg .kp-sheet").forEach((fg, i) => { const s = (Array.isArray(sv) ? sv : [sv])[i]; if(s) fg.innerHTML = fg.querySelector("figcaption").outerHTML + s; }); if(cur.find) cur.find.kdDraw(); return; }
   if(t.matches("[data-allpick]") && data){ list().forEach(w => t.checked ? off.delete(keyOf(w)) : off.add(keyOf(w))); draw(); return; }

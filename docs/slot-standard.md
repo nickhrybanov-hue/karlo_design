@@ -42,3 +42,17 @@
 
 ## После пробника
 Встроить шагом после `KDTight` / в `KDSoft` для ВСЕХ изделий сразу, выбор формы по работе узла, настройка в лаборатории и заказах, проверка по `STM.KINDS` на 2 / 2,5 / 3 / 3,5 мм.
+
+## In the files (31 Dec 2026): plywood ± .1 mm, middle tightness
+`assets/js/kd-nub.js`. Finished slot = plate + .1 + .012·t wide; the nubs reach G closer than the plate. Birch 3 mm, calculated (N = press, thin / nominal / thick; use = share of the characteristic strength, limit for a lasting load .58; friction .2 gives the hold):
+
+| form | where | G | N | use, thick |
+|---|---|---|---|---|
+| three | tab to 14 mm, wood beside ≥ 3 mm | .22 (.18 from 3.3 mm) | 48 / 61 / 108 | .47 |
+| light | four and more tabs in one plate | .14 | 17 / 43 / 82 | .37 |
+| two | near an edge, long tabs | .14 | 34–41 / 61–82 / 82–102 | .41–.54 |
+| one | discs of the cryptex, ten letters at once | .13 | 10 / 31 / 51 | .32 |
+| open | open slot, wood ≥ 6 mm on both sides | .18 | 20–31 / 40–51 / 57–83 | .31–.51 |
+| straight (before) | | | 0 / 176 / 400 | 1.54 |
+
+Runs: `tools/slots/t02.py` (three, straight), `t04.py` (light, two, open), `t06.py` (one). Not yet cut in wood.
