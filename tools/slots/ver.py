@@ -14,10 +14,10 @@ else:
     import gmsh,os;d_="cc"+sys.argv[2];os.makedirs(d_,exist_ok=True)
     os.chdir(d_)
     def ccx(k,T,dt,h=.15,plast=False):
-        v,L,lo,hi,e,op,_,q=form(k,T);v=soft(v,.2,.1);v=max(getattr(v,"geoms",[v]),key=lambda q:q.area);t1=T+dt;gp=[min(abs(y) for y in(v.intersection(shapely.LineString([(x,-T),(x,T)])).bounds[1],v.intersection(shapely.LineString([(x,-T),(x,T)])).bounds[3])) for x in np.arange(-L/2+.3,L/2-.3,.02)];t=min(t1,2*min(gp)-.01);gmsh.initialize();gmsh.option.setNumber("General.Terminal",0);oc=gmsh.model.occ
+        v,L,lo,hi,e,op,_,q=form(k,T);v=soft(v,.2,.1);vs=list(getattr(v,"geoms",[v]));v=max(vs,key=lambda q:q.area);t1=T+dt;gp=[min(abs(y) for y in(v.intersection(shapely.LineString([(x,-T),(x,T)])).bounds[1],v.intersection(shapely.LineString([(x,-T),(x,T)])).bounds[3])) for x in np.arange(-L/2+.3,L/2-.3,.02)];t=min(t1,2*min(gp)-.01);gmsh.initialize();gmsh.option.setNumber("General.Terminal",0);oc=gmsh.model.occ
         def poly(c,hh):
             c=c.simplify(.004);p=list(c.exterior.coords)[:-1];n=[oc.addPoint(x,y,0,hh) for x,y in p];return oc.addCurveLoop([oc.addLine(n[i],n[(i+1)%len(n)]) for i in range(len(n))])
-        x0,x1,y0,y1=-L/2-e,L/2+e,-T/2-lo,T/2+hi;big=.8 if T<8 else 1.5;o=oc.addCurveLoop([oc.addLine(*z) for z in (lambda c:[(c[i],c[(i+1)%4]) for i in range(4)])([oc.addPoint(x,y,0,big) for x,y in((x0,y0),(x1,y0),(x1,y1),(x0,y1))])]);s1=oc.addPlaneSurface([o,poly(v,h)]);s2=oc.addPlaneSurface([poly(box(-L/2+.1,-t/2,L/2-.1,t/2),h)]);oc.synchronize();gmsh.option.setNumber("Mesh.ElementOrder",1);gmsh.option.setNumber("Mesh.Algorithm",6);gmsh.model.mesh.generate(2)
+        x0,x1,y0,y1=-L/2-e,L/2+e,-T/2-lo,T/2+hi;big=.8 if T<8 else 1.5;o=oc.addCurveLoop([oc.addLine(*z) for z in (lambda c:[(c[i],c[(i+1)%4]) for i in range(4)])([oc.addPoint(x,y,0,big) for x,y in((x0,y0),(x1,y0),(x1,y1),(x0,y1))])]);s1=oc.addPlaneSurface([o]+[poly(q_,h) for q_ in vs]);s2=oc.addPlaneSurface([poly(box(-L/2+.1,-t/2,L/2-.1,t/2),h)]);oc.synchronize();gmsh.option.setNumber("Mesh.ElementOrder",1);gmsh.option.setNumber("Mesh.Algorithm",6);gmsh.model.mesh.generate(2)
         ids,xyz,_=gmsh.model.mesh.getNodes();X=dict(zip(ids,xyz.reshape(-1,3)));E={}
         for s in(s1,s2):
             ty,_,en=gmsh.model.mesh.getElements(2,s);E[s]=np.array(en[0]).reshape(-1,3)
@@ -48,7 +48,7 @@ else:
             c=np.array([X[i][:2] for i in el]);a=abs(np.cross(*(np.c_[c[1]-c[0],c[2]-c[0]].T)) if False else (c[1]-c[0])[0]*(c[2]-c[0])[1]-(c[1]-c[0])[1]*(c[2]-c[0])[0])/2
             if abs(c[:,1].mean())<.2*t:S+=float(l[3])*a
         nip=len(ln)/len(E[s2]);return -S/nip*T/(.4*t)*2,len(n1|n2),"JOB" in r.stdout.upper()
-    for k,T,dt in [((1,3.,0.),(1,3.,.15),(0,3.,.15),(5,3.,0),(1,12.,.1),(3,6.,.1),(3,6.,-.1),(3,3.,0.),(6,3.,.1))[int(sys.argv[2])]]:
+    for k,T,dt in [((1,3.,0.),(1,3.,.15),(0,3.,.15),(5,3.,0),(1,12.,.1),(3,6.,.1),(3,6.,-.1),(3,3.,0.),(6,3.,.1),(2,3.,.1),(6,6.,.1),(2,8.,0.))[int(sys.argv[2])]]:
         t=time.time();P,q=plate(k,T);P.material("birch",CR=1e4);p=P.solve(T+dt,np.full(len(P.y),1e9))[0]
         try:F,n,ok=ccx(k,T,dt,h=float(sys.argv[3]) if len(sys.argv)>3 else .15 if T<8 else .3)
         except Exception as e:F,n,ok=np.nan,0,repr(e)[:200]

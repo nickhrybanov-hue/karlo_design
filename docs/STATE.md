@@ -122,6 +122,6 @@
 - `tools/slots/eng.py` = the exact solver (tab as a real body, birch and linden, 1.8-16 mm), `main.py` = the full sweep (273 cases), `ver.py` + `beam.py` = checks (CalculiX, exact formula). `geo.py` writes the outlines for the live page.
 - `tools/slots/live/` = the owner's live page (private artifact «Живой расчёт паза», not on the site): `core.js` solves in the browser, `build.py` puts data in, `cmp.cjs` compares with the sweep. Checked on 51 cases: force usually within 15 %, worst 26 %. The spring slot needs a grid of at least half the slit, and the solver must stop only when the force stands still.
 - Finding: after a damp summer and a dry winter crushed nubs lose most of their hold. Loaded or permanent joints need a pin. The holding numbers of the first study (friction .4, no moisture) are superseded.
-- To do: PDF report, pin rule into CLAUDE.md, then the standard into the kits after the owner's trial cut.
+- PDF report delivered 31 Dec. To do: correct the sizes after the owner's trial cut, nubs in the boxes.
 
 - 31 Dec: nubs are in the cutting files of all kits (`kd-nub.js`, setting «Пазы» in the laboratory and in the orders, on by default). Checked on 55 kit variants at 2, 2.5, 3 and 3.5 mm. Waiting for the owner's trial in wood; boxes still straight.

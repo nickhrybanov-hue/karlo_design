@@ -56,3 +56,10 @@
 | straight (before) | | | 0 / 176 / 400 | 1.54 |
 
 Runs: `tools/slots/t02.py` (three, straight), `t04.py` (light, two, open), `t06.py` (one). Not yet cut in wood.
+
+## The full calculation (31 Dec 2026): 1.8–16 mm, birch and linden
+273 cases (`tools/slots/main.py`), report for the owner made by `tools/slots/report/` (PDF, not in the repo).
+- Every form stays below the lasting limit at every thickness, except **form 3 (nubs on one side): only up to 6 mm**. From 8 mm it overloads the wood (101–137 %) or, made softer, is loose: use form 1 further from the edge.
+- Random joints, 300 of each kind, ply ± .1: straight slot 25 % loose and 11 % beyond the strength of the wood; nubs 0 of 300 in both. After +4 / −4 % moisture about half of the birch and most of the linden nub joints are nearly loose: a pin where there is a load.
+- Checked against CalculiX: forms 0, 1, 2, 3, 5, 6, difference .5–15 %. The check must cut ALL openings into the plate: without the slit of the spring it showed 129 N instead of 8.
+- EN 71-1 pull (50 / 90 N) is not reached by friction alone. Nothing that carries a person without tests and an engineer.
